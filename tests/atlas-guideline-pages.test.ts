@@ -5,7 +5,7 @@ import { ABOUT, LINK_NOTE, OUTCOME, SCALE, SCALE_TITLE, UNKNOWN } from "../apps/
 import { CHECKS, guidelineSchema } from "../apps/research-mcp/src/atlas/guidelines/entry.js";
 import { derive, effectivePeriod, tieLevel, money, countedInDecision, participated, DISCLAIMER, INTRO, MARK, MARK_NOTE, MONEY_QUESTION, STEPS, STUDY_QUESTION } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
 import { readGuidelines } from "../apps/research-mcp/src/atlas/guidelines/catalog.js";
-import { comparisons, datesInWords, guidelineView, memberDeclaration, memberView } from "../apps/research-mcp/src/atlas/guidelines/view.js";
+import { comparisons, datesInWords, guidelineView, memberDeclaration, memberView, votingRuleApplies } from "../apps/research-mcp/src/atlas/guidelines/view.js";
 import { guidelineSources, guidelineSubjects, renderGuideline, renderGuidelineDispute, renderGuidelineList } from "../apps/research-mcp/src/atlas/guideline-pages.js";
 import { escapeHtml } from "../apps/research-mcp/src/atlas/pages.js";
 import { createAtlasPagesHandler, type CreateAtlasPagesHandlerOptions } from "../apps/research-mcp/src/atlas/pages-http.js";
@@ -653,9 +653,9 @@ describe("the words and payment lists readers see", () => {
     const esge = readGuidelines().find(e => e.slug.startsWith("esge-"))!;
     const who = readGuidelines().find(e => e.slug.startsWith("who-meningitis"))!;
     for (const e of [esge, who]) {
-      const shared = e.people.find(p => !e.votingRule?.affectedMembers.includes(p.name) && e.people.filter(x => x.recusal === p.recusal && !e.votingRule?.affectedMembers.includes(x.name)).length > 1)!;
-      const count = e.people.filter(p => p.recusal === shared.recusal && !e.votingRule?.affectedMembers.includes(p.name)).length;
-      const individual = e.people.filter(p => p.recusal === shared.recusal && e.votingRule?.affectedMembers.includes(p.name)).length;
+      const shared = e.people.find(p => !votingRuleApplies(e,p) && e.people.filter(x => x.recusal === p.recusal && !votingRuleApplies(e,x)).length > 1)!;
+      const count = e.people.filter(p => p.recusal === shared.recusal && !votingRuleApplies(e,p)).length;
+      const individual = e.people.filter(p => p.recusal === shared.recusal && votingRuleApplies(e,p)).length;
       for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
         const section = page.slice(page.indexOf("Every panel member and their reported links"), page.indexOf("Who funded the guideline and what did they control?"));
         expect(section.split(escapeHtml(shared.recusal))).toHaveLength(2 + individual);
@@ -1512,13 +1512,13 @@ it("states the actual timing, ownership and maker voting rules where the results
       expect(page, e.slug).toContain("even if a personal ownership stake is not established");
     }
     for (const p of e.people) {
-      if (e.votingRule?.affectedMembers.includes(p.name)) {
+      if (votingRuleApplies(e,p)) {
         const m = memberView(e,p);
-        expect(m.lines[0]!.text, p.name).toContain(e.votingRule.text);
-        expect(m.lines[0]!.text, p.name).toContain(e.votingRule.memberNote);
-        expect(m.lines[0]!.text, p.name).toContain("the step counts a qualifying link because the member took part in the discussion");
-        expect(e.votingRule.refs.every(id => m.lines[0]!.refs.includes(id)), p.name).toBe(true);
-        expect(v.witnesses.some(w => w.name === p.name && w.action.includes(e.votingRule!.text)), p.name).toBe(true);
+        expect(m.lines[0]!.text, p.name).toContain(e.votingRule!.text);
+        expect(m.lines[0]!.text, p.name).toContain(e.votingRule!.memberNote);
+        expect(m.lines[0]!.text, p.name).toContain("A qualifying link can affect the step through discussion");
+        expect(e.votingRule!.refs.every(id => m.lines[0]!.refs.includes(id)), p.name).toBe(true);
+        for (const w of v.witnesses.filter(w => w.name === p.name)) expect(w.action).toContain(e.votingRule!.text);
       }
     }
     for (const p of e.people) for (const tie of p.ties.filter(t => ["other", "practice", "position"].includes(t.kind))) {
@@ -1536,7 +1536,7 @@ it("states the actual timing, ownership and maker voting rules where the results
   expect(guidelineView(us, day).stepCounted.some(a => a.person === us.people[3]!.name && a.undated)).toBe(true);
   expect(tieLevel(esge.people[0]!.ties[0]!)).toBe("unknown");
   expect(tieLevel(covid.people[3]!.ties[3]!)).toBe("unknown");
-  expect(esge.votingRule!.affectedMembers).toEqual([esge.people[2]!.name, esge.people[6]!.name]);
+  expect(esge.people.flatMap((p,i) => votingRuleApplies(esge,p) ? [i] : [])).toEqual([2,6,14,22]);
 });
 
 it("shows fixed explanations only with the records or results that use them, across all entries and filtered lists", () => {
@@ -1644,5 +1644,14 @@ it("does not infer member gender in AskRigor's own entry text", () => {
       ...(p.notes ?? []).map(n => n.text), ...(p.memberMatches ?? []).map(n => n.text),
       p.possibleEarlierRole?.text ?? ""];
     for (const text of own) expect(text, e.slug + " " + e.people.indexOf(p)).not.toMatch(gendered);
+  }
+});
+
+it("derives the scope of a maker voting rule from member declarations, not a named list", () => {
+  for (const e of readGuidelines()) for (const p of e.people) {
+    const applies = !!e.votingRule && p.ties.some(t => t.provenance === "guideline declaration" && t.inField !== "no" &&
+      (["personal","employer","ownership"].includes(t.kind) || t.financialInterest === "yes" || t.financialInterest === "unknown"));
+    expect(votingRuleApplies(e,p)).toBe(applies);
+    if (e.votingRule) expect(memberView(e,p).lines[0]!.text.includes(e.votingRule.text)).toBe(applies);
   }
 });

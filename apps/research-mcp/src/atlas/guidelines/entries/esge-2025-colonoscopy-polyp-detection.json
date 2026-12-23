@@ -923,7 +923,8 @@
           "declarationTiming": {
             "undated": true,
             "window": "unknown"
-          }
+          },
+          "financialInterest": "unknown"
         }
       ],
       "declarationRead": "no",
@@ -1118,7 +1119,8 @@
           "declarationTiming": {
             "undated": true,
             "window": "unknown"
-          }
+          },
+          "financialInterest": "unknown"
         }
       ],
       "declarationRead": "no",
@@ -1270,10 +1272,6 @@
       "rules",
       "vote",
       "discuss"
-    ],
-    "affectedMembers": [
-      "Giulio Antonelli",
-      "Raf Bisschops"
     ],
     "memberNote": "The unnamed three may include this member."
   }

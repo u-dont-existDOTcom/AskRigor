@@ -53,6 +53,8 @@ const interest = z.object({
   provenance, declarationTiming: declarationTiming.optional(),
   ownership: ownership.optional(), earlierStance: earlierStance.optional(),
   relatedResearchRole: z.boolean().optional(),
+  // For otherwise unclassified declarations, record whether a financial interest is established or remains possible.
+  financialInterest: answer.optional(),
   payer: text, purpose: text,
   // Verbatim form language is source-bound, separate from the editorial description.
   declarationQuote: z.object({ text, refs: cited }).optional(), countingNote: note.optional(), dates: text, inField: answer, inPeriod: answer, inThreeYears: answer,
@@ -117,8 +119,8 @@ export const guidelineSchema = z.object({
   earlierChecks: earlierChecks.optional(),
   issuerEarlierDirection: z.enum(["same", "opposite"]).optional(),
   votingCount: z.number().int().positive().optional(),
-  // A maker's published rule and the named members to whom its unnamed exclusion may apply.
-  votingRule: z.object({ text, refs: cited, memberNote: text, affectedMembers: z.array(text).min(1) }).optional(),
+  // A maker's published financial-interest voting rule; membership is derived from the recorded links.
+  votingRule: z.object({ text, refs: cited, memberNote: text }).optional(),
   gaps: z.array(text), checked: day, recheckBy: day, minutes: z.number().nonnegative(),
   timing: z.literal("single-entry fix").optional(),
   history: z.array(z.object({ date: day, text })).min(1),
@@ -143,7 +145,6 @@ export const guidelineSchema = z.object({
   if (new Set(entry.people.map(p => p.name)).size !== entry.people.length) problem("Duplicate panel member");
   if (entry.votingRule) {
     verify(entry.votingRule.refs, true, true);
-    if (entry.votingRule.affectedMembers.some(name => !entry.people.some(p => p.name === name))) problem("Voting rule must identify listed members");
   }
   for (const p of entry.people) {
     verify(p.refs, true, true);

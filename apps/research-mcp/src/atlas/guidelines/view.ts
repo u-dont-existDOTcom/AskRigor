@@ -291,12 +291,15 @@ function checks(e: GuidelineEntry, result: Result): Check[] {
 
 type Witness = Line & { name: string; role: string; action: string };
 const howMany = (n: number, singular: string, plural = singular + "s") => n === 1 ? "One " + singular : n + " " + plural;
-export function votingRuleApplies(e: GuidelineEntry, p: Member) { return e.votingRule?.affectedMembers.includes(p.name) ?? false; }
+export function votingRuleApplies(e: GuidelineEntry, p: Member) {
+  return !!e.votingRule && p.ties.some(t => t.provenance === "guideline declaration" && t.inField !== "no" &&
+    (["personal", "employer", "ownership"].includes(t.kind) || (t.financialInterest === "yes" || t.financialInterest === "unknown")));
+}
 function participationRefs(e: GuidelineEntry, p: Member) {
   return [...p.refs, ...(votingRuleApplies(e, p) ? e.votingRule!.refs : [])];
 }
 function participation(e: GuidelineEntry, p: Member) {
-  if (votingRuleApplies(e, p)) return e.votingRule!.text + " " + e.votingRule!.memberNote + " " + (p.leftDiscussion === "no" ? "The member joined the discussion; the step counts a qualifying link because the member took part in the discussion, not because an individual vote was established." : "The record does not establish individual participation in the discussion.");
+  if (votingRuleApplies(e, p)) return e.votingRule!.text + " " + e.votingRule!.memberNote + " " + (p.leftDiscussion === "no" ? "The member joined the discussion. A qualifying link can affect the step through discussion without an established individual vote." : "The record does not establish individual participation in the discussion.");
   if (!withdrawalInstruction(e, p) && p.decided !== "no" && p.leftDecision === "unknown" && p.leftDiscussion === "unknown") return "The record does not say whether this member joined the discussion or decision.";
   const decision = withdrawalInstruction(e, p) ? requiredWithdrawal + " The register does not show whether a vote took place."
     : p.leftDecision === "yes" ? "The member stepped aside from the decision."
