@@ -405,7 +405,7 @@
 <li><a href="#src-roster">Membership list, pp. 1–4; last reviewed 29 May 2025</a></li>
 <li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li></ul></details></p>
 <ul>
-<li>What would move it to step 1: A record establishing a direct link for a panel leader, a funder that stands to gain, or more than half of the members who decided. Records to resolve: member blocks 1 and 4.<details class="guideline-sources"><summary>Sources (12)</summary><ul>
+<li>What would move it to step 1: A record establishing a direct link for a panel leader, a funder that stands to gain, or more than half of the members who decided. Already-recorded links to clarify: numbered member records 1 and 4. Other gaps listed above may also matter; these numbered records are not all the evidence needed.<details class="guideline-sources"><summary>Sources (12)</summary><ul>
 <li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li>
 <li><a href="#src-uk-5752817">HCP search: Sumiah Al-Azeib, 2025, reference 5752817</a></li>
 <li><a href="#src-member-tucker">Committee member list, p. 3</a></li>
@@ -422,7 +422,7 @@
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
 <li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li>
 <li><a href="#src-member-wootton">Committee member list, p. 4</a></li></ul></details></li>
-<li>What would move it to step 3: Records showing that no direct link remained among those who took part, and establishing at least one indirect link for a participating member or funder. Records to resolve: member blocks 1, 4, and 5.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
+<li>What would move it to step 3: Records showing that no direct link remained among those who took part, and establishing at least one indirect link for a participating member or funder. Already-recorded links to clarify: numbered member records 1, 4, and 5. Other gaps listed above may also matter; these numbered records are not all the evidence needed.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
 <li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li>
 <li><a href="#src-uk-5752817">HCP search: Sumiah Al-Azeib, 2025, reference 5752817</a></li>
 <li><a href="#src-member-tucker">Committee member list, p. 3</a></li>
@@ -436,7 +436,7 @@
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
 <li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li></ul></details></li>
-<li>What would move it to step 4: Complete records, no qualifying funder link, and proof that every member with a qualifying link stayed out of both the discussion and the decision; none may be a leader. Records to resolve: member blocks 1, 2, 3, 4, and 5.<details class="guideline-sources"><summary>Sources (18)</summary><ul>
+<li>What would move it to step 4: Complete records, no qualifying funder link, and proof that every member with a qualifying link stayed out of both the discussion and the decision; none may be a leader. Already-recorded links to clarify: numbered member records 1, 2, 3, 4, and 5. Other gaps listed above may also matter; these numbered records are not all the evidence needed.<details class="guideline-sources"><summary>Sources (18)</summary><ul>
 <li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li>
 <li><a href="#src-uk-5752817">HCP search: Sumiah Al-Azeib, 2025, reference 5752817</a></li>
 <li><a href="#src-member-hay">Committee member list, p. 2</a></li>

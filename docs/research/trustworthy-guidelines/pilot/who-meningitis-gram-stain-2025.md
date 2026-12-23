@@ -393,7 +393,7 @@
 <li><a href="#src-chair">PDF p. 114</a></li></ul></details></p><p>AskRigor assumes links reported for this guideline without dates fall in the years members were asked to report, unless other evidence rules this out.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li></ul></details></p>
 <ul>
-<li>What would move it to step 1: A record establishing a direct link for a panel leader, a funder that stands to gain, or more than half of the members who decided. Records to resolve: member blocks 2.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
+<li>What would move it to step 1: A record establishing a direct link for a panel leader, a funder that stands to gain, or more than half of the members who decided. Already-recorded links to clarify: numbered member records 2. Other gaps listed above may also matter; these numbered records are not all the evidence needed.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
 <li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
@@ -403,7 +403,7 @@
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
 <li><a href="#src-payer">PDF p. 8</a></li>
 <li><a href="#src-evidence">PDF p. 45</a></li></ul></details></li>
-<li>What would move it to step 2: Records establishing a direct link for a member who joined the discussion or decision. Records to resolve: member blocks 2.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
+<li>What would move it to step 2: Records establishing a direct link for a member who joined the discussion or decision. Already-recorded links to clarify: numbered member records 2. Other gaps listed above may also matter; these numbered records are not all the evidence needed.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
 <li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
@@ -417,7 +417,7 @@
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
-<li>What would move it to step 4: Complete records, no qualifying funder link, and proof that every member with a qualifying link stayed out of both the discussion and the decision; none may be a leader. Records to resolve: member blocks 2.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
+<li>What would move it to step 4: Complete records, no qualifying funder link, and proof that every member with a qualifying link stayed out of both the discussion and the decision; none may be a leader. Already-recorded links to clarify: numbered member records 2. Other gaps listed above may also matter; these numbered records are not all the evidence needed.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
 <li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
@@ -427,7 +427,7 @@
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
 <li><a href="#src-payer">PDF p. 8</a></li>
 <li><a href="#src-evidence">PDF p. 45</a></li></ul></details></li>
-<li>What would move it to step 5: Complete records establishing that no member or funder had a qualifying link. Records to resolve: member blocks 2.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
+<li>What would move it to step 5: Complete records establishing that no member or funder had a qualifying link. Already-recorded links to clarify: numbered member records 2. Other gaps listed above may also matter; these numbered records are not all the evidence needed.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
 <li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>

@@ -521,7 +521,7 @@
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li></ul></details></p>
 <ul>
-<li>What would move it to step 1: A record establishing a direct link for a panel leader, a funder that stands to gain, or more than half of the members who decided. Records to resolve: member blocks 2, 3, and 4.<details class="guideline-sources"><summary>Sources (18)</summary><ul>
+<li>What would move it to step 1: A record establishing a direct link for a panel leader, a funder that stands to gain, or more than half of the members who decided. Already-recorded links to clarify: numbered member records 2, 3, and 4. Other gaps listed above may also matter; these numbered records are not all the evidence needed.<details class="guideline-sources"><summary>Sources (18)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
@@ -554,7 +554,7 @@
 <li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
 <li><a href="#src-cade-mayoly">Mayoly company description</a></li>
 <li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li></ul></details></li>
-<li>What would move it to step 3: Records showing that no direct link remained among those who took part, and establishing at least one indirect link for a participating member or funder. Records to resolve: member blocks 1, 2, 3, 4, and 5.<details class="guideline-sources"><summary>Sources (25)</summary><ul>
+<li>What would move it to step 3: Records showing that no direct link remained among those who took part, and establishing at least one indirect link for a participating member or funder. Already-recorded links to clarify: numbered member records 1, 2, 3, 4, and 5. Other gaps listed above may also matter; these numbered records are not all the evidence needed.<details class="guideline-sources"><summary>Sources (25)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
@@ -594,7 +594,7 @@
 <li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
 <li><a href="#src-cade-mayoly">Mayoly company description</a></li>
 <li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li></ul></details></li>
-<li>What would move it to step 5: Complete records establishing that no member or funder had a qualifying link. Records to resolve: member blocks 1, 2, 3, 4, and 5.<details class="guideline-sources"><summary>Sources (25)</summary><ul>
+<li>What would move it to step 5: Complete records establishing that no member or funder had a qualifying link. Already-recorded links to clarify: numbered member records 1, 2, 3, 4, and 5. Other gaps listed above may also matter; these numbered records are not all the evidence needed.<details class="guideline-sources"><summary>Sources (25)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>

@@ -294,7 +294,7 @@
 <li><a href="#src-fund">Role of the funder/sponsor, pp. E8–E9</a></li>
 <li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li>
 <li><a href="#src-search">Evidence report, Methods, p. E3</a></li></ul></details></li>
-<li>What would move it to step 3: Records showing that no direct link remained among those who took part, and establishing at least one indirect link for a participating member or funder. Records to resolve: member blocks 1 and 3.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
+<li>What would move it to step 3: Records showing that no direct link remained among those who took part, and establishing at least one indirect link for a participating member or funder. Already-recorded links to clarify: numbered member records 1 and 3. Other gaps listed above may also matter; these numbered records are not all the evidence needed.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
 <li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
@@ -308,7 +308,7 @@
 <li><a href="#src-fund">Role of the funder/sponsor, pp. E8–E9</a></li>
 <li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li>
 <li><a href="#src-search">Evidence report, Methods, p. E3</a></li></ul></details></li>
-<li>What would move it to step 4: Complete records, no qualifying funder link, and proof that every member with a qualifying link stayed out of both the discussion and the decision; none may be a leader. Records to resolve: member blocks 1 and 3.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
+<li>What would move it to step 4: Complete records, no qualifying funder link, and proof that every member with a qualifying link stayed out of both the discussion and the decision; none may be a leader. Already-recorded links to clarify: numbered member records 1 and 3. Other gaps listed above may also matter; these numbered records are not all the evidence needed.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
 <li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
@@ -322,7 +322,7 @@
 <li><a href="#src-fund">Role of the funder/sponsor, pp. E8–E9</a></li>
 <li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li>
 <li><a href="#src-search">Evidence report, Methods, p. E3</a></li></ul></details></li>
-<li>What would move it to step 5: Complete records establishing that no member or funder had a qualifying link. Records to resolve: member blocks 1 and 3.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
+<li>What would move it to step 5: Complete records establishing that no member or funder had a qualifying link. Already-recorded links to clarify: numbered member records 1 and 3. Other gaps listed above may also matter; these numbered records are not all the evidence needed.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
 <li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>

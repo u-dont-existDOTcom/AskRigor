@@ -3988,7 +3988,7 @@
 <li><a href="#src-may-roster-16">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-acknowledged-panel">Executive summary, PDF p. 11</a></li></ul></details></p>
 <ul>
-<li>What would move it to step 1: A record establishing a direct link for a panel leader, a funder that stands to gain, or more than half of the members who decided. Records to resolve: member blocks 2, 4, 7, 10, 12, 14, and 16.<details class="guideline-sources"><summary>Sources (81)</summary><ul>
+<li>What would move it to step 1: A record establishing a direct link for a panel leader, a funder that stands to gain, or more than half of the members who decided. Already-recorded links to clarify: numbered member records 2, 4, 7, 10, 12, 14, and 16. Other gaps listed above may also matter; these numbered records are not all the evidence needed.<details class="guideline-sources"><summary>Sources (81)</summary><ul>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-2">Participant form, PDF p. 32</a></li>
 <li><a href="#src-form-16-38-7">ASH participant declaration, PDF p. 38</a></li>
