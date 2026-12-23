@@ -226,84 +226,216 @@
       "access": "opened",
       "date": "2026-12-23",
       "memberRecord": "context"
+    },
+    "process-comparator": {
+      "url": "https://www.uspreventiveservicestaskforce.org/home/getfilebytoken/RrE4_peSk5zVH3cCf77at3",
+      "page": "Evidence report Methods, p. E3",
+      "quote": "Randomized clinical trials (RCTs) comparing screening with no screening were eligible",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-databases": {
+      "url": "https://www.uspreventiveservicestaskforce.org/home/getfilebytoken/RrE4_peSk5zVH3cCf77at3",
+      "page": "Evidence report Methods p. E2",
+      "quote": "PubMed/MEDLINE, EMBASE, and the Cochrane Library",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-selection": {
+      "url": "https://www.uspreventiveservicestaskforce.org/home/getfilebytoken/RrE4_peSk5zVH3cCf77at3",
+      "page": "Evidence report Methods p. E3",
+      "quote": "Two investigators independently reviewed titles, abstracts, and full-text articles using prespecified eligibility criteria",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-grade": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/intimate-partner-violence-and-abuse-of-elderly-and-vulnerable-adults-screening",
+      "page": "Recommendation summary",
+      "quote": "Grade B",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-burden": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/intimate-partner-violence-and-abuse-of-elderly-and-vulnerable-adults-screening",
+      "page": "Interventions",
+      "quote": "Effective multicomponent interventions were delivered over multiple sessions",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-balance": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/intimate-partner-violence-and-abuse-of-elderly-and-vulnerable-adults-screening",
+      "page": "USPSTF Assessment",
+      "quote": "Based on available evidence reporting no adverse effects, the magnitude of the overall harms of screening and interventions for IPV can be bounded as no greater than small.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-authors": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/intimate-partner-violence-and-abuse-of-elderly-and-vulnerable-adults-screening",
+      "page": "Authors of the Recommendation Statement",
+      "quote": "The authors of this recommendation statement include Task Force members serving at the time of publication and former members who made significant contributions to the recommendation.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-recusals": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/intimate-partner-violence-and-abuse-of-elderly-and-vulnerable-adults-screening",
+      "page": "Conflict of Interest Disclosures",
+      "quote": "No Task Force members had a level 3 COI recusal from this topic.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-honoraria": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/intimate-partner-violence-and-abuse-of-elderly-and-vulnerable-adults-screening",
+      "page": "Conflict of Interest Disclosures",
+      "quote": "All members of the USPSTF receive travel reimbursement and an honorarium for participating in USPSTF meetings.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-drafting": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/intimate-partner-violence-and-abuse-of-elderly-and-vulnerable-adults-screening",
+      "page": "Role of the Funder/Sponsor",
+      "quote": "the writing and preparation of the final recommendation statement",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-outside-review": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/intimate-partner-violence-and-abuse-of-elderly-and-vulnerable-adults-screening",
+      "page": "Role of the Funder/Sponsor",
+      "quote": "coordination of expert review and public comment of the draft evidence report and draft recommendation statement",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-manual-link": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/intimate-partner-violence-and-abuse-of-elderly-and-vulnerable-adults-screening",
+      "page": "USPSTF Assessment",
+      "quote": "For more details on the methods the USPSTF uses to determine the net benefit, see the USPSTF Procedure Manual.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-update-trigger": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/sites/default/files/2023-11/procedure-manual-2023.pdf",
+      "page": "§2.6 PDF p. 22",
+      "quote": "New evidence has potential to change recommendation grade",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-update-audit": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/sites/default/files/2023-11/procedure-manual-2023.pdf",
+      "page": "§2.6 PDF p. 22",
+      "quote": "A regular audit of information sources is conducted to locate newly published research and/or guidelines that are relevant to topics in the Task Force portfolio.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
     }
   },
   "checks": {
     "scope": {
       "status": "Documented",
-      "reason": "The statement describes the screening, what it was compared with and who it was for. This page covers only the group named above.",
+      "reason": "The statement identifies women of reproductive age, including pregnant and postpartum people, and screening for intimate partner violence; the evidence review explicitly compares screening with no screening.",
       "refs": [
         "rec",
-        "search"
+        "process-comparator"
       ]
     },
     "search": {
       "status": "Documented",
-      "reason": "The review explains which studies qualified, how the reviewers searched and when they last checked for new studies.",
+      "reason": "The evidence report names its databases, specifies eligible trials and gives the last surveillance date (21 March 2025).",
       "refs": [
+        "process-databases",
+        "process-selection",
         "search"
       ]
     },
     "outcomes": {
       "status": "Documented",
-      "reason": "The statement distinguishes screening from follow-up support with several parts. It says where evidence about harms is missing.",
+      "reason": "The panel weighs reduction in future abuse and harms of screening and intervention; it describes the multiple sessions needed for effective support and judges a moderate net benefit.",
       "refs": [
         "outcomes",
-        "search"
+        "process-burden",
+        "process-balance",
+        "certainty"
       ]
     },
     "certainty": {
       "status": "Documented",
-      "reason": "The panel gives a grade and says how sure it is about the balance of benefits and harms.",
+      "reason": "The statement gives a grade B recommendation and separately says the panel has moderate certainty in its assessment of net benefit.",
       "refs": [
-        "rec",
+        "process-grade",
         "certainty"
       ]
     },
     "values": {
       "status": "Unclear",
-      "reason": "The panel considered public comments. AskRigor could not tell who spoke for the people affected by this question or which priorities they were asked about.",
+      "reason": "The statement describes comments on the draft, but AskRigor could not establish which input came from affected people or carers and how their priorities shaped the trade-off.",
       "refs": [
         "comments"
       ]
     },
     "interests": {
-      "status": "Unclear",
-      "reason": "The statement names the panel. It does not give every form date, every person’s interests or how every interest was handled.",
+      "status": "Documented",
+      "reason": "The statement lists all 17 members, reports honoraria and travel, identifies one member’s additional grant disclosure and says there were no other disclosures.",
       "refs": [
-        "disclosures",
-        "period"
+        "roster-silverstein",
+        "process-honoraria",
+        "lee",
+        "disclosures"
       ]
     },
     "voting": {
       "status": "Unclear",
-      "reason": "The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice.",
+      "reason": "The maker says nobody had a level 3 recusal, but the author list includes current and former members; AskRigor could not establish exactly who was eligible to decide this recommendation.",
       "refs": [
-        "vote",
-        "disclosures"
+        "process-authors",
+        "process-recusals",
+        "vote"
       ]
     },
     "funding": {
       "status": "Falls short",
-      "reason": "AHRQ supported operations and commissioned the evidence review. It helped develop and write the statement but had no role in final approval. Its drafting role goes beyond financial support.",
+      "reason": "AHRQ supported the Task Force and helped write and prepare the recommendation; the statement also says AHRQ had no role in final approval. Drafting goes beyond financial support.",
       "refs": [
         "fund",
+        "process-drafting",
         "approval"
-      ]
+      ],
+      "notTrueBasis": {
+        "kind": "the record says so",
+        "part": "the maker explicitly describes funder participation in drafting",
+        "refs": [
+          "fund",
+          "process-drafting",
+          "approval"
+        ]
+      }
     },
     "review": {
       "status": "Unclear",
-      "reason": "The statement reports comments from the public. AskRigor could not establish how outside reviewers’ disagreements were handled.",
+      "reason": "The statement reports actual public comments and AHRQ’s coordination of expert review, but AskRigor did not establish the rule used to settle disagreements on this advice.",
       "refs": [
-        "comments"
+        "comments",
+        "process-outside-review"
       ]
     },
     "currency": {
-      "status": "Unclear",
-      "reason": "The edition and the date when the evidence was checked for changes are public. The Task Force usually updates its advice every five years. That gives no date for the next review of this edition.",
+      "status": "Documented",
+      "reason": "The current Task Force recommendation follows its stated process of aiming to update topics every five years, supported by a regular audit and earlier review when evidence may change the grade.",
       "refs": [
-        "search",
-        "updates"
+        "process-manual-link",
+        "updates",
+        "process-update-audit",
+        "process-update-trigger"
       ]
     }
   },
@@ -461,7 +593,12 @@
       "ties": [
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Abbott Laboratories"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Abbott Laboratories"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Abbott Laboratories",
           "purpose": "CMS reports food and beverage, $92.60 for FREESTYLE LIBRE 3. The listed product is a glucose sensor, outside this screening question.",
           "dates": "11/08/2024",
@@ -568,7 +705,12 @@
       "ties": [
         {
           "kind": "other",
-          "readerPayers": {"names": ["US National Institute on Aging"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "US National Institute on Aging"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "US National Institute on Aging",
           "purpose": "Public research grants reported outside the submitted work.",
           "dates": "At publication; the declaration does not give a payment date.",
@@ -623,7 +765,12 @@
       "ties": [
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Janssen Pharmaceuticals, Inc"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Janssen Pharmaceuticals, Inc"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Janssen Pharmaceuticals, Inc",
           "purpose": "CMS reports food and beverage, $18.10 for XARELTO. The listed product is an anticoagulant, outside this screening question.",
           "dates": "01/16/2024",
@@ -857,14 +1004,14 @@
     },
     {
       "group": "askrigor",
-      "text": "The panel considered public comments. AskRigor could not tell who spoke for the people affected by this question or which priorities they were asked about.",
+      "text": "input from affected people or carers and how it affected the decision remain unconfirmed",
       "refs": [
         "comments"
       ],
       "checks": [
         "values"
       ],
-      "short": "whose priorities were sought among affected patients"
+      "short": "input from affected people or carers and how it affected the decision remain unconfirmed"
     },
     {
       "group": "maker",
@@ -880,26 +1027,28 @@
     },
     {
       "group": "askrigor",
-      "text": "The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice.",
+      "text": "who was eligible to decide this recommendation remains unconfirmed",
       "refs": [
-        "vote",
-        "disclosures"
+        "process-authors",
+        "process-recusals",
+        "vote"
       ],
       "checks": [
         "voting"
       ],
-      "short": "the final voter and withdrawal list"
+      "short": "who was eligible to decide this recommendation remains unconfirmed"
     },
     {
       "group": "askrigor",
-      "text": "The statement reports comments from the public. AskRigor could not establish how outside reviewers’ disagreements were handled.",
+      "text": "the rule used to resolve disagreements during review remains unconfirmed",
       "refs": [
-        "comments"
+        "comments",
+        "process-outside-review"
       ],
       "checks": [
         "review"
       ],
-      "short": "how outside reviewers’ disagreements were handled"
+      "short": "the rule used to resolve disagreements during review remains unconfirmed"
     },
     {
       "group": "maker",
@@ -963,5 +1112,6 @@
   "readerNonCompanyPayers": [
     "US National Institute on Aging"
   ],
-  "unreadForms": "not obtained"
+  "unreadForms": "not obtained",
+  "processCheckDate": "2026-12-23"
 }
