@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AtlasPublicationView, DossierPublicationJob } from "@askrigor/evidence-repository";
+import * as recording from "../apps/research-mcp/src/research-call-recording.js";
+import * as publicationJobs from "../apps/research-mcp/src/findings/dossier-publication-jobs.js";
+import { createAskRigorHttpServer } from "../apps/research-mcp/src/server.js";
 import { researchDossierDigest } from "../apps/research-mcp/src/findings/dossier.js";
 import {
   recordMissingDossier, runDossierPublicationJob, startDossierPublicationJobs, type DossierPublicationWorker,
@@ -58,6 +61,45 @@ function scenario() {
 afterEach(() => { vi.useRealTimers(); });
 
 describe("server publication after the research client disconnects", () => {
+  it.each(["contributor", "owner"] as const)("applies the developer review rule in the %s worker", async route => {
+    const { deps, job, row } = scenario();
+    job.route = route;
+    const releasePairedCard = vi.fn(async () => ({ status: "published", findings: [row] }));
+    // Capture the real HTTP worker callback. No listening socket, sweeps or database operations.
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", job.accountKey);
+    vi.stubEnv("ASKRIGOR_RESEARCH_ACCESS_ENABLED", "true");
+    vi.stubEnv("ASKRIGOR_RESEARCH_ACCESS_DATABASE_URL", "postgresql://localhost:1/synthetic");
+    vi.stubEnv("ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL", Buffer.alloc(32, 1).toString("base64url"));
+    const sweep = vi.spyOn(recording, "startResearchCallRecordSweep").mockImplementation(() =>
+      setInterval(() => {}, 60000).unref());
+    const worker = vi.spyOn(publicationJobs, "startDossierPublicationJobs").mockReturnValue({ stop: vi.fn() });
+    let server: ReturnType<typeof createAskRigorHttpServer> | undefined;
+    try {
+      server = createAskRigorHttpServer({ publicServerEnabled: true, automaticDossiers: true,
+        researchDossiers: deps.store as never, researchDossierPublisher: { publish: vi.fn() } as never,
+        atlasReview: { releasePairedCard } as never });
+      expect(worker).toHaveBeenCalledOnce();
+      const releaseCard = worker.mock.calls[0]![0].releaseCard!;
+      const outcome = await runDossierPublicationJob({ ...deps, releaseCard });
+      expect(deps.verify).toHaveBeenCalledOnce();
+      if (route === "contributor") {
+        expect(outcome).toBe("card_pending");
+        expect(deps.onAlert).toHaveBeenCalledWith(expect.objectContaining({ stage: "card_held" }));
+        expect(releasePairedCard).not.toHaveBeenCalled();
+        expect(deps.verifyFinding).not.toHaveBeenCalled();
+      } else {
+        expect(outcome).toBe("verified");
+        expect(releasePairedCard).toHaveBeenCalledOnce();
+        expect(deps.verifyFinding).toHaveBeenCalledOnce();
+      }
+    } finally {
+      server?.close();
+      worker.mockRestore();
+      sweep.mockRestore();
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("never even claims a job in an evaluation or when disabled", async () => {
     const { deps } = scenario();
     expect(await runDossierPublicationJob({ ...deps, blind: true })).toBe("idle");

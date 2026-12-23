@@ -1537,6 +1537,16 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
       assert((await publisher.publish(await copy(subjectKey, candidate))).outcome === "account_refused",
         `SUPPLEMENT_${name}_ACCEPTED`);
     }
+    // A developer's private finalization omits the automatic grant stamp even
+    // when the account has contributor permission. No job or copy may follow.
+    const privateDev = await probe("private-dev", p => {
+      delete p.stamp.publication_epoch;
+      delete p.stamp.research_started_at;
+    });
+    const devJobs = await admin.query(`SELECT 1 FROM ${SCHEMA}.dossier_publication_jobs WHERE version_id = $1`,
+      [privateDev]);
+    assert(devJobs.rowCount === 0 && (await publisher.publish(await copy(subjectKey, privateDev))).outcome === "account_refused",
+      "UNSTAMPED_DEVELOPER_JOB_OR_COPY");
     const comparison = await probe("prior", (value) => {
       value.topic = { key: "prospective-deferred", name: "Prospective deferred", other_names: [], related: [] };
       value.forms = ["form-deferred"];
@@ -1574,6 +1584,9 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
       p.stamp.finalized_at = p.stamp.research_started_at.slice(0, 19) + ".000Z";
     };
     const ownerNew = await probe("owner", ordinaryOwner, ownKey);
+    const ownerJobs = await admin.query(`SELECT 1 FROM ${SCHEMA}.dossier_publication_jobs WHERE version_id = $1`,
+      [ownerNew]);
+    assert(ownerJobs.rowCount === 1, "OWNER_JOB_MISSING");
     const exact = await copy(ownKey, ownerNew);
     const autoOwner = await publisher.publish(exact);
     assert(autoOwner.outcome === "published" && autoOwner.state === "shown" &&

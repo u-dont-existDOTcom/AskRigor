@@ -27,6 +27,8 @@ import { ruleReply } from "./helpers/atlas-person-fixtures.js";
 import { AtlasReview } from "../apps/research-mcp/src/findings/atlas-review.js";
 import {
   RESEARCH_DOSSIER_SHAPE,
+  RESEARCH_DOSSIER_REQUEST,
+  automaticDossierRequest,
   checkResearchDossier,
   researchDossierDigest,
   researchDossierFromCall,
@@ -812,9 +814,52 @@ describe("finalize_research saves the dossier of a free contributor's research",
         expect(verified).toMatchObject({ ok: true, kind: "finalization", claims: { target: researchTargetDigest(target) } });
         return value;
       };
-      return { run, publications, store, epoch, started, reading, queue, receipts, registered,
+      return { run, publications, store, epoch, started, reading, queue, receipts, registered, service, accountKey,
         positions: () => cards.publishedPositions([findingsCardDigest(card)]) };
     }
+
+    it.each(["contributor", "owner"] as const)("plans for a developer with %s permission", async route => {
+      const { store, service, accountKey } = await runFixture(route);
+      vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", accountKey);
+      try {
+        let manage: ((input: unknown, extra?: unknown) => Promise<CallToolResult>) | undefined;
+        registerTools({
+          registerTool: (name: string, _config: unknown, execute: typeof manage) => {
+            if (name === "manage_research_access") manage = execute;
+          },
+        } as unknown as McpServer, { researchAccessRequired: true, mcpSurface: "/mcp/claude",
+          researchContributorAccessService: service, automaticDossiers: true, researchDossiers: store });
+        const result = await manage!({ action: "plan_research", later_inputs: { researchMenu: {
+          research_target: target, steering_could_help: false, steering_choice: "none",
+          tasks: [{ task: "Search velorin trials", kind: "study_search", could_change: "confidence" }],
+        } } }, { authInfo: { token: "synthetic-token", clientId: "synthetic-client", scopes: ["research:use"],
+          expiresAt: Math.floor(Date.now() / 1000) + 60, extra: { subject: "auth0|free" } } });
+        expect(result.isError, JSON.stringify(result.content)).not.toBe(true);
+        const instruction = route === "owner" ? automaticDossierRequest("owner") : RESEARCH_DOSSIER_REQUEST;
+        expect(result.structuredContent).toMatchObject({ research_dossier_request: { instruction } });
+        expect(JSON.stringify(result.content)).not.toContain(automaticDossierRequest("contributor"));
+      } finally { vi.unstubAllEnvs(); }
+    });
+
+    it.each(["contributor", "owner"] as const)("finalizes for a developer with %s permission", async route => {
+      const fixture = await runFixture(route);
+      vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", fixture.accountKey);
+      try {
+        const result = await fixture.run(complete());
+        expect(result.research_dossier.status).toBe("saved");
+        const [version] = fixture.store.snapshot();
+        const payload = fixture.store.versionPayload(version!.versionId);
+        if (route === "contributor") {
+          expect(fixture.publications.snapshot()).toEqual([]);
+          // The database enqueues only versions with a current publication epoch.
+          expect(payload).not.toHaveProperty("stamp.publication_epoch");
+          expect(payload).not.toHaveProperty("stamp.research_started_at");
+        } else {
+          expect(payload).toMatchObject({ stamp: { publication_epoch: fixture.epoch } });
+          expect(fixture.publications.snapshot()).toMatchObject([{ state: "shown", accepted: false }]);
+        }
+      } finally { vi.unstubAllEnvs(); }
+    });
 
     it.each([
       { route: "owner", work: "some", safety: false, marks: [] },
