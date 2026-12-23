@@ -245,16 +245,6 @@
       "access": "opened",
       "memberRecord": "external"
     },
-    "chelmow-acog-copy": {
-      "url": "https://obgynboardpass.com/wp-content/uploads/2024/06/CPG-1-Osteoporosis-Prevention-Screening-and-Diagnosis.pdf#page=1",
-      "makerUrl": "https://doi.org/10.1097/AOG.0000000000004514",
-      "page": "ACOG clinical practice guideline, p. 494, publicly available labelled copy",
-      "quote": "in collaboration with David Chelmow, MD; Catherine T. Witkop, MD, MPH; and JoAnn V. Pinkerton, MD.",
-      "depth": "extract",
-      "access": "labelled copy",
-      "date": "2026-12-23",
-      "memberRecord": "external"
-    },
     "bio-li": {
       "url": "https://www.uspreventiveservicestaskforce.org/uspstf/announcements/us-preventive-services-task-force-announces-appointment-three-new-members",
       "page": "USPSTF appointment announcement, 12 January 2021",
@@ -272,6 +262,15 @@
       "depth": "extract",
       "access": "indexed extract",
       "memberRecord": "maker"
+    },
+    "chelmow-acog-authors": {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34412075/",
+      "page": "PubMed 34412075, author list",
+      "date": "2026-12-23",
+      "quote": "David Chelmow; Catherine T Witkop; JoAnn V Pinkerton",
+      "depth": "extract",
+      "access": "indexed extract",
+      "memberRecord": "external"
     }
   },
   "checks": {
@@ -467,7 +466,7 @@
         {
           "kind": "other",
           "payer": "Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists",
-          "purpose": "The two disclosed chair offices involved development of practice guidelines related to osteoporosis. These are related society offices, not a personal payment or a study role; the 2021 ACOG guideline credits collaboration but does not expressly name him on its writing team.",
+          "purpose": "The two disclosed chair offices involved development of practice guidelines related to osteoporosis. These are related society offices, not a personal payment or a study role; PubMed lists him alongside two other named contributors to the 2021 ACOG guideline, but does not expressly identify his writing-team role.",
           "dates": "Committee roles disclosed January 2025; role dates not specified.",
           "inField": "yes",
           "inPeriod": "unknown",
@@ -476,7 +475,7 @@
           "refs": [
             "chelmow",
             "chelmow-acog-2021",
-            "chelmow-acog-copy",
+            "chelmow-acog-authors",
             "acog-screening-2021"
           ],
           "provenance": "guideline declaration",
@@ -493,14 +492,14 @@
         {
           "records": [
             "chelmow-acog-2021",
-            "chelmow-acog-copy"
+            "chelmow-acog-authors"
           ],
           "text": "The USPSTF disclosure names ACOG guideline work on osteoporosis, and the ACOG publication identifies David Chelmow with that same work; this does not establish a writing-team role.",
           "refs": [
             "roster-nicholson",
             "chelmow",
             "chelmow-acog-2021",
-            "chelmow-acog-copy"
+            "chelmow-acog-authors"
           ]
         }
       ]
@@ -921,11 +920,11 @@
         ]
       },
       {
-        "text": "The 2021 ACOG guideline credits David Chelmow as a collaborator. Its summary describes a writing team composed of two obstetrics and gynecology specialists and an external subject-matter expert, but the public text checked does not expressly identify him as a member of the writing team. USPSTF records its screening recommendation at age 65.",
+        "text": "PubMed lists David Chelmow alongside Catherine T Witkop and JoAnn V Pinkerton on the 2021 ACOG guideline. Its summary describes a writing team composed of two obstetrics and gynecology specialists and an external subject-matter expert, but the official record checked does not expressly identify him as a member of the writing team. USPSTF records its screening recommendation at age 65.",
         "refs": [
           "chelmow",
           "chelmow-acog-2021",
-          "chelmow-acog-copy",
+          "chelmow-acog-authors",
           "acog-screening-2021"
         ]
       }
@@ -942,7 +941,7 @@
         "text": "His specific participation on another guideline writing team was not established; the disclosed chair offices are recorded separately.",
         "refs": [
           "chelmow",
-          "chelmow-acog-copy"
+          "chelmow-acog-authors"
         ]
       }
     ]

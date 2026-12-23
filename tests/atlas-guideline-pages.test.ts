@@ -416,7 +416,7 @@ describe("the words and payment lists readers see", () => {
         if (e === esge) {
           expect(evidence).toContain("2 panel members");
           expect(evidence).toContain("Personal payments related to this advice");
-          expect(evidence).toContain("Medtronic supplied CADe devices");
+          expect(evidence).toContain("announcement identifies GI Genius as a computer-aided detection device for colorectal polyps");
           expect(evidence).toContain("within the reporting years");
         } else {
           expect(evidence).toContain("Personal payments unrelated to this advice");
@@ -1159,7 +1159,7 @@ it("omits the totals-and-currencies explanation when there are no addable amount
 it("distinguishes the credited collaboration from unestablished writing-team membership", () => {
   const e = readGuidelines().find(e => e.slug === "uspstf-osteoporosis-age-65-2025")!;
   for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
-    expect(page).toMatch(/credits (David Chelmow|a panel member) as a collaborator/u);
+    expect(page).toMatch(/PubMed lists (David Chelmow|a panel member) alongside Catherine T Witkop and JoAnn V Pinkerton/u);
     expect(page).toContain("does not expressly identify him as a member of the writing team");
     expect(page).not.toContain("names him as a coauthor of the 2021 ACOG guideline");
   }
@@ -1268,4 +1268,13 @@ it("distinguishes the guideline maker’s declaration register from an outside p
   e.sources.record!.memberRecord = "external";
   e.people[0]!.ties[0]!.checkedAgainst = "External payment record";
   expect(renderMarkdown(e)).toContain("The record does not say whether the member declared this link.");
+});
+
+it("uses official records rather than the two third-party copies", () => {
+  const esge = readGuidelines().find(e => e.slug === "esge-2025-colonoscopy-polyp-detection")!;
+  const osteoporosis = readGuidelines().find(e => e.slug === "uspstf-osteoporosis-age-65-2025")!;
+  expect(esge.sources["cade-evidence-device"]).toBeUndefined();
+  expect(esge.sources["cade-medtronic-device"]!.quote).toContain("identify colorectal polyps");
+  expect(osteoporosis.sources["chelmow-acog-copy"]).toBeUndefined();
+  expect(osteoporosis.sources["chelmow-acog-authors"]!.quote).toContain("David Chelmow; Catherine T Witkop; JoAnn V Pinkerton");
 });

@@ -244,22 +244,12 @@
       "access": "opened",
       "memberRecord": "external"
     },
-    "cade-evidence-device": {
-      "url": "https://www.scribd.com/document/904667813/Soleymanjahi-Et-Al-2024-Artificial-Intelligence-Assisted-Colonoscopy-for-Polyp-Detection",
-      "makerUrl": "https://doi.org/10.7326/ANNALS-24-00981",
-      "page": "Soleymanjahi et al. 2024, CADe platform sensitivity analysis, public labelled text copy",
-      "quote": "compared with studies using GI Genius",
-      "depth": "extract",
-      "access": "labelled copy",
-      "date": "2026-12-23",
-      "memberRecord": "context"
-    },
     "cade-medtronic-device": {
       "url": "https://news.medtronic.com/2021-04-12-U-S-FDA-Grants-De-Novo-Clearance-for-First-and-Only-Artificial-Intelligence-System-for-Colonoscopy-Medtronic-Launches-GI-Genius-TM-Intelligent-Endoscopy-Module",
       "page": "Medtronic, 12 April 2021 product announcement title",
-      "quote": "Medtronic Launches GI Genius™ Intelligent Endoscopy Module",
+      "quote": "commercially available computer-aided detection (CADe) system using artificial intelligence (AI) to identify colorectal polyps.",
       "depth": "extract",
-      "access": "opened",
+      "access": "indexed extract",
       "date": "2026-12-23",
       "memberRecord": "context"
     },
@@ -509,7 +499,7 @@
         {
           "kind": "personal",
           "payer": "Medtronic, Olympus, Cosmo IMD and Odin Vision",
-          "purpose": "Consultancy fees. Medtronic supplied CADe devices in the shared evidence base: the cited 2024 review includes GI Genius studies and Medtronic announced its launch in 2021. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer.",
+          "purpose": "Consultancy fees. Medtronic’s 2021 announcement identifies GI Genius as a computer-aided detection device for colorectal polyps, the subject of this advice. The cited 2024 review was not checked for individual products in an official full-text source. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer.",
           "dates": "Disclosed in 2025 report; payment dates not supplied.",
           "inField": "yes",
           "inPeriod": "unknown",
@@ -518,7 +508,6 @@
           "refs": [
             "antonelli",
             "rules",
-            "cade-evidence-device",
             "cade-medtronic-device",
             "cade-esge-review-ref"
           ],
@@ -528,10 +517,9 @@
             "window": "unknown"
           },
           "countingNote": {
-            "text": "The quoted review and dated company announcement establish why at least one named payer is in the field; they do not establish the subject of the individual consulting work.",
+            "text": "The company’s dated product announcement establishes why at least one named payer is in the field; the review citation does not identify individual products or the subject of the member’s consulting work.",
             "refs": [
               "cade-esge-review-ref",
-              "cade-evidence-device",
               "cade-medtronic-device",
               "antonelli"
             ]
@@ -605,7 +593,7 @@
         {
           "kind": "personal",
           "payer": "Fujifilm, Pentax, Medtronic and Norgine, among others",
-          "purpose": "Speaker and consultancy fees; research grants are also listed but their recipient is not specified. Medtronic supplied CADe devices in the shared evidence base: the cited 2024 review includes GI Genius studies and Medtronic announced its launch in 2021. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer.",
+          "purpose": "Speaker and consultancy fees; research grants are also listed but their recipient is not specified. Medtronic’s 2021 announcement identifies GI Genius as a computer-aided detection device for colorectal polyps, the subject of this advice. The cited 2024 review was not checked for individual products in an official full-text source. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer.",
           "dates": "Reported 2025; payment dates absent.",
           "inField": "yes",
           "inPeriod": "unknown",
@@ -614,7 +602,6 @@
           "refs": [
             "bisschops",
             "rules",
-            "cade-evidence-device",
             "cade-medtronic-device",
             "cade-esge-review-ref"
           ],
@@ -624,10 +611,9 @@
             "window": "unknown"
           },
           "countingNote": {
-            "text": "The quoted review and dated company announcement establish why at least one named payer is in the field; they do not establish the subject of the individual consulting work.",
+            "text": "The company’s dated product announcement establishes why at least one named payer is in the field; the review citation does not identify individual products or the subject of the member’s consulting work.",
             "refs": [
               "cade-esge-review-ref",
-              "cade-evidence-device",
               "cade-medtronic-device",
               "bisschops"
             ]
