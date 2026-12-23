@@ -1861,14 +1861,27 @@ sizes or declarations, prepare a new checked revision before publication.
 
 Rollback by restoring the previous setting and restarting the service. Verify
 dossier routes are closed. The earlier image ignores the additive entry
-points. Leave saved research intact. Remove a designation if consent ends.
+points. Leave saved research intact. Before removing a designation, check
+the withdrawal effects below. Removing it is a separate action from rollback.
 
 ## Prospective automatic publication (#477)
 
 Follow [the release and rollback checklist](../../docs/automatic-dossier-acceptance.md).
 Migrate through 0077 first and provision both roles. The optional supplement applies to new work
 within the current authorization interval. The existing owner designation and the new permission
-table must agree. Keep the explicit, exact-version route available. The setting
-`ASKRIGOR_PUBLIC_DOSSIERS=automatic` enables the forms and the HTTP service worker. Reverting to
-`owner` stops new automated work while retaining the explicit action. Never drop authorizations
-or withdrawals as a rollback. Check actual public pages after every transition.
+table must agree. Migration 0073 enrolls eligible designated accounts in automatic
+publication. Adding a designation later also enrolls an eligible account or changes a
+contributor grant to the owner route. An earlier choice of off stays off. Verify the
+owner's standing permission before either step. With `ASKRIGOR_PUBLIC_DOSSIERS=automatic`,
+new qualifying research can appear without a save request, including routine results
+and findings of no effect. It stays unreviewed until a separate review.
+
+Removing a designation with an active owner grant withdraws that permission. It erases
+unaccepted copies, including held ones, and withdraws their paired findings. Accepted
+copies can stay public detached from the account. Verify the pages and links before
+and after removal. Reinstating the designation does not restore erased copies.
+
+Automatic mode enables enrollment and the HTTP worker. Reverting to `owner` pauses
+automatic publication and keeps existing pages, account withdrawal and explicit review
+of an exact version available. Preserve authorizations and withdrawals during rollback.
+Check actual public pages after every transition.

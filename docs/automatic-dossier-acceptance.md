@@ -4,6 +4,18 @@ This is a release checklist for #477. A successful migration, a private dossier 
 
 ## Before enabling
 
+Check the owner's standing permission before applying 0073 or adding a designation.
+Migration 0073 enrolls eligible designated accounts automatically. A later designation
+also enrolls an eligible account, including one with a contributor grant. An earlier
+choice of off stays off. In automatic mode, qualifying new research can then appear
+without a save request, including routine results and findings of no effect. Check
+that the copy carries the unreviewed label until someone reviews it.
+
+Removing a designation while the owner grant is active withdraws that permission.
+It erases unaccepted copies, including held ones, and withdraws their paired findings.
+Accepted copies can remain public without the account link. Verify those effects on
+test data. Keep the designation in place for a temporary rollback.
+
 1. Record the revision, previous settings, approved release window, and rollback image. Apply the forward migrations through 0077, including the exact-version owner actions in 0068. Provision both research roles. Verify the restricted reader view and that neither the reader nor anonymous sessions can list permissions, private versions, jobs or account history.
 2. Verify the designated owner through the existing operator-only designation procedure. An ordinary developer flag is insufficient. Do not enable a generic v6 public notice. Keep existing records private. For other contributors, show the optional v7 supplement in account settings. Only a new, explicit agreement authorizes future dossiers. A planning preference or overall privacy setting cannot supply consent.
 3. Confirm private saving, the findings library, its review inbox, the signed-out Atlas origin, the privacy reader and the existing conflict check are functioning under the approved operating policy. A disabled reader is a failed precondition. Do not enable a paid service for this check. Do not substitute a client assertion for required independent readings.
@@ -53,4 +65,4 @@ Warm the registration search cache in a second process. Withdraw an unreviewed c
 
 ## Rollback
 
-Stop new automatic starts by returning the switch to its prior value and restarting the affected services. The `owner` setting keeps the explicit review path and existing displayed dossiers. Turn public dossiers off to remove the dossier pages from service if necessary. Retain the migrations, consent history, withdrawals and retry state. Check pending work before resuming. For a privacy incident also withdraw the affected records through review, invalidate cached responses and check both cards and dossiers anonymously. Disabling future automation alone does not withdraw published material.
+Stop new automatic starts by returning the switch to its prior value and restarting the affected services. The `owner` setting keeps the explicit review path and existing displayed dossiers. Check that earlier verified links and withdrawal still work on the account page after rollback, after a plan change and with saving off. Confirm that the removal form cannot enable publication. Turn public dossiers off to remove the dossier pages from service if necessary. Retain the migrations, consent history, withdrawals and retry state. Check pending work before resuming. For a privacy incident also withdraw the affected records through review, invalidate cached responses and check both cards and dossiers anonymously. Disabling future automation alone does not withdraw published material.
