@@ -26,24 +26,30 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 ## Earlier positions
 
 <ul>
-<li>0 members with an established earlier position. No leader with a recorded earlier position.</li>
-<li>Checked: The final summary identifies the same comparison in the earlier guideline and describes how the advice changed.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>0 members with an established earlier position. No leader with an established earlier position.</li>
+<li>American Society of Hematology — earlier recommendation, same direction. ASH’s May 2021 recommendation also preferred prophylactic over intermediate-intensity anticoagulation for critically ill patients without suspected or confirmed VTE. The new evidence update retained that direction.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-ash-2021-direction">May 2021 update, Recommendation 1a</a></li>
+<li><a href="#src-prior">PDF p. 5</a></li>
+<li><a href="#src-trials">PDF p. 6</a></li></ul></details></li>
+<li>Who voted is not published; listed members are counted unless a withdrawal is established.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
+<li><a href="#src-form-16-75-7">ASH participant declaration, PDF p. 75</a></li>
+<li><a href="#src-form-16-38-7">ASH participant declaration, PDF p. 38</a></li></ul></details></li>
+<li>Checked: ASH’s May 2021 recommendation also preferred prophylactic over intermediate-intensity anticoagulation for critically ill patients without suspected or confirmed VTE. The new evidence update retained that direction.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-ash-2021-direction">May 2021 update, Recommendation 1a</a></li>
 <li><a href="#src-prior">PDF p. 5</a></li>
 <li><a href="#src-trials">PDF p. 6</a></li></ul></details></li>
 <li>Checked: Prior role or text was recorded, but direction on the exact recommendation was not established: Co-authored COVID-19 anticoagulation guidance. The row does not specify a prior position on intermediate dosing.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-21-41-1">ASH participant declaration, PDF p. 41</a></li>
 <li><a href="#src-form-21-33-2">ASH participant declaration, PDF p. 33</a></li></ul></details></li>
-<li>Checked: Prior role or text was recorded, but direction on the exact recommendation was not established: Was an author of a guidance document by the Dutch internist society on management of COVID-19 coagulopathy (published April 2020), which states that thrombosis prophylaxis should be offered to all patients admitted to the hospital with or because of COVID-19 and that high-intensity prophylaxis may be considered in patients admitted to an ICU because of or with COVID-19.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Checked: Prior role or text was recorded, but direction on the exact recommendation was not established: Was an author of a guidance document by the Dutch internist society on management of COVID-19 coagulopathy (published April 2020), which states that thrombosis prophylaxis should be offered to all patients admitted to the hospital with or because of COVID-19 and that high-intensity prophylaxis may be considered in patients admitted to an ICU because of or with COVID-19. The declaration describes higher-intensity prophylaxis, but does not identify whether its regimen corresponds to ASH’s intermediate-intensity comparison or the population without another indication for anticoagulation. Direction on this exact recommendation is not established.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-137-2">ASH participant declaration, PDF p. 137</a></li></ul></details></li>
 <li>Checked: Prior role or text was recorded, but direction on the exact recommendation was not established: Working group member for institutional anticoagulation dosing guidance in COVID-19; this row does not specify the direction on 1a.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-160-1">ASH participant declaration, PDF p. 160</a></li></ul></details></li>
 <li>Checked: Prior role or text was recorded, but direction on the exact recommendation was not established: Co-wrote institutional guidelines for COVID coagulopathy at WUSTL.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-227-9">ASH participant declaration, PDF p. 227</a></li></ul></details></li>
 <li>Not checked: A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-prior">PDF p. 5</a></li></ul></details></li>
-<li>Not checked: Earlier issuing-body direction on this exact recommendation was not established.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
-<li><a href="#src-prior">PDF p. 5</a></li>
-<li><a href="#src-trials">PDF p. 6</a></li></ul></details></li></ul>
+<li><a href="#src-prior">PDF p. 5</a></li></ul></details></li></ul>
 
 ## Links the records show
 
@@ -265,7 +271,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 
 ## Could money or research links have influenced the advice?
 
-<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment or having an ownership interest related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part. Earlier positions are shown on their own line.</p><p>For the scale calculation only, AskRigor includes 21 of the 22 listed members in the assumed decision group; this is not a count of votes.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace, a role in related research not used as direct evidence.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>4 members with qualifying personal payments from health companies count for this step. The record shows that 3 took part in the decision. Known related personal payment records from health companies: 6 people; 5 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Counting each person once gives 5 distinct people with direct links. 4 of those people count for this step: they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.</strong></p><details class="guideline-sources"><summary>Sources (34)</summary><ul>
+<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment or having an ownership interest related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part. Earlier positions are shown on their own line.</p><p>For the scale calculation only, AskRigor includes 21 of the 22 listed members in the assumed decision group; this is not a count of votes.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace, a role in related research not used as direct evidence.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>4 members with qualifying personal payments from health companies count for this step. The record shows that 3 took part in the decision. Known related personal payment records from health companies: 6 people; 5 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Counting each person once gives 5 distinct people with direct links. 4 of those people count for this step: they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.</strong></p><details class="guideline-sources"><summary>Sources (34)</summary><ul>
 <li><a href="#src-register-6-2019">CMS general payments, 2019, David Diuguid (includes payment record numbers)</a></li>
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li>
 <li><a href="#src-may-roster-6">May 2021 panel roster, PDF p. 1</a></li>
@@ -577,7 +583,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-may-form-0">Participant form, PDF p. 2</a></li>
 <li><a href="#src-form-16-19-7">ASH participant declaration, PDF p. 19</a></li>
 <li><a href="#src-may-date-0">Participant form, PDF p. 14</a></li></ul></details></li>
-<li>Pantep Angchaisuksiri — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Novo Nordisk.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Pantep Angchaisuksiri — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Novo Nordisk.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-7-1">ASH participant declaration, PDF p. 7</a></li>
 <li><a href="#src-may-roster-0">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-0">Participant form, PDF p. 2</a></li>
@@ -591,7 +597,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-7-1">ASH participant declaration, PDF p. 7</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-7-1">ASH participant declaration, PDF p. 7</a></li></ul></details></li>
-<li>Pantep Angchaisuksiri — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Spark Therapeutics.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Pantep Angchaisuksiri — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Spark Therapeutics.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-7-2">ASH participant declaration, PDF p. 7</a></li>
 <li><a href="#src-may-roster-0">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-0">Participant form, PDF p. 2</a></li>
@@ -637,7 +643,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>The records leave relevance to this advice unknown for 3 personal payment records; AskRigor has not counted an unconfirmed link as direct when setting the step.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-label-kcentra">FDA label for Kcentra, indications and usage</a></li></ul></details></li>
-<li>Adam Cuker — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Alexion.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Adam Cuker — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Alexion.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-37-1">ASH participant declaration, PDF p. 37</a></li>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-2">Participant form, PDF p. 32</a></li>
@@ -651,7 +657,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-37-1">ASH participant declaration, PDF p. 37</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-37-1">ASH participant declaration, PDF p. 37</a></li></ul></details></li>
-<li>Adam Cuker — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Novartis.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Adam Cuker — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Novartis.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-37-2">ASH participant declaration, PDF p. 37</a></li>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-2">Participant form, PDF p. 32</a></li>
@@ -665,7 +671,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-37-2">ASH participant declaration, PDF p. 37</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-37-2">ASH participant declaration, PDF p. 37</a></li></ul></details></li>
-<li>Adam Cuker — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Novo Nordisk.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Adam Cuker — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Novo Nordisk.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-37-3">ASH participant declaration, PDF p. 37</a></li>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-2">Participant form, PDF p. 32</a></li>
@@ -679,7 +685,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-37-3">ASH participant declaration, PDF p. 37</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-37-3">ASH participant declaration, PDF p. 37</a></li></ul></details></li>
-<li>Adam Cuker — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Pfizer.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Adam Cuker — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Pfizer.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-37-4">ASH participant declaration, PDF p. 37</a></li>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-2">Participant form, PDF p. 32</a></li>
@@ -693,7 +699,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-37-4">ASH participant declaration, PDF p. 37</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-37-4">ASH participant declaration, PDF p. 37</a></li></ul></details></li>
-<li>Adam Cuker — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Spark.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Adam Cuker — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Spark.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-37-5">ASH participant declaration, PDF p. 37</a></li>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-2">Participant form, PDF p. 32</a></li>
@@ -707,7 +713,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-37-5">ASH participant declaration, PDF p. 37</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-37-5">ASH participant declaration, PDF p. 37</a></li></ul></details></li>
-<li>Adam Cuker — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Takeda.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Adam Cuker — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Takeda.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-37-6">ASH participant declaration, PDF p. 37</a></li>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-2">Participant form, PDF p. 32</a></li>
@@ -2567,7 +2573,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-6-2023">CMS general payments, 2023, David Diuguid (includes payment record numbers)</a></li></ul></details></li>
 <li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 3 payment records listed · USD 57.03 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, David Diuguid (includes payment record numbers)</a></li></ul></details></li>
-<li>David Diuguid — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: GBT Therapeutics.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>David Diuguid — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: GBT Therapeutics.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-98-1">ASH participant declaration, PDF p. 98</a></li>
 <li><a href="#src-may-roster-6">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-6">Participant form, PDF p. 93</a></li>
@@ -3056,7 +3062,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-21-126-1">ASH participant declaration, PDF p. 126</a></li>
 <li><a href="#src-form-21-127-1">ASH participant declaration, PDF p. 127</a></li></ul></details></li>
-<li>Susan R. Kahn — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Sanofi.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Susan R. Kahn — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Sanofi.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-127-1">ASH participant declaration, PDF p. 127</a></li>
 <li><a href="#src-may-roster-8">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-8">Participant form, PDF p. 122</a></li>
@@ -3070,7 +3076,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-127-1">ASH participant declaration, PDF p. 127</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-127-1">ASH participant declaration, PDF p. 127</a></li></ul></details></li>
-<li>Susan R. Kahn — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Sanofi Global.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Susan R. Kahn — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Sanofi Global.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-123-3">ASH participant declaration, PDF p. 123</a></li>
 <li><a href="#src-may-roster-8">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-8">Participant form, PDF p. 122</a></li>
@@ -3098,6 +3104,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-127-7">ASH participant declaration, PDF p. 127</a></li>
 <li><a href="#src-may-date-9">Participant form, PDF p. 148</a></li></ul></details></li>
 <li>The form says: “Was an author of a guidance document by the Dutch internist society on management of COVID-19 coagulopathy (published April 2020), which states that thrombosis prophylaxis should be offered to all patients admitted to the hospital with or because of COVID-19 and that high-intensity prophylaxis may be considered in patients admitted to an ICU because of or with COVID-19.”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-137-2">ASH participant declaration, PDF p. 137</a></li></ul></details></li>
+<li>AskRigor’s entry: “Was an author of a guidance document by the Dutch internist society on management of COVID-19 coagulopathy (published April 2020), which states that thrombosis prophylaxis should be offered to all patients admitted to the hospital with or because of COVID-19 and that high-intensity prophylaxis may be considered in patients admitted to an ICU because of or with COVID-19. The declaration describes higher-intensity prophylaxis, but does not identify whether its regimen corresponds to ASH’s intermediate-intensity comparison or the population without another indication for anticoagulation. Direction on this exact recommendation is not established.”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-137-2">ASH participant declaration, PDF p. 137</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-137-2">ASH participant declaration, PDF p. 137</a></li></ul></details></li>
@@ -3347,7 +3355,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-may-form-14">Participant form, PDF p. 211</a></li>
 <li><a href="#src-form-16-213-7">ASH participant declaration, PDF p. 213</a></li>
 <li><a href="#src-may-date-14">Participant form, PDF p. 223</a></li></ul></details></li>
-<li>Marc Righini — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Bayer.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Marc Righini — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Bayer.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-216-1">ASH participant declaration, PDF p. 216</a></li>
 <li><a href="#src-may-roster-14">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-14">Participant form, PDF p. 211</a></li>
@@ -3549,7 +3557,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-231-10">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-231-10">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
-<li>Kristen Sanfilippo — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: AstraZeneca Pharmaceuticals LP $13,297.13.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Kristen Sanfilippo — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: AstraZeneca Pharmaceuticals LP $13,297.13.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-233-1">ASH participant declaration, PDF p. 233</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
@@ -3563,7 +3571,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-233-1">ASH participant declaration, PDF p. 233</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-233-1">ASH participant declaration, PDF p. 233</a></li></ul></details></li>
-<li>Kristen Sanfilippo — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Astellas Pharma Global $16,150.00.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Kristen Sanfilippo — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Astellas Pharma Global $16,150.00.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-234-0">ASH participant declaration, PDF p. 234</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
@@ -3681,7 +3689,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-229-8">ASH participant declaration, PDF p. 229</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-229-8">ASH participant declaration, PDF p. 229</a></li></ul></details></li>
-<li>Kristen Sanfilippo — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Sanofi.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Kristen Sanfilippo — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Sanofi.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-16-230-4">ASH participant declaration, PDF p. 230</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
@@ -4261,7 +4269,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-264-3">ASH participant declaration, PDF p. 264</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-264-3">ASH participant declaration, PDF p. 264</a></li></ul></details></li>
-<li>Deborah Siegal — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Novartis.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>Deborah Siegal — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Novartis.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-21-265-1">ASH participant declaration, PDF p. 265</a></li>
 <li><a href="#src-may-roster-17">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-17">Participant form, PDF p. 259</a></li>
@@ -4293,7 +4301,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-260-8">ASH participant declaration, PDF p. 260</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-260-8">ASH participant declaration, PDF p. 260</a></li></ul></details></li>
-<li>Deborah Siegal — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Thrombosis-Canada VECTOR Annual Meeting / Best of Hematology Virtual Conference.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>Deborah Siegal — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Thrombosis-Canada VECTOR Annual Meeting / Best of Hematology Virtual Conference.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-21-261-0">ASH participant declaration, PDF p. 261</a></li>
 <li><a href="#src-may-roster-17">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-17">Participant form, PDF p. 259</a></li>
@@ -4308,7 +4316,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-261-0">ASH participant declaration, PDF p. 261</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-261-0">ASH participant declaration, PDF p. 261</a></li></ul></details></li>
-<li>Deborah Siegal — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Institutions organizing the presentations named in the row.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>Deborah Siegal — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Institutions organizing the presentations named in the row.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-21-261-1">ASH participant declaration, PDF p. 261</a></li>
 <li><a href="#src-may-roster-17">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-17">Participant form, PDF p. 259</a></li>
@@ -4325,7 +4333,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-261-1">ASH participant declaration, PDF p. 261</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-261-1">ASH participant declaration, PDF p. 261</a></li></ul></details></li>
-<li>Deborah Siegal — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Payers not named in the form.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>Deborah Siegal — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Payers not named in the form.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-16-268-2">ASH participant declaration, PDF pp. 268–269</a></li>
 <li><a href="#src-may-roster-17">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-17">Participant form, PDF p. 259</a></li>
@@ -4344,7 +4352,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-268-2">ASH participant declaration, PDF pp. 268–269</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-268-2">ASH participant declaration, PDF pp. 268–269</a></li></ul></details></li>
-<li>Deborah Siegal — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Payer not named in the form.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>Deborah Siegal — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Payer not named in the form.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-16-269-2">ASH participant declaration, PDF p. 269</a></li>
 <li><a href="#src-may-roster-17">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-17">Participant form, PDF p. 259</a></li>
@@ -4363,7 +4371,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-269-2">ASH participant declaration, PDF p. 269</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-269-2">ASH participant declaration, PDF p. 269</a></li></ul></details></li>
-<li>Deborah Siegal — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Payers of the four presentations; no company specified.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>Deborah Siegal — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Payers of the four presentations; no company specified.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-16-271-3">ASH participant declaration, PDF pp. 271–272</a></li>
 <li><a href="#src-may-roster-17">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-17">Participant form, PDF p. 259</a></li>
@@ -4382,7 +4390,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-271-3">ASH participant declaration, PDF pp. 271–272</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-271-3">ASH participant declaration, PDF pp. 271–272</a></li></ul></details></li>
-<li>Deborah Siegal — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: AstraZeneca.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>Deborah Siegal — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: AstraZeneca.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-16-272-3">ASH participant declaration, PDF p. 272</a></li>
 <li><a href="#src-may-roster-17">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-17">Participant form, PDF p. 259</a></li>
@@ -4401,7 +4409,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-272-3">ASH participant declaration, PDF p. 272</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-272-3">ASH participant declaration, PDF p. 272</a></li></ul></details></li>
-<li>Deborah Siegal — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: AstraZeneca.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>Deborah Siegal — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: AstraZeneca.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-16-272-4">ASH participant declaration, PDF pp. 272–273</a></li>
 <li><a href="#src-may-roster-17">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-17">Participant form, PDF p. 259</a></li>
@@ -4420,7 +4428,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-272-4">ASH participant declaration, PDF pp. 272–273</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-272-4">ASH participant declaration, PDF pp. 272–273</a></li></ul></details></li>
-<li>Deborah Siegal — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: AstraZeneca.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>Deborah Siegal — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: AstraZeneca.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-16-273-2">ASH participant declaration, PDF p. 273</a></li>
 <li><a href="#src-may-roster-17">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-17">Participant form, PDF p. 259</a></li>
@@ -4439,7 +4447,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-273-2">ASH participant declaration, PDF p. 273</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-273-2">ASH participant declaration, PDF p. 273</a></li></ul></details></li>
-<li>Deborah Siegal — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: AstraZeneca.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>Deborah Siegal — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: AstraZeneca.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-16-273-3">ASH participant declaration, PDF p. 273</a></li>
 <li><a href="#src-may-roster-17">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-17">Participant form, PDF p. 259</a></li>
@@ -4458,7 +4466,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-273-3">ASH participant declaration, PDF p. 273</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-273-3">ASH participant declaration, PDF p. 273</a></li></ul></details></li>
-<li>Deborah Siegal — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Servier.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>Deborah Siegal — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Servier.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-16-273-4">ASH participant declaration, PDF p. 273</a></li>
 <li><a href="#src-may-roster-17">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-17">Participant form, PDF p. 259</a></li>
@@ -4477,7 +4485,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-273-4">ASH participant declaration, PDF p. 273</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-273-4">ASH participant declaration, PDF p. 273</a></li></ul></details></li>
-<li>Deborah Siegal — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Servier.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>Deborah Siegal — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Servier.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-16-273-5">ASH participant declaration, PDF p. 273</a></li>
 <li><a href="#src-may-roster-17">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-17">Participant form, PDF p. 259</a></li>
@@ -4704,7 +4712,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 ### Earlier advice and other links
 
 <ul>
-<li>American Society of Hematology had already given the same advice: Yes. The final summary identifies the same comparison in the earlier guideline and describes how the advice changed.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>American Society of Hematology — earlier recommendation, same direction. ASH’s May 2021 recommendation also preferred prophylactic over intermediate-intensity anticoagulation for critically ill patients without suspected or confirmed VTE. The new evidence update retained that direction.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-ash-2021-direction">May 2021 update, Recommendation 1a</a></li>
 <li><a href="#src-prior">PDF p. 5</a></li>
 <li><a href="#src-trials">PDF p. 6</a></li></ul></details></li>
 <li>The May 2021 panel list includes 22 people, three of them patient representatives. In a later form, Robby Nieuwlaat described his work on research methods and said he became a panel co-leader in March 2022. The form came after the April 2021 decision.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
@@ -4987,4 +4996,5 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li id="src-narrative-73"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=73">Participant form, PDF p. 73</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>I am the recipient of the 2017 HTRS DREAM award which is sponsored by ATHN (American Thrombosis and Hemostasis Network) and Takeda.</q></details></li>
 <li id="src-dutch-retention"><a href="https://www.transparantieregister.nl/veelgestelde-vragen/">Veelgestelde vragen, retention</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Na drie jaar worden de gegevens uit het register verwijderd.</q></details></li>
 <li id="src-swiss-retention"><a href="https://www.scienceindustries.ch/en/services/416/disclosure-obligation">Key figures by company and calendar year</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Below, the key figures are listed pertaining to the disclosure of cooperation payments in Switzerland for the individual signatory companies of the PCC over the last three years:</q></details></li>
-<li id="src-original-panel"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC7869684.1/PMC7869684.1.pdf#page=6">Original guideline, PDF p. 6, panel formation</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>composed the guideline panel</q></details></li></ul>
+<li id="src-original-panel"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC7869684.1/PMC7869684.1.pdf#page=6">Original guideline, PDF p. 6, panel formation</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>composed the guideline panel</q></details></li>
+<li id="src-ash-2021-direction"><a href="https://ashpublications.org/bloodadvances/article/5/20/3951/476770/American-Society-of-Hematology-living-guidelines">May 2021 update, Recommendation 1a</a> · Found in an index · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>suggests using prophylactic-intensity over intermediate-intensity anticoagulation in patients with COVID-19–related critical illness who do not have suspected or confirmed VTE</q></details></li></ul>

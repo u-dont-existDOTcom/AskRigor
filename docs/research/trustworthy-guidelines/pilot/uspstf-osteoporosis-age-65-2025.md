@@ -22,32 +22,34 @@ The US Preventive Services Task Force recommends checking women aged 65 or older
 ## Earlier positions
 
 <ul>
-<li>1 member with an established earlier position. No leader with a recorded earlier position.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
-<li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
-<li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
-<li><a href="#src-acog-screening-2021">USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline</a></li></ul></details></li>
-<li>David Chelmow — other guideline, same recommendation. The record does not say whether the member took part in the final decision. The record does not say whether the member left the discussion. PubMed lists David Chelmow as one of three collaborators on the 2021 ACOG guideline; its abstract describes a three-person writing team. The USPSTF statement describes that guideline as recommending screening at age 65. The committee roles were also disclosed; no individual vote or study leadership is established.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
-<li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
-<li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
-<li><a href="#src-acog-screening-2021">USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline</a></li></ul></details></li>
+<li>0 members with an established earlier position. No leader with an established earlier position.</li>
 <li>US Preventive Services Task Force — earlier recommendation, same direction. The 2018 statement included this recommendation for the selected population.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-prior">Clinician summary, p. E4</a></li></ul></details></li>
+<li>Who voted is not published; listed members are counted unless a withdrawal is established.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li></ul></details></li>
 <li>Checked: The 2018 statement included this recommendation for the selected population.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-prior">Clinician summary, p. E4</a></li></ul></details></li>
-<li>Checked: PubMed lists David Chelmow as one of three collaborators on the 2021 ACOG guideline; its abstract describes a three-person writing team. The USPSTF statement describes that guideline as recommending screening at age 65. The committee roles were also disclosed; no individual vote or study leadership is established.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Checked: The 2021 ACOG guideline credits David Chelmow as a collaborator. Its summary describes a writing team composed of two obstetrics and gynecology specialists and an external subject-matter expert, but the public text checked does not expressly identify him as a member of the writing team. USPSTF records its screening recommendation at age 65.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
+<li><a href="#src-chelmow-acog-copy">ACOG clinical practice guideline, p. 494, publicly available labelled copy</a></li>
 <li><a href="#src-acog-screening-2021">USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline</a></li></ul></details></li>
 <li>Not checked: A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-prior">Clinician summary, p. E4</a></li>
-<li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li></ul></details></li></ul>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li></ul></details></li>
+<li>Not checked: His specific participation on another guideline writing team was not established; the disclosed chair offices are recorded separately.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
+<li><a href="#src-chelmow-acog-copy">ACOG clinical practice guideline, p. 494, publicly available labelled copy</a></li></ul></details></li></ul>
 
 ## Links the records show
 
 <ul>
-<li>No reported member link was established as relating to this advice in the records checked. This does not establish that there were no such links.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
-<li><a href="#src-prior">Clinician summary, p. E4</a></li>
-<li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li></ul></details></li>
+<li>Other reported links related to this advice — one panel member. Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists: The two disclosed chair offices involved development of practice guidelines related to osteoporosis. These are related society offices, not a personal payment or a study role; the 2021 ACOG guideline credits collaboration but does not expressly name him on its writing team.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
+<li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
+<li><a href="#src-chelmow-acog-copy">ACOG clinical practice guideline, p. 494, publicly available labelled copy</a></li>
+<li><a href="#src-acog-screening-2021">USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline</a></li></ul></details></li>
 <li>Personal payments unrelated to this advice · from health companies · whether within reporting years is unknown — 2 panel members. Novo Nordisk Inc: CMS reports food and beverage, $14.82 for Ozempic. The listed product is a diabetes medicine, outside this screening question. Janssen Pharmaceuticals, Inc: CMS reports food and beverage, $18.10 for XARELTO. The listed product is an anticoagulant, outside this screening question.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-cms-1188340607">General payments, reporting year 2025, record 1188340607</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
@@ -106,35 +108,12 @@ The US Preventive Services Task Force recommends checking women aged 65 or older
 
 ## Could money or research links have influenced the advice?
 
-<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment or having an ownership interest related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part. Earlier positions are shown on their own line.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-0">Link found, not placed</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion.</li><li>Step 3: Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace, a role in related research not used as direct evidence.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>Not published by the guideline maker: The Task Force-hosted statement and review do not give all the form dates or identify who voted on this particular decision. Not checked by AskRigor or could not be opened: AskRigor could not open the JAMA article to look for individual journal forms; it reached the Task Force-hosted statement and review. It did not match every member against the people who ran or funded the studies, and did not recover an earlier topic-specific ballot or recusal list. AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all 18 members listed on this page. The records checked do not establish indirect benefit for Agency for Healthcare Research and Quality (AHRQ).</strong></p><ul>
-<li>Sei Lee — US National Institute on Aging: counted because the dates were not published.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
-<li><a href="#src-lee">Conflict of interest disclosures, p. E9</a></li>
-<li><a href="#src-lee-nia-k24">NIH RePORTER indexed current award title, K24AG066998 (checked December 2026; not the full award record)</a></li>
-<li><a href="#src-lee-nia-r01">NIH RePORTER indexed award title, R01AG079982 (not the full award record)</a></li>
-<li><a href="#src-lee-nia-k24-profile">UCSF researcher profile, NIH K24AG066998</a></li></ul></details></li>
-<li>Without those links: Link found, not placed; first check: Can&#39;t tell.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
-<li><a href="#src-lee">Conflict of interest disclosures, p. E9</a></li>
-<li><a href="#src-lee-nia-k24">NIH RePORTER indexed current award title, K24AG066998 (checked December 2026; not the full award record)</a></li>
-<li><a href="#src-lee-nia-r01">NIH RePORTER indexed award title, R01AG079982 (not the full award record)</a></li>
-<li><a href="#src-lee-nia-k24-profile">UCSF researcher profile, NIH K24AG066998</a></li></ul></details></li></ul><ul>
-<li>Li Li — Novo Nordisk Inc: could set step 3 if the missing facts are established.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
-<li><a href="#src-cms-1188340607">General payments, reporting year 2025, record 1188340607</a></li>
-<li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li></ul></details></li>
-<li>Goutham Rao — Janssen Pharmaceuticals, Inc: could set step 3 if the missing facts are established.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
-<li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
-<li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li></ul></details></li></ul><details class="guideline-sources"><summary>Sources (12)</summary><ul>
-<li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
-<li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
-<li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
-<li><a href="#src-cms-1188340607">General payments, reporting year 2025, record 1188340607</a></li>
-<li><a href="#src-cms-965334923">General payments, reporting year 2022, record 965334923</a></li>
-<li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
-<li><a href="#src-search">Evidence report, Methods, p. E2</a></li>
-<li><a href="#src-prior">Clinician summary, p. E4</a></li>
-<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
-<li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
-<li><a href="#src-fund">Role of the funder/sponsor, p. E9</a></li>
-<li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li></ul></details><p><strong>The gaps leave open worse steps 1, 2, 3.</strong></p><details class="guideline-sources"><summary>Sources (11)</summary><ul>
+<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment or having an ownership interest related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part. Earlier positions are shown on their own line.</p><p>For the scale calculation only, AskRigor includes 18 of the 18 listed members in the assumed decision group; this is not a count of votes.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-3">Step 3 · Indirect link to the recommendation</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion.</li><li>Step 3: Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace, a role in related research not used as direct evidence. <strong class="step-3">This recommendation’s step</strong></li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>One panel member has an indirect link. The record does not show whether the member joined the discussion or the decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Indirect links: 1 person; 1 counts for this step because they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.</strong></p><details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
+<li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
+<li><a href="#src-chelmow-acog-copy">ACOG clinical practice guideline, p. 494, publicly available labelled copy</a></li>
+<li><a href="#src-acog-screening-2021">USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline</a></li>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details><p><strong>The gaps leave open worse steps 1, 2.</strong></p><details class="guideline-sources"><summary>Sources (11)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
@@ -147,14 +126,20 @@ The US Preventive Services Task Force recommends checking women aged 65 or older
 <li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li>
 <li><a href="#src-search">Evidence report, Methods, p. E2</a></li></ul></details>
 
-## Why the records leave the step uncertain
+## Whose links explain this step?
 
-<p>AskRigor could not place this recommendation on the scale. The full record below shows what could be checked.</p><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
+<p>1 panel member.</p><ul>
+<li><strong>David Chelmow</strong> — Named Task Force member. The record lists a link to Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists: The two disclosed chair offices involved development of practice guidelines related to osteoporosis. These are related society offices, not a personal payment or a study role; the 2021 ACOG guideline credits collaboration but does not expressly name him on its writing team. The member declared this link. The record does not say whether the member took part in the final decision. The record does not say whether the member left the discussion.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
+<li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
+<li><a href="#src-chelmow-acog-copy">ACOG clinical practice guideline, p. 494, publicly available labelled copy</a></li>
+<li><a href="#src-acog-screening-2021">USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline</a></li>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
 
 ## 12 checks on how the advice was made
 
 <p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 4 are true and 1 is not true. For 7, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</em> The panel’s article summarises what members reported, but the dates do not show whether the records cover every member’s reporting period. Without the links counted because of undated declarations or unresolved overlap, the first check would answer Can&#39;t tell.<details class="guideline-sources"><summary>Sources (12)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</em> The panel’s article summarises what members reported, but the dates do not show whether the records cover every member’s reporting period.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
 <li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
@@ -162,11 +147,7 @@ The US Preventive Services Task Force recommends checking women aged 65 or older
 <li><a href="#src-cms-965334923">General payments, reporting year 2022, record 965334923</a></li>
 <li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
-<li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
-<li><a href="#src-lee">Conflict of interest disclosures, p. E9</a></li>
-<li><a href="#src-lee-nia-k24">NIH RePORTER indexed current award title, K24AG066998 (checked December 2026; not the full award record)</a></li>
-<li><a href="#src-lee-nia-r01">NIH RePORTER indexed award title, R01AG079982 (not the full award record)</a></li>
-<li><a href="#src-lee-nia-k24-profile">UCSF researcher profile, NIH K24AG066998</a></li></ul></details></li>
+<li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li></ul></details></li>
 <li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> AskRigor could not match every panel member against the people who ran or paid for the studies.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-search">Evidence report, Methods, p. E2</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li></ul></details></li>
@@ -231,27 +212,29 @@ The US Preventive Services Task Force recommends checking women aged 65 or older
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>David Chelmow — Named Task Force member · company payments: not fully checked</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
-<li>David Chelmow — earlier position. Company, organisation or study: Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists. Dates: ACOG guideline published 1 September 2021; committee roles disclosed January 2025, other work dates not specified.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>David Chelmow — other link to the subject. Company, organisation or study: Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists. Dates: Committee roles disclosed January 2025; role dates not specified.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
+<li><a href="#src-chelmow-acog-copy">ACOG clinical practice guideline, p. 494, publicly available labelled copy</a></li>
 <li><a href="#src-acog-screening-2021">USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline</a></li>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
-<li>PubMed lists David Chelmow as one of three collaborators on the 2021 ACOG guideline; its abstract describes a three-person writing team. The USPSTF statement describes that guideline as recommending screening at age 65. The committee roles were also disclosed; no individual vote or study leadership is established.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>The two disclosed chair offices involved development of practice guidelines related to osteoporosis. These are related society offices, not a personal payment or a study role; the 2021 ACOG guideline credits collaboration but does not expressly name him on its writing team.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
+<li><a href="#src-chelmow-acog-copy">ACOG clinical practice guideline, p. 494, publicly available labelled copy</a></li>
 <li><a href="#src-acog-screening-2021">USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline</a></li></ul></details></li>
-<li>About the same illness or treatment: Yes. Within the reporting period: Can&#39;t tell. AskRigor checked: The published statement of interests.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>About the same illness or treatment: Yes. Within the reporting period: Can&#39;t tell. AskRigor checked: The published statement of interests.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
+<li><a href="#src-chelmow-acog-copy">ACOG clinical practice guideline, p. 494, publicly available labelled copy</a></li>
 <li><a href="#src-acog-screening-2021">USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline</a></li></ul></details></li>
-<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
+<li><a href="#src-chelmow-acog-copy">ACOG clinical practice guideline, p. 494, publicly available labelled copy</a></li>
 <li><a href="#src-acog-screening-2021">USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline</a></li></ul></details></li>
-<li>Earlier position: other guideline, same direction; not counted for the step.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
-<li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
-<li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
-<li><a href="#src-acog-screening-2021">USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline</a></li></ul></details></li></ul></details><details><summary>Tumaini Rucker Coker — Named Task Force member · company payments: not fully checked</summary><ul>
+<li>AskRigor&#39;s note: Indirect link under the existing rule for related society offices. No individual vote, industry payment or direct-evidence study role is established.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li></ul></details></li></ul></details><details><summary>Tumaini Rucker Coker — Named Task Force member · company payments: not fully checked</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Esa M. Davis — Named Task Force member · company payments: not fully checked</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
@@ -278,17 +261,12 @@ The US Preventive Services Task Force recommends checking women aged 65 or older
 <li><a href="#src-lee-nia-k24">NIH RePORTER indexed current award title, K24AG066998 (checked December 2026; not the full award record)</a></li>
 <li><a href="#src-lee-nia-r01">NIH RePORTER indexed award title, R01AG079982 (not the full award record)</a></li>
 <li><a href="#src-lee-nia-k24-profile">UCSF researcher profile, NIH K24AG066998</a></li></ul></details></li>
-<li>Paid by a health company: No. About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The published statement of interests.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Paid by a health company: No. About the same illness or treatment: No. Within the reporting period: Assumed yes (dates not published). AskRigor checked: The published statement of interests.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-lee">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-lee-nia-k24">NIH RePORTER indexed current award title, K24AG066998 (checked December 2026; not the full award record)</a></li>
 <li><a href="#src-lee-nia-r01">NIH RePORTER indexed award title, R01AG079982 (not the full award record)</a></li>
 <li><a href="#src-lee-nia-k24-profile">UCSF researcher profile, NIH K24AG066998</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
-<li><a href="#src-lee">Conflict of interest disclosures, p. E9</a></li>
-<li><a href="#src-lee-nia-k24">NIH RePORTER indexed current award title, K24AG066998 (checked December 2026; not the full award record)</a></li>
-<li><a href="#src-lee-nia-r01">NIH RePORTER indexed award title, R01AG079982 (not the full award record)</a></li>
-<li><a href="#src-lee-nia-k24-profile">UCSF researcher profile, NIH K24AG066998</a></li></ul></details></li>
-<li>Counted because the dates were not published.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-lee">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-lee-nia-k24">NIH RePORTER indexed current award title, K24AG066998 (checked December 2026; not the full award record)</a></li>
 <li><a href="#src-lee-nia-r01">NIH RePORTER indexed award title, R01AG079982 (not the full award record)</a></li>
@@ -376,7 +354,7 @@ The US Preventive Services Task Force recommends checking women aged 65 or older
 ### Earlier advice and other links
 
 <ul>
-<li>US Preventive Services Task Force had already given the same advice: Yes. The 2018 statement included this recommendation for the selected population.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>US Preventive Services Task Force — earlier recommendation, same direction. The 2018 statement included this recommendation for the selected population.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-prior">Clinician summary, p. E4</a></li></ul></details></li>
 <li>The published statement does not identify a patient partner, say what share of each member’s income came from clinical work, or give every member’s position before the review.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li></ul></details></li>
@@ -426,4 +404,5 @@ The US Preventive Services Task Force recommends checking women aged 65 or older
 <li id="src-acog-screening-2021"><a href="https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening">USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>BMD screening with DXA beginning at age 65 years in all women</q></details></li>
 <li id="src-lee-nia-k24"><a href="https://reporter.nih.gov/quickSearch/K24AG066998">NIH RePORTER indexed current award title, K24AG066998 (checked December 2026; not the full award record)</a> · Found in an index · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Mentoring Patient-Oriented Research to Individualize Care for Hospitalized Older Adults with and without Alzheimer&#39;s Disease and Related Dementias</q></details></li>
 <li id="src-lee-nia-r01"><a href="https://reporter.nih.gov/quickSearch/R01AG079982">NIH RePORTER indexed award title, R01AG079982 (not the full award record)</a> · Found in an index · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Prognostic Indices for Hospitalized Older Adults with and without Alzheimer’s Disease and Related Dementias</q></details></li>
-<li id="src-lee-nia-k24-profile"><a href="https://profiles.ucsf.edu/sei.lee">UCSF researcher profile, NIH K24AG066998</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Mentoring Patient-Oriented Research to Individualize Care for Hospitalized Older Adults with and without Alzheimer&#39;s Disease and Related Dementias</q></details></li></ul>
+<li id="src-lee-nia-k24-profile"><a href="https://profiles.ucsf.edu/sei.lee">UCSF researcher profile, NIH K24AG066998</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Mentoring Patient-Oriented Research to Individualize Care for Hospitalized Older Adults with and without Alzheimer&#39;s Disease and Related Dementias</q></details></li>
+<li id="src-chelmow-acog-copy"><a href="https://obgynboardpass.com/wp-content/uploads/2024/06/CPG-1-Osteoporosis-Prevention-Screening-and-Diagnosis.pdf#page=1">ACOG clinical practice guideline, p. 494, publicly available labelled copy</a> · <a href="https://doi.org/10.1097/AOG.0000000000004514">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>in collaboration with David Chelmow, MD; Catherine T. Witkop, MD, MPH; and JoAnn V. Pinkerton, MD.</q></details></li></ul>

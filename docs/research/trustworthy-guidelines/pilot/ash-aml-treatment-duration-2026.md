@@ -26,10 +26,12 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 ## Earlier positions
 
 <ul>
-<li>0 members with an established earlier position. No leader with a recorded earlier position.</li>
+<li>0 members with an established earlier position. No leader with an established earlier position.</li>
 <li>American Society of Hematology — earlier recommendation, same direction. ASH’s 2020 recommendation 5 already suggested continuing less-intensive treatment until the disease worsened or the side effects became unacceptable.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-older">2020 ASH guideline, Recommendation 5, PDF p. 13</a></li>
 <li><a href="#src-prior">PDF p. 6</a></li></ul></details></li>
+<li>Who voted is not published; listed members are counted unless a withdrawal is established.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-role">PDF p. 5</a></li></ul></details></li>
 <li>Checked: ASH’s 2020 recommendation 5 already suggested continuing less-intensive treatment until the disease worsened or the side effects became unacceptable.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-older">2020 ASH guideline, Recommendation 5, PDF p. 13</a></li>
 <li><a href="#src-prior">PDF p. 6</a></li></ul></details></li>
@@ -43,7 +45,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-422-2">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-humana-ownership-business">2024 impact report, Medicare members</a></li></ul></details></li>
-<li>Ownership interest (JNJ Inc.); direct link. The company reports an AML-directed trial beginning October 2022.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Ownership interest (JNJ Inc.); direct link. The company reports an AML-directed treatment trial.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details></li>
@@ -377,7 +379,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 
 ## Could money or research links have influenced the advice?
 
-<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment or having an ownership interest related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part. Earlier positions are shown on their own line.</p><p>For the scale calculation only, AskRigor includes 20 of the 21 listed members in the assumed decision group; this is not a count of votes.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-1">Step 1 · Direct link involving a leader, a funder or a majority</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links. <strong class="step-1">This recommendation’s step</strong></li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion.</li><li>Step 3: Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace, a role in related research not used as direct evidence.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>One panel leader received a personal payment from a health company linked to this advice. Of the 20 members counted in the decision, 12 had a direct link to a company or study. Known related personal payment records from health companies: 13 people; 12 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 13 distinct people with direct links. Qualifying ownership interests: 1 person. 12 of those people are counted in the assumed decision group; a leader’s direct link can set step 1 whether or not that leader is in this group.</strong></p><ul>
+<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment or having an ownership interest related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part. Earlier positions are shown on their own line.</p><p>For the scale calculation only, AskRigor includes 20 of the 21 listed members in the assumed decision group; this is not a count of votes.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-1">Step 1 · Direct link involving a leader, a funder or a majority</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links. <strong class="step-1">This recommendation’s step</strong></li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion.</li><li>Step 3: Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace, a role in related research not used as direct evidence.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>One panel leader received a personal payment from a health company linked to this advice. 12 of 20 members counted in the decision had a direct link to a company or study. Known related personal payment records from health companies: 13 people; 12 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 13 distinct people with direct links. Qualifying ownership interests: 1 person. 12 of those people are counted in the assumed decision group; a leader’s direct link can set step 1 whether or not that leader is in this group.</strong></p><ul>
 <li>John Treitz — Humana, Inc: counted because the dates were not published.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-form-1-422-2">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
@@ -385,12 +387,6 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>John Treitz — JNJ Inc.: counted because the dates were not published.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
-<li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details></li>
-<li>Without those links: step 1; first check: Yes.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
-<li><a href="#src-form-1-422-2">ASH participant declaration, PDF p. 422</a></li>
-<li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
-<li><a href="#src-humana-ownership-business">2024 impact report, Medicare members</a></li>
-<li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details></li></ul><details class="guideline-sources"><summary>Sources (156)</summary><ul>
 <li><a href="#src-form-1-105-1">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-1">ASH participant declaration, PDF p. 116</a></li>
@@ -638,7 +634,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 ## 12 checks on how the advice was made
 
 <p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 8 are true and 3 are not true. For 1, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
-<li><strong>Not true</strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</em> The records identify at least one personal payment in those years from BMS/Celgene. Without the links counted because of undated declarations or unresolved overlap, the first check would answer Yes.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><strong>Not true</strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</em> The records identify at least one personal payment in those years from BMS/Celgene.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
 <li><a href="#src-form-1-105-1">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-1">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li>
@@ -1081,7 +1077,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-105-13">ASH participant declaration, PDF p. 105</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-105-13">ASH participant declaration, PDF p. 105</a></li></ul></details></li>
-<li>Mikkael A. Sekeres — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: BMS.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Mikkael A. Sekeres — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: BMS.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-107-1">ASH participant declaration, PDF p. 107</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -1095,7 +1091,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-107-1">ASH participant declaration, PDF p. 107</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-107-1">ASH participant declaration, PDF p. 107</a></li></ul></details></li>
-<li>Mikkael A. Sekeres — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Novartis.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Mikkael A. Sekeres — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Novartis.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-107-2">ASH participant declaration, PDF p. 107</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -2048,7 +2044,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-121-1">ASH participant declaration, PDF p. 121</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-121-1">ASH participant declaration, PDF p. 121</a></li></ul></details></li>
-<li>Andrew Artz — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Jasper Therapeutics.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Andrew Artz — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Jasper Therapeutics.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-123-1">ASH participant declaration, PDF p. 123</a></li>
 <li><a href="#src-member-1">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-133-4">ASH participant declaration, PDF p. 133</a></li>
@@ -2062,7 +2058,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-123-1">ASH participant declaration, PDF p. 123</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-123-1">ASH participant declaration, PDF p. 123</a></li></ul></details></li>
-<li>Andrew Artz — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Keros Therapeutics.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Andrew Artz — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Keros Therapeutics.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-123-2">ASH participant declaration, PDF p. 123</a></li>
 <li><a href="#src-member-1">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-133-4">ASH participant declaration, PDF p. 133</a></li>
@@ -2484,7 +2480,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-2-2024">CMS general payments, 2024, Maria R. Baer (includes payment record numbers)</a></li></ul></details></li>
 <li>CMS Open Payments (the US government register of payments from health companies), general payments in 2025: 1 payment record listed · USD 21.52 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2025">CMS general payments, 2025, Maria R. Baer (includes payment record numbers)</a></li></ul></details></li>
-<li>Maria R. Baer — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Abbvie.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Maria R. Baer — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Abbvie.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-139-1">ASH participant declaration, PDF p. 139</a></li>
 <li><a href="#src-member-2">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-150-4">ASH participant declaration, PDF p. 150</a></li>
@@ -2500,7 +2496,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-139-1">ASH participant declaration, PDF p. 139</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-139-1">ASH participant declaration, PDF p. 139</a></li></ul></details></li>
-<li>Maria R. Baer — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Ascentage.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Maria R. Baer — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Ascentage.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-139-2">ASH participant declaration, PDF p. 139</a></li>
 <li><a href="#src-member-2">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-150-4">ASH participant declaration, PDF p. 150</a></li>
@@ -2516,7 +2512,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-139-2">ASH participant declaration, PDF p. 139</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-139-2">ASH participant declaration, PDF p. 139</a></li></ul></details></li>
-<li>Maria R. Baer — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Astellas.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Maria R. Baer — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Astellas.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-139-3">ASH participant declaration, PDF p. 139</a></li>
 <li><a href="#src-member-2">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-150-4">ASH participant declaration, PDF p. 150</a></li>
@@ -2532,7 +2528,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-139-3">ASH participant declaration, PDF p. 139</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-139-3">ASH participant declaration, PDF p. 139</a></li></ul></details></li>
-<li>Maria R. Baer — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Forma.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Maria R. Baer — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Forma.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-139-4">ASH participant declaration, PDF p. 139</a></li>
 <li><a href="#src-member-2">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-150-4">ASH participant declaration, PDF p. 150</a></li>
@@ -2548,7 +2544,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-139-4">ASH participant declaration, PDF p. 139</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-139-4">ASH participant declaration, PDF p. 139</a></li></ul></details></li>
-<li>Maria R. Baer — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Genentech.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Maria R. Baer — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Genentech.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-139-5">ASH participant declaration, PDF p. 139</a></li>
 <li><a href="#src-member-2">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-150-4">ASH participant declaration, PDF p. 150</a></li>
@@ -2564,7 +2560,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-139-5">ASH participant declaration, PDF p. 139</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-139-5">ASH participant declaration, PDF p. 139</a></li></ul></details></li>
-<li>Maria R. Baer — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Kura.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Maria R. Baer — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Kura.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-139-6">ASH participant declaration, PDF p. 139</a></li>
 <li><a href="#src-member-2">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-150-4">ASH participant declaration, PDF p. 150</a></li>
@@ -2580,7 +2576,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-139-6">ASH participant declaration, PDF p. 139</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-139-6">ASH participant declaration, PDF p. 139</a></li></ul></details></li>
-<li>Maria R. Baer — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Takeda.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Maria R. Baer — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Takeda.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-139-7">ASH participant declaration, PDF p. 139</a></li>
 <li><a href="#src-member-2">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-150-4">ASH participant declaration, PDF p. 150</a></li>
@@ -2867,7 +2863,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-155-2">ASH participant declaration, PDF p. 155</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-155-2">ASH participant declaration, PDF p. 155</a></li></ul></details></li>
-<li>Chong Chyn Chua — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Novartis.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>Chong Chyn Chua — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Novartis.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li>
 <li><a href="#src-member-3">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-168-4">ASH participant declaration, PDF p. 168</a></li>
@@ -2882,7 +2878,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li></ul></details></li>
-<li>Chong Chyn Chua — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>Chong Chyn Chua — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li>
 <li><a href="#src-member-3">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-168-4">ASH participant declaration, PDF p. 168</a></li>
@@ -2897,7 +2893,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></li>
-<li>Chong Chyn Chua — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>Chong Chyn Chua — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-157-2">ASH participant declaration, PDF p. 157</a></li>
 <li><a href="#src-member-3">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-168-4">ASH participant declaration, PDF p. 168</a></li>
@@ -2912,7 +2908,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-157-2">ASH participant declaration, PDF p. 157</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-157-2">ASH participant declaration, PDF p. 157</a></li></ul></details></li>
-<li>Chong Chyn Chua — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>Chong Chyn Chua — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-157-3">ASH participant declaration, PDF p. 157</a></li>
 <li><a href="#src-member-3">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-168-4">ASH participant declaration, PDF p. 168</a></li>
@@ -3118,7 +3114,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-172-6">ASH participant declaration, PDF p. 172</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-172-6">ASH participant declaration, PDF p. 172</a></li></ul></details></li>
-<li>Roberta Demichelis — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Novartis*.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Roberta Demichelis — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Novartis*.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-174-1">ASH participant declaration, PDF p. 174</a></li>
 <li><a href="#src-member-4">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-185-4">ASH participant declaration, PDF p. 185</a></li>
@@ -3132,7 +3128,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-174-1">ASH participant declaration, PDF p. 174</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-174-1">ASH participant declaration, PDF p. 174</a></li></ul></details></li>
-<li>Roberta Demichelis — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: ROCHE*.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Roberta Demichelis — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: ROCHE*.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-174-2">ASH participant declaration, PDF p. 174</a></li>
 <li><a href="#src-member-4">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-185-4">ASH participant declaration, PDF p. 185</a></li>
@@ -3146,7 +3142,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-174-2">ASH participant declaration, PDF p. 174</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-174-2">ASH participant declaration, PDF p. 174</a></li></ul></details></li>
-<li>Roberta Demichelis — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Samsung*.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Roberta Demichelis — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Samsung*.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-174-3">ASH participant declaration, PDF p. 174</a></li>
 <li><a href="#src-member-4">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-185-4">ASH participant declaration, PDF p. 185</a></li>
@@ -3349,7 +3345,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-5-2024">CMS general payments, 2024, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li>
 <li>CMS Open Payments (the US government register of payments from health companies), general payments in 2025: 1 payment record listed · USD 139.40 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2025">CMS general payments, 2025, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li>
-<li>Pamela C. Egan — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Puretech.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Pamela C. Egan — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Puretech.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-191-1">ASH participant declaration, PDF p. 191</a></li>
 <li><a href="#src-member-5">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-202-4">ASH participant declaration, PDF p. 202</a></li>
@@ -3676,7 +3672,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-206-9">ASH participant declaration, PDF p. 206</a></li>
 <li><a href="#src-form-1-224-1">ASH participant declaration, PDF p. 224</a></li></ul></details></li>
-<li>Luke Fletcher — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Novartis.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Luke Fletcher — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Novartis.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-208-1">ASH participant declaration, PDF p. 208</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -3690,7 +3686,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-208-1">ASH participant declaration, PDF p. 208</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-208-1">ASH participant declaration, PDF p. 208</a></li></ul></details></li>
-<li>Luke Fletcher — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Hemavant.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Luke Fletcher — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Hemavant.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-208-2">ASH participant declaration, PDF p. 208</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -3704,7 +3700,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-208-2">ASH participant declaration, PDF p. 208</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-208-2">ASH participant declaration, PDF p. 208</a></li></ul></details></li>
-<li>Luke Fletcher — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Abbvie.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Luke Fletcher — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Abbvie.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-208-3">ASH participant declaration, PDF p. 208</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -4841,7 +4837,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-222-1">ASH participant declaration, PDF p. 222</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-222-1">ASH participant declaration, PDF p. 222</a></li></ul></details></li>
-<li>Charles Foucar — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Genentech.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Charles Foucar — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Genentech.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-224-1">ASH participant declaration, PDF p. 224</a></li>
 <li><a href="#src-member-7">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-237-4">ASH participant declaration, PDF p. 237</a></li>
@@ -4855,7 +4851,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-224-1">ASH participant declaration, PDF p. 224</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-224-1">ASH participant declaration, PDF p. 224</a></li></ul></details></li>
-<li>Charles Foucar — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Novartis.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Charles Foucar — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Novartis.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-224-2">ASH participant declaration, PDF p. 224</a></li>
 <li><a href="#src-member-7">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-237-4">ASH participant declaration, PDF p. 237</a></li>
@@ -5206,7 +5202,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-242-1">ASH participant declaration, PDF p. 242</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-242-1">ASH participant declaration, PDF p. 242</a></li></ul></details></li>
-<li>Jacqueline S. Garcia — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Jacqueline S. Garcia — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-244-1">ASH participant declaration, PDF p. 244</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
@@ -5220,7 +5216,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-244-1">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-244-1">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
-<li>Jacqueline S. Garcia — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Genentech.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Jacqueline S. Garcia — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Genentech.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-244-2">ASH participant declaration, PDF p. 244</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
@@ -5234,7 +5230,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-244-2">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-244-2">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
-<li>Jacqueline S. Garcia — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Pfizer.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Jacqueline S. Garcia — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Pfizer.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-244-3">ASH participant declaration, PDF p. 244</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
@@ -5248,7 +5244,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-244-3">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-244-3">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
-<li>Jacqueline S. Garcia — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Servier.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Jacqueline S. Garcia — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Servier.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-244-4">ASH participant declaration, PDF p. 244</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
@@ -5262,7 +5258,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-244-4">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-244-4">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
-<li>Jacqueline S. Garcia — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Astra Zeneca.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Jacqueline S. Garcia — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Astra Zeneca.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-244-5">ASH participant declaration, PDF p. 244</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
@@ -5276,7 +5272,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-244-5">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-244-5">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
-<li>Jacqueline S. Garcia — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Prelude.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Jacqueline S. Garcia — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Prelude.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-244-6">ASH participant declaration, PDF p. 244</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
@@ -5290,7 +5286,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-244-6">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-244-6">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
-<li>Jacqueline S. Garcia — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Jacqueline S. Garcia — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-244-7">ASH participant declaration, PDF p. 244</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
@@ -5304,7 +5300,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-244-7">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-244-7">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
-<li>Jacqueline S. Garcia — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Jacqueline S. Garcia — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-244-8">ASH participant declaration, PDF p. 244</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
@@ -5318,7 +5314,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-244-8">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-244-8">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
-<li>Jacqueline S. Garcia — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Jacqueline S. Garcia — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-244-9">ASH participant declaration, PDF pp. 244–245</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
@@ -5332,7 +5328,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-244-9">ASH participant declaration, PDF pp. 244–245</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-244-9">ASH participant declaration, PDF pp. 244–245</a></li></ul></details></li>
-<li>Jacqueline S. Garcia — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Jacqueline S. Garcia — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-245-2">ASH participant declaration, PDF p. 245</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
@@ -5346,7 +5342,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-245-2">ASH participant declaration, PDF p. 245</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-245-2">ASH participant declaration, PDF p. 245</a></li></ul></details></li>
-<li>Jacqueline S. Garcia — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Jacqueline S. Garcia — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-245-3">ASH participant declaration, PDF p. 245</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
@@ -5360,7 +5356,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-245-3">ASH participant declaration, PDF p. 245</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-245-3">ASH participant declaration, PDF p. 245</a></li></ul></details></li>
-<li>Jacqueline S. Garcia — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Jacqueline S. Garcia — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-245-4">ASH participant declaration, PDF p. 245</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
@@ -5374,7 +5370,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-245-4">ASH participant declaration, PDF p. 245</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-245-4">ASH participant declaration, PDF p. 245</a></li></ul></details></li>
-<li>Jacqueline S. Garcia — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Jacqueline S. Garcia — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-245-5">ASH participant declaration, PDF p. 245</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
@@ -5388,7 +5384,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-245-5">ASH participant declaration, PDF p. 245</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-245-5">ASH participant declaration, PDF p. 245</a></li></ul></details></li>
-<li>Jacqueline S. Garcia — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: New Wave.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Jacqueline S. Garcia — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: New Wave.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-245-6">ASH participant declaration, PDF p. 245</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
@@ -6720,7 +6716,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-291-13">ASH participant declaration, PDF p. 291</a></li>
 <li><a href="#src-label-vyxeos">FDA label for Vyxeos, indications and usage</a></li></ul></details></li>
-<li>Jeffrey Lancet — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Prescient Therapeutics.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Jeffrey Lancet — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Prescient Therapeutics.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-293-1">ASH participant declaration, PDF p. 293</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-303-4">ASH participant declaration, PDF p. 303</a></li>
@@ -6734,7 +6730,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-293-1">ASH participant declaration, PDF p. 293</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-293-1">ASH participant declaration, PDF p. 293</a></li></ul></details></li>
-<li>Jeffrey Lancet — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Biomea Fusion.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Jeffrey Lancet — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Biomea Fusion.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-293-2">ASH participant declaration, PDF p. 293</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-303-4">ASH participant declaration, PDF p. 303</a></li>
@@ -6748,7 +6744,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-293-2">ASH participant declaration, PDF p. 293</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-293-2">ASH participant declaration, PDF p. 293</a></li></ul></details></li>
-<li>Jeffrey Lancet — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Jasper Therapeutics.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Jeffrey Lancet — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Jasper Therapeutics.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-293-3">ASH participant declaration, PDF p. 293</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-303-4">ASH participant declaration, PDF p. 303</a></li>
@@ -6762,7 +6758,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-293-3">ASH participant declaration, PDF p. 293</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-293-3">ASH participant declaration, PDF p. 293</a></li></ul></details></li>
-<li>Jeffrey Lancet — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Moderna.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Jeffrey Lancet — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Moderna.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-293-4">ASH participant declaration, PDF p. 293</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-303-4">ASH participant declaration, PDF p. 303</a></li>
@@ -7497,7 +7493,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-357-1">ASH participant declaration, PDF p. 357</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-357-1">ASH participant declaration, PDF p. 357</a></li></ul></details></li>
-<li>Ryan Mattison — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Celgene.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Ryan Mattison — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Celgene.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-359-1">ASH participant declaration, PDF p. 359</a></li>
 <li><a href="#src-member-15">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-369-4">ASH participant declaration, PDF p. 369</a></li>
@@ -7511,7 +7507,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-359-1">ASH participant declaration, PDF p. 359</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-359-1">ASH participant declaration, PDF p. 359</a></li></ul></details></li>
-<li>Ryan Mattison — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: WUGEN.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Ryan Mattison — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: WUGEN.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-359-2">ASH participant declaration, PDF p. 359</a></li>
 <li><a href="#src-member-15">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-369-4">ASH participant declaration, PDF p. 369</a></li>
@@ -7750,7 +7746,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-373-8">ASH participant declaration, PDF p. 373</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-373-8">ASH participant declaration, PDF p. 373</a></li></ul></details></li>
-<li>Uwe Platzbecker — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: BMS.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Uwe Platzbecker — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: BMS.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-375-1">ASH participant declaration, PDF p. 375</a></li>
 <li><a href="#src-member-16">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-386-4">ASH participant declaration, PDF p. 386</a></li>
@@ -7764,7 +7760,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-375-1">ASH participant declaration, PDF p. 375</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-375-1">ASH participant declaration, PDF p. 375</a></li></ul></details></li>
-<li>Uwe Platzbecker — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Curis.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>Uwe Platzbecker — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Curis.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-375-2">ASH participant declaration, PDF p. 375</a></li>
 <li><a href="#src-form-1-375-1">ASH participant declaration, PDF p. 375</a></li>
 <li><a href="#src-member-16">Panel and methodology roster, PDF p. 99</a></li>
@@ -7788,7 +7784,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-375-2">ASH participant declaration, PDF p. 375</a></li>
 <li><a href="#src-form-1-375-1">ASH participant declaration, PDF p. 375</a></li></ul></details></li>
-<li>Uwe Platzbecker — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Abbvie.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>Uwe Platzbecker — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Abbvie.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-375-3">ASH participant declaration, PDF p. 375</a></li>
 <li><a href="#src-form-1-375-1">ASH participant declaration, PDF p. 375</a></li>
 <li><a href="#src-member-16">Panel and methodology roster, PDF p. 99</a></li>
@@ -7812,7 +7808,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-375-3">ASH participant declaration, PDF p. 375</a></li>
 <li><a href="#src-form-1-375-1">ASH participant declaration, PDF p. 375</a></li></ul></details></li>
-<li>Uwe Platzbecker — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Geron.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>Uwe Platzbecker — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Geron.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-375-4">ASH participant declaration, PDF pp. 375–376</a></li>
 <li><a href="#src-form-1-375-1">ASH participant declaration, PDF p. 375</a></li>
 <li><a href="#src-member-16">Panel and methodology roster, PDF p. 99</a></li>
@@ -7836,7 +7832,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-375-4">ASH participant declaration, PDF pp. 375–376</a></li>
 <li><a href="#src-form-1-375-1">ASH participant declaration, PDF p. 375</a></li></ul></details></li>
-<li>Uwe Platzbecker — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Jazz.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>Uwe Platzbecker — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Jazz.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-376-2">ASH participant declaration, PDF p. 376</a></li>
 <li><a href="#src-form-1-375-1">ASH participant declaration, PDF p. 375</a></li>
 <li><a href="#src-member-16">Panel and methodology roster, PDF p. 99</a></li>
@@ -7893,7 +7889,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-390-2">ASH participant declaration, PDF p. 390</a></li>
 <li><a href="#src-label-vyxeos">FDA label for Vyxeos, indications and usage</a></li></ul></details></li>
-<li>Mohamed L. Sorror — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: BlueNote.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Mohamed L. Sorror — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: BlueNote.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-392-1">ASH participant declaration, PDF p. 392</a></li>
 <li><a href="#src-member-17">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-403-4">ASH participant declaration, PDF p. 403</a></li>
@@ -8203,7 +8199,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-422-2">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-humana-ownership-business">2024 impact report, Medicare members</a></li></ul></details></li>
-<li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Within the reporting period: Assumed yes (dates not published). AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-form-1-422-2">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-humana-ownership-business">2024 impact report, Medicare members</a></li></ul></details></li>
@@ -8236,7 +8232,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details></li>
-<li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Within the reporting period: Assumed yes (dates not published). AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details></li>
@@ -8248,7 +8244,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details></li>
-<li>Ownership: same; personal stake: Yes. The company reports an AML-directed trial beginning October 2022.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Ownership: same; personal stake: Yes. The company reports an AML-directed treatment trial.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details></li></ul></details><details><summary>Romina Brignardello-Petersen — Methodology co-chair (one of the people who led the work on research methods) · company payments: none on the form AskRigor read</summary><ul>
@@ -8289,7 +8285,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 ### Earlier advice and other links
 
 <ul>
-<li>American Society of Hematology had already given the same advice: Yes. ASH’s 2020 recommendation 5 already suggested continuing less-intensive treatment until the disease worsened or the side effects became unacceptable.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>American Society of Hematology — earlier recommendation, same direction. ASH’s 2020 recommendation 5 already suggested continuing less-intensive treatment until the disease worsened or the side effects became unacceptable.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-older">2020 ASH guideline, Recommendation 5, PDF p. 13</a></li>
 <li><a href="#src-prior">PDF p. 6</a></li></ul></details></li>
 <li>ASH lists 20 panel members and names the co-leader for methods separately. It lists the other researchers as staff who reviewed the studies. Their work does not count as a panel vote.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
