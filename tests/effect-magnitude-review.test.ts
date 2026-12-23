@@ -47,7 +47,8 @@ function call(draft: string, effectReview?: unknown) {
 }
 const output = (r: CallToolResult) => r.structuredContent as { status: string; round: unknown;
   next_steps: string[]; next_step_kinds: unknown; limits: string[]; notes?: string[];
-  finalization_receipt?: string; checked_answer?: string; };
+  finalization_receipt?: string; checked_answer?: string; round_token?: string; carry_forward?: string;
+  stuck_steps?: unknown; check_delta?: unknown; stopped?: unknown; };
 const notes = (r: ReturnType<typeof output>) => (r.notes ?? []).filter(n => n.startsWith("Effect magnitude review:"));
 const unchanged = (r: ReturnType<typeof output>) => ({
   status: r.status, round: r.round, next_steps: r.next_steps, next_step_kinds: r.next_step_kinds, limits: r.limits,
@@ -180,6 +181,48 @@ describe("owner bug #472: caller-declared effect magnitude (not a meaning judge)
     expect(notes(result)).toEqual([expect.stringContaining("unresolved")]);
     expect(notes(result)[0]).toContain("does not resolve to a verified reading receipt");
     expect(result.finalization_receipt).toBeUndefined();
+  });
+
+  it.each([
+    ["added", undefined, unresolved],
+    ["changed", unresolved, { claims: [] }],
+    ["removed", unresolved, undefined],
+  ])("keeps successive blocked checks identical when effect_review is %s", async (_change, firstReview, secondReview) => {
+    const handler = tools().get("finalize_research")!;
+    const blocked = { ...call(missing), receipts: [] };
+    const rounds = async (first: unknown, second: unknown) => {
+      const results = [];
+      let previous: ReturnType<typeof output> | undefined;
+      // The third call also exercises actual stuck-step reporting; no extra runtime round is introduced.
+      for (const review of [first, second, second]) {
+        const result = await handler({
+          ...blocked,
+          later_inputs: { ...blocked.later_inputs, ...(review === undefined ? {} : { effect_review: review }) },
+          ...(previous ? { round_token: previous.round_token, carried_state: previous.carry_forward } : {}),
+        });
+        previous = output(result);
+        expect(previous).toBeDefined();
+        if (!previous) throw new Error("missing final-check output");
+        results.push(previous);
+      }
+      return results;
+    };
+    const baseline = await rounds(undefined, undefined);
+    const reviewed = await rounds(firstReview, secondReview);
+    const state = (result: ReturnType<typeof output>) => {
+      return { ...unchanged(result), stuck_steps: result.stuck_steps, check_delta: result.check_delta, stopped: result.stopped };
+    };
+    expect(baseline[0].status).toBe("not_ready");
+    expect(baseline[1].status).toBe("not_ready");
+    expect(baseline[2].status).toBe("stopped");
+    expect(baseline[0].round_token).toBeTruthy();
+    expect(baseline[1].round_token).toBeTruthy();
+    expect(baseline[1].round).toMatchObject({ number: 2 });
+    expect(state(baseline[1]).check_delta).toMatchObject({ inputs_changed: [], summary: expect.stringContaining("unchanged") });
+    expect(state(baseline[2]).stopped).toMatchObject({ reason: "stuck", could_not: expect.arrayContaining([expect.any(Object)]) });
+    expect(reviewed.map(state)).toEqual(baseline.map(state));
+    expect(notes(reviewed[0])).toHaveLength(firstReview === undefined ? 0 : 1);
+    expect(notes(reviewed[1])).toHaveLength(secondReview === unresolved ? 1 : 0);
   });
 
   it("accepts a stated access/measurement boundary and caller-declared absence of claims, without guessing", async () => {

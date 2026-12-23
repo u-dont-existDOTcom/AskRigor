@@ -5295,6 +5295,7 @@ export function finalizeResearch(
     kind === "youtube_video_unread" || claims.h === "format_changed" || claims.access === "rate_limited" ||
     Number(text(claims.rl)) > 0 || claims.state === "completed_with_access_boundary");
   const transportOnly = new Set(["receipts", "answer_draft", "round_token", "carried_state", "findings_ledger"]);
+  // Caller-declared advisory feedback is not a research input to the stopping check.
   const comparison = compareCheckRound(callRound, options.secret, checkSteps, {
     ...(options.plainAnswer === undefined ? {} : { account: options.plainAnswer.account }),
     draft: input.answer_draft,
@@ -5302,7 +5303,7 @@ export function finalizeResearch(
       verified: [...new Set(evidenceReceipts.map(receiptValue))].sort(),
       rejected: [...rejected, ...offTarget].map(({ reason }) => reason).sort()
     },
-    declarations: Object.fromEntries(Object.entries(input).filter(([name]) => !transportOnly.has(name))),
+    declarations: Object.fromEntries(Object.entries(input).filter(([name]) => !transportOnly.has(name) && name !== "effect_review")),
     limits,
     access: accessRecords.map(receiptValue)
   });
