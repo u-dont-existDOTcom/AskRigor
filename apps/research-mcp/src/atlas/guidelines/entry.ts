@@ -124,6 +124,8 @@ export const guidelineSchema = z.object({
       ctx.addIssue({ code: "custom", message: "Read depth and quotation must agree with the access route" });
   })),
   checks: z.record(z.enum(Object.keys(CHECKS) as [keyof typeof CHECKS, ...(keyof typeof CHECKS)[]]), processCheck),
+  // Distinguish unread individual forms from obtaining only a published summary.
+  unreadForms: z.enum(["not obtained","obtained but not read in full"]).optional(),
   period: text,
   coverage: z.object({ roster: coverage, money: coverage, study: coverage, wider: coverage, funders: coverage,
     threeYears: coverage }),

@@ -272,8 +272,7 @@ it("small 7: forms read are plain words with the correct member denominator",()=
   for(const e of readGuidelines()){
     const forms=e.people.filter(p=>p.declarationRead==="yes").length;
     const text=readerDeclarationRead(e).text;
-    if(!forms&&e.people.length===1)expect(text).toContain("AskRigor did not read the identified member’s own form in full.");
-    else if(!forms)expect(text).toContain("AskRigor read none of the "+e.people.length+" members’ own forms");
+    if(!forms)expect(text).toContain("AskRigor did not obtain individual forms for "+e.people.length+" member");
     else if(forms===e.people.length)expect(text).toContain("AskRigor read all "+forms+" members’ own forms");
     else expect(text).toContain("AskRigor read "+forms+" of the "+e.people.length+" members’ own forms");
     expect(text).not.toMatch(/\b0 of \d+ listed individual/gu);
@@ -585,5 +584,17 @@ it("round 4 item 6: incomplete names do not imply unknown panel size",()=>{
       expect(readerSummary(e,v)[0]!.text).toContain("identified by name");
     }
     if(!readerTable(e,v.step).length)expect(page).toContain("No links recorded for the "+(e.coverage.roster.complete?"listed":"identified")+" "+(e.people.length===1?"member":"members"));
+  }
+});
+
+it("round 4 item 7: the form-access distinction comes from stored facts",()=>{
+  for(const e of readGuidelines()){
+    const forms=readerFormsRead(e).text;
+    if(e.people.some(p=>p.declarationRead==="no")){
+      expect(e.unreadForms).toBeTruthy();
+      expect(forms).toContain(e.unreadForms==="not obtained"?"did not obtain":"obtained but did not read");
+    }
+    if(e.people.some(p=>p.declarationRead==="none published"))expect(forms).toContain("no individual form published");
+    expect(forms).not.toContain("read none");
   }
 });

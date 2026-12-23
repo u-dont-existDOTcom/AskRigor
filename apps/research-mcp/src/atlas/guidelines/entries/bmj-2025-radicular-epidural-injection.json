@@ -326,7 +326,7 @@
     },
     "interests": {
       "status": "Unclear",
-      "reason": "The forms name people and distinguish payments to them from payments to their institutions. AskRigor could not establish the dates and years covered for all 22.",
+      "reason": "The published summaries name people and distinguish payments to them from payments to their institutions. AskRigor did not obtain the individual forms or establish the dates and years covered for all 22.",
       "refs": [
         "roster",
         "summary",
@@ -1121,5 +1121,6 @@
   },
   "readerNonCompanyPayers": [
     "AHRQ funded the trial"
-  ]
+  ],
+  "unreadForms": "not obtained"
 }

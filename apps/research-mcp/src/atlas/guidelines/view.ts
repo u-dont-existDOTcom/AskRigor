@@ -226,7 +226,7 @@ export function memberDeclaration(e: GuidelineEntry, p: Member): Line {
   const record = p.declarationStatement ?? line(declared.length
     ? "declared links to " + [...new Set(declared.map(t => t.payer))].join("; ")
     : "no declared link recorded here", declared.length ? declared.flatMap(t => t.refs) : p.refs);
-  const form = p.declarationRead === "yes" ? "individual form read in full" : p.declarationRead === "none published" ? "individual form not published in the records reached" : "individual form not read in full";
+  const form = p.declarationRead === "yes" ? "individual form read in full" : p.declarationRead === "none published" ? "individual form not published in the records reached" : e.unreadForms==="not obtained"?"individual form not obtained":e.unreadForms==="obtained but not read in full"?"individual form obtained but not read in full":"individual form not read in full; access not established";
   const coverage = e.coverage.money.complete ? "payment records cover the reporting years" : "payment records not established as complete";
   return line(record.text + " · " + form + " · " + coverage, [...record.refs, ...p.refs]);
 }

@@ -244,8 +244,14 @@ export function readerRegisterCoverage(e:GuidelineEntry):Line[] {
 
 export function readerFormsRead(e:GuidelineEntry):Line {
   const forms=memberCount("listed members",e.people,p=>p.declarationRead==="yes");
-  if(forms.denominator===1&&forms.numerator===0)return line("AskRigor did not read the identified member’s own form in full.",[...e.coverage.money.refs,...e.people.flatMap(p=>p.refs)]);
-  return line("AskRigor read "+(forms.numerator===0?"none of the "+forms.denominator:forms.numerator===forms.denominator?"all "+forms.numerator:forms.numerator+" of the "+forms.denominator)+" members’ own forms in full.",[...e.coverage.money.refs,...e.people.flatMap(p=>p.refs)]);
+  const unpublished=memberCount("listed members",e.people,p=>p.declarationRead==="none published").numerator;
+  const unread=memberCount("listed members",e.people,p=>p.declarationRead==="no").numerator;
+  const parts=[
+    ...(forms.numerator?[forms.numerator===forms.denominator?"AskRigor read all "+forms.numerator+" members’ own forms in full":"AskRigor read "+forms.numerator+" of "+forms.denominator+" members’ own forms in full"]:[]),
+    ...(unpublished?[count(unpublished,"member")+" with no individual form published in the records reached"]:[]),
+    ...(unread?[e.unreadForms==="not obtained"?"AskRigor did not obtain individual forms for "+count(unread,"member"):e.unreadForms==="obtained but not read in full"?"AskRigor obtained but did not read individual forms in full for "+count(unread,"member"):"For "+count(unread,"member")+", full reading is not established; whether individual forms were obtained is unrecorded"]:[]),
+  ];
+  return line((parts.length?parts.join("; "):"No members identified whose individual forms could be checked")+".",[...e.coverage.money.refs,...e.people.flatMap(p=>p.refs)]);
 }
 export function readerDeclarationRead(e: GuidelineEntry): Line {
   const forms=readerFormsRead(e);

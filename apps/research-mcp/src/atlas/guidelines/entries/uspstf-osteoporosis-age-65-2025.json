@@ -771,7 +771,10 @@
         {
           "kind": "other",
           "payer": "Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists",
-          "namedCompanies": ["Women’s Preventive Services Initiative", "American College of Obstetricians and Gynecologists"],
+          "namedCompanies": [
+            "Women’s Preventive Services Initiative",
+            "American College of Obstetricians and Gynecologists"
+          ],
           "purpose": "The two disclosed chair offices involved development of practice guidelines related to osteoporosis. These are related society offices, not a personal payment or a study role; PubMed lists the member alongside two other named contributors to the 2021 ACOG guideline, but does not expressly identify the member’s writing-team role.",
           "dates": "Committee roles disclosed January 2025; role dates not specified.",
           "inField": "yes",
@@ -1797,5 +1800,6 @@
     "Women’s Preventive Services Initiative",
     "American College of Obstetricians and Gynecologists",
     "US National Institute on Aging"
-  ]
+  ],
+  "unreadForms": "not obtained"
 }
