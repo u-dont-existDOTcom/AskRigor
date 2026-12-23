@@ -1,7 +1,7 @@
 import { modelListEnabled, selectModelChain } from "./paid-model-policy.js";
 import { modelListLoader, type ModelSnapshot } from "./paid-model-settings.js";
 import { providerFiles, resolveProviderFiles, readProviderAuth } from "./paid-model-auth.js";
-import { reserveExistingSpend, chainReservation } from "./paid-model-chain.js";
+import { reserveExistingSpend, chainReservation, advanceSpendDay } from "./paid-model-chain.js";
 import { callPaidModelList } from "./paid-model-transport.js";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -443,10 +443,10 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
       return false;
     }
   };
-  const turnDay = () => { if (today() !== day) { day = today(); spent = 0; calls = new Map(); save(); } };
+  const turnDay = () => advanceSpendDay(day, today(), (next) => { day = next; spent = 0; calls = new Map(); save(); });
   const reserveSpend = (amountUsd: number) => stateValid
     ? reserveExistingSpend({ turnDay, day: () => day, spent: () => spent,
-      setSpent: (amount) => { spent = amount; }, persist: save, cap }, amountUsd) : undefined;
+      setSpent: (amount) => { spent = amount; }, persist: save, cap, requirePersistence: listed }, amountUsd) : undefined;
   const reservationOf = (snapshot: ModelSnapshot | undefined, caller: import("./paid-model-policy.js").CallerModel | undefined) => {
     if (!listed) return RESERVED_USD;
     if (snapshot === undefined || !stateValid) return Number.POSITIVE_INFINITY;
@@ -471,13 +471,8 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
     };
     // Held on the day the call is sent, the day it counts toward, and settled with what it really cost while that day
     // lasts; in the state file before the call is sent, as the planner's.
-    turnDay();
-    const reservedOn = day;
-    if (!listed) { spent += RESERVED_USD; save(); }
-    const settle = (costUsd: number) => {
-      turnDay();
-      if (!listed && day === reservedOn) { spent = Math.max(0, spent + costUsd - RESERVED_USD); save(); }
-    };
+    const settle = listed ? (_costUsd: number) => {} : reserveSpend(RESERVED_USD);
+    if (!settle) return fail("daily_budget");
     try {
       const body: Anthropic.Beta.MessageCreateParamsNonStreaming = {
         model,

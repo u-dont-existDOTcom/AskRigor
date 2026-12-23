@@ -1,7 +1,7 @@
 import { KNOWN_TOKEN_PRICE_FLOORS, SEARCH_USD, modelListEnabled, selectModelChain } from "./paid-model-policy.js";
 import { modelListLoader, type ModelSnapshot } from "./paid-model-settings.js";
 import { providerFiles, resolveProviderFiles, readProviderAuth } from "./paid-model-auth.js";
-import { reserveExistingSpend, chainReservation } from "./paid-model-chain.js";
+import { reserveExistingSpend, chainReservation, advanceSpendDay } from "./paid-model-chain.js";
 import { callPaidModelList } from "./paid-model-transport.js";
 import { ANY_FIELD_RUBRIC_CHANGES, ANY_FIELD_RUBRIC_VERSION } from "./health-declaration.js";
 import { createHash, randomUUID } from "node:crypto";
@@ -1429,7 +1429,7 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
       return false;
     }
   };
-  const turnDay = () => { if (today() !== day) { day = today(); spent = 0; calls = new Map(); save(); } };
+  const turnDay = () => advanceSpendDay(day, today(), (next) => { day = next; spent = 0; calls = new Map(); save(); });
   const reserveSpend = (amountUsd: number) => stateValid
     ? reserveExistingSpend({ turnDay, day: () => day, spent: () => spent,
       setSpent: (amount) => { spent = amount; }, persist: save, cap, requirePersistence: listed }, amountUsd) : undefined;
@@ -1463,13 +1463,8 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
     // the call really cost while that day lasts. A reply that arrives after midnight changes nothing of the new day,
     // whose cap its call was never admitted under. It is in the state file before the call is sent, so a call that
     // was running when the server stopped keeps what was held for it, as one that timed out does.
-    turnDay();
-    const reservedOn = day;
-    if (!listed) { spent += RESERVED_USD; save(); }
-    const settle = (costUsd: number) => {
-      turnDay();
-      if (!listed && day === reservedOn) { spent = Math.max(0, spent + costUsd - RESERVED_USD); save(); }
-    };
+    const settle = listed ? (_costUsd: number) => {} : reserveSpend(RESERVED_USD);
+    if (!settle) return { kind: "skipped", reason: "daily_budget", costUsd: 0 };
     const waitMs = deadline - now();
     if (waitMs < (retry ? SEARCH_RETRY_MIN_MS : 1)) { settle(0); return { kind: "not_sent" }; }
     try {
@@ -1714,13 +1709,8 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
       log(`additions_${reason}`);
       return { adding: { status: "skipped", reason }, cached: false, costUsd, milliseconds: now() - started, ...measured };
     };
-    turnDay();
-    const reservedOn = day;
-    if (!listed) { spent += RESERVED_USD; save(); }
-    const settle = (costUsd: number) => {
-      turnDay();
-      if (!listed && day === reservedOn) { spent = Math.max(0, spent + costUsd - RESERVED_USD); save(); }
-    };
+    const settle = listed ? (_costUsd: number) => {} : reserveSpend(RESERVED_USD);
+    if (!settle) return skippedWith("daily_budget", 0);
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {

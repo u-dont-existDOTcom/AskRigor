@@ -128,6 +128,11 @@ export function chainReservation(chain: ModelChain): number {
     PAID_SEARCH_LIMIT * p.search, 0);
 }
 
+/** UTC day high-water mark; a wall-clock correction cannot replenish a running cap. */
+export function advanceSpendDay(current: string, observed: string, advance: (day: string) => void): void {
+  if (observed > current) advance(observed);
+}
+
 export interface ChainSpend {
   reserveSpend(amountUsd: number): ((costUsd: number) => void) | undefined;
 }

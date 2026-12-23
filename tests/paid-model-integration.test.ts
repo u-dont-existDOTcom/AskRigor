@@ -305,3 +305,36 @@ it("an unlisted answering model settles at the server ceiling rather than the lo
   expect((await createResearchPlanner(g.deps).plan(source, "fixture-account")).costUsd).toBeCloseTo(0.066);
   expect(JSON.parse(g.files.get("/fixture/planner-state")!).spent_usd).toBeCloseTo(0.066);
 });
+
+it("a backwards midnight correction retains spending in both lanes, with the list on or off", async () => {
+  for (const listed of ["on", "off"]) {
+    const f = setup(plan, false);
+    Object.assign(f.env, { ASKRIGOR_PAID_MODEL_LIST: listed });
+    let clock = time;
+    const deps = { ...f.deps, now: () => clock };
+    const planner = createResearchPlanner(deps);
+    const reviewer = createResearchReviewer(deps);
+    clock += 86_400_000;
+    f.send.mockResolvedValue(claude("end_turn", plan));
+    const first = await planner.plan(source, "fixture-account");
+    f.send.mockResolvedValue(claude("end_turn", review));
+    const given = { asked: source.asked, researchTarget: source.researchTarget, answer: source.quickAnswer };
+    const firstReview = await reviewer.review(given, "fixture-account");
+    expect(first.costUsd).toBeGreaterThan(0);
+    expect(firstReview.costUsd).toBeGreaterThan(0);
+    clock -= 86_400_000;
+    f.send.mockResolvedValue(claude("end_turn", plan));
+    const second = await planner.plan({ ...source, asked: "Different words about the cube" }, "other-account");
+    f.send.mockResolvedValue(claude("end_turn", review));
+    const secondReview = await reviewer.review({ ...given, asked: "Different words about the cube" }, "other-account");
+    for (const [path, total] of [
+      ["/fixture/planner-state", first.costUsd + second.costUsd],
+      ["/fixture/review-state", firstReview.costUsd + secondReview.costUsd],
+    ] as const) {
+      const state = JSON.parse(f.files.get(path)!);
+      expect(state.utc_day).toBe("2026-12-24");
+      expect(state.spent_usd).toBeCloseTo(total);
+      expect(Object.keys(state.account_calls)).toHaveLength(2);
+    }
+  }
+});
