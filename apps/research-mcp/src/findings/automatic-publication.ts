@@ -1,5 +1,5 @@
 import type { DossierPublicationConsent, ResearchDossierStore } from "@askrigor/evidence-repository";
-import { researchDossierAllowed, researchDossierFromCall, researchDossierInputSchema, type ResearchDossierAccount } from "./dossier.js";
+import { hasFinalYoutubeRefusal, YOUTUBE_REFUSAL, researchDossierAllowed, researchDossierFromCall, researchDossierInputSchema, type ResearchDossierAccount } from "./dossier.js";
 import { DOSSIER_PRIVACY_PROBLEMS } from "./dossier-privacy.js";
 import type { ResearchDossierDisposition } from "./dossier-disposition.js";
 
@@ -38,6 +38,9 @@ export function pendingReadback(d: ResearchDossierDisposition): ResearchDossierD
 }
 
 export function archiveProgress(d: ResearchDossierDisposition, paired: boolean): string | undefined {
+  if (d.status === "insufficient" && (d.reason === "youtube_refusal" || hasFinalYoutubeRefusal(d.problems ?? []))) {
+    return "The answer check stands. " + YOUTUBE_REFUSAL + (paired ? " Associated findings remain unpublished." : "");
+  }
   const where = paired ? " Associated findings wait for a verified public dossier." : "";
   if (d.status === "not_sent" || (d.status === "insufficient" && d.problems?.length && d.reason !== "value_not_substantial")) {
     const fields = d.problems?.slice(0, 6).map(({ path, rule }) => path + " (" + rule + ")").join(", ");

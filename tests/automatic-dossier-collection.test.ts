@@ -8,6 +8,7 @@ import {
   AUTOMATIC_DOSSIER_GUARDS, automaticDossierRequest, recheckAutomaticDossier, researchDossierDigest, saveResearchDossier,
   type ResearchDossierSaveRequest,
 } from "../apps/research-mcp/src/findings/dossier.js";
+import { archiveProgress } from "../apps/research-mcp/src/findings/automatic-publication.js";
 import { publicDossierOf } from "../apps/research-mcp/src/findings/dossier-publication.js";
 import { findingsThreadKey } from "../apps/research-mcp/src/findings/service.js";
 import {
@@ -78,6 +79,25 @@ function request(overrides: Partial<ResearchDossierSaveRequest> = {}): ResearchD
 }
 
 describe("prospective research collection before publication", () => {
+  it("ends the complete final-check line at a YouTube refusal, even with paired findings", async () => {
+    const value = dossier();
+    Object.assign(value.findings[0]!, { draws_on_youtube_comments: true });
+    const refused = await saveResearchDossier(new InMemoryResearchDossierStore(),
+      request({ dossier: { given: true, value }, commentsRead: true }));
+    const line = "The answer check stands. A YouTube refusal is final for this research. Leave the dossier unsaved.";
+    expect(refused?.note).toContain("A YouTube refusal is final");
+    expect(archiveProgress(refused!.disposition, false)).toBe(line);
+    expect(archiveProgress(refused!.disposition, true)).toBe(line + " Associated findings remain unpublished.");
+    // The complete assessment can include a refusal past the response's 50 problems.
+    expect(archiveProgress({ ...refused!.disposition, problems: [{ path: "studies", rule: "shape" }] }, false)).toBe(line);
+    for (const rule of ["youtube_comment_material", "youtube_reference", "held_card_finding"]) {
+      expect(archiveProgress({ status: "insufficient", reason: "checks_failed",
+        problems: [{ path: "findings[1].draws_on_youtube_comments", rule }] }, false)).toBe(line);
+    }
+    expect(archiveProgress({ status: "insufficient", reason: "checks_failed",
+      problems: [{ path: "studies", rule: "shape" }] }, false)).toContain("Return the corrected dossier");
+  });
+
   it("retains useful routine work only for the designated owner, without changing the AI's assessment", async () => {
     const store = new InMemoryResearchDossierStore();
     const input = dossier();

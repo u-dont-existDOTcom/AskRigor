@@ -811,8 +811,7 @@ export function checkResearchDossier(
   }
   // Decide from all problems, before the response is shortened. Only the YouTube exclusion applies
   // to the whole research run. A fresh submission must still pass every check.
-  const final = problems.some(({ rule }) => rule === "youtube_reference" || rule === "youtube_comment_material" ||
-    rule === "held_card_finding");
+  const final = hasFinalYoutubeRefusal(problems);
   return problems.length > 0 ? { problems, final }
     : { problems, final, checked: { input, studies, searches, communities: [...communities].sort(), threadsRead: threadsRead.size } };
 }
@@ -1022,7 +1021,12 @@ export const RESEARCH_DOSSIER_REQUEST = "For the AI: before the first final chec
   "ask the person for permission to save it. If this research is personal to the conversation, send no dossier. This " +
   "does not change any separate question AskRigor asks the person or delay urgent help.";
 
-const YOUTUBE_REFUSAL = "A YouTube refusal is final for this research. Leave the dossier unsaved.";
+export function hasFinalYoutubeRefusal(problems: readonly DossierProblem[]): boolean {
+  return problems.some(({ rule }) => rule === "youtube_reference" || rule === "youtube_comment_material" ||
+    rule === "held_card_finding");
+}
+
+export const YOUTUBE_REFUSAL = "A YouTube refusal is final for this research. Leave the dossier unsaved.";
 const PRIVACY_RECHECK = "Never disguise or resubmit personal details. For a verified false positive, check the " +
   "flagged field against the public source. After correcting the public description or fixing the screen, you may " +
   "submit the dossier for the same research with a fresh final check. All checks apply again. Never retry " +
@@ -1269,7 +1273,8 @@ export async function saveResearchDossier(
   const insufficient = (problems: DossierProblem[], reason = "checks_failed", final = false): ResearchDossierSaveOutcome => {
     const shown = problems.slice(0, PROBLEMS_SHOWN);
     return {
-      disposition: { status: "insufficient", reason, problems: shown, explanations: dossierProblemExplanations(shown) },
+      disposition: { status: "insufficient", reason: automatic && final ? "youtube_refusal" : reason,
+        problems: shown, explanations: dossierProblemExplanations(shown) },
       note: reason === "value_not_substantial"
         ? "Research dossier not saved: its value statement does not say it saves a reader substantial work."
         : `Research dossier not saved, nothing of it was stored. ${problemsByRule(shown)}` +
