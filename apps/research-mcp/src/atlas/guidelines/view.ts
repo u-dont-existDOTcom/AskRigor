@@ -24,7 +24,7 @@ const end = (s: string) => /[.!?]$/u.test(s) ? s : s + ".";
 export const EMPTY_SECTION = "AskRigor has no details to list here.";
 const DECLARATION_ENTRY_NOTE = "A declaration entry can list several fees, grants or companies; it is not a count of actual payments.";
 export const TOTALS_NOTE = "The totals include listed payments to people and workplaces, including goods and research support. Only amounts given are added, separately for each currency.";
-export const PAGE_LIST = "Guidelines: how the advice was made and what connections were recorded";
+export const PAGE_LIST = "Guidelines: how the advice was made and what links were recorded";
 export const OVERDUE = "AskRigor’s next check is overdue.";
 export const sourceAccess = { opened: "AskRigor opened the source", "official index": "Listed in an official index",
   "labelled copy": "AskRigor read a copy", "indexed extract": "Found in an index", "not reached": "AskRigor could not open the source" };

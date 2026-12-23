@@ -4,13 +4,13 @@ import { disputeForm } from "./person-dispute-pages.js";
 import { PERSON_DISPUTE_LINK } from "./person-claims.js";
 import type { GuidelineEntry } from "./guidelines/entry.js";
 import { anonymousText, readerWords, readerTitle, readerListRow, READER_LIST_INTRO, READER_LIST_SCALE, READER_LIST_ASSUMPTIONS, READER_LIST_LINK_TERM, readerSummary, readerRecommendation, readerChecked, readerDocumentRows, readerDeclarationRead, readerRegisterCoverage, readerFacts, readerPanelFacts, readerTable, readerTally, readerGaps, readerShortGaps, readerMeaning, readerScaleIntro, readerDefinitions, readerParticipationRule, readerChecks, readerCheckReason, readerLinkReasons, readerLinkDefinitions, READER_CHECKS_INTRO } from "./guidelines/reader-first.js";
-import { firstResult, firstCompleteness, firstOpenSteps, firstStepAssumptions, firstCheckAssumptions, FIRST_SCALE, FIRST_SCALE_DEFINITIONS, firstScaleKey, firstWho, readerLinkNotes, firstEarlier } from "./guidelines/reader-rebuild.js";
+import { firstResult, firstCompleteness, firstOpenSteps, firstStepAssumptions, firstCheckAssumptions, FIRST_SCALE, FIRST_SCALE_DEFINITIONS, firstScaleKey, firstWho, readerLinkNotes, firstEarlier, firstDocumentCount, firstMoves, firstListFact, firstListParticipation } from "./guidelines/reader-rebuild.js";
 import { MARK, MARK_NOTE, MISSING_WORDING } from "./guidelines/derive.js";
 import { aboutCopy, CHECK_RESULT_NOTE, LINK_NOTE, listAboutCopy, listTwelveCopy, REPORTING_YEARS, timingRuleCopy, ownershipRuleCopy, SCALE, SCALE_INTRO, SCALE_TITLE, UNKNOWN, methodNote } from "./guidelines/reader-copy.js";
 import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, datesInWords, EMPTY_SECTION, guidelineView, memberView, registerPaymentGroups, markExplanation, OVERDUE, PAGE_LIST, pathOf, sourceAccess, sourceDepth, sourceLead, votingRuleApplies, TOTALS_NOTE, type Line } from "./guidelines/view.js";
 
 const frame = (title: string, body: ReturnType<typeof html>) => page({ title: title + " | AskRigor Atlas",
-  description: "How the guideline advice was made and what connections were recorded.", path: null, noindex: true, noReferrer: true, body: html`<div class="guideline-preview">${body}</div>` });
+  description: "How the guideline advice was made and what links were recorded.", path: null, noindex: true, noReferrer: true, body: html`<div class="guideline-preview">${body}</div>` });
 const sourceLabel = (s: string) => s.replace("CMS Open Payments API queries", "searches of CMS Open Payments").replace(/CMS Open Payments(?! \(the US government|, the US government)/gu,"CMS Open Payments (the US government register of payments from health companies)")
   .replace("Medicines Australia, healthcare professional payments", "Medicines Australia (payments from drug companies to health professionals)")
   .replace("UK Disclosure, health professional search", "Disclosure UK (a public list of payments reported by drug companies), health professional search")
@@ -124,7 +124,7 @@ function twoResults(v: View) {
 }
 export function readerSections(e: GuidelineEntry, v: View) {
   return [
-    { title: "What the guideline says", body: html`<p>${v.advice}</p>${e.wording ? html`<blockquote>${e.wording}</blockquote>${v.gloss ? html`<p>${v.gloss}</p>` : ""}${guidelineSources(e, e.recommendationRefs)}` : html`<p>${MISSING_WORDING}</p>`}
+    { title: "What the guideline says", body: html`<p>${readerRecommendation(e,v)[0]!.text}</p><p>${v.advice}</p><p>${readerRecommendation(e,v)[2]!.text}</p>${e.wording ? html`<blockquote>${e.wording}</blockquote>${v.gloss ? html`<p>${v.gloss}</p>` : ""}${guidelineSources(e, e.recommendationRefs)}` : html`<p>${MISSING_WORDING}</p>`}
 ${e.translation && html`<p>Translation by ${e.translation.by}: ${e.translation.text}</p>`}` },
     { title: "What did AskRigor check?", body: html`<p>${aboutCopy()}</p><p>${REPORTING_YEARS} ${timingRuleCopy()}</p><p>${methodNote([e])}</p><p>${v.reportingPeriod.text}</p>${guidelineSources(e, v.reportingPeriod.refs)}` },
     { title: "Earlier positions", body: html`<ul>${v.earlierLines.map(l => item(e,l))}</ul>` },
@@ -141,31 +141,49 @@ const visibleItem = (e: GuidelineEntry, l: Line) => item(e,{...l,text:anonymousT
 function visibleFacts(e: GuidelineEntry, v: View, words:(text:string)=>string) {
   const table=readerTable(e,v.step), tally=readerTally(e);
   return html`<ul>${tally.lines.map(l=>visibleItem(e,{...l,text:words(l.text)}))}</ul><p>${words(REPORTING_YEARS.replace("the guideline maker",e.issuer))}</p><p>${words(v.reportingPeriod.text)}${guidelineSources(e,v.reportingPeriod.refs)}</p>
-${table.length?html`${readerLinkDefinitions.map(t=>html`<p>${t}</p>`)}<p>Form means individual interest form. Payment rows report personal payments.</p><table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Companies and organizations</th><th scope="col">Outcome</th></tr></thead><tbody>${table.map(r=>html`<tr id="link-${r.letter}"><th scope="row">${r.letter}</th><td>${r.members}</td><td>${words(r.kind)}</td><td>${r.source}${r.timing?"; "+r.timing:""}<ul>${[...new Set(r.rows.map(({t})=>t.dates))].map(d=>html`<li>${datesInWords(d)}</li>`)}</ul></td><td>${words(anonymousText(e,r.companyText))}</td><td>${words(r.outcome.sentence)}${guidelineSources(e,r.refs)}${readerLinkNotes(e,v,r.rows).map(l=>html`<p>${words(anonymousText(e,l.text))}${guidelineSources(e,l.refs)}</p>`)}</td></tr>`)}</tbody></table><p>Members may appear in several rows; the tally counts each once.</p>`:html`<p>No links recorded for the ${e.coverage.roster.complete?"listed":"identified"} ${e.people.length===1?"member":"members"}.</p>`}
+${table.length?html`${readerLinkDefinitions.map(t=>html`<p>${t}</p>`)}<p>${table.some(r=>r.source.includes("Individual interest form"))?"Form means individual interest form.":""} Payment rows report personal payments.</p><table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Companies and organizations</th><th scope="col">Outcome</th></tr></thead><tbody>${table.map(r=>html`<tr id="link-${r.letter}"><th scope="row">${r.letter}</th><td>${r.members}</td><td>${words(r.kind)}</td><td>${r.source}${r.timing?"; "+r.timing:""}<ul>${[...new Set(r.rows.map(({t})=>t.dates))].map(d=>html`<li>${datesInWords(d)}</li>`)}</ul></td><td>${words(anonymousText(e,r.companyText))}</td><td>${words(r.outcome.sentence)}${guidelineSources(e,r.refs)}${readerLinkNotes(e,v,r.rows).map(l=>html`<p>${words(anonymousText(e,l.text))}${guidelineSources(e,l.refs)}</p>`)}</td></tr>`)}</tbody></table><p>Members may appear in several rows; the tally counts each once.</p>`:html`<p>No links recorded for the ${e.coverage.roster.complete?"listed":"identified"} ${e.people.length===1?"member":"members"}.</p>`}
 `;
 }
 export function firstViewScale(v?:View) {
   const key=v?firstScaleKey(v):undefined;
   return html`${FIRST_SCALE_DEFINITIONS.slice(0,2).map(t=>html`<p>${t}</p>`)}<ol class="guideline-scale first-view-scale">${FIRST_SCALE.map(row=>html`<li data-result="${row.key}"${key===row.key?html` aria-current="true"`:""}>${row.text}${key===row.key?html` <strong class="${v?.step?"step-"+v.step:"step-0"}">This recommendation’s result</strong>`:""}</li>`)}</ol>${FIRST_SCALE_DEFINITIONS.slice(2).map(t=>html`<p>${t}</p>`)}`;
 }
-export function readerFirstSections(e: GuidelineEntry, v: View) {
-  const meaning=readerMeaning(e,v);
+function firstSections(e: GuidelineEntry, v: View, foldReasons:boolean) {
   const words=readerWords(e);words(e.title);
   const displayItem=(l:Line)=>visibleItem(e,{...l,text:words(l.text)});
   const paragraph=(l:Line)=>html`<p>${words(anonymousText(e,l.text))}${guidelineSources(e,l.refs)}</p>`;
   return [
-    { title:"What the guideline says", body:html`<p>${e.issuer}, ${e.publicationDate.slice(0,4)}.</p>${readerRecommendation(e,v).map(paragraph)}${e.wording?html`<blockquote>${e.wording}</blockquote>${v.gloss?html`<p>${v.gloss}</p>`:""}${guidelineSources(e,e.recommendationRefs)}`:html`<p>${MISSING_WORDING}</p>`}${e.translation?html`<p>Translation by ${e.translation.by}: ${e.translation.text}</p>`:""}` },
+    { title:"What the guideline says", body:html`<p>${e.issuer}, ${e.publicationDate.slice(0,4)}.</p>${readerRecommendation(e,v).slice(1).map((l,i)=>paragraph(i===1?{...l,text:e.issuer+"’s recommendation strength: "+e.strength+"."}:l))}${e.wording?html`<blockquote>${e.wording}</blockquote>${guidelineSources(e,e.recommendationRefs)}`:html`<p>${MISSING_WORDING}</p>`}${e.translation?html`<p>Translation by ${e.translation.by}: ${e.translation.text}</p>`:""}` },
     { title:"What this page is", body:html`<p>AskRigor checks public records about the people who write health guidelines. This page reports two things about one recommendation: links between its authors and companies, studies or organisations with a stake in it, and how the advice was made (the 12 checks at the end). It does not judge the medical evidence. ${LINK_NOTE}</p><p><a href="/terms/">AskRigor is a product operated by Mayan Roots LLC.</a></p>` },
     { title:"The result", body:html`<div class="guideline-results"><p><strong>What the records show:</strong> ${firstResult(e,v)}</p><p><strong>How complete the records are:</strong> ${firstCompleteness(e,v)}</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p>${firstOpenSteps(e,v).map(paragraph)}${firstStepAssumptions(v).map(paragraph)}` },
     { title:"The scale", body:firstViewScale(v) },
     { title:"Who the result rests on", body:html`${firstWho(e,v).map(paragraph)}<details class="guideline-full-link-table"><summary>All recorded links, in a table</summary>${visibleFacts(e,v,words)}</details>` },
     { title:"Earlier positions", body:html`${firstEarlier(e,v).map(paragraph)}` },
-    { title:"What AskRigor checked", body:html`<p>Checked ${datesInWords(e.checked)}.</p>${paragraph(readerDeclarationRead(e))}<p>One document may contain several forms.</p><ul>${readerChecked(e).map(displayItem)}</ul><details><summary>Documents read and why (${readerDocumentRows(e).length})</summary><ul>${readerDocumentRows(e).map(l=>visibleItem(e,l))}${readerRegisterCoverage(e).map(l=>visibleItem(e,l))}</ul></details>` },
-
+    { title:"What AskRigor checked", body:html`<p>Checked ${datesInWords(e.checked)}.</p>${paragraph(readerDeclarationRead(e))}${paragraph(firstDocumentCount(e))}<details><summary>Documents read and why (${readerDocumentRows(e).length})</summary><ul>${readerDocumentRows(e).map(l=>visibleItem(e,l))}${readerRegisterCoverage(e).map(l=>visibleItem(e,l))}</ul></details>` },
     { title:"What could not be checked", body:html`${readerShortGaps(e).map(g=>html`<p><strong>${g.heading}</strong></p><ul>${g.lines.map(displayItem)}</ul>`)}` },
-    { title:"What would change the result", body:html`<ul>${meaning.steps.map(displayItem)}</ul><details><summary>Detailed timing and company-role rules</summary>${readerDefinitions.slice(2).map(t=>html`<p>${t}</p>`)}</details>` },
-    { title:"The 12 checks", body:html`<p>${READER_CHECKS_INTRO(e)}</p><ol class="guideline-checks">${v.checks.map((c,i)=>html`<li><strong>${c.outcome=== "Can't tell from the records checked"?"Can't tell":c.outcome}</strong> — ${c.statement} ${words(anonymousText(e,c.text))}${guidelineSources(e,c.refs)}${i===0?firstCheckAssumptions(v).map(paragraph):""}</li>`)}</ol>${mark(v)}` },
+    { title:"What would change the result", body:html`<ul>${firstMoves(e,v).map(displayItem)}</ul><details><summary>Detailed timing and company-role rules</summary>${readerDefinitions.slice(2).map(t=>html`<p>${t}</p>`)}</details>` },
+    { title:"The 12 checks", body:html`<p>${READER_CHECKS_INTRO(e)}</p><ol class="guideline-checks">${v.checks.map((c,i)=>html`<li><strong>${c.outcome}</strong> — ${c.statement} ${foldReasons&&i>0?html`<details><summary>Reason</summary><p>${words(anonymousText(e,c.text))}${guidelineSources(e,c.refs)}</p></details>`:html`${words(anonymousText(e,c.text))}${guidelineSources(e,c.refs)}`}${i===0?firstCheckAssumptions(v).map(paragraph):""}</li>`)}</ol>${mark(v)}` },
   ];
+}
+// The budget uses the closed-fold projection; source-reference summary labels
+// are excluded, exactly as in the existing compact-reader test.
+export function firstViewWordCount(markup:string) {
+  let depth=0, summary=false, source=false, text="";
+  for(const part of markup.split(/(<[^>]*>)/gu)){
+    if(part.startsWith("<details")){depth++;if(depth===1)source=part.includes('class="guideline-sources"');continue;}
+    if(part==="</details>"){depth--;if(!depth)source=false;continue;}
+    if(part==="<summary>"){summary=depth===1;continue;}
+    if(part==="</summary>"){if(summary&&!source)text+=" ";summary=false;continue;}
+    if(depth&&(!summary||source))continue;
+    if(part.startsWith("<")){if(/^<\/?(?:p|li|h[1-4]|section|tr|td|th|ul|ol)\b/u.test(part))text+=" ";}
+    else text+=part.replaceAll("&amp;","&").replaceAll("&quot;",'"').replaceAll("&#39;","'").replaceAll("&lt;","<").replaceAll("&gt;",">");
+  }
+  return (text.match(/[\p{L}\p{N}]+(?:[’'-][\p{L}\p{N}]+)*/gu)??[]).length;
+}
+export function readerFirstSections(e: GuidelineEntry,v: View) {
+  const full=firstSections(e,v,false);
+  const markup=readerTitle(e)+" "+full.map(s=>s.title+" "+s.body.value).join(" ");
+  return firstViewWordCount(markup)>1800?firstSections(e,v,true):full;
 }
 export function moreDetail(e: GuidelineEntry,v: View) {
   return html`<details><summary>More detail</summary>
@@ -180,7 +198,7 @@ export function readerListIntro() {
 export function readerListArticle(e:GuidelineEntry,v:View,href:string) {
   const row=readerListRow(e,v), words=readerWords(e);
   return html`<article><h2>${words(row.title)}</h2><p class="guideline-list-maker">${words(row.maker)} · ${row.year}</p><p class="guideline-list-advice">${words(row.advice)}</p>
-<div class="guideline-results"><p><strong>What the records show:</strong> ${firstResult(e,v)} ${words(row.summary[0]!.text)}</p><p><strong>How complete the records are:</strong> ${firstCompleteness(e,v,true)}</p></div>${firstStepAssumptions(v).map(l=>html`<p>${l.text}</p>`)}<p>${words(row.forms)} ${row.gaps.includes("full page")?html`${words(row.gaps.split("full page")[0]!)}<a href="${href}">full page</a>${words(row.gaps.split("full page")[1]!)}`:html`${row.gaps} <a href="${href}">Full page</a>`}</p><p>Checked ${row.checked}.</p></article>`;
+<div class="guideline-results"><p><strong>What the records show:</strong> ${words(firstListFact(e,v))}</p><p><strong>How complete the records are:</strong> ${firstCompleteness(e,v,true)}</p></div>${firstStepAssumptions(v).map(l=>html`<p>${l.text}</p>`)}${firstListParticipation(e,v)?html`<p>${firstListParticipation(e,v)}</p>`:""}<p><a href="${href}">Full page</a></p><details><summary>Checking</summary><p>Checked ${row.checked}.</p><p>${words(row.forms)} ${(e.recordGaps??[]).length?"See the detail page for gaps by owner: "+row.gaps.replace(/^Gaps: /u,"").replace(" (full page).","."):"No recorded gaps."}</p></details></article>`;
 }
 export function readerListMethod(entries:readonly GuidelineEntry[],views:View[]) {
   const markNotice=markExplanation(views);

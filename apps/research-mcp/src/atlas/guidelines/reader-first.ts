@@ -369,7 +369,7 @@ export function readerTally(e: GuidelineEntry) {
   const registerCount=memberCount("members without a link in the records read",none,p=>!!p.registerSearch), register=registerCount.members;
   const registerStatus=(status:NonNullable<Member["registerSearch"]>["status"])=>memberCount("members without a link in the records read",none,p=>p.registerSearch?.status===status).numerator;
   return {declared,outside,none,lines:[
-    line(count(declaredCount.numerator,"member")+" with reported links in "+(declaredCount.numerator===0?"interest records":declared.every(p=>p.declarationRead==="yes")?"individual forms":"the published summary")+".",declared.flatMap(p=>p.refs)),
+    line(count(declaredCount.numerator,"member")+" with reported links in "+(declaredCount.numerator===0?"interest records":declared.every(p=>p.declarationRead==="yes")?"individual forms":e.issuer==="NICE"?"the NICE interests register":"the published summary")+".",declared.flatMap(p=>p.refs)),
     line(count(outsideCount.numerator,"member")+" with links only in outside records.",outside.flatMap(p=>p.refs)),
     line(count(noneCount.numerator,"member")+" without a link in the records read.",none.flatMap(p=>p.refs)),
     ...(e.people.some(p=>p.registerSearch)&&noneCount.numerator?[line("Of these "+noneCount.numerator+" members, the US register was searched for "+registerStatus("searched")+"; "+registerStatus("not covered")+" not covered; "+registerStatus("not searched")+" not searched"+(registerCount.numerator!==registerCount.denominator?"; "+(registerCount.denominator-registerCount.numerator)+" with status unrecorded":"")+".",register.flatMap(p=>p.registerSearch!.refs))]:[]),
@@ -475,7 +475,7 @@ const canSitOut = (p: Member) => p.leftDiscussion !== "no" && p.leftDecision !==
 const mayTakePart = (p: Member) => participated(p) || (p.leftDiscussion === "unknown" && p.leftDecision === "unknown");
 const canSet = (r: LinkRow, level: FutureLevel) => futureLevels(r.t).includes(level);
 const uncertainRow = (r: LinkRow) => !isEarlierStance(r.t) && (r.t.inPeriod==="unknown" || r.t.inField==="unknown" || r.t.industryPayer==="unknown" || tieLevel(r.t)==="unknown" || countedByDate(r.t) || countedByVagueness(r.t));
-export type ReaderMove = Line & { step: number; rows: LinkRow[] };
+export type ReaderMove = Line & { step: number; rows: LinkRow[]; rule: string; blockedRows: LinkRow[] };
 export function readerMoves(e: GuidelineEntry,v:ReaderView): ReaderMove[] {
   if (v.recordsComplete && (!v.withoutStep || v.withoutStep===v.step)) return [];
   const all = links(e);
@@ -518,10 +518,10 @@ export function readerMoves(e: GuidelineEntry,v:ReaderView): ReaderMove[] {
     const block = blocked.length ? " Clarifying "+rowWords(tableLetters(table,blocked))+" alone cannot change step 3: these links could count as indirect, not direct. They could prevent step 4 if the members took part." : "";
     const relevant = gaps.filter(g=>!g.checks?.length || g.checks.some(k=>k==="first"||k==="second") || g.leader&&step===1 || g.funder&&step===1 || g.funderIndirect&&step===3);
     const owners = rows.length&&relevant.length ? " Unresolved gaps may also matter." : "";
-    return {step,rows,...line("What would move it to step "+step+": "+what+evidence+block+owners,[...rows.flatMap(({p,t})=>[...p.refs,...t.refs]),...relevant.flatMap(g=>g.refs)])};
+    return {step,rows,rule:what,blockedRows:blocked,...line("What would move it to step "+step+": "+what+evidence+block+owners,[...rows.flatMap(({p,t})=>[...p.refs,...t.refs]),...relevant.flatMap(g=>g.refs)])};
   });
 }
-export function readerStepLines(e: GuidelineEntry,v:ReaderView,moves=readerMoves(e,v)): Line[] {
+export function readerStepLines(e: GuidelineEntry,v:ReaderView,moves=readerMoves(e,v),plain=false): (Line & {step:number;closedReason?:string})[] {
   const all=links(e);
   const fixed=all.filter(fixedLink);
   const fixedPersonal=all.filter(fixedDirect);
@@ -531,25 +531,25 @@ export function readerStepLines(e: GuidelineEntry,v:ReaderView,moves=readerMoves
   const currentRefs=v.headline.refs;
   const table=readerTable(e,v.step);
   return [1,2,3,4,5].map(step=>{
-    if(step===v.step) return line("Step "+step+": present result.",currentRefs);
+    if(step===v.step) return {step,...line("Step "+step+": present result.",currentRefs)};
     const move=moves.find(m=>m.step===step); if(move) return move;
     const leaderRows=tableLetters(table,fixedPersonal.filter(r=>r.p.chair)), majorityRows=tableLetters(table,fixedPersonal.filter(r=>countedInDecision(r.p)&&!canSitOut(r.p)));
     const sameRows=leaderRows.join(",")===majorityRows.join(",");
     const stepOneReasons=v.step===1?[
-      ...(fixedLeader&&fixedMajority&&sameRows?["a leader’s direct link and a direct-link majority remain ("+rowWords(leaderRows)+")"]:[]),
-      ...(fixedLeader&&!(fixedMajority&&sameRows)?["a leader’s direct link remains ("+rowWords(leaderRows)+")"]:[]),
-      ...(fixedMajority&&!(fixedLeader&&sameRows)?["a direct-link majority remains ("+rowWords(majorityRows)+")"]:[]),
+      ...(fixedLeader&&fixedMajority&&sameRows?["a leader’s direct link and a direct-link majority remain"+(plain?"":" ("+rowWords(leaderRows)+")")]:[]),
+      ...(fixedLeader&&!(fixedMajority&&sameRows)?["a leader’s direct link remains"+(plain?"":" ("+rowWords(leaderRows)+")")]:[]),
+      ...(fixedMajority&&!(fixedLeader&&sameRows)?["a direct-link majority remains"+(plain?"":" ("+rowWords(majorityRows)+")")]:[]),
       ...(funder?.direct==="yes"?["a funder’s potential gain remains"]:[]),
     ]:[];
     const reason=stepOneReasons.length?list(stepOneReasons):
       step===4&&e.people.length&&e.people.every(p=>p.leftDiscussion==="no") ? "the record says all "+memberCount("listed members",e.people).denominator+" listed members took part in discussion" :
       funder?.direct==="yes" ? "the records establish a funder's potential gain from a product" :
       step===4&&funder ? "a qualifying funder link remains" :
-      step===5&&fixed.length ? "a qualifying member link remains ("+rowWords(tableLetters(table,fixed))+")" :
-      step>=3&&fixedPersonal.some(r=>!canSitOut(r.p)) ? "a participating member’s direct link remains ("+rowWords(tableLetters(table,fixedPersonal.filter(r=>!canSitOut(r.p))))+")" :
+      step===5&&fixed.length ? "a qualifying member link remains"+(plain?"":" ("+rowWords(tableLetters(table,fixed))+")") :
+      step>=3&&fixedPersonal.some(r=>!canSitOut(r.p)) ? "a participating member’s direct link remains"+(plain?"":" ("+rowWords(tableLetters(table,fixedPersonal.filter(r=>!canSitOut(r.p))))+")") :
       v.recordsComplete ? "the complete records establish the present result" :
       "none of the recorded missing facts would meet this step's conditions";
-    return line("Step "+step+" is ruled out: "+reason+".",[...currentRefs,...fixed.flatMap(r=>r.t.refs),...(funder?.refs??[]),...e.coverage.roster.refs]);
+    return {step,closedReason:reason,...line("Step "+step+" is ruled out: "+reason+".",[...currentRefs,...fixed.flatMap(r=>r.t.refs),...(funder?.refs??[]),...e.coverage.roster.refs])};
   });
 }
 export const openStepSentence = (moves: ReaderMove[]) => moves.length ? "Fuller records could move it to "+(moves.length===1?"step "+moves[0]!.step:moves.slice(0,-1).map(m=>"step "+m.step).join(", ")+" or step "+moves.at(-1)!.step)+"." : "Fuller records could clarify the evidence, but the recorded facts leave no other step open.";
