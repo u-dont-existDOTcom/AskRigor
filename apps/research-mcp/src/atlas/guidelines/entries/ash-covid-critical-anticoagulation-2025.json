@@ -2333,7 +2333,8 @@
       ]
     }
   },
-  "period": "The May 2021 forms ask about ties at the time of declaration and in the previous 24 months. They also ask for updates while people serve. For recommendation 1a, the cutoff is 7 April 2021.",
+  "period": "The forms published with the May 2021 material ask about current ties and the previous 24 months, with updates while members serve. The stored signatures are dated 5–24 June 2020 and 2 March 2021 (participant forms, supplement 4). For recommendation 1a, AskRigor uses 7 April 2021 as the cutoff.",
+  "periodRefs": ["may-date-0", "may-date-1", "may-date-2", "may-date-3", "may-date-4", "may-date-5", "may-date-6", "may-date-7", "may-date-8", "may-date-9", "may-date-10", "may-date-11", "may-date-12", "may-date-13", "may-date-14", "may-date-15", "may-date-16", "may-date-17", "may-date-18", "may-date-19", "may-date-20", "may-date-21", "form-16-19-7"],
   "coverage": {
     "roster": {
       "complete": true,
