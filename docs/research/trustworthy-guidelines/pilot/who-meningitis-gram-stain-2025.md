@@ -20,6 +20,7 @@ The World Health Organization advises a Gram stain \[a dye test for bacteria\] o
 <li><a href="#src-earlier">p. 2, CSF investigations comparison</a></li></ul></details></li>
 <li>Personal payments unrelated to this advice · from health companies · outside the reporting years — one panel member. GSK: Ebola vaccine programme advice.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-vaccine-advice">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
+<li>The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group.</li>
 <li>Guideline funder: French Ministry for Europe and Foreign Affairs. Financed guideline development. Its role in choosing or approving the recommendation was not specified.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-payer">PDF p. 8</a></li></ul></details></li></ul><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
 

@@ -180,6 +180,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-375-2">ASH participant declaration, PDF p. 375</a></li>
 <li><a href="#src-form-1-375-3">ASH participant declaration, PDF p. 375</a></li>
 <li><a href="#src-form-1-376-2">ASH participant declaration, PDF p. 376</a></li></ul></details></li>
+<li>The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group.</li>
 <li>Guideline funder: American Society of Hematology. ASH paid for the work and guided panel formation and organizational approval. The panel developed the recommendations. ASH revised the document after public review without changing the recommendations. Its role in forming the panel goes beyond financial support.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-funder">Methods, printed p. 1901 (PDF p. 5)</a></li>
 <li><a href="#src-outsidereview">PDF p. 7</a></li></ul></details></li></ul><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
@@ -322,7 +323,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 
 ## Could money or research links have influenced the advice?
 
-<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part.</p><p>For the scale calculation only, AskRigor includes 20 of the 21 listed members in the assumed decision group; this is not a count of votes.</p><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links. <strong class="step-1">This recommendation’s step</strong></li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion.</li><li>Step 3: Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace.</li><li>Step 4: Members with links sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>One panel leader received a personal payment from a health company linked to this advice. Of the 20 members counted in the decision, 11 had a direct link to a company or study.</strong></p><details class="guideline-sources"><summary>Sources (61)</summary><ul>
+<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part.</p><p>For the scale calculation only, AskRigor includes 20 of the 21 listed members in the assumed decision group; this is not a count of votes.</p><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links. <strong class="step-1">This recommendation’s step</strong></li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion.</li><li>Step 3: Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace.</li><li>Step 4: Members with links sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>One panel leader received a personal payment from a health company linked to this advice. Of the 20 members counted in the decision, 11 had a direct link to a company or study. Known related personal payment records from health companies: 13 people; 12 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles: 1 person. Counting people with both just once gives 12 distinct people with direct links. 11 of those people are counted in the assumed decision group; a leader’s direct link can set step 1 whether or not that leader is in this group.</strong></p><details class="guideline-sources"><summary>Sources (150)</summary><ul>
 <li><a href="#src-form-1-105-1">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-1">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li>
@@ -383,7 +384,96 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-member-18">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-419-4">ASH participant declaration, PDF p. 419</a></li>
 <li><a href="#src-signed-form-18">Participant form, PDF p. 404</a></li>
-<li><a href="#src-form-date-18">Participant form, PDF p. 416</a></li></ul></details>
+<li><a href="#src-form-date-18">Participant form, PDF p. 416</a></li>
+<li><a href="#src-form-1-105-2">ASH participant declaration, PDF p. 105</a></li>
+<li><a href="#src-form-1-116-2">ASH participant declaration, PDF p. 116</a></li>
+<li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li>
+<li><a href="#src-form-1-105-10">ASH participant declaration, PDF p. 105</a></li>
+<li><a href="#src-form-1-105-12">ASH participant declaration, PDF p. 105</a></li>
+<li><a href="#src-form-1-116-4">ASH participant declaration, PDF p. 116</a></li>
+<li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li>
+<li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
+<li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
+<li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li>
+<li><a href="#src-form-1-132-2">ASH participant declaration, PDF p. 132</a></li>
+<li><a href="#src-register-1-2022">CMS general payments, 2022, Andrew Artz (includes payment record numbers)</a></li>
+<li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li>
+<li><a href="#src-register-1-2024">CMS general payments, 2024, Andrew Artz (includes payment record numbers)</a></li>
+<li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
+<li><a href="#src-register-2-2021">CMS general payments, 2021, Maria R. Baer (includes payment record numbers)</a></li>
+<li><a href="#src-form-1-154-3">ASH participant declaration, PDF p. 154</a></li>
+<li><a href="#src-form-1-155-2">ASH participant declaration, PDF p. 155</a></li>
+<li><a href="#src-form-1-154-5">ASH participant declaration, PDF p. 154</a></li>
+<li><a href="#src-form-1-154-7">ASH participant declaration, PDF p. 154</a></li>
+<li><a href="#src-australian-register-march-2023">Medicines Australia (payments from drug companies to health professionals), AbbVie, March-2023</a></li>
+<li><a href="#src-australian-practice">Participant form, PDF p. 151</a></li>
+<li><a href="#src-hospital-address">Northern Hospital Epping, contact details</a></li>
+<li><a href="#src-form-1-172-3">ASH participant declaration, PDF p. 172</a></li>
+<li><a href="#src-form-1-242-1">ASH participant declaration, PDF p. 242</a></li>
+<li><a href="#src-form-1-172-4">ASH participant declaration, PDF p. 172</a></li>
+<li><a href="#src-form-1-172-5">ASH participant declaration, PDF p. 172</a></li>
+<li><a href="#src-form-1-183-3">ASH participant declaration, PDF p. 183</a></li>
+<li><a href="#src-form-1-184-2">ASH participant declaration, PDF p. 184</a></li>
+<li><a href="#src-form-1-184-3">ASH participant declaration, PDF p. 184</a></li>
+<li><a href="#src-form-1-206-4">ASH participant declaration, PDF p. 206</a></li>
+<li><a href="#src-form-1-206-6">ASH participant declaration, PDF p. 206</a></li>
+<li><a href="#src-form-1-206-9">ASH participant declaration, PDF p. 206</a></li>
+<li><a href="#src-form-1-224-1">ASH participant declaration, PDF p. 224</a></li>
+<li><a href="#src-form-1-217-3">ASH participant declaration, PDF p. 217</a></li>
+<li><a href="#src-form-1-217-4">ASH participant declaration, PDF p. 217</a></li>
+<li><a href="#src-form-1-217-5">ASH participant declaration, PDF p. 217</a></li>
+<li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li>
+<li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
+<li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li>
+<li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
+<li><a href="#src-form-1-236-3">ASH participant declaration, PDF p. 236</a></li>
+<li><a href="#src-form-1-241-7">ASH participant declaration, PDF p. 241</a></li>
+<li><a href="#src-form-1-241-8">ASH participant declaration, PDF p. 241</a></li>
+<li><a href="#src-form-1-241-9">ASH participant declaration, PDF p. 241</a></li>
+<li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li>
+<li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li>
+<li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li>
+<li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li>
+<li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
+<li><a href="#src-label-revuforj">FDA label for Revuforj, indications and usage</a></li>
+<li><a href="#src-form-1-275-2">ASH participant declaration, PDF p. 275</a></li>
+<li><a href="#src-form-1-275-6">ASH participant declaration, PDF p. 275</a></li>
+<li><a href="#src-form-1-275-7">ASH participant declaration, PDF p. 275</a></li>
+<li><a href="#src-form-1-286-1">ASH participant declaration, PDF p. 286</a></li>
+<li><a href="#src-form-1-286-2">ASH participant declaration, PDF p. 286</a></li>
+<li><a href="#src-form-1-291-3">ASH participant declaration, PDF p. 291</a></li>
+<li><a href="#src-form-1-291-4">ASH participant declaration, PDF p. 291</a></li>
+<li><a href="#src-form-1-291-5">ASH participant declaration, PDF p. 291</a></li>
+<li><a href="#src-form-1-291-7">ASH participant declaration, PDF p. 291</a></li>
+<li><a href="#src-form-1-291-8">ASH participant declaration, PDF p. 291</a></li>
+<li><a href="#src-form-1-291-9">ASH participant declaration, PDF p. 291</a></li>
+<li><a href="#src-form-1-291-10">ASH participant declaration, PDF p. 291</a></li>
+<li><a href="#src-form-1-291-11">ASH participant declaration, PDF p. 291</a></li>
+<li><a href="#src-form-1-291-12">ASH participant declaration, PDF p. 291</a></li>
+<li><a href="#src-form-1-291-13">ASH participant declaration, PDF p. 291</a></li>
+<li><a href="#src-form-1-302-1">ASH participant declaration, PDF p. 302</a></li>
+<li><a href="#src-form-1-302-3">ASH participant declaration, PDF p. 302</a></li>
+<li><a href="#src-form-1-302-4">ASH participant declaration, PDF p. 302</a></li>
+<li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li>
+<li><a href="#src-label-rydapt">FDA label for Rydapt, indications and usage</a></li>
+<li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li>
+<li><a href="#src-register-11-2023">CMS general payments, 2023, Jeffrey Lancet (includes payment record numbers)</a></li>
+<li><a href="#src-register-11-2024">CMS general payments, 2024, Jeffrey Lancet (includes payment record numbers)</a></li>
+<li><a href="#src-register-11-2025">CMS general payments, 2025, Jeffrey Lancet (includes payment record numbers)</a></li>
+<li><a href="#src-form-1-373-2">ASH participant declaration, PDF p. 373</a></li>
+<li><a href="#src-form-1-373-4">ASH participant declaration, PDF p. 373</a></li>
+<li><a href="#src-form-1-373-5">ASH participant declaration, PDF p. 373</a></li>
+<li><a href="#src-form-1-373-6">ASH participant declaration, PDF p. 373</a></li>
+<li><a href="#src-form-1-375-4">ASH participant declaration, PDF pp. 375–376</a></li>
+<li><a href="#src-form-1-373-7">ASH participant declaration, PDF p. 373</a></li>
+<li><a href="#src-register-17-2023">CMS general payments, 2023, Mohamed L. Sorror (includes payment record numbers)</a></li>
+<li><a href="#src-form-1-407-1">ASH participant declaration, PDF p. 407</a></li>
+<li><a href="#src-form-1-407-2">ASH participant declaration, PDF p. 407</a></li>
+<li><a href="#src-form-1-407-6">ASH participant declaration, PDF p. 407</a></li>
+<li><a href="#src-form-1-407-7">ASH participant declaration, PDF p. 407</a></li>
+<li><a href="#src-chua-study">PDF p. 47</a></li>
+<li><a href="#src-chua-role">PDF p. 4</a></li>
+<li><a href="#src-chua-recuse">ASH participant declaration, PDF p. 168</a></li></ul></details>
 
 ## Whose links explain this step?
 

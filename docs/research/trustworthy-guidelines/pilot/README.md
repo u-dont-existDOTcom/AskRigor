@@ -34,6 +34,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 
 - Workplace funding or support unrelated to this advice · within the reporting years — one panel leader and 7 panel members.
 
+- The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group.
+
 - Guideline funder: American Society of Hematology. ASH paid for the work and guided panel formation and organizational approval. The panel developed the recommendations. ASH revised the document after public review without changing the recommendations. Its role in forming the panel goes beyond financial support.
 
 **What could not be checked**
@@ -50,7 +52,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 
 **Step 1 · Direct link involving a leader, a funder or a majority**
 
-One panel leader received a personal payment from a health company linked to this advice. Of the 20 members counted in the decision, 11 had a direct link to a company or study.
+One panel leader received a personal payment from a health company linked to this advice. Of the 20 members counted in the decision, 11 had a direct link to a company or study. Known related personal payment records from health companies: 13 people; 12 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles: 1 person. Counting people with both just once gives 12 distinct people with direct links. 11 of those people are counted in the assumed decision group; a leader’s direct link can set step 1 whether or not that leader is in this group.
 
 For the scale calculation only, AskRigor includes 20 of the 21 listed members in the assumed decision group; this is not a count of votes.
 
@@ -76,6 +78,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 
 - Workplace funding or support unrelated to this advice · within the reporting years — one panel leader and 4 panel members.
 
+- The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group.
+
 - Guideline funder: American Society of Hematology. ASH is a nonprofit medical specialty society; AskRigor found no direct financial gain if the advice is followed. ASH funded the original guideline and composed its panel. The 2025 summary records final approval of the recommendations by ASH committees. Under the same rule used for self-funded guidelines, panel formation and final approval are more than financial support. This does not show that ASH changed a recommendation.
 
 **What could not be checked**
@@ -92,7 +96,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 
 **Step 2 · Direct link involving a panel member**
 
-4 members received personal payments from health companies linked to this advice. The record shows that 3 took part in the decision.
+4 members received personal payments from health companies linked to this advice. The record shows that 3 took part in the decision. Known related personal payment records from health companies: 6 people; 5 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles: 0 people. Counting people with both just once gives 5 distinct people with direct links. 4 of those people count for this step: they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.
 
 For the scale calculation only, AskRigor includes 21 of the 22 listed members in the assumed decision group; this is not a count of votes.
 
@@ -134,6 +138,8 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 
 - Workplace funding or support unrelated to this advice · whether within reporting years is unknown — one panel member. PIPRA AG and CADTH: The disclosure identifies institutional contract research and specifically describes PIPRA’s postoperative delirium model.
 
+- The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group.
+
 - Guideline funder: Chronic Pain Centre of Excellence for Canadian Veterans. The statement excludes sponsor control over conduct, analysis, writing, review and submission. Commercial interest in the procedure was not established.
 
 **What could not be checked**
@@ -146,7 +152,7 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 
 **Step 3 · Indirect link to the recommendation**
 
-One panel member has an indirect research link. The record does not show whether the member joined the discussion or the decision.
+One panel member has an indirect research link. The record does not show whether the member joined the discussion or the decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles: 0 people. Counting people with both just once gives 0 distinct people with direct links. Indirect links: 1 person; 1 count for this step because they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.
 
 For the scale calculation only, AskRigor includes 22 of the 22 listed members in the assumed decision group; this is not a count of votes.
 
@@ -164,6 +170,8 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 
 - Other reported links related to this advice — one panel member. Research Council of Norway and other funders identified by NordICC: Principal investigator of the NordICC screening trial. It supplied baseline effects for the model used in this recommendation; it did not randomise CADe versus no CADe.
 
+- The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group.
+
 **What could not be checked**
 
 - The records list personal payments and other reported links for 2 panel members but do not establish whether they relate to this advice.
@@ -176,11 +184,11 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 
 **Step 3 · Indirect link to the recommendation**
 
-One panel member has an indirect research link. The member joined the discussion. The record does not identify the member’s vote.
+One panel member has an indirect research link. The member joined the discussion. The record does not identify the member’s vote. Known related personal payment records from health companies: 2 people; 0 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles: 0 people. Counting people with both just once gives 0 distinct people with direct links. Indirect links: 1 person; 1 count for this step because they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.
 
 For the scale calculation only, AskRigor includes 23 of the 23 listed members in the assumed decision group; this is not a count of votes.
 
-This could be step 2 if any of the personal payment records for 3 panel members established a direct link (for 2 of the 3 personal payment records, the only unresolved direct-link fact is whether the payments fall within the reporting years; for 1 of the 3 personal payment records, the unresolved direct-link facts are relevance to this advice and whether the payment falls within the reporting years).
+This could be step 2 if any of the personal payment records for 3 panel members established a direct link (for 2 of the 3 personal payment records, the only unresolved direct-link fact is whether the payments fall within the reporting years; for 1 of the 3 personal payment records, the unresolved direct-link facts are relevance to this advice and whether the payment falls within the reporting years). Of these 3 possible candidates, 2 have records already known to relate to the advice and 1 has only records whose relevance is unknown.
 
 Of the 12 checks, the published record shows that 5 are true. For 7, AskRigor can't tell from what was published. This count describes how the advice was made.
 
@@ -192,6 +200,8 @@ For people aged 65 or over and those aged 50 to 64 at higher risk of falling, th
 
 - Study roles related to this advice — one panel member. National Institute for Health Research Health Technology Assessment programme: Led development of the electronic falls prediction model evaluated by this recommendation.
 
+- The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group.
+
 - Guideline funder: National Institute for Health and Care Excellence. Funds the evidence review. The complete division of control over development was not established.
 
 **What could not be checked**
@@ -202,7 +212,7 @@ For people aged 65 or over and those aged 50 to 64 at higher risk of falling, th
 
 **Step 2 · Direct link involving a panel member**
 
-NICE required one member with a direct link to a study to withdraw from the decision. The record does not show whether the member left the discussion.
+NICE required one member with a direct link to a study to withdraw from the decision. The record does not show whether the member left the discussion. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles: 1 person. Counting people with both just once gives 1 distinct person with direct links. 1 of those people count for this step: they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.
 
 For the scale calculation only, AskRigor includes 14 of the 15 listed members in the assumed decision group; this is not a count of votes.
 
@@ -220,6 +230,8 @@ The National Institute for Health and Care Excellence says to consider letting a
 
 - Workplace funding or support unrelated to this advice · within the reporting years — one panel member. Pfizer: University of Bristol research contract on vaccine-preventable lower respiratory illness. The record says Hay received no personal payments.
 
+- The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group.
+
 - Guideline funder: National Institute for Health and Care Excellence. Funds the evidence review. The complete division of control over development was not established.
 
 **What could not be checked**
@@ -232,7 +244,7 @@ The National Institute for Health and Care Excellence says to consider letting a
 
 **Step 2 · Direct link involving a panel member**
 
-One member has a direct link to a study the panel used. The record does not show whether the member stepped aside from the final decision.
+One member has a direct link to a study the panel used. The record does not show whether the member stepped aside from the final decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles: 1 person. Counting people with both just once gives 1 distinct person with direct links. 1 of those people count for this step: they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.
 
 For the scale calculation only, AskRigor includes 21 of the 21 listed members in the assumed decision group; this is not a count of votes.
 
@@ -249,6 +261,8 @@ The US Preventive Services Task Force recommends that health professionals check
 - No reported member link was established as relating to this advice in the records checked. This does not establish that there were no such links.
 
 - Personal payments unrelated to this advice · from health companies · whether within reporting years is unknown — 2 panel members. Abbott Laboratories: CMS reports food and beverage, $92.60 for FREESTYLE LIBRE 3. The listed product is a glucose sensor, outside this screening question. Janssen Pharmaceuticals, Inc: CMS reports food and beverage, $18.10 for XARELTO. The listed product is an anticoagulant, outside this screening question.
+
+- The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group.
 
 - Guideline funder: Agency for Healthcare Research and Quality (AHRQ). Supports operations, planned and commissioned the review and assisted with writing, submission and coordination. It had no final approval or submission-decision role.
 
@@ -275,6 +289,8 @@ The US Preventive Services Task Force recommends checking women aged 65 or older
 - No reported member link was established as relating to this advice in the records checked. This does not establish that there were no such links.
 
 - Personal payments unrelated to this advice · from health companies · whether within reporting years is unknown — 2 panel members. Novo Nordisk Inc: CMS reports food and beverage, $14.82 for Ozempic. The listed product is a diabetes medicine, outside this screening question. Janssen Pharmaceuticals, Inc: CMS reports food and beverage, $18.10 for XARELTO. The listed product is an anticoagulant, outside this screening question.
+
+- The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group.
 
 - Guideline funder: Agency for Healthcare Research and Quality (AHRQ). Supports operations, planned and commissioned the review and assisted with writing, submission and coordination. It had no final approval or submission-decision role.
 
@@ -304,6 +320,8 @@ The World Health Organization advises a Gram stain \[a dye test for bacteria\] o
 
 - Personal payments unrelated to this advice · from health companies · outside the reporting years — one panel member. GSK: Ebola vaccine programme advice.
 
+- The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group.
+
 - Guideline funder: French Ministry for Europe and Foreign Affairs. Financed guideline development. Its role in choosing or approving the recommendation was not specified.
 
 **What could not be checked**
@@ -328,6 +346,8 @@ The World Health Organization says to consider preventive blood transfusions \[g
 
 - Study roles related to this advice — one panel member. National Institute for Health and Care Research: Chief investigator of the TAPS2 exchange-transfusion feasibility trial weighed by WHO.
 
+- The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group.
+
 - Guideline funder: UNDP/UNFPA/UNICEF/WHO/World Bank human reproduction programme. WHO names three funding bodies and states that they did not influence content. The Human Reproduction Programme (HRP), co-sponsored by UNDP, UNFPA, UNICEF, WHO and the World Bank and hosted by WHO, sits in the WHO department that initiated the guideline and managed its development; a member of that department contributed substantially to drafting the final document. The maker-pays-for-its-own-guideline rule therefore applies: this was more than financial or administrative support. It does not show that a funder changed a recommendation.
 
 - Guideline funder: WHO Global Noncommunicable Diseases Platform. WHO states that the funding bodies did not influence the content.
@@ -346,7 +366,7 @@ The World Health Organization says to consider preventive blood transfusions \[g
 
 **Step 2 · Direct link involving a panel member**
 
-One member with a direct link to a study stepped aside from the decision. The record does not show whether the member left the discussion.
+One member with a direct link to a study stepped aside from the decision. The record does not show whether the member left the discussion. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles: 1 person. Counting people with both just once gives 1 distinct person with direct links. 1 of those people count for this step: they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.
 
 For the scale calculation only, AskRigor includes 12 of the 13 listed members in the assumed decision group; this is not a count of votes.
 

@@ -687,11 +687,46 @@ describe("the words and payment lists readers see", () => {
     }
   });
 
+  it("reconciles the distinct people in the link groups with the people used to set the step for every entry", () => {
+    for (const entry of [...readGuidelines(), ...[0,1,2,3,4,5].map(atStep)]) {
+      const v = guidelineView(entry, day);
+      const hasRelatedPayment = (p: typeof entry.people[number]) => p.ties.some(t => t.kind === "personal" && t.inField === "yes" && (t.industryPayer ?? "yes") === "yes");
+      const hasDirectPayment = (p: typeof entry.people[number]) => p.ties.some(t => t.kind === "personal" && t.inField === "yes" && (t.industryPayer ?? "yes") === "yes" && t.inPeriod === "yes" && !t.afterDecision);
+      const hasDirectStudy = (p: typeof entry.people[number]) => p.ties.some(t => t.kind === "study" && t.inField === "yes" && !t.afterDecision);
+      const related = entry.people.filter(hasRelatedPayment).length;
+      const paid = entry.people.filter(hasDirectPayment).length;
+      const studied = entry.people.filter(hasDirectStudy).length;
+      const direct = entry.people.filter(p => hasDirectPayment(p) || hasDirectStudy(p));
+      const counted = direct.filter(p => p.decided !== "no" && p.leftDecision !== "yes").length;
+      const involved = direct.filter(p => (p.decided !== "no" && p.leftDecision !== "yes") || (p.leftDecision === "yes" && p.leftDiscussion !== "yes")).length;
+      const relatedPeople = entry.people.filter(hasRelatedPayment);
+      const roles = (people: typeof entry.people) => {
+        const leaders = people.filter(p => p.chair).length;
+        const members = people.length - leaders;
+        return [leaders && (leaders === 1 ? "one panel leader" : `${leaders} panel leaders`), members && (members === 1 ? "one panel member" : `${members} panel members`)].filter(Boolean).join(" and ");
+      };
+      const group = v.readerEvidence.known.find(l => l.text.startsWith("Personal payments related to this advice · from health companies"));
+      if (related) expect(group?.text, entry.slug).toContain(` — ${roles(relatedPeople)}.`);
+      else expect(group, entry.slug).toBeUndefined();
+      if (v.step === 0 || v.step === 5) continue;
+      const paymentClause = `Known related personal payment records from health companies: ${related} ${related === 1 ? "person" : "people"}; ${paid} meet the direct payment rule`;
+      const directClause = `Qualifying study roles: ${studied} ${studied === 1 ? "person" : "people"}. Counting people with both just once gives ${direct.length} distinct ${direct.length === 1 ? "person" : "people"} with direct links.`;
+      const usedClause = v.step === 1 ? `${counted} of those people are counted in the assumed decision group` : v.step === 2 ? `${involved} of those people count for this step` : "";
+      for (const page of [v.headline.text, textOf(renderGuideline(entry, day, false)), textOf(renderGuidelineList([entry], new URLSearchParams(), day, new Set())), renderPreviews([entry]).get("README.md")!, textOf(renderMarkdown(entry))]) {
+        expect(page, entry.slug).toContain(paymentClause);
+        expect(page, entry.slug).toContain(directClause);
+        if (usedClause) expect(page, entry.slug).toContain(usedClause);
+      }
+    }
+    const esge = readGuidelines().find(e => e.slug === "esge-2025-colonoscopy-polyp-detection")!;
+    expect(guidelineView(esge, day).possibleHigherStep?.text).toContain("Of these 3 possible candidates, 2 have records already known to relate to the advice and 1 has only records whose relevance is unknown.");
+  });
+
   it("pins the complete conditional sentence on each real page independently of the checked previews", () => {
     const expected = {
       "ash-covid-critical-anticoagulation-2025": "This could be step 1 if any of the 3 personal payment records for one of the panel’s 3 leaders established a direct link (the records leave relevance to this advice unknown).",
       "bmj-2025-radicular-epidural-injection": "This could be step 1 if the funder were found to benefit directly (the records do not establish this); or step 2 if the personal payment record for one panel member established a direct link (the records leave relevance to this advice and whether the payment falls within the reporting years unknown).",
-      "esge-2025-colonoscopy-polyp-detection": "This could be step 2 if any of the personal payment records for 3 panel members established a direct link (for 2 of the 3 personal payment records, the only unresolved direct-link fact is whether the payments fall within the reporting years; for 1 of the 3 personal payment records, the unresolved direct-link facts are relevance to this advice and whether the payment falls within the reporting years).",
+      "esge-2025-colonoscopy-polyp-detection": "This could be step 2 if any of the personal payment records for 3 panel members established a direct link (for 2 of the 3 personal payment records, the only unresolved direct-link fact is whether the payments fall within the reporting years; for 1 of the 3 personal payment records, the unresolved direct-link facts are relevance to this advice and whether the payment falls within the reporting years). Of these 3 possible candidates, 2 have records already known to relate to the advice and 1 has only records whose relevance is unknown.",
       "nice-falls-risk-prediction-2025": "This could be step 1 if the funder were found to benefit directly (the records do not establish this).",
       "nice-pneumonia-early-discharge-2025": "This could be step 1 if the funder were found to benefit directly (the records do not establish this).",
       "who-sickle-cell-transfusion-2025": "This could be step 1 if the personal payment record for one panel leader established a direct link (the records leave relevance to this advice, whether the payment falls within the reporting years, and whether the payer was a health company unknown).",

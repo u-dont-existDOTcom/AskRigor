@@ -201,6 +201,7 @@ function possibleHigherStep(e: GuidelineEntry, day: string, step: number): Line 
     payers: e.payers.map(p => resolveFunders && funders.includes(p) ? { ...p, direct: "yes" as const } : p),
   }, day).step;
   const clauses: { step: number; condition: string; refs: string[] }[] = [];
+  const candidateSets: string[] = [];
   if (funders.length) {
     const n = hypothetical([], true);
     if (n > 0 && n < step) clauses.push({ step: n, condition: funders.length === 1
@@ -222,6 +223,11 @@ function possibleHigherStep(e: GuidelineEntry, day: string, step: number): Line 
       ? `enough of the ${unknownLinkKind(ties)} for ${who} established direct links to put more than half of those counted in the decision at a direct link`
       : `${records} for ${who} established a direct link`;
     const refs = [...group.flatMap(p => p.refs), ...ties.flatMap(t => t.refs)];
+    // The gaps above separate known relevance from unknown relevance. The
+    // possible-step set is their union, not another finding of related links.
+    const related = group.filter(p => unknownDirectTies(p).some(t => t.inField === "yes")).length;
+    if (related > 0 && related < group.length) candidateSets.push(
+      `Of these ${group.length} possible candidates, ${related} have records already known to relate to the advice and ${group.length - related} ${group.length - related === 1 ? "has" : "have"} only records whose relevance is unknown.`);
     clauses.push({ step: n, condition: condition + ` (${unknownFacts(ties)})`, refs });
     if (majority && step > 2) {
       // A possible majority does not hide the intermediate consequence of only one additional direct link.
@@ -235,7 +241,7 @@ function possibleHigherStep(e: GuidelineEntry, day: string, step: number): Line 
   }
   if (!clauses.length) return;
   clauses.sort((a, b) => a.step - b.step);
-  return line("This could be " + clauses.map(c => `step ${c.step} if ${c.condition}`).join("; or ") + ".",
+  return line("This could be " + clauses.map(c => `step ${c.step} if ${c.condition}`).join("; or ") + "." + (candidateSets.length ? " " + candidateSets.join(" ") : ""),
     clauses.flatMap(c => c.refs));
 }
 
@@ -318,8 +324,11 @@ function participation(e: GuidelineEntry, p: Member) {
 }
 // Reader overview: records of links and gaps are different kinds of evidence.
 type MemberTie = { member: Member; tie: Tie };
+const memberTies = (e: GuidelineEntry): MemberTie[] => e.people.flatMap(member => member.ties.map(tie => ({ member, tie })));
+const distinctPeople = (rows: MemberTie[]) => [...new Set(rows.map(r => r.member))];
+const relatedCompanyPayment = (t: Tie) => t.kind === "personal" && t.inField === "yes" && (t.industryPayer ?? "yes") === "yes";
 function roles(rows: MemberTie[]) {
-  const members = [...new Set(rows.map(r => r.member))];
+  const members = distinctPeople(rows);
   const leaders = members.filter(p => p.chair).length;
   return [leaders && howMany(leaders, "panel leader"), members.length > leaders && howMany(members.length - leaders, "panel member")]
     .filter(Boolean).join(" and ").replace(/^One /u, "one ");
@@ -331,7 +340,7 @@ function sharedUsSearchSummary(e: GuidelineEntry) {
   return `AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all ${e.people.length} members listed on this page.`;
 }
 function readerEvidence(e: GuidelineEntry) {
-  const rows = e.people.flatMap(member => member.ties.map(tie => ({ member, tie })));
+  const rows = memberTies(e);
   const known: Line[] = [];
   const gaps: Line[] = [];
   const groups = new Map<string, MemberTie[]>();
@@ -368,6 +377,7 @@ function readerEvidence(e: GuidelineEntry) {
   }
   if (!rows.some(r => r.tie.inField === "yes"))
     known.unshift(line("No reported member link was established as relating to this advice in the records checked. This does not establish that there were no such links.", e.coverage.wider.refs));
+  if (groups.size) known.push(line("The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group."));
   for (const payer of e.payers) known.push(line(`Guideline funder: ${payer.name}. ${end(payer.control)}`, payer.refs));
   const unlinked = rows.filter(r => r.tie.inField === "unknown" && !r.tie.afterDecision);
   if (unlinked.length) {
@@ -460,7 +470,22 @@ function stepEvidence(e: GuidelineEntry, step: number) {
     if (payers.length) parts.push(howMany(payers.length, "funder") + " could benefit indirectly.");
     reason = parts.join(" ");
   }
-  return { witnesses, headline: line(reason, witnesses.flatMap(w => w.refs)) };
+  // Reconcile the all-records group with the qualifying links and the
+  // participation set used above. The same member/record objects and rule
+  // predicates drive both displays; no separately maintained counts.
+  const allRows = memberTies(e);
+  const related = allRows.filter(({ tie }) => relatedCompanyPayment(tie));
+  const directRows = allRows.filter(({ tie }) => tieLevel(tie) === "direct");
+  const directPeople = distinctPeople(directRows);
+  const directPayments = distinctPeople(directRows.filter(({ tie }) => tie.kind === "personal"));
+  const studyPeople = distinctPeople(directRows.filter(({ tie }) => tie.kind === "study"));
+  const personCount = (n: number) => `${n} ${n === 1 ? "person" : "people"}`;
+  const join = `Known related personal payment records from health companies: ${personCount(distinctPeople(related).length)}; ${directPayments.length} meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles: ${personCount(studyPeople.length)}. Counting people with both just once gives ${directPeople.length} distinct ${directPeople.length === 1 ? "person" : "people"} with direct links.`;
+  const used = step === 1 ? ` ${directPeople.filter(countedInDecision).length} of those people are counted in the assumed decision group; a leader’s direct link can set step 1 whether or not that leader is in this group.`
+    : step === 2 ? ` ${n} of those people count for this step: they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.`
+    : step === 3 ? ` Indirect links: ${personCount(members.length)}; ${n} count for this step because they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.`
+    : ` ${personCount(n)} with direct or indirect links count for this step because they sat out both the discussion and the decision.`;
+  return { witnesses, headline: line(reason + " " + join + used, [...witnesses.flatMap(w => w.refs), ...related.flatMap(r => r.tie.refs), ...directRows.flatMap(r => r.tie.refs)]) };
 }
 
 const coverageNames = { roster: "Who was on the panel", money: "Company payments", study: "Members’ roles in studies",
