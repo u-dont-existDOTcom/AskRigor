@@ -1202,7 +1202,7 @@ describe("evidence explorer switch and text fallback", () => {
     } finally { rmSync(directory, { recursive: true, force: true }); }
   });
 
-  it("identifies successive panels and invalidates an earlier pass on a failed later check, even without a new signal", async () => {
+  it("identifies successive panels and invalidates an earlier pass on a failed later check, even after the window ends", async () => {
     const trial = { signIn: { state: "accepted" as const } };
     const { finish, setPanelWindow } = await connector("/mcp", SECRET, registerTools, trial);
     vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
@@ -1247,6 +1247,37 @@ describe("evidence explorer switch and text fallback", () => {
       round_token: firstOutput.round_token, receipts: [firstOutput.finalization_receipt!] }, "dev", true);
     expect(unrelated.structuredContent).toMatchObject({ panel_answer: { state: "unchecked", earlier_panel: false } });
     expect((unrelated.content[0] as { text: string }).text).toContain(POSSIBLE_EARLIER_PANEL_WARNING);
+  });
+
+  it.each(["expiry", "close", "restart"] as const)("uses ordinary chat and still invalidates earlier panels after %s", async (end) => {
+    const trial = { signIn: { state: "accepted" as const } };
+    const original = await connector("/mcp", SECRET, registerTools, trial);
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
+    const input = withSourceReading({ ...fixture(), later_inputs: { ai_readings: "caller" } }, { check: { secret: SECRET } });
+    input.answer_draft = "  " + input.answer_draft + "  ";
+    const first = await original.finish(input, "dev", true);
+    expect(first.structuredContent?.status).toBe("ready_with_limits");
+    expect(first.structuredContent).not.toHaveProperty("panel_answer");
+    expect((await original.setPanelWindow(1)).structuredContent?.ok).toBe(true);
+    const active = await original.finish(input, "dev", true);
+    expect(active.structuredContent).toMatchObject({ status: "ready_with_limits", panel_answer: { state: "checked" } });
+    const receipt = (active.structuredContent as FinalizeResearchOutput).finalization_receipt!;
+    // A fresh connector with a fresh in-memory window store and the same account identity/signing secret models restart.
+    const next = end === "restart" ? await connector("/mcp", SECRET, registerTools, trial) : original;
+    if (end === "close") expect((await original.setPanelWindow(0, false)).structuredContent?.ok).toBe(true);
+    if (end === "expiry") vi.setSystemTime(new Date(NOW.getTime() + 61_000));
+    expect(next.windows.window(next.account)).toBeUndefined();
+    const ordinary = await next.finish(input, "dev", true);
+    expect(ordinary.structuredContent).toMatchObject({ status: "ready_with_limits", checked_answer: input.answer_draft });
+    expect(ordinary.structuredContent).not.toHaveProperty("panel_answer");
+    const text = (ordinary.content[0] as { text: string }).text;
+    expect(text).toContain(FIRST_PASS_GUIDANCE);
+    expect(text).not.toContain(PANEL_ANSWER_GUIDANCE);
+    expect(text).not.toContain(EARLIER_PANEL_WARNING);
+    const failed = await next.finish({ ...input, answer_draft: "Changed; missing source.", receipts: [receipt] }, "dev", true);
+    expect(failed.structuredContent).toMatchObject({ status: "not_ready", panel_answer: { state: "unchecked", earlier_panel: true } });
+    expect((failed.content[0] as { text: string }).text).toContain(EARLIER_PANEL_WARNING);
+    expect(render(failed.structuredContent).textContent).toContain(EARLIER_PANEL_WARNING);
   });
 
   it.each([undefined, " \t\r\n "])("rejects a missing or whitespace-only draft (%j) on the tool wire", async (draft) => {

@@ -3847,7 +3847,7 @@ function defineResearchOperations(
       // Only a same-target signed token/receipt counts as evidence of an earlier C result; no server history.
       // switch: checked-draft-panel-answer
       const earlierPanel = devResearcher && options.signIn?.state === "accepted" &&
-        options.mcpSurface === "/mcp" && !options.leanCatalog && extra?.surface !== "action" && isChatGptCall(extra) &&
+        options.mcpSurface === "/mcp" && !options.leanCatalog && (extra as ResearchOperationExtra | undefined)?.surface !== "action" && isChatGptCall(extra) &&
         previousCheckedDraftPanel(checkedInput ?? rawInput, secret);
       const panelState = panelAnswer ?? ((panelTrialEnabled || earlierPanel) && (!passing || researchPending)
         ? uncheckedDraftPanelPayload(checkedInput?.answer_draft ?? rawInput.answer_draft, earlierPanel) : undefined);

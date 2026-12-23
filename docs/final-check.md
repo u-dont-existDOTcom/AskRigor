@@ -134,11 +134,14 @@ claim about the chat answer. The caller-readings sentence still follows the clos
 
 ### Dormant panel-as-answer trial (C)
 
-This is an offline-built trial, not released or enabled. It requires a verified development account, the ordinary
-ChatGPT connector, the dev switch and affirmative server-side evidence of this specific panel's availability.
-The stateless HTTP transport does not retain initialize capabilities; an OpenAI call marker or the catalog's
-UI resource metadata does not show that the result's panel is available. The iframe's host handshake happens
-after the tool result. No deployed availability resolver exists; the full chat answer remains the fallback.
+This is an offline-built trial, not released or enabled. It requires a signed-in development account, the ordinary
+ChatGPT connector (not the lean catalog or action route), the server setting `ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER=trial`
+and that account's own active `panelAnswer` test window. The owner opens it by asking in chat using the existing
+`manage_research_access` action `set_research_trial`, with `later_inputs.researchTrial.panelAnswer: true` for at most
+120 minutes; 0 minutes ends the window. The setting is off when unset or unknown. The window is read once per
+final check. When it expires, is ended by the person, or a server restart clears it, the next check returns the
+ordinary full answer in chat, with no added sentence. No per-call panel availability signal is used: if no panel
+shows, the full answer comes on request.
 
 In the trial only, each passing result refers to a single canonical, trimmed checked_answer whose UTF-8 SHA-256
 equals the finalization receipt's answer claim; both display and copy use that string, not the submitted version
@@ -146,7 +149,7 @@ with outer whitespace. Each result identifies its UTC check time and first 12 he
 (or no fingerprint if no draft was supplied); a failed result labels the submitted fingerprint as not passed.
 A signed round token or a matching signed finalization receipt identifies an earlier C pass of the same research.
 When a later check fails or is unfinished, the panel and chat say the earlier panel no longer stands.
-Even after the switch is set back to off, this same-research warning remains while its signed token or receipt is valid.
+Even after the window ends or the switch is set back to off, this same-research warning remains while its signed token or receipt is valid.
 Without evidence of an earlier panel, the warning is conditional. An earlier panel in the chat cannot be withdrawn
 or modified by this server. Never treat it as the current checked answer. Any change to answer text after any pass
 requires another check under the existing ten-round bound; otherwise present the honest unchecked/partial answer.
