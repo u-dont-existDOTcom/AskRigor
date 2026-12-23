@@ -719,7 +719,8 @@ and `on`, are off). Add optional `panelAnswer: true` to the whole `later_inputs.
 false or omission leaves it off, and 0 minutes ends the whole window. A request for true when the setting is off
 is refused without changing the window. The result names the switches and expiry; the panel trial works only
 in ChatGPT's ordinary connector even if another app opened the window, and where the panel does not show the
-person can ask for the full answer in chat. Inspect does not disclose the window. No published tool-list change.
+person can ask for the full answer in chat. Inspect does not disclose the window. Window state is memory-only; the existing enabled full call log and research
+record can retain the tool input and result, but cannot restore a window. No published tool-list change.
 
 ### AskRigor's own planning call, on dev accounts (owner answer 298b, 13 November 2026)
 
