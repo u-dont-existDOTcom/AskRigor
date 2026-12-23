@@ -68,7 +68,13 @@ For adults who have agreed to a colonoscopy \[a camera examination of the large 
 
 ## Why the records leave the step uncertain
 
-<p>AskRigor could not place this recommendation on the scale. The full record below shows what could be checked.</p><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
+<p>AskRigor could not place this recommendation on the scale. The full record below shows what could be checked.</p><p>The guideline reports 22 votes, but its list accounts for 21 people by role. AskRigor could not identify everyone on the panel or check their dated payment forms.</p><details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
+<li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
+<li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
+<li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
+<li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li>
+<li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li></ul></details><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
 
 ## The full record
 

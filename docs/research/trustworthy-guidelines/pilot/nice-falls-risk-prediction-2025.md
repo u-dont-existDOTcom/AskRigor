@@ -46,7 +46,7 @@ For people aged 65 or over and those aged 50 to 64 at higher risk of falling, th
 <li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li>
 <li><a href="#src-register">Public interests register, cover, January 2025</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from what was published</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The register required one member to withdraw from the decision. It does not say who else could vote or whether a vote took place.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Can&#39;t tell from what was published</strong> — <em>It says who could vote and who stepped aside from this decision.</em> NICE required one member to withdraw from the decision. It does not say who else could vote or whether a vote took place.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
 <li><a href="#src-minutes">Meeting 14, 21 June 2024, item 5, p. 2</a></li></ul></details></li>
 <li><strong>Can&#39;t tell from what was published</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> NICE paid for the review. AskRigor could not find a full account of who developed the guideline and who had final approval.<details class="guideline-sources"><summary>Sources (1)</summary><ul>

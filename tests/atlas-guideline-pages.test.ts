@@ -342,6 +342,7 @@ describe("the words and payment lists readers see", () => {
       expect(page).toContain("One panel member did have a study role.");
       expect(page).toContain("NICE required this member to withdraw from the decision.");
       expect(page).toContain("The register does not show whether a vote took place.");
+      expect(page).toContain("NICE required one member to withdraw from the decision. It does not say who else could vote or whether a vote took place.");
       expect(page).not.toContain("Took part in the vote?");
       expect(page).not.toContain("The member stepped aside from the decision.");
       expect(page).toContain("<strong>Can&#39;t tell from what was published</strong> — <em>No panel member");
@@ -374,6 +375,30 @@ describe("the words and payment lists readers see", () => {
         expect(unmet! + unknown!).toBe(derive(e, day).unmet.length);
         expect(area).not.toContain("This recommendation’s step");
       }
+    }
+  });
+
+  it("keeps the no-step explanation, counting rule, mark bounds and link caution after regeneration", () => {
+    const entries = [...readGuidelines().filter(e => derive(e, day).step === 0), atStep(0), atStep(5)];
+    for (const e of entries) {
+      const step = derive(e, day).step;
+      for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
+        const scale = page.slice(page.indexOf(SCALE_TITLE), page.indexOf(stepHeading(step)));
+        expect(scale).toContain("AskRigor counts a listed member in the decision unless the record says they did not take part.");
+        const why = page.slice(page.indexOf(stepHeading(step)), page.lastIndexOf("The full record"));
+        expect(why).toContain("A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.");
+        if (step === 0) {
+          expect(why).toContain("AskRigor could not place this recommendation on the scale. The full record below shows what could be checked.");
+          expect(why).not.toContain("AskRigor checked the panel members and funders listed below.");
+          const headline = scale.match(/<p><strong>([^<]+)<\/strong><\/p>/gu)!.at(-1)!;
+          expect(why).toContain(headline.replace("<strong>", "").replace("</strong>", ""));
+        }
+      }
+    }
+    for (const page of [renderGuidelineList(entries, new URLSearchParams(), day, new Set()), renderPreviews(entries).get("README.md")!]) {
+      expect(page).toContain("AskRigor counts a listed member in the decision unless the record says they did not take part.");
+      expect(page).toContain("a step from 2 to 5.");
+      expect(page).not.toContain("a step from 1 to 5");
     }
   });
 

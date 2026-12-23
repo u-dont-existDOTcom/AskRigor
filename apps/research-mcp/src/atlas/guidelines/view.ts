@@ -190,7 +190,7 @@ function checks(e: GuidelineEntry, result: Result): Check[] {
       const c = e.checks[key as keyof typeof CHECKS];
       const shown = c.status === "Documented" || (c.status === "Does not apply" && c.reason.trim());
       const explanation = key === "voting" && e.slug === "nice-falls-risk-prediction-2025"
-        ? "The register required one member to withdraw from the decision. It does not say who else could vote or whether a vote took place."
+        ? "NICE required one member to withdraw from the decision. It does not say who else could vote or whether a vote took place."
         : c.reason;
       return { statement, outcome: shown ? OUTCOME.met : c.status === "Falls short" ? OUTCOME.unmet : OUTCOME.unknown,
         ...line((c.status === "Does not apply" ? "The record explains why this does not apply. " : "") + explanation, c.refs) };
