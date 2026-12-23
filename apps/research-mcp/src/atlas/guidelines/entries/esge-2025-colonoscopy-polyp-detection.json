@@ -159,7 +159,7 @@
       "depth": "extract",
       "date": "2026-12-23",
       "access": "opened",
-      "memberRecord": "external"
+      "memberRecord": "outside"
     },
     "nordicc-study": {
       "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=36214590&retmode=xml",
@@ -242,7 +242,7 @@
       "depth": "extract",
       "date": "2026-12-23",
       "access": "opened",
-      "memberRecord": "external"
+      "memberRecord": "outside"
     },
     "cade-medtronic-device": {
       "url": "https://news.medtronic.com/2021-04-12-U-S-FDA-Grants-De-Novo-Clearance-for-First-and-Only-Artificial-Intelligence-System-for-Colonoscopy-Medtronic-Launches-GI-Genius-TM-Intelligent-Endoscopy-Module",

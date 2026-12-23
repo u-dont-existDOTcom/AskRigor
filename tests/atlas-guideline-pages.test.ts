@@ -207,7 +207,7 @@ describe("checked-in review previews", () => {
         try { parsed = JSON.parse(source.quote); } catch { try { parsed = JSON.parse("[" + source.quote + "]"); } catch { parsed = null; } }
         const records = (Array.isArray(parsed) ? parsed : [parsed]).filter(r => r !== null && typeof r === "object" && !Array.isArray(r));
         if (!records.length || records.some(r => Object.values(r).some(v => typeof v !== "string"))) {
-          if (source.memberRecord === "external" && !entry.people.some(member => member.memberMatches?.some(match => match.records.includes(id)) && member.ties.some(tie => tie.refs.includes(id)))) {
+          if (source.memberRecord === "outside" && !entry.people.some(member => member.memberMatches?.some(match => match.records.includes(id)) && member.ties.some(tie => tie.refs.includes(id)))) {
             expect(page).toContain("Record under the same name; not attributed to the panel member.");
           } else expect(page).toContain(escapeHtml(source.quote));
           continue;
@@ -1232,7 +1232,7 @@ it("requires and displays cited identity matches for all externally attributed m
     expect(guidelineSchema.safeParse(e).success, e.slug).toBe(true);
     const surfaces = [renderMarkdown(e), renderGuideline(e, day, false)];
     for (const p of e.people) for (const t of p.ties) for (const id of t.refs) {
-      if (e.sources[id]?.memberRecord !== "external") continue;
+      if (e.sources[id]?.memberRecord !== "outside") continue;
       const match = p.memberMatches?.find(m => m.records.includes(id));
       expect(match, id).toBeDefined();
       expect(match!.refs.some(ref => !match!.records.includes(ref))).toBe(true);
@@ -1240,7 +1240,7 @@ it("requires and displays cited identity matches for all externally attributed m
     }
   }
   const e = atStep(2);
-  e.sources.outside = { ...e.sources.record!, memberRecord: "external", quote: "A name-only record." };
+  e.sources.outside = { ...e.sources.record!, memberRecord: "outside", quote: "A name-only record." };
   e.people[0]!.ties[0]!.refs = ["outside"];
   expect(guidelineSchema.safeParse(e).success).toBe(false);
   e.people[0]!.ties[0]!.refs = ["record"];
@@ -1268,7 +1268,7 @@ it("distinguishes the guideline maker’s declaration register from an outside p
     expect(page).toContain("The member declared this link.");
     expect(page).not.toContain("The record does not say whether the member declared this link");
   }
-  e.sources.record!.memberRecord = "external";
+  e.sources.record!.memberRecord = "outside";
   e.people[0]!.ties[0]!.checkedAgainst = "External payment record";
   expect(renderMarkdown(e)).toContain("The record does not say whether the member declared this link.");
 });

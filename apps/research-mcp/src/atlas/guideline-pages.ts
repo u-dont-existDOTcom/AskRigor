@@ -77,7 +77,7 @@ function sourceQuotation(e: GuidelineEntry, id: string, quote: string) {
   // Attribution comes from a member's recorded link, not a manually maintained flag.
   if (records && !e.people.some(member => member.ties.some(tie => tie.refs.includes(id))))
     return html`<p>Payment row not attributed to the panel member; its fields are not displayed. Record under the same name.</p>`;
-  if (e.sources[id]?.memberRecord === "external" && !e.people.some(member =>
+  if (e.sources[id]?.memberRecord === "outside" && !e.people.some(member =>
     member.memberMatches?.some(match => match.records.includes(id)) && member.ties.some(tie => tie.refs.includes(id))))
     return html`<p>Record under the same name; not attributed to the panel member.</p>`;
   return records

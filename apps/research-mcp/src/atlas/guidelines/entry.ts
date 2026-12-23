@@ -91,7 +91,7 @@ export const guidelineSchema = z.object({
     access: z.enum(["opened", "official index", "labelled copy", "indexed extract", "not reached"]),
     makerUrl: url.optional(),
     // For sources cited by a member link: maker record, external member record, or context only.
-    memberRecord: z.enum(["maker", "external", "context"]).optional(),
+    memberRecord: z.enum(["maker", "outside", "context"]).optional(),
   }).superRefine((source, ctx) => {
     if (source.access === "labelled copy" && !source.makerUrl)
       ctx.addIssue({ code: "custom", message: "A labelled copy needs its maker's record" });
@@ -142,7 +142,7 @@ export const guidelineSchema = z.object({
       verify(match.refs, true, true);
       if (!match.refs.some(id => !match.records.includes(id))) problem("Identity match needs corroborating evidence beyond the outside record");
       for (const id of match.records) {
-        if (entry.sources[id]?.memberRecord !== "external" || !match.refs.includes(id)) problem("Identity match must cite the external member record: " + id);
+        if (entry.sources[id]?.memberRecord !== "outside" || !match.refs.includes(id)) problem("Identity match must cite the external member record: " + id);
         matched.add(id);
       }
     }
@@ -153,7 +153,7 @@ export const guidelineSchema = z.object({
       for (const id of linkRefs) {
         const kind = entry.sources[id]?.memberRecord;
         if (!kind) problem("Member link source needs a record classification: " + id);
-        if (kind === "external" && !matched.has(id)) problem("External member record needs a cited identity match beyond the name: " + id);
+        if (kind === "outside" && !matched.has(id)) problem("External member record needs a cited identity match beyond the name: " + id);
       }
       if (tie.countingNote) verify(tie.countingNote.refs, true, true);
       if (tie.ownership) verify(tie.ownership.publicRecord.refs);

@@ -108,7 +108,7 @@
       "depth": "extract",
       "date": "2026-12-12",
       "access": "official index",
-      "memberRecord": "external"
+      "memberRecord": "outside"
     },
     "head": {
       "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=22",
@@ -344,7 +344,7 @@
       "depth": "extract",
       "date": "2026-12-12",
       "access": "opened",
-      "memberRecord": "external"
+      "memberRecord": "outside"
     },
     "uk-5752817": {
       "url": "https://search.disclosureuk.org.uk/Public/View?groupId=119195&searchTypeEnum=HCP",
@@ -353,7 +353,7 @@
       "depth": "extract",
       "date": "2026-12-12",
       "access": "opened",
-      "memberRecord": "external"
+      "memberRecord": "outside"
     },
     "rationale": {
       "url": "https://www.nice.org.uk/guidance/ng250/chapter/Rationale-and-impact",

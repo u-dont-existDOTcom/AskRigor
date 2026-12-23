@@ -243,7 +243,7 @@
       "depth": "extract",
       "date": "2026-12-12",
       "access": "opened",
-      "memberRecord": "external"
+      "memberRecord": "outside"
     },
     "trainee": {
       "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=8",
@@ -261,7 +261,7 @@
       "depth": "extract",
       "date": "2026-12-23",
       "access": "official index",
-      "memberRecord": "external"
+      "memberRecord": "outside"
     }
   },
   "checks": {
