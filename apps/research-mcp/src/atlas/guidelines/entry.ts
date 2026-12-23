@@ -52,6 +52,7 @@ const interest = z.object({
   kind: z.enum(["personal", "employer", "study", "practice", "position", "other", "ownership", "earlier stance"]),
   provenance: provenance.optional(), declarationTiming: declarationTiming.optional(),
   ownership: ownership.optional(), earlierStance: earlierStance.optional(),
+  relatedResearchRole: z.boolean().optional(),
   payer: text, purpose: text, countingNote: note.optional(), dates: text, inField: answer, inPeriod: answer, inThreeYears: answer,
   // Each item is one listed payment. A record can name several, or give no amount or currency.
   payments: z.array(z.object({

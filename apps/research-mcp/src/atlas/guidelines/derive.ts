@@ -4,7 +4,7 @@ export const MARK = "Process and disclosure checks met for this recommendation";
 export const INTRO = "The panel is the group of experts who wrote this advice. Money ties are payments or other financial links to companies. AskRigor asks 12 questions: 2 about the panel's ties and 10 about how it worked.";
 export const DISCLAIMER = "This is not advice to follow this guideline. AskRigor read what the guideline's makers published (how they worked, who was on the panel, and the money ties the panel members reported). Public records can leave out payments and private discussions. They cannot tell you whether this advice fits you. Decide what to follow yourself, with a doctor you choose.";
 export const MARK_NOTE = "All 12 checks are met. This does not mean the advice is right or safe for you.";
-export const MONEY_QUESTION = "Was anyone on the panel paid personally by a drug, device or other health company, in the years the guideline's makers asked members to report?";
+export const MONEY_QUESTION = "Was anyone on the panel paid personally by, or a part-owner of, a drug, device or other health company, in the years the guideline's makers asked members to report?";
 export const STUDY_QUESTION = "Did anyone on the panel also run, or pay for, a study this advice rests on?";
 export const MISSING_WORDING = "AskRigor could not read the guideline's own text.";
 export const STATUS = { Documented: "Shown in the record", Unclear: "Not stated", "Falls short": "Shown, and it falls short", "Does not apply": "Does not apply" } as const;
@@ -20,6 +20,39 @@ export const STEPS = ["Concern level: Can't tell (1 is the most concern, 5 the l
 export type Scenario = "record" | "threeYears" | "employer" | "wider";
 type Fact = Tie["inField"];
 
+// The six coordinator extensions are deliberately isolated for the release decision.
+export const METHOD_EXTENSIONS = {
+  declaredUndatedBeyondRelatedPersonal: true,
+  showUnplacedResult: true,
+  ownershipFirstCheck: true,
+  countSameBodyEarlierEdition: true,
+  keepRelatedResearchRole: true,
+  vagueRequiresKnownHealthCompany: true,
+} as const;
+export function countedByDate(t: Tie, scenario: Scenario = "record"): boolean {
+  return scenario !== "threeYears" && t.provenance === "guideline declaration" &&
+    t.inPeriod === "unknown" && t.declarationTiming?.undated === true && t.declarationTiming.window !== "outside" &&
+    !t.declarationTiming.cleared && !t.afterDecision &&
+    (METHOD_EXTENSIONS.declaredUndatedBeyondRelatedPersonal || (t.kind === "personal" && t.inField === "yes"));
+}
+export function countedByVagueness(t: Tie): boolean {
+  return t.kind === "ownership" && !!t.ownership && t.ownership.relationship === "too vague" &&
+    t.ownership.personalStake !== "no" &&
+    (!METHOD_EXTENSIONS.vagueRequiresKnownHealthCompany || t.ownership.healthCompany === "yes");
+}
+export function effectivePeriod(t: Tie, scenario: Scenario = "record"): Fact {
+  if (scenario === "threeYears") return t.inThreeYears;
+  if (t.declarationTiming?.cleared || t.declarationTiming?.window === "outside") return "no";
+  return countedByDate(t, scenario) ? "yes" : t.inPeriod;
+}
+function withoutAssumed(t: Tie, scenario: Scenario): Tie {
+  // Remove only the assumption, not the rest of the evidence.
+  let result = t;
+  if (countedByDate(t, scenario)) result = { ...result, declarationTiming: undefined, inPeriod: "unknown" };
+  if (countedByVagueness(t)) result = { ...result, ownership: { ...t.ownership!, relationship: "unknown" } };
+  return result;
+}
+
 function both(left: Fact, right: Fact): Fact {
   if (left === "no" || right === "no") return "no";
   return left === "yes" && right === "yes" ? "yes" : "unknown";
@@ -27,16 +60,30 @@ function both(left: Fact, right: Fact): Fact {
 
 function money(t: Tie, scenario: Scenario): Fact {
   if (t.afterDecision && scenario !== "threeYears") return "no";
+  if (t.kind === "ownership" && METHOD_EXTENSIONS.ownershipFirstCheck) {
+    return both(both(t.ownership!.healthCompany, t.ownership!.personalStake), effectivePeriod(t, scenario));
+  }
   if (t.kind !== "personal" && !(scenario === "employer" && t.kind === "employer")) return "no";
-  return both(t.industryPayer ?? "yes", scenario === "threeYears" ? t.inThreeYears : t.inPeriod);
+  return both(t.industryPayer ?? "yes", effectivePeriod(t, scenario));
 }
 function study(t: Tie): Fact { return t.kind === "study" && !t.afterDecision ? t.inField : "no"; }
 
 export function tieLevel(t: Tie, scenario: Scenario = "record") {
   if (t.afterDecision && (scenario !== "threeYears" || (t.kind !== "personal" && t.kind !== "employer"))) return "none";
+  if (t.kind === "earlier stance") return "none";
+  if (t.relatedResearchRole && !METHOD_EXTENSIONS.keepRelatedResearchRole) return "none";
+  if (t.kind === "ownership") {
+    const own = t.ownership!;
+    const period = effectivePeriod(t, scenario);
+    if (period === "no" || own.healthCompany === "no") return "none";
+    if (period === "unknown" || own.healthCompany === "unknown") return "unknown";
+    if (own.personalStake === "no" || own.relationship === "different") return "indirect";
+    if (own.relationship === "same" || countedByVagueness(t)) return "direct";
+    return "unknown";
+  }
   if (t.kind === "study") return t.inField === "yes" ? "direct" : t.inField === "unknown" ? "unknown" : "none";
   if (t.kind === "employer" || t.kind === "personal") {
-    const period = scenario === "threeYears" ? t.inThreeYears : t.inPeriod;
+    const period = effectivePeriod(t, scenario);
     if (period === "no") return "none";
     if (period === "unknown") return "unknown";
     if (money(t, scenario) === "yes" && t.inField === "yes") return "direct";
@@ -58,6 +105,14 @@ export const countedInDecision = (p: Member) => p.decided !== "no" && p.leftDeci
 // A documented withdrawal from the vote alone does not remove a stake from the discussion.
 export const participated = (p: Member) => countedInDecision(p) || (p.leftDecision === "yes" && !recused(p));
 
+function recordsComplete(e: GuidelineEntry, scenario: Scenario) {
+  const c = e.coverage;
+  return c.roster.complete && e.people.some(countedInDecision) &&
+    (scenario === "threeYears" ? c.threeYears.complete : c.money.complete) &&
+    c.study.complete && c.wider.complete && c.funders.complete &&
+    !e.payers.some(p => p.direct === "unknown" || p.indirect === "unknown") &&
+    !e.people.some(p => p.ties.some(t => tieLevel(t, scenario) === "unknown"));
+}
 function interests(e: GuidelineEntry, scenario: Scenario) {
   const members = e.people.map(person => ({ person, levels: person.ties.map(t => tieLevel(t, scenario)) }));
   const direct = members.filter(m => m.levels.includes("direct"));
@@ -80,11 +135,7 @@ function interests(e: GuidelineEntry, scenario: Scenario) {
       person.ties.some(t => t.kind === "employer" && tieLevel(t, scenario) === "indirect"));
     return employerPaid ? at(3) : at(3, "a funder or someone involved in the decision had an indirect link to the advice");
   }
-  const moneyCovered = scenario === "threeYears" ? c.threeYears.complete : c.money.complete;
-  if (!knownDeciders || !decided.length || !moneyCovered || !c.study.complete || !c.wider.complete ||
-      !c.funders.complete ||
-      e.payers.some(p => p.direct === "unknown" || p.indirect === "unknown") ||
-      members.some(m => m.levels.includes("unknown"))) return at(0);
+  if (!recordsComplete(e, scenario)) return at(0);
   const tied = members.filter(m => m.levels.some(l => l !== "none"));
   if (!tied.length) return at(5);
   if (!tied.every(m => !m.person.chair && recused(m.person))) return at(0);
@@ -93,6 +144,58 @@ function interests(e: GuidelineEntry, scenario: Scenario) {
   return moneyTie ? at(4) : at(4, "people with links to the subject stepped aside from the decision");
 }
 
+// Evaluate only unresolved facts, holding recorded negative facts fixed.
+export function possibleLevels(t: Tie, scenario: Scenario = "record"): ("direct" | "indirect")[] {
+  if (tieLevel(t, scenario) !== "unknown") return [];
+  const levels = new Set<"direct" | "indirect">();
+  const variants = (x: Fact) => x === "unknown" ? ["yes", "no"] as const : [x];
+  for (const field of variants(t.inField))
+    for (const payer of variants(t.industryPayer ?? "yes"))
+      for (const timing of variants(effectivePeriod(t, scenario))) {
+        const candidate = { ...t, inField: field, industryPayer: payer,
+          inPeriod: timing, inThreeYears: timing };
+        const options: Tie[] = t.kind === "ownership" ? variants(t.ownership!.healthCompany).flatMap(healthCompany =>
+          variants(t.ownership!.personalStake).flatMap(personalStake =>
+            (t.ownership!.relationship === "unknown" ? ["same", "different"] as const : [t.ownership!.relationship]).map(relationship =>
+              ({ ...candidate, ownership: { ...t.ownership!, healthCompany, personalStake, relationship } })))) : [candidate];
+        for (const option of options) {
+          const level = tieLevel(option, scenario);
+          if (level === "direct" || level === "indirect") levels.add(level);
+        }
+      }
+  return [...levels];
+}
+function resultDetails(e: GuidelineEntry, scenario: Scenario, step: number) {
+  const complete = recordsComplete(e, scenario);
+  const unplaced = e.people.flatMap(person => person.ties.flatMap(tie => {
+    const levels = possibleLevels(tie, scenario);
+    return levels.length ? [{ person: person.name, payer: tie.payer, purpose: tie.purpose, refs: tie.refs, levels }] : [];
+  }));
+  const result = step ? "step" : !e.people.length ? "No step" :
+    unplaced.length && METHOD_EXTENSIONS.showUnplacedResult ? "Link found, not placed" : "No related link found";
+  const gaps = e.recordGaps ?? [];
+  const candidateDirect = (person: Member) => person.ties.some(t => tieLevel(t, scenario) === "direct" || possibleLevels(t, scenario).includes("direct"));
+  const directOrUnresolved = e.people.filter(p => countedInDecision(p) && (candidateDirect(p) || p.declarationRead !== "yes")).length;
+  const denominator = e.votingCount ?? e.people.filter(countedInDecision).length;
+  const missingMembers = gaps.reduce((n, g) => Math.max(n, g.unidentifiedMembers ?? 0), 0);
+  const open: number[] = [];
+  const worse = (n: number) => !step || n < step;
+  if (!complete && step !== 1) {
+    if (worse(1) && (gaps.some(g => g.leader || g.funder) || !e.people.some(p => p.chair) ||
+      !e.payers.length || e.payers.some(p => p.direct === "unknown") ||
+      e.people.some(p => p.chair && p.declarationRead !== "yes") ||
+      directOrUnresolved + missingMembers > denominator / 2)) open.push(1);
+    if (worse(2) && (missingMembers > 0 || !e.coverage.roster.complete ||
+      e.people.some(p => participated(p) && (p.declarationRead !== "yes" || p.ties.some(t => possibleLevels(t, scenario).includes("direct")))))) open.push(2);
+    if (worse(3) && (gaps.some(g => g.funderIndirect) || e.payers.some(p => p.indirect === "unknown") ||
+      e.people.some(p => participated(p) && p.ties.some(t => possibleLevels(t, scenario).includes("indirect"))))) open.push(3);
+  }
+  const counted = e.people.flatMap(person => person.ties.flatMap(tie => {
+    const undated = countedByDate(tie, scenario), vague = countedByVagueness(tie) && tieLevel(tie, scenario) === "direct";
+    return undated || vague ? [{ person: person.name, payer: tie.payer, purpose: tie.purpose, refs: tie.refs, undated, vague }] : [];
+  }));
+  return { result, recordsComplete: complete, openSteps: open, unplaced, counted };
+}
 export function derive(e: GuidelineEntry, asOf: string, scenario: Scenario = "record") {
   const c = e.coverage;
   const ties = e.people.flatMap(p => p.ties);
@@ -109,7 +212,7 @@ export function derive(e: GuidelineEntry, asOf: string, scenario: Scenario = "re
   }
   const otherReasons: string[] = [];
   if (e.wording === null) otherReasons.push(MISSING_WORDING);
-  if (scenario === "wider" && (e.issuerPrior.status !== "no" || !c.wider.complete || e.people.some(p =>
+  if (scenario === "wider" && (!c.wider.complete || e.people.some(p =>
     participated(p) && p.ties.some(t => !t.afterDecision && ["practice", "position"].includes(t.kind) && t.inField !== "no"))))
     otherReasons.push("Other personal interests of the people who decided (for example income from doing the treatment)");
   const { step, label } = interests(e, scenario);
@@ -117,6 +220,11 @@ export function derive(e: GuidelineEntry, asOf: string, scenario: Scenario = "re
     ? "AskRigor could not place this guideline on the scale, because what was published does not show the panel's money ties."
     : "AskRigor could not place this guideline on the scale, because what was published does not show enough about everyone involved.");
   if (step === 1) otherReasons.push(label === STEPS[1] ? "What was published shows that someone leading the panel had money ties." : "The published records put this advice at the highest level of concern on the scale below.");
-  return { industry, ranStudy, step, label, mark: !unmet.length && !otherReasons.length,
+  const details = resultDetails(e, scenario, step);
+  const without = { ...e, people: e.people.map(person => ({ ...person, ties: person.ties.map(t => withoutAssumed(t, scenario)) })) };
+  const withoutStep = interests(without, scenario).step;
+  const withoutIndustry = panelAnswer(without.people.flatMap(p => p.ties.map(t => money(t, scenario))),
+    c.roster.complete && (scenario === "threeYears" ? c.threeYears.complete : c.money.complete) && (scenario !== "employer" || c.wider.complete));
+  return { industry, ranStudy, step, label, ...details, withoutStep, withoutIndustry, mark: !unmet.length && !otherReasons.length,
     unmet, otherReasons, overdue: e.recheckBy < asOf };
 }
