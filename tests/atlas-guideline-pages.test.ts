@@ -573,7 +573,8 @@ describe("the words and payment lists readers see", () => {
     expect(derive(paymentCase, day)).toMatchObject({step: 2, industry: "Yes", mark: false});
     expect(derive(studyCase, day)).toMatchObject({step: 2, ranStudy: "Yes", mark: false});
     for (const page of [renderGuidelineList([paymentCase, studyCase], new URLSearchParams(), day, new Set()), renderPreviews([paymentCase, studyCase]).get("README.md")!]) {
-      expect(page).toContain("Step 2 requires a direct member link, so one of the first two checks cannot be true.");
+      expect(page).toContain("A page is at step 2 only when a member has a direct link, so one of the first two checks cannot be true.");
+      expect(page).not.toContain("Step 2 requires a direct member link");
       expect(page).toContain("an assigned step of 3, 4 or 5.");
     }
   });
