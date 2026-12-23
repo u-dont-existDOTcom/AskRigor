@@ -145,7 +145,7 @@
 <li><a href="#src-member-marso">Annex 2, development group, row Andy Marso</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li>
 <li><a href="#src-lived-13">PDF p. 115</a></li>
-<li><a href="#src-nonprofit">Annex 2, development group, row Andy Marso</a></li></ul></details></p><p>1 member: personal payments (Siemens). Dates: 2018 and 2019; months absent. Source: Published summary of interests. Not placed: the form date is missing, so this record cannot be matched to reporting years. If confirmed, could contribute to step 1 if a leader or majority has direct links, step 2, and step 4 (only with complete records and both withdrawals).<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-nonprofit">Annex 2, development group, row Andy Marso</a></li></ul></details></p><p>1 member: personal payments (Siemens). Dates: 2018 and 2019; months absent. Source: Published summary of interests. Not placed: the form date is missing, so this record cannot be matched to reporting years. If confirmed, could contribute to step 1 if a leader or majority has direct links and step 2. Step 4 also needs complete records and withdrawal from discussion and decision.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></p><p>1 member: personal payments (GSK). Dates: 2015. Source: Published summary of interests. Not counted: this link falls outside the reporting years.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
@@ -412,7 +412,7 @@
 ## What would change the result
 
 <ul>
-<li>Step 1: A record establishing a direct link for a panel leader, a funder that stands to gain, or more than half the members counted for the decision.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
+<li>Step 1: A record establishing a direct link for a panel leader, a funder that stands to gain directly, or more than half the members counted for the decision.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
 <li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
@@ -452,7 +452,7 @@
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
 <li><a href="#src-payer">PDF p. 8</a></li>
 <li><a href="#src-evidence">PDF p. 45</a></li></ul></details></li>
-<li>To establish steps 1 and 2, clarify personal payments (Siemens).<details class="guideline-sources"><summary>Source references (9)</summary><ul>
+<li>For steps 1 and 2, unresolved: personal payments (Siemens).<details class="guideline-sources"><summary>Source references (9)</summary><ul>
 <li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
@@ -462,7 +462,7 @@
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
 <li><a href="#src-payer">PDF p. 8</a></li>
 <li><a href="#src-evidence">PDF p. 45</a></li></ul></details></li>
-<li>To establish steps 4 and 5, clarify personal payments and workplace funding.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
+<li>For steps 4 and 5, unresolved: personal payments and workplace funding.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
 <li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>

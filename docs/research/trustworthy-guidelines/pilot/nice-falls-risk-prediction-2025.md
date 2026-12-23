@@ -306,7 +306,7 @@
 ## What would change the result
 
 <ul>
-<li>Step 1: A record establishing a direct link for a panel leader, a funder that stands to gain, or more than half the members counted for the decision.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<li>Step 1: A record establishing a direct link for a panel leader, a funder that stands to gain directly, or more than half the members counted for the decision.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li>
 <li><a href="#src-register">Public interests register, cover, January 2025</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
@@ -335,7 +335,7 @@
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
 <li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li></ul></details></li>
-<li>To establish steps 3 and 4, clarify study roles (National Institute for Health Research Health Technology Assessment programme).<details class="guideline-sources"><summary>Source references (9)</summary><ul>
+<li>For steps 3 and 4, unresolved: study roles (National Institute for Health Research Health Technology Assessment programme).<details class="guideline-sources"><summary>Source references (9)</summary><ul>
 <li><a href="#src-member-clegg">Committee member list, p. 2</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>

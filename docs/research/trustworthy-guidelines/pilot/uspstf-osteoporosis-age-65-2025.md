@@ -100,7 +100,7 @@
 <li><a href="#src-lee">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-lee-nia-k24">NIH RePORTER indexed current award title, K24AG066998 (checked December 2026; not the full award record)</a></li>
 <li><a href="#src-lee-nia-r01">NIH RePORTER indexed award title, R01AG079982 (not the full award record)</a></li>
-<li><a href="#src-lee-nia-k24-profile">UCSF researcher profile, NIH K24AG066998</a></li></ul></details></p><p>2 members: personal payments (Novo Nordisk Inc and Janssen Pharmaceuticals, Inc). Dates: 10 January 2025; 16 January 2024. Source: Open Payments. Not placed: the form date is missing, so this record cannot be matched to reporting years. If confirmed, could contribute to step 4 (only with complete records and both withdrawals).<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li><a href="#src-lee-nia-k24-profile">UCSF researcher profile, NIH K24AG066998</a></li></ul></details></p><p>2 members: personal payments (Novo Nordisk Inc and Janssen Pharmaceuticals, Inc). Recorded products unrelated to this advice. Dates: 10 January 2025; 16 January 2024. Source: Open Payments. Not placed: the form date is missing, so this record cannot be matched to reporting years. Step 4 also needs complete records and withdrawal from discussion and decision.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
 <li><a href="#src-cms-1188340607">General payments, reporting year 2025, record 1188340607</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
@@ -462,7 +462,7 @@
 ## What would change the result
 
 <ul>
-<li>Step 1: A record establishing a direct link for a panel leader, a funder that stands to gain, or more than half the members counted for the decision.<details class="guideline-sources"><summary>Source references (20)</summary><ul>
+<li>Step 1: A record establishing a direct link for a panel leader, a funder that stands to gain directly, or more than half the members counted for the decision.<details class="guideline-sources"><summary>Source references (20)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
@@ -558,7 +558,7 @@
 <li><a href="#src-cms-coverage">CMS 2026 Open Payments covered recipient definition</a></li>
 <li><a href="#src-ruiz-role">Task Force announcement January 2022</a></li>
 <li><a href="#src-underwood-role">Task Force member biography</a></li></ul></details></li>
-<li>To establish steps 4 and 5, clarify society guideline roles and personal payments.<details class="guideline-sources"><summary>Source references (26)</summary><ul>
+<li>For steps 4 and 5, unresolved: society guideline roles and personal payments.<details class="guideline-sources"><summary>Source references (26)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
 <li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>

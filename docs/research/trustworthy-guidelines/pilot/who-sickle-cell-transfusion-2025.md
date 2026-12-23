@@ -81,7 +81,7 @@
 <li><a href="#src-member-cançado">PDF p. 66</a></li>
 <li><a href="#src-member-ehiri">PDF p. 66</a></li>
 <li><a href="#src-member-odame">PDF p. 66</a></li>
-<li><a href="#src-member-pollock">PDF p. 67</a></li></ul></details></p><p>Other recorded links: 2 members: personal payments (2 records with unnamed organisations). Dates: Declaration summarized in the 2025 edition; transaction date absent. Source: Published summary of interests. Not placed: the payer’s health-company status is unknown. If confirmed, could contribute to step 1 if a leader or majority has direct links, step 3, and step 4 (only with complete records and both withdrawals).<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-member-pollock">PDF p. 67</a></li></ul></details></p><p>Other recorded links: 2 members: personal payments (2 records with unnamed organisations). Dates: Declaration summarized in the 2025 edition; transaction date absent. Source: Published summary of interests. Not placed: the payer’s health-company status is unknown. If confirmed, could contribute to step 1 if a leader or majority has direct links and step 3. Step 4 also needs complete records and withdrawal from discussion and decision.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-chair">PDF p. 59</a></li>
 <li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></p><p>A member who left the decision is still counted unless the record also shows withdrawal from discussion.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
@@ -285,7 +285,7 @@
 ## What would change the result
 
 <ul>
-<li>Step 1: A record establishing a direct link for a panel leader, a funder that stands to gain, or more than half the members counted for the decision.<details class="guideline-sources"><summary>Source references (10)</summary><ul>
+<li>Step 1: A record establishing a direct link for a panel leader, a funder that stands to gain directly, or more than half the members counted for the decision.<details class="guideline-sources"><summary>Source references (10)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-chair">PDF p. 59</a></li>
 <li><a href="#src-member-joseph">PDF p. 66</a></li>
@@ -324,7 +324,7 @@
 <li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
 <li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
 <li><a href="#src-hrp-department">WHO SRH department overview</a></li></ul></details></li>
-<li>To establish step 1, clarify personal payments.<details class="guideline-sources"><summary>Source references (10)</summary><ul>
+<li>For step 1, unresolved: personal payments.<details class="guideline-sources"><summary>Source references (10)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-chair">PDF p. 59</a></li>
 <li><a href="#src-member-joseph">PDF p. 66</a></li>
@@ -335,7 +335,7 @@
 <li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
 <li><a href="#src-hrp-department">WHO SRH department overview</a></li>
 <li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li></ul></details></li>
-<li>To establish steps 3 and 4, clarify personal payments and study roles.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
+<li>For steps 3 and 4, unresolved: personal payments and study roles.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-chair">PDF p. 59</a></li>
 <li><a href="#src-member-joseph">PDF p. 66</a></li>

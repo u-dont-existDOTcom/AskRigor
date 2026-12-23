@@ -1569,7 +1569,7 @@
 ## What would change the result
 
 <ul>
-<li>Step 1: A record establishing a direct link for a panel leader, a funder that stands to gain, or more than half the members counted for the decision.<details class="guideline-sources"><summary>Source references (81)</summary><ul>
+<li>Step 1: A record establishing a direct link for a panel leader, a funder that stands to gain directly, or more than half the members counted for the decision.<details class="guideline-sources"><summary>Source references (81)</summary><ul>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-2">Participant form, PDF p. 32</a></li>
 <li><a href="#src-form-16-38-7">ASH participant declaration, PDF p. 38</a></li>
@@ -1651,7 +1651,7 @@
 <li><a href="#src-payer">PDF p. 5</a></li>
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
 <li><a href="#src-trials">PDF p. 6</a></li></ul></details></li>
-<li>To establish step 1, clarify personal payments (Novo Nordisk and Novartis Pharmaceuticals Corporation and 16 more).<details class="guideline-sources"><summary>Source references (81)</summary><ul>
+<li>For step 1, unresolved: personal payments (Novo Nordisk and Novartis Pharmaceuticals Corporation and 16 more).<details class="guideline-sources"><summary>Source references (81)</summary><ul>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-2">Participant form, PDF p. 32</a></li>
 <li><a href="#src-form-16-38-7">ASH participant declaration, PDF p. 38</a></li>

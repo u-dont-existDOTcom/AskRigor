@@ -390,7 +390,7 @@
 ## What would change the result
 
 <ul>
-<li>Step 1: A record establishing a direct link for a panel leader, a funder that stands to gain, or more than half the members counted for the decision.<details class="guideline-sources"><summary>Source references (19)</summary><ul>
+<li>Step 1: A record establishing a direct link for a panel leader, a funder that stands to gain directly, or more than half the members counted for the decision.<details class="guideline-sources"><summary>Source references (19)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
@@ -464,7 +464,7 @@
 <li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li>
 <li><a href="#src-search">p. 3, Methods</a></li>
 <li><a href="#src-us-register-coverage">CMS 2026 Open Payments covered recipient definition</a></li></ul></details></li>
-<li>To establish step 1, clarify personal payments and university company set-up in endoscopy AI (personal stake unknown).<details class="guideline-sources"><summary>Source references (19)</summary><ul>
+<li>For step 1, unresolved: personal payments and university company set-up in endoscopy AI (personal stake unknown).<details class="guideline-sources"><summary>Source references (19)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
@@ -484,7 +484,7 @@
 <li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
 <li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li>
 <li><a href="#src-us-register-coverage">CMS 2026 Open Payments covered recipient definition</a></li></ul></details></li>
-<li>To establish steps 3 and 5, clarify research roles in studies that did not test computer help, personal payments, university company set-up in endoscopy AI (personal stake unknown), hospital consulting and supplied material, and reported collaboration.<details class="guideline-sources"><summary>Source references (26)</summary><ul>
+<li>For steps 3 and 5, unresolved: research roles in studies that did not test computer help, personal payments, university company set-up in endoscopy AI (personal stake unknown), hospital consulting and supplied material, and reported collaboration.<details class="guideline-sources"><summary>Source references (26)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>

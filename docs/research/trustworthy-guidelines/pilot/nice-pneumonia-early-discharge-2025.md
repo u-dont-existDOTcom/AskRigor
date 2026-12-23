@@ -115,7 +115,7 @@
 <li><a href="#src-alan">Alan Thomas, May 2023 declaration, p. 40</a></li>
 <li><a href="#src-member-ward">Committee member list, p. 4</a></li>
 <li><a href="#src-member-williams">Committee member list, p. 4</a></li>
-<li><a href="#src-member-hague">Committee member list, p. 4</a></li></ul></details></p><p>Other recorded links: 2 links (2 members) indirect but not setting this step; 2 links (2 members) not placed. If confirmed, could contribute to step 1 if a leader or majority has direct links, step 3, and step 4 (only with complete records and both withdrawals).<details class="guideline-sources"><summary>Source references (9)</summary><ul>
+<li><a href="#src-member-hague">Committee member list, p. 4</a></li></ul></details></p><p>Other recorded links: 2 links (2 members) indirect but not setting this step; 2 links (2 members) not placed. If confirmed, could contribute to step 1 if a leader or majority has direct links and step 3. Step 4 also needs complete records and withdrawal from discussion and decision.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
 <li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li>
 <li><a href="#src-uk-5752817">HCP search: Sumiah Al-Azeib, 2025, reference 5752817</a></li>
 <li><a href="#src-member-hay">Committee member list, p. 2</a></li>
@@ -361,7 +361,7 @@
 ## What would change the result
 
 <ul>
-<li>Step 1: A record establishing a direct link for a panel leader, a funder that stands to gain, or more than half the members counted for the decision.<details class="guideline-sources"><summary>Source references (12)</summary><ul>
+<li>Step 1: A record establishing a direct link for a panel leader, a funder that stands to gain directly, or more than half the members counted for the decision.<details class="guideline-sources"><summary>Source references (12)</summary><ul>
 <li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li>
 <li><a href="#src-uk-5752817">HCP search: Sumiah Al-Azeib, 2025, reference 5752817</a></li>
 <li><a href="#src-member-tucker">Committee member list, p. 3</a></li>
@@ -407,7 +407,7 @@
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
 <li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li></ul></details></li>
-<li>To establish step 1, clarify personal payments (Fresenius-Kabi Ltd and Syner-med).<details class="guideline-sources"><summary>Source references (12)</summary><ul>
+<li>For step 1, unresolved: personal payments (Fresenius-Kabi Ltd and Syner-med).<details class="guideline-sources"><summary>Source references (12)</summary><ul>
 <li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li>
 <li><a href="#src-uk-5752817">HCP search: Sumiah Al-Azeib, 2025, reference 5752817</a></li>
 <li><a href="#src-member-tucker">Committee member list, p. 3</a></li>
@@ -420,7 +420,7 @@
 <li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
 <li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></li>
-<li>To establish step 3, clarify personal payments and study roles.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
+<li>For step 3, unresolved: personal payments and study roles.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
 <li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li>
 <li><a href="#src-uk-5752817">HCP search: Sumiah Al-Azeib, 2025, reference 5752817</a></li>
 <li><a href="#src-member-tucker">Committee member list, p. 3</a></li>
@@ -434,7 +434,7 @@
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
 <li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li></ul></details></li>
-<li>To establish step 4, clarify personal payments, workplace funding, company roles, and study roles.<details class="guideline-sources"><summary>Source references (18)</summary><ul>
+<li>For step 4, unresolved: personal payments, workplace funding, company roles, and study roles.<details class="guideline-sources"><summary>Source references (18)</summary><ul>
 <li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li>
 <li><a href="#src-uk-5752817">HCP search: Sumiah Al-Azeib, 2025, reference 5752817</a></li>
 <li><a href="#src-member-hay">Committee member list, p. 2</a></li>

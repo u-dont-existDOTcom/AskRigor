@@ -92,14 +92,14 @@
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-methods-chair">MAGIC v1.0, p. 26, guideline team</a></li>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li>
-<li><a href="#src-trainee">Archival PDF p. 8, Arnav Agarwal (COI summary continues on p. 9)</a></li></ul></details></p><p>Other recorded links: 1 member: study authorship (AHRQ). Coauthor of a trial of epidural steroid injections for spinal stenosis; leadership of that trial was not established. Dates: Trial report 3 July 2014. Source: Published summary of interests. Not placed: the reporting years are missing, preventing comparison with this record. If confirmed, could contribute to step 4 (only with complete records and both withdrawals).<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-trainee">Archival PDF p. 8, Arnav Agarwal (COI summary continues on p. 9)</a></li></ul></details></p><p>Other recorded links: 1 member: study authorship (AHRQ). Coauthor of a trial of epidural steroid injections for spinal stenosis; leadership of that trial was not established. Dates: Trial report 3 July 2014. Source: Published summary of interests. Not placed: the reporting years are missing, preventing comparison with this record. Step 4 also needs complete records and withdrawal from discussion and decision.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less-author">PubMed 24988555, author list</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
-<li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li></ul></details></p><p>1 member: other recorded work or relationships (organisation unnamed). Dates: 2010. Source: Published summary of interests. Not placed: the reporting years are missing, preventing comparison with this record. If confirmed, could contribute to step 4 (only with complete records and both withdrawals).<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li></ul></details></p><p>1 member: other recorded work or relationships (organisation unnamed). Dates: 2010. Source: Published summary of interests. Not placed: the reporting years are missing, preventing comparison with this record. Step 4 also needs complete records and withdrawal from discussion and decision.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
-<li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li></ul></details></p><p>1 member: personal payments (MML US, Inc.). Dates: 19 April 2022 to 13 October 2022. Source: Open Payments. Not placed: the form date is missing, so this record cannot be matched to reporting years. If confirmed, could contribute to step 1 if a leader or majority has direct links, step 2, and step 4 (only with complete records and both withdrawals).<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li></ul></details></p><p>1 member: personal payments (MML US, Inc.). Dates: 19 April 2022 to 13 October 2022. Source: Open Payments. Not placed: the form date is missing, so this record cannot be matched to reporting years. If confirmed, could contribute to step 1 if a leader or majority has direct links and step 2. Step 4 also needs complete records and withdrawal from discussion and decision.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li></ul></details></p><p>AskRigor counts a link declared without dates within the years members had to report unless the records rule that out. Dated outside records need evidence of overlap with those years.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li>
@@ -272,7 +272,7 @@
 ## What would change the result
 
 <ul>
-<li>Step 1: A record establishing a direct link for a panel leader, a funder that stands to gain, or more than half the members counted for the decision.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
+<li>Step 1: A record establishing a direct link for a panel leader, a funder that stands to gain directly, or more than half the members counted for the decision.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
@@ -322,7 +322,7 @@
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-funder">p. 8, Funding</a></li>
 <li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li></ul></details></li>
-<li>To establish steps 1 and 2, clarify personal payments (MML US, Inc.).<details class="guideline-sources"><summary>Source references (9)</summary><ul>
+<li>For steps 1 and 2, unresolved: personal payments (MML US, Inc.).<details class="guideline-sources"><summary>Source references (9)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
@@ -332,7 +332,7 @@
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li></ul></details></li>
-<li>To establish steps 4 and 5, clarify workplace funding, study authorship, earlier roles, and personal payments.<details class="guideline-sources"><summary>Source references (14)</summary><ul>
+<li>For steps 4 and 5, unresolved: workplace funding, study authorship, earlier roles, and personal payments.<details class="guideline-sources"><summary>Source references (14)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li>
 <li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li>
