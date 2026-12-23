@@ -173,7 +173,7 @@ describe("a community declared searched or read needs this call's receipt for it
       }, { secret: SECRET });
       expect(result.next_steps).toEqual([]);
       expect(result.status).toBe("ready");
-      expect(result.limits.join(" ")).not.toMatch(/Who paid|who paid|No study cited|The other trials/u);
+      expect(result.limits.join(" ")).not.toMatch(/Who paid|who paid|No study cited|No trial count backed by/u);
       expect(result.study_funding_count).toBeUndefined();
     });
 

@@ -56,3 +56,13 @@ it("R8: the panel and the Atlas flag agree on a cited against-interest result wi
   expect(signedFundingFlags([{ sources: ["seller", "separate", "unchecked"] }],
     mixed.statusesFor, mixed.hasAgainstInterest)).toEqual(["1:funding_not_checked"]);
 });
+
+it("small 3: names each unverified trial count rather than collapsing two recommendations", () => {
+  const result = checkStudyFunding({ sources: [source("a", "interested_party")],
+    recommendations: [recommendation(["a"]), { ...recommendation(["a"]), recommendation: "another option" }],
+    normalizeId: id => id, textOf: undefined, registrySearchPassed: () => false });
+  expect(result.limits.filter(limit => limit.startsWith("No trial count backed by"))).toEqual([
+    "No trial count backed by a matching registry search receipt was reported for synthetic recommendation.",
+    "No trial count backed by a matching registry search receipt was reported for another option.",
+  ]);
+});
