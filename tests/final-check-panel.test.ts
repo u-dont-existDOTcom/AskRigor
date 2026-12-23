@@ -23,7 +23,7 @@ import {
   FINAL_CHECK_PANEL_URI, FINAL_CHECK_PANEL_RENDER_SOURCE, FINAL_CHECK_PANEL_BOOTSTRAP_SOURCE,
   finalCheckPanelHtml, finalCheckPanelWidgetDomain, inlineFinalCheckAppBundle,
 } from "../apps/research-mcp/src/final-check-panel.js";
-import { checkedDraftPanelPayload } from "../apps/research-mcp/src/checked-draft-panel-answer.js";
+import { checkedDraftPanelPayload, EARLIER_PANEL_WARNING, POSSIBLE_EARLIER_PANEL_WARNING } from "../apps/research-mcp/src/checked-draft-panel-answer.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import { registerTools, type McpSurface, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
 import {
@@ -1138,6 +1138,43 @@ describe("evidence explorer switch and text fallback", () => {
     expect((await finish(input, "dev", false)).structuredContent).not.toHaveProperty("panel_answer");
     vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "off");
     expect((await finish(input, "dev", true)).structuredContent?.checked_answer).toBe(input.answer_draft);
+  });
+
+  it("identifies successive panels and invalidates an earlier pass on a failed later check, even without a new signal", async () => {
+    let available = true;
+    const trial = { signIn: { state: "accepted" as const }, checkedDraftPanelAvailability: () => available };
+    const { finish } = await connector("/mcp", SECRET, registerTools, trial);
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "dev");
+    const input = withSourceReading({ ...fixture(), later_inputs: { ai_readings: "caller" } }, { check: { secret: SECRET } });
+    const first = await finish(input, "dev", true);
+    const firstOutput = first.structuredContent as FinalizeResearchOutput;
+    expect(firstOutput.status).toBe("ready_with_limits");
+    const originalPanel = render(first.structuredContent);
+    const fingerprint = createHash("sha256").update(input.answer_draft!.trim(), "utf8").digest("hex");
+    expect(originalPanel.textContent).toContain("Check time: " + NOW.toISOString());
+    expect(originalPanel.textContent).toContain("Checked draft fingerprint: " + fingerprint.slice(0, 12));
+    const changed = { ...input, answer_draft: "Changed; missing source.", receipts: [] };
+    vi.setSystemTime(new Date(NOW.getTime() + 60000));
+    available = false;
+    const failed = await finish({ ...changed, round_token: firstOutput.round_token }, "dev", true);
+    expect(failed.structuredContent).toMatchObject({ status: "not_ready", panel_answer: {
+      state: "unchecked", earlier_panel: true, checked_at: new Date(NOW.getTime() + 60000).toISOString(),
+    } });
+    expect((failed.content[0] as { text: string }).text).toContain(EARLIER_PANEL_WARNING);
+    const laterPanel = render(failed.structuredContent);
+    expect(laterPanel.textContent).toContain(EARLIER_PANEL_WARNING);
+    expect(laterPanel.textContent).toContain("Submitted draft fingerprint (not passed): " +
+      createHash("sha256").update(changed.answer_draft).digest("hex").slice(0, 12));
+    expect(laterPanel.all("pre")).toEqual([]);
+    expect(originalPanel.textContent).toContain("Full checked answer"); // The old panel cannot be withdrawn.
+    // A later turn can carry a finalization receipt instead of the round token.
+    const laterTurn = await finish({ ...changed, receipts: [firstOutput.finalization_receipt!] }, "dev", true);
+    expect(laterTurn.structuredContent).toMatchObject({ panel_answer: { state: "unchecked", earlier_panel: true } });
+    available = true;
+    const unrelated = await finish({ ...changed, research_target: "another research",
+      round_token: firstOutput.round_token, receipts: [firstOutput.finalization_receipt!] }, "dev", true);
+    expect(unrelated.structuredContent).toMatchObject({ panel_answer: { state: "unchecked", earlier_panel: false } });
+    expect((unrelated.content[0] as { text: string }).text).toContain(POSSIBLE_EARLIER_PANEL_WARNING);
   });
 
   it.each(["/mcp", "/mcp/claude", "/mcp/gemini"] satisfies McpSurface[])("scopes the runtime data to the owner on %s", async (surface) => {

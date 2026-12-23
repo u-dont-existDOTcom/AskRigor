@@ -76,7 +76,8 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { openWorkFor } from "./open-work.js";
 import { FINAL_CHECK_PANEL_URI } from "./final-check-panel.js";
 import {
-  checkedDraftPanelAnswerEnabled, checkedDraftPanelPayload, checkedDraftPanelPayloadSchema,
+  checkedDraftPanelAnswerEnabled, checkedDraftPanelPayload, panelAnswerRuntimeSchema,
+  previousCheckedDraftPanel, uncheckedDraftPanelPayload,
   type CheckedDraftPanelAvailability
 } from "./checked-draft-panel-answer.js";
 import { evidenceExplorerPanel, evidenceExplorerPanelSchema } from "./evidence-explorer.js";
@@ -223,6 +224,7 @@ import { ReviewAuditSourceLinkError } from "./actions/review-method-audit.js";
 import {
   INSPECT_REMINDER_WAIT_MS,
   clientResultBytes,
+  isChatGptCall,
   forTextClients,
   protocolErrorResult,
   protocolRequestError,
@@ -3843,11 +3845,18 @@ function defineResearchOperations(
         result.saved_line = result.saved_line === undefined ? savedLine : savedLine + " " + result.saved_line;
       }
       const panelAnswer = panelTrialEnabled && !researchPending ? checkedDraftPanelPayload(result, secret) : undefined;
+      // A later failure must invalidate the earlier panel even if this call has lost the availability signal.
+      // Only a same-target signed token/receipt counts as evidence of an earlier C result; no server history.
+      const earlierPanel = devResearcher && options.signIn?.state === "accepted" &&
+        options.mcpSurface === "/mcp" && !options.leanCatalog && isChatGptCall(extra) &&
+        previousCheckedDraftPanel(checkedInput ?? rawInput, secret);
+      const panelState = panelAnswer ?? ((panelTrialEnabled || earlierPanel) && (!passing || researchPending)
+        ? uncheckedDraftPanelPayload(checkedInput?.answer_draft ?? rawInput.answer_draft, earlierPanel) : undefined);
       const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit));
       const summary = `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
           `${result.limits.length} limit(s) to state; ${result.receipts_verified} receipt(s) verified.` +
           `\n${FINAL_CHECK_RUNTIME_DESCRIPTION}` +
-          (panelAnswer === undefined ? "" : `\n${panelAnswer.guidance}`) +
+          (panelState === undefined ? "" : `\n${panelState.guidance}`) +
           (plainGuidance ? `\n${OTHER_PROVIDERS_RULE}` : "") +
           senseText +
           (result.check_delta === undefined ? "" : `\n${result.check_delta.summary}`) +
@@ -4013,7 +4022,7 @@ function defineResearchOperations(
       // W45: the same rule in the structured content, for an app that hands its model only that.
       const structured = { ...result as unknown as Record<string, unknown>,
         ...(plainGuidance ? { other_providers: OTHER_PROVIDERS_RULE } : {}),
-        ...(panelAnswer === undefined ? {} : { panel_answer: panelAnswer }) };
+        ...(panelState === undefined ? {} : { panel_answer: panelState }) };
       if (explorerEnabled) {
         const evidence = resolvedEvidenceOf(result);
         if (evidence !== undefined) {
@@ -6094,7 +6103,7 @@ function collectResearchOperations(
         ? config.outputSchema : z.object(config.outputSchema as z.ZodRawShape);
       const sharedRuntimeOutputSchema = name === "finalize_research"
         ? finalizeResearchOutputSchema.extend({ evidence_explorer: evidenceExplorerPanelSchema.optional(),
-          panel_answer: checkedDraftPanelPayloadSchema.optional(),
+          panel_answer: panelAnswerRuntimeSchema.optional(),
           // W45 (plain-guidance.ts): runtime only, where ASKRIGOR_PLAIN_GUIDANCE holds.
           other_providers: z.string().optional() })
         : name === "load_protocol" ? publishedOutputSchema.extend({

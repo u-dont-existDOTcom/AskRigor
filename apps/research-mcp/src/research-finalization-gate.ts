@@ -5323,6 +5323,7 @@ export function finalizeResearch(
       ...roundOptions,
       call: callRound,
       countRound: options.checkedDraftPanelAnswer === true || checkSteps.length > 0,
+      ...(options.checkedDraftPanelAnswer === true && !fullResearchPending && draft ? { panelAnswer: true } : {}),
       comparison: comparison.comparison,
       ...(fullResearchPending ? { fullResearch: { scope: fullResearchScope, pending: [...pendingKeys] } } : {})
     }
@@ -5862,6 +5863,7 @@ export function finalizeResearch(
       // The SHA-256 of the answer draft this check read, without leading and trailing white space (AskRigor#354):
       // whoever holds the receipt and the answer the user saw can tell whether that answer is the checked one.
       ...(draft === undefined ? {} : { answer: createHash("sha256").update(draft, "utf8").digest("hex") }),
+      ...(options.checkedDraftPanelAnswer === true && draft ? { pa: "panel" } : {}),
       // The findings library saves only the card whose digest this signs, and stamps each finding's bases with it.
       ...(findingsCard.status === "checked" && input.findings_card !== undefined
         ? {

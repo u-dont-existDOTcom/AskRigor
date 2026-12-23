@@ -62,6 +62,8 @@ const roundStateSchema = z.object({
   // so a pass after a pass, an edited draft that failed and its fix is still known as the turn's repeat pass. A new turn
   // starts without a round token, so without it.
   passed: z.literal(true).optional(),
+  // C only: a verified turn carried a passing panel-answer result; never stores draft text.
+  panel_answer: z.literal(true).optional(),
   comparison: comparisonSchema.optional(),
   fullResearch: fullResearchStateSchema.optional()
 }).strict();
@@ -220,6 +222,7 @@ export function advanceCheckRound(steps: readonly CheckStep[], options: {
   now: Date;
   wholeList?: boolean;
   countRound?: boolean;
+  panelAnswer?: boolean;
   comparison?: RoundComparison;
   fullResearch?: FullResearchState;
 }): RoundOutcome {
@@ -273,6 +276,8 @@ export function advanceCheckRound(steps: readonly CheckStep[], options: {
     steps: [...nextCounts].slice(0, MAX_TRACKED_STEPS),
     stuck: [...stuckDigests].slice(-MAX_TRACKED_STEPS),
     ...(passed ? { passed: true as const } : {}),
+    ...(previous?.panel_answer === true || (options.panelAnswer === true && steps.length === 0)
+      ? { panel_answer: true as const } : {}),
     ...(options.comparison === undefined ? {} : { comparison: options.comparison }),
     ...(options.fullResearch === undefined ? {} : { fullResearch: options.fullResearch })
   };

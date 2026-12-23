@@ -132,6 +132,24 @@ with N limits below." In both cases the panel adds "The answer in the chat may b
 passing result with a draft gets that verdict and closing line; a result with no checked draft to display makes no
 claim about the chat answer. The caller-readings sentence still follows the closing line when applicable.
 
+### Dormant panel-as-answer trial (C)
+
+This is an offline-built trial, not released or enabled. It requires a verified development account, the ordinary
+ChatGPT connector, the dev switch and affirmative server-side evidence of this specific panel's availability.
+The stateless HTTP transport does not retain initialize capabilities; an OpenAI call marker or the catalog's
+UI resource metadata does not show that the result's panel is available. The iframe's host handshake happens
+after the tool result. No deployed availability resolver exists; the full chat answer remains the fallback.
+
+In the trial only, each passing result refers to a single canonical, trimmed checked_answer whose UTF-8 SHA-256
+equals the finalization receipt's answer claim; both display and copy use that string, not the submitted version
+with outer whitespace. Each result identifies its UTC check time and first 12 hex digits of its draft fingerprint
+(or no fingerprint if no draft was supplied); a failed result labels the submitted fingerprint as not passed.
+A signed round token or a matching signed finalization receipt identifies an earlier C pass of the same research.
+When a later check fails or is unfinished, the panel and chat say the earlier panel no longer stands.
+Without evidence of an earlier panel, the warning is conditional. An earlier panel in the chat cannot be withdrawn
+or modified by this server. Never treat it as the current checked answer. Any change to answer text after any pass
+requires another check under the existing ten-round bound; otherwise present the honest unchecked/partial answer.
+
 Under every check status, `caveats` holds only sentences the answer shows as written: the mobile notice, the
 findings save offer, the correction-report question (owner question 78) and the community-skip sentence (owner
 question 125). The last two are limits too, so the panel still lists them, but the reference line leaves them out

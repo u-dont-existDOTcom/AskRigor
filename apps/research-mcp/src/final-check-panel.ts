@@ -193,6 +193,9 @@ function renderFinalCheck(doc, structuredContent) {
     const reason = result.stopped && typeof result.stopped.short_reason === "string" ? result.stopped.short_reason : "";
     line = reason === "" ? "Not checked by AskRigor's final check." : "Not checked: " + reason + ".";
   }
+  if (result.panel_answer?.state === "unchecked") {
+    line = "This check did not pass or finish. No current checked answer is available.";
+  }
   const paragraph = doc.createElement("p");
   paragraph.textContent = line;
   root.appendChild(paragraph);
@@ -216,6 +219,15 @@ function renderFinalCheck(doc, structuredContent) {
   const panelTrial = hasCheckedDraft && (result.status === "ready" || result.status === "ready_with_limits") &&
     panelAnswer?.state === "checked" && typeof panelAnswer.fingerprint === "string" &&
     /^[0-9a-f]{64}$/.test(panelAnswer.fingerprint);
+  if (panelTrial || panelAnswer?.state === "unchecked") {
+    const fingerprint = typeof panelAnswer.fingerprint === "string" && /^[0-9a-f]{64}$/.test(panelAnswer.fingerprint)
+      ? panelAnswer.fingerprint.slice(0, 12) : "not available";
+    if (typeof panelAnswer.checked_at === "string") appendText("p", "Check time: " + panelAnswer.checked_at);
+    appendText("p", (panelTrial ? "Checked draft fingerprint: " : "Submitted draft fingerprint (not passed): ") + fingerprint);
+    if (panelAnswer.state === "unchecked") appendText("p", panelAnswer.earlier_panel === true
+      ? "The earlier panel for this research no longer stands as the current checked answer."
+      : "If there is an earlier checked panel for this research, it no longer stands as the current checked answer.");
+  }
   if (panelTrial) {
     const checkedText = result.checked_answer;
     const answer = fold("Full checked answer");
@@ -383,7 +395,7 @@ function renderFinalCheck(doc, structuredContent) {
       appendText("p", "Checks that did not run: " + (notRun.length === 1 ? notRun[0]
         : notRun.slice(0, -1).join(", ") + " and " + notRun[notRun.length - 1]) + ".");
     }
-    if (hasCheckedDraft && !panelTrial) {
+    if (hasCheckedDraft && !panelTrial && panelAnswer?.state !== "unchecked") {
       const draft = fold("The draft AskRigor checked, word for word");
       appendText("p", "This is the exact draft AskRigor checked. The answer in the chat may differ.", draft);
       appendText("pre", result.checked_answer, draft);
