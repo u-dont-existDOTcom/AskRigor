@@ -680,15 +680,32 @@ do; and `finalize_research` says every round, in its text and in `other_provider
 tool list and every structured field but `other_providers` are the same either way; with the switch off every text is as
 before (`tests/plain-guidance.test.ts` compares each with main's).
 
+### The health-and-safety declaration (owner answer 482c, 9 December 2026; released 17 December 2026 at `trial`, owner answer 532 2a)
+
+Where `ASKRIGOR_HEALTH_DECLARATION` holds for the account, `inspect` asks for `later_inputs.health_question` with
+`register_plain_answer`, and again with `finalize_research` (`HEALTH_QUESTION_REQUEST` in
+`apps/research-mcp/src/health-declaration.ts`): `touches_health_or_safety`, true or false for this research target, and
+`reason`, one line in the AI's own words and the person's language, of at most 300 characters, saying why (needed with
+false). The registration's receipt signs `hq`, 1 or 0, never the reason. Declared false, the registration's result adds
+one paragraph that repeats the reason, says that the final check goes only by the declaration given with it, and says
+what that check will and will not ask; declared true, the result is as before. A declaration that can't be used is not
+signed, the result says so, and the registration goes ahead. The input goes only with `register_plain_answer`: with any
+other action it is refused, whatever the switch says. AskRigor's own planning call (dev accounts) opens its rubric with
+"You plan research for AskRigor, a research service for questions in any field." in place of "a health and science
+research service" (version suffix `+any_field.1`); the own-AI planner's trial is unchanged. The final check's side is in
+`docs/final-check.md`. Off, every text, rubric and result is as before, and a `health_question` given with
+`register_plain_answer` is ignored.
+
 ### The switches and a test window (24 and 27 November 2026; built, switched off, not released)
 
 `ASKRIGOR_CLAIM_ACCOUNTING`, `ASKRIGOR_HRP_CORE`, `ASKRIGOR_PLAN_INDIRECT`,
-`ASKRIGOR_CLOSING_COMPARISON`, `ASKRIGOR_FULL_PROTOCOL` and `ASKRIGOR_GEMINI_FINAL_CHECK` are each off (the default, and
-any other value), trial, dev or on
-(`apps/research-mcp/src/research-trial.ts`). dev holds for every dev account, on for every account. In mode trial a switch
+`ASKRIGOR_CLOSING_COMPARISON`, `ASKRIGOR_FULL_PROTOCOL`, `ASKRIGOR_GEMINI_FINAL_CHECK` and `ASKRIGOR_HEALTH_DECLARATION`
+are each off (the default, and any other value), trial, dev or on (`apps/research-mcp/src/research-trial.ts`). dev holds
+for every dev account, on for every account. In mode trial a switch
 holds for a dev account only while its test window has it on: the runtime-only action `set_research_trial` (the published tool
 list is unchanged) with `later_inputs.researchTrial` {claimAccounting, hrpCore, indirectEvidence, minutes, and optionally
-closingComparison, fullProtocol and geminiFinalCheck, off when left out} opens one for 1 to 120 whole minutes from now, never more than 120 minutes after it began
+closingComparison, fullProtocol, geminiFinalCheck and healthDeclaration, off when left out} opens one for 1 to 120 whole
+minutes from now, never more than 120 minutes after it began
 however often it is set again; 0 minutes ends it, and so does a restart. Only a dev account, only its own window
 (`dev_account_required`), and only while one of the switches is in mode trial (`trial_off`). Its result says in plain words
 what is on and until when; `inspect` says nothing of it, as of a pause of the planning call. Each call goes by the window as it
@@ -1265,10 +1282,45 @@ Portuguese and Italian, a first name about a particular person, a date of birth 
 links, and any word in a script it cannot read or that mixes scripts, after folding look-alike letters, invisible
 characters and capitals; an author before "et al." and patients' partners in a study's report pass. It refuses the
 whole dossier when in doubt, and still cannot prove that a text identifies no one, so the owner's review reads each one.
+The YouTube check folds only the look-alike letters listed in `LOOK_ALIKE`,
+so a disguised or reworded name for YouTube can pass.
 A study's identifiers that receipts link through one another are one paper, and a conclusion that repeats a card finding
 the same check held apart for YouTube comments refuses the dossier. Whether the papers
 say what the dossier claims is stored as the AI's judgement (Codex's review of 16 November 2026 set the paper, forum,
 YouTube and privacy checks).
+
+The existing `rests_on` rule is unchanged. A declared YouTube use refuses the dossier whatever the conclusion’s kind.
+This includes `not_known` even when a literature search backs it.
+
+In `later_inputs.research_dossier.findings[i].youtube_use`, give `"none"` or an array with one or more
+distinct values from `search`, `details`, `claim` and `comments`. Include YouTube material however obtained.
+A snippet used as evidence counts. If the search only led to an independently checked paper, give `"none"`.
+A nonempty set of source types requires the field on every conclusion. With an empty set it is optional.
+The server refuses any declared use. A mismatch with receipts or the comment flag adds an explanation.
+
+Only verified receipts supplied at this check count. Unbound material counts, even when a discovery receipt
+gets no credit for lack of a target. The gate reports discovery for a different target as `other_research_target`
+and excludes it from the set. Empty results and an unread video alone do not trigger the requirement.
+An unread result gives a text refusal and a final-check reminder. The refusal can include guidance or the
+video’s duration. The `youtube_video_unread` receipt signs the video ID, refusal code and issue order.
+The result shows no title, description, channel name or video claims. A separate metadata or pending
+receipt still counts as `details` even if the reading later fails.
+Search results include unresolved scout candidates and community audit selections. Details include titles on
+pending or completed readings and metadata shown by a video audit. A moment can show a claim even at zero.
+The existing comment declaration and signed card holds still apply.
+
+Limits for the release review
+
+- An omitted receipt can hide material because the server lacks a complete record of the run.
+- A false “none” can pass when the conclusion has independent backing.
+- When a receipt shows YouTube material and the AI omits a declaration at a passing check, the answer proceeds without a saved dossier. The AI should never make a check solely to repair this omission.
+- Outside the conclusions, the only YouTube screen is the spelling check. A paraphrase or another language can pass it.
+
+A final YouTube refusal tells the AI to leave the dossier unsaved for this research. It ends this submission.
+Migration `0071` keeps the rule and field path for 24 hours. A later submission goes through every check again.
+A later submission for the same research can save with “none” if it passes all checks. The earlier refusal is recorded privately for review and does not lock the run.
+This applies both to a detected YouTube reference and to a declared use. The private stamp of a successful save
+includes any unexpired refusal marks. There is no automatic retry.
 
 `finalize_research`'s `research_dossier` says what happened: `saved` (an ARD number and version, read back by its
 digest), `duplicate`, `insufficient` (paths and rules, never values), `private`, `consent_blocked`, `not_sent` (the

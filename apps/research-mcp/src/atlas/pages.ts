@@ -115,7 +115,8 @@ const DIRECTION_WORDS = {
 } as const;
 const BASIS_WORDS = {
   full_text_audit: "a full-text audit of a study",
-  bounded_absence: "a documented search that found nothing",
+  bounded_absence: "nothing supporting it was found in the searches shown",
+  zero_record_search: "all declared searches returned zero records",
   research_correction: "research correcting a common claim",
   // Owner answer 254a: forum threads AskRigor's own reader read.
   forum_read: "forum threads read in full by AskRigor",

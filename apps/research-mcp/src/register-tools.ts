@@ -1,3 +1,5 @@
+import { chooseElement, deliverySnapshot, selectionGuide, selectionPlan, selectionRequest, selectionStartupGuide } from "./protocol-delivery.js";
+import { leanPublication } from "./lean-tool-catalog.js";
 import { registerForumTools } from "./forum-tools.js";
 import { noteCrossrefSearchStatus, notePubmedFallbackFailure, textOnlyToolFailure, withObservedToolResult } from "./research-error-log-attempts.js";
 import { findingsCardReminder } from "./findings/card-reminder.js";
@@ -5,7 +7,7 @@ import { CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS, resultSizeDeclarationsFromEnv, r
 import type { RedditReaderClient } from "./reddit-reader-client.js";
 import type { readForumPage } from "@askrigor/sources";
 import {
-  CALLER_READINGS_NOTE, CLOSING_QUESTIONS_GUIDANCE, FINAL_CHECK_RUNTIME_DESCRIPTION, FIRST_PASS_GUIDANCE,
+  CALLER_READINGS_NOTE, CHECK_FIT_GUIDANCE, CLOSING_QUESTIONS_GUIDANCE, FINAL_CHECK_RUNTIME_DESCRIPTION, FIRST_PASS_GUIDANCE,
   PASSING_LIMITS_GUIDANCE, PASSING_NOTES_HEADING, REPEAT_PASS_GUIDANCE, REPEAT_PASS_LIMITS_GUIDANCE,
   REPEAT_PASS_NOTES_HEADING, REVIEW_RETRIEVAL_GUIDANCE
 } from "./final-check-messages.js";
@@ -15,6 +17,7 @@ import { COMMUNITY_DISCOVERY_SEARCH_NOTE, DISCOVERY_SEARCH_NOTE, SEARCH_SORTS, s
 import { aiReadingsMarker, finalCheckAsked, findingsSaveOff, laterInputShape, withLaterInputs } from "./later-inputs.js";
 import { ownAiAcceptedLane, ownAiPlanningInputs } from "./own-ai-planner.js";
 import { withinDeadline } from "./deadline.js";
+import { compactDecisionMapResult, decisionMapResultNote, decisionMapSummarySchema } from "./decision-map-note.js";
 import { openToolOutputSchema } from "./connector-input-schema.js";
 import { atlasLookupInputSchema, atlasLookupOutputSchema, atlasLookupToolResult, atlasOrigin, configuredAtlasLookupSource } from "./atlas/lookup-tool.js";
 import { personMarkSinceFromEnv } from "./atlas/person-reading.js";
@@ -54,8 +57,10 @@ import {
   type QuoteCache, type QuoteEvidence, type SourceLineDocument, type SourceLineTexts
 } from "./source-lines.js";
 import {
-  linkedReadingGuidance, READING_RESULT_WHEN, readingResultNote, receiptReadingNote, sourceReadingGuidance,
-  STUDY_LINK_GUIDANCE, STUDY_READING_DISCLOSURE
+  bracketWords, commentsReading, linkedReadingGuidance, onceBracketForm, READING_RESULT_WHEN, readingResultNote,
+  receiptReadingNote,
+  SOURCE_RESULT_WHEN, sourceReadingGuidance, sourceResultNote, STUDY_LINK_GUIDANCE, STUDY_READING_DISCLOSURE,
+  type VideoReading
 } from "./source-reading.js";
 import { textualAbsenceNotes } from "./textual-absence.js";
 import { auditLimitClaims, auditLimitMarks, auditLimitsResultNote, type AuditLimitSource } from "./audit-limits.js";
@@ -68,6 +73,7 @@ import {
 } from "./study-map.js";
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { openWorkFor } from "./open-work.js";
 import { FINAL_CHECK_PANEL_URI } from "./final-check-panel.js";
 import { evidenceExplorerPanel, evidenceExplorerPanelSchema } from "./evidence-explorer.js";
 import type {
@@ -83,13 +89,14 @@ import {
   type ResearchContributorAccessService,
   type ResearchCallRecordStore,
   type ResearchDossierPublisher,
+  type OwnerDossierPublisher,
   type ResearchDossierStore,
 } from "@askrigor/evidence-repository";
 import {
   getProtocolManifest,
   loadProtocol,
-  loadProtocolSectionSnapshot,
   protocolNamedElements,
+  protocolRuleMenu,
   protocolTextPage,
   verifyProtocolIntegrity,
   type ProtocolElement,
@@ -98,6 +105,7 @@ import {
 } from "@askrigor/protocol";
 import {
   acquireOpenFullText,
+  STUDY_CHECK_GUIDANCE,
   type AcquireOpenFullTextRuntime,
   hasFailedFullTextAcquisition,
   canSignFullTextLead,
@@ -152,18 +160,22 @@ import {
   claimAccountingModeFromEnv,
   firstLookEnabledFromEnv,
   closingComparisonModeFromEnv,
+  healthDeclarationModeFromEnv,
   crossrefConfigFromEnv,
   devAccountKeysFromEnv,
   dossierPrivacyReadingFromEnv,
   evidenceExplorerModeFromEnv,
+  decisionMapModeFromEnv,
   safetyLimitsFromEnv,
   findingsLibraryEnabledFromEnv,
   fullProtocolModeFromEnv,
   geminiFinalCheckModeFromEnv,
+  tableFactsModeFromEnv,
   hrpCoreModeFromEnv,
   ncbiConfigFromEnv,
   optionalLivingEvidenceReuseConfigFromEnv,
   planIndirectModeFromEnv,
+  sameDepthModeFromEnv,
   plainGuidanceHolds,
   plainGuidanceModeFromEnv,
   ownAiPlannerModeFromEnv,
@@ -173,6 +185,7 @@ import {
 import type { AtlasReview } from "./findings/atlas-review.js";
 import { createConcurrencyLimiter } from "./rate-limit.js";
 import {
+  BUG_REPORT_MECHANISM,
   CORRECTION_REPORT_RECEIPT_GUIDANCE,
   DETAILED_REPORT_RULE,
   EXISTING_RULES_RULE,
@@ -183,6 +196,7 @@ import {
 import type { ConnectorLessonSubmissionResult } from "./lessons/contracts.js";
 import { submitConnectorLessonCandidate } from "./lessons/runtime.js";
 import type { LessonSubmissionContext } from "./lessons/service.js";
+import { savedFindingReport } from "./findings/saved-status.js";
 import { FINDINGS_ATLAS_SENTENCE, findingsSavedLine, isSafeReportedModel, researchMapSavedLine } from "./findings/card.js";
 import {
   findingsSaveToolResult,
@@ -238,6 +252,7 @@ import { callerListAtLevel, callerListOutputSchema, callerListSummary, checkCall
 import {
   EXTRACT_YOUTUBE_VIDEO_CLAIMS,
   EXTRACT_YOUTUBE_VIDEO_CLAIMS_DESCRIPTION,
+  VIDEO_OTHER_DOMAIN_GUIDANCE,
   extractYoutubeVideoClaims,
   extractYoutubeVideoClaimsInputSchema,
   extractYoutubeVideoClaimsOutputSchema
@@ -294,6 +309,8 @@ import {
   manageResearchAccessRuntimeOutputSchema,
   optionalSignInSecurityMetadata,
   isDevAccount,
+  findingsReviewAccess,
+  ownerAtlasSaveGuidance,
   plainAnswerRequested,
   researchConnection,
   researchConnectionSchema,
@@ -344,15 +361,18 @@ import {
   continueOpenFullTextActionInputSchema,
   createOpenFullTextActionRoutes,
   createOpenFullTextExecutor,
+  StudyCheckSizeError,
   openFullTextMcpOutputSchema,
   openFullTextActionErrorSchema,
-  reviewMethodAuditActionInputSchema,
+  reviewMethodAuditPublishedActionInputSchema,
+  reviewMethodAuditPublishedActionOutputSchema,
   reviewMethodAuditActionOutputSchema,
   studyMethodAuditActionInputSchema,
   studyMethodAuditPublishedActionInputSchema,
   studyMethodAuditPublishedRouteOutputSchema,
   studyMethodAuditRouteOutputSchema
 } from "./actions/open-full-text-route.js";
+import { TABLE_FACTS_OUTPUT_SHAPE } from "./actions/table-facts-delivery.js";
 import type { ReportedFiguresCheck } from "./actions/study-method-audit.js";
 import { CHECK_ROUND_LIMIT, readCheckRound, roundBinding, STOPPED_CHECK_REPORT_OFFER, STUCK_AFTER_ROUNDS } from "./check-rounds.js";
 import {
@@ -407,6 +427,7 @@ import {
   saveResearchDossier,
   type ResearchDossierSaveOutcome,
 } from "./findings/dossier.js";
+import type { YouTubeSource } from "./findings/dossier-youtube.js";
 import {
   assessTreatmentCoverageFromReceipts,
   treatmentCoverageFromReceiptsInputSchema,
@@ -439,6 +460,10 @@ const LIVING_EVIDENCE_READER = configuredLivingEvidenceRepository();
 const OPEN_FULL_TEXT_MCP_ROUTES = createOpenFullTextActionRoutes(
   configuredOpenFullTextOptions(LIVING_EVIDENCE_READER)
 );
+// W48 6.3: a handle acquired with table facts carries them on while the switch is not off.
+function tableFactsSwitchOn(): boolean {
+  return tableFactsModeFromEnv() !== "off";
+}
 const RESEARCH_FRONTIER_READER = LIVING_EVIDENCE_READER;
 const ATLAS_LOOKUP_SOURCE = configuredAtlasLookupSource();
 // The owner, 14 Nov 2026: the Atlas's findings near a registered question (the lookup's own source, read at most once in
@@ -515,8 +540,7 @@ function protocolParts(
       continue;
     }
     const named = protocolNamedElements(text, name);
-    const rules = named.filter(({ tag }) => tag === "Rule" || tag === "rule");
-    const element = named.length === 1 ? named[0] : rules.length === 1 ? rules[0] : undefined;
+    const element = chooseElement(named);
     if (element !== undefined) {
       parts.push({ label: `${element.tag} ${name}`, byte_start: element.byte_start, byte_end_exclusive: element.byte_end_exclusive });
     } else if (named.length === 0) {
@@ -575,7 +599,7 @@ function pageContainsProtocolCore(sections: readonly ProtocolSection[], delivere
 }
 
 /** A protocol's core, the bytes load_protocol serves for section "core", with their SHA-256 and the core's section names. */
-function protocolCore({ manifest, sections, text }: Awaited<ReturnType<typeof loadProtocolSectionSnapshot>>):
+function protocolCore({ manifest, sections, text }: Awaited<ReturnType<typeof deliverySnapshot>>):
   { bytes: Buffer; sha256: string; names: string[] } | undefined {
   const core = protocolParts(manifest.name, text, sections, PROTOCOL_CORE_SECTION);
   if (core === undefined || !("parts" in core)) return undefined;
@@ -587,9 +611,9 @@ function protocolCore({ manifest, sections, text }: Awaited<ReturnType<typeof lo
  * HRP's core for the registration of the plain answer (owner answer 412a, hrp-core.ts). Undefined when the protocol cannot
  * be read, which load_protocol then says.
  */
-export async function currentHrpCore(): Promise<HrpCore | undefined> {
+export async function currentHrpCore(relevantInstructions = false): Promise<HrpCore | undefined> {
   try {
-    const snapshot = await loadProtocolSectionSnapshot("hrp");
+    const snapshot = await deliverySnapshot("hrp", relevantInstructions);
     const core = protocolCore(snapshot);
     return core === undefined ? undefined : {
       version: snapshot.manifest.version,
@@ -597,6 +621,7 @@ export async function currentHrpCore(): Promise<HrpCore | undefined> {
       sections: core.names,
       furtherSections: snapshot.sections.filter((section) => section.runtime && !section.core).map(({ name }) => name),
       text: core.bytes.toString("utf8"),
+      ...(relevantInstructions ? { relevantInstructions } : {}),
     };
   } catch {
     return undefined;
@@ -1128,6 +1153,9 @@ const CONNECTOR_ONLY_OPERATION_NAMES = new Set([
 export type McpSurface = "/mcp" | "/mcp/gemini" | "/mcp/claude";
 
 export interface RegisterToolsOptions {
+  /** Relevant rule delivery for this request only, set by the authenticated HTTP server. */
+  relevantInstructions?: boolean;
+  leanCatalog?: boolean;
   geminiFinalCheckEnabled?: boolean;
   /** Replaces the configured second reader for deterministic tests. */
   secondReader?: SecondReader;
@@ -1190,6 +1218,7 @@ export interface RegisterToolsOptions {
    * the server only when ASKRIGOR_PUBLIC_DOSSIERS=enabled; without it nothing is published.
    */
   researchDossierPublisher?: ResearchDossierPublisher;
+  ownerDossiers?: OwnerDossierPublisher;
   /** For tests: the notices that cover public dossiers, in place of PUBLIC_DOSSIER_NOTICE_VERSIONS (none until v7). */
   publicDossierNotices?: readonly string[];
   /**
@@ -1333,7 +1362,7 @@ export function uncheckedAnswerInstructions(result: FinalizeResearchOutput): str
     (result.check_report_token === undefined ? "" :
       "\nIf the user says yes to sending this bug report, pass check_report_token exactly as returned to " +
       "submit_lesson_candidate; do not rewrite the server report. It is this incident's one report: send no separate " +
-      "lesson about it.") +
+      "lesson about it. Keep the signed report intact; apply the following advice only to its accompanying lesson fields. " + BUG_REPORT_MECHANISM) +
     "\nAn answer given before this check passes says at its start that it is partial, gives no ranking or verdict " +
     "that a step still open could change, " +
     (reasons.length === 0 ? "" : `says before its last line, in plain words, ${reasons.join("; and ")}; `) +
@@ -1346,6 +1375,8 @@ function defineResearchOperations(
   options: RegisterToolsOptions,
 ): void {
   const doiSurface = (extra: unknown): McpSurface | "action" => isActionCall(extra) ? "action" : options.mcpSurface ?? "/mcp";
+  const atlasReviewEnabled = options.atlasReviewEnabled ?? atlasReviewEnabledFromEnv();
+  const atlasReviewAvailable = atlasReviewEnabled && options.atlasReview !== undefined && options.mcpSurface !== "/mcp/gemini";
   const communityResearchReminder = options.mcpSurface === "/mcp/gemini"
     ? COMMUNITY_RESEARCH_REMINDER_GEMINI : COMMUNITY_RESEARCH_REMINDER;
   const geminiOwnYoutubeSearch = geminiPublishes("search_youtube", "candidate_list", options.geminiFinalCheckEnabled === true)
@@ -1444,10 +1475,47 @@ function defineResearchOperations(
     },
     async ({ protocol, section, page }, extra) => {
       try {
-        const snapshot = await loadProtocolSectionSnapshot(protocol);
+        const relevantInstructions = options.relevantInstructions === true;
+        const snapshot = await deliverySnapshot(protocol, relevantInstructions);
         const { manifest, sections } = snapshot;
         if (page !== undefined && (!Number.isInteger(page) || page < 1)) {
           return protocolRequestError(protocol, "protocol_page_out_of_range", "Pages are whole numbers from 1.");
+        }
+        if (relevantInstructions && (section === "select" || section?.startsWith("select,"))) {
+          if (page !== undefined && page !== 1) return protocolRequestError(protocol, "protocol_request_invalid", "One plan page.");
+          if (section === "select") return successfulToolResult(selectionGuide(protocol),
+            { ok: true, protocol, manifest, selection_guide: selectionGuide(protocol) });
+          const result = selectionPlan({
+            hrp: protocol === "hrp" ? snapshot : await deliverySnapshot("hrp"),
+            universal: protocol === "universal" ? snapshot : await deliverySnapshot("universal"),
+          }, section.slice("select,".length));
+          if (result.error !== undefined) return protocolRequestError(protocol, "protocol_request_invalid", result.error);
+          const guide = "Plan only. Keep the core. Call load_protocol for every entry and page. " +
+            "For coverage checks split each comma-separated list into individual names.";
+          return successfulToolResult(guide + " " + JSON.stringify(result.loads),
+            { ok: true, protocol, manifest, loads: result.loads, selection_guide: guide });
+        }
+        const reminder = relevantInstructions && section === "core" ? selectionStartupGuide()
+          : relevantInstructions && section?.split(",").some((item) => ["@health", "@safe", "@absence"].includes(item.trim()))
+          ? 'This page covers one protocol. Use "select,@health" or "select,@safe" to check both protocols.' : undefined;
+        if (relevantInstructions && section !== undefined) section = selectionRequest(protocol, section);
+        if (relevantInstructions && (section === "rules" || section?.startsWith("rules,"))) {
+          if (page !== undefined && page !== 1) return protocolRequestError(protocol, "protocol_request_invalid", "One rules page.");
+          const selected = new Set(section.split(",").slice(1).map((name) => name.trim()));
+          const groups = sections.filter(({ name, runtime }) => runtime && (!selected.size || selected.has(name)));
+          if (selected.size && selected.size !== groups.length) {
+            return protocolRequestError(protocol, "protocol_section_not_found", "Use runtime section names from the index.");
+          }
+          const menu = protocolRuleMenu(snapshot.text);
+          const index = groups.map(({ name, bytes, pages, core, runtime, sha256 }) => ({
+            name, bytes, pages, core, runtime, sha256, summary: menu.get(name)?.join(", ") || "",
+          })).filter(({ summary }) => summary.length || selected.size);
+          (extra as ResearchOperationExtra | undefined)?.geminiProtocolPage?.({
+            protocol, version: manifest.version, sha256: manifest.sha256, ranges: [],
+          });
+          return successfulToolResult("Rule directory only. Each index summary lists individual rule or step names. " +
+            "Request applicable names separated by commas. An empty list means use the section itself if needed.",
+            { ok: true, protocol, manifest, index });
         }
         if (section === PROTOCOL_INDEX_SECTION) {
           if (page !== undefined && page !== 1) {
@@ -1465,7 +1533,8 @@ function defineResearchOperations(
             `${manifest.name} ${manifest.version} index: ${sections.length} sections. ` +
               `Load the core sections first: section "core" loads all of them (${core.join(", ")}) in one call. ` +
               "Then load each runtime section your question needs before the step that uses it; names separated by " +
-              "commas load several in one call. Sections marked runtime: false are maintainer material.",
+              "commas load several in one call. Sections marked runtime: false are maintainer material." +
+              (relevantInstructions ? " " + selectionGuide(protocol) : ""),
             {
               ok: true,
               protocol,
@@ -1479,6 +1548,7 @@ function defineResearchOperations(
                 sha256,
                 summary
               })),
+              ...(relevantInstructions ? { selection_guide: selectionGuide(protocol) } : {}),
               core_sections: core
             }
           );
@@ -1486,7 +1556,8 @@ function defineResearchOperations(
         const bytes = Buffer.from(snapshot.text, "utf8");
         const several = section === undefined ? undefined : protocolParts(manifest.name, snapshot.text, sections, section);
         if (several !== undefined) {
-          if (!("parts" in several)) return protocolRequestError(protocol, several.code, several.message);
+          if (!("parts" in several)) return protocolRequestError(protocol, several.code, several.message +
+            (relevantInstructions ? ' For names across protocols, prefix the list with "select,".' : ""));
           const joined = joinedProtocolParts(snapshot.text, several.parts);
           const pageCount = protocolTextPage(joined, 1).page_count;
           if ((page ?? 1) > pageCount) {
@@ -1512,11 +1583,13 @@ function defineResearchOperations(
                 (textPage.complete ? "" : ` ${protocolNextPageSentence(textPage.page + 1, true)}`)
               : `Loaded ${manifest.name} ${labels}, page ${textPage.page} of ` +
                 `${textPage.page_count} (exact canonical bytes of each, in this order, a blank line between two).` +
-                (textPage.complete ? "" : ` Call load_protocol again with the same section and page ${textPage.page + 1} to continue.`)),
+                (textPage.complete ? "" : ` Call load_protocol again with the same section and page ${textPage.page + 1} to continue.`)) +
+              (reminder ? " " + reminder : ""),
             {
               ok: true,
               protocol,
               manifest,
+              ...(reminder ? { selection_guide: reminder } : {}),
               scope: "section",
               section,
               page: textPage.page,
@@ -1538,15 +1611,15 @@ function defineResearchOperations(
         let alsoNamed: ProtocolElement[] = [];
         if (section !== undefined && target === undefined) {
           const named = protocolNamedElements(snapshot.text, section);
-          const rules = named.filter(({ tag }) => tag === "Rule" || tag === "rule");
-          element = named.length === 1 ? named[0] : rules.length === 1 ? rules[0] : undefined;
+          element = chooseElement(named);
           if (element === undefined) {
             return named.length === 0
               ? protocolRequestError(
                 protocol,
                 "protocol_section_not_found",
                 `${manifest.name} has no section, and no rule, case or other element, named ${section}. ` +
-                  'Call load_protocol with section "index" for section names.'
+                  (relevantInstructions ? 'Use "select," before the name to locate its protocol, or "index" for section names.'
+                    : 'Call load_protocol with section "index" for section names.')
               )
               : protocolRequestError(
                 protocol,
@@ -1591,11 +1664,13 @@ function defineResearchOperations(
               (textPage.complete ? "" : ` ${protocolNextPageSentence(textPage.page + 1, span !== undefined)}`)
             : `Loaded ${label}, page ${textPage.page} of ${textPage.page_count} (exact canonical bytes).` +
               (textPage.complete ? "" : ` Call load_protocol again with page ${textPage.page + 1} to continue.`)) +
+            (reminder ? " " + reminder : "") +
             (alsoNamed.length === 0 ? "" : ` Also named ${section}: ${describeProtocolElements(alsoNamed)}.`),
           {
             ok: true,
             protocol,
             manifest,
+            ...(reminder ? { selection_guide: reminder } : {}),
             scope: span === undefined ? "full" : "section",
             ...(span === undefined ? {} : { section: target?.name ?? section }),
             page: textPage.page,
@@ -1668,7 +1743,8 @@ function defineResearchOperations(
         const result = await readSmallSearchWhole(await search(page_size), cursor === undefined, pubmedTotal, search);
         const total = pubmedTotal(result);
         return withResearchReceipt(pubmedToolResult(pubmedSearchText(result, total, doiSurface(extra)) +
-            discoverySearchText("PubMed", sort, applied, discovery), result),
+            discoverySearchText("PubMed", sort, applied, discovery) +
+            searchReadingNote(result.pagination.returned, options.mcpSurface !== "/mcp/gemini"), result),
           literatureSearchReceipt("pubmed", query, result, total, date_range,
             { discovery, sort: applied, later: cursor !== undefined }));
       } catch (error) {
@@ -1737,7 +1813,8 @@ function defineResearchOperations(
       const { discovery, sort } = discoverySearchInputs(args);
       // Owner answer 283a (9 Nov 2026): later_inputs.index all_journals searches OpenAlex instead (later-inputs.ts).
       if ((args as { index?: unknown }).index === "all_journals") {
-        return searchAllJournals(query, date_range, page_size, cursor, { discovery, sort },
+        return searchAllJournals(query, date_range, page_size, cursor,
+          { discovery, sort, finalCheck: options.mcpSurface !== "/mcp/gemini" },
           (extra as ResearchOperationExtra | undefined)?.geminiResultBytes);
       }
       const sections = europePmcSections(query);
@@ -1758,12 +1835,16 @@ function defineResearchOperations(
         // A search Europe PMC did not answer, in words PubMed reads too, is answered from PubMed by AskRigor itself.
         const instead = literatureOutage("europe_pmc", result.error) && cursor === undefined && !europePmcOnlySyntax(query)
           ? await searchPubmedInstead(query, date_range, page_size) : undefined;
-        if (instead !== undefined) return europePmcFromPubmed(result, query, date_range, instead, doiSurface(extra));
+        if (instead !== undefined) {
+          return europePmcFromPubmed(result, query, date_range, instead, doiSurface(extra),
+            options.mcpSurface !== "/mcp/gemini");
+        }
         const total = europePmcTotal(result);
         return withResearchReceipt(europePmcToolResult(
           `Europe PMC search returned ${result.pagination.returned} record(s); access status ${result.access_status}.` +
             smallLiteratureSearchNote(total) + literatureOutageNote("europe_pmc", result.error) + angleBracketDoiNote(result.data, doiSurface(extra)) +
-            discoverySearchText("Europe PMC", sort, sort, discovery),
+            discoverySearchText("Europe PMC", sort, sort, discovery) +
+            searchReadingNote(result.pagination.returned, options.mcpSurface !== "/mcp/gemini"),
           { ...result, ...scope }
         ), literatureSearchReceipt("europepmc", query, result, total, date_range,
           { discovery, sort, later: cursor !== undefined }));
@@ -1804,7 +1885,10 @@ function defineResearchOperations(
         return withResearchReceipt(clinicalTrialsToolResult(
           `ClinicalTrials.gov search returned ${result.pagination.returned} study record(s); access status ` +
             `${result.access_status}.${sparseSearchNote(total)}` +
-            discoverySearchText("ClinicalTrials.gov", sort, applied, discovery),
+            discoverySearchText("ClinicalTrials.gov", sort, applied, discovery) +
+            // W55 point 3: a trial is never a key source, so its sentence is the answer's words alone.
+            (result.pagination.returned > 0
+              ? ` ${sourceResultNote(SOURCE_RESULT_WHEN.trialSearch, bracketWords("found_in_search"))}` : ""),
           result
         ), literatureSearchReceipt("ctgov", query, result, total, undefined,
           { discovery, sort: applied, later: page_token !== undefined }));
@@ -1875,12 +1959,17 @@ function defineResearchOperations(
           : undefined;
         // Tie the page the DOI is registered to, so finalize_research can
         // accept a key study linked by that page.
-        return withResearchReceipt(crossrefToolResult(
-          `Crossref DOI resolution finished with access status ${result.access_status}.${angleBracketDoiNote(result.data, doiSurface(extra))}`,
-          result
-        ), typeof resolvedDoi === "string" && candidate?.landing_url !== undefined
+        const receipt = typeof resolvedDoi === "string" && candidate?.landing_url !== undefined
           ? researchReceipt("doi_resolution", { doi: resolvedDoi.toLowerCase(), url: candidate.landing_url })
-          : undefined);
+          : undefined;
+        // W55 point 3 (owner answer 493): a signed DOI record names how a study cited from it alone was read.
+        const reading = receipt === undefined ? "" : ` ${readingResultNote(SOURCE_RESULT_WHEN.doi, "metadata_only",
+          options.mcpSurface !== "/mcp/gemini")}`;
+        return withResearchReceipt(crossrefToolResult(
+          `Crossref DOI resolution finished with access status ${result.access_status}.${reading}` +
+            angleBracketDoiNote(result.data, doiSurface(extra)),
+          result
+        ), receipt);
       } catch (_error) {
         return crossrefToolResult(
           "Crossref DOI resolution failed; access status error.",
@@ -1972,7 +2061,8 @@ function defineResearchOperations(
         return withResearchReceipt(youtubeToolResult(
           `YouTube search returned ${result.pagination.returned} video record(s); access status ${result.access_status}.` +
             (discovery ? ` ${COMMUNITY_DISCOVERY_SEARCH_NOTE}` : "") +
-            (options.mcpSurface === "/mcp/gemini" && cursor === undefined ? ` ${geminiOwnYoutubeSearch}` : ""),
+            (options.mcpSurface === "/mcp/gemini" && cursor === undefined ? ` ${geminiOwnYoutubeSearch}` : "") +
+            (videos.length > 0 ? videoReadingNote(SOURCE_RESULT_WHEN.videoSearch, "found_in_search") : ""),
           result
         ), researchReceipt("youtube_search", {
           ...(discovery ? { dv: "1" } : {}),
@@ -2154,7 +2244,8 @@ function defineResearchOperations(
         const retrieved = result.access_status === "complete" || result.access_status === "api_visible_complete";
         return withResearchReceipt(youtubeToolResult(
           `YouTube video retrieval finished with access status ${result.access_status}.` +
-            (retrieved ? ` ${options.mcpSurface === "/mcp/gemini" ? VIDEO_DETAILS_ONLY_GEMINI : VIDEO_DETAILS_ONLY}` : ""),
+            (retrieved ? ` ${options.mcpSurface === "/mcp/gemini" ? VIDEO_DETAILS_ONLY_GEMINI : VIDEO_DETAILS_ONLY}` +
+              videoReadingNote(SOURCE_RESULT_WHEN.video, "video_record") : ""),
           result
         ), retrieved && "video_id" in result.data
           ? researchReceipt("youtube_video_metadata", { video: result.data.video_id, access: result.access_status })
@@ -2186,7 +2277,9 @@ function defineResearchOperations(
         }, youtubeConfig(), { budgets: youtubeCommentBudgets() });
         return withResearchReceipt(youtubeToolResult(
           `YouTube comment retrieval returned ${result.pagination.returned} comment/reply record(s); access status ${result.access_status}.` +
-            commentLeadsGuidance(result),
+            commentLeadsGuidance(result) + (result.error === undefined && result.pagination.returned > 0
+              // A comment-read receipt signs the number returned, not the completeness of the corpus.
+              ? videoReadingNote(SOURCE_RESULT_WHEN.video, "video_some_comments") : ""),
           result
         ), youtubeCommentsReadReceipt(result));
       } catch (_error) {
@@ -2218,7 +2311,9 @@ function defineResearchOperations(
         }, youtubeConfig(), { budgets: youtubeCommentBudgets() });
         return withResearchReceipt(youtubeToolResult(
           `YouTube targeted comment retrieval returned ${result.pagination.returned} comment/reply record(s); access status ${result.access_status}. ${COMMENT_SEARCH_NON_EVIDENCE}` +
-            commentLeadsGuidance(result),
+            commentLeadsGuidance(result) + (result.error === undefined && result.pagination.returned > 0
+              // A query-bounded search reads only the comments it matched (the review of W55's first build).
+              ? videoReadingNote(SOURCE_RESULT_WHEN.video, "video_some_comments") : ""),
           commentSearchOutput(result)
         ), youtubeCommentsReadReceipt(result));
       } catch (_error) {
@@ -2281,7 +2376,9 @@ function defineResearchOperations(
       const build = (view: McpYoutubeCommunityAuditOutput, legacyReceipt: boolean) => {
         const read = view.videos.filter(({ sample }) => sample?.comments.some(youtubeCommentContentReadable)).map(({ video_id }) => video_id);
         const unshown = view.videos.some(({ sample }) => sample !== undefined && sample.corpus_count > 0 && sample.comments.length === 0);
-        const text = failed ? summary : read.length > 0 ? `${summary} ${MCP_COMMENT_FINDINGS_HANDOFF}`
+        // The receipt signs which videos had readable comments in this view, not whether their entire corpus was shown.
+        const text = failed ? summary : read.length > 0
+          ? `${summary} ${MCP_COMMENT_FINDINGS_HANDOFF}${videoReadingNote(SOURCE_RESULT_WHEN.videos, "video_some_comments")}`
           : unshown ? `${summary} ${MCP_COMMENTS_NOT_SHOWN}` : summary;
         return withResearchReceipt(youtubeToolResult(text, view), legacyReceipt ? receiptFor(read) : undefined, true);
       };
@@ -2292,7 +2389,8 @@ function defineResearchOperations(
           result,
           // Room for the longest text and receipt this result can carry.
           geminiBytes !== undefined ? MCP_YOUTUBE_AUDIT_MAX_BYTES : MCP_YOUTUBE_AUDIT_MAX_BYTES - reservedResultBytes(
-            `${summary} ${MCP_COMMENT_FINDINGS_HANDOFF} ${MCP_COMMENTS_NOT_SHOWN}`,
+            `${summary} ${MCP_COMMENT_FINDINGS_HANDOFF} ${MCP_COMMENTS_NOT_SHOWN}` +
+              videoReadingNote(SOURCE_RESULT_WHEN.videos, "video_some_comments"),
             receiptFor(result.receipt.selected_video_ids)
           ),
           MCP_BOUNDED_SAMPLE_LIMITATION,
@@ -2337,7 +2435,9 @@ function defineResearchOperations(
       return withResearchReceipt(youtubeToolResult(
         `YouTube community survey returned ${result.candidates.length} deduplicated candidate video(s).` +
           (failed ? "" : ` ${communityResearchReminder}`) + (failed || !discovery ? "" : ` ${COMMUNITY_DISCOVERY_SEARCH_NOTE}`) +
-          (failed || options.mcpSurface !== "/mcp/gemini" ? "" : ` ${geminiOwnYoutubeSearch}`),
+          (failed || options.mcpSurface !== "/mcp/gemini" ? "" : ` ${geminiOwnYoutubeSearch}`) +
+          (failed || result.candidates.length === 0 ? ""
+            : videoReadingNote(SOURCE_RESULT_WHEN.videoSearch, "found_in_search")),
         result
       ), !failed
         ? researchReceipt("youtube_survey", {
@@ -2442,7 +2542,14 @@ function defineResearchOperations(
         const sampled = shown > 0 && shown < result.records_retrieved_cumulative &&
           view.sample?.mode === "deterministic_hash_chronological"
           ? ` ${commentsShownSentence(shown, result.records_retrieved_cumulative)}` : "";
-        const text = !complete ? summary : shown > 0 ? `${retrievedLine}${sampled}${reminders} ${MCP_COMMENT_FINDINGS_HANDOFF}`
+        // All its comments read only when the audit ran from the first page to the last, reconciled its replies, passed
+        // its lock and showed every comment it retrieved, as its receipt then signs; otherwise some (the review of W55's
+        // first build; source-reading.ts, allComments).
+        const all = shown >= result.records_retrieved_cumulative && result.receipt.synthesis_lock === "pass" &&
+          result.receipt.chain_started_at_first_page && result.receipt.top_level_pagination_exhausted &&
+          result.receipt.replies_reconciled && !result.continuation_recommended;
+        const text = !complete ? summary : shown > 0 ? `${retrievedLine}${sampled}${reminders} ${MCP_COMMENT_FINDINGS_HANDOFF}` +
+          videoReadingNote(SOURCE_RESULT_WHEN.video, commentsReading(all))
           : result.records_retrieved_cumulative > 0 ? `${summary} ${MCP_VIDEO_COMMENTS_NOT_SHOWN}` : summary;
         return withResearchReceipt(youtubeToolResult(text, view), legacyReceipt ? receiptFor({
           shown,
@@ -2460,7 +2567,8 @@ function defineResearchOperations(
           geminiBytes !== undefined ? MCP_YOUTUBE_AUDIT_MAX_BYTES : MCP_YOUTUBE_AUDIT_MAX_BYTES - reservedResultBytes(
             // The shown count is at most the retrieved count, so the sentence with both reserves enough room.
             complete ? `${summary} ${commentsShownSentence(result.records_retrieved_cumulative,
-              result.records_retrieved_cumulative)} ${MCP_COMMENT_FINDINGS_HANDOFF} ${MCP_VIDEO_COMMENTS_NOT_SHOWN}` : summary,
+              result.records_retrieved_cumulative)} ${MCP_COMMENT_FINDINGS_HANDOFF} ${MCP_VIDEO_COMMENTS_NOT_SHOWN}` +
+              videoReadingNote(SOURCE_RESULT_WHEN.video, "video_some_comments") : summary,
             // The untrimmed counts are never smaller, so they reserve enough room.
             receiptFor({
               shown: result.records_returned_for_analysis,
@@ -2536,6 +2644,11 @@ function defineResearchOperations(
       annotations: MUTATING_ANNOTATIONS,
     },
     createManageResearchAccessHandler({
+      atlasReviewAvailable,
+      ...(atlasReviewAvailable && options.ownerDossiers !== undefined ? {
+        ownerDossiers: options.ownerDossiers,
+        ownerConflictReader: () => dossierConflictReaderOf(options),
+      } : {}),
       service: options.researchContributorAccessService,
       callRecord: options.researchCallRecord,
       ...(options.geminiLinks === undefined ? {} : { geminiLinks: options.geminiLinks }),
@@ -2565,7 +2678,8 @@ function defineResearchOperations(
       // switch: claim-accounting
       claimAccounting: (accountKey, devAccount) => switchHoldsFor(options, "claimAccounting", accountKey, devAccount),
       // Owner answer 412a: registering the plain answer hands over HRP's core, on an account that has it.
-      hrpCore: currentHrpCore,
+      hrpCore: () => currentHrpCore(options.relevantInstructions === true),
+      relevantInstructions: options.relevantInstructions,
       // switch: hrp-core
       hrpCoreFor: (accountKey, devAccount) => switchHoldsFor(options, "hrpCore", accountKey, devAccount),
       // switch: full-protocol
@@ -2579,6 +2693,8 @@ function defineResearchOperations(
       plainGuidance: (extra) => plainGuidanceForCall(options, extra),
       hrpCoreReceipt: protocolCoreReceipt,
       // Promise P90: AskRigor's own plan reaches for evidence one step away, on an account that has it.
+      // switch: same-depth
+      sameDepth: (accountKey, devAccount) => switchHoldsFor(options, "sameDepth", accountKey, devAccount),
       // switch: plan-indirect
       indirectEvidence: (accountKey, devAccount) => switchHoldsFor(options, "indirectEvidence", accountKey, devAccount),
       // Owner answer 416a: the registration says what can back a point of the closing comparison, on an account that has it.
@@ -2589,6 +2705,9 @@ function defineResearchOperations(
       // Owner answer 457: the first look's trial, for dev accounts only, while ASKRIGOR_FIRST_LOOK is enabled.
       // switch: first-look
       firstLook: (_accountKey, devAccount) => devFeatureEnabled(devAccount, firstLookEnabledFromEnv),
+      // Owner answer 482c: the health-and-safety declaration, on an account that has it.
+      // switch: health-declaration
+      healthDeclaration: (accountKey, devAccount) => switchHoldsFor(options, "healthDeclaration", accountKey, devAccount),
       ...(atlasReports === undefined ? {} : { atlasReports }),
       // Owner answer 200a: sharing is the MCP connector's, like the plain answer.
       ...(sharing === undefined ? {} : { sharedAnswers: { ...sharing, versions: async () =>
@@ -2611,7 +2730,7 @@ function defineResearchOperations(
             if (secret === undefined) return undefined;
             const verified = verifyResearchReceipt(receipt, { secret });
             if (!verified.ok || verified.kind !== "plain_answer") return undefined;
-            const { acct, target, claims, first, hrp, core, own_plan, own_add } = verified.claims;
+            const { acct, target, claims, first, hrp, core, held_hrp, own_plan, own_add } = verified.claims;
             return acct === plainAnswerAccountBinding(secret, accountKey) && typeof target === "string"
               // Owner answer 413a: the claims' digests too, in the order registered, when they were registered to be
               // accounted for on the menu (first: counted from 1, as the registration's result listed them). Owner answer
@@ -2621,8 +2740,9 @@ function defineResearchOperations(
                 ...(typeof own_plan === "string" ? { ownAiDigest: own_plan } : {}),
                 // Owner answer 497b: signed only where the own-AI planner trial's third arm accepted the AI's plan.
                 ...(typeof own_add === "string" ? { ownAiAdditions: own_add } : {}),
-                ...(typeof hrp === "string" && HRP_CORE_CLAIM.test(hrp) ? { hrpCore: "handed" as const }
-                  : core === HRP_CORE_COMES_WITH_PLAN || core === HRP_CORE_HELD_ALREADY ? { hrpCore: core } : {}) }
+                ...(typeof hrp === "string" && HRP_CORE_CLAIM.test(hrp) ? { hrpCore: "handed" as const, hrpCoreHash: hrp }
+                  : core === HRP_CORE_HELD_ALREADY ? { hrpCore: core, hrpCoreHash: typeof held_hrp === "string" ? held_hrp : "" }
+                  : core === HRP_CORE_COMES_WITH_PLAN ? { hrpCore: core } : {}) }
               : undefined;
           },
         },
@@ -2666,7 +2786,7 @@ function defineResearchOperations(
       additionalFindingsReviewerSubjects: options.additionalFindingsReviewerSubjects,
       canonical: RESEARCH_FRONTIER_READER,
       atlas: {
-        enabled: options.atlasReviewEnabled ?? atlasReviewEnabledFromEnv(),
+        enabled: atlasReviewEnabled,
         review: options.atlasReview,
         // The source checks use the provider settings the connector's own provider tools use.
         providers: () => ({ crossref: crossrefConfig(), pubmed: ncbiConfig() }),
@@ -3012,7 +3132,8 @@ function defineResearchOperations(
             : ` ${unresolvedTitles.length} named video(s) could not be identified by exact title ` +
               "(title_lookup.unresolved, with YouTube's closest results): audit one of those if it is the video, or " +
               "search a promising title with search_youtube (100 quota units each).") +
-          ` ${COMMUNITY_RESEARCH_REMINDER}`,
+          ` ${COMMUNITY_RESEARCH_REMINDER}` +
+          (videos.length === 0 ? "" : videoReadingNote(SOURCE_RESULT_WHEN.videoSearch, "found_in_search")),
         output
       ), researchReceipt("youtube_scout", {
         videos,
@@ -3177,7 +3298,7 @@ function defineResearchOperations(
         // switch: research-reviewer
         draft.trim() !== "" && isDevAccount(researcher.accountKey, devAccountKeysFromEnv())
         ? configuredReviewer(options) : undefined;
-      // switch: evidence-explorer, hrp-core, closing-comparison
+      // switch: evidence-explorer, hrp-core, closing-comparison, same-depth, health-declaration
       const devResearcher = researcher !== undefined && isDevAccount(researcher.accountKey, devAccountKeysFromEnv());
       // W45 (plain-guidance.ts): every round's result says the owner's rule on other providers' tools, and the tool
       // list's step reads as reference, where ASKRIGOR_PLAIN_GUIDANCE holds.
@@ -3193,8 +3314,10 @@ function defineResearchOperations(
       const coreChecked = researcher !== undefined && secret !== undefined &&
         // switch: hrp-core
         switchHoldsFor(options, "hrpCore", researcher.accountKey, devResearcher);
-      // switch: hrp-core
-      const laneAsked = reviewer?.enabled === true || (coreChecked && devResearcher && checkedInput !== undefined);
+      // switch: same-depth
+      const balanceChecked = researcher !== undefined && switchHoldsFor(options, "sameDepth", researcher.accountKey, devResearcher);
+      // switch: hrp-core, same-depth
+      const laneAsked = reviewer?.enabled === true || ((coreChecked || balanceChecked) && devResearcher && checkedInput !== undefined);
       // The person's words, read from the raw call as register_plain_answer reads its own; absent or unusable, the
       // review reads the research target alone.
       const asked = laneAsked ? finalCheckAsked(input) : undefined;
@@ -3214,9 +3337,12 @@ function defineResearchOperations(
             secret, bind: roundBinding(checkedInput.research_target), now: new Date()
           }).previous?.fullResearch !== undefined));
       const earlyReview = mightHavePendingResearch ? undefined : startReview();
-      const lightLookUp = coreChecked && lane !== undefined ? lane.then((found) => found === "light", () => false) : undefined;
+      const lightLookUp = (coreChecked || balanceChecked) && lane !== undefined ? lane.then((found) => found === "light", () => false) : undefined;
+      const checkCurrentCore = coreChecked && await lightLookUp !== true;
+      const expectedCore = checkCurrentCore ? await currentHrpCore(options.relevantInstructions === true) : undefined;
       const finalizeOptions = {
         secret,
+        ...(openWorkFor(devResearcher) ? { openWork: true } : {}),
         ...(quoteEvidence === undefined ? {} : { evidenceExplorer: quoteEvidence }),
         protocolNames: await protocolNames(),
         protocolElements: await currentProtocolElementNames(),
@@ -3239,11 +3365,19 @@ function defineResearchOperations(
           : {}),
         // Owner answer 416a: the closing comparison counts what was read and takes the paper's sentence, while its switch
         // holds for the account. Off, the check is as before it, and nothing below looks a sentence up.
+        // switch: same-depth
+        ...(balanceChecked && await lightLookUp !== true ? { sameDepth: true } : {}),
         // switch: closing-comparison
         ...(researcher !== undefined && switchHoldsFor(options, "closingComparison", researcher.accountKey, devResearcher)
           ? { closingComparison: true } : {}),
-        ...(coreChecked && await lightLookUp !== true
-          ? { hrpCore: { account: plainAnswerAccountBinding(secret!, researcher!.accountKey) } }
+        // Owner answer 482c: research declared outside health and safety gets no health-only declarations, while the
+        // switch holds for the account. Off, later_inputs.health_question is ignored.
+        // switch: health-declaration
+        ...(researcher !== undefined && switchHoldsFor(options, "healthDeclaration", researcher.accountKey, devResearcher)
+          ? { healthDeclaration: true } : {}),
+        ...(checkCurrentCore
+          ? { hrpCore: { account: plainAnswerAccountBinding(secret!, researcher!.accountKey),
+            digest: expectedCore === undefined ? "" : hrpCoreDigest(expectedCore) } }
           : {}),
         // Owner answer 143a: this research's map, on the MCP connector. A paid private answer's save offer also asks,
         // in the same sentence, to file it; a free contributor's final check reminds the model to file it.
@@ -3257,6 +3391,7 @@ function defineResearchOperations(
           : {})
       };
       let commentsRead = false;
+      let youtubeSources: ReadonlySet<YouTubeSource> = new Set();
       // AskRigor#477: the card guidance says the dossier's own value test only where one can be saved (Codex's red team
       // of the instruction proposal, item 3).
       const dossierAsk = researchDossierAllowed(options.researchDossiers !== undefined, researcher, findingsSaveOff(input)) &&
@@ -3267,6 +3402,7 @@ function defineResearchOperations(
       const newsGiven = newsCardFromCall(input);
       const newsChecked = newsGiven === undefined ? undefined : checkNewsCard(newsGiven);
       let gateOptions: FinalizeResearchOptions = { ...finalizeOptions, onCommentsRead: (read) => { commentsRead = read; },
+        onYouTubeSources: sources => { youtubeSources = sources; },
         ...(dossierAsk ? { researchDossierAsk: true } : {}),
         ...(newsMode !== "off" && newsChecked?.status === "checked"
           ? { newsCard: { card: newsChecked.card, digest: newsChecked.digest } } : {}) };
@@ -3431,7 +3567,12 @@ function defineResearchOperations(
       // Read from the raw call on its own, so no other input's problem can lose it (the review of 5 Nov 2026).
       // Owner answer 311a (15 Nov 2026): a call whose AI readings its caller made saves its card as any call does;
       // the receipt signs who made the readings, and the saved card's stamp and its findings' pages say so.
+      const publication = savedFindingReport(options.atlasLookupSource ?? ATLAS_LOOKUP_SOURCE,
+        atlasOrigin(process.env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN));
       const callSavingOff = findingsSaveOff(input);
+      // switch: developer-findings-review
+      const ownerSave = atlasReviewAvailable && devResearcher && researcher?.mode === "FREE_CONTRIBUTOR" &&
+        researcher.findingsSave && !callSavingOff && !isActionCall(extra) && findingsReviewAccess(extra, options).authorized;
       if (account?.mode === "FREE_CONTRIBUTOR" && callSavingOff && result.findings_card.status === "checked") {
         result.findings_card.saved = { status: "not_saved", reason: "call_saving_off" };
       } else if (
@@ -3460,16 +3601,14 @@ function defineResearchOperations(
           toolCatalogSha256: toolCatalogSha256(),
           // Decision 171, section 4B: the account checks for publishing the card in the Atlas at its save.
           account: findingsSaveAccount(account),
+          onPublication: publication.observe,
+          onOmitted: publication.omit,
         }).then(savedFindings, () => ({ status: "not_saved" as const, reason: "queue_service_unavailable" }));
         result.findings_card.saved = await withinDeadline(
           save,
           options.findingsSaveDeadlineMilliseconds ?? FINDINGS_SAVE_DEADLINE_MILLISECONDS,
           { status: "unconfirmed" }
         );
-        // Owner answer 139c: a free answer whose save confirmed ends by saying so, with the card's id; an
-        // unconfirmed or failed save has no id, and no line.
-        const cardId = result.findings_card.saved.card_id;
-        if (cardId !== undefined) result.saved_line = findingsSavedLine(cardId);
       }
       // The owner, 4 Nov 2026: a card that didn't save is kept privately for a second look, so a finding isn't lost on
       // a technicality. Saving-off dev accounts keep nothing, as they save nothing, and it never changes the check.
@@ -3490,10 +3629,15 @@ function defineResearchOperations(
         }).catch(() => undefined), options.findingsSaveDeadlineMilliseconds ?? FINDINGS_SAVE_DEADLINE_MILLISECONDS, undefined);
         if (kept?.status === "kept") {
           keptCardId = kept.card_id;
-          result.findings_card.saved = { status: "not_saved", reason: KEPT_FOR_REVIEW };
+          result.findings_card.saved = { status: "not_saved", reason: KEPT_FOR_REVIEW, card_id: kept.card_id };
           addLateNote(unsavedCardNote(kept.card_id), { checker: "call", call: true });
         }
       }
+      // A private review copy has an ID too, but is not a saved card and must never be linked to a dossier or
+      // reported as a publication. Only an actual save (including an idempotent save) supplies that ID.
+      const savedCard = result.findings_card.saved;
+      const savedCardId = savedCard?.status === "saved" || savedCard?.status === "already_saved"
+        ? savedCard.card_id : undefined;
       // AskRigor#475: a free contributor's first pass with no card, though the check's note asked for one, says the card
       // belongs to this answer, harms and safety signals included (findings/card-reminder.ts).
       const cardReminder = researchPending ? undefined : findingsCardReminder({ findings: finalizeOptions.findings,
@@ -3502,11 +3646,6 @@ function defineResearchOperations(
         cardRequested: findingsCardRequested(result) });
       if (cardReminder !== undefined) {
         result.findings_card.problems = [...result.findings_card.problems, cardReminder];
-      }
-      // Owner answer 143a: a free answer whose research map was filed ends by saying what was saved, the card's id
-      // included when its save confirmed.
-      if (researcher?.mode === "FREE_CONTRIBUTOR" && result.research_map?.status === "filed") {
-        result.saved_line = researchMapSavedLine(result.findings_card.saved?.card_id);
       }
       // The privacy notice says a card's id lets its deletion be requested, and a kept copy's does too.
       if (keptCardId !== undefined && result.finalization_receipt !== undefined) {
@@ -3565,6 +3704,7 @@ function defineResearchOperations(
         const saveStopsAt = Date.now() + saveDeadline;
         const outcome = await withinDeadline(saveResearchDossier(dossierStore, {
           dossier: researchDossierFromCall(input),
+          prepareOwnerCopy: ownerSave && options.ownerDossiers !== undefined,
           account: researcher,
           callSavingOff,
           finalizationReceipt: result.finalization_receipt,
@@ -3572,10 +3712,10 @@ function defineResearchOperations(
           validatedSources: result.sources.validated.length,
           receipts: checkedInput.receipts,
           atlasReuse: checkedInput.atlas_reuse ?? [],
-          cardId: result.findings_card.saved?.card_id,
+          cardId: savedCardId,
           // Codex's second pass: whether comments were read is the final check's own decision, never a receipt's kind;
           // the card's findings are what its receipt's held places refer to.
-          commentsRead,
+          commentsRead, youtubeSources,
           ...(checkedInput.findings_card === undefined ? {} : { cardFindings: checkedInput.findings_card.findings.length }),
           ...(privacyReading === undefined ? {} : { privacyReading }),
           // AskRigor#477 stage 2: where the research ran, and the public copy, only while public dossiers are on.
@@ -3602,7 +3742,8 @@ function defineResearchOperations(
         if (outcome !== undefined) {
           if (outcome.disposition !== undefined) result.research_dossier = outcome.disposition;
           if (outcome.note !== undefined) addLateNote(outcome.note, { checker: "call", call: true });
-          const line = outcome.disposition === undefined ? undefined : researchDossierLine(outcome.disposition);
+          const line = outcome.disposition === undefined ? undefined :
+            researchDossierLine(outcome.disposition, ownerSave ? "reviewer" : "contributor");
           if (line !== undefined && result.finalization_receipt !== undefined) {
             result.saved_line = result.saved_line === undefined ? line : `${result.saved_line} ${line}`;
           }
@@ -3662,7 +3803,7 @@ function defineResearchOperations(
         result.notes = [...(result.notes ?? []),
           "When the user agrees to send the correction report, pass its preventing_rule and any missing_rule " +
           "exactly as shown to submit_lesson_candidate. " + CORRECTION_REPORT_RECEIPT_GUIDANCE + " " +
-          "It is this correction's one report: send no separate lesson about it."];
+          "It is this correction's one report: send no separate lesson about it. " + BUG_REPORT_MECHANISM];
       }
       const passing = result.status === "ready" || result.status === "ready_with_limits";
       let senseText = "";
@@ -3700,6 +3841,18 @@ function defineResearchOperations(
         checkedInput?.reported_execution,
         parsed.reportedProvenance,
       ) : undefined;
+      // Snapshot publication as late as possible. A map may be filed without a card (143a). A kept copy or
+      // a dossier already has its own line and never supplies a finding's visibility or review state (139c).
+      const cardId = savedCardId;
+      // Only confirmed new and idempotent saves supply an ID, never a retained draft.
+      const saveGuidance = passing && ownerSave && card.status === "checked" && cardId !== undefined
+        ? ownerAtlasSaveGuidance(cardId, options.ownerDossiers !== undefined) : undefined;
+      const statuses = publication.finish(cardId, checkedInput?.findings_card?.findings.length ?? 1);
+      const savedLine = researcher?.mode === "FREE_CONTRIBUTOR" && result.research_map?.status === "filed"
+        ? researchMapSavedLine(cardId, statuses) : cardId === undefined ? undefined : findingsSavedLine(cardId, statuses);
+      if (savedLine !== undefined) {
+        result.saved_line = result.saved_line === undefined ? savedLine : savedLine + " " + result.saved_line;
+      }
       const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit));
       const summary = `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
           `${result.limits.length} limit(s) to state; ${result.receipts_verified} receipt(s) verified.` +
@@ -3730,14 +3883,16 @@ function defineResearchOperations(
           result.caveats
             .map((caveat) => `\nInclude as written, translated when the answer is not in English: ${caveat}`).join("") +
           result.must_report.map((lane) => `\nThe answer must report: ${lane}`).join("") +
-          // The owner, 5 Nov 2026: each key source's reading, up front, so the answer says it before a check blocks.
-          (result.source_reading === undefined ? "" : `\n${sourceReadingGuidance(result.source_reading)}`) +
-          // The owner, 6 Nov 2026: the studies the answer links that aren't key sources, then why no reading is a limit the
-          // answer may leave out, then how much AskRigor read in all.
-          (result.linked_reading === undefined ? "" :
-            `\n${linkedReadingGuidance(result.linked_reading, result.source_reading !== undefined)}`) +
-          (result.source_reading === undefined && result.linked_reading === undefined ? "" :
-            `\n${STUDY_READING_DISCLOSURE}`) +
+          // W55 point 4: the readings' texts each give the bracket's form; the result says it once (onceBracketForm).
+          onceBracketForm(
+            // The owner, 5 Nov 2026: each key source's reading, up front, so the answer says it before a check blocks.
+            (result.source_reading === undefined ? "" : `\n${sourceReadingGuidance(result.source_reading)}`) +
+            // The owner, 6 Nov 2026: the studies the answer links that aren't key sources, then why no reading is a limit
+            // the answer may leave out, then how much AskRigor read in all.
+            (result.linked_reading === undefined ? "" :
+              `\n${linkedReadingGuidance(result.linked_reading, result.source_reading !== undefined)}`) +
+            (result.source_reading === undefined && result.linked_reading === undefined ? "" :
+              `\n${STUDY_READING_DISCLOSURE}`)) +
           (result.source_reading === undefined && result.linked_reading === undefined &&
             result.reading_summary === undefined ? "" : `\n${STUDY_LINK_GUIDANCE}`) +
           (result.reading_summary === undefined ? "" : "\nGive this sentence in the answer, as written (translated when " +
@@ -3753,8 +3908,9 @@ function defineResearchOperations(
           // The owner's comparison of 6 Nov 2026: the questions whose answers would most change the answer, under every
           // status. 13 Nov 2026 (Greptile's review of 12 Nov): but for a pass after a pass in the same turn, the turn's
           // last check, whose own sentence says to add no closing questions the checked draft doesn't have.
+          // Owner answer 483a (9 Dec 2026): with it, the line for a step, note or rule that does not fit the question.
           (result.turn_already_passed === true || result.full_research_next !== undefined
-            ? "" : `\n${CLOSING_QUESTIONS_GUIDANCE}`) +
+            ? "" : `\n${CLOSING_QUESTIONS_GUIDANCE}\n${CHECK_FIT_GUIDANCE}`) +
           (result.plain_answer_note === undefined ? "" :
             `\nNear the end of the answer, before ${result.saved_line === undefined ? "" : "the saved line and "}the ` +
               "check line, give this note comparing the answer with the plain answer registered before research, its " +
@@ -3770,12 +3926,14 @@ function defineResearchOperations(
           "later_inputs.reported_execution with {runner_used, runner_version, reasoning} when the surface provides those details." +
           (provenance === undefined || result.plain_answer_note === undefined
             ? "" : " Keep these details with the saved comparison too.") +
-          (result.findings_card.saved?.card_id === undefined ? "" :
+          (savedCardId === undefined ? "" :
             "\nThe findings-card receipt confirms the save. It does not confirm whether an individual finding is public or reviewed. " +
             "For each finding and dossier, report the saved state, visibility, and review status independently. A public finding awaiting review is already public. " +
             "When the receipt leaves visibility unclear, confirm the exact item or say it is unconfirmed. Carry a status correction into the saved report.") +
-          (result.saved_line === undefined ? "" :
-            `\nJust before the check line, end the answer with this line, as written (in the answer's language when the answer is not in English): ${result.saved_line}`) +
+          (saveGuidance === undefined ? "" : `\n${saveGuidance}`) +
+          (result.saved_line === undefined ? "" : saveGuidance !== undefined
+            ? `\nBefore the check line, report this receipt. If the review or visibility has since changed, use its verified current status instead. ${result.saved_line}`
+            : `\nJust before the check line, end the answer with this line, as written (in the answer's language when the answer is not in English): ${result.saved_line}`) +
           (result.full_research_next !== undefined
             ? `\n${result.full_research_next.next_step}\nRemaining work: ${JSON.stringify(result.full_research_next.work)}.`
             : result.check_line === undefined ? "" :
@@ -3811,7 +3969,7 @@ function defineResearchOperations(
                       : card.saved.reason === "youtube_findings_only" ? YOUTUBE_FINDINGS_NOT_SAVED : "not saved"
                     : card.saved.status === "unconfirmed"
                       ? "the save had not finished; it may still complete"
-                      : `saved for review as ${card.saved.card_id}`
+                      : saveGuidance !== undefined ? `saved as ${card.saved.card_id}` : `saved for review as ${card.saved.card_id}`
                 }.`
                 : card.problems.length > 0
                   ? `: ${card.problems.join(" ")}`
@@ -3863,8 +4021,11 @@ function defineResearchOperations(
                   "pass this as round_token: "
                 : ". Pass this as round_token in this turn's next finalize_research call: ") + result.round_token);
       // W45: the same rule in the structured content, for an app that hands its model only that.
-      const structured = plainGuidance ? { ...result as unknown as Record<string, unknown>, other_providers: OTHER_PROVIDERS_RULE }
-        : result as unknown as Record<string, unknown>;
+      const structured = plainGuidance || saveGuidance !== undefined ? {
+        ...result as unknown as Record<string, unknown>,
+        ...(plainGuidance ? { other_providers: OTHER_PROVIDERS_RULE } : {}),
+        ...(saveGuidance === undefined ? {} : { owner_atlas_save: saveGuidance }),
+      } : result as unknown as Record<string, unknown>;
       if (explorerEnabled) {
         const evidence = resolvedEvidenceOf(result);
         if (evidence !== undefined) {
@@ -4005,16 +4166,17 @@ function findingsLedgerFor(options: RegisterToolsOptions, devAccount: () => bool
 /** The modes of the research switches, as the server is set. */
 function researchSwitchModes(): ResearchSwitchModes {
   return { claimAccounting: claimAccountingModeFromEnv(), hrpCore: hrpCoreModeFromEnv(),
-    indirectEvidence: planIndirectModeFromEnv(), fullProtocol: fullProtocolModeFromEnv(),
+    sameDepth: sameDepthModeFromEnv(), indirectEvidence: planIndirectModeFromEnv(), fullProtocol: fullProtocolModeFromEnv(),
     closingComparison: closingComparisonModeFromEnv(), geminiFinalCheck: geminiFinalCheckModeFromEnv(),
+    tableFacts: tableFactsModeFromEnv(), healthDeclaration: healthDeclarationModeFromEnv(),
     ownAiPlanner: ownAiPlannerModeFromEnv() };
 }
 
 /** Whether one of them holds for an account: its mode, and for a dev account its test window (research-trial.ts). */
 function switchHoldsFor(options: RegisterToolsOptions, name: ResearchTrialSwitch, accountKey: string, devAccount: boolean):
   boolean {
-  // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check
-  return switchHolds(researchSwitchModes()[name], devAccount,
+  // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check, same-depth, health-declaration
+  return (name !== "sameDepth" || devAccount) && switchHolds(researchSwitchModes()[name] ?? "off", devAccount,
     (options.researchTrialWindows ?? researchTrialWindows).window(accountKey)?.[name] === true);
 }
 
@@ -4043,6 +4205,18 @@ function withPlainFinalizeReminder(execute: ResearchOperationHandler, options: R
     return { ...result, content: result.content.map((block) => block.type === "text" && block.text === FINALIZE_REMINDER
       ? { ...block, text: FINALIZE_REMINDER_PLAIN } : block) };
   };
+}
+
+/**
+ * W48 6.2: whether acquire_open_full_text reads the tables of this call's paper: the table-facts switch holds for the
+ * caller's account (a dev account; in trial, while its test window has the facts on). A call with no account gets none.
+ */
+function tableFactsFor(options: RegisterToolsOptions, extra: ResearchOperationExtra | undefined): boolean {
+  if (tableFactsModeFromEnv() === "off") return false;
+  const accountKey = callAccountKey(extra, options.researchContributorAccessService);
+  return accountKey !== undefined &&
+    // switch: table-facts
+    switchHoldsFor(options, "tableFacts", accountKey, isDevAccount(accountKey, devAccountKeysFromEnv()));
 }
 
 /**
@@ -4249,7 +4423,7 @@ export function commentsShownSentence(shown: number, retrieved: number): string 
 // itself for health claims, isn't in Gemini's catalog.
 export const VIDEO_DETAILS_ONLY = "These are the video's details from YouTube (title, description, channel, duration, " +
   "tags and counts), not what is said or shown in it; for its health claims, extract_youtube_video_claims reads the " +
-  "video itself.";
+  "video itself. " + VIDEO_OTHER_DOMAIN_GUIDANCE;
 export const VIDEO_DETAILS_ONLY_GEMINI = "These are the video's details from YouTube (title, description, channel, " +
   "duration, tags and counts), not what is said or shown in it.";
 
@@ -4461,6 +4635,22 @@ function pubmedSearchText(result: PubmedSearchPage, total: number | undefined, s
 }
 
 /**
+ * W55 point 3 (owner answer 493): a literature search that listed any record says, once, how a study it alone found was
+ * read: found in a search, not read. On Gemini (finalCheck false) the sentence stops at the answer's words.
+ */
+function searchReadingNote(returned: number, finalCheck: boolean): string {
+  return returned > 0 ? ` ${readingResultNote(SOURCE_RESULT_WHEN.search, "found_in_search", finalCheck)}` : "";
+}
+
+/**
+ * W55 point 3: a video result's one sentence, its bracket's words (source-reading.ts). A video is never a key source,
+ * so the sentence is the answer's words alone, on every surface.
+ */
+export function videoReadingNote(when: string, reading: "found_in_search" | VideoReading): string {
+  return ` ${sourceResultNote(when, bracketWords(reading))}`;
+}
+
+/**
  * PubMed's search of a query Europe PMC didn't answer, made as search_pubmed makes it (a small search read whole) within
  * PUBMED_INSTEAD_MS in all. Undefined when PubMed doesn't answer it in that time, for whatever reason: the result is then
  * as it was.
@@ -4498,13 +4688,14 @@ function europePmcFromPubmed(
   query: string,
   dateRange: { start: string; end: string } | undefined,
   { result, total }: PubmedInstead,
-  surface: McpSurface | "action"
+  surface: McpSurface | "action",
+  finalCheck = true
 ): CallToolResult {
   const receipt = literatureSearchReceipt("pubmed", query, result, total, dateRange);
   const note = PUBMED_INSTEAD_NOTE + (result.pagination.next_cursor === undefined ? "" : PUBMED_INSTEAD_NEXT_PAGE);
   return withResearchReceipt(successfulToolResult(
     `Europe PMC search returned ${failed.pagination.returned} record(s); access status ${failed.access_status}.` +
-      `${note} ${pubmedSearchText(result, total, surface)}`,
+      `${note} ${pubmedSearchText(result, total, surface)}${searchReadingNote(result.pagination.returned, finalCheck)}`,
     // The Custom GPT's Actions return no receipt (actions/research-routes.ts leaves out the result's own).
     { ...failed, pubmed_search_instead: { note: note.trim(), ...result,
       ...(receipt === undefined || surface === "action" ? {} : { research_receipt: receipt }) } }
@@ -4535,7 +4726,11 @@ async function searchAllJournals(
   pageSize: number | undefined,
   cursor: string | undefined,
   // AskRigor#527: the open discovery search's mark and its order; OpenAlex takes both orders.
-  { discovery = false, sort }: { discovery?: boolean; sort?: SearchSort | undefined } = {},
+  { discovery = false, sort, finalCheck = true }: {
+    discovery?: boolean; sort?: SearchSort | undefined;
+    /** W55 point 3: false on Gemini, whose sentence stops at the answer's words. */
+    finalCheck?: boolean;
+  } = {},
   geminiBytes?: ResearchOperationExtra["geminiResultBytes"]
 ): Promise<CallToolResult> {
   const apiKey = openAlexApiKey();
@@ -4567,7 +4762,8 @@ async function searchAllJournals(
       (start === 0 ? "" : `, from record ${start + 1} of the whole search on, as next_cursor asked`) +
       `; access status ${result.access_status}.` +
       (capped ? ` Its pages hold at most ${OPENALEX_MAX_PAGE_SIZE} records here.` : "") +
-      (total === undefined || total > WHOLE_SEARCH_RECORDS ? "" : SPARSE_SEARCH_NOTE) + note +
+      (total === undefined || total > WHOLE_SEARCH_RECORDS ? "" : SPARSE_SEARCH_NOTE) +
+      searchReadingNote(result.pagination.returned, finalCheck) + note +
       discoverySearchText("OpenAlex", sort, sort, discovery);
     // Greptile's review of 12 Nov 2026: a small search is read whole, so a smaller page_size read it whole again and was
     // cut to the same first records; its continuation now goes on from the first record not shown.
@@ -4881,7 +5077,9 @@ export const OTHER_FULL_TEXT_ROUTE = "If this study could change the answer and 
   "connected (a library or article service), read it there next: try a free route first, such as a free PDF tool, " +
   "and use a tool that costs the user credits only after the user says yes to that cost in this conversation. Give " +
   "this study's finalize_research key_sources entry other_route: read, unavailable, cost or none. A study read that " +
-  "way is reported as read through another tool, not audited by AskRigor.";
+  "way is reported as read through another tool, not audited by AskRigor. If you read its full text there, " +
+  "give read_depth: full_text_read with lead_only, other_route: read, and this lead's research_receipt; " +
+  "say \"full text read through another tool, not audited, unseen by AskRigor\" beside it, in the answer's language.";
 
 /**
  * Other providers' research tools beside AskRigor (owner answer 148a, 2026-10-21): they may point to studies to check,
@@ -5062,6 +5260,8 @@ const refusedAuditCoverageSchema = z.object({
   synthesis_use: z.literal(AUDIT_NOT_VALIDATED)
 }).strict();
 
+// Runtime-only result field: the published output schemas accept later fields, so the tool list need not change.
+const FULL_TEXT_GUIDANCE_OUTPUT_SHAPE = { full_text_guidance: z.string().optional() };
 const studyAuditRouteShape = studyMethodAuditRouteOutputSchema.shape;
 /**
  * validate_study_method_audit's results as the server checks them: the route's own, as the route checks them, and a
@@ -5072,6 +5272,10 @@ const studyMethodAuditRuntimeOutputSchema = z.object({
   ...studyAuditRouteShape,
   ...RESEARCH_RECEIPT_OUTPUT_SHAPE,
   audit_limits_guidance: z.string().optional(),
+  decision_map_guidance: z.string().optional(),
+  decision_map_hint: z.string().optional(),
+  decision_map_summary: decisionMapSummarySchema.optional(),
+  ...FULL_TEXT_GUIDANCE_OUTPUT_SHAPE,
   status: z.enum([...studyAuditRouteShape.status.options, AUDIT_NOT_VALIDATED]),
   coverage_receipt: z.union([...studyAuditRouteShape.coverage_receipt.options, refusedAuditCoverageSchema]),
   ok: z.literal(false).optional()
@@ -5097,9 +5301,21 @@ const studyMethodAuditRuntimeOutputSchema = z.object({
 }).strict().superRefine((value, context) => {
   // Check the underlying route separately from connector fields added after it succeeds.
   const { ok, error, problems, mismatches, corrected_audit_fields: corrected, research_receipt: receipt,
-    audit_limits_guidance: guidance, gemini_receipt: _geminiReceipt, ...route } = value as typeof value & { gemini_receipt?: string };
+    audit_limits_guidance: guidance, full_text_guidance: readingGuidance, decision_map_guidance: decisionGuidance, decision_map_hint: decisionHint, decision_map_summary: decisionSummary, gemini_receipt: _geminiReceipt, ...route } = value as typeof value & { gemini_receipt?: string };
+  if (decisionHint !== undefined && value.status !== "source_linked_study_audit_validated") {
+    context.addIssue({ code: "custom", path: ["decision_map_hint"], message: "only a validated study audit gives the decision map invitation" });
+  }
+  if (decisionGuidance !== undefined && decisionSummary === undefined) {
+    context.addIssue({ code: "custom", path: ["decision_map_guidance"], message: "decision guidance requires a validated map" });
+  }
+  if (decisionSummary !== undefined && (value.status !== "source_linked_study_audit_validated" || decisionSummary.scope !== "individual_study")) {
+    context.addIssue({ code: "custom", path: ["decision_map_summary"], message: "only a validated study audit gives a study map summary" });
+  }
   if (guidance !== undefined && value.status !== "source_linked_study_audit_validated") {
     context.addIssue({ code: "custom", path: ["audit_limits_guidance"], message: "only a validated study audit gives reporting guidance" });
+  }
+  if (readingGuidance !== undefined && value.status !== "source_linked_study_audit_validated") {
+    context.addIssue({ code: "custom", path: ["full_text_guidance"], message: "only a validated study audit gives reading guidance" });
   }
   if (value.status !== AUDIT_NOT_VALIDATED) {
     // A result that completed is the route's own, checked as the route checks it, and carries nothing of a refusal.
@@ -5167,9 +5383,8 @@ const laterInputsRefusalSchema = z.object({
 });
 
 /**
- * validate_study_method_audit with its input refusal structured too. The wrapper every tool shares refuses a call
- * whose input doesn't parse with text alone, as no structured content fits every tool's output schema; this tool's
- * can hold it when the call names a document read to its end (refusedMethodAudit).
+ * The shared wrapper returns a study audit's input errors as text. A structured refusal also fits the published
+ * audit schema when the call names a document read to its end (refusedMethodAudit).
  */
 function withStudyAuditInputRefusal(execute: ResearchOperationHandler): ResearchOperationHandler {
   return async (input, extra) => {
@@ -5215,6 +5430,8 @@ function registerOpenFullTextMcpTools(
             ? "public_only" : undefined;
         if (access !== undefined) runtime = { ownerLibrary: { access, fetchPdf: (doi) => infoAccess.fetchPdf(doi, libraryDeadline) } };
       }
+      // W48 6.2: decided at acquisition, by the caller's account and the switch; otherwise the call is today's.
+      if (tableFactsFor(options, extra as ResearchOperationExtra | undefined)) runtime = { ...runtime, tableFacts: true };
       return invokeOpenFullTextMcp("acquire_open_full_text", input, runtime, options.mcpSurface === "/mcp/gemini");
     }
   );
@@ -5226,8 +5443,16 @@ function registerOpenFullTextMcpTools(
       outputSchema: availableOpenFullTextActionOutputSchema.extend(RESEARCH_RECEIPT_OUTPUT_SHAPE),
       annotations: READ_ONLY_ANNOTATIONS
     },
-    async (input) => invokeOpenFullTextMcp("continue_open_full_text", input, undefined,
-      options.mcpSurface === "/mcp/gemini")
+    async (input, extra) => {
+      const requested = Object.hasOwn(input, "study_checks");
+      const enabled = requested && tableFactsModeFromEnv() === "dev" &&
+        tableFactsFor(options, extra as ResearchOperationExtra | undefined);
+      if (requested && !enabled) return { isError: true, content: [
+        { type: "text" as const, text: "Study checks are unavailable for this account. Continue reading without study_checks." }
+      ] };
+      return invokeOpenFullTextMcp("continue_open_full_text", input, enabled ? { tableFacts: true } : undefined,
+        options.mcpSurface === "/mcp/gemini");
+    }
   );
   registrar.registerTool(
     "validate_study_method_audit",
@@ -5240,22 +5465,24 @@ function registerOpenFullTextMcpTools(
     async (input, extra) => {
       // The recheck of 5 Nov 2026: a test run's audit, marked findings_save, is never held for the review inbox.
       const { findings_save: marker, ...audit } = input as typeof input & { findings_save?: unknown };
-      return stageValidatedAnalysis("study", await invokeOpenFullTextMcp("validate_study_method_audit", audit, undefined,
-        options.mcpSurface === "/mcp/gemini"), extra, options, findingsSaveOff({ findings_save: marker }));
+      return compactDecisionMapResult(await stageValidatedAnalysis("study", await invokeOpenFullTextMcp("validate_study_method_audit", audit, undefined,
+        options.mcpSurface === "/mcp/gemini", decisionMapForCall(options, extra as ResearchOperationExtra | undefined)),
+        extra, options, findingsSaveOff({ findings_save: marker })));
     }
   );
   registrar.registerTool(
     "validate_review_method_audit",
     {
       description: "Validates a full-text, source-linked review or guideline audit on the exact exhausted acquisition document_handle, including search coverage, study ancestry, heterogeneity, bias, conflicts, and claim scope. Coverage binds the acquisition handle and source_content_sha256; mismatches block synthesis. Audits of client_supplied copies sign search-index provenance for the required finalization caveat. Validation checks that the findings cite the document's own blocks and that every domain is covered, not that each interpretation is right.",
-      inputSchema: reviewMethodAuditActionInputSchema,
-      outputSchema: reviewMethodAuditActionOutputSchema.extend(RESEARCH_RECEIPT_OUTPUT_SHAPE),
+      inputSchema: reviewMethodAuditPublishedActionInputSchema,
+      outputSchema: reviewMethodAuditPublishedActionOutputSchema.extend(RESEARCH_RECEIPT_OUTPUT_SHAPE),
       annotations: READ_ONLY_ANNOTATIONS
     },
     async (input, extra) => {
       const { findings_save: marker, ...audit } = input as typeof input & { findings_save?: unknown };
-      return stageValidatedAnalysis("review", await invokeOpenFullTextMcp("validate_review_method_audit", audit,
-        undefined, options.mcpSurface === "/mcp/gemini"), extra, options, findingsSaveOff({ findings_save: marker }));
+      return compactDecisionMapResult(await stageValidatedAnalysis("review", await invokeOpenFullTextMcp("validate_review_method_audit", audit,
+        undefined, options.mcpSurface === "/mcp/gemini", decisionMapForCall(options, extra as ResearchOperationExtra | undefined)),
+        extra, options, findingsSaveOff({ findings_save: marker })));
     }
   );
 }
@@ -5315,8 +5542,9 @@ async function stageValidatedAnalysis(
 function configuredOpenFullTextOptions(
   repository: PostgresEvidenceRepository | undefined
 ) {
-  if (repository === undefined) return {};
+  if (repository === undefined) return { tableFactsSwitchOn };
   return {
+    tableFactsSwitchOn,
     studyAuditReuse: {
       reader: repository,
       currentProtocolManifests: async () => Promise.all([
@@ -5340,14 +5568,24 @@ function configuredLivingEvidenceRepository(): PostgresEvidenceRepository | unde
   });
 }
 
+function decisionMapForCall(options: RegisterToolsOptions, extra: ResearchOperationExtra | undefined): boolean {
+  if (options.mcpSurface === "/mcp/gemini" || decisionMapModeFromEnv() !== "dev") return false;
+  const accountKey = callAccountKey(extra, options.researchContributorAccessService);
+  // switch: decision-map
+  return accountKey !== undefined && isDevAccount(accountKey, devAccountKeysFromEnv());
+}
+
 async function invokeOpenFullTextMcp(
   operationId: string,
   body: unknown,
   runtime?: AcquireOpenFullTextRuntime,
   // Gemini leaves out guidance for the full final check. Its slim check uses the run receipt.
-  gemini = false
+  gemini = false,
+  decisionMap = false
 ): Promise<CallToolResult> {
+  const studyChecksEnabled = runtime?.tableFacts === true && tableFactsModeFromEnv() === "dev";
   const routes = runtime === undefined ? OPEN_FULL_TEXT_MCP_ROUTES : createOpenFullTextActionRoutes({
+    studyChecksEnabled,
     ...configuredOpenFullTextOptions(LIVING_EVIDENCE_READER),
     acquire: (input, config) => acquireOpenFullText(input, config, runtime)
   });
@@ -5363,6 +5601,9 @@ async function invokeOpenFullTextMcp(
       body
     });
   } catch (error) {
+    if (error instanceof StudyCheckSizeError) {
+      return { content: [{ type: "text", text: error.message }], isError: true };
+    }
     const documentHandle = (body as { document_handle?: unknown } | null | undefined)?.document_handle;
     const notValidated = `${operationId.replaceAll("_", " ")} did not validate the audit.`;
     // AskRigor#431: an audit whose source doesn't match the acquired document says which check failed and the values
@@ -5407,6 +5648,11 @@ async function invokeOpenFullTextMcp(
     const code = (result.body as { error?: { code?: unknown } } | null | undefined)?.error?.code;
     const guidance = typeof code === "string" ? AUDIT_ROUTE_REFUSAL_GUIDANCE[code] : undefined;
     const diagnosticCode = openFullTextActionErrorSchema.shape.error.shape.code.safeParse(code);
+    if (operationId === "continue_open_full_text" && code === "open_full_text_not_fully_read") {
+      return { isError: true, content: [{ type: "text",
+        text: "Finish the remaining text pages without study_checks, then use the same handle to request the comparison." }],
+        _meta: { "askrigor/errorCode": code } };
+    }
     return {
       content: [{
         type: "text",
@@ -5452,17 +5698,38 @@ async function invokeOpenFullTextMcp(
   // after the reading's words and the study map's shape, and again as structuredContent.audit_limits_guidance for an
   // app that hands its model only the structured result (audit-limits.ts).
   const auditGuidance = auditLimitsResultNote(receipt, researchReceiptSecretFromEnv(), !gemini);
+  const auditOutput = result.body as { status?: string; audit_receipt?: Parameters<typeof decisionMapResultNote>[0] };
+  const decisionGuidance = auditOutput.status === "source_linked_study_audit_validated" ||
+    auditOutput.status === "source_linked_review_audit_validated" ? decisionMapResultNote(auditOutput.audit_receipt) : "";
+  const mapName = auditOutput.status === "source_linked_study_audit_validated" ? "analysis_decision_map"
+    : auditOutput.status === "source_linked_review_audit_validated" ? "review_decision_map" : undefined;
+  const decisionHint = decisionMap && mapName !== undefined && !auditOutput.audit_receipt?.[mapName]
+    ? (mapName === "review_decision_map"
+      ? "For material analysis choices, add later_inputs.review_decision_map beside the ordinary review audit: "
+      : `For material analysis choices, the audit can include ${mapName} in a complete later_inputs.audit: `) +
+      "map_version 1.0, scope, targets, decision_nodes, constraints, pipelines, results_matrix, dependence_assessment, " +
+      "validation_manifest and universe_coverage, with analyst provenance and evidence blocks from the document. Omit it for routine audits."
+    : "";
+  // Some clients hand their model only structuredContent. Render the same next step and reading note once here,
+  // preserving the existing conditions (including the free-route-first rule) and the text's ordering.
+  const fullTextGuidance = (failedLead ? failureText : "") + (completedLead ? ` ${OTHER_FULL_TEXT_ROUTE}` : "") +
+    openFullTextReadingNote(receipt, !gemini) + partialReadingNote(operationId, result.body, !gemini) + studyMapShape +
+    (studyChecksEnabled && operationId === "acquire_open_full_text" && auditOutput.status === "full_text_available"
+      ? " " + STUDY_CHECK_GUIDANCE : "");
   return withResearchReceipt({
     content: [{
       type: "text",
       text: `${operationId.replaceAll("_", " ")} completed.` +
-        ((result.body as { access_boundary?: string; acquisition_state?: string }).acquisition_state === undefined ? "" : ` ${(result.body as { access_boundary?: string }).access_boundary ?? ""}`) + (failedLead
-        ? failureText : "") + (completedLead ? ` ${OTHER_FULL_TEXT_ROUTE}` : "") + openFullTextReadingNote(receipt, !gemini) +
-        studyMapShape + (auditGuidance === "" ? "" : ` ${auditGuidance}`)
+        ((result.body as { access_boundary?: string; acquisition_state?: string }).acquisition_state === undefined ? "" : ` ${(result.body as { access_boundary?: string }).access_boundary ?? ""}`) + fullTextGuidance +
+        (auditGuidance === "" ? "" : ` ${auditGuidance}`) +
+        (decisionGuidance === "" ? "" : ` ${decisionGuidance}`) + (decisionHint === "" ? "" : ` ${decisionHint}`)
     }],
     structuredContent: {
       ...result.body as Record<string, unknown>,
-      ...(auditGuidance === "" ? {} : { audit_limits_guidance: auditGuidance })
+      ...(fullTextGuidance === "" ? {} : { full_text_guidance: fullTextGuidance.trim() }),
+      ...(auditGuidance === "" ? {} : { audit_limits_guidance: auditGuidance }),
+      ...(decisionGuidance === "" ? {} : { decision_map_guidance: decisionGuidance }),
+      ...(decisionHint === "" ? {} : { decision_map_hint: decisionHint })
     }
   }, receipt);
 }
@@ -5474,6 +5741,19 @@ async function invokeOpenFullTextMcp(
 function openFullTextReadingNote(receipt: string | undefined, finalCheck: boolean): string {
   const note = receiptReadingNote(receipt, researchReceiptSecretFromEnv(), finalCheck);
   return note === "" ? "" : ` ${note}`;
+}
+
+/**
+ * W55 point 3 (owner answer 493): a reading of a full text that stops short of its end (coverage_receipt.exhausted
+ * false) names how a study cited after it was read, part of the text, once per result. A reading to the end signs its
+ * receipt, whose own sentence says so (openFullTextReadingNote).
+ */
+function partialReadingNote(operationId: string, body: unknown, finalCheck: boolean): string {
+  const coverage = (body as { coverage_receipt?: { document_handle?: string; exhausted?: boolean } } | null | undefined)
+    ?.coverage_receipt;
+  return (operationId === "acquire_open_full_text" || operationId === "continue_open_full_text") &&
+    coverage?.exhausted === false && coverage.document_handle !== undefined
+    ? ` ${readingResultNote(SOURCE_RESULT_WHEN.partial, "partial_text", finalCheck)}` : "";
 }
 
 const OPEN_FULL_TEXT_READER = createOpenFullTextExecutor();
@@ -5664,16 +5944,22 @@ export function registerTools(
         if ("error" in auth) return auth.error;
         const binding = geminiRunBinding(auth.subject);
         if (binding === undefined) return geminiCheckUnavailable("check_unavailable", "AskRigor’s final check is unavailable for this connection.");
-        return finalizeGeminiResearch(input, binding);
+        return finalizeGeminiResearch(input, binding, Date.now(), options.relevantInstructions === true);
       })));
       continue;
     }
     const recording = options.researchCallRecord === undefined || options.researchContributorAccessService === undefined
       ? undefined : researchCallRecordingOptions(options.researchCallRecord, options.researchContributorAccessService,
-        options.mcpSurface ?? "/mcp", inspectReminderEnabled(options.mcpSurface));
+        options.leanCatalog && (options.mcpSurface ?? "/mcp") === "/mcp" ? "/mcp/lean" : options.mcpSurface ?? "/mcp",
+        inspectReminderEnabled(options.mcpSurface));
     const handler = geminiCheck && isGeminiRunTool(operation.name)
       ? withGeminiRun(operation.name, operation.execute, options) : operation.execute;
     const execute = forTextClients(operation.name, handler, recording);
+    if (options.leanCatalog && (options.mcpSurface ?? "/mcp") === "/mcp") {
+      const lean = leanPublication(operation, execute);
+      register(operation.name, lean.config, withObservedToolResult(lean.withReference));
+      continue;
+    }
     register(operation.name, operation.mcpConfig, withObservedToolResult(options.mcpSurface === "/mcp/gemini" && operation.name !== "load_protocol"
       ? withGeminiFullProtocol(execute, options)
       : execute));
@@ -5722,7 +6008,9 @@ function withGeminiRun(tool: GeminiRunTool, execute: ResearchOperationHandler,
         return clientResultBytes(withGeminiReceipt(candidate, placeholder)) + reminderBytes;
       } });
     const body = result.structuredContent;
-    if (body === undefined) return result;
+    // An input correction names the query limits before any discovery route runs. It proves no search attempt.
+    if (body === undefined || (tool === "acquire_open_full_text" && result.isError === true &&
+        body.status === "invalid_input")) return result;
     const issued = Date.now();
     const freshToken = startsRun && result.isError !== true && body.ok === true && Array.isArray(body.index)
       ? issueGeminiRun(binding, issued) : undefined;
@@ -5819,7 +6107,12 @@ function collectResearchOperations(
       const sharedRuntimeOutputSchema = name === "finalize_research"
         ? finalizeResearchOutputSchema.extend({ evidence_explorer: evidenceExplorerPanelSchema.optional(),
           // W45 (plain-guidance.ts): runtime only, where ASKRIGOR_PLAIN_GUIDANCE holds.
-          other_providers: z.string().optional() })
+          other_providers: z.string().optional(),
+          owner_atlas_save: z.string().optional() })
+        : name === "load_protocol" ? publishedOutputSchema.extend({
+          loads: z.array(z.object({ protocol: protocolSchema, section: z.string() })).optional(),
+          selection_guide: z.string().optional(),
+        })
         : name === "manage_research_access" ? manageResearchAccessRuntimeOutputSchema
         : name === "submit_research_contribution" ? submitResearchContributionRuntimeOutputSchema
         : name === "review_research_contribution" ? researchContributionReviewRuntimeOutputSchema
@@ -5833,7 +6126,13 @@ function collectResearchOperations(
         : name === "fetch_clinical_trial" ? publishedOutputSchema.extend(CLINICAL_TRIAL_REGISTRATION_OUTPUT_SHAPE)
         : name === "search_europe_pmc"
           ? publishedOutputSchema.extend({ ...ALL_JOURNALS_OUTPUT_SHAPE, ...PUBMED_INSTEAD_OUTPUT_SHAPE })
+          : name === "validate_review_method_audit" ? reviewMethodAuditActionOutputSchema.extend({
+            ...RESEARCH_RECEIPT_OUTPUT_SHAPE, ...FULL_TEXT_GUIDANCE_OUTPUT_SHAPE, decision_map_guidance: z.string().optional(), decision_map_hint: z.string().optional(), decision_map_summary: decisionMapSummarySchema.optional()
+          })
           : name === STUDY_AUDIT_TOOL ? studyMethodAuditRuntimeOutputSchema
+          // W48 5.2: the table facts are runtime-only, like search_europe_pmc's fields above.
+          : name === "acquire_open_full_text" || name === "continue_open_full_text"
+            ? publishedOutputSchema.safeExtend({ ...TABLE_FACTS_OUTPUT_SHAPE, ...FULL_TEXT_GUIDANCE_OUTPUT_SHAPE })
             : publishedOutputSchema;
       const discoveryOutputSchema = DISCOVERY_OPERATION_NAMES.has(name)
         ? sharedRuntimeOutputSchema.safeExtend(INSPECT_REMINDER_OUTPUT_SHAPE)

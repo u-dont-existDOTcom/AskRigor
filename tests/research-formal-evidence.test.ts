@@ -85,6 +85,7 @@ import {
   researchReceipt
 } from "./helpers/research-session-fixtures.js";
 import { screeningSubmissionFor } from "./helpers/research-video-depth-fixtures.js";
+import { syntheticPdf } from "./helpers/synthetic-full-text.js";
 
 const SESSION_ID = `ars1_${"A".repeat(32)}`;
 const SECRET = "external-evidence-receipt-secret-32-bytes";
@@ -738,6 +739,52 @@ describe("controller-owned formal evidence frontier", () => {
         access_boundary: "Synthetic exact search found no copy." } }), unpaywallConfig: { email: "research@example.test" } });
     const next = await executeResearchSourceFullTextChain(formal, sourceId, executor);
     expect(next.sources.find(({ source_id }) => source_id === sourceId)!.full_text).toMatchObject({ status, public_copy_search });
+  });
+
+  it("stores the partial-primary diagnostic with long title variants and a PMC failure within the existing boundary cap", async () => {
+    const { acquireOpenFullText } = await import("@askrigor/sources");
+    const formal = selectAllStudies(await searchedFormal());
+    const source = formal.sources[0]!;
+    const doi = source.identity.doi!;
+    const pmcid = source.identity.pmcid!;
+    const epmcTitle = "Synthetic Europe PMC title variant: " + "generated long title words ".repeat(12);
+    const unpaywallTitle = "Synthetic Unpaywall title variant: " + "different long title words ".repeat(12);
+    const title = epmcTitle.slice(0, 300);
+    const secondTitle = unpaywallTitle.slice(0, 300);
+    const bytes = syntheticPdf(`DOI ${doi}\nMethods\nSynthetic partial methods.`);
+    const location = { pdf_url: "https://repository.example.test/partial.pdf", transport: "https" as const, host_type: "repository", version: "publishedVersion" };
+    const executor = createOpenFullTextExecutor({
+      acquire: (input) => acquireOpenFullText(input, { email: "research@example.test" }, {
+        searchEuropePmc: async () => okEnvelope({ provider: "europe_pmc", recordType: "europe_pmc_search_result",
+          accessStatus: "complete", returned: 1, pagination: { exhausted: true },
+          data: [{ source: "MED", id: "99901", doi, pmcid, title }] }),
+        fetchEuropePmcFullText: async () => errorEnvelope({ provider: "europe_pmc", recordType: "europe_pmc_full_text",
+          accessStatus: "error", code: "synthetic_failure", message: "Synthetic service failure", retryable: true,
+          httpStatus: 503, data: {} }),
+        unpaywallRuntime: {
+          resolve: async () => okEnvelope({ provider: "unpaywall", recordType: "open_access_location_resolution",
+            accessStatus: "metadata_only", returned: 1, pagination: { exhausted: true },
+            data: { doi, title: secondTitle, is_oa: true, oa_status: "green", full_text_lead_status: "open_location_available",
+              best_location: location, oa_locations: [location] } }),
+          fetchDocument: async (url) => ({ finalUrl: url, contentType: "application/pdf", bytes, contentLength: bytes.byteLength, redirects: [] })
+        }
+      }),
+      unpaywallConfig: { email: "research@example.test" }
+    });
+    const next = researchFormalEvidenceStateSchema.parse(await executeResearchSourceFullTextChain(formal, source.source_id, executor));
+    const stored = next.sources.find(({ source_id }) => source_id === source.source_id)!.full_text;
+    expect(stored).toMatchObject({ status: "BLOCKED_RETRYABLE", acquisition_state: "PRIMARY_OA_ROUTES_EXHAUSTED",
+      unseen_content_used_as_evidence: false, synthesis_lock: "fail" });
+    const boundary = stored.access_boundary!;
+    expect(title).toHaveLength(300);
+    expect(secondTitle).toHaveLength(300);
+    expect(boundary).toContain(title);
+    expect(boundary).toContain(secondTitle);
+    expect(boundary).toContain("At least one route returned partial text");
+    expect(boundary).toContain(`Europe PMC's full-text service failed for ${pmcid} (HTTP 503)`);
+    expect(boundary.indexOf("At least one route returned partial text")).toBeLessThan(boundary.indexOf("Europe PMC's full-text service failed"));
+    expect(boundary).not.toContain("A different public copy can be passed");
+    expect(boundary.length).toBeLessThanOrEqual(2_000);
   });
 
   it("checkpoints only the public-copy search summary after checking queries in memory", async () => {

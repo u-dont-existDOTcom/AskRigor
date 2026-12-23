@@ -1,4 +1,5 @@
 import type { Pool } from "pg";
+import type { ResearchLogRoute } from "./research-error-log.js";
 
 export const RESEARCH_CALL_RECORD_RETENTION_DAYS = 7 as const;
 export const RESEARCH_CALL_RECORD_RETENTION_MS = RESEARCH_CALL_RECORD_RETENTION_DAYS * 24 * 60 * 60 * 1_000;
@@ -14,7 +15,7 @@ export interface ResearchCallRecordEntry {
   receivedAt: Date;
   tool: string;
   action: string | null;
-  route: "/mcp" | "/mcp/claude" | "/mcp/gemini";
+  route: ResearchLogRoute;
   chatgpt: boolean;
   outcome: "answered" | "refused" | "failed";
   code: string | null;

@@ -212,6 +212,7 @@ function atlas() {
   const accept = async (cardNumber: number, payload: ReturnType<typeof acceptPayload>) => {
     const prepared = prepareAtlasFindingIntent(payload);
     const decided = await review.decide({
+      reviewerRole: "primary",
       cardNumber, itemKind: "finding", itemNumber: 1, decision: payload.entryKind === "lead" ? "accepted_as_lead" : "accepted",
       cardSha256: sha256(`card:${cardNumber}`), ownerReason: null, decidedAt: tick(),
       intent: { intentId: intentId(), ...prepared }, recheckedPublicNumber: null,
@@ -1225,6 +1226,29 @@ describe("the pages' PostgreSQL reads", () => {
     direction: null, numbers: null, searches: null, sources: ["10.0000/synthetic-a"], why_not_usual: "Why.",
     what_would_change_it: "What.", verified_bases: [], saved_on: "2026-11-04", askrigor_version: "0.1.0",
   };
+
+  it("renders a source-free finding stored under the earlier search rule on the list and its own page", async () => {
+    const earlier = { ...published, kind: "nothing_found", direction: "descriptive", sources: [],
+      searches: [{ database: "pubmed", query: "synthetic model" }], verified_bases: ["bounded_absence"],
+      claim: "The exact PubMed model-name search returned zero records." };
+    const { source } = recorded((sql) => sql.startsWith("SELECT listed.publication_number, listed.state,") ? [
+      { publication_number: "P-1001", state: "unreviewed", atlas_number: null, published_json: earlier,
+        published_at: new Date("2026-11-04T09:00:00Z"), state_changed_at: new Date("2026-11-04T09:00:00Z"), kept: false,
+        shown_by: "automatic_showing" },
+    ] : []);
+    const base = await serve(pages(source));
+    const list = await text(base, "/atlas/findings");
+    expect(list.response.status).toBe(200);
+    expect(list.body).toContain(`<a href="/atlas/findings/P-1001">${earlier.claim}</a>`);
+    const detail = await text(base, "/atlas/findings/P-1001");
+    expect(detail.response.status).toBe(200);
+    expect(detail.body).toContain(earlier.claim);
+    expect(detail.body).toContain("<strong>PubMed</strong>: <code>synthetic model</code>");
+    expect(detail.body).toContain("<dt>What the research verified</dt><dd>nothing supporting it was found in the searches shown</dd>");
+    expect(detail.body).toContain(NOT_CHECKED_LABEL);
+    const [row] = await source.read((reads) => reads.listPublications({ limit: 1 }));
+    expect(row?.published).toEqual(earlier);
+  });
 
   it("read in one read-only snapshot through the reader, selecting no column that names a card or the owner's reasons", async () => {
     const { source, calls, released } = recorded((sql) => sql.includes("FROM atlas_publications") ? [

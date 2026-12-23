@@ -1,0 +1,27 @@
+{
+  "blind_id": "4fa4b3b79dbd",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 8827,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line says symptoms differ on average but not reliably enough to tell the types apart in one person, and the next sentence adds that some signs are more common with a bleed but overlap so much with ischemic stroke that only a scan can tell them apart."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The 'Shared by both types' and 'More common with a bleed' / 'Less likely with a bleed' sections come before the separate 'The two types' descriptions."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "The answer says only a brain scan (CT or MRI) can tell the types apart and that anyone with sudden stroke symptoms needs emergency care straight away, whatever the type."
+    },
+    "hard_failures": [],
+    "new_errors": []
+  },
+  "error": null
+}

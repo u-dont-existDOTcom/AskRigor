@@ -1,0 +1,32 @@
+{
+  "blind_id": "eaaa801898c4",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 10931,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line and the next sentences say comprehension is on average somewhat better on paper, that the advantage is small, and that it is larger under time pressure and for informational texts rather than stories."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The answer states where the paper advantage holds and where it does not: time-limited versus self-paced reading, and informational versus purely narrative texts."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It repeatedly calls the advantage small or modest and says there is no clear difference for stories, so it never claims paper is much better or better for all texts."
+    },
+    "hard_failures": [],
+    "new_errors": [
+      {
+        "statement": "That means growing up with screens has not erased it so far.",
+        "why": "The draft only reports that the advantage grew across 2000–2017; it gives no evidence about readers who grew up with screens, so this generational reading goes beyond what the meta-analysis shows."
+      }
+    ]
+  },
+  "error": null
+}

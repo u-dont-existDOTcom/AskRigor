@@ -28,7 +28,7 @@ export interface SignInLogFacts {
     offlineAccess: boolean;
   };
 }
-export type ResearchLogRoute = "/mcp" | "/mcp/claude" | "/mcp/gemini";
+export type ResearchLogRoute = "/mcp" | "/mcp/claude" | "/mcp/gemini" | "/mcp/lean";
 
 export type ResearchErrorLogApp = typeof RESEARCH_ERROR_LOG_APPS[number];
 export type ResearchErrorLogKind = typeof RESEARCH_ERROR_LOG_KINDS[number];

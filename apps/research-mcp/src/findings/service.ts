@@ -3,7 +3,7 @@ import { atlasBasisFromReceipt,
 } from "./card.js";
 import { createHash, createHmac } from "node:crypto";
 
-import { researchUseNoticeCovered, type HeldYouTubeFindingsStore } from "@askrigor/evidence-repository";
+import { researchUseNoticeCovered, type AtlasPublicationView, type HeldYouTubeFindingsStore } from "@askrigor/evidence-repository";
 
 import { GitHubApiError } from "../lessons/github-app.js";
 import type { LessonAttemptLimiter } from "../lessons/rate-limit.js";
@@ -35,6 +35,7 @@ import {
   withoutYouTubeLinks,
   type FindingsCard,
   type StoredFindingsCard,
+  type SavedNonpublicationReason,
   type VerifiedBasis
 } from "./card.js";
 import {
@@ -64,7 +65,17 @@ export interface FindingsSaveContext {
    * is saved when the account accepted the current notice. Never stored with the card.
    */
   account?: FindingsSaveAccount;
+  /** Only for this final check. Never serialized with a card or its receipt. */
+  onOmitted?: (cardId: string, positions: readonly number[]) => void;
+  onPublication?: (cardId: string, findings: readonly SavedPublication[]) => void;
 }
+
+/** No card hash, private hold reasons or finding text leaves the publisher. */
+export type SavedPublication = {
+  /** Position in the checked card before any findings were left out. */
+  position: number;
+} & ({ state: AtlasPublicationView["state"]; publicationNumber: string }
+  | { state: "not_published"; reason: SavedNonpublicationReason });
 
 /** What the Atlas reads of the saving account, all exact: its mode and the notice it accepted. */
 export interface FindingsSaveAccount {
@@ -81,6 +92,8 @@ export interface SavedFindingsCard {
   issueNumber: number;
   /** created: the save is the card's own record (a retry of it included); existing: a later save on an open card. */
   kind: "created" | "existing";
+  /** Reporting only: the original card belongs to this research thread. */
+  ownExistingCard?: true;
   /** Whether the card the save landed on carries the set-aside label. */
   setAside: boolean;
   /** The cards of the same research thread this save replaced. */
@@ -93,6 +106,9 @@ export interface SavedFindingsCard {
    * waits. Read from the receipt at the save and never stored with the card.
    */
   safetyClaimFindings?: readonly number[];
+  /** Receives committed rows only. The save never waits for publication. */
+  onPublished?: (rows: readonly AtlasPublicationView[]) => void;
+  onNotPublished?: (rows: readonly { findingNumber: number; reason: SavedNonpublicationReason }[]) => void;
 }
 
 /** Publishes a saved card's findings in the Atlas (decision 171, section 4B); the save never waits for it. */
@@ -428,6 +444,10 @@ export class FindingsSaveService {
       // Owner answer 173: the findings the stored card leaves out are held apart from it, in the background.
       if (stored.findingsLeftOut > 0) {
         this.holdLeftOut(queued.issueNumber, cardSha256, now, input.findings_card, stored.kept, bases);
+        // A successful card save does not mean every item was in the saved card.
+        const omitted = input.findings_card.findings.flatMap((_, i) => stored.kept.includes(i) ? [] : [i + 1]);
+        try { context.onOmitted?.(publicFindingsCardId(queued.issueNumber), omitted); }
+        catch { /* Reporting can never undo a confirmed save. */ }
       }
       // Decision 171, section 4B: the card's findings are published right after the confirmed save. The answer never
       // waits for it, and a failure never changes the save's result: the owner retries it with publish_cards. The
@@ -441,10 +461,29 @@ export class FindingsSaveService {
           record,
           issueNumber: queued.issueNumber,
           kind: queued.kind,
+          ...(queued.ownExistingCard === true ? { ownExistingCard: true as const } : {}),
           setAside: queued.setAside,
           replacedCards: queued.replacedCards,
           account: context.account,
           ...(safetyClaimFindings === undefined ? {} : { safetyClaimFindings }),
+          ...(context.onPublication === undefined ? {} : {
+            onPublished: (rows: readonly AtlasPublicationView[]) => {
+              // A retry may return existing rows. Never attach another card's status or private fields.
+              const exact = rows.flatMap(({ cardNumber, cardSha256: digest, findingNumber, state, publicationNumber }) => {
+                const original = stored.kept[findingNumber - 1];
+                return cardNumber === queued.issueNumber && digest === cardSha256 && original !== undefined
+                  ? [{ position: original + 1, state, publicationNumber }] : [];
+              });
+              context.onPublication?.(publicFindingsCardId(queued.issueNumber), exact);
+            },
+            onNotPublished: (rows: readonly { findingNumber: number; reason: SavedNonpublicationReason }[]) => {
+              const exact = rows.flatMap(({ findingNumber, reason }) => {
+                const original = stored.kept[findingNumber - 1];
+                return original === undefined ? [] : [{ position: original + 1, state: "not_published" as const, reason }];
+              });
+              context.onPublication?.(publicFindingsCardId(queued.issueNumber), exact);
+            },
+          }),
         });
       }
       return result({

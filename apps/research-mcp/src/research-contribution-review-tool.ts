@@ -321,7 +321,8 @@ export const researchContributionReviewOutputSchema = z.object({
   // Atlas phase 2: the findings actions' objects (design section 1).
   findings: atlasFindingsListSchema.optional(),
   card: atlasCardViewSchema.optional(),
-  atlas: atlasStatusSchema.optional(),
+  // The earlier-rule flag is private review metadata. Keep it off the published tool list.
+  atlas: atlasStatusSchema.omit({ earlierSearchRule: true }).optional(),
   checks: atlasChecksSchema.optional(),
   retry: atlasRetrySchema.optional(),
   // forget_card (decision 7): what was removed, and the steps left for the owner.
@@ -354,6 +355,7 @@ const sharedAnswerSummarySchema = z.object({
 
 /** The review tool's results as the server checks them: the published fields and the shared answers' (200a). */
 export const researchContributionReviewRuntimeOutputSchema = researchContributionReviewOutputSchema.safeExtend({
+  atlas: atlasStatusSchema.optional(),
   // Owner answers 229a and 231a: keep_for_research, show_on_pages and list_kept, runtime-only (owner answer 189a).
   kept: atlasKeptSchema.optional(),
   // Owner answer 229a: place_items and list_unplaced, runtime-only (owner answer 189a).
@@ -419,16 +421,16 @@ export function createResearchContributionReviewHandler(
     input: Record<string, unknown>,
     extra?: ResearchOperationExtra,
   ): Promise<CallToolResult> => {
-    const authError = authorizeOwnerReview(extra, options, input);
-    if (authError !== undefined) return authError;
+    const initial = authorizeOwnerReview(extra, options, input);
+    if (typeof initial !== "string") return initial;
     const request = researchContributionReviewRuntimeInputSchema.safeParse(input);
     if (!request.success) {
       return reviewError("invalid_request", `The owner-review request is invalid: ${issuesText(request.error)}`);
     }
     const parsed = request.data;
     // Recheck the parsed action as well: an input normalization must not widen a delegated grant.
-    const parsedAuthError = authorizeOwnerReview(extra, options, parsed);
-    if (parsedAuthError !== undefined) return parsedAuthError;
+    const reviewerRole = authorizeOwnerReview(extra, options, parsed);
+    if (typeof reviewerRole !== "string") return reviewerRole;
     if (isSharedAnswerReviewAction(parsed.action)) {
       return sharedAnswerReview(options.sharedAnswers, parsed.action, parsed.sharedAnswerId);
     }
@@ -472,7 +474,8 @@ export function createResearchContributionReviewHandler(
         parsed.action === "show_dossier_naming_living_person" || parsed.action === "read_dossier_privacy"
         ? options.atlas.dossierConflictReader?.() : undefined;
       return atlasToolResult(await options.atlas.review.run(
-        { ...parsed, action: parsed.action, ...(typeof reviewer === "string" ? { reviewer } : {}),
+        { ...parsed, action: parsed.action, reviewerRole,
+          ...(!DELEGATED_FINDINGS_REVIEW_ACTIONS.has(parsed.action) && typeof reviewer === "string" ? { reviewer } : {}),
           ...(dossierPrivacyReader === undefined ? {} : { dossierPrivacyReader }),
           ...(dossierConflictReader === undefined ? {} : { dossierConflictReader }) } as AtlasReviewRequest,
         options.atlas.providers(),
@@ -623,8 +626,8 @@ function reviewAidText(proposal: ResearchContributionReviewView): string {
   return parts.length === 0 ? "" : ` ${parts.join(" ")}`;
 }
 
-// The additional grant covers the private findings queue and actual review decisions, not general
-// owner administration, raw shared answers, canonical proposals, arbitrary publication or erasure.
+// The additional grant covers the five findings actions on every card, including the owner's own cards.
+// General owner administration, raw shared answers, canonical proposals, arbitrary publication and erasure stay excluded.
 const DELEGATED_FINDINGS_REVIEW_ACTIONS = new Set([
   "list_findings", "inspect_finding", "accept_finding", "edit_finding", "reject_finding",
 ]);
@@ -632,7 +635,7 @@ function authorizeOwnerReview(
   extra: ResearchOperationExtra | undefined,
   options: ResearchContributionReviewToolOptions,
   request: Record<string, unknown>,
-): CallToolResult | undefined {
+): CallToolResult | "primary" | "findings_only" {
   const authInfo = extra?.authInfo;
   if (
     authInfo === undefined || authInfo.expiresAt === undefined ||
@@ -669,7 +672,7 @@ function authorizeOwnerReview(
       "This is an Auth0 API/client-grant configuration issue, not a sign-in failure. Do not reconnect or retry " +
       "authorization: the maintainer must verify the API permission and the ChatGPT client's user-delegated grant first.");
   }
-  return undefined;
+  return delegated ? "findings_only" : "primary";
 }
 
 function successfulResult(

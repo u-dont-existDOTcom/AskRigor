@@ -34,7 +34,7 @@ Five independent random 32-byte hexadecimal passwords live only in:
 - /opt/askrigor/secrets/research-access-password
 - /opt/askrigor/secrets/research-review-password
 
-Both host files are root-owned, group 70, mode 0440 so the non-root PostgreSQL
+These five host files are root-owned, group 70, mode 0440 so the non-root PostgreSQL
 process can read the Compose bind-mounted secrets without making them
 world-readable. The evidence-gap role has `SELECT`, `INSERT`, and `UPDATE`
 only on `living_evidence.evidence_gap_submissions`; it has no access to other
@@ -548,12 +548,26 @@ research (`docs/research-contributor-access.md`), so it does most while `ASKRIGO
 value, or none, is off. Nothing is stored and no tool list changes; setting it to `off` (or removing it) and recreating
 the service is the rollback.
 
+W48 table figures (draft, owner answer 516a). Set `ASKRIGOR_TABLE_FACTS` in `runtime.env` and recreate `research-mcp`.
+The default is `off`. Mode `dev` enables development accounts. Mode `trial` enables a development account during its
+`tableFacts` test window. Other values, including `on`, act as off. An enabled paper read indexes JATS or admitted HTML
+table cells and warns about a printed percentage outside its count’s rounding band. Both paper-reading tools accept
+`later_inputs.table_figures` for arithmetic on named cells. The index expires with the document handle. To roll back,
+set the switch to `off` and recreate the service. See `docs/table-facts.md`.
+
 <a id="inspect-reminder"></a>Owner answer 472a (5 December 2026): set `ASKRIGOR_INSPECT_REMINDER=enabled` in `runtime.env` and recreate
 `research-mcp` to turn on the reminder on discovery tools for active accounts on `/mcp` and `/mcp/claude` that have
 no inspect in the last hour. Unset, `off`, and every other value leave it off. Each extra lookup may delay the reply by
 up to 300 ms. A failed or timed-out lookup gives the ordinary discovery result. Inspect waits up to 300 ms for its
 record to be written, then can reply while the write finishes. To roll back, remove the setting or set it to `off`
 and recreate `research-mcp`. The switch requires no migration or tool-list refresh.
+
+Owner answer 482c (9 December 2026; released 17 December 2026, `trial` in production under owner answer 532 2a):
+`ASKRIGOR_HEALTH_DECLARATION` in `runtime.env`, `off` (the default, and any other value), `trial`, `dev` or `on`, then recreate `research-mcp`. Where it holds, `inspect` asks the
+AI whether the research target touches health or safety, the registration's receipt signs the answer, and the final
+check leaves the health-only declarations out of research declared outside health and safety (`docs/final-check.md`);
+AskRigor's own planning call opens its rubric for questions in any field. Nothing is stored and no tool list changes;
+setting it to `off` (or removing it) and recreating the service is the rollback.
 
 Optional, off by default, the owner's decision (Codex's final check): `ASKRIGOR_DOSSIER_PRIVACY_READING=on` in
 `runtime.env` has every dossier read for personal details before it is stored
@@ -1112,9 +1126,12 @@ quick-answer test with the setting on (owner answer 490a with 2b, 10 Dec 2026):
 a finding the final check tied to a safety claim the answer declared, and every
 finding of a card whose tie can't be told (its safety list left out, cut short,
 sent in `later_inputs` or not found in the answer, or a final check from before the tie was signed).
-Leave it unset, which is off, for now: it goes on only once the later release
-that marks an unconfirmed claim about a named person "Unverifiable" (the owner,
-19 Nov 2026, 353b and 356a) has shipped and has read the findings already shown.
+It was to go on only once the later release that marks an unconfirmed claim
+about a named person "Unverifiable" (the owner, 19 Nov 2026, 353b and 356a) had
+shipped and read the findings already shown. That release shipped on 21 Nov 2026,
+and the setting went on in production on 15 Dec 2026 (owner answer 525.1a, which
+also keeps a card with its safety list left out waiting:
+`../../docs/audits/2026-12-15-owner-answer-525-1a-settings-production-release.md`).
 With it off, a save publishes exactly as before: kept for the quick-answer test,
 off every list, with its own page and in the research lookup. Findings that
 name a living person are published like any other (352b); nothing holds them.
@@ -1565,6 +1582,46 @@ real timer-triggered acceptance are preserved in
 `../../docs/audits/2026-09-01-promotion-scheduler-production-release.md` and its
 machine JSON.
 
+## Dossier privacy history and zero-record searches (0071 and 0072)
+
+After migration and before serving traffic, rerun the reviewed role provisioners
+in the database service. Verify that the access role can execute
+`dossier_privacy_history(text, text, text, jsonb)` from
+`provision-research-access-role.sh` and the review role can execute
+`erase_dossier_privacy_history(text)` from `provision-research-review-role.sh`.
+A missing review grant stops `forget_card` for a known thread. The dossier and
+its marks remain together because their erasure is one SQL statement.
+Earlier decision, publication and held-finding changes may already have
+committed. GitHub cleanup has yet to start and the named card still identifies
+the thread. Restore the grant, retry the same card and verify completion.
+
+A new source-free search acceptance requires the signed zero-record basis
+at the acceptance check, when the review tool prepares the intent, and when
+the review store validates the write. Keep writes on that path. The canonical
+writer (`prepareStoredAtlasIntent`) checks stored structure, kind, number
+and payload hash. It does not recheck zero-record proof. A structurally
+valid, hash-matching intent inserted outside that path can therefore be
+applied under the earlier rule, even if inserted today.
+
+The intent timestamp records creation, not which writer admitted it.
+Deployments can overlap and old intents can be retried. A date cut-off
+could strand a valid earlier intent or accept a backdated one. Historical
+records retain their actual evidence. No proof is inferred or backfilled.
+
+Once an intent, version, held finding or publication contains
+`zero_record_search`, the previous image cannot decode that evidence.
+A rollback to it can break inspection, lists and removals. Keep both the
+evidence and the widened constraints. Use a reviewed image that understands
+the new basis for recovery, or fix forward. Migration 0072 alone adds no
+basis to historical rows.
+
+The previous image also leaves private refusal marks behind. Its `forget_card`
+does not erase marks written by this version, and it never clears expired
+marks. The 24-hour window limits which marks a history lookup returns.
+Cleanup runs on a history lookup by a compatible image. Use a recovery image
+that erases marks on forget and clears expired marks. If the previous image
+handled any forget requests, reconcile those threads before resuming saves.
+
 ## Failure and rollback
 
 - Reader timeout, database unavailability, corrupt record, stale freshness,
@@ -1583,6 +1640,21 @@ machine JSON.
   research closed; it does not restore anonymous access. Retain account and
   proposal rows for explicit review/deletion rather than deleting them during
   code rollback.
+- To roll back to a build before migration 0060, run the previous build's
+  `provision-research-review-role.sh` to restore EXECUTE for
+  `askrigor_research_review` on `inspect_atlas_cards(integer[])` and the
+  11-argument `decide_atlas_card_item` before starting the old service.
+  Before restarting, also run this as the migrator in `askrigor_living_evidence`.
+  The previous script leaves these three grants in place.
+
+  ```sql
+  REVOKE EXECUTE ON FUNCTION living_evidence.inspect_atlas_cards_with_role(integer[]),
+    living_evidence.decide_atlas_card_item_with_role(
+      integer, text, integer, text, text, text, timestamptz, uuid, jsonb, text, text, text, text),
+    living_evidence.atlas_published_positions(text[])
+  FROM askrigor_research_review;
+  ```
+
 - An image rollback below a free contributor notice that accounts have
   accepted holds that notice's account rows first and restores them once the
   newer image serves again: `research-use-notice-v4-hold.sql` and
@@ -1598,19 +1670,154 @@ machine JSON.
   host loses the database changes since the last daily copy and everything that
   copy does not hold (listed in that section).
 
-### Research error log (owner answers 432 and 433a)
+### Research error log (owner answers 432, 433a and 438a)
 
-Run migration `0045_research_error_log` before starting the image that writes the log. Run the research-access role provisioner after migration. The runtime can insert rows and delete expired rows using the timestamp, and it can update the account preference. The maintainer's read capability uses a separate restricted login that inherits the `askrigor_error_log_reader` group role. If the role did not exist at migration time, create the NOLOGIN role and grant it schema USAGE and SELECT on `living_evidence.research_error_log` using the database administrator. Reserve membership for maintainers.
+Run migration `0045_research_error_log` before starting the image that writes the
+log. The research-access role provisioner below grants the runtime permission
+to insert rows, delete expired rows using the timestamp, and update the account
+preference.
 
 The Atlas account page offers **Keep my failed searches**. The existing `ASKRIGOR_DEV_ACCOUNT_KEYS` starts those accounts on. `ASKRIGOR_KEEP_FAILED_SEARCHES_DEFAULT` is off by default and accepts `enabled`. Explicit account preferences take priority. Release the approved privacy wording with the writer and set the effective date at release.
 
-Set `ASKRIGOR_ERROR_LOG_READER_DATABASE_URL` in the maintainer's host-side environment. Pass the reader two UTC timestamps.
+**Review before activation.** The optional maintainer provisioning below reconciles the shared reader group's
+grants. It restores the original error-log SELECT (0045, unconditional after the prerequisite migration), and
+restores the full-call-log SELECT and four read-only research-record function signatures only as their migrations
+become available (0054 and 0055).
+The hosted contributor-access PostgreSQL acceptance provisions the actual maintainer login and checks those
+readers on a disposable database; verify its result on the reviewed release candidate before activation.
+Keep the coordinator's two-mode container separate from the interactive terminal reader.
+
+Install the reviewed `provision-research-access-role.sh` and Compose overlay at
+the host paths under Reversible activation. Export `ASKRIGOR_RESEARCH_IMAGE`
+with the exact reviewed image, then run the following as root after migration.
+Replacing a single-file bind source can leave the running container on the old
+file. If the checksums differ, the command recreates only the PostgreSQL
+service, waits for health, and checks the mount again before provisioning. Plan
+for a brief database interruption if recreation is needed. The maintainer
+password file is generated once and reused on retry. Keep it out of the runtime
+environment and other services' mounts.
+
+The off-server locked copy (owner decision 508, #679) must include this
+root-only maintainer password as its seventh listed file. Merge this maintainer
+change before #679, which carries the matching backup/restore allowlist,
+manifest-count checks and runbook. Do not activate the off-server copy until
+this password is provisioned and the combined release candidate's real
+invented-data rehearsal has passed. No broader secrets-directory copy is needed.
 
 ```sh
-./node_modules/.bin/tsx scripts/read-research-error-log.mts 2026-11-28T00:00:00Z 2026-11-29T00:00:00Z
+(
+  set +x
+  set -eu
+  umask 077
+  db_compose() {
+    docker compose --project-name askrigor \
+      -f /opt/askrigor/compose.yaml -f /opt/askrigor/compose.living-evidence.yaml "$@"
+  }
+  provisioner=/usr/local/bin/provision-research-access-role
+  host_sum=$(sha256sum /opt/askrigor/living-evidence/provision-research-access-role.sh)
+  mounted_sum=$(db_compose exec -T living-evidence-postgres sha256sum "$provisioner" </dev/null)
+  if [ "${mounted_sum%% *}" != "${host_sum%% *}" ]; then
+    db_compose up --detach --no-deps --force-recreate --pull never \
+      --timeout 60 --wait --wait-timeout 120 living-evidence-postgres
+    mounted_sum=$(db_compose exec -T living-evidence-postgres sha256sum "$provisioner" </dev/null)
+    if [ "${mounted_sum%% *}" != "${host_sum%% *}" ]; then
+      echo 'The mounted research-access provisioner differs from the installed host script' >&2
+      exit 1
+    fi
+  fi
+  db_compose exec -T living-evidence-postgres "$provisioner" </dev/null
+
+  password_file=/opt/askrigor/secrets/research-error-log-maintainer-password
+  if [ ! -e "$password_file" ]; then
+    temporary_password=$(mktemp "${password_file}.XXXXXX")
+    trap 'rm -f -- "$temporary_password"' EXIT
+    openssl rand -hex 32 > "$temporary_password"
+    chown root:root "$temporary_password"
+    ln -T -- "$temporary_password" "$password_file"
+  fi
+  test ! -L "$password_file"
+  test "$(stat -c '%u:%g:%a' -- "$password_file")" = '0:0:600'
+  db_compose exec -T living-evidence-postgres "$provisioner" --error-log-maintainer < "$password_file"
+)
 ```
 
-The script returns counts per UTC day, tool, error kind, source, app and outcome, plus the entries in the window. It uses a read-only snapshot and excludes expired rows. Use the terminal output for diagnosis and avoid capturing it in shared logs, reports or backups. Verify every configured logical database backup adds `--exclude-table-data=living_evidence.research_error_log` and check that volume snapshots and database statement logging exclude row payloads. The table is unlogged so WAL and PostgreSQL physical backups omit its contents. If rolling back to an image without the sweep, stop the writer and empty `living_evidence.research_error_log` using the database administrator. Keep the nullable account preference column. Verify expiry and role isolation before accepting the release.
+The provisioner gives `askrigor_error_log_maintainer` one inherited membership in
+the NOLOGIN `askrigor_error_log_reader` role and gives that role schema USAGE and
+SELECT on `living_evidence.research_error_log` and, if present, `research_full_call_log`, plus EXECUTE on the
+four research-record reading functions named below. It does not grant access to the underlying record tables.
+On this dedicated cluster it also
+removes PUBLIC connections to the `postgres` and `template1` maintenance
+databases and PUBLIC access to the large-object creation functions and both
+`pg_logical_emit_message` overloads in the application database. Continue using
+`askrigor_migrator` for database administration. Before accepting the release,
+verify the reader's SELECT and prove that application DML, persistent and
+temporary object creation, large-object creation, and both logical WAL message
+functions are denied in an explicit `READ WRITE` transaction. Verify that the
+login cannot read the account table or connect to the maintenance databases.
+
+Owner answer 533 2b keeps the coordinator Unix account as root. The fixed reader
+command is a convenience for using the read-only database login, not an access
+limit on the coordinator: root can read its password and has general host access.
+Install the reviewed `read-research-error-log.sh` as root-owned mode `0555` at
+`/opt/askrigor/living-evidence/read-research-error-log.sh`. Keep the password
+root-only, and keep the script's parent directories, both Compose files and their
+referenced configuration, `/opt/askrigor/.env` if present, and the image selector
+writable only by the host administrator. Bind `/opt/askrigor/living-evidence-image.env`
+to the exact reviewed image before running either reader. The
+`askrigor-error-log-coordinator` group and reviewed
+`askrigor-error-log-maintainer.sudoers` rule are optional for a future non-root
+coordinator account; do not create the group or install the rule for this release.
+
+From a fresh root coordinator session, verify that a date window works and an
+attempted Compose option such as `--entrypoint` is rejected by the fixed reader
+command. For private fault diagnosis, pass two UTC timestamps. The command starts a one-shot container on the private
+database network with the root-only password bind. It returns the counts and
+entries in a read-only snapshot that excludes expired rows. Keep that terminal
+output out of shared logs, reports and backups.
+
+```sh
+/opt/askrigor/living-evidence/read-research-error-log.sh \
+  2026-11-28T00:00:00Z 2026-11-29T00:00:00Z
+```
+
+For the daily bug checker, install the reviewed
+`write-research-error-log-weekly.sh` as root-owned mode `0555` under
+`/opt/askrigor/living-evidence/` and the reviewed
+`askrigor-research-error-log-weekly.service` and `.timer` under
+`/etc/systemd/system/`. Start the service once, verify the resulting file and
+then enable the timer and verify its next run.
+
+```sh
+systemctl daemon-reload
+systemctl start askrigor-research-error-log-weekly.service
+stat -c '%U:%G %a %y %n' /var/lib/askrigor-research-error-log/weekly-counts.json
+systemctl enable --now askrigor-research-error-log-weekly.timer
+systemctl list-timers askrigor-research-error-log-weekly.timer
+```
+
+The timer runs Mondays UTC. It passes `--weekly`, which queries only counts
+over the preceding 168 hours, grouped by UTC day, tool, outcome, kind, source and
+app. It replaces `/var/lib/askrigor-research-error-log/weekly-counts.json`
+atomically on success, with owner `root:root` and mode `0600`. The coordinator
+uses `/opt/askrigor/living-evidence/read-research-error-log.sh --weekly` as root
+to read that exact report. The command prints its modification time on stderr
+and the aggregate JSON on stdout. Check that the report is from the expected
+weekly run before copying only the JSON to `askrigor/weekly-error-log-counts.json`
+in the private GitHub input already configured for the daily bug checker. If no
+private input is configured, retain the file on the server until the routine has
+one. Delivery uses a manual copy because the server's documented GitHub
+credentials have separate repository and purpose boundaries.
+
+Verify expiry, `--exclude-table-data=living_evidence.research_error_log` on
+configured logical backups, and that volume snapshots and database statement
+logging exclude row payloads. The table is unlogged so WAL and PostgreSQL
+physical backups omit its contents. To suspend 438a, stop and disable the
+weekly timer, remove the optional non-root coordinator sudoers rule if installed,
+then set the maintainer role `NOLOGIN` and terminate any open sessions for that
+exact role as the database administrator. Retain the root-only password and report. If
+rolling back to an image without the sweep, stop the writer and empty
+`living_evidence.research_error_log` using the database administrator. Keep
+the nullable account preference column.
 
 
 #### Sign-in diagnostics and full call log (owner decision, 5 December 2026)
@@ -1622,7 +1829,7 @@ have no direct SELECT, INSERT or DELETE grant on research_full_call_log. The tri
 turns the preference off or research access is revoked. Revocation clears a saved on choice and preserves a saved off
 choice. An ordinary account must opt in again after accepting research access again.
 
-PR #556's dedicated maintainer-login provisioning is not in this draft. If that provisioning is still absent, the
+If dedicated maintainer provisioning has not run, the
 database administrator must create the NOLOGIN role askrigor_error_log_reader if needed and the separate LOGIN
 askrigor_error_log_maintainer if needed. Set or rotate its password using a root-only file and a protected
 administrative session. The login inherits only askrigor_error_log_reader. Give the login CONNECT on the database,
@@ -1631,14 +1838,14 @@ living_evidence.research_full_call_log. The login must have no write grants, mem
 roles, or access to account tables. If the roles are made after migration, apply both table grants explicitly.
 Check these privileges before allowing a reader session.
 
-Run the reviewed reader on the authorized host terminal with ASKRIGOR_ERROR_LOG_READER_DATABASE_URL for that
+Run `./node_modules/.bin/tsx scripts/read-research-error-log.mts` on the authorized host terminal with ASKRIGOR_ERROR_LOG_READER_DATABASE_URL for that
 login. Its original FROM_UTC TO_UTC mode includes anonymous sign-in facts and counts. Each group reports the smallest,
 median and largest whole minutes past expiry when available. For the private log, pass
 full ACCOUNT_KEY_OR_REFERENCE FROM_UTC TO_UTC, using the exact 64-digit account key or its unique 12-digit
 reference. Full rows require an interactive terminal. The reader marks days that reached the cap before those rows.
 The cap is 200 rows per ordinary opted-in account per UTC day and 2,000 per developer account per UTC day.
-Each payload is at most 256 KiB. If a future #556 wrapper is installed, leave its weekly
-output anonymous and use the terminal mode for the full log. Never redirect or forward full rows.
+Each payload is at most 256 KiB. Keep the coordinator's weekly output anonymous.
+Only the terminal reader supports full logs. Never redirect or forward full rows.
 
 Verify logical backups exclude table data for both tables. PostgreSQL physical backups omit unlogged contents.
 Raw database-volume snapshots can contain them and cannot be used as log-free backups. Ensure PostgreSQL logs do
@@ -1857,3 +2064,26 @@ The public privacy page is unchanged until the owner approves the final words. I
 > PROPOSED, NOT YET APPROVED: Each day, AskRigor's server sends a locked (encrypted) copy of its database, without the error log or the records of Google Gemini connections, to Backblaze in the EU, which normally deletes each copy within 14 days. With it goes a locked copy of the server's own keys and passwords, so that AskRigor can be rebuilt if its server is lost. Only AskRigor's owner holds the key that opens these copies. Something deleted from AskRigor can normally remain in them for up to 14 days after its deletion.
 
 Why each part stays true. "Normally" is there because Backblaze applies its deletion rule on its own schedule and does not promise when: as built, each copy is locked for 11 days, due to be hidden then, and due for deletion one day later, which leaves two days for Backblaze's background run. Owner step 11 checks this once, on day 15, for the first copies: a sample, not a watch on every copy. Something deleted is only in copies whose snapshot was taken before its deletion. Each of those is uploaded within its run's 3 hours and is due for deletion 12 days after its upload, so it is normally gone within 14 days of the deletion too. The owner deleting a copy early with the master key ([owner decision 508], 5a) only shortens this. "The error log" is the page's own name for the log it describes under "Operational metadata", and "the records of Google Gemini connections" are what its section "Connecting Google Gemini" says AskRigor keeps, so that section's "Expired records are deleted within an hour" stays true; the copy also leaves out the other two logs listed above, which the page does not describe. The second sentence is there because of [owner decision 508], 3c: the page elsewhere speaks of a "server-held" secret and key, and a reader may want to know that a locked copy of them now leaves the server. Place the sentence where it covers the whole database, for example under "Storage and retention", and replace the evidence-gap sentence quoted above with it or with a pointer to it. It also covers the retention promises the copies lengthen: the 7-day call record, the 90-day dispute messages, deleted research-record steps, withdrawn evidence-gap cases and deleted findings cards. Publish the wording, with its effective date, before install step 4 makes the first copy, and without the words "PROPOSED, NOT YET APPROVED".
+
+## Owner-requested Atlas dossiers (migration 0068)
+
+For the next regular release, apply the migration and provision the access
+role before changing the setting. The new owner table starts empty. Only
+the operator can designate an account in research_dossier_owner_accounts.
+Resolve the full key on the host from the authenticated owner's own record,
+cross-check the signed-in developer reviewer, and verify exactly one intended
+account. Never put a key in a commit or a log. The API has no enrollment
+action for this table.
+
+Use ASKRIGOR_PUBLIC_DOSSIERS=owner. The value enabled is the separate
+contributor-notice route. Verify the notice table remains empty, ordinary
+accounts keep their private workflow, a background save creates no public
+copy and a mismatched or outdated version fails. Use manage_research_access
+with inspect_own_dossier before publish_own_dossier on the exact selected
+version. Check the returned public URL, supervisor label and topic from a
+signed-out client. A hold is a separate result. For an older record lacking
+sizes or declarations, prepare a new checked revision before publication.
+
+Rollback by restoring the previous setting and restarting the service. Verify
+dossier routes are closed. The earlier image ignores the additive entry
+points. Leave saved research intact. Remove a designation if consent ends.

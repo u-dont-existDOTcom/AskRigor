@@ -1,5 +1,53 @@
 ## The Atlas and cards
 
+<a id="dossier-youtube-use"></a>
+
+**23 December 2026 · Check declared YouTube use before saving a dossier.**
+
+The owner chose to require this step before releasing the dossier changes.
+The AI declares what each conclusion used, however obtained. A signed result
+showing material makes a declaration due even when it led only to a paper.
+Using the independently read paper alone permits “none”. Any declared use
+refuses the dossier, including a conclusion about what remains unknown.
+The evidence rules still apply. Keep the spelling screen and signed comment
+holds alongside this check. No word list decides what a paraphrase means.
+
+<a id="owner-dossier-publication"></a>
+
+**20 December 2026 · When the owner asks to save research to the Atlas, publish the full deidentified dossier with the findings.**
+
+The owner clarified that “save it to the Atlas” includes the supporting
+research. This also applies to an explicit request after a private save. The
+owner has already reviewed the answer. Carry that decision through for the
+exact matching version and verify both the findings and the dossier on the
+public pages. Leave open leads as leads.
+
+The owner can publish only their own dossier through this path. Keep the
+general notice unchanged. A background save or a reviewer login on its own
+never authorizes publication. Retain the checks for personal details, claims
+about named living people, group sizes and conflicts. Report a hold and its
+reason. A private save receipt cannot confirm that a public page exists.
+
+<a id="dossier-privacy-recheck"></a>
+
+**20 December 2026 · A verified false privacy alarm can be checked again.**
+
+The owner requested a fresh save after two public study details were flagged.
+This replaces the instruction to abandon the dossier for the whole research
+run after any privacy refusal. Compare the field with its public source. If
+the public description or the screen has been corrected, a new final check
+may be made for that purpose. No automatic resubmission, privacy override,
+or retention of refused content is allowed. A successful retry goes through
+the same consent, evidence, privacy, duplicate and readback checks. YouTube
+exclusions and any later decision about a public copy remain in force.
+
+A signed Europe PMC query can contain a numeric EXT_ID that a separate paper
+read or a search result confirms as a PMID. Only the privacy screen sees it
+in PMID form. In a read human study, a relationship between characters may
+describe what participants saw. The existing privacy reader must resolve that
+ambiguity in the original study description before storage. Without a reader
+the local screen still refuses it. No word such as “film” grants an exemption.
+
 <a id="preserve-in-depth-research"></a>
 
 **16 Nov 2026 owner update: preserve unusually time-saving, connected, well-sourced in-depth research, even when some individual findings are mainstream. This supersedes the novelty-only Atlas publication test for qualifying research dossiers.**
@@ -24,16 +72,16 @@ Not done: publishing cards as soon as they're saved (24 Oct, 168a, replaced); te
 
 **17 Nov 2026 owner update: a saved finding that passed AskRigor's checks shows on the pages at once, unreviewed and labelled "Not checked by supervisors yet", behind the setting `ASKRIGOR_ATLAS_SHOW_SAVED_FINDINGS=enabled`; it replaces the entry above for the save path while the setting is on, except for a finding tied to a declared safety claim (10 Dec 2026, owner answer 490a with 2b: the next entry).**\
 Why: the owner, 17 Nov 2026: "show all the findings automatically when they pass quality checks like this one, i shouldn't be reviewing everything i already told u that before". Until a release turns the setting on, sessions ran `show_on_pages` by hand for each passing card.\
-What stays: held findings (contact details, a card reference, a YouTube link) stay held; findings drawn from YouTube comments, paid private cards and earlier-notice cards are never published at the save; the owner's `keep_for_research`, `show_on_pages` and unpublishing work as before, except that every `show_on_pages` and `publish_cards` now says who acts (`later_inputs.shown_by`: `owner`, or, for `show_on_pages`, `quick_answer_test` with its verdict), since the owner and the scheduled test share one login, and the owner's own showing or publishing is stored as his decision, apart from the latest showing, which no save, keeping or showing of the test's changes (Codex's fourth review of 17 Nov 2026, and its red team of 19 Nov 2026). With the setting on, being shown no longer means the quick-answer test showed a finding: each finding the save shows at once is stored as such (`shown_by`, migration 0041; Codex's review of 17 Nov 2026, finding 4), and so are the owner's publishing and the quick-answer test's showing (`owner_action`, `quick_answer_test`; its re-review), so a page says what the test found only from a recorded test showing or a challenge mark's stored verdict (`atlas/pages.ts`, `quickAnswerWords`), whether the setting is still on or not, and the home page says each finding was published by the owner, shown after the test, or shown automatically once it passed AskRigor's checks; the daily test reads the shown findings as well (`docs/atlas-quick-answer-test.md`). Changed 10 Dec 2026 (owner answer 490a with 2b, the next entry): until then the daily test found nothing waiting in `list_kept`; now a finding tied to a declared safety claim, and every finding of a card whose receipt is from before the tie, is still kept for it there with the setting on. Findings that name a living person are shown like any other (the owner, 19 Nov 2026, 352b), so nothing holds them; an unconfirmed claim about a named person is to be shown with the mark "Unverifiable" (353b, 356a), which a later release adds, and the setting stays off until that release has shipped and read the findings already shown (the design of 19 Nov 2026)..\
-Not done: turning the setting on in the code's default (a release does it in `runtime.env`). · Decided: 17 Nov 2026 (the owner); built 17 Nov, not yet released.
+What stays: held findings (contact details, a card reference, a YouTube link) stay held; findings drawn from YouTube comments, paid private cards and earlier-notice cards are never published at the save; the owner's `keep_for_research`, `show_on_pages` and unpublishing work as before, except that every `show_on_pages` and `publish_cards` now says who acts (`later_inputs.shown_by`: `owner`, or, for `show_on_pages`, `quick_answer_test` with its verdict), since the owner and the scheduled test share one login, and the owner's own showing or publishing is stored as his decision, apart from the latest showing, which no save, keeping or showing of the test's changes (Codex's fourth review of 17 Nov 2026, and its red team of 19 Nov 2026). With the setting on, being shown no longer means the quick-answer test showed a finding: each finding the save shows at once is stored as such (`shown_by`, migration 0041; Codex's review of 17 Nov 2026, finding 4), and so are the owner's publishing and the quick-answer test's showing (`owner_action`, `quick_answer_test`; its re-review), so a page says what the test found only from a recorded test showing or a challenge mark's stored verdict (`atlas/pages.ts`, `quickAnswerWords`), whether the setting is still on or not, and the home page says each finding was published by the owner, shown after the test, or shown automatically once it passed AskRigor's checks; the daily test reads the shown findings as well (`docs/atlas-quick-answer-test.md`). Changed 10 Dec 2026 (owner answer 490a with 2b, the next entry): until then the daily test found nothing waiting in `list_kept`; now a finding tied to a declared safety claim, and every finding of a card whose receipt is from before the tie, is still kept for it there with the setting on. Findings that name a living person are shown like any other (the owner, 19 Nov 2026, 352b), so nothing holds them; an unconfirmed claim about a named person is to be shown with the mark "Unverifiable" (353b, 356a), which a later release adds, and the setting stays off until that release has shipped and read the findings already shown (the design of 19 Nov 2026). That release shipped on 21 Nov 2026 (`docs/audits/2026-11-21-release-b-atlas-person-mark-production-release.md#first-readings`), and a newly published finding shows only once its reading has read it.\
+Not done: turning the setting on in the code's default (a release does it in `runtime.env`). · Decided: 17 Nov 2026 (the owner); built 17 Nov; switched on in production 15 Dec 2026 (owner answer 525.1a, `docs/audits/2026-12-15-owner-answer-525-1a-settings-production-release.md`).
 
 <a id="safety-claim-quote-check"></a>
 
 **10 Dec 2026 owner update: with the setting on, a finding the AI declares as a safety claim waits for the daily quick-answer test; every other finding that passed AskRigor's checks shows at once, benefit and harm alike.**\
 Why: owner answer 490a with 2b, 10 Dec 2026: switch on the 17 Nov setting with the next release, and "a finding the AI declares as a safety claim (safe or unsafe, for a use or a group) waits for the daily quick-answer test, as every finding does today".\
 The final check compares each occurrence of a finding’s quote with whole-word occurrences of declared safety quotes in the displayed answer. It signs the places of tied findings in the receipt (`sfy`, numbered from 1). The save maps those places to the stored card. With show-at-once enabled, publication and the initial wait for the daily test take effect together. Every finding waits if a safety quote is missing, there is no draft, the receipt predates `sfy`, or the declaration isn't complete. It is complete only when the call's top-level `safety_claims` is a list, every entry of it was kept (none dropped, the list not cut at its limit of 20), and `later_inputs` is absent, null or an object without a `safety_claims` of its own; a `later_inputs` sent as text or as a list makes the card wait too. An empty top-level list, so given, declares no safety claims.\
-One implementation choice governs a case the owner’s answer did not settle: as built, the final check holds every finding when the AI omits the declaration. It awaits the owner before the setting is enabled: if the AI leaves out the safety list, should all findings wait for the daily test or show immediately? Where a paragraph’s two renderings can’t be lined up (nested links), a finding found there with a safety quote waits; quotes found only in different link forms and clearly apart don’t tie (a rule that held them was removed after Claude’s review of 12 Dec 2026).\
-Not chosen: a per-finding mark the AI sets (it would need a new input); holding every harm finding (2b treats benefit and harm alike); a word list; a new reviewer. · Decided: 10 Dec 2026 (owner answer 490a with 2b); built 10 Dec (plan `docs/superpowers/plans/2026-12-10-show-at-once-safety-claims-wait.md`), not yet released.
+When the AI leaves out the safety list (not sent empty), every finding of the card waits for the daily test, as built: owner answer 525.1a, 15 Dec 2026, chose this over showing them at once (525.1b), and the setting went on that day. Where a paragraph’s two renderings can’t be lined up (nested links), a finding found there with a safety quote waits; quotes found only in different link forms and clearly apart don’t tie (a rule that held them was removed after Claude’s review of 12 Dec 2026).\
+Not chosen: a per-finding mark the AI sets (it would need a new input); holding every harm finding (2b treats benefit and harm alike); a word list; a new reviewer. · Decided: 10 Dec 2026 (owner answer 490a with 2b); the left-out list, 15 Dec 2026 (owner answer 525.1a); built 10 Dec (plan `docs/superpowers/plans/2026-12-10-show-at-once-safety-claims-wait.md`), released 13 Dec and switched on 15 Dec 2026 (`docs/audits/2026-12-15-owner-answer-525-1a-settings-production-release.md`).
 
 <a id="whole-picture-cards"></a>
 

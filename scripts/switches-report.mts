@@ -33,13 +33,6 @@ const AUDITS = join(ROOT, "docs/audits");
 const RECORD_NAME = /^(\d{4}-\d{2}-\d{2})-.+-production-release\.md$/u;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-const registry = JSON.parse(readFileSync(join(ROOT, "docs/switches.json"), "utf8")) as {
-  switches: SwitchEntry[];
-  configuration: { setting: string; code: string[] }[];
-};
-const problems = switchCitationProblems(registry);
-if (problems.length) throw new Error(problems.join("\n"));
-
 /** The release time a record's opening lines state (the latest HH:MM UTC there), for records of the same day. */
 function releasedAt(text: string): string {
   const times = [...text.split("\n").slice(0, 12).join("\n").matchAll(/\b(\d{2}:\d{2}) UTC\b/gu)].map(([, time]) => time!);
@@ -104,44 +97,62 @@ const date = (day: string) => {
 const finished = { yes: "yes", no: "no", untested: "not tested yet" } as const;
 const sentence = (text: string) => /[.!?]$/u.test(text) ? text : `${text}.`;
 
-const record = process.argv[2] === undefined ? newestRecord() : relative(ROOT, resolve(process.cwd(), process.argv[2]));
-const which = process.argv[2] === undefined ? "The newest release record" : "The release record";
-const recordText = readFileSync(join(ROOT, record), "utf8");
-const devOnly = registry.switches.filter(({ who }) => who === "dev" || who === "dev_default");
-const everyone = registry.switches.filter(({ who, setting }) => who === "everyone_by_setting" && setting !== null);
-const deployed = deployedSettings(recordText, new Set(everyone.map(({ setting }) => setting!)));
+/** Render before a new record is created, or from the CLI's existing file. Includes the final newline. */
+export function renderSwitchReport(
+  record: string,
+  recordText: string,
+  { newest = false, readSource = (file: string) => readFileSync(join(ROOT, file), "utf8") } = {},
+): string {
+  const registry = JSON.parse(readSource("docs/switches.json")) as {
+    switches: SwitchEntry[];
+    configuration: { setting: string; code: string[] }[];
+  };
+  const problems = switchCitationProblems(registry, readSource);
+  if (problems.length) throw new Error(problems.join("\n"));
+  const which = newest ? "The newest release record" : "The release record";
+  const devOnly = registry.switches.filter(({ who }) => who === "dev" || who === "dev_default");
+  const everyone = registry.switches.filter(({ who, setting }) => who === "everyone_by_setting" && setting !== null);
+  const deployed = deployedSettings(recordText, new Set(everyone.map(({ setting }) => setting!)));
 
-const lines: string[] = [
-  "## Still only for the owner's development accounts",
-  "",
-  `${devOnly.length} switches in docs/switches.json are only for the owner's development accounts, or start on only ` +
-    "for them. Each runs only while what switches it on holds.",
-  "",
-];
-for (const entry of devOnly) {
-  const setting = entry.setting === null ? "written into the code" : `\`${entry.setting}\``;
-  const start = entry.who === "dev_default" ? "; development accounts start on, other accounts can turn it on" : "";
-  lines.push(`- **${entry.id}** (${setting}${start}): ${sentence(entry.gates)}`);
-  lines.push(`  Since: ${entry.since ?? "no release record on main switched it on"}. Finished: ${finished[entry.finished]}. ` +
-    `Paid: ${sentence(entry.paid)}`);
-  const due = entry.next_step_due === "awaiting owner date" ? ", awaiting owner date"
-    : entry.next_step_due === null ? "" : `, by ${date(entry.next_step_due)}`;
-  lines.push(`  Next step${due}: ` +
-    `${entry.next_step === null ? "none recorded." : sentence(entry.next_step)}`);
-}
-lines.push("", "## Off for everyone", "");
-lines.push(`${which}: ${record}${deployed.size ? "#deployed-settings" : ""}.`);
-const unknown = everyone.filter(({ setting }) => !deployed.get(setting!)).length;
-let off = 0;
-for (const entry of everyone) {
-  const evidence = deployed.get(entry.setting!);
-  if (evidence && isOff(entry, evidence)) {
-    off++;
-    const value = evidence === "off" ? "" : `=${evidence}`;
-    lines.push(`- **${entry.id}** (\`${entry.setting}${value}\`): ${sentence(entry.gates)}`);
+  const lines: string[] = [
+    "## Still only for the owner's development accounts",
+    "",
+    `${devOnly.length} switches in docs/switches.json are only for the owner's development accounts, or start on only ` +
+      "for them. Each runs only while what switches it on holds.",
+    "",
+  ];
+  for (const entry of devOnly) {
+    const setting = entry.setting === null ? "written into the code" : `\`${entry.setting}\``;
+    const start = entry.who === "dev_default" ? "; development accounts start on, other accounts can turn it on" : "";
+    lines.push(`- **${entry.id}** (${setting}${start}): ${sentence(entry.gates)}`);
+    lines.push(`  Since: ${entry.since ?? "no release record on main switched it on"}. Finished: ${finished[entry.finished]}. ` +
+      `Paid: ${sentence(entry.paid)}`);
+    const due = entry.next_step_due === "awaiting owner date" ? ", awaiting owner date"
+      : entry.next_step_due === null ? "" : `, by ${date(entry.next_step_due)}`;
+    lines.push(`  Next step${due}: ` +
+      `${entry.next_step === null ? "none recorded." : sentence(entry.next_step)}`);
   }
+  lines.push("", "## Off for everyone", "");
+  lines.push(`${which}: ${record}${deployed.size ? "#deployed-settings" : ""}.`);
+  const unknown = everyone.filter(({ setting }) => !deployed.get(setting!)).length;
+  let off = 0;
+  for (const entry of everyone) {
+    const evidence = deployed.get(entry.setting!);
+    if (evidence && isOff(entry, evidence)) {
+      off++;
+      const value = evidence === "off" ? "" : `=${evidence}`;
+      lines.push(`- **${entry.id}** (\`${entry.setting}${value}\`): ${sentence(entry.gates)}`);
+    }
+  }
+  if (off === 0) lines.push("No setting is verified off.");
+  if (unknown) lines.push(`Deployment state is unknown for ${unknown} of ${everyone.length} settings. ` +
+    'Record verified assignments as "- `NAME=value`" under "## Deployed settings".');
+  return lines.join("\n") + "\n";
 }
-if (off === 0) lines.push("No setting is verified off.");
-if (unknown) lines.push(`Deployment state is unknown for ${unknown} of ${everyone.length} settings. ` +
-  'Record verified assignments as "- `NAME=value`" under "## Deployed settings".');
-console.log(lines.join("\n"));
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const path = process.argv[2];
+  const record = path === undefined ? newestRecord() : relative(ROOT, resolve(path));
+  const recordText = readFileSync(join(ROOT, record), "utf8");
+  process.stdout.write(renderSwitchReport(record, recordText, { newest: path === undefined }));
+}

@@ -1,4 +1,6 @@
+import { studyCheckInput, tableFigureRequestsSchema } from "@askrigor/sources";
 import { withoutResearchRecordInputs } from "./research-record-note.js";
+import { HEALTH_QUESTION_DESCRIPTION } from "./health-declaration.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { fullResearchWorkSchema } from "./full-research.js";
@@ -9,12 +11,13 @@ import { permissiveConnectorInputSchema, type ConnectorJsonSchema } from "./conn
 import { laterUserObservationSchema, openLeadsSchema, researchPlanSchema } from "./carried-state.js";
 import { communityLeadsSchema } from "./community-leads.js";
 import { runtimeActionDoiSchema } from "./actions/open-full-text-route.js";
+import { reviewMethodAuditSubmissionSchema } from "./actions/review-method-audit.js";
 import { studyMethodAuditSubmissionSchema } from "./actions/study-method-audit.js";
 import { laterFindingsCardSchema } from "./findings/card.js";
 import type { ResearchOperationHandler } from "./research-operation.js";
 import { shareCodeSchema, sharedAnswerIdSchema, sharedAnswerInputSchema } from "./shared-answers.js";
 import { SOURCE_LINE_LIMITS, sourceLineSchema } from "./source-lines.js";
-import { sourceReadingInputSchema } from "./source-reading.js";
+import { sourceReadingInputSchema, sourceReadingQuoteSchema } from "./source-reading.js";
 import { AUDIT_LIMITS_GUIDANCE, AUDIT_LIMITS_LIMITS, auditLimitsInputSchema } from "./audit-limits.js";
 import { reportedExecutionSchema } from "./version.js";
 import { textualAbsencesSchema } from "./textual-absence.js";
@@ -121,11 +124,40 @@ export function finalCheckAsked(raw: unknown): string | undefined {
 // value is read from the raw call (findingsSaveMarker), so any value parses here, and one that isn't off gets a note.
 const findingsSaveMarkerSchema = z.unknown().optional();
 
+// Owner answer 525.6a. Parse separately from the ordinary call so no declaration can become
+// a blocking input problem, reach another reader, or be retained by the findings machinery.
+const balanceText = (max: number) => z.string().trim().min(1).max(max).refine((s) => !/[\r\n]/u.test(s));
+export const balanceSchema = z.discriminatedUnion("applies", [
+  z.object({ applies: z.literal(false), reason: balanceText(200) }).strict(),
+  z.object({
+    applies: z.literal(true),
+    outcomes: z.array(z.object({
+      outcome: balanceText(120), kind: z.enum(["wanted", "unwanted"]),
+      state: z.enum(["found", "none_found", "not_searched"]),
+    }).strict()).min(1).max(20),
+    sources: z.array(z.object({ id: balanceText(300), side: z.enum(["benefit", "harm", "both"]) }).strict()).max(60),
+    nonaction: z.enum(["searched", "not_searched", "not_applicable"]),
+    same_group: z.enum(["given", "not_available", "not_applicable"]),
+  }).strict(),
+]);
+export type Balance = z.output<typeof balanceSchema>;
+
+export function splitBalance(raw: unknown): { ordinary: unknown; declaration?: unknown } {
+  const record = (item: unknown): item is Record<string, unknown> =>
+    item !== null && typeof item === "object" && !Array.isArray(item);
+  if (!record(raw)) return { ordinary: raw };
+  const { balance, ...ordinary } = raw;
+  if (!record(raw.later_inputs) || !Object.hasOwn(raw.later_inputs, "balance")) return { ordinary, declaration: balance };
+  const { balance: declaration, ...later_inputs } = raw.later_inputs;
+  return { ordinary: { ...ordinary, later_inputs }, declaration };
+}
+
 const LATER_INPUT_SHAPES = Object.freeze({
   submit_research_contribution: {
     exact_identifier_searches: exactIdentifierSearchesSchema.optional().describe(EXACT_IDENTIFIER_SEARCH_GUIDANCE),
   },
   finalize_research: {
+    balance: balanceSchema.optional(),
     full_research_pending: z.array(fullResearchWorkSchema).max(8).optional(),
     community_reading: communityReadingSchema.optional(),
     material_identity: materialIdentitySchema.optional().describe(
@@ -155,7 +187,8 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "For the Atlas's research behind each finding (owner answer 252a), each finding may also give backing (the " +
         "paper's sentence and conclusion, copied exactly, and the strongest thing against it), each figure's source, " +
         "and forum_signal (what people report in the forum threads read here); one resting on its forum_signal alone " +
-        "may have no sources. A finding about a YouTube video that the person named themselves may give its link in " +
+        "may have no sources, as may a descriptive nothing_found finding with a verified complete zero-record receipt " +
+        "for every declared search. A finding about a YouTube video that the person named themselves may give its link in " +
         "named_videos, as they gave it (owner answer 307b); AskRigor links no video found through its own tools."),
     // Owner answer 237a: the one optional field the source line adds.
     source_lines: z.array(sourceLineSchema).min(1).max(SOURCE_LINE_LIMITS.lines).optional()
@@ -267,6 +300,10 @@ const LATER_INPUT_SHAPES = Object.freeze({
     // turned up. Read from the raw call (open-discovery.ts, reviewOpenDiscovery), so any value parses here and every
     // problem is a note: it never holds back the answer.
     open_discovery: z.unknown().optional().describe(OPEN_DISCOVERY_DESCRIPTION),
+    // Owner answer 482c: whether the research target touches health or safety, as the AI declares it at this check.
+    // Read with usableHealthQuestion (health-declaration.ts), so any value parses here, and one that can't be used is
+    // not used, with a note: it never holds back the answer.
+    health_question: z.unknown().optional().describe(HEALTH_QUESTION_DESCRIPTION),
   },
   // Owner answer 219b: the card exactly as finalize_research checked it, its findings' declarations included.
   save_research_findings: {
@@ -281,8 +318,11 @@ const LATER_INPUT_SHAPES = Object.freeze({
   acquire_open_full_text: {
     doi: runtimeActionDoiSchema.optional()
       .describe("doi's newer form, given here or at the top level, not both: a DOI with \"<\" or \">\", as older " +
-        "SICI-form DOIs have, such as 10.1002/(SICI)1097-0258(19980515)17:9<1083::AID-SIM794>3.0.CO;2-2.")
+        "SICI-form DOIs have, such as 10.1002/(SICI)1097-0258(19980515)17:9<1083::AID-SIM794>3.0.CO;2-2."),
+    table_figures: tableFigureRequestsSchema
   },
+  // W48 (owner answer 516a): a later page of the same paper takes the same request.
+  continue_open_full_text: { table_figures: tableFigureRequestsSchema, study_checks: studyCheckInput.optional() },
   // Owner answer 283a (9 Nov 2026): the same search over OpenAlex, a free index of nearly all journals, for papers in
   // journals PubMed and Europe PMC don't index (the 1999 Syrian rue oil paper was in one).
   search_europe_pmc: {
@@ -295,6 +335,9 @@ const LATER_INPUT_SHAPES = Object.freeze({
   },
   search_pubmed: { ...DISCOVERY_SEARCH_INPUTS },
   search_clinical_trials: { ...DISCOVERY_SEARCH_INPUTS },
+  extract_youtube_video_claims: {
+    claim_domain: z.enum(["health", "other"]).optional(),
+  },
   search_youtube: {
     channel_id: z.string().regex(/^UC[A-Za-z0-9_-]{22}$/u).optional()
       .describe("The caller's exact YouTube channel id; only matching results are returned, even when the query names a channel."),
@@ -313,11 +356,19 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "nothing else.")
   },
   validate_review_method_audit: {
+    audit: reviewMethodAuditSubmissionSchema,
+    review_decision_map: reviewMethodAuditSubmissionSchema.shape.review_decision_map,
     findings_save: findingsSaveMarkerSchema
       .describe("off: hold nothing from this audit for AskRigor's review inbox, as a test run does. It changes " +
         "nothing else.")
   },
   manage_research_access: {
+    ownerDossier: z.object({
+      number: z.string().regex(/^ARD-[0-9]{4,12}$/u),
+      version: z.number().int().positive().max(2147483647),
+      sha256: z.string().regex(/^[a-f0-9]{64}$/u).optional(),
+      decision: z.literal("publish_reviewed").optional(),
+    }).strict().optional(),
     full_research_authorization: z.string().trim().min(1).max(2_000).optional(),
     // Owner answer 434a: true only on an explicit yes to the question shown with the notice.
     keepFailedSearches: z.boolean().optional(),
@@ -381,6 +432,9 @@ const LATER_INPUT_SHAPES = Object.freeze({
     hrpCoreHeld: z.unknown().optional()
       .describe("With register_plain_answer, when an earlier result of this conversation gave HRP's core: the first 16 " +
         "characters of its scope_sha256, as that result gave them, so the core is not sent again."),
+    // Owner answer 482c: the same declaration with register_plain_answer. One that can't be used is not signed, and
+    // never refuses a registration.
+    health_question: z.unknown().optional().describe(HEALTH_QUESTION_DESCRIPTION),
   },
   review_research_contribution: {
     topicPrivacyReview: topicPrivacyReviewSchema.optional()
@@ -617,6 +671,20 @@ export function findingsSaveOff(raw: unknown): boolean {
 }
 
 /**
+ * Owner answer 493 1c (W55 point 5e, 10 Dec 2026): a source_reading entry left out for its shape (a field name the AI
+ * guessed, say) gets the three right fields once, after its field notes, as a source line does (owner answer 237a).
+ * Exact: the entry doesn't parse; no name is guessed.
+ */
+export const SOURCE_READING_SHAPE_NOTE = "source_reading: an entry was left out because of its shape. Give each entry " +
+  "with these three fields and no others: source (a key source's id as key_sources gives it, or a link or source " +
+  "marker exactly as answer_draft has it), reading (one of the readings named in the final-check step or the invalid-reading note), and quote (the answer's words " +
+  "saying how it was read, copied from answer_draft).";
+export function sourceReadingShapeNote(given: unknown): string | undefined {
+  return given !== undefined && (!Array.isArray(given) ||
+    given.some((entry) => !sourceReadingQuoteSchema.safeParse(entry).success)) ? SOURCE_READING_SHAPE_NOTE : undefined;
+}
+
+/**
  * The later inputs whose top-level form a final check falls back to when their later_inputs form doesn't parse (the
  * recheck of 5 Nov 2026): ones the check only reads, whose older form is harmless. Anything saved or published, a
  * findings card above all, never falls back (the third check of 5 Nov 2026: a corrected card's unusable later form gave
@@ -714,22 +782,59 @@ export function withLaterInputs(
     execute: async (supplied, extra) => {
       const raw = withoutResearchRecordInputs(supplied);
       if (runtime.handler === "merges") return execute(raw, extra);
+      if (tool === "continue_open_full_text" && Object.hasOwn(raw, "study_checks")) {
+        return inputError(["Give study_checks only in later_inputs."]);
+      }
+      if ((tool === "acquire_open_full_text" || tool === "continue_open_full_text") && Object.hasOwn(raw, "table_figures")) {
+        return inputError(["Give table_figures only in later_inputs."]);
+      }
       if (tool === "manage_research_access") {
-        for (const field of ["keepFailedSearches", "confirmRecordDeletion"]) {
+        for (const field of ["keepFailedSearches", "confirmRecordDeletion", "ownerDossier"]) {
           if (Object.hasOwn(raw, field)) return inputError([`${field}: give this input only in later_inputs.`]);
         }
+      }
+      // The ordinary audit on the wire must retain its original contract. A review can carry the map separately.
+      if (tool === "validate_review_method_audit" && Object.hasOwn(raw, "review_decision_map")) {
+        return inputError(["review_decision_map: give it only in later_inputs.review_decision_map."]);
+      }
+      const mapName = tool === "validate_study_method_audit" ? "analysis_decision_map" :
+        tool === "validate_review_method_audit" ? "review_decision_map" : undefined;
+      if (mapName && raw.audit && typeof raw.audit === "object" && Object.hasOwn(raw.audit, mapName)) {
+        const scope = mapName === "analysis_decision_map" ? "individual_study" : "review_synthesis";
+        return inputError([`audit.${mapName}: ` + (mapName === "review_decision_map"
+          ? "send the map in later_inputs.review_decision_map with the ordinary audit. "
+          : "send the complete audit only in later_inputs.audit. ") +
+          `For material choices, include ${mapName} with map_version "1.0", scope "${scope}", targets, ` +
+          "decision_nodes, constraints, pipelines, results_matrix, dependence_assessment, validation_manifest " +
+          "and universe_coverage. Link result rows by target_id and pipeline_id. Give analyst_provenance and " +
+          "cite blocks from this document. Omit the map for a routine audit."]);
       }
       const { input, problems } = mergeLaterInputs(tool, raw, topLevel, laterShape);
       if (problems.length > 0) {
         return inputError(problems.map(({ path, message }) => `${issuePath(path)}: ${message}`));
       }
       const merged = input as Record<string, unknown>;
+      if (tool === "validate_review_method_audit" && Object.hasOwn(merged, "review_decision_map")) {
+        const { audit, review_decision_map: map } = merged;
+        if (audit === null || typeof audit !== "object" || Array.isArray(audit)) {
+          return inputError(["later_inputs.review_decision_map: give the ordinary review audit too."]);
+        }
+        if (Object.hasOwn(audit, "review_decision_map")) {
+          return inputError(["later_inputs.review_decision_map: the map is also given inside the audit; give it only once."]);
+        }
+        merged.audit = { ...audit, review_decision_map: map };
+        delete merged.review_decision_map;
+      }
       if (runtime.handler === "validates") return execute(merged, extra);
       const later = raw.later_inputs;
       const additions = new Set(later !== null && typeof later === "object" ? Object.keys(later) : []);
       const parsed = runtimeSchema.safeParse(runtime.normalize === undefined ? merged : runtime.normalize(merged),
         { reportInput: true });
-      if (!parsed.success) return inputError(issueProblems(parsed.error.issues, [], additions));
+      if (!parsed.success) {
+        const issues = parsed.error.issues;
+        const correction = inputCorrection(tool, runtimeSchema, issues);
+        return inputError(issueProblems(issues, [], additions, correction !== undefined), correction);
+      }
       return execute(parsed.data, extra);
     },
   };
@@ -763,10 +868,14 @@ function correctionForIssue(issue: z.core.$ZodIssue): string {
   return `Expected ${relation} ${bound}${measure}. ${correction}`;
 }
 
-function issueProblems(issues: readonly z.core.$ZodIssue[], prefix: PropertyKey[] = [], later = new Set<string>()): string[] {
+function issueProblems(issues: readonly z.core.$ZodIssue[], prefix: PropertyKey[] = [], later = new Set<string>(),
+  hideUnknownKeys = false): string[] {
   return issues.flatMap((issue) => {
     const path = [...prefix, ...issue.path];
-    if (issue.code === "invalid_union") return issue.errors.flatMap((branch) => issueProblems(branch, path, later));
+    if (issue.code === "invalid_union") return issue.errors.flatMap((branch) => issueProblems(branch, path, later, hideUnknownKeys));
+    // A misplaced category or query may itself have been sent as an object key. Both the issue message and its
+    // usual path would repeat that key. Keep naming the known container and the missing field separately.
+    if (hideUnknownKeys && issue.code === "unrecognized_keys") return [issuePath(path) + ": Remove unrecognized fields."];
     const paths = issue.code === "unrecognized_keys" ? issue.keys.map((key) => [...path, key]) : [path];
     return paths.map((parts) => {
       if (later.has(String(parts[0]))) parts = ["later_inputs", ...parts];
@@ -775,12 +884,44 @@ function issueProblems(issues: readonly z.core.$ZodIssue[], prefix: PropertyKey[
   });
 }
 
-function inputError(problems: string[]): CallToolResult {
-  const message = problems.join("\n");
+/**
+ * These two refusals fit their retained output schemas with an honest status and no receipt. Select by the
+ * validator's path components, never by a message or a submitted key. Do not serialize an issue: it includes input.
+ */
+function inputCorrection(tool: string, runtime: z.ZodObject, issues: readonly z.core.$ZodIssue[]) {
+  if (tool === "submit_lesson_candidate") {
+    const category = issues.find((issue) => issue.path.length === 1 && issue.path[0] === "category");
+    if (category?.code === "invalid_value") {
+      return { status: "invalid_input", ok: false, retryable: false,
+        error: { code: "invalid_input", field: "category", allowed_values: category.values,
+          message: "category: " + correctionForIssue(category) } };
+    }
+  }
+  if (tool !== "acquire_open_full_text") return undefined;
+  const query = issues.find(({ code, path }) => path[0] === "public_copy_search" &&
+    (code === "invalid_type" || code === "too_small" || code === "too_big") &&
+    (path.length === 1 || (path[1] === "queries" && (path.length === 2 || (path.length === 3 && typeof path[2] === "number")))));
+  if (query === undefined) return undefined;
+  // A validator issue gives just the bound that failed. Read both from the runtime contract, before any surface
+  // omits limits from its declaration. A text item can fail even when the collection has an acceptable size.
+  const schema = z.toJSONSchema(runtime, { target: "draft-7", io: "input" }) as ConnectorJsonSchema;
+  const limits = schema.properties?.public_copy_search?.properties?.queries;
+  if (!limits?.items) return undefined;
+  return { status: "invalid_input", ok: false, discovery_attempts: [],
+    error: { code: "invalid_input", field: "public_copy_search.queries",
+      min_items: limits.minItems, max_items: limits.maxItems,
+      item_min_length: limits.items.minLength, item_max_length: limits.items.maxLength,
+      message: issuePath(query.path) + ": " + correctionForIssue(query) } };
+}
+
+function inputError(problems: string[], correction?: ReturnType<typeof inputCorrection>): CallToolResult {
+  // Some clients show only the original error text and replace the structured result with a generic code.
+  const error = { code: "invalid_input", ...correction?.error, message: problems.join("\n") };
   return {
     isError: true,
     _meta: { "askrigor/errorCode": "invalid_input" },
-    // SDK clients validate any structuredContent against the success schema, even for isError results.
-    content: [{ type: "text", text: JSON.stringify({ ok: false, error: { code: "invalid_input", message }, problems }) }],
+    // SDK clients check even error results against the published output schema.
+    ...(correction === undefined ? {} : { structuredContent: correction }),
+    content: [{ type: "text", text: JSON.stringify({ ok: false, error, problems }) }],
   };
 }

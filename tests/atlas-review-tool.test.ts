@@ -10,6 +10,10 @@ import {
   InMemoryAtlasCanonicalStore,
   InMemoryAtlasPromotionStore,
   InMemoryAtlasReviewStore,
+  PostgresAtlasReviewStore,
+  PostgresAtlasPublicationStore,
+  atlasPublishedFindingSchema,
+  stableJson,
   deterministicUuid,
   prepareAtlasFindingIntent,
   sha256,
@@ -27,6 +31,7 @@ import {
   createResearchContributionReviewHandler,
   researchContributionReviewInputSchema,
   researchContributionReviewOutputSchema,
+  researchContributionReviewRuntimeOutputSchema,
 } from "../apps/research-mcp/src/research-contribution-review-tool.js";
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { LOW_DOSE_CARD, VELMOR_CARD } from "./helpers/atlas-scenario.js";
@@ -127,7 +132,8 @@ interface Reply {
 }
 
 /** The library, GitHub, the stores, the runner and the owner's tool, with one clock. */
-function harness(options: { enabled?: boolean; configured?: boolean; additionalReviewer?: string } = {}) {
+function harness(options: { enabled?: boolean; configured?: boolean; additionalReviewer?: string;
+  publications?: PostgresAtlasPublicationStore } = {}) {
   let instant = Date.parse("2026-11-04T09:00:00.000Z");
   const clock = () => new Date(instant);
   const github = new FakeGitHub();
@@ -149,6 +155,8 @@ function harness(options: { enabled?: boolean; configured?: boolean; additionalR
   const atlas = new AtlasReview({
     store: review,
     reader: canonical,
+    ...(options.publications && { publications: options.publications,
+      placements: { listPlacements: async () => [], setPlacements: vi.fn() } }),
     inbox: new GitHubFindingsReview({ tokenProvider, fetch: github.fetch, repository: DEFAULT_FINDINGS_REPOSITORY }),
     version: "0.1.0",
     build: "0123abc",
@@ -177,7 +185,9 @@ function harness(options: { enabled?: boolean; configured?: boolean; additionalR
     later: (minutes: number) => { instant += minutes * 60_000; },
     async call(input: Record<string, unknown>, auth: unknown = owner()): Promise<Reply> {
       const result = await handler(input, auth as never);
-      const structured = researchContributionReviewOutputSchema.parse(result.structuredContent) as Record<string, any>;
+      const schema = input.action === "list_unplaced" || input.action === "inspect_finding" && options.publications
+        ? researchContributionReviewRuntimeOutputSchema : researchContributionReviewOutputSchema;
+      const structured = schema.parse(result.structuredContent) as Record<string, any>;
       expect(structured.canonicalEvidenceChangedByThisCall).toBe(false);
       return {
         isError: result.isError === true,
@@ -228,6 +238,108 @@ async function acceptedLowDose(h: Harness) {
 }
 
 describe("the findings actions' calls", () => {
+  it("keeps earlier search-only decisions readable through inspection, lists, removal and forgetting", async () => {
+    const config = { connectionString: "postgres://review@127.0.0.1/synthetic" };
+    const intents = new PostgresAtlasReviewStore(config);
+    const publications = new PostgresAtlasPublicationStore(config);
+    const h = harness({ publications });
+    const at = "2026-11-04T09:00:00.000Z";
+    const claim = "The exact PubMed model-name search returned zero records.";
+    const searches = [{ database: "pubmed", query: "synthetic model" }];
+    const old = { ...DOI_CARD, findings: [{ ...DOI_CARD.findings[0]!, claim, answer_quote: claim, sources: [],
+      tags: ["documented_absence"], kind: "nothing_found", direction: "descriptive", numbers: [], searches }] };
+    const basis = ["bounded_absence"];
+    const payload = {
+      schema: "askrigor.atlas-finding-intent.v1", kind: "accept", entryKind: "finding", leadOrigin: null,
+      editedAtAcceptance: false, topic: { key: "model-name", label: "Model name" }, question: old.question,
+      content: { wording: claim, appliesTo: "Adults", certainty: "low", usualAnswer: "Unknown.",
+        whyNotUsual: "Reports a search.", whatWouldChangeIt: "A new trial.", whoElse: null, whatItChanges: null,
+        tags: ["documented_absence"], verifiedBases: basis, numbers: [], kind: "nothing_found", subject: "Model",
+        subjectType: "product", direction: "descriptive", searchScope: searches },
+      sources: [], wordingKeys: { card: sha256(claim), accepted: sha256(claim) }, researchCheckedOn: "2026-11-04",
+      madeWith: { askrigorVersion: "0.1.0", build: "unknown", protocols: PROTOCOLS, depth: "deep", status: "ready" },
+    };
+    const row = { intent_id: deterministicUuid("old-search"), queue_position: 1, intent_kind: "accept",
+      public_number: "F-1001", payload_json: payload, payload_sha256: sha256(stableJson(payload)), owner_reason: null,
+      status: "COMPLETED", created_at: at, completed_at: at, receipt_json: null, receipt_sha256: null,
+      failure_code: null, failed_at: null, retry_of_intent_id: null, texts_erased_at: null };
+    const published = { schema: "askrigor.atlas-publication.v1", topic: payload.topic, claim, certainty: "low",
+      applies_to: "Adults", kind: "nothing_found", subject: "Model", subject_type: "product", direction: "descriptive",
+      numbers: [], searches, sources: [], why_not_usual: payload.content.whyNotUsual,
+      what_would_change_it: payload.content.whatWouldChangeIt, verified_bases: basis,
+      saved_on: "2026-11-04", askrigor_version: "0.1.0" };
+    const page = { publication_number: "P-1001", card_number: 42, card_sha256: sha256("old-card"), finding_number: 1,
+      published_json: published, state: "accepted", atlas_number: row.public_number, held_because: null,
+      withdrawn_because: null, owner_reason: null, published_at: at, state_changed_at: at,
+      card_forgotten_at: null, texts_erased_at: null };
+    // Exercise both PostgreSQL decoders. Only their database responses are synthetic.
+    Object.assign(intents, { pool: { query: async () => ({ rows: [row] }) } });
+    const query = vi.fn(async (sql: string) => ({ rows: /inspect_atlas_(kept|challenge)/u.test(sql) ? [] : [page] }));
+    Object.assign(publications, { pool: { query } });
+    expect(() => prepareAtlasFindingIntent(payload)).toThrow();
+    expect(atlasPublishedFindingSchema.safeParse(published).success).toBe(false);
+    const [stored] = await intents.inspectIntents(null);
+    expect(stored!.payload).toEqual(payload);
+    await h.canonical.contributeAtlasFinding(stored!);
+    vi.spyOn(h.review, "inspectIntents").mockImplementation(numbers => intents.inspectIntents(numbers));
+    await h.save(old, basis);
+    const inspected = await h.call({ action: "inspect_finding", atlasNumber: row.public_number });
+    expect(inspected.text).toContain("accepted under the earlier search rule");
+    expect(inspected.structured.atlas.earlierSearchRule).toBe(true);
+    expect((await publications.inspect({ limit: 10 }))[0]?.published).toEqual(published);
+    const list = await h.call({ action: "list_publications" });
+    expect(list.isError, list.text).toBe(false);
+    const placements = await h.call({ action: "list_unplaced" });
+    expect(placements.structured.placements.unplaced, placements.text).toMatchObject([{ publication: "P-1001", claim }]);
+    const forgotten = await h.call({ action: "forget_card", card: "ARF-0042" });
+    expect(forgotten.isError, forgotten.text).toBe(false);
+    expect(query.mock.calls.some(([sql]) => sql.includes("withdraw_atlas_publications"))).toBe(true);
+    expect(await publications.withdraw({ reason: "owner_unpublished", publicationNumbers: ["P-1001"],
+      ownerReason: "Synthetic removal", withdrawnAt: at })).toMatchObject([{ published }]);
+    expect(await publications.eraseTexts(row.public_number, at)).toMatchObject([{ published }]);
+    expect(basis).toEqual(["bounded_absence"]);
+    row.payload_sha256 = sha256("wrong");
+    await expect(intents.inspectIntents(null)).rejects.toThrow("ATLAS_INTENT_PAYLOAD_SHA256_MISMATCH");
+  });
+
+  it("explains missing zero-record proof for an earlier source-free search at inspection and acceptance", async () => {
+    const h = harness();
+    const claim = "The exact model-name search returned zero records.";
+    await h.save({ ...DOI_CARD, findings: [{ ...DOI_CARD.findings[0]!, claim, answer_quote: claim, sources: [],
+      tags: ["documented_absence"], kind: "nothing_found", direction: "descriptive", numbers: [],
+      searches: [{ database: "pubmed", query: "synthetic model" }],
+    }] }, ["bounded_absence"]);
+    const target = { card: "ARF-0042", finding: 1 };
+    const inspect = await h.call({ action: "inspect_finding", ...target });
+    const accept = await h.call({ action: "accept_finding", ...target, cardSha256: inspect.structured.card.cardSha256 });
+    for (const reply of [inspect, accept]) {
+      expect(reply.structured.checks, reply.text).toMatchObject({ wouldBecome: "zero_record_proof_missing",
+        problems: [{ code: "zero_record_proof_missing" }] });
+      expect(reply.text).toContain("proof that all declared searches returned zero records");
+      expect(reply.text).not.toContain("community evidence");
+    }
+    expect(await h.review.inspectIntents(null)).toEqual([]);
+  });
+
+  it("accepts and promotes a source-free verified search without inventing a study", async () => {
+    await stubProviders();
+    const h = harness();
+    const searches = [{ database: "pubmed", query: '"invented model Y"[Title/Abstract]' }];
+    await h.save({ ...DOI_CARD, question: "Is the invented device model Y indexed in PubMed?", findings: [{
+      ...DOI_CARD.findings[0]!, claim: "The exact PubMed model-name search returned zero records.",
+      answer_quote: "The exact PubMed model-name search returned zero records.", sources: [],
+      tags: ["documented_absence"], kind: "nothing_found", direction: "descriptive", numbers: [], searches,
+    }] }, ["bounded_absence.zero_record_search"]);
+    const check = await h.call({ action: "inspect_finding", card: "ARF-0042", finding: 1 });
+    expect(check.structured, check.text).toMatchObject({ checks: { community: "none", wouldBecome: "checked", problems: [] } });
+    const accepted = await h.call({ action: "accept_finding", card: "ARF-0042", finding: 1,
+      cardSha256: check.structured.card.cardSha256 });
+    expect(accepted.structured, accepted.text).toMatchObject({ outcome: "finding_queued", atlas: { entryKind: "finding" } });
+    const [intent] = await h.review.inspectIntents(["F-1001"]);
+    expect(intent!.payload).toMatchObject({ sources: [], content: { verifiedBases: ["bounded_absence", "zero_record_search"], searchScope: searches } });
+    expect((await h.promote()).result.status).toBe("promoted");
+  });
+
   it("takes the phone flow's short calls: inspect, then accept with the hash, the card giving the topic, numbers and fields", async () => {
     await stubProviders();
     const h = harness();
@@ -414,6 +526,7 @@ describe("the findings actions' calls", () => {
       cardSha256: await inspected(h, "ARF-0042", 1), topicKey: "velmor-syndrome", topicLabel: "Velmor syndrome",
       numbers: [LOW_DOSE], sources: [kept, other] });
     expect(edited.structured.outcome, edited.text).toBe("finding_queued");
+    expect(await h.review.inspectCards([42])).toMatchObject([{ reviewerRole: "primary" }]);
     const [accepted] = await h.review.inspectIntents(["F-1001"]);
     const research = (accepted!.payload as { content: { research: AtlasResearch } }).content.research;
     expect(research.backing!.map(({ source }) => source)).toEqual([kept, other]);
@@ -538,7 +651,15 @@ describe("the findings actions' calls", () => {
       ok: true, outcome: "finding_queued", atlas: { labelAfter: "checked" },
     });
     expect((await h.promote()).result.status).toBe("promoted");
-    expect(await h.review.inspectCards([42])).toMatchObject([{ decision: "accepted" }]);
+    expect(await h.review.inspectCards([42])).toMatchObject([{ decision: "accepted", reviewerRole: "findings_only" }]);
+    for (const focus of [{}, { finding: 1 }]) {
+      const inspected = await h.call({ action: "inspect_finding", card: "ARF-0042", ...focus });
+      expect(inspected.text).toContain("by the findings-only reviewer login");
+    }
+    expect(JSON.stringify(await h.review.inspectIntents(null))).not.toContain("findings_only");
+    expect(JSON.stringify(h.github.comments.get(42))).not.toContain("findings_only");
+    expect(researchContributionReviewInputSchema.safeParse({ action: "accept_finding", card: "ARF-0042",
+      finding: 1, cardSha256: shown.structured.card.cardSha256, reviewerRole: "primary" }).success).toBe(false);
   });
 
   it("answers atlas_review_closed while the switch is off, and review_service_unavailable when not configured", async () => {
@@ -633,7 +754,8 @@ describe("what binds a decision to the card the owner inspected", () => {
     expect(reply.text).toBe("Rejected ARF-0042 finding 2; nothing from it is written to the Atlas, and your reason " +
       "stays private, on the decision.");
     expect(await h.review.inspectCards([42])).toMatchObject([{ itemNumber: 2, decision: "rejected",
-      ownerReason: "Too speculative for the Atlas.", publicNumber: null, intent: null }]);
+      reviewerRole: "primary", ownerReason: "Too speculative for the Atlas.", publicNumber: null, intent: null }]);
+    expect((await h.call({ action: "list_findings" })).text).toContain("Finding 2 decided by the main reviewer login.");
     const comments = h.github.comments.get(42)!.map(({ body }) => body);
     expect(comments.at(-1)).toContain("Finding 2: rejected, 4 Nov 2026.");
     expect(comments.join("\n")).not.toContain("speculative");
@@ -1094,7 +1216,7 @@ describe("the card's Atlas fields at acceptance (phase 3 design, section 5)", ()
       researchCheckedOn: "2026-10-30",
       madeWith: { askrigorVersion: "0.1.0", build: "0123abc", protocols: PROTOCOLS, depth: "standard", status: "ready" },
     });
-    const decided = await h.review.decide({ cardNumber: 900, itemKind: "finding", itemNumber: 1, decision: "accepted",
+    const decided = await h.review.decide({ reviewerRole: "primary", cardNumber: 900, itemKind: "finding", itemNumber: 1, decision: "accepted",
       cardSha256: sha256("phase-2-card-record"), ownerReason: null, decidedAt: "2026-11-04T09:00:00.000Z",
       intent: { intentId: deterministicUuid("phase-2-accept"), ...phase2 }, recheckedPublicNumber: null });
     expect(decided.publicNumber).toBe("F-1002");

@@ -72,6 +72,13 @@ askrigor.com {
 		file_server
 	}
 
+	handle /how-well-it-works {
+		rewrite * /how-well-it-works/index.html
+		file_server
+	}
+
+	redir /how-well-it-works/ /how-well-it-works permanent
+
 	handle /compare {
 		rewrite * /compare/index.html
 		file_server

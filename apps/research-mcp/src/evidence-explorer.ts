@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ANSWER_READING_LABELS, LINKED_READING_LABELS, SHOWN_READING_LABELS,
+import { ANSWER_READING_LABELS, LINKED_READING_LABELS, OWN_ACCOUNT_WORDS, SHOWN_READING_LABELS,
   type ShownReading, type LinkedReading } from "./source-reading.js";
 import type { ResolvedEvidencePaper, VerifiedQuoteMatch } from "./research-finalization-gate.js";
 
@@ -41,7 +41,8 @@ function evidenceExplorerRow(paper: ResolvedEvidencePaper): EvidenceExplorerRow 
     name: paper.name, depth,
     recorded: recorded === undefined ? "No reading shown by the receipts."
       : recorded === "not_looked_up" ? LINKED_READING_LABELS[recorded] : SHOWN_READING_LABELS[recorded],
-    reported: paper.declarations.map((reading) => ANSWER_READING_LABELS[reading]),
+    reported: paper.declarations.map((reading) => paper.unseenReadings.includes(reading) && reading !== "other_tool"
+      ? `${ANSWER_READING_LABELS[reading]}, ${OWN_ACCOUNT_WORDS}` : ANSWER_READING_LABELS[reading]),
     quotes: paper.matches.map(quoteLocation),
     ...(paper.ambiguous ? { ambiguous: true } : {}),
   };
