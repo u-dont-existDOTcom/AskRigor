@@ -67,7 +67,7 @@ The World Health Organization advises a Gram stain \[a dye test for bacteria\] o
 
 ### Every panel member and their reported links
 
-<p>AskRigor read the published summary of members’ interests. It did not find individual signed forms or signing dates. The 2019 work for Siemens may fall within the four years before the 2023 meetings. AskRigor did not establish the exact dates or signatures, or whether the products related to Gram stain. The institute received the payments, not the individual.</p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<p>AskRigor read the published summary of members’ interests. It did not find individual signed forms or signing dates. The 2019 work for Siemens may fall within the four years before the 2023 meetings. AskRigor did not establish the exact dates or signatures, or whether the products related to Gram stain. The record lists funding to the institute, not a payment to the individual.</p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-declaration-window">PDF p. 2</a></li></ul></details>
@@ -249,7 +249,7 @@ The World Health Organization advises a Gram stain \[a dye test for bacteria\] o
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Can&#39;t tell. AskRigor checked: The publisher’s record of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
-<li>Tom Solomon — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Innova, CSL Seqirus, Aviva and DAM Health. Dates: Director since September 2021; dates of payments absent.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Tom Solomon — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Innova, CSL Seqirus, Aviva and DAM Health. Dates: Director since September 2021; dates of funding absent.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
@@ -305,7 +305,7 @@ The World Health Organization advises a Gram stain \[a dye test for bacteria\] o
 <li><a href="#src-earlier">p. 2, CSF investigations comparison</a></li></ul></details></li>
 <li>Who funded or controlled the work — Incomplete. The guideline names the ministry. AskRigor could not find a statement saying what it had the right to decide.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-payer">PDF p. 8</a></li></ul></details></li>
-<li>Payments in the three years before publication — Incomplete. The older Siemens and GSK roles fall outside April 2022–April 2025. AskRigor could not find the dates of payments to the institute or check all payments for each person.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Payments in the three years before publication — Incomplete. The older Siemens and GSK roles fall outside April 2022–April 2025. AskRigor could not find the dates of funding to the institute or check all payments for each person.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li></ul></details></li></ul>
 

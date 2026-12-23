@@ -80,6 +80,16 @@ export function sourceLead(e: GuidelineEntry, id: string) {
   return "The source says";
 }
 
+// The WHO summary gives a single record of institutional funding, not a
+// transaction count. Keep the forms, quotations and stored evidence unchanged.
+function fundingWords(e: GuidelineEntry, text: string): string {
+  return e.slug === "who-meningitis-gram-stain-2025"
+    ? text.replace("The institute received the payments, not the individual.", "The record lists funding to the institute, not a payment to the individual.")
+      .replace("dates of payments to the institute", "dates of funding to the institute")
+      .replace("dates of payments absent", "dates of funding absent")
+    : text;
+}
+
 function tieLines(e: GuidelineEntry, p: Member, t: Tie): Line[] {
   const rows = payments(t);
   const id = t.refs[0]!;
@@ -91,7 +101,7 @@ function tieLines(e: GuidelineEntry, p: Member, t: Tie): Line[] {
   // Transaction dates from the US register are month/day/year. Free-form declarations can use
   // other conventions, so preserve their spelling inside the quotation.
   const registerDate = (date: string) => datesInWords(date.replace(/^(\d\d)\/(\d\d)\/(\d{4})$/u, "$3-$1-$2"));
-  const date = form ? "" : ` Dates: ${end(register ? registerDate(t.dates) : datesInWords(t.dates))}`;
+  const date = form ? "" : ` Dates: ${end(register ? registerDate(t.dates) : datesInWords(fundingWords(e, t.dates)))}`;
   const source = t.checkedAgainst.replace(/^CMS Open Payments, /u, "CMS Open Payments (the US government register of payments from health companies), ");
   const lead = line(`${p.name} — ${t.kind === "employer" && !rows.length ? "workplace link" : kind}. Company, organisation or study: ${end(t.payer)}${rows.some(row => row.date) ? "" : date}`, refs);
   const lines = [lead];
@@ -388,7 +398,7 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
   const sections = [
     { title: "Who funded the guideline and what did they control?", lines: e.payers.map(p => line(`${p.name}. ${p.control} Gains directly if the advice is followed: ${words[p.direct]}. Could benefit indirectly if the advice is followed: ${words[p.indirect]}.`, p.refs)) },
     { title: "What AskRigor was able to check", lines: [line(e.period), ...Object.entries(c).filter(([key]) => key !== "money")
-      .map(([key, v]) => line(`${coverageNames[key as keyof typeof c]} — ${v.complete ? "Complete" : "Incomplete"}. ${key === "study" && e.slug === "nice-falls-risk-prediction-2025" ? studyCoverage.text : v.reason}`, v.refs))] },
+      .map(([key, v]) => line(`${coverageNames[key as keyof typeof c]} — ${v.complete ? "Complete" : "Incomplete"}. ${key === "study" && e.slug === "nice-falls-risk-prediction-2025" ? studyCoverage.text : fundingWords(e, v.reason)}`, v.refs))] },
     { title: "Earlier advice and other links", lines: [line(`${e.issuer} had already given the same advice: ${words[e.issuerPrior.status]}. ${e.issuerPrior.reason}`, e.issuerPrior.refs), ...e.widerNotes.map(note =>
       e.slug === "bmj-2025-colonoscopy-polyp-detection" && note.refs.includes("registry-byline")
         ? line("Joseph C Anderson helped write the guideline article, which lists this coauthor’s workplaces as White River Junction VAMC and the University of Connecticut. CMS Open Payments (the US government register of payments from health companies) has food and drink entries for a gastroenterologist named Joseph Anderson, recorded in Windsor, Vermont, and Farmington, Connecticut. The entries name Lenvima and VIO3 APC3. AskRigor did not establish that the entries are this coauthor’s, and the documents do not establish that this author was on the decision panel, so these entries do not set the step.", note.refs)
@@ -402,7 +412,7 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
     advice: adviceSummary(e), gloss: e.wording && quoteGloss[e.slug], checks: rows,
     summary: countSentence(rows.map(r => r.outcome)),
     ...stepEvidence(e, result.step), possibleHigherStep: possibleHigherStep(e, day, result.step), sections,
-    moneyCoverage: line(coverageText + (e.slug === "who-meningitis-gram-stain-2025" ? " " + c.money.reason : ""), c.money.refs), hasPayments: e.people.some(p => p.registerYears?.length || p.ties.some(t => payments(t).length)),
+    moneyCoverage: line(coverageText + (e.slug === "who-meningitis-gram-stain-2025" ? " " + fundingWords(e, c.money.reason) : ""), c.money.refs), hasPayments: e.people.some(p => p.registerYears?.length || p.ties.some(t => payments(t).length)),
     dates: datesInWords(`Checked by AskRigor on ${e.checked}. Next check by ${e.recheckBy}.`),
     details: datesInWords(`${e.issuer} · ${e.edition} · Published ${e.publicationDate} · ${e.country} · ${end(e.language)} Last search for studies: ${end(e.lastSearch)}`),
     applicability: plainContext[e.slug] ?? `Who the advice covers: ${end(e.population)} How strongly the panel advises it: ${end(e.strength)} How sure the panel is of the evidence: ${end(e.certainty)}` };

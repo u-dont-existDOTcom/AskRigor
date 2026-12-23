@@ -381,6 +381,24 @@ describe("the words and payment lists readers see", () => {
     }
   });
 
+  it("describes the WHO institutional funding record without inferring a number of payments", () => {
+    const e = readGuidelines().find(e => e.slug === "who-meningitis-gram-stain-2025")!;
+    const p = e.people.find(p => p.ties.some(t => t.refs.includes("institution")))!;
+    expect(p.ties.filter(t => t.refs.includes("institution"))).toHaveLength(1);
+    const v = guidelineView(e, day);
+    expect(v.moneyCoverage.text).toBe("AskRigor read the published summary of members’ interests. It did not find individual signed forms or signing dates. The 2019 work for Siemens may fall within the four years before the 2023 meetings. AskRigor did not establish the exact dates or signatures, or whether the products related to Gram stain. The record lists funding to the institute, not a payment to the individual.");
+    const dates = "Director since September 2021; dates of funding absent.";
+    const years = "The older Siemens and GSK roles fall outside April 2022–April 2025. AskRigor could not find the dates of funding to the institute or check all payments for each person.";
+    expect(memberView(e, p, v.step).lines.some(l => l.text.includes(dates))).toBe(true);
+    expect(v.sections.flatMap(s => s.lines).some(l => l.text.endsWith(years))).toBe(true);
+    for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
+      for (const sentence of [v.moneyCoverage.text, dates, years]) expect(page).toContain(escapeHtml(sentence));
+      expect(page).not.toContain("The institute received the payments, not the individual.");
+      expect(page).not.toContain("dates of payments absent.");
+      expect(page).not.toContain("dates of payments to the institute");
+    }
+  });
+
   it("keeps the no-step explanation, counting rule, mark bounds and link caution after regeneration", () => {
     const entries = [...readGuidelines().filter(e => derive(e, day).step === 0), atStep(0), atStep(5)];
     for (const e of entries) {
