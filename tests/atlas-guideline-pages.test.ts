@@ -2106,3 +2106,13 @@ it("unplaced personal payments do not read as the explanation for a step",()=>{
       expect(readerCheckReason(e,v,0).some(l=>l.text.includes("even if it concerned a different product"))).toBe(true);
   }
 });
+
+
+it("does not imply an ownership stake in the short summary for company roles whose stake is unknown",()=>{
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked);
+    for(const row of stepLinks(e,v.step).counted) for(const t of row.ties)
+      if(t.kind==="ownership"&&t.ownership?.personalStake==="unknown")
+        expect(readerSummary(e,v)[0]!.text).toContain(t.readerKind??"company roles with a personal stake not established");
+  }
+});

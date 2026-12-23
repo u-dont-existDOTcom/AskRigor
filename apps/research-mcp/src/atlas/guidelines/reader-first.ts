@@ -17,7 +17,7 @@ const members = (rows: LinkRow[]) => [...new Set(rows.map(r => r.p))];
 const linkKind = (t: Tie) => t.readerKind ?? (t.kind === "personal" ? "personal payments or fees"
   : t.kind === "employer" ? "workplace funding or support"
   : t.kind === "study" ? t.inField === "yes" ? "roles in studies used as evidence" : t.inField === "no" ? "roles in studies not used as evidence" : "study roles whose use as evidence was not established"
-  : t.kind === "ownership" ? "company founding, ownership or rights"
+  : t.kind === "ownership" ? t.ownership?.personalStake==="unknown" ? "company roles with a personal stake not established" : t.ownership?.personalStake==="no" ? "company roles without a personal stake" : "company founding, ownership or rights"
   : t.kind === "practice" ? "income from providing the treatment"
   : t.kind === "other" && t.relatedResearchRole ? "roles in related research"
   : t.kind === "position" ? "earlier roles or texts with the direction on this advice not established"
