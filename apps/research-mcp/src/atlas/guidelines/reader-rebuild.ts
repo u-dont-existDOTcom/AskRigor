@@ -303,7 +303,7 @@ export function firstWho(e:GuidelineEntry,v:ReaderView):Line[] {
   if(without.numerator&&all.length)out.push(readerLine(without.numerator+" "+(without.numerator===1?"member has":"members have")+" no link in the records checked.",without.members.flatMap(p=>p.refs)));
   if(other.length) {
     const grouped=groupsFor(e,v,other);
-    if(other.some(r=>countedPeople.includes(r.p)))add("Other links can overlap these members.");
+    if(other.some(r=>countedPeople.includes(r.p)))add("Some other links involve the result-setting members.");
     if(grouped.length<=3)for(const [i,g] of grouped.entries()){
       const l=groupDescription(e,g,undefined,true);
       out.push(readerLine((i===0?"Other recorded links: ":"")+l.text+(g.outcome.level==="unknown"?possibleWords(e,v,g.rows):""),l.refs));

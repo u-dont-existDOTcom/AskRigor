@@ -191,5 +191,8 @@ it("reader recheck: participation in possible moves is the same counted particip
     const a=participationAssumption(e,v);
     if(a)expect(firstReporting(e,v).some(l=>l.text.includes(a.count+" "+(a.count===1?"member setting the step has":"members setting the step have")+" unconfirmed participation"))).toBe(true);
     if(e.votingRule)expect(firstWho(e,v).some(l=>l.text.startsWith("It may cover"))).toBe(false);
+    const evidence=firstEvidence(e,v);
+    const overlap=evidence.other.some(r=>[...evidence.setting,...evidence.unresolved].some(x=>x.p===r.p));
+    expect(firstWho(e,v).some(l=>l.text==="Some other links involve the result-setting members.")).toBe(overlap);
   }
 });
