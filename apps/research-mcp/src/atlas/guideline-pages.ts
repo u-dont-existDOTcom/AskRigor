@@ -169,7 +169,7 @@ ${readerSections(e,v).map(s=>html`<section><h3>${s.title}</h3>${s.body}</section
 </details>`;
 }
 export function readerListIntro() {
-  return html`${READER_LIST_INTRO.map(t=>html`<p>${t}</p>`)}<h2>How to read the result</h2><p>${READER_LIST_LINK_TERM}</p>${readerLinkDefinitions.map(t=>html`<p>${t}</p>`)}<ul>${READER_LIST_SCALE.map(t=>html`<li>${t}</li>`)}</ul><p>Assumptions used by the scale. Where a row says “under assumptions”, removing date and company-role assumptions would change the displayed result. The decision rule remains in that comparison.</p><ul>${READER_LIST_ASSUMPTIONS.map(t=>html`<li>${t}</li>`)}</ul>`;
+  return html`${READER_LIST_INTRO.map(t=>html`<p>${t}</p>`)}<h2>How to read the result</h2><p>${READER_LIST_LINK_TERM}</p>${readerLinkDefinitions.map(t=>html`<p>${t}</p>`)}<ul>${READER_LIST_SCALE.map(t=>html`<li>${t}</li>`)}</ul><p>An entry names any assumptions used by links setting its step, even if other links would set the same step. The full page compares results without date and company-role assumptions; it does not remove the participation rule.</p><ul>${READER_LIST_ASSUMPTIONS.map(t=>html`<li>${t}</li>`)}</ul>`;
 }
 export function readerListArticle(e:GuidelineEntry,v:View,href:string) {
   const row=readerListRow(e,v), words=readerWords(e);

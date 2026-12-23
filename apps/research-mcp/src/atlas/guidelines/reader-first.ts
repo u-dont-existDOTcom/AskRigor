@@ -78,11 +78,14 @@ export function participationFacts(ps: Member[], group: string): Line[] {
 }
 export { gapOwner };
 export function readerAssumptionNames(e:GuidelineEntry,v:ReaderView) {
-  // The rules' existing counterfactual removes only the two link assumptions;
-  // decision participation is a separate rule, not a simulated result.
-  if(v.step===v.withoutStep&&v.result===v.withoutResult)return [];
-  const selected=stepLinks(e,v.step).counted.flatMap(m=>m.ties);
-  return [...(selected.some(t=>countedByDate(t))?["undated declarations"]:[]),...(selected.some(t=>countedByVagueness(t))?["uncertain company relevance"]:[])];
+  const setting=stepLinks(e,v.step);
+  const selected=setting.counted.flatMap(m=>m.ties);
+  const knownDecision=(p:Member)=>p.decided==="yes"&&p.leftDecision==="no";
+  const possible=setting.counted.some(({p})=>v.step===1?setting.majority&&countedInDecision(p)&&!knownDecision(p):
+    (v.step===2||v.step===3)&&participated(p)&&p.leftDiscussion!=="no"&&!knownDecision(p));
+  return [...(selected.some(t=>countedByDate(t))?["undated declarations"]:[]),
+    ...(selected.some(t=>countedByVagueness(t))?["uncertain company relevance"]:[]),
+    ...(possible?["possible participation"]:[])];
 }
 export function readerDecidingFact(e:GuidelineEntry,v:ReaderView):Line {
   const fact=readerDecidingFactBase(e,v), assumptions=readerAssumptionNames(e,v);
@@ -91,8 +94,7 @@ export function readerDecidingFact(e:GuidelineEntry,v:ReaderView):Line {
     counts[v.step===1||v.step===2?"direct":v.step===3?"indirect":"qualifying"].listed.members:
     v.result==="Link found, not placed"?counts.recorded.listed.members:[];
   const other=memberCount("members with other recorded links",e.people,p=>!shown.includes(p)&&p.ties.some(t=>!isEarlierStance(t)));
-  const unknownParticipation=setting.counted.some(({p})=>p.leftDiscussion!=="no"&&!(p.decided==="yes"&&p.leftDecision==="no")&&countedInDecision(p));
-  const withAssumptions=assumptions.length?fact.text.replace(/\.$/u,"")+"; under assumptions ("+list(assumptions)+(unknownParticipation?"; decision participation also assumed":"") +").":fact.text;
+  const withAssumptions=assumptions.length?fact.text+" Assumed: "+list(assumptions)+".":fact.text;
   return line(withAssumptions+(other.numerator?" "+count(other.numerator,"other member")+(other.numerator===1?" has":" have")+" recorded links.":""),[...fact.refs,...other.members.flatMap(p=>p.ties.filter(t=>!isEarlierStance(t)).flatMap(t=>t.refs))]);
 }
 function readerDecidingFactBase(e: GuidelineEntry,v:ReaderView): Line {
@@ -155,13 +157,14 @@ export const READER_LIST_SCALE=[
   "Step 3: an indirect link involving a participating or potentially participating member or funder.",
   "Step 4: complete records, no qualifying funder link; all members with qualifying links stayed out of discussion and decision, and none led the panel.",
   "Step 5 (least concern): complete records show no qualifying link.",
+  "No step: the panel or facts needed to assign a step are not established.",
   "Link found, not placed: a link is recorded but the missing facts prevent assigning a step.",
   "No related link found: the records checked show no qualifying link; incomplete records cannot establish step 5.",
 ];
 export const READER_LIST_LINK_TERM="A qualifying link meets the rules below for a direct or indirect link.";
 export const READER_LIST_ASSUMPTIONS=[
   "AskRigor counts links declared without dates within reporting years unless evidence rules them out; dated records need evidence of overlap.",
-  "AskRigor counts listed members as able to decide unless the record says otherwise.",
+  "AskRigor counts listed members as able to decide unless the record says otherwise. A member who left the decision still counts unless the record also establishes withdrawal from discussion.",
   "AskRigor counts a health-company role as direct if it is too vague to rule out overlap with the advice and the record does not exclude a personal stake.",
 ];
 export function readerListRow(e: GuidelineEntry,v:ReaderView) {

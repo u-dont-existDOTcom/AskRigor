@@ -457,17 +457,20 @@ it("review 6: every gap is one bullet under its recorded owner, and list rows co
 
 import { readerAssumptionNames, READER_LIST_ASSUMPTIONS } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
 import { countedByDate, countedByVagueness } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
-it("review 7: list scale states the three rules, rows mark only counterfactual changes and name the link assumptions",()=>{
+it("round 4 item 17: list scale states all three assumptions used by step-setting links",()=>{
   const entries=readGuidelines(), page=visibleText(renderPreviews(entries).get("README.md")!);
   expect(READER_LIST_ASSUMPTIONS).toHaveLength(3);
+  expect(page).toContain("No step: the panel or facts");
   for(const rule of READER_LIST_ASSUMPTIONS)expect(page).toContain(rule);
   for(const e of entries){
-    const v=guidelineView(e,e.checked), row=readerListRow(e,v);
-    const changes=v.step!==v.withoutStep||v.result!==v.withoutResult;
-    expect(row.summary[0]!.text.includes("under assumptions")).toBe(changes);
-    const selected=stepLinks(e,v.step).counted.flatMap(m=>m.ties);
+    const v=guidelineView(e,e.checked), row=readerListRow(e,v),setting=stepLinks(e,v.step);
+    const selected=setting.counted.flatMap(m=>m.ties);
+    const known=(p:typeof e.people[number])=>p.decided==="yes"&&p.leftDecision==="no";
+    const possible=setting.counted.some(({p})=>v.step===1?setting.majority&&countedInDecision(p)&&!known(p):
+      (v.step===2||v.step===3)&&(countedInDecision(p)||p.leftDecision==="yes"&&p.leftDiscussion!=="yes")&&p.leftDiscussion!=="no"&&!known(p));
     const names=readerAssumptionNames(e,v);
-    expect(names).toEqual(changes?[...(selected.some(t=>countedByDate(t))?["undated declarations"]:[]),...(selected.some(t=>countedByVagueness(t))?["uncertain company relevance"]:[])]:[]);
+    expect(names).toEqual([...(selected.some(t=>countedByDate(t))?["undated declarations"]:[]),...(selected.some(t=>countedByVagueness(t))?["uncertain company relevance"]:[]),...(possible?["possible participation"]:[])]);
+    expect(row.summary[0]!.text.includes("Assumed:")).toBe(names.length>0);
     for(const name of names)expect(row.summary[0]!.text).toContain(name);
   }
 });
