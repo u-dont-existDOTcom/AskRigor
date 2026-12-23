@@ -574,3 +574,16 @@ it("round 4 item 5: both reader scales and link-table use the same complete defi
     for(const d of readerLinkDefinitions)expect(page).toContain(d);
   }
 });
+
+it("round 4 item 6: incomplete names do not imply unknown panel size",()=>{
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked), page=visibleText(renderMarkdown(e));
+    expect(page).not.toContain("full panel size unknown");
+    expect(page).not.toMatch(/\b1 (?:listed|identified) members\b/u);
+    if(!e.coverage.roster.complete){
+      expect(page).toContain(e.coverage.roster.reason);
+      expect(readerSummary(e,v)[0]!.text).toContain("identified by name");
+    }
+    if(!readerTable(e,v.step).length)expect(page).toContain("No links recorded for the "+(e.coverage.roster.complete?"listed":"identified")+" "+(e.people.length===1?"member":"members"));
+  }
+});

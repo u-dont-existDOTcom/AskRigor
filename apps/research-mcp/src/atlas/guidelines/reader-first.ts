@@ -42,7 +42,7 @@ const members = (rows: LinkRow[]) => memberCount("members represented by these r
 export function readerMemberCounts(e:GuidelineEntry,step:number,setting=stepLinks(e,step)) {
   const outcomes=e.people.flatMap(p=>p.ties.filter(t=>!isEarlierStance(t)).map(t=>({p,outcome:linkOutcome(e,p,t,step,setting)})));
   const sets={
-    listed: {name:e.coverage.roster.complete?"listed panel members":"identified members (full panel size unknown)",people:e.people},
+    listed: {name:e.coverage.roster.complete?"listed panel members":"members identified by name",people:e.people},
     decision:{name:"listed members counted for the decision",people:e.people.filter(countedInDecision)},
     discussion:{name:"members recorded as taking part in discussion",people:e.people.filter(p=>p.leftDiscussion==="no")},
   };
@@ -50,7 +50,7 @@ export function readerMemberCounts(e:GuidelineEntry,step:number,setting=stepLink
     Object.fromEntries(Object.entries(sets).map(([key,set])=>[key,memberCount(set.name,set.people,p=>outcomes.some(r=>r.p===p&&(level==="recorded"?r.outcome.level!=="none":level==="qualifying"?["direct","indirect"].includes(r.outcome.level):r.outcome.level===level)))])) as Record<keyof typeof sets,ReturnType<typeof memberCount>>;
   return {direct:counts("direct"),indirect:counts("indirect"),qualifying:counts("qualifying"),recorded:counts("recorded")};
 }
-const countScope=(c:ReturnType<typeof memberCount>)=>c.numerator+" of "+c.denominator+" "+c.name;
+const countScope=(c:ReturnType<typeof memberCount>)=>c.numerator+" of "+c.denominator+" "+(c.denominator===1?c.name.replace("members","member"):c.name);
 const linkKind = (t: Tie) => t.readerKind ?? (t.kind === "personal" ? "personal payments or fees"
   : t.kind === "employer" ? "workplace funding or support"
   : t.kind === "study" ? t.inField === "yes" ? "roles in studies used as evidence" : t.inField === "no" ? "roles in studies not used as evidence" : "study roles whose use as evidence was not established"
@@ -69,7 +69,7 @@ export function participationFacts(ps: Member[], group: string): Line[] {
   const decided=memberCount(group,ps,p=>p.decided==="yes"&&p.leftDecision==="no").numerator;
   const excluded=memberCount(group,ps,p=>p.leftDecision==="yes").numerator;
   const total=memberCount(group,ps).denominator;
-  const scope=total+" listed members";
+  const scope=count(total,group==="identified member"?"identified member":"listed member");
   const refs=ps.flatMap(p=>p.refs);
   return [
     line("Discussion ("+scope+"): "+[discussed?discussed+" participated":"",withdrawn?withdrawn+" stayed out":"",discussed+withdrawn<total?(total-discussed-withdrawn)+" with participation unknown":""].filter(Boolean).join("; ")+".",refs),
@@ -94,7 +94,7 @@ function readerDecidingFactBase(e: GuidelineEntry,v:ReaderView): Line {
   const selected=setting.counted.flatMap(({p,ties})=>ties.map(t=>({p,t})));
   const all=links(e), ps=members(selected);
   const panel=e.coverage.roster.complete ? count(counts.direct.listed.denominator,"listed panel member") :
-    count(counts.direct.listed.denominator,"identified member")+" (full panel size unknown)";
+    count(counts.direct.listed.denominator,"member")+" identified by name";
   if(v.step===1&&setting.payers.length) return line("A funder stands to gain directly from the advice.",setting.payers.flatMap(p=>p.refs));
   if(v.step===1&&setting.majority){
     const c=counts.direct;
@@ -386,7 +386,8 @@ export function readerFacts(e: GuidelineEntry): ReaderFact[] {
 }
 
 export function readerPanelFacts(e:GuidelineEntry,step:number):Line[] {
-  const facts=participationFacts(e.people,"listed member");
+  const facts=participationFacts(e.people,e.coverage.roster.complete?"listed member":"identified member");
+  if(!e.coverage.roster.complete)facts.unshift(line(e.coverage.roster.reason,e.coverage.roster.refs));
   if(e.votingRule?.tally) facts.splice(1,1,line("Decision ("+memberCount("listed members",e.people).denominator+" listed members): "+(e.votingRule.tally.for+e.votingRule.tally.against)+" votes recorded — "+e.votingRule.tally.for+" votes for the advice and "+e.votingRule.tally.against+" against; individual voters not named.",e.votingRule.tally.refs));
   else if(e.votingCount!==undefined) facts.push(line(count(e.votingCount,"vote")+" reported.",e.votingRule?.refs??e.coverage.roster.refs));
   if(e.votingRule){
