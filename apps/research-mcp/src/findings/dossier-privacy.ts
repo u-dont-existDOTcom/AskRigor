@@ -24,8 +24,6 @@ import type { PrivacyScreenReasonCode } from "../lessons/privacy-screen.js";
  */
 export function dossierPrivacyRule(text: string, reviewStudyKinship = false): DossierPrivacyRule | undefined {
   const value = folded(text);
-  // Identity and lexical checks use the Latin look-alikes. The separate YouTube check below
-  // uses only folded text, so a look-alike from another script may escape that exclusion.
   const plain = lookAlikeFree(value);
   // The card's screen reads the text with each research identifier set aside, trial registry numbers included, and the
   // phone rule reads it with their digits left out; a phone number beside one, or after a registry's prefix with
@@ -42,7 +40,7 @@ export function dossierPrivacyRule(text: string, reviewStudyKinship = false): Do
 
 /** Independent of which privacy diagnostic wins for a field. */
 export function dossierHasYouTubeReference(text: string): boolean {
-  const value = folded(text);
+  const value = lookAlikeFree(folded(text));
   return holdsYouTubeReference(value) || /youtu\.?be/iu.test(value);
 }
 
@@ -96,7 +94,7 @@ function mixesScripts(text: string): boolean {
   return false;
 }
 
-// Greek and Cyrillic letters shaped like Latin ones, read as those for the word lists only.
+// Greek and Cyrillic letters shaped like Latin ones, read as those for identity, lexical and YouTube checks.
 const LOOK_ALIKE: Readonly<Record<string, string>> = {
   "\u0391": "A", "\u0392": "B", "\u0395": "E", "\u0396": "Z", "\u0397": "H", "\u0399": "I", "\u039a": "K",
   "\u039c": "M", "\u039d": "N", "\u039f": "O", "\u03a1": "P", "\u03a4": "T", "\u03a5": "Y", "\u03a7": "X",

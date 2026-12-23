@@ -538,6 +538,11 @@ describe("rechecking a verified false positive", () => {
   it.each([
     ["https://www.youtube.com/watch?v=abcdefghijk", "youtube_reference"],
     ["A YouTube video described the method", "youtube_reference"],
+    ["Summarized from ΥouTube", "youtube_reference"],
+    ["Summarized from YοuTube", "youtube_reference"],
+    ["A Υoutube video described the method", "youtube_reference"],
+    ["Summarized from YоuTube", "youtube_reference"],
+    ["https://yοutu.be/abcdefghijk", "unsafe_url"],
     ["[method](https://www.youtube.com/watch?v=abcdefghijk)", "youtube_reference"],
     ["https://www.youtube.com/shorts/abcdefghijk", "unsafe_url"],
     ["https://www.youtube.com/watch?v=abcdefghijk&list=example", "unsafe_url"],
