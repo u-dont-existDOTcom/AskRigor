@@ -458,7 +458,7 @@ export function checkResearchDossier(
     /** How many findings the call's card has, when one came with it. */
     cardFindings?: number;
   },
-): { problems: DossierProblem[]; checked?: CheckedDossier; final: boolean } {
+): { problems: DossierProblem[]; checked?: CheckedDossier; final: boolean; refusalMarks: DossierProblem[] } {
   const problems: DossierProblem[] = [];
   // Every rule a check names has its explanation (DOSSIER_CHECK_PROBLEMS, DOSSIER_PRIVACY_PROBLEMS).
   const problem = (path: string, rule: DossierCheckRule | DossierPrivacyRule) => problems.push({ path, rule });
@@ -750,10 +750,20 @@ export function checkResearchDossier(
   }
   // Decide from all problems, before the response is shortened. Only the YouTube exclusion applies
   // to the whole research run. A fresh submission must still pass every check.
-  const final = youtubePaths.size > 0 || problems.some(({ rule }) => rule === "youtube_reference" || rule === "youtube_comment_material" ||
-    rule === "held_card_finding");
-  return problems.length > 0 ? { problems, final }
-    : { problems, final, checked: { input, privacyReferrals, studies, searches, communities: [...communities].sort(), threadsRead: threadsRead.size } };
+  const finalCauses = problems.filter(({ rule }) => rule === "youtube_reference" ||
+    rule === "youtube_comment_material" || rule === "held_card_finding");
+  // A more specific field diagnostic can hide a second cause from the correction note.
+  // Use the same complete set for finality and the private refusal stamp.
+  for (const path of youtubePaths) {
+    if (!finalCauses.some(cause => cause.path === path && cause.rule === "youtube_reference")) {
+      finalCauses.push({ path, rule: "youtube_reference" });
+    }
+  }
+  const final = finalCauses.length > 0;
+  const refusalMarks = [...problems.filter(({ rule }) => rule !== "youtube_reference" &&
+    Object.hasOwn(DOSSIER_PRIVACY_PROBLEMS, rule)), ...finalCauses];
+  return problems.length > 0 ? { problems, final, refusalMarks }
+    : { problems, final, refusalMarks, checked: { input, privacyReferrals, studies, searches, communities: [...communities].sort(), threadsRead: threadsRead.size } };
 }
 
 // Every string a dossier holds is screened but its fixed values; a key or an id is read as words.
@@ -1070,7 +1080,7 @@ export async function saveResearchDossier(
   const heldCardPlaces = new Set([...heldFindingsFromReceipt(receipt.claims.held, request.cardFindings ?? 5)]
     .map((index) => index + 1));
   const { privacyReading } = request;
-  const { problems, checked, final } = checkResearchDossier(parsed.data, {
+  const { problems, checked, final, refusalMarks } = checkResearchDossier(parsed.data, {
     receipts, atlasSources, commentsRead: request.commentsRead, heldCardPlaces,
     ...(privacyReading === undefined ? {} : { privacyReading }),
     ...(request.cardFindings === undefined ? {} : { cardFindings: request.cardFindings }),
@@ -1092,8 +1102,7 @@ export async function saveResearchDossier(
     return result;
   };
   if (checked === undefined) {
-    return recordRefusal(problems.filter(({ rule }) => Object.hasOwn(DOSSIER_PRIVACY_PROBLEMS, rule)),
-      insufficient(problems, "checks_failed", final));
+    return recordRefusal(refusalMarks, insufficient(problems, "checks_failed", final));
   }
 
   // A reader's verdict covers exactly this submission. Never persist a failed attempt or reuse

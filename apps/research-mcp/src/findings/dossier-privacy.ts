@@ -24,8 +24,8 @@ import type { PrivacyScreenReasonCode } from "../lessons/privacy-screen.js";
  */
 export function dossierPrivacyRule(text: string, reviewStudyKinship = false): DossierPrivacyRule | undefined {
   const value = folded(text);
-  // Look-alike letters read as the Latin ones they imitate, for every word rule (Codex's final check: a Greek Α in a
-  // name, a Cyrillic І for "I").
+  // Identity and lexical checks use the Latin look-alikes. The separate YouTube check below
+  // uses only folded text, so a look-alike from another script may escape that exclusion.
   const plain = lookAlikeFree(value);
   // The card's screen reads the text with each research identifier set aside, trial registry numbers included, and the
   // phone rule reads it with their digits left out; a phone number beside one, or after a registry's prefix with

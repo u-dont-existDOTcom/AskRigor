@@ -552,6 +552,31 @@ describe("rechecking a verified false positive", () => {
     expect(outcome?.note).toContain("A YouTube refusal is final for this research");
     expect(outcome?.note).not.toContain("verified false positive");
     expect(store.snapshot()).toEqual([]);
+    await saveResearchDossier(store, request());
+    const stamp = store.versionPayload(store.snapshot()[0]!.versionId)!.stamp as any;
+    expect(stamp.prior_privacy_refusals).toEqual([...new Set([rule, "youtube_reference"])]
+      .map(rule => ({ rule, path: "open_trails[0]" })));
+    expect(JSON.stringify(stamp)).not.toContain(text);
+  });
+  it("records final declarations of comment material and held findings by rule and path alone", async () => {
+    const store = new InMemoryResearchDossierStore();
+    const value = edited(d => {
+      d.findings[0].draws_on_youtube_comments = true;
+      d.findings[0].card_finding = "none";
+      d.findings[1].draws_on_youtube_comments = false;
+      d.findings[1].card_finding = 2;
+    });
+    const refusal = await saveResearchDossier(store, request({ commentsRead: true, cardFindings: 2,
+      finalizationReceipt: receipt("finalization", { status: "ready", target: TARGET_DIGEST,
+        answer: ANSWER_DIGEST, held: ["2"] }) }, value));
+    expect(refusal?.note).toContain("A YouTube refusal is final");
+    expect(store.snapshot()).toEqual([]);
+    await saveResearchDossier(store, request());
+    const stamp = store.versionPayload(store.snapshot()[0]!.versionId)!.stamp as any;
+    expect(stamp.prior_privacy_refusals).toEqual([
+      { rule: "youtube_comment_material", path: "findings[0].draws_on_youtube_comments" },
+      { rule: "held_card_finding", path: "findings[1].card_finding" },
+    ]);
   });
   it("keeps YouTube exclusions final even alongside a privacy flag", async () => {
     const value = edited((d) => { d.open_trails = ["My family", "https://youtu.be/abcdefghijk"]; });

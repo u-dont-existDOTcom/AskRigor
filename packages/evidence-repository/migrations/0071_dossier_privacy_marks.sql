@@ -6,7 +6,8 @@ CREATE TABLE IF NOT EXISTS dossier_privacy_marks (
   run_key char(64) NOT NULL CHECK (run_key ~ '^[a-f0-9]{64}$'),
   rule text NOT NULL CHECK (rule IN (
     'secret_like_data', 'direct_identifier', 'personal_narrative', 'raw_conversation', 'unsafe_url',
-    'quoted_material', 'control_or_markup', 'prompt_injection_like_text', 'youtube_reference', 'contact_details',
+    'quoted_material', 'control_or_markup', 'prompt_injection_like_text', 'youtube_reference', 'youtube_comment_material', 'held_card_finding',
+    'contact_details',
     'unscreened_script', 'mixed_script', 'date_of_birth', 'location_detail', 'personal_name', 'first_person',
     'personal_relation', 'privacy_reading_names_a_person', 'privacy_reading_birth_date',
     'privacy_reading_where_someone_lives', 'privacy_reading_contact_details', 'privacy_reading_personal_health_story',
