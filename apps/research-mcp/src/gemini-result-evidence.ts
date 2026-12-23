@@ -90,7 +90,12 @@ export function geminiResultEvidence(tool: GeminiRunTool, input: Fields, body: F
   if (refused) return { failed: true };
   const record = fields(body.data);
   switch (tool) {
-    case "load_protocol": return {};
+    case "load_protocol": {
+      // Retain only names in the server's resolved plan. Never copy the client
+      // request into evidence. Only the page callback supplies actual ranges.
+      const plannedSections = rows(body.loads).flatMap((load) => text(load.section)?.split(",") ?? []);
+      return plannedSections.length ? { plannedSections } : {};
+    }
     case "acquire_open_full_text":
     case "continue_open_full_text":
     case "validate_study_method_audit":

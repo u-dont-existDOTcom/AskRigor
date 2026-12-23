@@ -49,6 +49,8 @@ export type CommentAuditEvidence = {
 export type ResultEvidence = {
   sources?: SourceEvidence[];
   protocol?: ProtocolEvidence;
+  /** Canonical obligations only. Nothing here establishes that a page was read or served. */
+  plannedSections?: string[];
   fullText?: FullTextEvidence;
   commentAudit?: CommentAuditEvidence;
   failed?: boolean;
