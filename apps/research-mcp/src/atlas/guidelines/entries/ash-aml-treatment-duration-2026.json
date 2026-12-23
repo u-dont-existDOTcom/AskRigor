@@ -5468,7 +5468,8 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
-          }
+          },
+          "relatedResearchRole": true
         },
         {
           "kind": "other",
@@ -5487,7 +5488,8 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
-          }
+          },
+          "relatedResearchRole": true
         },
         {
           "kind": "personal",

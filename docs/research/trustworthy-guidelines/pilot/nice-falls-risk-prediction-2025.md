@@ -11,10 +11,23 @@ For people aged 65 or over and those aged 50 to 64 at higher risk of falling, th
 
 ## What did AskRigor check?
 
-<p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A missing record does not show that no one was paid.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication.</p><p>Reporting years for this recommendation: Members reported ties from the 12 months before their first form when they applied. They updated the forms before and at meetings. Some application dates are missing from the published record.</p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. A personal ownership stake in a health company also counts for the first check. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A missing record does not show that no one was paid.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication.</p><p>The scale does not count a clinician’s income from providing the care a guideline recommends, unless the entry records it as a practice link. Broadcast and social media are not searched.</p><p>Reporting years for this recommendation: Members reported ties from the 12 months before their first form when they applied. They updated the forms before and at meetings. Some application dates are missing from the published record.</p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-register">Public interests register, cover, January 2025</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li></ul></details>
+
+## Earlier positions
+
+<ul>
+<li>0 members with an established earlier position. No leader with a recorded earlier position.</li>
+<li>National Institute for Health and Care Excellence — earlier recommendation, same direction. NICE had already advised against risk prediction tools in hospitals. The update extends the advice across settings.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-prior">Final evidence review C, hospital setting, p. 45</a></li>
+<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></li>
+<li>Checked: NICE had already advised against risk prediction tools in hospitals. The update extends the advice across settings.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-prior">Final evidence review C, hospital setting, p. 45</a></li>
+<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></li>
+<li>Not checked: A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register">Public interests register, cover, January 2025</a></li></ul></details></li></ul>
 
 ## Links the records show
 
@@ -30,46 +43,50 @@ For people aged 65 or over and those aged 50 to 64 at higher risk of falling, th
 ## What could not be checked
 
 <ul>
-<li>Published material checked: The public interests list summarises the forms; some application dates and individual decision participation were not stated in the records checked.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li>Not published by the guideline maker: The public interests list summarises the forms; some application dates and participation are not stated.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li>
 <li><a href="#src-register">Public interests register, cover, January 2025</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
-<li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
-<li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
-<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li>
 <li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li></ul></details></li>
-<li>AskRigor’s checks: AskRigor did not read all individual forms in full. It searched Disclosure UK for the listed names but could not cover every payment or verify every study role.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li>Not checked by AskRigor or could not be opened: AskRigor did not read every individual form in full. It searched Disclosure UK but did not cover every payment or study role.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
 <li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li>
 <li><a href="#src-register">Public interests register, cover, January 2025</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
+<li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li>
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
-<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li>
-<li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li></ul></details></li>
+<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></li>
 <li>The records checked do not establish direct or indirect benefit for National Institute for Health and Care Excellence.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li></ul></details></li>
-<li>Incomplete evidence about payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
+<li>Incomplete evidence about payments and reporting years, other links to this subject, the funder’s role or benefit, and roles in the studies used.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
 <li><a href="#src-register">Public interests register, cover, January 2025</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
+<li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li>
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
-<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li>
-<li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li></ul></details></li>
+<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></li>
 <li>Decision participation: The record names one person who stepped aside. It does not say who else could take part or who actually did.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
 <li><a href="#src-minutes">Meeting 14, 21 June 2024, item 5, p. 2</a></li></ul></details></li></ul>
 
 ## Could money or research links have influenced the advice?
 
-<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part.</p><p>For the scale calculation only, AskRigor includes 14 of the 15 listed members in the assumed decision group; this is not a count of votes.</p><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace, a role in related research not used as direct evidence, or work on earlier related guidelines.</li><li>Step 4: Members with links sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>NICE required one member with a direct link to a study to withdraw from the decision. The record does not show whether the member left the discussion. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting people with both just once gives 1 distinct person with direct links. 1 of those people count for this step: they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.</strong></p><details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment or having an ownership interest related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part. Earlier positions are shown on their own line.</p><p>For the scale calculation only, AskRigor includes 14 of the 15 listed members in the assumed decision group; this is not a count of votes.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace, a role in related research not used as direct evidence.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>NICE required one member with a direct link to a study to withdraw from the decision. The record does not show whether the member left the discussion. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 1 distinct person with direct links. 1 of those people count for this step: they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.</strong></p><details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
 <li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li>
-<li><a href="#src-member-clegg">Committee member list, p. 2</a></li></ul></details><p><strong>This could be step 1 if the funder were found to benefit directly (the records do not establish this).</strong></p><details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li></ul></details>
+<li><a href="#src-member-clegg">Committee member list, p. 2</a></li></ul></details><p><strong>The gaps leave open worse step 1.</strong></p><details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li>
+<li><a href="#src-register">Public interests register, cover, January 2025</a></li>
+<li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
+<li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
+<li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li>
+<li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
+<li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
+<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details>
 
 ## Whose links explain this step?
 
@@ -83,7 +100,7 @@ For people aged 65 or over and those aged 50 to 64 at higher risk of falling, th
 ## 12 checks on how the advice was made
 
 <p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 4 are true and 1 is not true. For 7, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of personal payments from health companies during the years members had to report.</em> Some dates when members joined are missing, so the records do not cover everyone’s reporting period.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</em> Some dates when members joined are missing, so the records do not cover everyone’s reporting period.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-register">Public interests register, cover, January 2025</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
@@ -223,6 +240,10 @@ For people aged 65 or over and those aged 50 to 64 at higher risk of falling, th
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: NICE’s public register of committee interests and its final review of the studies.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
+<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></li>
+<li>Record origin: other record.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
+<li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
 <li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></li></ul></details><details><summary>David Tomlinson — Co-opted exercise professional (brought in as an additional panel member) · company payments: not fully checked</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-tomlinson">Committee member list, p. 2</a></li></ul></details></li></ul></details><details><summary>Heather Smith — Co-opted pharmacist (brought in as an additional panel member) · company payments: not fully checked</summary><ul>
@@ -240,18 +261,18 @@ For people aged 65 or over and those aged 50 to 64 at higher risk of falling, th
 ### What AskRigor was able to check
 
 <ul>
-<li>Who was on the panel — Named roster identified. The full list includes the chair, two public representatives and members invited to join. It does not say what part everyone took in deciding recommendation 1.1.1.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li></ul></details></li>
-<li>Members’ roles in studies — Evidence incomplete. One panel member did have a study role. That member led work on a tool the panel assessed. AskRigor could not check every other member’s study roles.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
-<li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
-<li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
-<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></li>
 <li>Members’ other links to the subject — Evidence incomplete. The records do not show what share of each person’s income came from clinical work or what position each person had taken in public before.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register">Public interests register, cover, January 2025</a></li></ul></details></li>
 <li>Who funded or controlled the work — Evidence incomplete. The review names its funder. AskRigor could not tell who controlled the guideline as a whole.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li></ul></details></li>
 <li>Payments in the three years before publication — Evidence incomplete. The forms use each person’s application date. They do not cover the same three years before publication for everyone.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li></ul></details></li></ul>
+<li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li></ul></details></li>
+<li>Who was on the panel — Named roster identified. The full list includes the chair, two public representatives and members invited to join. It does not say what part everyone took in deciding recommendation 1.1.1.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li></ul></details></li>
+<li>Members’ roles in studies — Evidence incomplete. One panel member did have a study role. That member led work on a tool the panel assessed. AskRigor could not check every other member’s study roles.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
+<li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
+<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></li></ul>
 
 ### Earlier advice and other links
 

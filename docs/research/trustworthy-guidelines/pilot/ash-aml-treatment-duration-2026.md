@@ -13,7 +13,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 
 ## What did AskRigor check?
 
-<p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A missing record does not show that no one was paid.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication.</p><p>Reporting years for this recommendation: Each form asked about current ties and the previous 24 months. AskRigor included additions dated up to the November 2024 decision on recommendation 6. Later updates are shown separately and may describe earlier payments. The separate three-year check runs from 24 March 2023 to publication on 24 March 2026.</p><details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. A personal ownership stake in a health company also counts for the first check. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A missing record does not show that no one was paid.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication.</p><p>The scale does not count a clinician’s income from providing the care a guideline recommends, unless the entry records it as a practice link. Broadcast and social media are not searched.</p><p>Reporting years for this recommendation: Each form asked about current ties and the previous 24 months. AskRigor included additions dated up to the November 2024 decision on recommendation 6. Later updates are shown separately and may describe earlier payments. The separate three-year check runs from 24 March 2023 to publication on 24 March 2026.</p><details class="guideline-sources"><summary>Sources (8)</summary><ul>
 <li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-fsa">2024 FSA company disclosure list</a></li>
@@ -23,9 +23,30 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-direct-end">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-cms-garcia">2023 CMS general payments, record 997315679</a></li></ul></details>
 
+## Earlier positions
+
+<ul>
+<li>0 members with an established earlier position. No leader with a recorded earlier position.</li>
+<li>American Society of Hematology — earlier recommendation, same direction. ASH’s 2020 recommendation 5 already suggested continuing less-intensive treatment until the disease worsened or the side effects became unacceptable.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-older">2020 ASH guideline, Recommendation 5, PDF p. 13</a></li>
+<li><a href="#src-prior">PDF p. 6</a></li></ul></details></li>
+<li>Checked: ASH’s 2020 recommendation 5 already suggested continuing less-intensive treatment until the disease worsened or the side effects became unacceptable.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-older">2020 ASH guideline, Recommendation 5, PDF p. 13</a></li>
+<li><a href="#src-prior">PDF p. 6</a></li></ul></details></li>
+<li>Not checked: A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-clinic">PDF p. 20</a></li></ul></details></li></ul>
+
 ## Links the records show
 
 <ul>
+<li>Ownership interest (Humana, Inc); indirect link. The 2024 report describes Medicare insurance coverage, not an AML treatment product.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-form-1-422-2">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-humana-ownership-business">2024 impact report, Medicare members</a></li></ul></details></li>
+<li>Ownership interest (JNJ Inc.); direct link. The company reports an AML-directed trial beginning October 2022.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details></li>
 <li>Personal payments related to this advice · from health companies — one panel leader and 12 panel members. By timing (a person can appear more than once): within the reporting years — one panel leader and 11 panel members; after the decision — one panel leader and 7 panel members; outside the reporting years — 3 panel members; whether within reporting years is unknown — 2 panel members.<details class="guideline-sources"><summary>Sources (103)</summary><ul>
 <li><a href="#src-form-1-105-1">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-1">ASH participant declaration, PDF p. 116</a></li>
@@ -196,38 +217,30 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 ## What could not be checked
 
 <ul>
-<li>Published material checked: The forms do not always distinguish cash and goods or identify the product or research topic. Update dates may be reporting dates rather than payment dates.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
+<li>Not published by the guideline maker: Forms sometimes do not specify goods versus cash, product or research topic.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
 <li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-fsa">2024 FSA company disclosure list</a></li>
 <li><a href="#src-abbvie-de">AbbVie Germany, FSA disclosure link, HTTP 403</a></li>
 <li><a href="#src-form-1-373-1">ASH participant declaration, PDF p. 373</a></li>
 <li><a href="#src-australian-register-march-2023">Medicines Australia (payments from drug companies to health professionals), AbbVie, March-2023</a></li>
-<li><a href="#src-chua-role">PDF p. 4</a></li>
-<li><a href="#src-chua-study">PDF p. 47</a></li>
-<li><a href="#src-clinic">PDF p. 20</a></li>
 <li><a href="#src-funder">Methods, printed p. 1901 (PDF p. 5)</a></li>
-<li><a href="#src-outsidereview">PDF p. 7</a></li>
-<li><a href="#src-direct-end">ASH participant declaration, PDF p. 116</a></li>
-<li><a href="#src-cms-garcia">2023 CMS general payments, record 997315679</a></li></ul></details></li>
-<li>AskRigor’s checks: AskRigor read all 21 forms, but checked only part of the external payment registers; a German company report refused access, and the Italian reports, research payments, ownership and every study role were not fully checked.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
+<li><a href="#src-outsidereview">PDF p. 7</a></li></ul></details></li>
+<li>Not checked by AskRigor or could not be opened: AskRigor read all 21 forms. A German company report refused access; Italian reports, foreign payments, research and ownership records and study roles were only partly checked.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
 <li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-fsa">2024 FSA company disclosure list</a></li>
 <li><a href="#src-abbvie-de">AbbVie Germany, FSA disclosure link, HTTP 403</a></li>
 <li><a href="#src-form-1-373-1">ASH participant declaration, PDF p. 373</a></li>
 <li><a href="#src-australian-register-march-2023">Medicines Australia (payments from drug companies to health professionals), AbbVie, March-2023</a></li>
-<li><a href="#src-chua-role">PDF p. 4</a></li>
-<li><a href="#src-chua-study">PDF p. 47</a></li>
-<li><a href="#src-clinic">PDF p. 20</a></li>
 <li><a href="#src-funder">Methods, printed p. 1901 (PDF p. 5)</a></li>
 <li><a href="#src-outsidereview">PDF p. 7</a></li>
-<li><a href="#src-direct-end">ASH participant declaration, PDF p. 116</a></li>
-<li><a href="#src-cms-garcia">2023 CMS general payments, record 997315679</a></li></ul></details></li>
+<li><a href="#src-chua-role">PDF p. 4</a></li>
+<li><a href="#src-chua-study">PDF p. 47</a></li></ul></details></li>
 <li>The records checked do not establish indirect benefit for American Society of Hematology.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-funder">Methods, printed p. 1901 (PDF p. 5)</a></li>
 <li><a href="#src-outsidereview">PDF p. 7</a></li></ul></details></li>
-<li>The records list personal payments, other reported links, and workplace funding or support for one panel leader and 17 panel members but do not establish whether they relate to this advice.<details class="guideline-sources"><summary>Sources (106)</summary><ul>
+<li>The records list personal payments, other reported links, and workplace funding or support for one panel leader and 17 panel members but do not establish whether they relate to this advice.<details class="guideline-sources"><summary>Sources (108)</summary><ul>
 <li><a href="#src-form-1-105-3">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-3">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-form-1-105-4">ASH participant declaration, PDF p. 105</a></li>
@@ -333,7 +346,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-407-5">ASH participant declaration, PDF p. 407</a></li>
 <li><a href="#src-form-1-422-2">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
-<li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li></ul></details></li>
+<li><a href="#src-humana-ownership-business">2024 impact report, Medicare members</a></li>
+<li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details></li>
 <li>The records do not establish whether related payments or workplace support fell within the reporting years for 2 panel members. These records have not established a direct link within the reporting years.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
 <li><a href="#src-form-1-217-3">ASH participant declaration, PDF p. 217</a></li>
 <li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li>
@@ -362,7 +377,21 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 
 ## Could money or research links have influenced the advice?
 
-<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part.</p><p>For the scale calculation only, AskRigor includes 20 of the 21 listed members in the assumed decision group; this is not a count of votes.</p><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links. <strong class="step-1">This recommendation’s step</strong></li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion.</li><li>Step 3: Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace, a role in related research not used as direct evidence, or work on earlier related guidelines.</li><li>Step 4: Members with links sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>One panel leader received a personal payment from a health company linked to this advice. Of the 20 members counted in the decision, 11 had a direct link to a company or study. Known related personal payment records from health companies: 13 people; 12 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting people with both just once gives 12 distinct people with direct links. 11 of those people are counted in the assumed decision group; a leader’s direct link can set step 1 whether or not that leader is in this group.</strong></p><details class="guideline-sources"><summary>Sources (150)</summary><ul>
+<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment or having an ownership interest related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part. Earlier positions are shown on their own line.</p><p>For the scale calculation only, AskRigor includes 20 of the 21 listed members in the assumed decision group; this is not a count of votes.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-1">Step 1 · Direct link involving a leader, a funder or a majority</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links. <strong class="step-1">This recommendation’s step</strong></li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion.</li><li>Step 3: Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace, a role in related research not used as direct evidence.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>One panel leader received a personal payment from a health company linked to this advice. Of the 20 members counted in the decision, 12 had a direct link to a company or study. Known related personal payment records from health companies: 13 people; 12 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 13 distinct people with direct links. Qualifying ownership interests: 1 person. 12 of those people are counted in the assumed decision group; a leader’s direct link can set step 1 whether or not that leader is in this group.</strong></p><ul>
+<li>John Treitz — Humana, Inc: counted because the dates were not published.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-form-1-422-2">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-humana-ownership-business">2024 impact report, Medicare members</a></li></ul></details></li>
+<li>John Treitz — JNJ Inc.: counted because the dates were not published.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details></li>
+<li>Without those links: step 1; first check: Yes.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li><a href="#src-form-1-422-2">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-humana-ownership-business">2024 impact report, Medicare members</a></li>
+<li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details></li></ul><details class="guideline-sources"><summary>Sources (156)</summary><ul>
 <li><a href="#src-form-1-105-1">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-1">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li>
@@ -424,6 +453,12 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-419-4">ASH participant declaration, PDF p. 419</a></li>
 <li><a href="#src-signed-form-18">Participant form, PDF p. 404</a></li>
 <li><a href="#src-form-date-18">Participant form, PDF p. 416</a></li>
+<li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li>
+<li><a href="#src-member-19">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-form-1-435-4">ASH participant declaration, PDF p. 435</a></li>
+<li><a href="#src-signed-form-19">Participant form, PDF p. 420</a></li>
 <li><a href="#src-form-1-105-2">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-2">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li>
@@ -516,7 +551,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 
 ## Whose links explain this step?
 
-<p>11 panel members.</p><ul>
+<p>12 panel members.</p><ul>
 <li><strong>Mikkael A. Sekeres</strong> — One of the panel leaders, responsible for the medical side of its work. BMS/Celgene paid the panel co-leader for advisory board work, and Celgene makes a drug for continued treatment of this blood cancer. The member declared this link. The member took part in the decision. The member took part in the discussion.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
 <li><a href="#src-form-1-105-1">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-1">ASH participant declaration, PDF p. 116</a></li>
@@ -537,7 +572,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-member-4">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-185-4">ASH participant declaration, PDF p. 185</a></li>
 <li><a href="#src-signed-form-4">Participant form, PDF p. 169</a></li>
-<li><a href="#src-form-date-4">Participant form, PDF p. 181</a></li></ul></details></li></ul><details><summary>Show 8 more</summary><ul>
+<li><a href="#src-form-date-4">Participant form, PDF p. 181</a></li></ul></details></li></ul><details><summary>Show 9 more</summary><ul>
 <li><strong>Luke Fletcher</strong> — Guideline panel member. Servier paid the member for advisory board work. The member declared this link. The member took part in the decision. The member took part in the discussion.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-206-1">ASH participant declaration, PDF p. 206</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li>
@@ -591,15 +626,27 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-member-18">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-419-4">ASH participant declaration, PDF p. 419</a></li>
 <li><a href="#src-signed-form-18">Participant form, PDF p. 404</a></li>
-<li><a href="#src-form-date-18">Participant form, PDF p. 416</a></li></ul></details></li></ul></details><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
+<li><a href="#src-form-date-18">Participant form, PDF p. 416</a></li></ul></details></li>
+<li><strong>John Treitz</strong> — Patient representative. The record lists a link to JNJ Inc.: Equity: Stock in basic portfolio. The member declared this link. The member took part in the decision. The member took part in the discussion.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li>
+<li><a href="#src-member-19">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-form-1-435-4">ASH participant declaration, PDF p. 435</a></li>
+<li><a href="#src-signed-form-19">Participant form, PDF p. 420</a></li></ul></details></li></ul></details><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
 
 ## 12 checks on how the advice was made
 
 <p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 8 are true and 3 are not true. For 1, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
-<li><strong>Not true</strong> — <em>The panel was free of personal payments from health companies during the years members had to report.</em> The records identify at least one personal payment in those years from BMS/Celgene.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><strong>Not true</strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</em> The records identify at least one personal payment in those years from BMS/Celgene. Without the links counted because of undated declarations or unresolved overlap, the first check would answer Yes.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
 <li><a href="#src-form-1-105-1">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-1">ASH participant declaration, PDF p. 116</a></li>
-<li><a href="#src-field">FDA approval package, p. 1</a></li></ul></details></li>
+<li><a href="#src-field">FDA approval package, p. 1</a></li>
+<li><a href="#src-form-1-422-2">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-humana-ownership-business">2024 impact report, Medicare members</a></li>
+<li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details></li>
 <li><strong>Not true</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> A record names someone who helped design one of the cohort studies used here. AskRigor did not check every investigator and funder against the panel list. AskRigor counts this role as a study link.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-chua-study">PDF p. 47</a></li>
 <li><a href="#src-chua-role">PDF p. 4</a></li>
@@ -835,6 +882,10 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-105-1">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-1">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-form-1-105-1">ASH participant declaration, PDF p. 105</a></li>
+<li><a href="#src-form-1-116-1">ASH participant declaration, PDF p. 116</a></li>
+<li><a href="#src-field">FDA approval package, p. 1</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
 <li><a href="#src-form-1-105-2">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-2">ASH participant declaration, PDF p. 116</a></li>
@@ -857,6 +908,10 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-105-2">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-2">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-form-1-105-2">ASH participant declaration, PDF p. 105</a></li>
+<li><a href="#src-form-1-116-2">ASH participant declaration, PDF p. 116</a></li>
+<li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Kurome.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-105-3">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-3">ASH participant declaration, PDF p. 116</a></li>
@@ -875,6 +930,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-105-3">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-3">ASH participant declaration, PDF p. 116</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-105-3">ASH participant declaration, PDF p. 105</a></li>
+<li><a href="#src-form-1-116-3">ASH participant declaration, PDF p. 116</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Gilead.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-105-4">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -886,6 +944,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-105-4">ASH participant declaration, PDF p. 105</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-105-4">ASH participant declaration, PDF p. 105</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-105-4">ASH participant declaration, PDF p. 105</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Takeda.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-105-5">ASH participant declaration, PDF p. 105</a></li>
@@ -899,6 +959,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-105-5">ASH participant declaration, PDF p. 105</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-105-5">ASH participant declaration, PDF p. 105</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-105-5">ASH participant declaration, PDF p. 105</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Merck.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-105-6">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -910,6 +972,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-105-6">ASH participant declaration, PDF p. 105</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-105-6">ASH participant declaration, PDF p. 105</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-105-6">ASH participant declaration, PDF p. 105</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Eli Lily.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-105-7">ASH participant declaration, PDF p. 105</a></li>
@@ -923,6 +987,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-105-7">ASH participant declaration, PDF p. 105</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-105-7">ASH participant declaration, PDF p. 105</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-105-7">ASH participant declaration, PDF p. 105</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Beigene.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-105-8">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -935,6 +1001,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-105-8">ASH participant declaration, PDF p. 105</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-105-8">ASH participant declaration, PDF p. 105</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-105-8">ASH participant declaration, PDF p. 105</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Secura Bio.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-105-9">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -946,6 +1014,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-105-9">ASH participant declaration, PDF p. 105</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-105-9">ASH participant declaration, PDF p. 105</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-105-9">ASH participant declaration, PDF p. 105</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: ER Squibb.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-105-10">ASH participant declaration, PDF p. 105</a></li>
@@ -962,6 +1032,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-105-10">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-154-4">ASH participant declaration, PDF p. 154</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-105-10">ASH participant declaration, PDF p. 105</a></li>
+<li><a href="#src-form-1-154-4">ASH participant declaration, PDF p. 154</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Karyopharm.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-105-11">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -973,6 +1046,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-105-11">ASH participant declaration, PDF p. 105</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-105-11">ASH participant declaration, PDF p. 105</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-105-11">ASH participant declaration, PDF p. 105</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Stemline.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-105-12">ASH participant declaration, PDF p. 105</a></li>
@@ -989,6 +1064,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-105-12">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-236-1">ASH participant declaration, PDF p. 236</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-105-12">ASH participant declaration, PDF p. 105</a></li>
+<li><a href="#src-form-1-236-1">ASH participant declaration, PDF p. 236</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Incyte.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-105-13">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -1000,6 +1078,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-105-13">ASH participant declaration, PDF p. 105</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-105-13">ASH participant declaration, PDF p. 105</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-105-13">ASH participant declaration, PDF p. 105</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: BMS.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-107-1">ASH participant declaration, PDF p. 107</a></li>
@@ -1013,6 +1093,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-107-1">ASH participant declaration, PDF p. 107</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-107-1">ASH participant declaration, PDF p. 107</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-107-1">ASH participant declaration, PDF p. 107</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Novartis.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-107-2">ASH participant declaration, PDF p. 107</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -1024,6 +1106,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-107-2">ASH participant declaration, PDF p. 107</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-107-2">ASH participant declaration, PDF p. 107</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-107-2">ASH participant declaration, PDF p. 107</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Daichi Sankyo.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-116-4">ASH participant declaration, PDF p. 116</a></li>
@@ -1046,6 +1130,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-116-4">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-116-4">ASH participant declaration, PDF p. 116</a></li>
+<li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -1065,6 +1152,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>13 December 2021 · USD 3000.00 · Payment record 813244153<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Karyopharm Therapeutics Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li>
@@ -1086,6 +1175,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -1102,6 +1193,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Merck Sharp &amp; Dohme Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -1117,6 +1210,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>10 February 2021 · USD 2800.00 · Payment record 848480447<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Takeda Pharmaceuticals U.S.A., Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li>
@@ -1136,6 +1231,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: BeiGene USA, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -1149,6 +1246,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>1 October 2021 · USD 2275.00 · Payment record 846700841<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li>
@@ -1164,6 +1263,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Stemline Therapeutics Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -1177,6 +1278,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>21 May 2021 · USD 109.83 · Payment record 834864911<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Gilead Sciences, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li>
@@ -1192,6 +1295,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Eli Lilly and Company.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -1205,6 +1310,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>24 June 2021 · USD 2187.50 · Payment record 818665709<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Secura Bio, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li>
@@ -1220,6 +1327,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Merck Sharp &amp; Dohme Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -1234,6 +1343,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Eli Lilly and Company.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -1247,6 +1358,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>1 February 2022 · USD 6750.00 · Payment record 918269713<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: E.R. Squibb &amp; Sons, L.L.C.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li>
@@ -1264,6 +1377,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -1277,6 +1392,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>9 December 2022 · USD 50.00 · Payment record 932704559<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Incyte Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li>
@@ -1292,6 +1409,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -1305,6 +1424,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>18 July 2022 · USD 26.60 · Payment record 932704509<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Stemline Therapeutics Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li>
@@ -1320,6 +1441,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: AstraZeneca Pharmaceuticals LP.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -1333,6 +1456,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>10 May 2023 · USD 7535.00 · Payment record 1015376119<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Agios Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li>
@@ -1350,6 +1475,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -1363,6 +1490,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>7 July 2023 · USD 150.39 · Payment record 1006605119<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: GlaxoSmithKline, LLC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li>
@@ -1378,6 +1507,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: MorphoSys, US Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -1391,6 +1522,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>12 January 2023 · USD 120.52 · Payment record 1060326253<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: NOVARTIS PHARMACEUTICALS CORPORATION.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li>
@@ -1406,6 +1539,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Gilead Sciences, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -1420,6 +1555,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: E.R. Squibb &amp; Sons, L.L.C.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -1433,6 +1570,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>20 February 2024 · USD 2460.00 · Payment record 1101402125<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: AstraZeneca Pharmaceuticals LP.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
@@ -1454,6 +1593,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -1469,6 +1610,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>6 December 2024 · USD 50.00 · Payment record 1101129096<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
@@ -1486,6 +1629,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
+<li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
@@ -1512,6 +1658,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
+<li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: AstraZeneca Pharmaceuticals LP.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -1525,6 +1674,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>3 December 2024 · USD 21920.00 · Payment record 1104369651<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
@@ -1544,6 +1695,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
+<li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genmab U.S., Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -1557,6 +1711,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>10 December 2024 · USD 78.09 · Payment record 1126829846<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Karyopharm Therapeutics Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
@@ -1572,6 +1728,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Agios Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -1585,6 +1743,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>5 December 2024 · USD 4.23 · Payment record 1149645418<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: AstraZeneca Pharmaceuticals LP.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
@@ -1600,6 +1760,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Agios Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -1614,6 +1776,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genmab U.S., Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -1627,6 +1791,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>30 May 2025 · USD 154.63 · Payment record 1235923228<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genmab U.S., Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
@@ -1644,6 +1810,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Geron Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -1657,6 +1825,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>31 May 2025 · USD 50.73 · Payment record 1238893408<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: E.R. Squibb &amp; Sons, L.L.C.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
@@ -1672,6 +1842,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -1685,6 +1857,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>7 December 2025 · USD 78.37 · Payment record 1184631551<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Agios Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
@@ -1700,6 +1874,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Agios Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -1713,6 +1889,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>7 February 2025 · USD 1665.00 · Payment record 1253253879<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
@@ -1735,6 +1913,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
+<li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Astellas Pharma US Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li>
@@ -1751,6 +1932,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
+<li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
@@ -1777,6 +1961,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
+<li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Takeda Pharmaceuticals U.S.A., Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -1790,6 +1977,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>7 May 2025 · USD 52.21 · Payment record 1223943023<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Takeda Pharmaceuticals U.S.A., Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
@@ -1805,6 +1994,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Boehringer Ingelheim Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -1818,6 +2009,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>22 May 2025 · USD 1110.00 · Payment record 1222845997<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Andrew Artz — Guideline panel member · 30 payment records listed · USD 37,673.81 (US Dollar) · 5 records with amount unknown</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-1">Panel and methodology roster, PDF p. 99</a></li>
@@ -1853,6 +2046,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-121-1">ASH participant declaration, PDF p. 121</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-121-1">ASH participant declaration, PDF p. 121</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-121-1">ASH participant declaration, PDF p. 121</a></li></ul></details></li>
 <li>Andrew Artz — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Jasper Therapeutics.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-123-1">ASH participant declaration, PDF p. 123</a></li>
 <li><a href="#src-member-1">Panel and methodology roster, PDF p. 99</a></li>
@@ -1864,6 +2059,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-123-1">ASH participant declaration, PDF p. 123</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-123-1">ASH participant declaration, PDF p. 123</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-123-1">ASH participant declaration, PDF p. 123</a></li></ul></details></li>
 <li>Andrew Artz — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Keros Therapeutics.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-123-2">ASH participant declaration, PDF p. 123</a></li>
@@ -1877,6 +2074,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-123-2">ASH participant declaration, PDF p. 123</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-123-2">ASH participant declaration, PDF p. 123</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-123-2">ASH participant declaration, PDF p. 123</a></li></ul></details></li>
 <li>Andrew Artz — other link to the subject. Company, organisation or study: Radiology Partners.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-122-1">ASH participant declaration, PDF p. 122</a></li>
 <li><a href="#src-member-1">Panel and methodology roster, PDF p. 99</a></li>
@@ -1888,6 +2087,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>AskRigor’s entry: “Spouse: My spouse has a small equity interest. This is very unlikely to relate to AML guidelines and she does not work for the company, nor have any say in their operations.”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-122-1">ASH participant declaration, PDF p. 122</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-122-1">ASH participant declaration, PDF p. 122</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-122-1">ASH participant declaration, PDF p. 122</a></li></ul></details></li>
 <li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: Daichii.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-132-1">ASH participant declaration, PDF p. 132</a></li>
@@ -1902,6 +2103,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-132-1">ASH participant declaration, PDF p. 132</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-132-1">ASH participant declaration, PDF p. 132</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-132-1">ASH participant declaration, PDF p. 132</a></li></ul></details></li>
 <li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: Daiichi Sankyo.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-132-2">ASH participant declaration, PDF p. 132</a></li>
@@ -1921,6 +2124,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-132-2">ASH participant declaration, PDF p. 132</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-132-2">ASH participant declaration, PDF p. 132</a></li>
+<li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li>
 <li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: Alexion Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-1-2021">CMS general payments, 2021, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-member-1">Panel and methodology roster, PDF p. 99</a></li>
@@ -1936,6 +2142,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>25 August 2021 · USD 25.78 · Payment record 783129119<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-1-2021">CMS general payments, 2021, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-1-2021">CMS general payments, 2021, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-1-2021">CMS general payments, 2021, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
 <li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-1-2022">CMS general payments, 2022, Andrew Artz (includes payment record numbers)</a></li>
@@ -1955,6 +2163,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-1-2022">CMS general payments, 2022, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-1-2022">CMS general payments, 2022, Andrew Artz (includes payment record numbers)</a></li>
+<li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
 <li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-1-2022">CMS general payments, 2022, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-member-1">Panel and methodology roster, PDF p. 99</a></li>
@@ -1968,6 +2179,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>29 August 2022 · USD 2200.00 · Payment record 890527617<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-1-2022">CMS general payments, 2022, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-1-2022">CMS general payments, 2022, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-1-2022">CMS general payments, 2022, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
 <li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-1-2023">CMS general payments, 2023, Andrew Artz (includes payment record numbers)</a></li>
@@ -1983,6 +2196,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-1-2023">CMS general payments, 2023, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-1-2023">CMS general payments, 2023, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-1-2023">CMS general payments, 2023, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
 <li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-1-2023">CMS general payments, 2023, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-member-1">Panel and methodology roster, PDF p. 99</a></li>
@@ -1997,6 +2212,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-1-2023">CMS general payments, 2023, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-1-2023">CMS general payments, 2023, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-1-2023">CMS general payments, 2023, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
 <li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: National Marrow Donor Program.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-1-2024">CMS general payments, 2024, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-member-1">Panel and methodology roster, PDF p. 99</a></li>
@@ -2010,6 +2227,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>28 April 2024 · USD 214.51 · Payment record 1111768324<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-1-2024">CMS general payments, 2024, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-1-2024">CMS general payments, 2024, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-1-2024">CMS general payments, 2024, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
 <li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-1-2024">CMS general payments, 2024, Andrew Artz (includes payment record numbers)</a></li>
@@ -2027,6 +2246,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-1-2024">CMS general payments, 2024, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-1-2024">CMS general payments, 2024, Andrew Artz (includes payment record numbers)</a></li>
+<li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-1-2024">CMS general payments, 2024, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li>
 <li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
@@ -2047,6 +2269,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-1-2024">CMS general payments, 2024, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-1-2024">CMS general payments, 2024, Andrew Artz (includes payment record numbers)</a></li>
+<li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
 <li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: Vifor (International) Ltd.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-member-1">Panel and methodology roster, PDF p. 99</a></li>
@@ -2060,6 +2285,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>15 December 2025 · USD 5888.00 · Payment record 1244803059<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
 <li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: Vifor (International) Ltd.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
@@ -2077,6 +2304,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
 <li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: Astellas Pharma US Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li>
@@ -2093,6 +2322,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
+<li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></li>
 <li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
@@ -2119,6 +2351,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
+<li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li>
 <li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: Vifor (International) Ltd.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-member-1">Panel and methodology roster, PDF p. 99</a></li>
@@ -2132,6 +2367,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>15 December 2025 · USD 73.20 · Payment record 1244803071<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
 <li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
@@ -2151,6 +2388,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
 <li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-member-1">Panel and methodology roster, PDF p. 99</a></li>
@@ -2164,6 +2403,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>9 April 2025 · USD 31.19 · Payment record 1200163671<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
 <li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
@@ -2186,6 +2427,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
+<li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
 <li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li>
@@ -2204,6 +2448,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
+<li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li>
 <li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: AstraZeneca Pharmaceuticals LP.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-member-1">Panel and methodology roster, PDF p. 99</a></li>
@@ -2217,6 +2464,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>7 May 2025 · USD 19.11 · Payment record 1206502062<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Maria R. Baer — Guideline panel member · 14 payment records listed · USD 231.83 (US Dollar) · 7 records with amount unknown</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-2">Panel and methodology roster, PDF p. 99</a></li>
@@ -2249,6 +2498,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-139-1">ASH participant declaration, PDF p. 139</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-139-1">ASH participant declaration, PDF p. 139</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-139-1">ASH participant declaration, PDF p. 139</a></li></ul></details></li>
 <li>Maria R. Baer — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Ascentage.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-139-2">ASH participant declaration, PDF p. 139</a></li>
 <li><a href="#src-member-2">Panel and methodology roster, PDF p. 99</a></li>
@@ -2262,6 +2513,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-139-2">ASH participant declaration, PDF p. 139</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-139-2">ASH participant declaration, PDF p. 139</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-139-2">ASH participant declaration, PDF p. 139</a></li></ul></details></li>
 <li>Maria R. Baer — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Astellas.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-139-3">ASH participant declaration, PDF p. 139</a></li>
@@ -2277,6 +2530,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-139-3">ASH participant declaration, PDF p. 139</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-139-3">ASH participant declaration, PDF p. 139</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-139-3">ASH participant declaration, PDF p. 139</a></li></ul></details></li>
 <li>Maria R. Baer — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Forma.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-139-4">ASH participant declaration, PDF p. 139</a></li>
 <li><a href="#src-member-2">Panel and methodology roster, PDF p. 99</a></li>
@@ -2290,6 +2545,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-139-4">ASH participant declaration, PDF p. 139</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-139-4">ASH participant declaration, PDF p. 139</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-139-4">ASH participant declaration, PDF p. 139</a></li></ul></details></li>
 <li>Maria R. Baer — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Genentech.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-139-5">ASH participant declaration, PDF p. 139</a></li>
@@ -2305,6 +2562,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-139-5">ASH participant declaration, PDF p. 139</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-139-5">ASH participant declaration, PDF p. 139</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-139-5">ASH participant declaration, PDF p. 139</a></li></ul></details></li>
 <li>Maria R. Baer — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Kura.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-139-6">ASH participant declaration, PDF p. 139</a></li>
 <li><a href="#src-member-2">Panel and methodology roster, PDF p. 99</a></li>
@@ -2319,6 +2578,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-139-6">ASH participant declaration, PDF p. 139</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-139-6">ASH participant declaration, PDF p. 139</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-139-6">ASH participant declaration, PDF p. 139</a></li></ul></details></li>
 <li>Maria R. Baer — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Takeda.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-139-7">ASH participant declaration, PDF p. 139</a></li>
 <li><a href="#src-member-2">Panel and methodology roster, PDF p. 99</a></li>
@@ -2332,6 +2593,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-139-7">ASH participant declaration, PDF p. 139</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-139-7">ASH participant declaration, PDF p. 139</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-139-7">ASH participant declaration, PDF p. 139</a></li></ul></details></li>
 <li>Maria R. Baer — paid to the person (money, travel, meals or gifts). Company, organisation or study: Servier Pharmaceuticals LLC.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-2-2021">CMS general payments, 2021, Maria R. Baer (includes payment record numbers)</a></li>
@@ -2351,6 +2614,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: No. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-2-2021">CMS general payments, 2021, Maria R. Baer (includes payment record numbers)</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-2-2021">CMS general payments, 2021, Maria R. Baer (includes payment record numbers)</a></li>
+<li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li>
 <li>Maria R. Baer — paid to the person (money, travel, meals or gifts). Company, organisation or study: Pharmacyclics LLC, an AbbVie Company.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-2-2022">CMS general payments, 2022, Maria R. Baer (includes payment record numbers)</a></li>
 <li><a href="#src-member-2">Panel and methodology roster, PDF p. 99</a></li>
@@ -2364,6 +2630,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>29 November 2022 · USD 32.98 · Payment record 890336503<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2022">CMS general payments, 2022, Maria R. Baer (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-2-2022">CMS general payments, 2022, Maria R. Baer (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2022">CMS general payments, 2022, Maria R. Baer (includes payment record numbers)</a></li></ul></details></li>
 <li>Maria R. Baer — paid to the person (money, travel, meals or gifts). Company, organisation or study: Pharmacyclics LLC, An AbbVie Company.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Maria R. Baer (includes payment record numbers)</a></li>
@@ -2381,6 +2649,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Maria R. Baer (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Maria R. Baer (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-2-2023">CMS general payments, 2023, Maria R. Baer (includes payment record numbers)</a></li></ul></details></li>
 <li>Maria R. Baer — paid to the person (money, travel, meals or gifts). Company, organisation or study: Pharmacyclics LLC, An AbbVie Company.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Maria R. Baer (includes payment record numbers)</a></li>
 <li><a href="#src-member-2">Panel and methodology roster, PDF p. 99</a></li>
@@ -2394,6 +2664,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>1 February 2023 · USD 34.09 · Payment record 998281521<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Maria R. Baer (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-2-2023">CMS general payments, 2023, Maria R. Baer (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Maria R. Baer (includes payment record numbers)</a></li></ul></details></li>
 <li>Maria R. Baer — paid to the person (money, travel, meals or gifts). Company, organisation or study: SANOFI-AVENTIS U.S. LLC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-2-2024">CMS general payments, 2024, Maria R. Baer (includes payment record numbers)</a></li>
@@ -2409,6 +2681,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-2-2024">CMS general payments, 2024, Maria R. Baer (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2024">CMS general payments, 2024, Maria R. Baer (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-2-2024">CMS general payments, 2024, Maria R. Baer (includes payment record numbers)</a></li></ul></details></li>
 <li>Maria R. Baer — paid to the person (money, travel, meals or gifts). Company, organisation or study: PFIZER INC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-2-2025">CMS general payments, 2025, Maria R. Baer (includes payment record numbers)</a></li>
 <li><a href="#src-member-2">Panel and methodology roster, PDF p. 99</a></li>
@@ -2422,6 +2696,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>21 May 2025 · USD 21.52 · Payment record 1228978728<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2025">CMS general payments, 2025, Maria R. Baer (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-2-2025">CMS general payments, 2025, Maria R. Baer (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2025">CMS general payments, 2025, Maria R. Baer (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Chong Chyn Chua — Guideline panel member · 14 payment records listed · AUD 3,002.28 (Australian Dollar) · 11 records with amount unknown</summary><ul>
 <li>Took part in deciding: No. Took part in the discussion: Yes.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-member-3">Panel and methodology roster, PDF p. 99</a></li>
@@ -2452,6 +2728,10 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-chua-study">PDF p. 47</a></li>
 <li><a href="#src-chua-role">PDF p. 4</a></li>
 <li><a href="#src-chua-recuse">ASH participant declaration, PDF p. 168</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-chua-study">PDF p. 47</a></li>
+<li><a href="#src-chua-role">PDF p. 4</a></li>
+<li><a href="#src-chua-recuse">ASH participant declaration, PDF p. 168</a></li></ul></details></li>
 <li>Chong Chyn Chua — paid to the person (money, travel, meals or gifts). Company, organisation or study: Astra Zeneca.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-154-2">ASH participant declaration, PDF p. 154</a></li>
 <li><a href="#src-member-3">Panel and methodology roster, PDF p. 99</a></li>
@@ -2464,6 +2744,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-154-2">ASH participant declaration, PDF p. 154</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-154-2">ASH participant declaration, PDF p. 154</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-154-2">ASH participant declaration, PDF p. 154</a></li></ul></details></li>
 <li>Chong Chyn Chua — paid to the person (money, travel, meals or gifts). Company, organisation or study: Pfizer.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
 <li><a href="#src-form-1-154-3">ASH participant declaration, PDF p. 154</a></li>
@@ -2481,6 +2763,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-154-3">ASH participant declaration, PDF p. 154</a></li>
 <li><a href="#src-form-1-155-2">ASH participant declaration, PDF p. 155</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-154-3">ASH participant declaration, PDF p. 154</a></li>
+<li><a href="#src-form-1-155-2">ASH participant declaration, PDF p. 155</a></li></ul></details></li>
 <li>Chong Chyn Chua — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bristol Myers Squibb.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-154-4">ASH participant declaration, PDF p. 154</a></li>
 <li><a href="#src-member-3">Panel and methodology roster, PDF p. 99</a></li>
@@ -2493,6 +2778,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-154-4">ASH participant declaration, PDF p. 154</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-154-4">ASH participant declaration, PDF p. 154</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-154-4">ASH participant declaration, PDF p. 154</a></li></ul></details></li>
 <li>Chong Chyn Chua — paid to the person (money, travel, meals or gifts). Company, organisation or study: Pfizer.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
 <li><a href="#src-form-1-154-5">ASH participant declaration, PDF p. 154</a></li>
@@ -2510,6 +2797,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-154-5">ASH participant declaration, PDF p. 154</a></li>
 <li><a href="#src-form-1-155-2">ASH participant declaration, PDF p. 155</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-154-5">ASH participant declaration, PDF p. 154</a></li>
+<li><a href="#src-form-1-155-2">ASH participant declaration, PDF p. 155</a></li></ul></details></li>
 <li>Chong Chyn Chua — paid to the person (money, travel, meals or gifts). Company, organisation or study: Sumitomo-pharma.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-154-6">ASH participant declaration, PDF p. 154</a></li>
 <li><a href="#src-member-3">Panel and methodology roster, PDF p. 99</a></li>
@@ -2522,6 +2812,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-154-6">ASH participant declaration, PDF p. 154</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-154-6">ASH participant declaration, PDF p. 154</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-154-6">ASH participant declaration, PDF p. 154</a></li></ul></details></li>
 <li>Chong Chyn Chua — paid to the person (money, travel, meals or gifts). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
 <li><a href="#src-form-1-154-7">ASH participant declaration, PDF p. 154</a></li>
@@ -2537,6 +2829,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-154-7">ASH participant declaration, PDF p. 154</a></li>
 <li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-154-7">ASH participant declaration, PDF p. 154</a></li>
+<li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-154-7">ASH participant declaration, PDF p. 154</a></li>
 <li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></li>
 <li>AskRigor&#39;s note: The form and the Australian register describe the same advisory board payment. The month, payer and activity match. AskRigor counts it once.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
@@ -2555,6 +2850,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-155-1">ASH participant declaration, PDF p. 155</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-155-1">ASH participant declaration, PDF p. 155</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-155-1">ASH participant declaration, PDF p. 155</a></li></ul></details></li>
 <li>Chong Chyn Chua — paid to the person (money, travel, meals or gifts). Company, organisation or study: Limbic Digital Media (with funding by Pfizer).<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-155-2">ASH participant declaration, PDF p. 155</a></li>
 <li><a href="#src-member-3">Panel and methodology roster, PDF p. 99</a></li>
@@ -2567,6 +2864,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-155-2">ASH participant declaration, PDF p. 155</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-155-2">ASH participant declaration, PDF p. 155</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-155-2">ASH participant declaration, PDF p. 155</a></li></ul></details></li>
 <li>Chong Chyn Chua — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Novartis.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li>
@@ -2581,6 +2880,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li></ul></details></li>
 <li>Chong Chyn Chua — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li>
 <li><a href="#src-member-3">Panel and methodology roster, PDF p. 99</a></li>
@@ -2593,6 +2894,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></li>
 <li>Chong Chyn Chua — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-157-2">ASH participant declaration, PDF p. 157</a></li>
@@ -2607,6 +2910,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-157-2">ASH participant declaration, PDF p. 157</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-157-2">ASH participant declaration, PDF p. 157</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-157-2">ASH participant declaration, PDF p. 157</a></li></ul></details></li>
 <li>Chong Chyn Chua — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-157-3">ASH participant declaration, PDF p. 157</a></li>
 <li><a href="#src-member-3">Panel and methodology roster, PDF p. 99</a></li>
@@ -2619,6 +2924,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-157-3">ASH participant declaration, PDF p. 157</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-157-3">ASH participant declaration, PDF p. 157</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-157-3">ASH participant declaration, PDF p. 157</a></li></ul></details></li>
 <li>Chong Chyn Chua — paid to the person (money, travel, meals or gifts). Company, organisation or study: Otsuka.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-167-1">ASH participant declaration, PDF p. 167</a></li>
@@ -2634,6 +2941,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>AUD 800<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-167-1">ASH participant declaration, PDF p. 167</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-167-1">ASH participant declaration, PDF p. 167</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-167-1">ASH participant declaration, PDF p. 167</a></li></ul></details></li>
 <li>Chong Chyn Chua — paid to the person (money, travel, meals or gifts). Company, organisation or study: AbbVie. Dates: March-2023.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
 <li><a href="#src-australian-register-march-2023">Medicines Australia (payments from drug companies to health professionals), AbbVie, March-2023</a></li>
@@ -2666,6 +2975,12 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-hospital-address">Northern Hospital Epping, contact details</a></li>
 <li><a href="#src-form-1-154-7">ASH participant declaration, PDF p. 154</a></li>
 <li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li><a href="#src-australian-register-march-2023">Medicines Australia (payments from drug companies to health professionals), AbbVie, March-2023</a></li>
+<li><a href="#src-australian-practice">Participant form, PDF p. 151</a></li>
+<li><a href="#src-hospital-address">Northern Hospital Epping, contact details</a></li>
+<li><a href="#src-form-1-154-7">ASH participant declaration, PDF p. 154</a></li>
+<li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></li>
 <li>Chong Chyn Chua — paid to the person (money, travel, meals or gifts). Company, organisation or study: AstraZeneca Australia. Dates: September-2022.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
 <li><a href="#src-australian-register-september-2022">Medicines Australia (payments from drug companies to health professionals), AstraZeneca Australia, September-2022</a></li>
 <li><a href="#src-australian-practice">Participant form, PDF p. 151</a></li>
@@ -2692,6 +3007,11 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-australian-register-september-2022">Medicines Australia (payments from drug companies to health professionals), AstraZeneca Australia, September-2022</a></li>
 <li><a href="#src-australian-practice">Participant form, PDF p. 151</a></li>
 <li><a href="#src-hospital-address">Northern Hospital Epping, contact details</a></li>
+<li><a href="#src-form-1-154-2">ASH participant declaration, PDF p. 154</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-australian-register-september-2022">Medicines Australia (payments from drug companies to health professionals), AstraZeneca Australia, September-2022</a></li>
+<li><a href="#src-australian-practice">Participant form, PDF p. 151</a></li>
+<li><a href="#src-hospital-address">Northern Hospital Epping, contact details</a></li>
 <li><a href="#src-form-1-154-2">ASH participant declaration, PDF p. 154</a></li></ul></details></li></ul></details><details><summary>Roberta Demichelis — Guideline panel member · 18 payment records listed · 9 records with amount unknown · 9 records with currency unknown</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-4">Panel and methodology roster, PDF p. 99</a></li>
@@ -2713,6 +3033,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-172-1">ASH participant declaration, PDF p. 172</a></li>
 <li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-172-1">ASH participant declaration, PDF p. 172</a></li>
+<li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></li>
 <li>Roberta Demichelis — paid to the person (money, travel, meals or gifts). Company, organisation or study: AMGEN.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-172-2">ASH participant declaration, PDF p. 172</a></li>
 <li><a href="#src-member-4">Panel and methodology roster, PDF p. 99</a></li>
@@ -2724,6 +3047,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-172-2">ASH participant declaration, PDF p. 172</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-172-2">ASH participant declaration, PDF p. 172</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-172-2">ASH participant declaration, PDF p. 172</a></li></ul></details></li>
 <li>Roberta Demichelis — paid to the person (money, travel, meals or gifts). Company, organisation or study: Astellas.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-172-3">ASH participant declaration, PDF p. 172</a></li>
@@ -2738,6 +3063,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-172-3">ASH participant declaration, PDF p. 172</a></li>
 <li><a href="#src-form-1-242-1">ASH participant declaration, PDF p. 242</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-172-3">ASH participant declaration, PDF p. 172</a></li>
+<li><a href="#src-form-1-242-1">ASH participant declaration, PDF p. 242</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-172-3">ASH participant declaration, PDF p. 172</a></li>
 <li><a href="#src-form-1-242-1">ASH participant declaration, PDF p. 242</a></li></ul></details></li>
 <li>Roberta Demichelis — paid to the person (money, travel, meals or gifts). Company, organisation or study: Pfizer.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
@@ -2755,6 +3083,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-172-4">ASH participant declaration, PDF p. 172</a></li>
 <li><a href="#src-form-1-155-2">ASH participant declaration, PDF p. 155</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-172-4">ASH participant declaration, PDF p. 172</a></li>
+<li><a href="#src-form-1-155-2">ASH participant declaration, PDF p. 155</a></li></ul></details></li>
 <li>Roberta Demichelis — paid to the person (money, travel, meals or gifts). Company, organisation or study: Servier.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-172-5">ASH participant declaration, PDF p. 172</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li>
@@ -2770,6 +3101,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-172-5">ASH participant declaration, PDF p. 172</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-172-5">ASH participant declaration, PDF p. 172</a></li>
+<li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li>
 <li>Roberta Demichelis — paid to the person (money, travel, meals or gifts). Company, organisation or study: TEVA.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-172-6">ASH participant declaration, PDF p. 172</a></li>
 <li><a href="#src-member-4">Panel and methodology roster, PDF p. 99</a></li>
@@ -2781,6 +3115,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-172-6">ASH participant declaration, PDF p. 172</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-172-6">ASH participant declaration, PDF p. 172</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-172-6">ASH participant declaration, PDF p. 172</a></li></ul></details></li>
 <li>Roberta Demichelis — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Novartis*.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-174-1">ASH participant declaration, PDF p. 174</a></li>
@@ -2794,6 +3130,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-174-1">ASH participant declaration, PDF p. 174</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-174-1">ASH participant declaration, PDF p. 174</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-174-1">ASH participant declaration, PDF p. 174</a></li></ul></details></li>
 <li>Roberta Demichelis — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: ROCHE*.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-174-2">ASH participant declaration, PDF p. 174</a></li>
 <li><a href="#src-member-4">Panel and methodology roster, PDF p. 99</a></li>
@@ -2806,6 +3144,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-174-2">ASH participant declaration, PDF p. 174</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-174-2">ASH participant declaration, PDF p. 174</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-174-2">ASH participant declaration, PDF p. 174</a></li></ul></details></li>
 <li>Roberta Demichelis — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Samsung*.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-174-3">ASH participant declaration, PDF p. 174</a></li>
 <li><a href="#src-member-4">Panel and methodology roster, PDF p. 99</a></li>
@@ -2817,6 +3157,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-174-3">ASH participant declaration, PDF p. 174</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-174-3">ASH participant declaration, PDF p. 174</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-174-3">ASH participant declaration, PDF p. 174</a></li></ul></details></li>
 <li>Roberta Demichelis — paid to the person (money, travel, meals or gifts). Company, organisation or study: Amgen.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-183-1">ASH participant declaration, PDF p. 183</a></li>
@@ -2832,6 +3174,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-183-1">ASH participant declaration, PDF p. 183</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-183-1">ASH participant declaration, PDF p. 183</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-183-1">ASH participant declaration, PDF p. 183</a></li></ul></details></li>
 <li>Roberta Demichelis — paid to the person (money, travel, meals or gifts). Company, organisation or study: Servier.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-183-2">ASH participant declaration, PDF p. 183</a></li>
 <li><a href="#src-member-4">Panel and methodology roster, PDF p. 99</a></li>
@@ -2845,6 +3189,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>1369 (currency unknown)<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-183-2">ASH participant declaration, PDF p. 183</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-183-2">ASH participant declaration, PDF p. 183</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-183-2">ASH participant declaration, PDF p. 183</a></li></ul></details></li>
 <li>Roberta Demichelis — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bristol.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-183-3">ASH participant declaration, PDF p. 183</a></li>
@@ -2860,6 +3206,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-183-3">ASH participant declaration, PDF p. 183</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-183-3">ASH participant declaration, PDF p. 183</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-183-3">ASH participant declaration, PDF p. 183</a></li></ul></details></li>
 <li>Roberta Demichelis — paid to the person (money, travel, meals or gifts). Company, organisation or study: Pfizer.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-183-4">ASH participant declaration, PDF p. 183</a></li>
 <li><a href="#src-member-4">Panel and methodology roster, PDF p. 99</a></li>
@@ -2873,6 +3221,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>1092 (currency unknown)<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-183-4">ASH participant declaration, PDF p. 183</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-183-4">ASH participant declaration, PDF p. 183</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-183-4">ASH participant declaration, PDF p. 183</a></li></ul></details></li>
 <li>Roberta Demichelis — paid to the person (money, travel, meals or gifts). Company, organisation or study: Payer not stated.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-183-5">ASH participant declaration, PDF p. 183</a></li>
@@ -2888,6 +3238,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-183-5">ASH participant declaration, PDF p. 183</a></li></ul></details></li>
 <li>Paid by a health company: Can&#39;t tell. About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-183-5">ASH participant declaration, PDF p. 183</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-183-5">ASH participant declaration, PDF p. 183</a></li></ul></details></li>
 <li>Roberta Demichelis — paid to the person (money, travel, meals or gifts). Company, organisation or study: Amgen.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-183-6">ASH participant declaration, PDF p. 183</a></li>
 <li><a href="#src-member-4">Panel and methodology roster, PDF p. 99</a></li>
@@ -2902,6 +3254,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-183-6">ASH participant declaration, PDF p. 183</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-183-6">ASH participant declaration, PDF p. 183</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-183-6">ASH participant declaration, PDF p. 183</a></li></ul></details></li>
 <li>Roberta Demichelis — paid to the person (money, travel, meals or gifts). Company, organisation or study: Amgen.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-183-7">ASH participant declaration, PDF pp. 183–184</a></li>
 <li><a href="#src-member-4">Panel and methodology roster, PDF p. 99</a></li>
@@ -2915,6 +3269,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Dates in AskRigor’s entry: “Reported March 2025”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-183-7">ASH participant declaration, PDF pp. 183–184</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-183-7">ASH participant declaration, PDF pp. 183–184</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-183-7">ASH participant declaration, PDF pp. 183–184</a></li></ul></details></li>
 <li>AskRigor&#39;s note: Two records describe this March 2025 payment. AskRigor counts it once.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-183-6">ASH participant declaration, PDF p. 183</a></li>
@@ -2937,6 +3293,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-184-2">ASH participant declaration, PDF p. 184</a></li>
 <li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-184-2">ASH participant declaration, PDF p. 184</a></li>
+<li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></li>
 <li>Roberta Demichelis — paid to the person (money, travel, meals or gifts). Company, organisation or study: Abbvie.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-184-3">ASH participant declaration, PDF p. 184</a></li>
 <li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li>
@@ -2955,6 +3314,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-184-3">ASH participant declaration, PDF p. 184</a></li>
 <li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-184-3">ASH participant declaration, PDF p. 184</a></li>
+<li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></li>
 <li>Roberta Demichelis — paid to the person (money, travel, meals or gifts). Company, organisation or study: Pfizer.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-184-4">ASH participant declaration, PDF p. 184</a></li>
 <li><a href="#src-member-4">Panel and methodology roster, PDF p. 99</a></li>
@@ -2968,6 +3330,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>685 (currency unknown)<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-184-4">ASH participant declaration, PDF p. 184</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-184-4">ASH participant declaration, PDF p. 184</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-184-4">ASH participant declaration, PDF p. 184</a></li></ul></details></li></ul></details><details><summary>Pamela C. Egan — Guideline panel member · 8 payment records listed · USD 471.18 (US Dollar) · 1 record with amount unknown</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-5">Panel and methodology roster, PDF p. 99</a></li>
@@ -2997,6 +3361,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-191-1">ASH participant declaration, PDF p. 191</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-191-1">ASH participant declaration, PDF p. 191</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-191-1">ASH participant declaration, PDF p. 191</a></li></ul></details></li>
 <li>Pamela C. Egan — other link to the subject. Company, organisation or study: Company not named.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-201-1">ASH participant declaration, PDF p. 201</a></li>
 <li><a href="#src-member-5">Panel and methodology roster, PDF p. 99</a></li>
@@ -3009,6 +3375,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-201-1">ASH participant declaration, PDF p. 201</a></li></ul></details></li>
 <li>Paid by a health company: Can&#39;t tell. About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-201-1">ASH participant declaration, PDF p. 201</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-201-1">ASH participant declaration, PDF p. 201</a></li></ul></details></li>
 <li>Pamela C. Egan — other link to the subject. Company, organisation or study: J&amp;J.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-201-2">ASH participant declaration, PDF p. 201</a></li>
 <li><a href="#src-member-5">Panel and methodology roster, PDF p. 99</a></li>
@@ -3020,6 +3388,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Dates in AskRigor’s entry: “Reported 6/18/25”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-201-2">ASH participant declaration, PDF p. 201</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-201-2">ASH participant declaration, PDF p. 201</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-201-2">ASH participant declaration, PDF p. 201</a></li></ul></details></li>
 <li>Pamela C. Egan — paid to the person (money, travel, meals or gifts). Company, organisation or study: E.R. Squibb &amp; Sons, L.L.C.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-5-2021">CMS general payments, 2021, Pamela C. Egan (includes payment record numbers)</a></li>
@@ -3035,6 +3405,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-5-2021">CMS general payments, 2021, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2021">CMS general payments, 2021, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-5-2021">CMS general payments, 2021, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li>
 <li>Pamela C. Egan — paid to the person (money, travel, meals or gifts). Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-5-2022">CMS general payments, 2022, Pamela C. Egan (includes payment record numbers)</a></li>
 <li><a href="#src-member-5">Panel and methodology roster, PDF p. 99</a></li>
@@ -3048,6 +3420,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>11 December 2022 · USD 71.60 · Payment record 930883921<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2022">CMS general payments, 2022, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-5-2022">CMS general payments, 2022, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2022">CMS general payments, 2022, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li>
 <li>Pamela C. Egan — paid to the person (money, travel, meals or gifts). Company, organisation or study: E.R. Squibb &amp; Sons, L.L.C.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-5-2022">CMS general payments, 2022, Pamela C. Egan (includes payment record numbers)</a></li>
@@ -3063,6 +3437,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-5-2022">CMS general payments, 2022, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2022">CMS general payments, 2022, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-5-2022">CMS general payments, 2022, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li>
 <li>Pamela C. Egan — paid to the person (money, travel, meals or gifts). Company, organisation or study: Agios Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-5-2022">CMS general payments, 2022, Pamela C. Egan (includes payment record numbers)</a></li>
 <li><a href="#src-member-5">Panel and methodology roster, PDF p. 99</a></li>
@@ -3076,6 +3452,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>29 November 2022 · USD 16.53 · Payment record 953519321<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2022">CMS general payments, 2022, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-5-2022">CMS general payments, 2022, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2022">CMS general payments, 2022, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li>
 <li>Pamela C. Egan — paid to the person (money, travel, meals or gifts). Company, organisation or study: JAZZ PHARMACEUTICALS INC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Pamela C. Egan (includes payment record numbers)</a></li>
@@ -3091,6 +3469,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-5-2023">CMS general payments, 2023, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li>
 <li>Pamela C. Egan — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-5-2024">CMS general payments, 2024, Pamela C. Egan (includes payment record numbers)</a></li>
 <li><a href="#src-member-5">Panel and methodology roster, PDF p. 99</a></li>
@@ -3105,6 +3485,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-5-2024">CMS general payments, 2024, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2024">CMS general payments, 2024, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-5-2024">CMS general payments, 2024, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li>
 <li>Pamela C. Egan — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-5-2025">CMS general payments, 2025, Pamela C. Egan (includes payment record numbers)</a></li>
 <li><a href="#src-member-5">Panel and methodology roster, PDF p. 99</a></li>
@@ -3118,6 +3500,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>20 November 2025 · USD 139.40 · Payment record 1200188681<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2025">CMS general payments, 2025, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-5-2025">CMS general payments, 2025, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2025">CMS general payments, 2025, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Luke Fletcher — Guideline panel member · 81 payment records listed · USD 43,629.37 (US Dollar) · 15 records with amount unknown</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -3158,6 +3542,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-206-1">ASH participant declaration, PDF p. 206</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-206-1">ASH participant declaration, PDF p. 206</a></li>
+<li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: CTI biopharma.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-206-2">ASH participant declaration, PDF p. 206</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -3170,6 +3557,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-206-2">ASH participant declaration, PDF p. 206</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-206-2">ASH participant declaration, PDF p. 206</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-206-2">ASH participant declaration, PDF p. 206</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Pharmaessentia.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-206-3">ASH participant declaration, PDF p. 206</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -3181,6 +3570,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-206-3">ASH participant declaration, PDF p. 206</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-206-3">ASH participant declaration, PDF p. 206</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-206-3">ASH participant declaration, PDF p. 206</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: BMS.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-206-4">ASH participant declaration, PDF p. 206</a></li>
@@ -3195,6 +3586,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-206-4">ASH participant declaration, PDF p. 206</a></li>
 <li><a href="#src-form-1-154-4">ASH participant declaration, PDF p. 154</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-206-4">ASH participant declaration, PDF p. 206</a></li>
+<li><a href="#src-form-1-154-4">ASH participant declaration, PDF p. 154</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-206-4">ASH participant declaration, PDF p. 206</a></li>
 <li><a href="#src-form-1-154-4">ASH participant declaration, PDF p. 154</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Morphosys.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
@@ -3215,6 +3609,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-206-5">ASH participant declaration, PDF p. 206</a></li>
 <li><a href="#src-fletcher-end">Participant form, PDF p. 217</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-206-5">ASH participant declaration, PDF p. 206</a></li>
+<li><a href="#src-fletcher-end">Participant form, PDF p. 217</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-206-6">ASH participant declaration, PDF p. 206</a></li>
 <li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li>
@@ -3230,6 +3627,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-206-6">ASH participant declaration, PDF p. 206</a></li>
 <li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-206-6">ASH participant declaration, PDF p. 206</a></li>
+<li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Jannsen.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-206-7">ASH participant declaration, PDF p. 206</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -3242,6 +3642,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-206-7">ASH participant declaration, PDF p. 206</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-206-7">ASH participant declaration, PDF p. 206</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-206-7">ASH participant declaration, PDF p. 206</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Sanofi.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-206-8">ASH participant declaration, PDF p. 206</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -3253,6 +3655,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-206-8">ASH participant declaration, PDF p. 206</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-206-8">ASH participant declaration, PDF p. 206</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-206-8">ASH participant declaration, PDF p. 206</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-206-9">ASH participant declaration, PDF p. 206</a></li>
@@ -3269,6 +3673,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-206-9">ASH participant declaration, PDF p. 206</a></li>
 <li><a href="#src-form-1-224-1">ASH participant declaration, PDF p. 224</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-206-9">ASH participant declaration, PDF p. 206</a></li>
+<li><a href="#src-form-1-224-1">ASH participant declaration, PDF p. 224</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Novartis.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-208-1">ASH participant declaration, PDF p. 208</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -3280,6 +3687,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-208-1">ASH participant declaration, PDF p. 208</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-208-1">ASH participant declaration, PDF p. 208</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-208-1">ASH participant declaration, PDF p. 208</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Hemavant.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-208-2">ASH participant declaration, PDF p. 208</a></li>
@@ -3293,6 +3702,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-208-2">ASH participant declaration, PDF p. 208</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-208-2">ASH participant declaration, PDF p. 208</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-208-2">ASH participant declaration, PDF p. 208</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Abbvie.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-208-3">ASH participant declaration, PDF p. 208</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -3305,6 +3716,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-208-3">ASH participant declaration, PDF p. 208</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-208-3">ASH participant declaration, PDF p. 208</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-208-3">ASH participant declaration, PDF p. 208</a></li></ul></details></li>
 <li>Luke Fletcher — other link to the subject. Company, organisation or study: Ontada / McKesson / US Oncology.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-217-1">ASH participant declaration, PDF p. 217</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -3316,6 +3729,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Dates in AskRigor’s entry: “Reported 4/25/24”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-217-1">ASH participant declaration, PDF p. 217</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-217-1">ASH participant declaration, PDF p. 217</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-217-1">ASH participant declaration, PDF p. 217</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-217-3">ASH participant declaration, PDF p. 217</a></li>
@@ -3333,6 +3748,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-217-3">ASH participant declaration, PDF p. 217</a></li>
 <li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Can&#39;t tell. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-217-3">ASH participant declaration, PDF p. 217</a></li>
+<li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-217-3">ASH participant declaration, PDF p. 217</a></li>
 <li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: BMS.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
@@ -3353,6 +3771,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Can&#39;t tell. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-217-4">ASH participant declaration, PDF p. 217</a></li>
 <li><a href="#src-form-1-154-4">ASH participant declaration, PDF p. 154</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-217-4">ASH participant declaration, PDF p. 217</a></li>
+<li><a href="#src-form-1-154-4">ASH participant declaration, PDF p. 154</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-217-5">ASH participant declaration, PDF p. 217</a></li>
 <li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li>
@@ -3371,6 +3792,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Can&#39;t tell. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-217-5">ASH participant declaration, PDF p. 217</a></li>
 <li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-217-5">ASH participant declaration, PDF p. 217</a></li>
+<li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -3386,6 +3810,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>11 December 2022 · USD 31.25 · Payment record 939115383<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: SERVIER PHARMACEUTICALS LLC.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li>
@@ -3405,6 +3831,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li>
+<li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -3418,6 +3847,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>10 December 2022 · USD 132.77 · Payment record 932726243<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Foundation Medicine, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li>
@@ -3433,6 +3864,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -3446,6 +3879,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>9 December 2022 · USD 149.78 · Payment record 950642105<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Janssen Scientific Affairs, LLC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li>
@@ -3467,6 +3902,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -3481,6 +3918,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Janssen Scientific Affairs, LLC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -3494,6 +3933,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>20 October 2022 · USD 68.92 · Payment record 887251601<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: SERVIER PHARMACEUTICALS LLC.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li>
@@ -3513,6 +3954,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li>
+<li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Janssen Scientific Affairs, LLC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -3526,6 +3970,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>11 December 2022 · USD 104.27 · Payment record 887251607<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Blueprint Medicines Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li>
@@ -3541,6 +3987,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: CTI BioPharma Corp.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -3554,6 +4002,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>21 March 2023 · USD 130.71 · Payment record 1039692935<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
@@ -3571,6 +4021,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: PharmaEssentia USA Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -3584,6 +4036,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>16 July 2023 · USD 1000.00 · Payment record 1059314405<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Astellas Pharma US Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
@@ -3603,6 +4057,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
+<li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: PFIZER INC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -3616,6 +4073,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>22 March 2023 · USD 49.67 · Payment record 1049125411<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: SERVIER PHARMACEUTICALS LLC.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
@@ -3633,6 +4092,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
+<li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
@@ -3653,6 +4115,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
+<li><a href="#src-field">FDA approval package, p. 1</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: CTI BioPharma Corp.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -3666,6 +4131,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>7 April 2023 · USD 4235.00 · Payment record 1039692939<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: CTI BioPharma Corp.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
@@ -3681,6 +4148,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Janssen Scientific Affairs, LLC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -3694,6 +4163,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>25 May 2023 · USD 1090.00 · Payment record 988761055<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech, Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
@@ -3713,6 +4184,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
+<li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Janssen Scientific Affairs, LLC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -3729,6 +4203,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -3743,6 +4219,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: PharmaEssentia USA Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -3756,6 +4234,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>16 July 2023 · USD 100.00 · Payment record 1059314411<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech, Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
@@ -3773,6 +4253,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
+<li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: SERVIER PHARMACEUTICALS LLC.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
@@ -3793,6 +4276,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
+<li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: MorphoSys, US Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -3806,6 +4292,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>15 March 2023 · USD 1212.50 · Payment record 1060328465<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
@@ -3821,6 +4309,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: MorphoSys, US Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -3834,6 +4324,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>17 June 2023 · USD 500.00 · Payment record 1060328463<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Astellas Pharma US Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li>
@@ -3853,6 +4345,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li>
+<li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: PharmaEssentia USA Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -3866,6 +4361,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>11 January 2024 · USD 27.68 · Payment record 1137310066<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: SOBI, INC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li>
@@ -3881,6 +4378,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Servier Pharmaceuticals LLC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -3895,6 +4394,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -3908,6 +4409,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>6 December 2024 · USD 146.25 · Payment record 1155561641<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li>
@@ -3927,6 +4430,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li>
+<li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -3940,6 +4446,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>6 December 2024 · USD 2362.50 · Payment record 1155561643<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li>
@@ -3955,6 +4463,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: E.R. Squibb &amp; Sons, L.L.C.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -3969,6 +4479,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Janssen Scientific Affairs, LLC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -3982,6 +4494,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>28 August 2024 · USD 150.00 · Payment record 1078857174<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Astellas Pharma US Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li>
@@ -4001,6 +4515,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li>
+<li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Takeda Pharmaceuticals U.S.A., Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -4014,6 +4531,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>15 December 2025 · USD 2100.00 · Payment record 1223788243<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: SERVIER PHARMACEUTICALS LLC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
@@ -4029,6 +4548,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Eli Lilly and Company.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -4043,6 +4564,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -4056,6 +4579,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>27 June 2025 · USD 2200.00 · Payment record 1200269331<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Astellas Pharma US Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
@@ -4075,6 +4600,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
+<li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: AstraZeneca Pharmaceuticals LP.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -4088,6 +4616,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>1 August 2025 · USD 78.96 · Payment record 1206458290<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: TAIHO ONCOLOGY, INC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
@@ -4103,6 +4633,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Amgen Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -4116,6 +4648,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>5 November 2025 · USD 65.03 · Payment record 1228598521<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
@@ -4138,6 +4672,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
+<li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: E.R. Squibb &amp; Sons, L.L.C.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -4151,6 +4688,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>5 December 2025 · USD 148.32 · Payment record 1184686174<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: TAIHO ONCOLOGY, INC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
@@ -4168,6 +4707,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: E.R. Squibb &amp; Sons, L.L.C.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -4181,6 +4722,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>3 June 2025 · USD 1042.50 · Payment record 1184686127<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech, Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
@@ -4200,6 +4743,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
+<li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: PharmaEssentia USA Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -4213,6 +4759,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>16 April 2025 · USD 2610.00 · Payment record 1246832307<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
@@ -4228,6 +4776,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -4242,6 +4792,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -4255,6 +4807,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>12 October 2025 · USD 64.60 · Payment record 1184686157<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Charles Foucar — Guideline panel member · 14 payment records listed · USD 10,828.75 (US Dollar) · 5 records with amount unknown · 1 record with currency unknown</summary><ul>
 <li>Took part in deciding: Yes. Took part in the discussion: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-7">Panel and methodology roster, PDF p. 99</a></li>
@@ -4285,6 +4839,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-222-1">ASH participant declaration, PDF p. 222</a></li></ul></details></li>
 <li>Paid by a health company: No. About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-222-1">ASH participant declaration, PDF p. 222</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-222-1">ASH participant declaration, PDF p. 222</a></li></ul></details></li>
 <li>Charles Foucar — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Genentech.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-224-1">ASH participant declaration, PDF p. 224</a></li>
 <li><a href="#src-member-7">Panel and methodology roster, PDF p. 99</a></li>
@@ -4297,6 +4853,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-224-1">ASH participant declaration, PDF p. 224</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-224-1">ASH participant declaration, PDF p. 224</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-224-1">ASH participant declaration, PDF p. 224</a></li></ul></details></li>
 <li>Charles Foucar — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Novartis.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-224-2">ASH participant declaration, PDF p. 224</a></li>
 <li><a href="#src-member-7">Panel and methodology roster, PDF p. 99</a></li>
@@ -4308,6 +4866,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-224-2">ASH participant declaration, PDF p. 224</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-224-2">ASH participant declaration, PDF p. 224</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-224-2">ASH participant declaration, PDF p. 224</a></li></ul></details></li>
 <li>Charles Foucar — paid to the person (money, travel, meals or gifts). Company, organisation or study: Stemline.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-236-1">ASH participant declaration, PDF p. 236</a></li>
@@ -4322,6 +4882,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>2170 (currency unknown)<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-236-1">ASH participant declaration, PDF p. 236</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-236-1">ASH participant declaration, PDF p. 236</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-236-1">ASH participant declaration, PDF p. 236</a></li></ul></details></li>
 <li>Charles Foucar — paid to the person (money, travel, meals or gifts). Company, organisation or study: BMS.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-236-3">ASH participant declaration, PDF p. 236</a></li>
@@ -4341,6 +4903,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-236-3">ASH participant declaration, PDF p. 236</a></li>
 <li><a href="#src-form-1-154-4">ASH participant declaration, PDF p. 154</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-236-3">ASH participant declaration, PDF p. 236</a></li>
+<li><a href="#src-form-1-154-4">ASH participant declaration, PDF p. 154</a></li></ul></details></li>
 <li>Charles Foucar — paid to the person (money, travel, meals or gifts). Company, organisation or study: BMS.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-236-6">ASH participant declaration, PDF p. 236</a></li>
 <li><a href="#src-member-7">Panel and methodology roster, PDF p. 99</a></li>
@@ -4354,6 +4919,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-236-6">ASH participant declaration, PDF p. 236</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-236-6">ASH participant declaration, PDF p. 236</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-236-6">ASH participant declaration, PDF p. 236</a></li></ul></details></li>
 <li>Charles Foucar — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li>
@@ -4369,6 +4936,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></li>
 <li>Charles Foucar — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li>
 <li><a href="#src-member-7">Panel and methodology roster, PDF p. 99</a></li>
@@ -4382,6 +4951,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>7 December 2025 · USD 74.16 · Payment record 1211501767<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></li>
 <li>Charles Foucar — paid to the person (money, travel, meals or gifts). Company, organisation or study: TAIHO ONCOLOGY, INC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li>
@@ -4397,6 +4968,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></li>
 <li>Charles Foucar — paid to the person (money, travel, meals or gifts). Company, organisation or study: Janssen Research &amp; Development, LLC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li>
 <li><a href="#src-member-7">Panel and methodology roster, PDF p. 99</a></li>
@@ -4410,6 +4983,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>20 November 2025 · USD 146.14 · Payment record 1173801357<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></li>
 <li>Charles Foucar — paid to the person (money, travel, meals or gifts). Company, organisation or study: E.R. Squibb &amp; Sons, L.L.C.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li>
@@ -4427,6 +5002,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></li>
 <li>Charles Foucar — paid to the person (money, travel, meals or gifts). Company, organisation or study: Stemline Therapeutics Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li>
 <li><a href="#src-member-7">Panel and methodology roster, PDF p. 99</a></li>
@@ -4441,6 +5018,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></li>
 <li>Charles Foucar — paid to the person (money, travel, meals or gifts). Company, organisation or study: TAIHO ONCOLOGY, INC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li>
 <li><a href="#src-member-7">Panel and methodology roster, PDF p. 99</a></li>
@@ -4454,6 +5033,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>25 October 2025 · USD 123.46 · Payment record 1211404074<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Jacqueline S. Garcia — Guideline panel member · 86 payment records listed · USD 62,963.81 (US Dollar) · 26 records with amount unknown</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -4493,6 +5074,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-241-1">ASH participant declaration, PDF p. 241</a></li></ul></details></li>
 <li>Paid by a health company: Can&#39;t tell. About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-241-1">ASH participant declaration, PDF p. 241</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-241-1">ASH participant declaration, PDF p. 241</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Clinical Care Options – myelofibrosis therapy.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-241-2">ASH participant declaration, PDF p. 241</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -4504,6 +5087,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-241-2">ASH participant declaration, PDF p. 241</a></li></ul></details></li>
 <li>Paid by a health company: Can&#39;t tell. About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-241-2">ASH participant declaration, PDF p. 241</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-241-2">ASH participant declaration, PDF p. 241</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-241-3">ASH participant declaration, PDF p. 241</a></li>
@@ -4517,6 +5102,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-241-3">ASH participant declaration, PDF p. 241</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-241-3">ASH participant declaration, PDF p. 241</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-241-3">ASH participant declaration, PDF p. 241</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Catalyst Medical Education, LLC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-241-4">ASH participant declaration, PDF p. 241</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -4528,6 +5115,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-241-4">ASH participant declaration, PDF p. 241</a></li></ul></details></li>
 <li>Paid by a health company: Can&#39;t tell. About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-241-4">ASH participant declaration, PDF p. 241</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-241-4">ASH participant declaration, PDF p. 241</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Servier.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-241-5">ASH participant declaration, PDF p. 241</a></li>
@@ -4541,6 +5130,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-241-5">ASH participant declaration, PDF p. 241</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-241-5">ASH participant declaration, PDF p. 241</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-241-5">ASH participant declaration, PDF p. 241</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-241-6">ASH participant declaration, PDF p. 241</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -4552,6 +5143,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-241-6">ASH participant declaration, PDF p. 241</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-241-6">ASH participant declaration, PDF p. 241</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-241-6">ASH participant declaration, PDF p. 241</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-241-7">ASH participant declaration, PDF p. 241</a></li>
@@ -4565,6 +5158,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-241-7">ASH participant declaration, PDF p. 241</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-241-7">ASH participant declaration, PDF p. 241</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-241-7">ASH participant declaration, PDF p. 241</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: BMS.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-241-8">ASH participant declaration, PDF p. 241</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -4576,6 +5171,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-241-8">ASH participant declaration, PDF p. 241</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-241-8">ASH participant declaration, PDF p. 241</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-241-8">ASH participant declaration, PDF p. 241</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-241-9">ASH participant declaration, PDF p. 241</a></li>
@@ -4592,6 +5189,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-241-9">ASH participant declaration, PDF p. 241</a></li>
 <li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-241-9">ASH participant declaration, PDF p. 241</a></li>
+<li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Astella.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-242-1">ASH participant declaration, PDF p. 242</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -4603,6 +5203,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-242-1">ASH participant declaration, PDF p. 242</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-242-1">ASH participant declaration, PDF p. 242</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-242-1">ASH participant declaration, PDF p. 242</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-244-1">ASH participant declaration, PDF p. 244</a></li>
@@ -4616,6 +5218,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-244-1">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-244-1">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-244-1">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Genentech.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-244-2">ASH participant declaration, PDF p. 244</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -4627,6 +5231,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-244-2">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-244-2">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-244-2">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Pfizer.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-244-3">ASH participant declaration, PDF p. 244</a></li>
@@ -4640,6 +5246,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-244-3">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-244-3">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-244-3">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Servier.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-244-4">ASH participant declaration, PDF p. 244</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -4651,6 +5259,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-244-4">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-244-4">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-244-4">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Astra Zeneca.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-244-5">ASH participant declaration, PDF p. 244</a></li>
@@ -4664,6 +5274,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-244-5">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-244-5">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-244-5">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Prelude.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-244-6">ASH participant declaration, PDF p. 244</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -4675,6 +5287,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-244-6">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-244-6">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-244-6">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-244-7">ASH participant declaration, PDF p. 244</a></li>
@@ -4688,6 +5302,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-244-7">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-244-7">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-244-7">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-244-8">ASH participant declaration, PDF p. 244</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -4699,6 +5315,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-244-8">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-244-8">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-244-8">ASH participant declaration, PDF p. 244</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-244-9">ASH participant declaration, PDF pp. 244–245</a></li>
@@ -4712,6 +5330,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-244-9">ASH participant declaration, PDF pp. 244–245</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-244-9">ASH participant declaration, PDF pp. 244–245</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-244-9">ASH participant declaration, PDF pp. 244–245</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-245-2">ASH participant declaration, PDF p. 245</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -4723,6 +5343,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-245-2">ASH participant declaration, PDF p. 245</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-245-2">ASH participant declaration, PDF p. 245</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-245-2">ASH participant declaration, PDF p. 245</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-245-3">ASH participant declaration, PDF p. 245</a></li>
@@ -4736,6 +5358,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-245-3">ASH participant declaration, PDF p. 245</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-245-3">ASH participant declaration, PDF p. 245</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-245-3">ASH participant declaration, PDF p. 245</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-245-4">ASH participant declaration, PDF p. 245</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -4747,6 +5371,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-245-4">ASH participant declaration, PDF p. 245</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-245-4">ASH participant declaration, PDF p. 245</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-245-4">ASH participant declaration, PDF p. 245</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-245-5">ASH participant declaration, PDF p. 245</a></li>
@@ -4760,6 +5386,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-245-5">ASH participant declaration, PDF p. 245</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-245-5">ASH participant declaration, PDF p. 245</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-245-5">ASH participant declaration, PDF p. 245</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: New Wave.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-245-6">ASH participant declaration, PDF p. 245</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -4771,6 +5399,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-245-6">ASH participant declaration, PDF p. 245</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-245-6">ASH participant declaration, PDF p. 245</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-245-6">ASH participant declaration, PDF p. 245</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — other link to the subject. Company, organisation or study: Advent Home Medical.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-242-3">ASH participant declaration, PDF p. 242</a></li>
@@ -4786,6 +5416,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-242-3">ASH participant declaration, PDF p. 242</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-242-3">ASH participant declaration, PDF p. 242</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-242-3">ASH participant declaration, PDF p. 242</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — other link to the subject. Company, organisation or study: Lakeview Health.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-242-4">ASH participant declaration, PDF p. 242</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -4799,6 +5431,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Dates in AskRigor’s entry: “Date not stated on this row”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-242-4">ASH participant declaration, PDF p. 242</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-242-4">ASH participant declaration, PDF p. 242</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-242-4">ASH participant declaration, PDF p. 242</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — other link to the subject. Company, organisation or study: MAS Medical Staffing.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-242-5">ASH participant declaration, PDF p. 242</a></li>
@@ -4814,6 +5448,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-242-5">ASH participant declaration, PDF p. 242</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-242-5">ASH participant declaration, PDF p. 242</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-242-5">ASH participant declaration, PDF p. 242</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — other link to the subject. Company, organisation or study: Pathwell Health.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-242-6">ASH participant declaration, PDF p. 242</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -4827,6 +5463,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Dates in AskRigor’s entry: “Date not stated on this row”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-242-6">ASH participant declaration, PDF p. 242</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-242-6">ASH participant declaration, PDF p. 242</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-242-6">ASH participant declaration, PDF p. 242</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — other link to the subject. Company, organisation or study: Sage Hospice.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-243-1">ASH participant declaration, PDF p. 243</a></li>
@@ -4842,6 +5480,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-243-1">ASH participant declaration, PDF p. 243</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-243-1">ASH participant declaration, PDF p. 243</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-243-1">ASH participant declaration, PDF p. 243</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — other link to the subject. Company, organisation or study: Transitions Hospice.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-243-2">ASH participant declaration, PDF p. 243</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -4856,6 +5496,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-243-2">ASH participant declaration, PDF p. 243</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-243-2">ASH participant declaration, PDF p. 243</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-243-2">ASH participant declaration, PDF p. 243</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — other link to the subject. Company, organisation or study: OncoBoard.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-254-1">ASH participant declaration, PDF p. 254</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -4868,6 +5510,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-254-1">ASH participant declaration, PDF p. 254</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-254-1">ASH participant declaration, PDF p. 254</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-254-1">ASH participant declaration, PDF p. 254</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — other link to the subject. Company, organisation or study: PeerVoice.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-254-2">ASH participant declaration, PDF p. 254</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -4879,6 +5523,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Dates in AskRigor’s entry: “Reported 6/26/24”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-254-2">ASH participant declaration, PDF p. 254</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-254-2">ASH participant declaration, PDF p. 254</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-254-2">ASH participant declaration, PDF p. 254</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Sanofi.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-254-3">ASH participant declaration, PDF p. 254</a></li>
@@ -4894,6 +5540,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-254-3">ASH participant declaration, PDF p. 254</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-254-3">ASH participant declaration, PDF p. 254</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-254-3">ASH participant declaration, PDF p. 254</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Astra Zeneca.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-254-4">ASH participant declaration, PDF p. 254</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -4907,6 +5555,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-254-4">ASH participant declaration, PDF p. 254</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-254-4">ASH participant declaration, PDF p. 254</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-254-4">ASH participant declaration, PDF p. 254</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Takeda Pharmaceuticals U.S.A., Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li>
@@ -4926,6 +5576,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: AbbVie Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li>
@@ -4942,6 +5594,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li>
+<li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Servier Pharmaceuticals LLC.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
@@ -4962,6 +5617,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: No. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li>
+<li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: AbbVie Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li>
@@ -4980,6 +5638,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li>
+<li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Adaptive Biotechnologies Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -4993,6 +5654,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>29 December 2021 · USD 97.18 · Payment record 844348645<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: AbbVie Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li>
@@ -5013,6 +5676,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>9 September 2021 · USD 1650.00 · Payment record 794547821<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li>
@@ -5035,6 +5700,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li>
+<li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -5048,6 +5716,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>22 February 2022 · USD 1320.00 · Payment record 891004493<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li>
@@ -5073,6 +5743,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li>
+<li><a href="#src-field">FDA approval package, p. 1</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Astellas Pharma Global Development.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li>
@@ -5089,6 +5762,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li>
+<li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
@@ -5115,6 +5791,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li>
+<li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: E.R. Squibb &amp; Sons, L.L.C.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -5129,6 +5808,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Stemline Therapeutics Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -5142,6 +5823,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>8 March 2023 · USD 216.40 · Payment record 1040027607<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li>
@@ -5161,6 +5844,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li>
@@ -5179,6 +5864,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li>
+<li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -5194,6 +5882,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>21 October 2023 · USD 419.80 · Payment record 997315683<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li>
@@ -5211,6 +5901,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li>
+<li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: SERVIER PHARMACEUTICALS LLC.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
@@ -5231,6 +5924,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li>
+<li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li>
@@ -5249,6 +5945,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li>
+<li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -5262,6 +5961,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>21 March 2024 · USD 921.32 · Payment record 1155507745<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li>
@@ -5283,6 +5984,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -5298,6 +6001,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>25 January 2024 · USD 30.49 · Payment record 1104186108<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li>
@@ -5317,6 +6022,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li>
+<li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Abbott Laboratories.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -5330,6 +6038,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>19 January 2024 · USD 178.22 · Payment record 1134594307<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Kite Pharma, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li>
@@ -5345,6 +6055,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: AstraZeneca Pharmaceuticals LP.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -5359,6 +6071,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: AstraZeneca Pharmaceuticals LP.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -5372,6 +6086,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>24 December 2024 · USD 4100.00 · Payment record 1104303598<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Geron Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
@@ -5388,6 +6104,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>16 December 2025 · USD 3200.00 · Payment record 1238888684<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Syndax Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
@@ -5407,6 +6125,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-revuforj">FDA label for Revuforj, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
+<li><a href="#src-label-revuforj">FDA label for Revuforj, indications and usage</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li>
@@ -5423,6 +6144,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
+<li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
@@ -5445,6 +6169,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li>
@@ -5463,6 +6189,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
+<li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Geron Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -5479,6 +6208,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Geron Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -5492,6 +6223,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>22 October 2025 · USD 2400.00 · Payment record 1238888680<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
@@ -5511,6 +6244,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
+<li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Johnson &amp; Johnson Vision Care, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -5524,6 +6260,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>14 August 2025 · USD 19.02 · Payment record 1173998164<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Syndax Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
@@ -5543,6 +6281,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-revuforj">FDA label for Revuforj, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
+<li><a href="#src-label-revuforj">FDA label for Revuforj, indications and usage</a></li></ul></details></li>
 <li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Syndax Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-revuforj">FDA label for Revuforj, indications and usage</a></li>
@@ -5559,6 +6300,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-revuforj">FDA label for Revuforj, indications and usage</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
+<li><a href="#src-label-revuforj">FDA label for Revuforj, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-revuforj">FDA label for Revuforj, indications and usage</a></li></ul></details></li></ul></details><details><summary>Linda Gilberto — Patient representative · company payments: none on the form AskRigor read</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
@@ -5586,6 +6330,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-275-1">ASH participant declaration, PDF p. 275</a></li>
 <li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-275-1">ASH participant declaration, PDF p. 275</a></li>
+<li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></li>
 <li>Andres Gomez De Leon — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-275-2">ASH participant declaration, PDF p. 275</a></li>
 <li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li>
@@ -5601,6 +6348,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-275-2">ASH participant declaration, PDF p. 275</a></li>
 <li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-275-2">ASH participant declaration, PDF p. 275</a></li>
+<li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li></ul></details></li>
 <li>Andres Gomez De Leon — paid to the person (money, travel, meals or gifts). Company, organisation or study: Sanofi.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-275-3">ASH participant declaration, PDF p. 275</a></li>
 <li><a href="#src-member-10">Panel and methodology roster, PDF p. 99</a></li>
@@ -5612,6 +6362,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-275-3">ASH participant declaration, PDF p. 275</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-275-3">ASH participant declaration, PDF p. 275</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-275-3">ASH participant declaration, PDF p. 275</a></li></ul></details></li>
 <li>Andres Gomez De Leon — paid to the person (money, travel, meals or gifts). Company, organisation or study: Janssen.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-275-4">ASH participant declaration, PDF p. 275</a></li>
@@ -5625,6 +6377,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-275-4">ASH participant declaration, PDF p. 275</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-275-4">ASH participant declaration, PDF p. 275</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-275-4">ASH participant declaration, PDF p. 275</a></li></ul></details></li>
 <li>Andres Gomez De Leon — paid to the person (money, travel, meals or gifts). Company, organisation or study: AMGEN.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-275-5">ASH participant declaration, PDF p. 275</a></li>
 <li><a href="#src-member-10">Panel and methodology roster, PDF p. 99</a></li>
@@ -5636,6 +6390,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-275-5">ASH participant declaration, PDF p. 275</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-275-5">ASH participant declaration, PDF p. 275</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-275-5">ASH participant declaration, PDF p. 275</a></li></ul></details></li>
 <li>Andres Gomez De Leon — paid to the person (money, travel, meals or gifts). Company, organisation or study: Astellas.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-275-6">ASH participant declaration, PDF p. 275</a></li>
@@ -5652,6 +6408,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-275-6">ASH participant declaration, PDF p. 275</a></li>
 <li><a href="#src-form-1-242-1">ASH participant declaration, PDF p. 242</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-275-6">ASH participant declaration, PDF p. 275</a></li>
+<li><a href="#src-form-1-242-1">ASH participant declaration, PDF p. 242</a></li></ul></details></li>
 <li>Andres Gomez De Leon — paid to the person (money, travel, meals or gifts). Company, organisation or study: Pfizer.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-275-7">ASH participant declaration, PDF p. 275</a></li>
 <li><a href="#src-form-1-155-2">ASH participant declaration, PDF p. 155</a></li>
@@ -5665,6 +6424,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-275-7">ASH participant declaration, PDF p. 275</a></li>
 <li><a href="#src-form-1-155-2">ASH participant declaration, PDF p. 155</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-275-7">ASH participant declaration, PDF p. 275</a></li>
+<li><a href="#src-form-1-155-2">ASH participant declaration, PDF p. 155</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-275-7">ASH participant declaration, PDF p. 275</a></li>
 <li><a href="#src-form-1-155-2">ASH participant declaration, PDF p. 155</a></li></ul></details></li>
 <li>Andres Gomez De Leon — paid to the person (money, travel, meals or gifts). Company, organisation or study: Pfizer.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
@@ -5685,6 +6447,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-286-1">ASH participant declaration, PDF p. 286</a></li>
 <li><a href="#src-form-1-155-2">ASH participant declaration, PDF p. 155</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-286-1">ASH participant declaration, PDF p. 286</a></li>
+<li><a href="#src-form-1-155-2">ASH participant declaration, PDF p. 155</a></li></ul></details></li>
 <li>Andres Gomez De Leon — paid to the person (money, travel, meals or gifts). Company, organisation or study: Servier.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-286-2">ASH participant declaration, PDF p. 286</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li>
@@ -5701,6 +6466,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-286-2">ASH participant declaration, PDF p. 286</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-286-2">ASH participant declaration, PDF p. 286</a></li>
+<li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-286-2">ASH participant declaration, PDF p. 286</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li></ul></details><details><summary>Jeffrey Lancet — Guideline panel member · 48 payment records listed · USD 29,817.24 (US Dollar) · 19 records with amount unknown · 2 records with currency unknown</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
@@ -5741,6 +6509,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-291-1">ASH participant declaration, PDF p. 291</a></li>
 <li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-291-1">ASH participant declaration, PDF p. 291</a></li>
+<li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Karyopharm.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-291-2">ASH participant declaration, PDF p. 291</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
@@ -5752,6 +6523,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-291-2">ASH participant declaration, PDF p. 291</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-291-2">ASH participant declaration, PDF p. 291</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-291-2">ASH participant declaration, PDF p. 291</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-291-3">ASH participant declaration, PDF p. 291</a></li>
@@ -5766,6 +6539,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-291-3">ASH participant declaration, PDF p. 291</a></li>
 <li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-291-3">ASH participant declaration, PDF p. 291</a></li>
+<li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-291-3">ASH participant declaration, PDF p. 291</a></li>
 <li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
@@ -5783,6 +6559,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-291-4">ASH participant declaration, PDF p. 291</a></li>
 <li><a href="#src-form-1-154-4">ASH participant declaration, PDF p. 154</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-291-4">ASH participant declaration, PDF p. 291</a></li>
+<li><a href="#src-form-1-154-4">ASH participant declaration, PDF p. 154</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Stemline Therapeutics.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-291-5">ASH participant declaration, PDF p. 291</a></li>
 <li><a href="#src-form-1-236-1">ASH participant declaration, PDF p. 236</a></li>
@@ -5798,6 +6577,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-291-5">ASH participant declaration, PDF p. 291</a></li>
 <li><a href="#src-form-1-236-1">ASH participant declaration, PDF p. 236</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-291-5">ASH participant declaration, PDF p. 291</a></li>
+<li><a href="#src-form-1-236-1">ASH participant declaration, PDF p. 236</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Kite Pharma.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-291-6">ASH participant declaration, PDF p. 291</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
@@ -5809,6 +6591,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-291-6">ASH participant declaration, PDF p. 291</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-291-6">ASH participant declaration, PDF p. 291</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-291-6">ASH participant declaration, PDF p. 291</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-291-7">ASH participant declaration, PDF p. 291</a></li>
@@ -5823,6 +6607,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-291-7">ASH participant declaration, PDF p. 291</a></li>
 <li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-291-7">ASH participant declaration, PDF p. 291</a></li>
+<li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-291-7">ASH participant declaration, PDF p. 291</a></li>
 <li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: BMS.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
@@ -5840,6 +6627,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-291-8">ASH participant declaration, PDF p. 291</a></li>
 <li><a href="#src-form-1-154-4">ASH participant declaration, PDF p. 154</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-291-8">ASH participant declaration, PDF p. 291</a></li>
+<li><a href="#src-form-1-154-4">ASH participant declaration, PDF p. 154</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-291-9">ASH participant declaration, PDF p. 291</a></li>
 <li><a href="#src-form-1-154-4">ASH participant declaration, PDF p. 154</a></li>
@@ -5853,6 +6643,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-291-9">ASH participant declaration, PDF p. 291</a></li>
 <li><a href="#src-form-1-154-4">ASH participant declaration, PDF p. 154</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-291-9">ASH participant declaration, PDF p. 291</a></li>
+<li><a href="#src-form-1-154-4">ASH participant declaration, PDF p. 154</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-291-9">ASH participant declaration, PDF p. 291</a></li>
 <li><a href="#src-form-1-154-4">ASH participant declaration, PDF p. 154</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
@@ -5870,6 +6663,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-291-10">ASH participant declaration, PDF p. 291</a></li>
 <li><a href="#src-form-1-154-4">ASH participant declaration, PDF p. 154</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-291-10">ASH participant declaration, PDF p. 291</a></li>
+<li><a href="#src-form-1-154-4">ASH participant declaration, PDF p. 154</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-291-11">ASH participant declaration, PDF p. 291</a></li>
 <li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li>
@@ -5883,6 +6679,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-291-11">ASH participant declaration, PDF p. 291</a></li>
 <li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-291-11">ASH participant declaration, PDF p. 291</a></li>
+<li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-291-11">ASH participant declaration, PDF p. 291</a></li>
 <li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Jazz.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
@@ -5900,6 +6699,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-291-12">ASH participant declaration, PDF p. 291</a></li>
 <li><a href="#src-label-vyxeos">FDA label for Vyxeos, indications and usage</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-291-12">ASH participant declaration, PDF p. 291</a></li>
+<li><a href="#src-label-vyxeos">FDA label for Vyxeos, indications and usage</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Jazz.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-291-13">ASH participant declaration, PDF p. 291</a></li>
 <li><a href="#src-label-vyxeos">FDA label for Vyxeos, indications and usage</a></li>
@@ -5915,6 +6717,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-291-13">ASH participant declaration, PDF p. 291</a></li>
 <li><a href="#src-label-vyxeos">FDA label for Vyxeos, indications and usage</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-291-13">ASH participant declaration, PDF p. 291</a></li>
+<li><a href="#src-label-vyxeos">FDA label for Vyxeos, indications and usage</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Prescient Therapeutics.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-293-1">ASH participant declaration, PDF p. 293</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
@@ -5926,6 +6731,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-293-1">ASH participant declaration, PDF p. 293</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-293-1">ASH participant declaration, PDF p. 293</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-293-1">ASH participant declaration, PDF p. 293</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Biomea Fusion.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-293-2">ASH participant declaration, PDF p. 293</a></li>
@@ -5939,6 +6746,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-293-2">ASH participant declaration, PDF p. 293</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-293-2">ASH participant declaration, PDF p. 293</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-293-2">ASH participant declaration, PDF p. 293</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Jasper Therapeutics.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-293-3">ASH participant declaration, PDF p. 293</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
@@ -5950,6 +6759,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-293-3">ASH participant declaration, PDF p. 293</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-293-3">ASH participant declaration, PDF p. 293</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-293-3">ASH participant declaration, PDF p. 293</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Moderna.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-293-4">ASH participant declaration, PDF p. 293</a></li>
@@ -5963,6 +6774,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-293-4">ASH participant declaration, PDF p. 293</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-293-4">ASH participant declaration, PDF p. 293</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-293-4">ASH participant declaration, PDF p. 293</a></li></ul></details></li>
 <li>Jeffrey Lancet — other link to the subject. Company, organisation or study: Arvinas.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-292-1">ASH participant declaration, PDF p. 292</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
@@ -5974,6 +6787,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>AskRigor’s entry: “Spouse: Stock (valued at less than $2000)”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-292-1">ASH participant declaration, PDF p. 292</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-292-1">ASH participant declaration, PDF p. 292</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-292-1">ASH participant declaration, PDF p. 292</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bristol Myers Squibb.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-302-1">ASH participant declaration, PDF p. 302</a></li>
@@ -5993,6 +6808,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-302-1">ASH participant declaration, PDF p. 302</a></li>
 <li><a href="#src-form-1-154-4">ASH participant declaration, PDF p. 154</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-302-1">ASH participant declaration, PDF p. 302</a></li>
+<li><a href="#src-form-1-154-4">ASH participant declaration, PDF p. 154</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Prelude Therapeutics.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-302-2">ASH participant declaration, PDF p. 302</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
@@ -6006,6 +6824,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>1650 (currency unknown)<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-302-2">ASH participant declaration, PDF p. 302</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-302-2">ASH participant declaration, PDF p. 302</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-302-2">ASH participant declaration, PDF p. 302</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Syndax.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-302-3">ASH participant declaration, PDF p. 302</a></li>
@@ -6025,6 +6845,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-302-3">ASH participant declaration, PDF p. 302</a></li>
 <li><a href="#src-label-revuforj">FDA label for Revuforj, indications and usage</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-302-3">ASH participant declaration, PDF p. 302</a></li>
+<li><a href="#src-label-revuforj">FDA label for Revuforj, indications and usage</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Daiichi-Sankyo.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-302-4">ASH participant declaration, PDF p. 302</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li>
@@ -6041,6 +6864,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-302-4">ASH participant declaration, PDF p. 302</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-302-4">ASH participant declaration, PDF p. 302</a></li>
+<li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-302-4">ASH participant declaration, PDF p. 302</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: JAZZ PHARMACEUTICALS INC.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
@@ -6064,6 +6890,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-label-vyxeos">FDA label for Vyxeos, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li>
+<li><a href="#src-label-vyxeos">FDA label for Vyxeos, indications and usage</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
@@ -6080,6 +6909,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Takeda Pharmaceuticals U.S.A., Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
@@ -6093,6 +6924,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>15 January 2021 · USD 2310.00 · Payment record 820036849<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Kite Pharma, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li>
@@ -6108,6 +6941,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Stemline Therapeutics Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
@@ -6121,6 +6956,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>13 December 2021 · USD 53.84 · Payment record 834864021<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li>
@@ -6138,6 +6975,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
@@ -6151,6 +6990,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>3 December 2021 · USD 4585.00 · Payment record 813011017<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li>
@@ -6173,6 +7014,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: No. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li>
+<li><a href="#src-field">FDA approval package, p. 1</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-label-rydapt">FDA label for Rydapt, indications and usage</a></li>
@@ -6191,6 +7035,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: No. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-label-rydapt">FDA label for Rydapt, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li>
+<li><a href="#src-label-rydapt">FDA label for Rydapt, indications and usage</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: E.R. Squibb &amp; Sons, L.L.C.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
@@ -6204,6 +7051,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>4 January 2022 · USD 2275.00 · Payment record 932897351<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li>
@@ -6219,6 +7068,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
@@ -6232,6 +7083,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>4 January 2022 · USD 2275.00 · Payment record 932897423<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li>
@@ -6251,6 +7104,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li>
+<li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Karyopharm Therapeutics Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
@@ -6265,6 +7121,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Gilead Sciences, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-11-2023">CMS general payments, 2023, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
@@ -6278,6 +7136,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>21 April 2023 · USD 125.00 · Payment record 1025505377<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-11-2023">CMS general payments, 2023, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-11-2023">CMS general payments, 2023, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-11-2023">CMS general payments, 2023, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-11-2023">CMS general payments, 2023, Jeffrey Lancet (includes payment record numbers)</a></li>
@@ -6295,6 +7155,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-11-2023">CMS general payments, 2023, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-11-2023">CMS general payments, 2023, Jeffrey Lancet (includes payment record numbers)</a></li>
+<li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-11-2023">CMS general payments, 2023, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Astellas Pharma US Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
@@ -6315,6 +7178,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-11-2024">CMS general payments, 2024, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-11-2024">CMS general payments, 2024, Jeffrey Lancet (includes payment record numbers)</a></li>
+<li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Blueprint Medicines Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-11-2024">CMS general payments, 2024, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
@@ -6328,6 +7194,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>4 September 2024 · USD 101.09 · Payment record 1147445944<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-11-2024">CMS general payments, 2024, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-11-2024">CMS general payments, 2024, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-11-2024">CMS general payments, 2024, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: E.R. Squibb &amp; Sons, L.L.C.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-11-2024">CMS general payments, 2024, Jeffrey Lancet (includes payment record numbers)</a></li>
@@ -6343,6 +7211,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-11-2024">CMS general payments, 2024, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-11-2024">CMS general payments, 2024, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-11-2024">CMS general payments, 2024, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-11-2024">CMS general payments, 2024, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
@@ -6357,6 +7227,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-11-2024">CMS general payments, 2024, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-11-2024">CMS general payments, 2024, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-11-2024">CMS general payments, 2024, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Stemline Therapeutics Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-11-2025">CMS general payments, 2025, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
@@ -6370,6 +7242,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>2 September 2025 · USD 97.40 · Payment record 1244094997<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-11-2025">CMS general payments, 2025, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-11-2025">CMS general payments, 2025, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-11-2025">CMS general payments, 2025, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Astellas Pharma US Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-11-2025">CMS general payments, 2025, Jeffrey Lancet (includes payment record numbers)</a></li>
@@ -6389,6 +7263,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-11-2025">CMS general payments, 2025, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-11-2025">CMS general payments, 2025, Jeffrey Lancet (includes payment record numbers)</a></li>
+<li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-11-2025">CMS general payments, 2025, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
@@ -6402,6 +7279,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>28 February 2025 · USD 486.37 · Payment record 1184913356<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-11-2025">CMS general payments, 2025, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-11-2025">CMS general payments, 2025, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-11-2025">CMS general payments, 2025, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Kah Poh Loh — Guideline panel member · 4 payment records listed · USD 2,888.25 (US Dollar)</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-12">Panel and methodology roster, PDF p. 99</a></li>
@@ -6432,6 +7311,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-12-2021">CMS general payments, 2021, Kah Poh Loh (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-12-2021">CMS general payments, 2021, Kah Poh Loh (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-12-2021">CMS general payments, 2021, Kah Poh Loh (includes payment record numbers)</a></li></ul></details></li>
 <li>Kah Poh Loh — paid to the person (money, travel, meals or gifts). Company, organisation or study: Mirati Therapeutics, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-12-2023">CMS general payments, 2023, Kah Poh Loh (includes payment record numbers)</a></li>
 <li><a href="#src-member-12">Panel and methodology roster, PDF p. 99</a></li>
@@ -6445,6 +7326,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>19 October 2023 · USD 127.64 · Payment record 1057996443<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-12-2023">CMS general payments, 2023, Kah Poh Loh (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-12-2023">CMS general payments, 2023, Kah Poh Loh (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-12-2023">CMS general payments, 2023, Kah Poh Loh (includes payment record numbers)</a></li></ul></details></li>
 <li>Kah Poh Loh — paid to the person (money, travel, meals or gifts). Company, organisation or study: JAZZ PHARMACEUTICALS INC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-12-2024">CMS general payments, 2024, Kah Poh Loh (includes payment record numbers)</a></li>
@@ -6460,6 +7343,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-12-2024">CMS general payments, 2024, Kah Poh Loh (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-12-2024">CMS general payments, 2024, Kah Poh Loh (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-12-2024">CMS general payments, 2024, Kah Poh Loh (includes payment record numbers)</a></li></ul></details></li>
 <li>Kah Poh Loh — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-12-2025">CMS general payments, 2025, Kah Poh Loh (includes payment record numbers)</a></li>
 <li><a href="#src-member-12">Panel and methodology roster, PDF p. 99</a></li>
@@ -6473,6 +7358,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>1 June 2025 · USD 92.18 · Payment record 1211529172<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-12-2025">CMS general payments, 2025, Kah Poh Loh (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-12-2025">CMS general payments, 2025, Kah Poh Loh (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-12-2025">CMS general payments, 2025, Kah Poh Loh (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Luca Malcovati — Guideline panel member · 1 payment record listed · 1 record with amount unknown (EUR, Euro)</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-13">Panel and methodology roster, PDF p. 99</a></li>
@@ -6491,6 +7378,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-323-1">ASH participant declaration, PDF p. 323</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-323-1">ASH participant declaration, PDF p. 323</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-323-1">ASH participant declaration, PDF p. 323</a></li></ul></details></li>
 <li>Luca Malcovati — other link to the subject. Company, organisation or study: Blueprint Medicines.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-324-1">ASH participant declaration, PDF p. 324</a></li>
 <li><a href="#src-member-13">Panel and methodology roster, PDF p. 99</a></li>
@@ -6502,6 +7391,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>AskRigor’s entry: “Spouse: Advisory Board Meeting”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-324-1">ASH participant declaration, PDF p. 324</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-324-1">ASH participant declaration, PDF p. 324</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-324-1">ASH participant declaration, PDF p. 324</a></li></ul></details></li>
 <li>Luca Malcovati — other link to the subject. Company, organisation or study: Cogent Biosciences.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-324-2">ASH participant declaration, PDF p. 324</a></li>
@@ -6515,6 +7406,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-324-2">ASH participant declaration, PDF p. 324</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-324-2">ASH participant declaration, PDF p. 324</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-324-2">ASH participant declaration, PDF p. 324</a></li></ul></details></li>
 <li>Luca Malcovati — other link to the subject. Company, organisation or study: Istituto Gentili.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-335-1">ASH participant declaration, PDF p. 335</a></li>
 <li><a href="#src-member-13">Panel and methodology roster, PDF p. 99</a></li>
@@ -6527,6 +7420,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-335-1">ASH participant declaration, PDF p. 335</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-335-1">ASH participant declaration, PDF p. 335</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-335-1">ASH participant declaration, PDF p. 335</a></li></ul></details></li>
 <li>Luca Malcovati — other link to the subject. Company, organisation or study: Blueprint medicines.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-335-2">ASH participant declaration, PDF p. 335</a></li>
 <li><a href="#src-member-13">Panel and methodology roster, PDF p. 99</a></li>
@@ -6538,6 +7433,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Dates in AskRigor’s entry: “Reported 2/19/24”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-335-2">ASH participant declaration, PDF p. 335</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-335-2">ASH participant declaration, PDF p. 335</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-335-2">ASH participant declaration, PDF p. 335</a></li></ul></details></li></ul></details><details><summary>Bernard Marini — Guideline panel member · 2 payment records listed · 2 records with amount unknown</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-14">Panel and methodology roster, PDF p. 99</a></li>
@@ -6556,6 +7453,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-340-1">ASH participant declaration, PDF p. 340</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-340-1">ASH participant declaration, PDF p. 340</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-340-1">ASH participant declaration, PDF p. 340</a></li></ul></details></li>
 <li>Bernard Marini — paid to the person (money, travel, meals or gifts). Company, organisation or study: AstraZeneca.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-340-2">ASH participant declaration, PDF p. 340</a></li>
 <li><a href="#src-member-14">Panel and methodology roster, PDF p. 99</a></li>
@@ -6567,6 +7466,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-340-2">ASH participant declaration, PDF p. 340</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-340-2">ASH participant declaration, PDF p. 340</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-340-2">ASH participant declaration, PDF p. 340</a></li></ul></details></li></ul></details><details><summary>Ryan Mattison — Guideline oversight subcommittee ex-officio member · 9 payment records listed · USD 4,441.58 (US Dollar) · 3 records with amount unknown</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-15">Panel and methodology roster, PDF p. 99</a></li>
@@ -6594,6 +7495,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-357-1">ASH participant declaration, PDF p. 357</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-357-1">ASH participant declaration, PDF p. 357</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-357-1">ASH participant declaration, PDF p. 357</a></li></ul></details></li>
 <li>Ryan Mattison — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Celgene.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-359-1">ASH participant declaration, PDF p. 359</a></li>
 <li><a href="#src-member-15">Panel and methodology roster, PDF p. 99</a></li>
@@ -6606,6 +7509,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-359-1">ASH participant declaration, PDF p. 359</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-359-1">ASH participant declaration, PDF p. 359</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-359-1">ASH participant declaration, PDF p. 359</a></li></ul></details></li>
 <li>Ryan Mattison — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: WUGEN.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-359-2">ASH participant declaration, PDF p. 359</a></li>
 <li><a href="#src-member-15">Panel and methodology roster, PDF p. 99</a></li>
@@ -6617,6 +7522,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-359-2">ASH participant declaration, PDF p. 359</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-359-2">ASH participant declaration, PDF p. 359</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-359-2">ASH participant declaration, PDF p. 359</a></li></ul></details></li>
 <li>Ryan Mattison — paid to the person (money, travel, meals or gifts). Company, organisation or study: AstraZeneca Pharmaceuticals LP.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-15-2022">CMS general payments, 2022, Ryan Mattison (includes payment record numbers)</a></li>
@@ -6631,6 +7538,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>8 September 2022 · USD 70.03 · Payment record 914807229<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-15-2022">CMS general payments, 2022, Ryan Mattison (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-15-2022">CMS general payments, 2022, Ryan Mattison (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-15-2022">CMS general payments, 2022, Ryan Mattison (includes payment record numbers)</a></li></ul></details></li>
 <li>Ryan Mattison — paid to the person (money, travel, meals or gifts). Company, organisation or study: AstraZeneca Pharmaceuticals LP.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-15-2022">CMS general payments, 2022, Ryan Mattison (includes payment record numbers)</a></li>
@@ -6648,6 +7557,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-15-2022">CMS general payments, 2022, Ryan Mattison (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-15-2022">CMS general payments, 2022, Ryan Mattison (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-15-2022">CMS general payments, 2022, Ryan Mattison (includes payment record numbers)</a></li></ul></details></li>
 <li>Ryan Mattison — paid to the person (money, travel, meals or gifts). Company, organisation or study: PFIZER INC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-15-2023">CMS general payments, 2023, Ryan Mattison (includes payment record numbers)</a></li>
 <li><a href="#src-member-15">Panel and methodology roster, PDF p. 99</a></li>
@@ -6661,6 +7572,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>9 June 2023 · USD 47.76 · Payment record 1049346405<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-15-2023">CMS general payments, 2023, Ryan Mattison (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-15-2023">CMS general payments, 2023, Ryan Mattison (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-15-2023">CMS general payments, 2023, Ryan Mattison (includes payment record numbers)</a></li></ul></details></li>
 <li>Ryan Mattison — paid to the person (money, travel, meals or gifts). Company, organisation or study: Deciphera Pharmaceuticals Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-15-2025">CMS general payments, 2025, Ryan Mattison (includes payment record numbers)</a></li>
@@ -6676,6 +7589,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-15-2025">CMS general payments, 2025, Ryan Mattison (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-15-2025">CMS general payments, 2025, Ryan Mattison (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-15-2025">CMS general payments, 2025, Ryan Mattison (includes payment record numbers)</a></li></ul></details></li>
 <li>Ryan Mattison — paid to the person (money, travel, meals or gifts). Company, organisation or study: JAZZ PHARMACEUTICALS INC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-15-2025">CMS general payments, 2025, Ryan Mattison (includes payment record numbers)</a></li>
 <li><a href="#src-member-15">Panel and methodology roster, PDF p. 99</a></li>
@@ -6689,6 +7604,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>7 October 2025 · USD 2929.50 · Payment record 1234299626<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-15-2025">CMS general payments, 2025, Ryan Mattison (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-15-2025">CMS general payments, 2025, Ryan Mattison (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-15-2025">CMS general payments, 2025, Ryan Mattison (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Uwe Platzbecker — Guideline panel member · 13 payment records listed · 13 records with amount unknown</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-16">Panel and methodology roster, PDF p. 99</a></li>
@@ -6710,6 +7627,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-373-1">ASH participant declaration, PDF p. 373</a></li>
 <li><a href="#src-form-1-154-4">ASH participant declaration, PDF p. 154</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-373-1">ASH participant declaration, PDF p. 373</a></li>
+<li><a href="#src-form-1-154-4">ASH participant declaration, PDF p. 154</a></li></ul></details></li>
 <li>Uwe Platzbecker — paid to the person (money, travel, meals or gifts). Company, organisation or study: Abbvie.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-373-2">ASH participant declaration, PDF p. 373</a></li>
 <li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li>
@@ -6725,6 +7645,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-373-2">ASH participant declaration, PDF p. 373</a></li>
 <li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-373-2">ASH participant declaration, PDF p. 373</a></li>
+<li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></li>
 <li>Uwe Platzbecker — paid to the person (money, travel, meals or gifts). Company, organisation or study: Janssen.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-373-3">ASH participant declaration, PDF p. 373</a></li>
 <li><a href="#src-member-16">Panel and methodology roster, PDF p. 99</a></li>
@@ -6736,6 +7659,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-373-3">ASH participant declaration, PDF p. 373</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-373-3">ASH participant declaration, PDF p. 373</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-373-3">ASH participant declaration, PDF p. 373</a></li></ul></details></li>
 <li>Uwe Platzbecker — paid to the person (money, travel, meals or gifts). Company, organisation or study: Jazz.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-373-4">ASH participant declaration, PDF p. 373</a></li>
@@ -6750,6 +7675,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-373-4">ASH participant declaration, PDF p. 373</a></li>
 <li><a href="#src-label-vyxeos">FDA label for Vyxeos, indications and usage</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-373-4">ASH participant declaration, PDF p. 373</a></li>
+<li><a href="#src-label-vyxeos">FDA label for Vyxeos, indications and usage</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-373-4">ASH participant declaration, PDF p. 373</a></li>
 <li><a href="#src-label-vyxeos">FDA label for Vyxeos, indications and usage</a></li></ul></details></li>
 <li>Uwe Platzbecker — paid to the person (money, travel, meals or gifts). Company, organisation or study: Servier.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
@@ -6767,6 +7695,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-373-5">ASH participant declaration, PDF p. 373</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-373-5">ASH participant declaration, PDF p. 373</a></li>
+<li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li>
 <li>Uwe Platzbecker — paid to the person (money, travel, meals or gifts). Company, organisation or study: Geron.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-373-6">ASH participant declaration, PDF p. 373</a></li>
 <li><a href="#src-form-1-375-4">ASH participant declaration, PDF pp. 375–376</a></li>
@@ -6780,6 +7711,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-373-6">ASH participant declaration, PDF p. 373</a></li>
 <li><a href="#src-form-1-375-4">ASH participant declaration, PDF pp. 375–376</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-373-6">ASH participant declaration, PDF p. 373</a></li>
+<li><a href="#src-form-1-375-4">ASH participant declaration, PDF pp. 375–376</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-373-6">ASH participant declaration, PDF p. 373</a></li>
 <li><a href="#src-form-1-375-4">ASH participant declaration, PDF pp. 375–376</a></li></ul></details></li>
 <li>Uwe Platzbecker — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
@@ -6797,6 +7731,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-373-7">ASH participant declaration, PDF p. 373</a></li>
 <li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-373-7">ASH participant declaration, PDF p. 373</a></li>
+<li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li></ul></details></li>
 <li>Uwe Platzbecker — paid to the person (money, travel, meals or gifts). Company, organisation or study: GWT-TUD.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-373-8">ASH participant declaration, PDF p. 373</a></li>
 <li><a href="#src-member-16">Panel and methodology roster, PDF p. 99</a></li>
@@ -6811,6 +7748,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-373-8">ASH participant declaration, PDF p. 373</a></li></ul></details></li>
 <li>Paid by a health company: Can&#39;t tell. About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-373-8">ASH participant declaration, PDF p. 373</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-373-8">ASH participant declaration, PDF p. 373</a></li></ul></details></li>
 <li>Uwe Platzbecker — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: BMS.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-375-1">ASH participant declaration, PDF p. 375</a></li>
 <li><a href="#src-member-16">Panel and methodology roster, PDF p. 99</a></li>
@@ -6822,6 +7761,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-375-1">ASH participant declaration, PDF p. 375</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-375-1">ASH participant declaration, PDF p. 375</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-375-1">ASH participant declaration, PDF p. 375</a></li></ul></details></li>
 <li>Uwe Platzbecker — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Curis.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-375-2">ASH participant declaration, PDF p. 375</a></li>
@@ -6842,6 +7783,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-375-2">ASH participant declaration, PDF p. 375</a></li>
 <li><a href="#src-form-1-375-1">ASH participant declaration, PDF p. 375</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-375-2">ASH participant declaration, PDF p. 375</a></li>
+<li><a href="#src-form-1-375-1">ASH participant declaration, PDF p. 375</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-375-2">ASH participant declaration, PDF p. 375</a></li>
 <li><a href="#src-form-1-375-1">ASH participant declaration, PDF p. 375</a></li></ul></details></li>
 <li>Uwe Platzbecker — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Abbvie.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
@@ -6865,6 +7809,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-375-3">ASH participant declaration, PDF p. 375</a></li>
 <li><a href="#src-form-1-375-1">ASH participant declaration, PDF p. 375</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-375-3">ASH participant declaration, PDF p. 375</a></li>
+<li><a href="#src-form-1-375-1">ASH participant declaration, PDF p. 375</a></li></ul></details></li>
 <li>Uwe Platzbecker — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Geron.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-375-4">ASH participant declaration, PDF pp. 375–376</a></li>
 <li><a href="#src-form-1-375-1">ASH participant declaration, PDF p. 375</a></li>
@@ -6886,6 +7833,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-375-4">ASH participant declaration, PDF pp. 375–376</a></li>
 <li><a href="#src-form-1-375-1">ASH participant declaration, PDF p. 375</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-375-4">ASH participant declaration, PDF pp. 375–376</a></li>
+<li><a href="#src-form-1-375-1">ASH participant declaration, PDF p. 375</a></li></ul></details></li>
 <li>Uwe Platzbecker — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Jazz.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-376-2">ASH participant declaration, PDF p. 376</a></li>
 <li><a href="#src-form-1-375-1">ASH participant declaration, PDF p. 375</a></li>
@@ -6905,6 +7855,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-376-2">ASH participant declaration, PDF p. 376</a></li>
 <li><a href="#src-form-1-375-1">ASH participant declaration, PDF p. 375</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-376-2">ASH participant declaration, PDF p. 376</a></li>
+<li><a href="#src-form-1-375-1">ASH participant declaration, PDF p. 375</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-376-2">ASH participant declaration, PDF p. 376</a></li>
 <li><a href="#src-form-1-375-1">ASH participant declaration, PDF p. 375</a></li></ul></details></li></ul></details><details><summary>Mohamed L. Sorror — Guideline panel member · 14 payment records listed · USD 30,024.26 (US Dollar) · 2 records with amount unknown</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
@@ -6937,6 +7890,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-390-2">ASH participant declaration, PDF p. 390</a></li>
 <li><a href="#src-label-vyxeos">FDA label for Vyxeos, indications and usage</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-390-2">ASH participant declaration, PDF p. 390</a></li>
+<li><a href="#src-label-vyxeos">FDA label for Vyxeos, indications and usage</a></li></ul></details></li>
 <li>Mohamed L. Sorror — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: BlueNote.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-392-1">ASH participant declaration, PDF p. 392</a></li>
 <li><a href="#src-member-17">Panel and methodology roster, PDF p. 99</a></li>
@@ -6948,6 +7904,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-392-1">ASH participant declaration, PDF p. 392</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-392-1">ASH participant declaration, PDF p. 392</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-392-1">ASH participant declaration, PDF p. 392</a></li></ul></details></li>
 <li>Mohamed L. Sorror — paid to the person (money, travel, meals or gifts). Company, organisation or study: Jazz Pharmaceuticals Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-17-2023">CMS general payments, 2023, Mohamed L. Sorror (includes payment record numbers)</a></li>
@@ -6970,6 +7928,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-17-2023">CMS general payments, 2023, Mohamed L. Sorror (includes payment record numbers)</a></li>
 <li><a href="#src-label-vyxeos">FDA label for Vyxeos, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-17-2023">CMS general payments, 2023, Mohamed L. Sorror (includes payment record numbers)</a></li>
+<li><a href="#src-label-vyxeos">FDA label for Vyxeos, indications and usage</a></li></ul></details></li>
 <li>Mohamed L. Sorror — paid to the person (money, travel, meals or gifts). Company, organisation or study: Jazz Pharmaceuticals Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-17-2023">CMS general payments, 2023, Mohamed L. Sorror (includes payment record numbers)</a></li>
 <li><a href="#src-label-vyxeos">FDA label for Vyxeos, indications and usage</a></li>
@@ -6988,6 +7949,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-17-2023">CMS general payments, 2023, Mohamed L. Sorror (includes payment record numbers)</a></li>
 <li><a href="#src-label-vyxeos">FDA label for Vyxeos, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-17-2023">CMS general payments, 2023, Mohamed L. Sorror (includes payment record numbers)</a></li>
+<li><a href="#src-label-vyxeos">FDA label for Vyxeos, indications and usage</a></li></ul></details></li>
 <li>Mohamed L. Sorror — paid to the person (money, travel, meals or gifts). Company, organisation or study: National Marrow Donor Program.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-17-2023">CMS general payments, 2023, Mohamed L. Sorror (includes payment record numbers)</a></li>
 <li><a href="#src-member-17">Panel and methodology roster, PDF p. 99</a></li>
@@ -7003,6 +7967,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>30 June 2023 · USD 200.00 · Payment record 1039618481<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-17-2023">CMS general payments, 2023, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-17-2023">CMS general payments, 2023, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-17-2023">CMS general payments, 2023, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></li>
 <li>Mohamed L. Sorror — paid to the person (money, travel, meals or gifts). Company, organisation or study: Jazz Pharmaceuticals Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-17-2023">CMS general payments, 2023, Mohamed L. Sorror (includes payment record numbers)</a></li>
@@ -7022,6 +7988,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-17-2023">CMS general payments, 2023, Mohamed L. Sorror (includes payment record numbers)</a></li>
 <li><a href="#src-label-vyxeos">FDA label for Vyxeos, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-17-2023">CMS general payments, 2023, Mohamed L. Sorror (includes payment record numbers)</a></li>
+<li><a href="#src-label-vyxeos">FDA label for Vyxeos, indications and usage</a></li></ul></details></li>
 <li>Mohamed L. Sorror — paid to the person (money, travel, meals or gifts). Company, organisation or study: National Marrow Donor Program.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li>
 <li><a href="#src-member-17">Panel and methodology roster, PDF p. 99</a></li>
@@ -7035,6 +8004,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>28 April 2024 · USD 214.51 · Payment record 1111767231<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></li>
 <li>Mohamed L. Sorror — paid to the person (money, travel, meals or gifts). Company, organisation or study: E.R. Squibb &amp; Sons, L.L.C.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li>
@@ -7050,6 +8021,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Can&#39;t tell. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></li>
 <li>Mohamed L. Sorror — paid to the person (money, travel, meals or gifts). Company, organisation or study: National Marrow Donor Program.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li>
 <li><a href="#src-member-17">Panel and methodology roster, PDF p. 99</a></li>
@@ -7063,6 +8036,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>12 April 2024 · USD 400.00 · Payment record 1111767233<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></li>
 <li>Mohamed L. Sorror — paid to the person (money, travel, meals or gifts). Company, organisation or study: National Marrow Donor Program.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-17-2025">CMS general payments, 2025, Mohamed L. Sorror (includes payment record numbers)</a></li>
@@ -7081,6 +8056,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>7 November 2025 · USD 400.00 · Payment record 1249235385<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-17-2025">CMS general payments, 2025, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-17-2025">CMS general payments, 2025, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-17-2025">CMS general payments, 2025, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Sara Tinsley-Vance — Guideline panel member · 7 payment records listed · 7 records with amount unknown</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-18">Panel and methodology roster, PDF p. 99</a></li>
@@ -7102,6 +8079,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Can&#39;t tell. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-407-1">ASH participant declaration, PDF p. 407</a></li>
 <li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-407-1">ASH participant declaration, PDF p. 407</a></li>
+<li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></li>
 <li>Sara Tinsley-Vance — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-407-2">ASH participant declaration, PDF p. 407</a></li>
 <li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li>
@@ -7115,6 +8095,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-407-2">ASH participant declaration, PDF p. 407</a></li>
 <li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Can&#39;t tell. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-407-2">ASH participant declaration, PDF p. 407</a></li>
+<li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-407-2">ASH participant declaration, PDF p. 407</a></li>
 <li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li></ul></details></li>
 <li>Sara Tinsley-Vance — paid to the person (money, travel, meals or gifts). Company, organisation or study: Jazz Pharmaceutical.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
@@ -7132,6 +8115,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-407-3">ASH participant declaration, PDF p. 407</a></li>
 <li><a href="#src-label-vyxeos">FDA label for Vyxeos, indications and usage</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-407-3">ASH participant declaration, PDF p. 407</a></li>
+<li><a href="#src-label-vyxeos">FDA label for Vyxeos, indications and usage</a></li></ul></details></li>
 <li>Sara Tinsley-Vance — paid to the person (money, travel, meals or gifts). Company, organisation or study: Incyte.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-407-4">ASH participant declaration, PDF p. 407</a></li>
 <li><a href="#src-member-18">Panel and methodology roster, PDF p. 99</a></li>
@@ -7144,6 +8130,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-407-4">ASH participant declaration, PDF p. 407</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-407-4">ASH participant declaration, PDF p. 407</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-407-4">ASH participant declaration, PDF p. 407</a></li></ul></details></li>
 <li>Sara Tinsley-Vance — paid to the person (money, travel, meals or gifts). Company, organisation or study: CTi.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-407-5">ASH participant declaration, PDF p. 407</a></li>
 <li><a href="#src-member-18">Panel and methodology roster, PDF p. 99</a></li>
@@ -7155,6 +8143,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-407-5">ASH participant declaration, PDF p. 407</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-407-5">ASH participant declaration, PDF p. 407</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-407-5">ASH participant declaration, PDF p. 407</a></li></ul></details></li>
 <li>Sara Tinsley-Vance — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bristol Myers Squibb.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-407-6">ASH participant declaration, PDF p. 407</a></li>
@@ -7171,6 +8161,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-407-6">ASH participant declaration, PDF p. 407</a></li>
 <li><a href="#src-form-1-154-4">ASH participant declaration, PDF p. 154</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-407-6">ASH participant declaration, PDF p. 407</a></li>
+<li><a href="#src-form-1-154-4">ASH participant declaration, PDF p. 154</a></li></ul></details></li>
 <li>Sara Tinsley-Vance — paid to the person (money, travel, meals or gifts). Company, organisation or study: Astellas.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-407-7">ASH participant declaration, PDF p. 407</a></li>
 <li><a href="#src-form-1-242-1">ASH participant declaration, PDF p. 242</a></li>
@@ -7185,45 +8178,80 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-242-1">ASH participant declaration, PDF p. 242</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-407-7">ASH participant declaration, PDF p. 407</a></li>
+<li><a href="#src-form-1-242-1">ASH participant declaration, PDF p. 242</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-407-7">ASH participant declaration, PDF p. 407</a></li>
 <li><a href="#src-form-1-242-1">ASH participant declaration, PDF p. 242</a></li></ul></details></li></ul></details><details><summary>John Treitz — Patient representative · company payments: none on the form AskRigor read</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-member-19">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-435-4">ASH participant declaration, PDF p. 435</a></li>
 <li><a href="#src-signed-form-19">Participant form, PDF p. 420</a></li></ul></details></li>
-<li>John Treitz — other link to the subject. Company, organisation or study: Humana, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>John Treitz — ownership interest. Company, organisation or study: Humana, Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-422-2">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-humana-ownership-business">2024 impact report, Medicare members</a></li>
 <li><a href="#src-member-19">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-435-4">ASH participant declaration, PDF p. 435</a></li>
 <li><a href="#src-signed-form-19">Participant form, PDF p. 420</a></li></ul></details></li>
 <li>The form says: “Humana, Inc | Stock in basic portfolio”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-422-2">ASH participant declaration, PDF p. 422</a></li></ul></details></li>
-<li>AskRigor’s entry: “Equity: Stock in basic portfolio”<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>AskRigor’s entry: “Equity: Stock in basic portfolio”<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-form-1-422-2">ASH participant declaration, PDF p. 422</a></li>
-<li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li></ul></details></li>
-<li>Dates in AskRigor’s entry: “Date not stated on this row”<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-humana-ownership-business">2024 impact report, Medicare members</a></li></ul></details></li>
+<li>Dates in AskRigor’s entry: “Date not stated on this row”<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-form-1-422-2">ASH participant declaration, PDF p. 422</a></li>
-<li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li></ul></details></li>
-<li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-humana-ownership-business">2024 impact report, Medicare members</a></li></ul></details></li>
+<li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-form-1-422-2">ASH participant declaration, PDF p. 422</a></li>
-<li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li></ul></details></li>
-<li>John Treitz — other link to the subject. Company, organisation or study: JNJ Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-humana-ownership-business">2024 impact report, Medicare members</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-form-1-422-2">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-humana-ownership-business">2024 impact report, Medicare members</a></li></ul></details></li>
+<li>Counted because the dates were not published.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-form-1-422-2">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-humana-ownership-business">2024 impact report, Medicare members</a></li></ul></details></li>
+<li>Ownership: different; personal stake: Yes. The 2024 report describes Medicare insurance coverage, not an AML treatment product.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-form-1-422-2">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-humana-ownership-business">2024 impact report, Medicare members</a></li></ul></details></li>
+<li>John Treitz — ownership interest. Company, organisation or study: JNJ Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li>
 <li><a href="#src-member-19">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-435-4">ASH participant declaration, PDF p. 435</a></li>
 <li><a href="#src-signed-form-19">Participant form, PDF p. 420</a></li></ul></details></li>
 <li>The form says: “JNJ Inc. | Stock in basic portfolio”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li></ul></details></li>
-<li>AskRigor’s entry: “Equity: Stock in basic portfolio”<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>AskRigor’s entry: “Equity: Stock in basic portfolio”<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
-<li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li></ul></details></li>
-<li>Dates in AskRigor’s entry: “Date not stated on this row”<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details></li>
+<li>Dates in AskRigor’s entry: “Date not stated on this row”<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
-<li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li></ul></details></li>
-<li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details></li>
+<li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
-<li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li></ul></details></li></ul></details><details><summary>Romina Brignardello-Petersen — Methodology co-chair (one of the people who led the work on research methods) · company payments: none on the form AskRigor read</summary><ul>
+<li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details></li>
+<li>Counted because the dates were not published.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details></li>
+<li>Ownership: same; personal stake: Yes. The company reports an AML-directed trial beginning October 2022.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details></li></ul></details><details><summary>Romina Brignardello-Petersen — Methodology co-chair (one of the people who led the work on research methods) · company payments: none on the form AskRigor read</summary><ul>
 <li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-member-20">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-signed-form-20">Participant form, PDF p. 437</a></li>
@@ -7249,14 +8277,14 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Members’ roles in studies — Evidence incomplete. A record names someone who helped design one of the cohort studies used here. AskRigor did not check every investigator and funder against the panel list.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-chua-role">PDF p. 4</a></li>
 <li><a href="#src-chua-study">PDF p. 47</a></li></ul></details></li>
+<li>Payments in the three years before publication — Evidence incomplete. Some records give dates. AskRigor could not check every member and payer for all three years.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-direct-end">ASH participant declaration, PDF p. 116</a></li>
+<li><a href="#src-cms-garcia">2023 CMS general payments, record 997315679</a></li></ul></details></li>
 <li>Members’ other links to the subject — Evidence incomplete. Clinicians shared their experience. The records do not show how much of each person’s income came from this treatment or everything they had said about it before.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-clinic">PDF p. 20</a></li></ul></details></li>
 <li>Who funded or controlled the work — Funder and role identified. ASH paid for the work and guided panel formation and organizational approval. The panel developed the recommendations. ASH revised the document after public review without changing the recommendations. Its role in forming the panel goes beyond financial support.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-funder">Methods, printed p. 1901 (PDF p. 5)</a></li>
-<li><a href="#src-outsidereview">PDF p. 7</a></li></ul></details></li>
-<li>Payments in the three years before publication — Evidence incomplete. Some records give dates. AskRigor could not check every member and payer for all three years.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
-<li><a href="#src-direct-end">ASH participant declaration, PDF p. 116</a></li>
-<li><a href="#src-cms-garcia">2023 CMS general payments, record 997315679</a></li></ul></details></li></ul>
+<li><a href="#src-outsidereview">PDF p. 7</a></li></ul></details></li></ul>
 
 ### Earlier advice and other links
 
@@ -7291,295 +8319,295 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 ### Every source
 
 <ul>
-<li id="src-wording"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=3">PDF p. 3</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>stopping therapy after a finite number of cycles</q></details></li>
-<li id="src-search"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=6">PDF p. 6</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>16 February 2024</q></details></li>
-<li id="src-outcome"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=20">PDF p. 20</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>mortality at 12 months</q></details></li>
-<li id="src-values"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=20">PDF p. 20</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>variability in values and preferences</q></details></li>
-<li id="src-role"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=5">PDF p. 5</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Panelists (C.F. for recommendation 2 and C.C.C. for recommendations 6 and 7) were recused because of leadership role in relevant research; that is, they participated in group discussions about evidence but they did not participate in making judgments about the evidence or in group discussions about the direction and strength of recommendations.</q></details></li>
-<li id="src-outsidereview"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=7">PDF p. 7</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>external review by stakeholders … ASH revised the document to address pertinent comments but made no changes to the recommendations</q></details></li>
-<li id="src-funder"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=5">Methods, printed p. 1901 (PDF p. 5)</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>ASH guided the overall guideline development process, including project funding, panel formation, conflict-of-interest management, internal and external review, and organizational approval</q></details></li>
-<li id="src-prior"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=6">PDF p. 6</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Original 2020 question with updated terminology and recommendation</q></details></li>
-<li id="src-chair"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>1 Mikkael A. Sekeres, MD, MS Clinical co-chair, Hematology/Oncology</q></details></li>
-<li id="src-method"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>1 Romina Brignardello-Petersen, PhD, DDS Methodology co-chair, McMaster University</q></details></li>
-<li id="src-direct-end"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=116">ASH participant declaration, PDF p. 116</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Relationship with BMS/Celgene ended 12/24 instead of 1/23 | 5/15/25 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved</q></details></li>
-<li id="src-chua-study"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=47">PDF p. 47</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>1. Chua, Chong Chyn, Hammond, Danielle, Kent, Andrew, Tiong, Ing Soo, Konopleva, Marina Y, Pollyea, Daniel A, DiNardo, Courtney D, Wei, Andrew H. Treatment-free remission after ceasing venetoclax-based therapy in patients with. Blood advances; 2022.</q></details></li>
-<li id="src-chua-role"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC9278306.1/PMC9278306.1.pdf#page=4">PDF p. 4</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>C.C.C., A.H.W., C.D.D., and M.Y.K. conceived and designed the study; A.H.W., I.S.T., C.D.D., M.Y.K., and D.A.P. provided patients; C.C.C., D.H., A.K., and I.S.T. collected and assembled data; C.C.C. and A.H.W. analyzed and interpreted data; C.C.C. and A.H.W. wrote the manuscript; and all authors contributed to critical revision of the manuscript and approved the final version of the manuscript.</q></details></li>
-<li id="src-chua-recuse"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=168">ASH participant declaration, PDF p. 168</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Recused from PICO 6 for her PI role on an AbbVie study (Provision of Venetoclax for investigator-initiated collaborative group trial in Australia (ALLG AMLM22 IAPC) investigating the role of venetoclax as maintenance therapy in AML) and PICO 7 for her PI role on a Novartis study (Provision of Midostaurin for investigator-initiated collaborative group trial in Australia (ALLG AMLM25 INTERVENE) investigating novel triplet therapy combining venetoclax, ldac and midostaurin).</q></details></li>
-<li id="src-clinic"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=20">PDF p. 20</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Clinical experts on the panel</q></details></li>
+<li id="src-wording"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=3">PDF p. 3</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>stopping therapy after a finite number of cycles</q></details></li>
+<li id="src-search"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=6">PDF p. 6</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>16 February 2024</q></details></li>
+<li id="src-outcome"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=20">PDF p. 20</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>mortality at 12 months</q></details></li>
+<li id="src-values"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=20">PDF p. 20</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>variability in values and preferences</q></details></li>
+<li id="src-role"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=5">PDF p. 5</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Panelists (C.F. for recommendation 2 and C.C.C. for recommendations 6 and 7) were recused because of leadership role in relevant research; that is, they participated in group discussions about evidence but they did not participate in making judgments about the evidence or in group discussions about the direction and strength of recommendations.</q></details></li>
+<li id="src-outsidereview"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=7">PDF p. 7</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>external review by stakeholders … ASH revised the document to address pertinent comments but made no changes to the recommendations</q></details></li>
+<li id="src-funder"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=5">Methods, printed p. 1901 (PDF p. 5)</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>ASH guided the overall guideline development process, including project funding, panel formation, conflict-of-interest management, internal and external review, and organizational approval</q></details></li>
+<li id="src-prior"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=6">PDF p. 6</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Original 2020 question with updated terminology and recommendation</q></details></li>
+<li id="src-chair"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>1 Mikkael A. Sekeres, MD, MS Clinical co-chair, Hematology/Oncology</q></details></li>
+<li id="src-method"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>1 Romina Brignardello-Petersen, PhD, DDS Methodology co-chair, McMaster University</q></details></li>
+<li id="src-direct-end"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=116">ASH participant declaration, PDF p. 116</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Relationship with BMS/Celgene ended 12/24 instead of 1/23 | 5/15/25 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved</q></details></li>
+<li id="src-chua-study"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=47">PDF p. 47</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>1. Chua, Chong Chyn, Hammond, Danielle, Kent, Andrew, Tiong, Ing Soo, Konopleva, Marina Y, Pollyea, Daniel A, DiNardo, Courtney D, Wei, Andrew H. Treatment-free remission after ceasing venetoclax-based therapy in patients with. Blood advances; 2022.</q></details></li>
+<li id="src-chua-role"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC9278306.1/PMC9278306.1.pdf#page=4">PDF p. 4</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>C.C.C., A.H.W., C.D.D., and M.Y.K. conceived and designed the study; A.H.W., I.S.T., C.D.D., M.Y.K., and D.A.P. provided patients; C.C.C., D.H., A.K., and I.S.T. collected and assembled data; C.C.C. and A.H.W. analyzed and interpreted data; C.C.C. and A.H.W. wrote the manuscript; and all authors contributed to critical revision of the manuscript and approved the final version of the manuscript.</q></details></li>
+<li id="src-chua-recuse"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=168">ASH participant declaration, PDF p. 168</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Recused from PICO 6 for her PI role on an AbbVie study (Provision of Venetoclax for investigator-initiated collaborative group trial in Australia (ALLG AMLM22 IAPC) investigating the role of venetoclax as maintenance therapy in AML) and PICO 7 for her PI role on a Novartis study (Provision of Midostaurin for investigator-initiated collaborative group trial in Australia (ALLG AMLM25 INTERVENE) investigating novel triplet therapy combining venetoclax, ldac and midostaurin).</q></details></li>
+<li id="src-clinic"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=20">PDF p. 20</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Clinical experts on the panel</q></details></li>
 <li id="src-field"><a href="https://www.accessdata.fda.gov/drugsatfda_docs/nda/2020/214120Orig1s000Approv.pdf#page=1">FDA approval package, p. 1</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Trade Name: ONUREG Generic or Proper azacitidine Name: Sponsor: Celgene Corporation Approval Date: September 1, 2020 Indication: For continued treatment of adult patients with acute myeloid leukemia who achieved first complete remission (CR) or complete remission with incomplete blood count recovery (CRi) following intensive induction chemotherapy</q></details></li>
 <li id="src-older"><a href="https://www.thd.org.tr/thdData/userfiles/file/American-Society-of-Hematology-2020-guidelines-for-treating-newly-diagnosed-acute-myeloid-leukemia-in-older-adults.pdf#page=13">2020 ASH guideline, Recommendation 5, PDF p. 13</a> · <a href="https://doi.org/10.1182/bloodadvances.2020001920">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>For older adults with AML who achieve a response after receiving less-intensive therapy, the ASH guideline panel suggests continuing therapy indefinitely until progression or unacceptable toxicity over stopping therapy (conditional recommendation based on very low certainty in the evidence of effects ⊕◯◯◯).</q></details></li>
-<li id="src-member-0"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>1 Mikkael A. Sekeres, MD, MS Clinical co-chair, Hematology/Oncology</q></details></li>
-<li id="src-member-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>3 Andrew Artz, MD, MS Hematology/Oncology</q></details></li>
-<li id="src-member-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>4 Maria R. Baer, MD Hematology</q></details></li>
-<li id="src-member-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>5 Chong Chyn Chua, MBBS, PhD Hematology</q></details></li>
-<li id="src-member-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>6 Roberta Demichelis, MD Hematology</q></details></li>
-<li id="src-member-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>7 Pamela C. Egan, MD Hematology</q></details></li>
-<li id="src-member-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>8 Luke Fletcher, MD Hematology/Oncology</q></details></li>
-<li id="src-member-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>9 Charles Foucar, MD Hematology/Oncology</q></details></li>
-<li id="src-member-8"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>10 Jacqueline S. Garcia, MD Hematology/Oncology</q></details></li>
+<li id="src-member-0"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>1 Mikkael A. Sekeres, MD, MS Clinical co-chair, Hematology/Oncology</q></details></li>
+<li id="src-member-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>3 Andrew Artz, MD, MS Hematology/Oncology</q></details></li>
+<li id="src-member-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>4 Maria R. Baer, MD Hematology</q></details></li>
+<li id="src-member-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>5 Chong Chyn Chua, MBBS, PhD Hematology</q></details></li>
+<li id="src-member-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>6 Roberta Demichelis, MD Hematology</q></details></li>
+<li id="src-member-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>7 Pamela C. Egan, MD Hematology</q></details></li>
+<li id="src-member-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>8 Luke Fletcher, MD Hematology/Oncology</q></details></li>
+<li id="src-member-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>9 Charles Foucar, MD Hematology/Oncology</q></details></li>
+<li id="src-member-8"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>10 Jacqueline S. Garcia, MD Hematology/Oncology</q></details></li>
 <li id="src-cms-garcia"><a href="https://openpaymentsdata.cms.gov/api/1/datastore/query/fb3a65aa-c901-4a38-a813-b04b00dfa2a9/0?conditions%5B0%5D%5Bproperty%5D=covered_recipient_npi&amp;conditions%5B0%5D%5Bvalue%5D=1922260934&amp;conditions%5B0%5D%5Boperator%5D=%3D&amp;limit=500">2023 CMS general payments, record 997315679</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The payment register says: <q>VENCLEXTA</q></details></li>
-<li id="src-member-9"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>11 Linda Gilberto, DSW Patient Representative</q></details></li>
-<li id="src-member-10"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>12 Andres Gomez De Leon, MD Hematology</q></details></li>
-<li id="src-member-11"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>13 Jeffrey Lancet, MD Hematology/Oncology</q></details></li>
-<li id="src-member-12"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>14 Kah Poh Loh, MBBCh BAO, MS Geriatric Hematology/Oncology</q></details></li>
-<li id="src-member-13"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>15 Luca Malcovati, MD Hematology</q></details></li>
-<li id="src-member-14"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>16 Bernard Marini, PharmD, BCOP Hematology, Pharmacy</q></details></li>
-<li id="src-member-15"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>2 Ryan Mattison, MD Guideline Oversight Subcommittee Ex-Officio; Hematology/Oncology</q></details></li>
-<li id="src-member-16"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>17 Uwe Platzbecker, MD Hematology</q></details></li>
-<li id="src-member-17"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>18 Mohamed L. Sorror, MD, MSc Hematology/Oncology</q></details></li>
-<li id="src-member-18"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>19 Sara Tinsley-Vance, PhD, APRN Hematology/Oncology, Advanced Practice Nursing</q></details></li>
-<li id="src-member-19"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>20 John Treitz, JD Patient Representative</q></details></li>
-<li id="src-form-1-117-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=117">ASH participant declaration, PDF p. 117</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Yes</q></details></li>
-<li id="src-signed-form-0"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=102">Participant form, PDF p. 102</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Mikkael A. Sekeres, MD, MS</q></details></li>
-<li id="src-form-date-0"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=114">Participant form, PDF p. 114</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 02-24-2023</q></details></li>
-<li id="src-form-1-133-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=133">ASH participant declaration, PDF p. 133</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Yes</q></details></li>
-<li id="src-signed-form-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=118">Participant form, PDF p. 118</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Andrew Artz, MD, MS</q></details></li>
-<li id="src-form-date-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=130">Participant form, PDF p. 130</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 10/28/2023</q></details></li>
-<li id="src-form-1-150-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=150">ASH participant declaration, PDF p. 150</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Yes</q></details></li>
-<li id="src-signed-form-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=134">Participant form, PDF p. 134</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Maria Baer, MD</q></details></li>
-<li id="src-form-date-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=147">Participant form, PDF p. 147</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 10/28/23</q></details></li>
-<li id="src-form-1-168-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=168">ASH participant declaration, PDF p. 168</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Recused from PICO 6 for her PI role on an AbbVie study (Provision of Venetoclax for investigator-initiated collaborative group trial in Australia (ALLG AMLM22 IAPC) investigating the role of venetoclax as maintenance therapy in AML) and PICO 7 for her PI role on a Novartis study (Provision of Midostaurin for investigator-initiated collaborative group trial in Australia (ALLG AMLM25 INTERVENE) investigating novel triplet therapy combining venetoclax, ldac and midostaurin).</q></details></li>
-<li id="src-signed-form-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=151">Participant form, PDF p. 151</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Chong Chyn Chua, MBBS, PhD</q></details></li>
-<li id="src-form-date-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=165">Participant form, PDF p. 165</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 28 Oct 2023</q></details></li>
-<li id="src-form-1-185-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=185">ASH participant declaration, PDF p. 185</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Yes</q></details></li>
-<li id="src-signed-form-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=169">Participant form, PDF p. 169</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Roberta Demichelis, MD</q></details></li>
-<li id="src-form-date-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=181">Participant form, PDF p. 181</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date November 1, 2023</q></details></li>
-<li id="src-form-1-202-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=202">ASH participant declaration, PDF p. 202</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Yes</q></details></li>
-<li id="src-signed-form-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=186">Participant form, PDF p. 186</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Pamela Egan, MD</q></details></li>
-<li id="src-form-date-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=199">Participant form, PDF p. 199</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 11/1/23</q></details></li>
-<li id="src-form-1-218-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=218">ASH participant declaration, PDF p. 218</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Yes</q></details></li>
-<li id="src-signed-form-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=203">Participant form, PDF p. 203</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Luke Fletcher, MD</q></details></li>
-<li id="src-form-date-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=215">Participant form, PDF p. 215</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date [October 31,2023]</q></details></li>
-<li id="src-form-1-237-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=237">ASH participant declaration, PDF p. 237</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Recused from PICO 2</q></details></li>
-<li id="src-signed-form-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=219">Participant form, PDF p. 219</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Charles Foucar, MD</q></details></li>
-<li id="src-form-date-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=233">Participant form, PDF p. 233</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 10/29/23</q></details></li>
-<li id="src-form-1-255-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=255">ASH participant declaration, PDF p. 255</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Yes</q></details></li>
-<li id="src-signed-form-8"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=238">Participant form, PDF p. 238</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Jacqueline S. Garcia, MD</q></details></li>
-<li id="src-form-date-8"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=252">Participant form, PDF p. 252</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 11/01/2023</q></details></li>
-<li id="src-form-1-271-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=271">ASH participant declaration, PDF p. 271</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Yes</q></details></li>
-<li id="src-signed-form-9"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=256">Participant form, PDF p. 256</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Linda Gilberto D.S.W.</q></details></li>
-<li id="src-form-date-9"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=268">Participant form, PDF p. 268</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date October 30, 2023</q></details></li>
-<li id="src-form-1-287-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=287">ASH participant declaration, PDF p. 287</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Yes</q></details></li>
-<li id="src-signed-form-10"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=272">Participant form, PDF p. 272</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Andres Gomez De Leon, MD</q></details></li>
-<li id="src-form-date-10"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=284">Participant form, PDF p. 284</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date October 31, 2023</q></details></li>
-<li id="src-form-1-303-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=303">ASH participant declaration, PDF p. 303</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Yes</q></details></li>
-<li id="src-signed-form-11"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=288">Participant form, PDF p. 288</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Jeffrey Lancet, MD</q></details></li>
-<li id="src-form-date-11"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=300">Participant form, PDF p. 300</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date [November 1, 2023]</q></details></li>
-<li id="src-form-1-319-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=319">ASH participant declaration, PDF p. 319</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Yes</q></details></li>
-<li id="src-signed-form-12"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=304">Participant form, PDF p. 304</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Melissa (Kah Poh) Loh, MBBCh BAO, MS</q></details></li>
-<li id="src-form-date-12"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=316">Participant form, PDF p. 316</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 10/28/23</q></details></li>
-<li id="src-form-1-336-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=336">ASH participant declaration, PDF p. 336</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Yes</q></details></li>
-<li id="src-signed-form-13"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=320">Participant form, PDF p. 320</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Luca Malcovati, MD</q></details></li>
-<li id="src-form-date-13"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=333">Participant form, PDF p. 333</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date [October 27, 2023]</q></details></li>
-<li id="src-form-1-353-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=353">ASH participant declaration, PDF p. 353</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Yes</q></details></li>
-<li id="src-signed-form-14"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=337">Participant form, PDF p. 337</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Bernard Marini, PharmD, BCOP</q></details></li>
-<li id="src-form-date-14"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=350">Participant form, PDF p. 350</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 11/1/23</q></details></li>
-<li id="src-form-1-369-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=369">ASH participant declaration, PDF p. 369</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Yes</q></details></li>
-<li id="src-signed-form-15"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=354">Participant form, PDF p. 354</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Ryan Mattison, MD</q></details></li>
-<li id="src-form-date-15"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=366">Participant form, PDF p. 366</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 10-18-2024</q></details></li>
-<li id="src-form-1-386-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=386">ASH participant declaration, PDF p. 386</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Yes</q></details></li>
-<li id="src-signed-form-16"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=370">Participant form, PDF p. 370</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Uwe Platzbecker, MD</q></details></li>
-<li id="src-form-date-16"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=383">Participant form, PDF p. 383</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 10/30/23</q></details></li>
-<li id="src-form-1-403-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=403">ASH participant declaration, PDF p. 403</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Yes</q></details></li>
-<li id="src-signed-form-17"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=387">Participant form, PDF p. 387</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Mohamed Sorror, MD, MSc</q></details></li>
-<li id="src-form-date-17"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=400">Participant form, PDF p. 400</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 01/02/2024</q></details></li>
-<li id="src-form-1-419-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=419">ASH participant declaration, PDF p. 419</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Yes</q></details></li>
-<li id="src-signed-form-18"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=404">Participant form, PDF p. 404</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Sara Tinsley-Vance, PhD, APRN, AOCN</q></details></li>
-<li id="src-form-date-18"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=416">Participant form, PDF p. 416</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 11/01/2023</q></details></li>
-<li id="src-form-1-435-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=435">ASH participant declaration, PDF p. 435</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Yes</q></details></li>
-<li id="src-signed-form-19"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=420">Participant form, PDF p. 420</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>John Treitz, JD</q></details></li>
-<li id="src-member-20"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>1 Romina Brignardello-Petersen, PhD, DDS Methodology co-chair, McMaster University</q></details></li>
-<li id="src-signed-form-20"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=437">Participant form, PDF p. 437</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Romina Brignardello-Petersen, PhD, DDS</q></details></li>
-<li id="src-form-date-20"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=449">Participant form, PDF p. 449</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date October 30, 2023</q></details></li>
-<li id="src-form-1-156-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=156">ASH participant declaration, PDF pp. 156–157</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie | Provision of Venetoclax for investigator-initiated collaborative group trial in Australia (ALLG AMLM22 IAPC) investigating the role of venetoclax as maintenance therapy in AML. The trial is predominantly funded by a government grant (Australian government Medical Research Future Funds) | Co-principal investigator with Prof Andrew Wei | Ongoing | This research may require recusal from some questions. Ryan Mattison (GOS Ex-Officio) will review this again after prioritization of questions.</q></details></li>
-<li id="src-form-1-154-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=154">ASH participant declaration, PDF p. 154</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Bristol Myers Squibb | Speakers bureau involvement for New Frontiers in AML webinar | 12 Oct 2022</q></details></li>
-<li id="src-form-1-156-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=156">ASH participant declaration, PDF p. 156</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Novartis | Provision of Midostaurin for investigator-initiated collaborative group trial in Australia (ALLG AMLM25 INTERVENE) investigating novel triplet therapy combining venetoclax, ldac and midostaurin. The trial is predominantly funded by a government grant (Australian government Medical Research Future Funds) | Co-principal investigator with Prof Andrew Wei | Ongoing | This research may require recusal from some questions. Ryan Mattison (GOS Ex-Officio) will review this again after prioritization of questions.</q></details></li>
-<li id="src-form-1-155-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=155">ASH participant declaration, PDF p. 155</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Limbic Digital Media (with funding by Pfizer) | Podcast for management of AML | 3 Oct 2023</q></details></li>
-<li id="src-form-1-242-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=242">ASH participant declaration, PDF p. 242</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Astella | AML Advisory Board | 02/03/2022</q></details></li>
-<li id="src-form-1-224-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=224">ASH participant declaration, PDF p. 224</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Genentech | Investigator-Initiated Clinical Trial. This is a pilot study that I wrote under the mentorship of Dale Bixby as a fellow that will be opening shortly at the University of Michigan. The study is a single-arm clinical trial looking at FLAG- Ven in patients with newly diagnosed secondary AML. Genentech is providing venetoclax, but no direct funding for the study. | I wrote the protocol and helped with regulatory approval. I am a co- investigator on the trial, but Dale Bixby is the PI. | Ongoing</q></details></li>
-<li id="src-form-1-236-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=236">ASH participant declaration, PDF p. 236</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Virtual advisory board for Stemline on BPDCN and AML for $2170 | 8/26/24 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this will count towards Dr. Foucar’s $7,500 limit.</q></details></li>
-<li id="src-form-1-375-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=375">ASH participant declaration, PDF pp. 375–376</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Geron | -“- | -“- | -“- | Dr. Platzbecker met with Natalie Martin (ASH Staff) via zoom to discuss his research. The only clinical trial relevant to AML is the Geron study. The clinical trial can be found at this link: https://classic.clinicaltrials.gov/ct2/show/NCT05583552?term=platzbecker+imetelstat&amp;draw=2&amp;rank=1 This study may require recusal.</q></details></li>
-<li id="src-form-1-105-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=105">ASH participant declaration, PDF p. 105</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>BMS/Celgene | Advisory Board | 1/23 | Updated end date in Section 4 to 12/24</q></details></li>
-<li id="src-form-1-116-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=116">ASH participant declaration, PDF p. 116</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Relationship with BMS/Celgene ended 12/24 instead of 1/23 | 5/15/25 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved</q></details></li>
-<li id="src-form-1-105-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=105">ASH participant declaration, PDF p. 105</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Novartis | Advisory Board | Ongoing | Updated end date in Section 4 to 1/24</q></details></li>
-<li id="src-form-1-116-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=116">ASH participant declaration, PDF p. 116</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Relationship with Novartis ended 1/24 instead of ongoing | 5/15/25 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved</q></details></li>
-<li id="src-form-1-105-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=105">ASH participant declaration, PDF p. 105</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Kurome | Advisory Board | Ongoing | Updated end date in Section 4 to 4/24</q></details></li>
-<li id="src-form-1-116-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=116">ASH participant declaration, PDF p. 116</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Relationship with Kurome ended 4/24 instead of ongoing | 5/15/25 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved</q></details></li>
-<li id="src-form-1-105-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=105">ASH participant declaration, PDF p. 105</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Gilead | Advisory Board | 6/21</q></details></li>
-<li id="src-form-1-105-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=105">ASH participant declaration, PDF p. 105</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Takeda | Steering Committee | 8/21</q></details></li>
-<li id="src-form-1-105-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=105">ASH participant declaration, PDF p. 105</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Merck | Advisory Board | 3/21</q></details></li>
-<li id="src-form-1-105-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=105">ASH participant declaration, PDF p. 105</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Eli Lily | Mock ODAC Ad Board | 2/22</q></details></li>
-<li id="src-form-1-105-8"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=105">ASH participant declaration, PDF p. 105</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Beigene | Advisory Board | 10/21</q></details></li>
-<li id="src-form-1-105-9"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=105">ASH participant declaration, PDF p. 105</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Secura Bio | Mock ODAC Ad Board | 10/21</q></details></li>
-<li id="src-form-1-105-10"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=105">ASH participant declaration, PDF p. 105</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>ER Squibb | Mock ODAC Ad Board | 12/22</q></details></li>
-<li id="src-form-1-105-11"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=105">ASH participant declaration, PDF p. 105</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Karyopharm | Dinner | 10/21</q></details></li>
-<li id="src-form-1-105-12"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=105">ASH participant declaration, PDF p. 105</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Stemline | Dinner | 5/22</q></details></li>
-<li id="src-form-1-105-13"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=105">ASH participant declaration, PDF p. 105</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Incyte | Meal | 12/22</q></details></li>
-<li id="src-form-1-121-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=121">ASH participant declaration, PDF p. 121</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Astra Zeneca | Advisory Board | 07/2023</q></details></li>
-<li id="src-form-1-154-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=154">ASH participant declaration, PDF p. 154</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Astra Zeneca | Speakers bureau involvement for BLAZE22 | 28 Aug 2022</q></details></li>
-<li id="src-form-1-154-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=154">ASH participant declaration, PDF p. 154</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Pfizer | Advisory board participation | 10 Oct 2022</q></details></li>
-<li id="src-form-1-154-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=154">ASH participant declaration, PDF p. 154</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Pfizer | Advisory board participation | 21 Nov 2022</q></details></li>
-<li id="src-form-1-154-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=154">ASH participant declaration, PDF p. 154</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Sumitomo-pharma | Advisory board participation | 9 Dec 2022</q></details></li>
-<li id="src-form-1-154-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=154">ASH participant declaration, PDF p. 154</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie | Advisory board participation | 31 Mar 2023</q></details></li>
-<li id="src-form-1-155-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=155">ASH participant declaration, PDF p. 155</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Limbic Digital Media (with funding by Otsuka) | Education article on Inqovi 35/100 | 9 Oct 2023</q></details></li>
-<li id="src-form-1-172-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=172">ASH participant declaration, PDF p. 172</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Abbvie | Speaker | Oct 2023</q></details></li>
-<li id="src-form-1-172-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=172">ASH participant declaration, PDF p. 172</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AMGEN | Speaker | Sept 2023</q></details></li>
-<li id="src-form-1-172-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=172">ASH participant declaration, PDF p. 172</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Astellas | Consultancy, speaker | Oct 2023</q></details></li>
-<li id="src-form-1-172-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=172">ASH participant declaration, PDF p. 172</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Pfizer | Consultancy, speaker | Oct 2023</q></details></li>
-<li id="src-form-1-172-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=172">ASH participant declaration, PDF p. 172</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Servier | Consultancy, speaker | Oct 2023</q></details></li>
-<li id="src-form-1-172-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=172">ASH participant declaration, PDF p. 172</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>TEVA | Consultancy, speaker | August 2023</q></details></li>
-<li id="src-form-1-206-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=206">ASH participant declaration, PDF p. 206</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Servier | Ad board | 2022</q></details></li>
-<li id="src-form-1-206-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=206">ASH participant declaration, PDF p. 206</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>CTI biopharma | Speakers bureau once, ad board | 10/3/2023</q></details></li>
-<li id="src-form-1-206-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=206">ASH participant declaration, PDF p. 206</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Pharmaessentia | Ad board | 4/28/2023</q></details></li>
-<li id="src-form-1-206-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=206">ASH participant declaration, PDF p. 206</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>BMS | Ad board | 01/27/2023</q></details></li>
-<li id="src-form-1-206-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=206">ASH participant declaration, PDF p. 206</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Morphosys | Ad board, advisory committee | Ongoing for ad committee | Ended 12/31/2024</q></details></li>
-<li id="src-form-1-206-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=206">ASH participant declaration, PDF p. 206</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Novartis | Ad board | 12/2/2022</q></details></li>
-<li id="src-form-1-206-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=206">ASH participant declaration, PDF p. 206</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Jannsen | Ad board | 05/09/2023</q></details></li>
-<li id="src-form-1-206-8"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=206">ASH participant declaration, PDF p. 206</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Sanofi | Ad board | 11/2/2022</q></details></li>
-<li id="src-form-1-206-9"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=206">ASH participant declaration, PDF p. 206</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Genentech | Ad board | 09/30/2023</q></details></li>
-<li id="src-form-1-222-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=222">ASH participant declaration, PDF p. 222</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Binaytara Foundation | Invited speaker for Binaytara Foundation’s Santa Fe Precision Oncology Symposium on October 21, 2023. This was a CME activity. I made my own slides and had full discretion on choosing the topic and contents of the presentation. | October 21, 2023</q></details></li>
-<li id="src-form-1-241-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=241">ASH participant declaration, PDF p. 241</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>OncLive | Honorarium for Scientific roundtable workshop CME activity | 11/11/2023</q></details></li>
-<li id="src-form-1-241-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=241">ASH participant declaration, PDF p. 241</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Clinical Care Options – myelofibrosis therapy | Honorarium for MF CME activity | 10/31/2023</q></details></li>
-<li id="src-form-1-241-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=241">ASH participant declaration, PDF p. 241</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie | Myelofibrosis Scientific Advisory Board | 10/23/2023</q></details></li>
-<li id="src-form-1-241-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=241">ASH participant declaration, PDF p. 241</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Catalyst Medical Education, LLC | Honorarium for AML CME activity | 09/08/2023</q></details></li>
-<li id="src-form-1-241-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=241">ASH participant declaration, PDF p. 241</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Servier | National MDS Scientific Advisory Board | 03/03/2023</q></details></li>
-<li id="src-form-1-241-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=241">ASH participant declaration, PDF p. 241</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie | AML Real World Evidence (ARC) Initiative Advisory Board Meeting | 11/15/2023</q></details></li>
-<li id="src-form-1-241-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=241">ASH participant declaration, PDF p. 241</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie | AML MRD | 09/21/2023</q></details></li>
-<li id="src-form-1-241-8"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=241">ASH participant declaration, PDF p. 241</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>BMS | AML Advisory Board | 12/08/2022</q></details></li>
-<li id="src-form-1-241-9"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=241">ASH participant declaration, PDF p. 241</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie | M15-954 Study Steering Committee | Ongoing</q></details></li>
-<li id="src-form-1-275-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=275">ASH participant declaration, PDF p. 275</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Abbvie | Honoraria for talk | June 2022</q></details></li>
-<li id="src-form-1-275-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=275">ASH participant declaration, PDF p. 275</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Novartis | Honoraria for talk | March 2023</q></details></li>
-<li id="src-form-1-275-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=275">ASH participant declaration, PDF p. 275</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Sanofi | Honoraria for talk | October 2023</q></details></li>
-<li id="src-form-1-275-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=275">ASH participant declaration, PDF p. 275</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Janssen | Honoraria for talk, advisory board | September 2023</q></details></li>
-<li id="src-form-1-275-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=275">ASH participant declaration, PDF p. 275</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AMGEN | Honoraria for talk | October 2023</q></details></li>
-<li id="src-form-1-275-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=275">ASH participant declaration, PDF p. 275</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Astellas | Honoraria for talk | July 2023</q></details></li>
-<li id="src-form-1-275-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=275">ASH participant declaration, PDF p. 275</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Pfizer | Advisory board | October 2023</q></details></li>
-<li id="src-form-1-291-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=291">ASH participant declaration, PDF p. 291</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie | Consultancy | 6/5/2023</q></details></li>
-<li id="src-form-1-291-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=291">ASH participant declaration, PDF p. 291</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Karyopharm | Consultancy | 12/9/2022</q></details></li>
-<li id="src-form-1-291-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=291">ASH participant declaration, PDF p. 291</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Novartis | Consultancy | 1/5/2022</q></details></li>
-<li id="src-form-1-291-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=291">ASH participant declaration, PDF p. 291</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Celgene | Consultancy | 12/16/2021</q></details></li>
-<li id="src-form-1-291-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=291">ASH participant declaration, PDF p. 291</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Stemline Therapeutics | Food &amp; Beverage | 12/13/2021</q></details></li>
-<li id="src-form-1-291-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=291">ASH participant declaration, PDF p. 291</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Kite Pharma | Food &amp; Beverage | 12/13/2021</q></details></li>
-<li id="src-form-1-291-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=291">ASH participant declaration, PDF p. 291</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie | Consultancy | 12/11/2021</q></details></li>
-<li id="src-form-1-291-8"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=291">ASH participant declaration, PDF p. 291</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>BMS | Consultancy | 12/10/2021</q></details></li>
-<li id="src-form-1-291-9"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=291">ASH participant declaration, PDF p. 291</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Celgene | Food &amp; Beverage | 12/10/2021</q></details></li>
-<li id="src-form-1-291-10"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=291">ASH participant declaration, PDF p. 291</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Celgene | Food &amp; Beverage | 12/10/2021</q></details></li>
-<li id="src-form-1-291-11"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=291">ASH participant declaration, PDF p. 291</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Novartis | Consultancy | 12/3/2021</q></details></li>
-<li id="src-form-1-291-12"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=291">ASH participant declaration, PDF p. 291</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Jazz | Consultancy | 12/1/2021</q></details></li>
-<li id="src-form-1-291-13"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=291">ASH participant declaration, PDF p. 291</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Jazz | Consultancy | 11/9/2021</q></details></li>
-<li id="src-form-1-323-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=323">ASH participant declaration, PDF p. 323</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Hemavant Sciences | Advisory Board Meeting in connection with Company’s clinical trial of Spicing Modulator H3B-8800 for Subjects with Myelodysplastic Syndromes (€ 1.200) | March 13, 2023</q></details></li>
-<li id="src-form-1-340-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=340">ASH participant declaration, PDF p. 340</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Servier Pharmaceuticals | Paid an honoraria to give non-branded (my own slides and content) on asparaginase therapeutic drug monitoring at the Canadian Pharmacists Association Meeting | 4/14/23</q></details></li>
-<li id="src-form-1-340-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=340">ASH participant declaration, PDF p. 340</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AstraZeneca | Served on an advisory board for BTKi | 7/12/23</q></details></li>
-<li id="src-form-1-357-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=357">ASH participant declaration, PDF p. 357</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Nkarta | Advisory board | 12/13/2022</q></details></li>
-<li id="src-form-1-373-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=373">ASH participant declaration, PDF p. 373</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>BMS | Adboard, honoraria | Ongoing | Dr. Platzbecker is aware that he is unable to accept direct financial payments greater than $7,500 from for-profit healthcare companies.</q></details></li>
-<li id="src-form-1-373-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=373">ASH participant declaration, PDF p. 373</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Abbvie | Adboard, travel | 01.11.2023</q></details></li>
-<li id="src-form-1-373-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=373">ASH participant declaration, PDF p. 373</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Janssen | Travel | 15.12.2023</q></details></li>
-<li id="src-form-1-373-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=373">ASH participant declaration, PDF p. 373</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Jazz | Honoraria | 01.11.2023</q></details></li>
-<li id="src-form-1-373-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=373">ASH participant declaration, PDF p. 373</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Servier | Adboard | 01.11.2023</q></details></li>
-<li id="src-form-1-373-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=373">ASH participant declaration, PDF p. 373</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Geron | Adboard, travel | 30.10.2023</q></details></li>
-<li id="src-form-1-373-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=373">ASH participant declaration, PDF p. 373</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Novartis | Adboard | 01.07.2023</q></details></li>
-<li id="src-form-1-373-8"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=373">ASH participant declaration, PDF p. 373</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>GWT-TUD | Honoraria | Ongoing | This has ended since the start of this panel.</q></details></li>
-<li id="src-form-1-390-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=390">ASH participant declaration, PDF p. 390</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Jazz Pharmaceuticals Canada | Two separate in-person tours for presentations at different academic institutions. These tours were totally sponsored by the for- profit healthcare company. I received honoraria, travel support and meals. Nonetheless, the talks given during these tours were exactly the talks I have given at my own academic institution for the purpose of teaching. I did not mention or refer to any of the company products during these talks. | 11/22/2023</q></details></li>
-<li id="src-form-1-407-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=407">ASH participant declaration, PDF p. 407</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Abbvie | Consultant | 2021</q></details></li>
-<li id="src-form-1-407-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=407">ASH participant declaration, PDF p. 407</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Novartis | Consultant | 2021</q></details></li>
-<li id="src-form-1-407-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=407">ASH participant declaration, PDF p. 407</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Jazz Pharmaceutical | Consultant/speaker’s bureau | 11/2022</q></details></li>
-<li id="src-form-1-407-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=407">ASH participant declaration, PDF p. 407</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Incyte | Consultant/Speaker’s Bureau | 6/2022</q></details></li>
-<li id="src-form-1-407-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=407">ASH participant declaration, PDF p. 407</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>CTi | Consultant/Speaker’s Bureau | 5/2022</q></details></li>
-<li id="src-form-1-407-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=407">ASH participant declaration, PDF p. 407</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Bristol Myers Squibb | Consultant/Speaker’s Bureau | 6/2022</q></details></li>
-<li id="src-form-1-407-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=407">ASH participant declaration, PDF p. 407</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Astellas | Speaker’s Bureau | 3/2023</q></details></li>
-<li id="src-form-1-107-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=107">ASH participant declaration, PDF p. 107</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>BMS | Phase 1B/2 trial of drug combination for lower- risk MDS | PI | Ongoing</q></details></li>
-<li id="src-form-1-107-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=107">ASH participant declaration, PDF p. 107</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Novartis | Phase 3 trial of drug combination for higher- risk MDS. | Site PI | 9/22</q></details></li>
-<li id="src-form-1-123-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=123">ASH participant declaration, PDF p. 123</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Jasper Therapeutics | CD117 given before allogeneic transplantation | Site PI | 10/2023. Study ended long ago but final payments are being requested</q></details></li>
-<li id="src-form-1-123-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=123">ASH participant declaration, PDF p. 123</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Keros Therapeutics | Multi-institutional trial of KER-050 for low risk MDS. We are opening the study shortly. | Site PI | Active.</q></details></li>
-<li id="src-form-1-139-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=139">ASH participant declaration, PDF p. 139</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Abbvie | Clinical trial | c</q></details></li>
-<li id="src-form-1-139-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=139">ASH participant declaration, PDF p. 139</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Ascentage | Clinical trial | c</q></details></li>
-<li id="src-form-1-139-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=139">ASH participant declaration, PDF p. 139</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Astellas | Clinical trial | c</q></details></li>
-<li id="src-form-1-139-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=139">ASH participant declaration, PDF p. 139</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Forma | Clinical trial | c</q></details></li>
-<li id="src-form-1-139-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=139">ASH participant declaration, PDF p. 139</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Genentech | Clinical trial | c</q></details></li>
-<li id="src-form-1-139-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=139">ASH participant declaration, PDF p. 139</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Kura | Clinical trial | c</q></details></li>
-<li id="src-form-1-139-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=139">ASH participant declaration, PDF p. 139</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Takeda | Clinical trial | c</q></details></li>
-<li id="src-form-1-157-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=157">ASH participant declaration, PDF p. 157</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie | Provision of Venetoclax for investigator-initiated collaborative group trial in Australia (ALLG AMLM25 INTERVENE) investigating novel triplet therapy combining venetoclax, ldac and midostaurin. The trial is predominantly funded by a government grant (Australian government Medical Research Future Funds) | Co-principal investigator with Prof Andrew Wei | Ongoing | This research may require recusal from some questions. Ryan Mattison (GOS Ex-Officio) will review this again after prioritization of questions.</q></details></li>
-<li id="src-form-1-157-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=157">ASH participant declaration, PDF p. 157</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie | Provision of Navitoclax for investigator-initiated collaborative group trial in Australia (ALLG AMLM28 ADAPT) investigating novel triplet therapy combining venetoclax, azacitidine and navitoclax. The trial is predominantly funded by a government grant (Australian government Medical Research Future Funds) | Co-principal investigator with Prof Andrew Wei | Ongoing | This research may require recusal from some questions. Ryan Mattison (GOS Ex-Officio) will review this again after prioritization of questions.</q></details></li>
-<li id="src-form-1-174-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=174">ASH participant declaration, PDF p. 174</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Novartis* | Phase 2 eltrombopag immune thrombocytopenia | a | Oct 2023 | This research does not require recusal.</q></details></li>
-<li id="src-form-1-174-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=174">ASH participant declaration, PDF p. 174</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>ROCHE* | Phase 3 crovalimab paroxysmal nocturnal hemoglobinuria | a | 2028 | This research does not require recusal.</q></details></li>
-<li id="src-form-1-174-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=174">ASH participant declaration, PDF p. 174</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Samsung* | Phase 3 eculizumab biosimilar | a | Sept 2023 | This research does not require recusal.</q></details></li>
-<li id="src-form-1-191-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=191">ASH participant declaration, PDF p. 191</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Puretech | Phase 1 study of LYT-200 in the treatment of relapsed/refractory AML | Institutional PI – did not receive any direct financial support but the company funded the study. | August 2023</q></details></li>
-<li id="src-form-1-208-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=208">ASH participant declaration, PDF p. 208</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Novartis | Asciminib first line trial, provision of study drug. Efficacy of asciminib vs PC of 4 options (imatinib, nilotinib, bosutinib, dasatinib) | c | 01/09/20 23</q></details></li>
-<li id="src-form-1-208-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=208">ASH participant declaration, PDF p. 208</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Hemavant | SF3b1 splicing modular trial, phase 1 in MDS. Study drug provided. Safety and efficacy | A | ongoing</q></details></li>
-<li id="src-form-1-208-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=208">ASH participant declaration, PDF p. 208</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Abbvie | BTK degrader trial, rd phase 1, 3 line CLL and lymphoma subtypes. Study drug provided. MTD determination | A | ongoing</q></details></li>
-<li id="src-form-1-224-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=224">ASH participant declaration, PDF p. 224</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Novartis | Clinical trial open at our institution investigating 1L and 2L asciminib in CP-CML. | Site PI | Ongoing</q></details></li>
-<li id="src-form-1-244-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=244">ASH participant declaration, PDF p. 244</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie | IST phase 1 trial (DFCI 22-283) | Overall PI | Ongoing</q></details></li>
-<li id="src-form-1-244-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=244">ASH participant declaration, PDF p. 244</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Genentech | IST phase 1 trial (DFCI 18-283) | Overall PI | Ongoing</q></details></li>
-<li id="src-form-1-244-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=244">ASH participant declaration, PDF p. 244</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Pfizer | IST phase 1 trial (DFCI 19-152) | Overall PI | Ongoing</q></details></li>
-<li id="src-form-1-244-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=244">ASH participant declaration, PDF p. 244</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Servier | IST phase 1-2 trial (DFCI 19-443) | Site PI | Ongoing</q></details></li>
-<li id="src-form-1-244-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=244">ASH participant declaration, PDF p. 244</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Astra Zeneca | Pharma phase 1 DFCI 17-558 | Site PI | June 2023</q></details></li>
-<li id="src-form-1-244-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=244">ASH participant declaration, PDF p. 244</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Prelude | Pharma phase 1 DFCI 20-180 | Site PI | Dec 2022</q></details></li>
-<li id="src-form-1-244-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=244">ASH participant declaration, PDF p. 244</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie | Pharma phase 1b DFCI 17-049 | Site PI | Ongoing</q></details></li>
-<li id="src-form-1-244-8"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=244">ASH participant declaration, PDF p. 244</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie | Pharma phase 1b DFCI 17-187 | Site PI | Ongoing (anticipat e closure Jan 2024)</q></details></li>
-<li id="src-form-1-244-9"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=244">ASH participant declaration, PDF pp. 244–245</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie | Pharma phase 2 DFCI 17-487 | Site PI | Ongoing</q></details></li>
-<li id="src-form-1-245-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=245">ASH participant declaration, PDF p. 245</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie | Pharma Phase 3 DFCI 20-411 | Site PI | Ongoing</q></details></li>
-<li id="src-form-1-245-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=245">ASH participant declaration, PDF p. 245</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie | Pharma Phase 3 DFCI 20-526 | Site PI | Ongoing</q></details></li>
-<li id="src-form-1-245-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=245">ASH participant declaration, PDF p. 245</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie | Pharma Phase 3 DFCI 21-714 | Site PI | Ongoing</q></details></li>
-<li id="src-form-1-245-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=245">ASH participant declaration, PDF p. 245</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie | Pharma Phase 3 DFCI 17-395 | Site PI | Ongoing</q></details></li>
-<li id="src-form-1-245-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=245">ASH participant declaration, PDF p. 245</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>New Wave | Pharma Phase 1 DFCI 23-190 | Site PI | Ongoing</q></details></li>
-<li id="src-form-1-293-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=293">ASH participant declaration, PDF p. 293</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Prescient Therapeutics | Clinical trial of PTX-200 in refractory acute leukemias | a | Planned 12/31/23</q></details></li>
-<li id="src-form-1-293-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=293">ASH participant declaration, PDF p. 293</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Biomea Fusion | Clinical trial of BMF-219 in acute leukemias | a | ongoing</q></details></li>
-<li id="src-form-1-293-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=293">ASH participant declaration, PDF p. 293</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Jasper Therapeutics | Clinical trial of JSP-191 in MDS | a | ongoing</q></details></li>
-<li id="src-form-1-293-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=293">ASH participant declaration, PDF p. 293</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Moderna | Observational trial: 3 rd dose of mRNA-1273 vaccine in cancer patients | a | 6/5/22</q></details></li>
-<li id="src-form-1-359-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=359">ASH participant declaration, PDF p. 359</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Celgene | Institutional support for FEDR-MF-001 clinical trial for myelofibrosis | Site PI | Ongoing</q></details></li>
-<li id="src-form-1-359-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=359">ASH participant declaration, PDF p. 359</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>WUGEN | Institutional support for WU-CART-007 clinical trial for ALL | Site PI | Ongoing</q></details></li>
-<li id="src-form-1-375-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=375">ASH participant declaration, PDF p. 375</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>BMS | Clinical Trials (IITs) | PI and Co-PI | Ongoing</q></details></li>
-<li id="src-form-1-375-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=375">ASH participant declaration, PDF p. 375</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Curis | -“- | -“- | -“-</q></details></li>
-<li id="src-form-1-375-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=375">ASH participant declaration, PDF p. 375</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Abbvie | -“- | -“- | -“-</q></details></li>
-<li id="src-form-1-376-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=376">ASH participant declaration, PDF p. 376</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Jazz | -“- | -“- | -“-</q></details></li>
-<li id="src-form-1-392-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=392">ASH participant declaration, PDF p. 392</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>BlueNote | Supportive care research project for patients with new diagnosis of acute myeloid leukemia by testing in a randomized trial benefit of a psychosocial support app. We participated as a collaborating institution. Coordinating institution, who was responsible for the funding, was Massachusetts General Hospital. The study was terminated few months after starting due to lack of funds | Collaborat ing center local PI. | 04/06/20 22</q></details></li>
-<li id="src-form-1-122-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=122">ASH participant declaration, PDF p. 122</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Radiology Partners | My spouse has a small equity interest. This is very unlikely to relate to AML guidelines and she does not work for the company, nor have any say in their operations. | Ongoing. This is a private company.</q></details></li>
-<li id="src-form-1-242-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=242">ASH participant declaration, PDF p. 242</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Advent Home Medical | Passive equity investor alongside employer | Dr. Garcia’s spouse has no say in these investments as they are done by an investment committee.</q></details></li>
-<li id="src-form-1-242-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=242">ASH participant declaration, PDF p. 242</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Lakeview Health | Passive equity investor alongside employer</q></details></li>
-<li id="src-form-1-242-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=242">ASH participant declaration, PDF p. 242</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>MAS Medical Staffing | Passive equity investor alongside employer</q></details></li>
-<li id="src-form-1-242-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=242">ASH participant declaration, PDF p. 242</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Pathwell Health | Passive equity investor alongside employer</q></details></li>
-<li id="src-form-1-243-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=243">ASH participant declaration, PDF p. 243</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Sage Hospice | Passive equity investor alongside employer</q></details></li>
-<li id="src-form-1-243-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=243">ASH participant declaration, PDF p. 243</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Transitions Hospice | Passive equity investor alongside employer</q></details></li>
-<li id="src-form-1-292-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=292">ASH participant declaration, PDF p. 292</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Arvinas | Stock (valued at less than $2000) | current</q></details></li>
-<li id="src-form-1-324-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=324">ASH participant declaration, PDF p. 324</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Blueprint Medicines | Advisory Board Meeting | May 18, 2022</q></details></li>
-<li id="src-form-1-324-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=324">ASH participant declaration, PDF p. 324</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Cogent Biosciences | Advisory Board Meeting | September 14, 2022</q></details></li>
-<li id="src-form-1-422-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=422">ASH participant declaration, PDF p. 422</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Humana, Inc | Stock in basic portfolio</q></details></li>
-<li id="src-form-1-422-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=422">ASH participant declaration, PDF p. 422</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Some of these may be owned in irrevocable trusts for my benefit</q></details></li>
-<li id="src-form-1-422-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=422">ASH participant declaration, PDF p. 422</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>JNJ Inc. | Stock in basic portfolio</q></details></li>
-<li id="src-form-1-116-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=116">ASH participant declaration, PDF p. 116</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Relationship with Daichi Sankyo for travel expenses: Ended 6/24 | 5/15/25 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved</q></details></li>
-<li id="src-form-1-132-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=132">ASH participant declaration, PDF p. 132</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Consulting for Daichii regarding transplant eligibility for AML patients | 8/3/24 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this counts towards Dr. Artz $7,500 limit.</q></details></li>
-<li id="src-form-1-132-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=132">ASH participant declaration, PDF p. 132</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Consulting for Daiichi Sankyo | 2/19/25 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this counts towards Dr. Artz $7,500 limit.</q></details></li>
-<li id="src-form-1-167-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=167">ASH participant declaration, PDF p. 167</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Otsuka for participation in journal club at local Australian hospital sponsored by Pharma (including lunch and honorarium) $800 AUD | 3/29/24 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, however this activity counts towards the $7,500 limit.</q></details></li>
-<li id="src-form-1-183-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=183">ASH participant declaration, PDF p. 183</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Amgen talk on the management of adolescents and young adults with acute lymphoblastic leukemia (slides and talk made by Dr. Michelis) | March 2024 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this activity counts towards Dr. Michelis’ $7,500 limit. ($2333)</q></details></li>
-<li id="src-form-1-183-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=183">ASH participant declaration, PDF p. 183</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Servier talk on the management of adults with acute lymphoblastic leukemia (slides and talk made by Dr. Michelis) | April 2024 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this activity counts towards Dr. Michelis’ $7,500 limit. ($1369)</q></details></li>
-<li id="src-form-1-183-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=183">ASH participant declaration, PDF p. 183</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Bristol talk on the maintenance strategies in AML (slides and talk made by Dr. Michelis) | June 2024 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this activity counts towards Dr. Michelis’ $7,500 limit. ($1369)</q></details></li>
-<li id="src-form-1-183-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=183">ASH participant declaration, PDF p. 183</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Pfizer talk on B-Cell Acute Lymphoblastic Leukemia: Unmet Needs (slides and talk made by Dr. Michelis) | September 2024 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this activity counts towards Dr. Michelis’ $7,500 limit. ($1092)</q></details></li>
-<li id="src-form-1-183-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=183">ASH participant declaration, PDF p. 183</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Meet the expert informal talk about ALL with physicians from Central America | December 2024 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this activity counts towards Dr. Michelis’ $7,500 limit. ($500) Dr. Michelis was under the $7,500 limit for 2024.</q></details></li>
-<li id="src-form-1-183-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=183">ASH participant declaration, PDF p. 183</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Amgen honoraria for an ALL clinical case discussion in a local hospital in Mexico | March 2025 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this activity counts towards Dr. Michelis’ $7,500 2025 limit. ($684)</q></details></li>
-<li id="src-form-1-183-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=183">ASH participant declaration, PDF pp. 183–184</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Amgen honoraria for an ALL clinical case discussion in a local hospital in Mexico | March 2025 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this activity counts towards Dr. Michelis’ $7,500 2025 limit. ($684)</q></details></li>
-<li id="src-form-1-184-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=184">ASH participant declaration, PDF p. 184</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Abbvie honoraria for an AML clinical case discussion in Mexico | March 2025 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this activity counts towards Dr. Michelis’ $7,500 2025 limit. ($785)</q></details></li>
-<li id="src-form-1-184-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=184">ASH participant declaration, PDF p. 184</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Abbvie coordination of an academic meeting on CLL, MDS and AML | April 2025 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this activity counts towards Dr. Michelis’ $7,500 2025 limit. ($2879)</q></details></li>
-<li id="src-form-1-184-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=184">ASH participant declaration, PDF p. 184</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Pfizer honoraria for an ALL talk about novel treatment options | May 2025 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this activity counts towards Dr. Michelis’ $7,500 2025 limit. ($685)</q></details></li>
-<li id="src-form-1-201-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=201">ASH participant declaration, PDF p. 201</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Site PI for Pharma-led Therapeutic trial (a phase 2 mini inhibitor in AML study) | 10/23/24 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved as she is not receiving any financial benefit and does not require recusal</q></details></li>
-<li id="src-form-1-201-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=201">ASH participant declaration, PDF p. 201</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Site PI for the J&amp;J study ALE1001- A Phase ½ First-in-Human Study of Menin-KMT2A (MLL1) Inhibitor Bleximenib in Participants with Acute Myeloid Leukemia | 6/18/25 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, Dr. Egan is not receiving any financial compensation for this.</q></details></li>
-<li id="src-form-1-217-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=217">ASH participant declaration, PDF p. 217</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Study lead for “Ontada which is a research arm of McKesson/US oncology which my practice is a part of” | 4/25/24 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | This is approved. The study is on Myelobfibrosis- momelotinib.</q></details></li>
-<li id="src-form-1-217-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=217">ASH participant declaration, PDF p. 217</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie consultant for 2024 | 5/20/25 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | This is approved. This was under the $7,500 limit for 2024.</q></details></li>
-<li id="src-form-1-217-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=217">ASH participant declaration, PDF p. 217</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>BMS advisory committee: ongoing | 5/20/25 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | This is approved. Dr. Fletcher is under the $7,500 limit for 2025.</q></details></li>
-<li id="src-form-1-217-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=217">ASH participant declaration, PDF p. 217</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Novartis advisory board ended 12/6/2024 | 5/20/25 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | This is approved. This was under the $7,500 limit for 2024.</q></details></li>
-<li id="src-form-1-236-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=236">ASH participant declaration, PDF p. 236</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Ad Board with BMS in June 2025 | 6/21/25 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this will count towards Dr. Foucar’s $7,500 limit.</q></details></li>
-<li id="src-form-1-236-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=236">ASH participant declaration, PDF p. 236</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>BMS Panel discussion on low risk MDS | 6/21/25 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this will count towards Dr. Foucar’s $7,500 limit.</q></details></li>
-<li id="src-form-1-254-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=254">ASH participant declaration, PDF p. 254</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>CME event: “Evolving AML and MDS Treatment Landscape” sponsored by OncoBoard | 6/20/24 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, since this is a CME event this does not count towards the $7,500 limit.</q></details></li>
-<li id="src-form-1-254-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=254">ASH participant declaration, PDF p. 254</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>CME PeerVoice Educational activity for patients with AML that was entitled “Small words, big differences: best practices in supportive care for patients with AML” | 6/26/24 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, since this is a CME event this does not count towards the $7,500 limit.</q></details></li>
-<li id="src-form-1-254-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=254">ASH participant declaration, PDF p. 254</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Sanofi consulting from December 2023 | December 2023 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this counts towards Dr. Garcia’s $7,500 limit.</q></details></li>
-<li id="src-form-1-254-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=254">ASH participant declaration, PDF p. 254</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Astra Zeneca MDS review | December 2024 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this counts towards Dr. Garcia’s $7,500 limit.</q></details></li>
-<li id="src-form-1-286-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=286">ASH participant declaration, PDF p. 286</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Pfizer honoraria for talk | May 2025 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, Andres is under the $7500 limit from for-profit healthcare companies.</q></details></li>
-<li id="src-form-1-286-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=286">ASH participant declaration, PDF p. 286</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Servier honoraria for talk | May 2025 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, Andres is under the $7500 limit from for-profit healthcare companies.</q></details></li>
-<li id="src-form-1-302-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=302">ASH participant declaration, PDF p. 302</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Bristol Myers Squibb Ad Board | 4/5/24 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Dr. Lancet received $2,706 for this activity. He understands the $7,500 limit and this activity is approved.</q></details></li>
-<li id="src-form-1-302-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=302">ASH participant declaration, PDF p. 302</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Prelude Therapeutics Ad board | 5/23/24 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Dr. Lancet received $1,650 for this activity. He understands the $7,500 limit and this activity is approved.</q></details></li>
-<li id="src-form-1-302-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=302">ASH participant declaration, PDF p. 302</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Syndax Ad Board | 2/7/25 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio | Dr. Lancet received an honorarium for this activity and he stayed under the $7,500 limit. This activity is approved.</q></details></li>
-<li id="src-form-1-302-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=302">ASH participant declaration, PDF p. 302</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Daiichi-Sankyo Consulting | 6/12/25 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio | Dr. Lancet received an honorarium for this activity and he stayed under the $7,500 limit. This activity is approved.</q></details></li>
-<li id="src-form-1-335-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=335">ASH participant declaration, PDF p. 335</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Spouse’s Ad board for Istituto Gentili on systemic mastocytosis. | 1/12/24 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this does not count towards Dr. Malcovati’s $7,500 limit.</q></details></li>
-<li id="src-form-1-335-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=335">ASH participant declaration, PDF p. 335</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Spouse’s Ad board for Blueprint medicines on systemic mastocytosis. | 2/19/24 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this does not count towards Dr. Malcovati’s $7,500 limit.</q></details></li>
+<li id="src-member-9"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>11 Linda Gilberto, DSW Patient Representative</q></details></li>
+<li id="src-member-10"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>12 Andres Gomez De Leon, MD Hematology</q></details></li>
+<li id="src-member-11"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>13 Jeffrey Lancet, MD Hematology/Oncology</q></details></li>
+<li id="src-member-12"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>14 Kah Poh Loh, MBBCh BAO, MS Geriatric Hematology/Oncology</q></details></li>
+<li id="src-member-13"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>15 Luca Malcovati, MD Hematology</q></details></li>
+<li id="src-member-14"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>16 Bernard Marini, PharmD, BCOP Hematology, Pharmacy</q></details></li>
+<li id="src-member-15"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>2 Ryan Mattison, MD Guideline Oversight Subcommittee Ex-Officio; Hematology/Oncology</q></details></li>
+<li id="src-member-16"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>17 Uwe Platzbecker, MD Hematology</q></details></li>
+<li id="src-member-17"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>18 Mohamed L. Sorror, MD, MSc Hematology/Oncology</q></details></li>
+<li id="src-member-18"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>19 Sara Tinsley-Vance, PhD, APRN Hematology/Oncology, Advanced Practice Nursing</q></details></li>
+<li id="src-member-19"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>20 John Treitz, JD Patient Representative</q></details></li>
+<li id="src-form-1-117-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=117">ASH participant declaration, PDF p. 117</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Yes</q></details></li>
+<li id="src-signed-form-0"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=102">Participant form, PDF p. 102</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Mikkael A. Sekeres, MD, MS</q></details></li>
+<li id="src-form-date-0"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=114">Participant form, PDF p. 114</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 02-24-2023</q></details></li>
+<li id="src-form-1-133-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=133">ASH participant declaration, PDF p. 133</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Yes</q></details></li>
+<li id="src-signed-form-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=118">Participant form, PDF p. 118</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Andrew Artz, MD, MS</q></details></li>
+<li id="src-form-date-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=130">Participant form, PDF p. 130</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 10/28/2023</q></details></li>
+<li id="src-form-1-150-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=150">ASH participant declaration, PDF p. 150</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Yes</q></details></li>
+<li id="src-signed-form-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=134">Participant form, PDF p. 134</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Maria Baer, MD</q></details></li>
+<li id="src-form-date-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=147">Participant form, PDF p. 147</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 10/28/23</q></details></li>
+<li id="src-form-1-168-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=168">ASH participant declaration, PDF p. 168</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Recused from PICO 6 for her PI role on an AbbVie study (Provision of Venetoclax for investigator-initiated collaborative group trial in Australia (ALLG AMLM22 IAPC) investigating the role of venetoclax as maintenance therapy in AML) and PICO 7 for her PI role on a Novartis study (Provision of Midostaurin for investigator-initiated collaborative group trial in Australia (ALLG AMLM25 INTERVENE) investigating novel triplet therapy combining venetoclax, ldac and midostaurin).</q></details></li>
+<li id="src-signed-form-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=151">Participant form, PDF p. 151</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Chong Chyn Chua, MBBS, PhD</q></details></li>
+<li id="src-form-date-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=165">Participant form, PDF p. 165</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 28 Oct 2023</q></details></li>
+<li id="src-form-1-185-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=185">ASH participant declaration, PDF p. 185</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Yes</q></details></li>
+<li id="src-signed-form-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=169">Participant form, PDF p. 169</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Roberta Demichelis, MD</q></details></li>
+<li id="src-form-date-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=181">Participant form, PDF p. 181</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date November 1, 2023</q></details></li>
+<li id="src-form-1-202-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=202">ASH participant declaration, PDF p. 202</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Yes</q></details></li>
+<li id="src-signed-form-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=186">Participant form, PDF p. 186</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Pamela Egan, MD</q></details></li>
+<li id="src-form-date-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=199">Participant form, PDF p. 199</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 11/1/23</q></details></li>
+<li id="src-form-1-218-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=218">ASH participant declaration, PDF p. 218</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Yes</q></details></li>
+<li id="src-signed-form-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=203">Participant form, PDF p. 203</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Luke Fletcher, MD</q></details></li>
+<li id="src-form-date-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=215">Participant form, PDF p. 215</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date [October 31,2023]</q></details></li>
+<li id="src-form-1-237-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=237">ASH participant declaration, PDF p. 237</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Recused from PICO 2</q></details></li>
+<li id="src-signed-form-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=219">Participant form, PDF p. 219</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Charles Foucar, MD</q></details></li>
+<li id="src-form-date-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=233">Participant form, PDF p. 233</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 10/29/23</q></details></li>
+<li id="src-form-1-255-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=255">ASH participant declaration, PDF p. 255</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Yes</q></details></li>
+<li id="src-signed-form-8"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=238">Participant form, PDF p. 238</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Jacqueline S. Garcia, MD</q></details></li>
+<li id="src-form-date-8"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=252">Participant form, PDF p. 252</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 11/01/2023</q></details></li>
+<li id="src-form-1-271-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=271">ASH participant declaration, PDF p. 271</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Yes</q></details></li>
+<li id="src-signed-form-9"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=256">Participant form, PDF p. 256</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Linda Gilberto D.S.W.</q></details></li>
+<li id="src-form-date-9"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=268">Participant form, PDF p. 268</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date October 30, 2023</q></details></li>
+<li id="src-form-1-287-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=287">ASH participant declaration, PDF p. 287</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Yes</q></details></li>
+<li id="src-signed-form-10"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=272">Participant form, PDF p. 272</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Andres Gomez De Leon, MD</q></details></li>
+<li id="src-form-date-10"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=284">Participant form, PDF p. 284</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date October 31, 2023</q></details></li>
+<li id="src-form-1-303-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=303">ASH participant declaration, PDF p. 303</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Yes</q></details></li>
+<li id="src-signed-form-11"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=288">Participant form, PDF p. 288</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Jeffrey Lancet, MD</q></details></li>
+<li id="src-form-date-11"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=300">Participant form, PDF p. 300</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date [November 1, 2023]</q></details></li>
+<li id="src-form-1-319-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=319">ASH participant declaration, PDF p. 319</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Yes</q></details></li>
+<li id="src-signed-form-12"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=304">Participant form, PDF p. 304</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Melissa (Kah Poh) Loh, MBBCh BAO, MS</q></details></li>
+<li id="src-form-date-12"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=316">Participant form, PDF p. 316</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 10/28/23</q></details></li>
+<li id="src-form-1-336-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=336">ASH participant declaration, PDF p. 336</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Yes</q></details></li>
+<li id="src-signed-form-13"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=320">Participant form, PDF p. 320</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Luca Malcovati, MD</q></details></li>
+<li id="src-form-date-13"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=333">Participant form, PDF p. 333</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date [October 27, 2023]</q></details></li>
+<li id="src-form-1-353-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=353">ASH participant declaration, PDF p. 353</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Yes</q></details></li>
+<li id="src-signed-form-14"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=337">Participant form, PDF p. 337</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Bernard Marini, PharmD, BCOP</q></details></li>
+<li id="src-form-date-14"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=350">Participant form, PDF p. 350</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 11/1/23</q></details></li>
+<li id="src-form-1-369-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=369">ASH participant declaration, PDF p. 369</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Yes</q></details></li>
+<li id="src-signed-form-15"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=354">Participant form, PDF p. 354</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Ryan Mattison, MD</q></details></li>
+<li id="src-form-date-15"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=366">Participant form, PDF p. 366</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 10-18-2024</q></details></li>
+<li id="src-form-1-386-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=386">ASH participant declaration, PDF p. 386</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Yes</q></details></li>
+<li id="src-signed-form-16"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=370">Participant form, PDF p. 370</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Uwe Platzbecker, MD</q></details></li>
+<li id="src-form-date-16"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=383">Participant form, PDF p. 383</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 10/30/23</q></details></li>
+<li id="src-form-1-403-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=403">ASH participant declaration, PDF p. 403</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Yes</q></details></li>
+<li id="src-signed-form-17"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=387">Participant form, PDF p. 387</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Mohamed Sorror, MD, MSc</q></details></li>
+<li id="src-form-date-17"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=400">Participant form, PDF p. 400</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 01/02/2024</q></details></li>
+<li id="src-form-1-419-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=419">ASH participant declaration, PDF p. 419</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Yes</q></details></li>
+<li id="src-signed-form-18"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=404">Participant form, PDF p. 404</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Sara Tinsley-Vance, PhD, APRN, AOCN</q></details></li>
+<li id="src-form-date-18"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=416">Participant form, PDF p. 416</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 11/01/2023</q></details></li>
+<li id="src-form-1-435-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=435">ASH participant declaration, PDF p. 435</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Form recommendations. | November 2024 | Yes</q></details></li>
+<li id="src-signed-form-19"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=420">Participant form, PDF p. 420</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>John Treitz, JD</q></details></li>
+<li id="src-member-20"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>1 Romina Brignardello-Petersen, PhD, DDS Methodology co-chair, McMaster University</q></details></li>
+<li id="src-signed-form-20"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=437">Participant form, PDF p. 437</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Romina Brignardello-Petersen, PhD, DDS</q></details></li>
+<li id="src-form-date-20"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=449">Participant form, PDF p. 449</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date October 30, 2023</q></details></li>
+<li id="src-form-1-156-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=156">ASH participant declaration, PDF pp. 156–157</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie | Provision of Venetoclax for investigator-initiated collaborative group trial in Australia (ALLG AMLM22 IAPC) investigating the role of venetoclax as maintenance therapy in AML. The trial is predominantly funded by a government grant (Australian government Medical Research Future Funds) | Co-principal investigator with Prof Andrew Wei | Ongoing | This research may require recusal from some questions. Ryan Mattison (GOS Ex-Officio) will review this again after prioritization of questions.</q></details></li>
+<li id="src-form-1-154-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=154">ASH participant declaration, PDF p. 154</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Bristol Myers Squibb | Speakers bureau involvement for New Frontiers in AML webinar | 12 Oct 2022</q></details></li>
+<li id="src-form-1-156-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=156">ASH participant declaration, PDF p. 156</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Novartis | Provision of Midostaurin for investigator-initiated collaborative group trial in Australia (ALLG AMLM25 INTERVENE) investigating novel triplet therapy combining venetoclax, ldac and midostaurin. The trial is predominantly funded by a government grant (Australian government Medical Research Future Funds) | Co-principal investigator with Prof Andrew Wei | Ongoing | This research may require recusal from some questions. Ryan Mattison (GOS Ex-Officio) will review this again after prioritization of questions.</q></details></li>
+<li id="src-form-1-155-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=155">ASH participant declaration, PDF p. 155</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Limbic Digital Media (with funding by Pfizer) | Podcast for management of AML | 3 Oct 2023</q></details></li>
+<li id="src-form-1-242-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=242">ASH participant declaration, PDF p. 242</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Astella | AML Advisory Board | 02/03/2022</q></details></li>
+<li id="src-form-1-224-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=224">ASH participant declaration, PDF p. 224</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Genentech | Investigator-Initiated Clinical Trial. This is a pilot study that I wrote under the mentorship of Dale Bixby as a fellow that will be opening shortly at the University of Michigan. The study is a single-arm clinical trial looking at FLAG- Ven in patients with newly diagnosed secondary AML. Genentech is providing venetoclax, but no direct funding for the study. | I wrote the protocol and helped with regulatory approval. I am a co- investigator on the trial, but Dale Bixby is the PI. | Ongoing</q></details></li>
+<li id="src-form-1-236-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=236">ASH participant declaration, PDF p. 236</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Virtual advisory board for Stemline on BPDCN and AML for $2170 | 8/26/24 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this will count towards Dr. Foucar’s $7,500 limit.</q></details></li>
+<li id="src-form-1-375-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=375">ASH participant declaration, PDF pp. 375–376</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Geron | -“- | -“- | -“- | Dr. Platzbecker met with Natalie Martin (ASH Staff) via zoom to discuss his research. The only clinical trial relevant to AML is the Geron study. The clinical trial can be found at this link: https://classic.clinicaltrials.gov/ct2/show/NCT05583552?term=platzbecker+imetelstat&amp;draw=2&amp;rank=1 This study may require recusal.</q></details></li>
+<li id="src-form-1-105-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=105">ASH participant declaration, PDF p. 105</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>BMS/Celgene | Advisory Board | 1/23 | Updated end date in Section 4 to 12/24</q></details></li>
+<li id="src-form-1-116-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=116">ASH participant declaration, PDF p. 116</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Relationship with BMS/Celgene ended 12/24 instead of 1/23 | 5/15/25 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved</q></details></li>
+<li id="src-form-1-105-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=105">ASH participant declaration, PDF p. 105</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Novartis | Advisory Board | Ongoing | Updated end date in Section 4 to 1/24</q></details></li>
+<li id="src-form-1-116-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=116">ASH participant declaration, PDF p. 116</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Relationship with Novartis ended 1/24 instead of ongoing | 5/15/25 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved</q></details></li>
+<li id="src-form-1-105-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=105">ASH participant declaration, PDF p. 105</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Kurome | Advisory Board | Ongoing | Updated end date in Section 4 to 4/24</q></details></li>
+<li id="src-form-1-116-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=116">ASH participant declaration, PDF p. 116</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Relationship with Kurome ended 4/24 instead of ongoing | 5/15/25 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved</q></details></li>
+<li id="src-form-1-105-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=105">ASH participant declaration, PDF p. 105</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Gilead | Advisory Board | 6/21</q></details></li>
+<li id="src-form-1-105-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=105">ASH participant declaration, PDF p. 105</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Takeda | Steering Committee | 8/21</q></details></li>
+<li id="src-form-1-105-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=105">ASH participant declaration, PDF p. 105</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Merck | Advisory Board | 3/21</q></details></li>
+<li id="src-form-1-105-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=105">ASH participant declaration, PDF p. 105</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Eli Lily | Mock ODAC Ad Board | 2/22</q></details></li>
+<li id="src-form-1-105-8"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=105">ASH participant declaration, PDF p. 105</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Beigene | Advisory Board | 10/21</q></details></li>
+<li id="src-form-1-105-9"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=105">ASH participant declaration, PDF p. 105</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Secura Bio | Mock ODAC Ad Board | 10/21</q></details></li>
+<li id="src-form-1-105-10"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=105">ASH participant declaration, PDF p. 105</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>ER Squibb | Mock ODAC Ad Board | 12/22</q></details></li>
+<li id="src-form-1-105-11"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=105">ASH participant declaration, PDF p. 105</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Karyopharm | Dinner | 10/21</q></details></li>
+<li id="src-form-1-105-12"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=105">ASH participant declaration, PDF p. 105</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Stemline | Dinner | 5/22</q></details></li>
+<li id="src-form-1-105-13"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=105">ASH participant declaration, PDF p. 105</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Incyte | Meal | 12/22</q></details></li>
+<li id="src-form-1-121-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=121">ASH participant declaration, PDF p. 121</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Astra Zeneca | Advisory Board | 07/2023</q></details></li>
+<li id="src-form-1-154-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=154">ASH participant declaration, PDF p. 154</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Astra Zeneca | Speakers bureau involvement for BLAZE22 | 28 Aug 2022</q></details></li>
+<li id="src-form-1-154-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=154">ASH participant declaration, PDF p. 154</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Pfizer | Advisory board participation | 10 Oct 2022</q></details></li>
+<li id="src-form-1-154-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=154">ASH participant declaration, PDF p. 154</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Pfizer | Advisory board participation | 21 Nov 2022</q></details></li>
+<li id="src-form-1-154-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=154">ASH participant declaration, PDF p. 154</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Sumitomo-pharma | Advisory board participation | 9 Dec 2022</q></details></li>
+<li id="src-form-1-154-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=154">ASH participant declaration, PDF p. 154</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie | Advisory board participation | 31 Mar 2023</q></details></li>
+<li id="src-form-1-155-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=155">ASH participant declaration, PDF p. 155</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Limbic Digital Media (with funding by Otsuka) | Education article on Inqovi 35/100 | 9 Oct 2023</q></details></li>
+<li id="src-form-1-172-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=172">ASH participant declaration, PDF p. 172</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Abbvie | Speaker | Oct 2023</q></details></li>
+<li id="src-form-1-172-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=172">ASH participant declaration, PDF p. 172</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AMGEN | Speaker | Sept 2023</q></details></li>
+<li id="src-form-1-172-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=172">ASH participant declaration, PDF p. 172</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Astellas | Consultancy, speaker | Oct 2023</q></details></li>
+<li id="src-form-1-172-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=172">ASH participant declaration, PDF p. 172</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Pfizer | Consultancy, speaker | Oct 2023</q></details></li>
+<li id="src-form-1-172-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=172">ASH participant declaration, PDF p. 172</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Servier | Consultancy, speaker | Oct 2023</q></details></li>
+<li id="src-form-1-172-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=172">ASH participant declaration, PDF p. 172</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>TEVA | Consultancy, speaker | August 2023</q></details></li>
+<li id="src-form-1-206-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=206">ASH participant declaration, PDF p. 206</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Servier | Ad board | 2022</q></details></li>
+<li id="src-form-1-206-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=206">ASH participant declaration, PDF p. 206</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>CTI biopharma | Speakers bureau once, ad board | 10/3/2023</q></details></li>
+<li id="src-form-1-206-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=206">ASH participant declaration, PDF p. 206</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Pharmaessentia | Ad board | 4/28/2023</q></details></li>
+<li id="src-form-1-206-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=206">ASH participant declaration, PDF p. 206</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>BMS | Ad board | 01/27/2023</q></details></li>
+<li id="src-form-1-206-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=206">ASH participant declaration, PDF p. 206</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Morphosys | Ad board, advisory committee | Ongoing for ad committee | Ended 12/31/2024</q></details></li>
+<li id="src-form-1-206-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=206">ASH participant declaration, PDF p. 206</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Novartis | Ad board | 12/2/2022</q></details></li>
+<li id="src-form-1-206-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=206">ASH participant declaration, PDF p. 206</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Jannsen | Ad board | 05/09/2023</q></details></li>
+<li id="src-form-1-206-8"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=206">ASH participant declaration, PDF p. 206</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Sanofi | Ad board | 11/2/2022</q></details></li>
+<li id="src-form-1-206-9"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=206">ASH participant declaration, PDF p. 206</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Genentech | Ad board | 09/30/2023</q></details></li>
+<li id="src-form-1-222-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=222">ASH participant declaration, PDF p. 222</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Binaytara Foundation | Invited speaker for Binaytara Foundation’s Santa Fe Precision Oncology Symposium on October 21, 2023. This was a CME activity. I made my own slides and had full discretion on choosing the topic and contents of the presentation. | October 21, 2023</q></details></li>
+<li id="src-form-1-241-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=241">ASH participant declaration, PDF p. 241</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>OncLive | Honorarium for Scientific roundtable workshop CME activity | 11/11/2023</q></details></li>
+<li id="src-form-1-241-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=241">ASH participant declaration, PDF p. 241</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Clinical Care Options – myelofibrosis therapy | Honorarium for MF CME activity | 10/31/2023</q></details></li>
+<li id="src-form-1-241-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=241">ASH participant declaration, PDF p. 241</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie | Myelofibrosis Scientific Advisory Board | 10/23/2023</q></details></li>
+<li id="src-form-1-241-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=241">ASH participant declaration, PDF p. 241</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Catalyst Medical Education, LLC | Honorarium for AML CME activity | 09/08/2023</q></details></li>
+<li id="src-form-1-241-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=241">ASH participant declaration, PDF p. 241</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Servier | National MDS Scientific Advisory Board | 03/03/2023</q></details></li>
+<li id="src-form-1-241-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=241">ASH participant declaration, PDF p. 241</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie | AML Real World Evidence (ARC) Initiative Advisory Board Meeting | 11/15/2023</q></details></li>
+<li id="src-form-1-241-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=241">ASH participant declaration, PDF p. 241</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie | AML MRD | 09/21/2023</q></details></li>
+<li id="src-form-1-241-8"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=241">ASH participant declaration, PDF p. 241</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>BMS | AML Advisory Board | 12/08/2022</q></details></li>
+<li id="src-form-1-241-9"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=241">ASH participant declaration, PDF p. 241</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie | M15-954 Study Steering Committee | Ongoing</q></details></li>
+<li id="src-form-1-275-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=275">ASH participant declaration, PDF p. 275</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Abbvie | Honoraria for talk | June 2022</q></details></li>
+<li id="src-form-1-275-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=275">ASH participant declaration, PDF p. 275</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Novartis | Honoraria for talk | March 2023</q></details></li>
+<li id="src-form-1-275-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=275">ASH participant declaration, PDF p. 275</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Sanofi | Honoraria for talk | October 2023</q></details></li>
+<li id="src-form-1-275-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=275">ASH participant declaration, PDF p. 275</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Janssen | Honoraria for talk, advisory board | September 2023</q></details></li>
+<li id="src-form-1-275-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=275">ASH participant declaration, PDF p. 275</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AMGEN | Honoraria for talk | October 2023</q></details></li>
+<li id="src-form-1-275-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=275">ASH participant declaration, PDF p. 275</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Astellas | Honoraria for talk | July 2023</q></details></li>
+<li id="src-form-1-275-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=275">ASH participant declaration, PDF p. 275</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Pfizer | Advisory board | October 2023</q></details></li>
+<li id="src-form-1-291-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=291">ASH participant declaration, PDF p. 291</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie | Consultancy | 6/5/2023</q></details></li>
+<li id="src-form-1-291-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=291">ASH participant declaration, PDF p. 291</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Karyopharm | Consultancy | 12/9/2022</q></details></li>
+<li id="src-form-1-291-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=291">ASH participant declaration, PDF p. 291</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Novartis | Consultancy | 1/5/2022</q></details></li>
+<li id="src-form-1-291-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=291">ASH participant declaration, PDF p. 291</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Celgene | Consultancy | 12/16/2021</q></details></li>
+<li id="src-form-1-291-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=291">ASH participant declaration, PDF p. 291</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Stemline Therapeutics | Food &amp; Beverage | 12/13/2021</q></details></li>
+<li id="src-form-1-291-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=291">ASH participant declaration, PDF p. 291</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Kite Pharma | Food &amp; Beverage | 12/13/2021</q></details></li>
+<li id="src-form-1-291-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=291">ASH participant declaration, PDF p. 291</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie | Consultancy | 12/11/2021</q></details></li>
+<li id="src-form-1-291-8"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=291">ASH participant declaration, PDF p. 291</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>BMS | Consultancy | 12/10/2021</q></details></li>
+<li id="src-form-1-291-9"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=291">ASH participant declaration, PDF p. 291</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Celgene | Food &amp; Beverage | 12/10/2021</q></details></li>
+<li id="src-form-1-291-10"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=291">ASH participant declaration, PDF p. 291</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Celgene | Food &amp; Beverage | 12/10/2021</q></details></li>
+<li id="src-form-1-291-11"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=291">ASH participant declaration, PDF p. 291</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Novartis | Consultancy | 12/3/2021</q></details></li>
+<li id="src-form-1-291-12"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=291">ASH participant declaration, PDF p. 291</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Jazz | Consultancy | 12/1/2021</q></details></li>
+<li id="src-form-1-291-13"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=291">ASH participant declaration, PDF p. 291</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Jazz | Consultancy | 11/9/2021</q></details></li>
+<li id="src-form-1-323-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=323">ASH participant declaration, PDF p. 323</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Hemavant Sciences | Advisory Board Meeting in connection with Company’s clinical trial of Spicing Modulator H3B-8800 for Subjects with Myelodysplastic Syndromes (€ 1.200) | March 13, 2023</q></details></li>
+<li id="src-form-1-340-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=340">ASH participant declaration, PDF p. 340</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Servier Pharmaceuticals | Paid an honoraria to give non-branded (my own slides and content) on asparaginase therapeutic drug monitoring at the Canadian Pharmacists Association Meeting | 4/14/23</q></details></li>
+<li id="src-form-1-340-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=340">ASH participant declaration, PDF p. 340</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AstraZeneca | Served on an advisory board for BTKi | 7/12/23</q></details></li>
+<li id="src-form-1-357-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=357">ASH participant declaration, PDF p. 357</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Nkarta | Advisory board | 12/13/2022</q></details></li>
+<li id="src-form-1-373-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=373">ASH participant declaration, PDF p. 373</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>BMS | Adboard, honoraria | Ongoing | Dr. Platzbecker is aware that he is unable to accept direct financial payments greater than $7,500 from for-profit healthcare companies.</q></details></li>
+<li id="src-form-1-373-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=373">ASH participant declaration, PDF p. 373</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Abbvie | Adboard, travel | 01.11.2023</q></details></li>
+<li id="src-form-1-373-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=373">ASH participant declaration, PDF p. 373</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Janssen | Travel | 15.12.2023</q></details></li>
+<li id="src-form-1-373-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=373">ASH participant declaration, PDF p. 373</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Jazz | Honoraria | 01.11.2023</q></details></li>
+<li id="src-form-1-373-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=373">ASH participant declaration, PDF p. 373</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Servier | Adboard | 01.11.2023</q></details></li>
+<li id="src-form-1-373-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=373">ASH participant declaration, PDF p. 373</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Geron | Adboard, travel | 30.10.2023</q></details></li>
+<li id="src-form-1-373-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=373">ASH participant declaration, PDF p. 373</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Novartis | Adboard | 01.07.2023</q></details></li>
+<li id="src-form-1-373-8"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=373">ASH participant declaration, PDF p. 373</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>GWT-TUD | Honoraria | Ongoing | This has ended since the start of this panel.</q></details></li>
+<li id="src-form-1-390-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=390">ASH participant declaration, PDF p. 390</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Jazz Pharmaceuticals Canada | Two separate in-person tours for presentations at different academic institutions. These tours were totally sponsored by the for- profit healthcare company. I received honoraria, travel support and meals. Nonetheless, the talks given during these tours were exactly the talks I have given at my own academic institution for the purpose of teaching. I did not mention or refer to any of the company products during these talks. | 11/22/2023</q></details></li>
+<li id="src-form-1-407-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=407">ASH participant declaration, PDF p. 407</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Abbvie | Consultant | 2021</q></details></li>
+<li id="src-form-1-407-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=407">ASH participant declaration, PDF p. 407</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Novartis | Consultant | 2021</q></details></li>
+<li id="src-form-1-407-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=407">ASH participant declaration, PDF p. 407</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Jazz Pharmaceutical | Consultant/speaker’s bureau | 11/2022</q></details></li>
+<li id="src-form-1-407-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=407">ASH participant declaration, PDF p. 407</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Incyte | Consultant/Speaker’s Bureau | 6/2022</q></details></li>
+<li id="src-form-1-407-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=407">ASH participant declaration, PDF p. 407</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>CTi | Consultant/Speaker’s Bureau | 5/2022</q></details></li>
+<li id="src-form-1-407-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=407">ASH participant declaration, PDF p. 407</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Bristol Myers Squibb | Consultant/Speaker’s Bureau | 6/2022</q></details></li>
+<li id="src-form-1-407-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=407">ASH participant declaration, PDF p. 407</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Astellas | Speaker’s Bureau | 3/2023</q></details></li>
+<li id="src-form-1-107-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=107">ASH participant declaration, PDF p. 107</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>BMS | Phase 1B/2 trial of drug combination for lower- risk MDS | PI | Ongoing</q></details></li>
+<li id="src-form-1-107-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=107">ASH participant declaration, PDF p. 107</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Novartis | Phase 3 trial of drug combination for higher- risk MDS. | Site PI | 9/22</q></details></li>
+<li id="src-form-1-123-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=123">ASH participant declaration, PDF p. 123</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Jasper Therapeutics | CD117 given before allogeneic transplantation | Site PI | 10/2023. Study ended long ago but final payments are being requested</q></details></li>
+<li id="src-form-1-123-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=123">ASH participant declaration, PDF p. 123</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Keros Therapeutics | Multi-institutional trial of KER-050 for low risk MDS. We are opening the study shortly. | Site PI | Active.</q></details></li>
+<li id="src-form-1-139-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=139">ASH participant declaration, PDF p. 139</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Abbvie | Clinical trial | c</q></details></li>
+<li id="src-form-1-139-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=139">ASH participant declaration, PDF p. 139</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Ascentage | Clinical trial | c</q></details></li>
+<li id="src-form-1-139-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=139">ASH participant declaration, PDF p. 139</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Astellas | Clinical trial | c</q></details></li>
+<li id="src-form-1-139-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=139">ASH participant declaration, PDF p. 139</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Forma | Clinical trial | c</q></details></li>
+<li id="src-form-1-139-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=139">ASH participant declaration, PDF p. 139</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Genentech | Clinical trial | c</q></details></li>
+<li id="src-form-1-139-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=139">ASH participant declaration, PDF p. 139</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Kura | Clinical trial | c</q></details></li>
+<li id="src-form-1-139-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=139">ASH participant declaration, PDF p. 139</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Takeda | Clinical trial | c</q></details></li>
+<li id="src-form-1-157-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=157">ASH participant declaration, PDF p. 157</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie | Provision of Venetoclax for investigator-initiated collaborative group trial in Australia (ALLG AMLM25 INTERVENE) investigating novel triplet therapy combining venetoclax, ldac and midostaurin. The trial is predominantly funded by a government grant (Australian government Medical Research Future Funds) | Co-principal investigator with Prof Andrew Wei | Ongoing | This research may require recusal from some questions. Ryan Mattison (GOS Ex-Officio) will review this again after prioritization of questions.</q></details></li>
+<li id="src-form-1-157-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=157">ASH participant declaration, PDF p. 157</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie | Provision of Navitoclax for investigator-initiated collaborative group trial in Australia (ALLG AMLM28 ADAPT) investigating novel triplet therapy combining venetoclax, azacitidine and navitoclax. The trial is predominantly funded by a government grant (Australian government Medical Research Future Funds) | Co-principal investigator with Prof Andrew Wei | Ongoing | This research may require recusal from some questions. Ryan Mattison (GOS Ex-Officio) will review this again after prioritization of questions.</q></details></li>
+<li id="src-form-1-174-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=174">ASH participant declaration, PDF p. 174</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Novartis* | Phase 2 eltrombopag immune thrombocytopenia | a | Oct 2023 | This research does not require recusal.</q></details></li>
+<li id="src-form-1-174-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=174">ASH participant declaration, PDF p. 174</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>ROCHE* | Phase 3 crovalimab paroxysmal nocturnal hemoglobinuria | a | 2028 | This research does not require recusal.</q></details></li>
+<li id="src-form-1-174-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=174">ASH participant declaration, PDF p. 174</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Samsung* | Phase 3 eculizumab biosimilar | a | Sept 2023 | This research does not require recusal.</q></details></li>
+<li id="src-form-1-191-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=191">ASH participant declaration, PDF p. 191</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Puretech | Phase 1 study of LYT-200 in the treatment of relapsed/refractory AML | Institutional PI – did not receive any direct financial support but the company funded the study. | August 2023</q></details></li>
+<li id="src-form-1-208-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=208">ASH participant declaration, PDF p. 208</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Novartis | Asciminib first line trial, provision of study drug. Efficacy of asciminib vs PC of 4 options (imatinib, nilotinib, bosutinib, dasatinib) | c | 01/09/20 23</q></details></li>
+<li id="src-form-1-208-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=208">ASH participant declaration, PDF p. 208</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Hemavant | SF3b1 splicing modular trial, phase 1 in MDS. Study drug provided. Safety and efficacy | A | ongoing</q></details></li>
+<li id="src-form-1-208-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=208">ASH participant declaration, PDF p. 208</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Abbvie | BTK degrader trial, rd phase 1, 3 line CLL and lymphoma subtypes. Study drug provided. MTD determination | A | ongoing</q></details></li>
+<li id="src-form-1-224-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=224">ASH participant declaration, PDF p. 224</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Novartis | Clinical trial open at our institution investigating 1L and 2L asciminib in CP-CML. | Site PI | Ongoing</q></details></li>
+<li id="src-form-1-244-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=244">ASH participant declaration, PDF p. 244</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie | IST phase 1 trial (DFCI 22-283) | Overall PI | Ongoing</q></details></li>
+<li id="src-form-1-244-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=244">ASH participant declaration, PDF p. 244</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Genentech | IST phase 1 trial (DFCI 18-283) | Overall PI | Ongoing</q></details></li>
+<li id="src-form-1-244-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=244">ASH participant declaration, PDF p. 244</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Pfizer | IST phase 1 trial (DFCI 19-152) | Overall PI | Ongoing</q></details></li>
+<li id="src-form-1-244-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=244">ASH participant declaration, PDF p. 244</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Servier | IST phase 1-2 trial (DFCI 19-443) | Site PI | Ongoing</q></details></li>
+<li id="src-form-1-244-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=244">ASH participant declaration, PDF p. 244</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Astra Zeneca | Pharma phase 1 DFCI 17-558 | Site PI | June 2023</q></details></li>
+<li id="src-form-1-244-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=244">ASH participant declaration, PDF p. 244</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Prelude | Pharma phase 1 DFCI 20-180 | Site PI | Dec 2022</q></details></li>
+<li id="src-form-1-244-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=244">ASH participant declaration, PDF p. 244</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie | Pharma phase 1b DFCI 17-049 | Site PI | Ongoing</q></details></li>
+<li id="src-form-1-244-8"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=244">ASH participant declaration, PDF p. 244</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie | Pharma phase 1b DFCI 17-187 | Site PI | Ongoing (anticipat e closure Jan 2024)</q></details></li>
+<li id="src-form-1-244-9"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=244">ASH participant declaration, PDF pp. 244–245</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie | Pharma phase 2 DFCI 17-487 | Site PI | Ongoing</q></details></li>
+<li id="src-form-1-245-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=245">ASH participant declaration, PDF p. 245</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie | Pharma Phase 3 DFCI 20-411 | Site PI | Ongoing</q></details></li>
+<li id="src-form-1-245-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=245">ASH participant declaration, PDF p. 245</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie | Pharma Phase 3 DFCI 20-526 | Site PI | Ongoing</q></details></li>
+<li id="src-form-1-245-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=245">ASH participant declaration, PDF p. 245</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie | Pharma Phase 3 DFCI 21-714 | Site PI | Ongoing</q></details></li>
+<li id="src-form-1-245-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=245">ASH participant declaration, PDF p. 245</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie | Pharma Phase 3 DFCI 17-395 | Site PI | Ongoing</q></details></li>
+<li id="src-form-1-245-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=245">ASH participant declaration, PDF p. 245</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>New Wave | Pharma Phase 1 DFCI 23-190 | Site PI | Ongoing</q></details></li>
+<li id="src-form-1-293-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=293">ASH participant declaration, PDF p. 293</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Prescient Therapeutics | Clinical trial of PTX-200 in refractory acute leukemias | a | Planned 12/31/23</q></details></li>
+<li id="src-form-1-293-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=293">ASH participant declaration, PDF p. 293</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Biomea Fusion | Clinical trial of BMF-219 in acute leukemias | a | ongoing</q></details></li>
+<li id="src-form-1-293-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=293">ASH participant declaration, PDF p. 293</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Jasper Therapeutics | Clinical trial of JSP-191 in MDS | a | ongoing</q></details></li>
+<li id="src-form-1-293-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=293">ASH participant declaration, PDF p. 293</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Moderna | Observational trial: 3 rd dose of mRNA-1273 vaccine in cancer patients | a | 6/5/22</q></details></li>
+<li id="src-form-1-359-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=359">ASH participant declaration, PDF p. 359</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Celgene | Institutional support for FEDR-MF-001 clinical trial for myelofibrosis | Site PI | Ongoing</q></details></li>
+<li id="src-form-1-359-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=359">ASH participant declaration, PDF p. 359</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>WUGEN | Institutional support for WU-CART-007 clinical trial for ALL | Site PI | Ongoing</q></details></li>
+<li id="src-form-1-375-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=375">ASH participant declaration, PDF p. 375</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>BMS | Clinical Trials (IITs) | PI and Co-PI | Ongoing</q></details></li>
+<li id="src-form-1-375-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=375">ASH participant declaration, PDF p. 375</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Curis | -“- | -“- | -“-</q></details></li>
+<li id="src-form-1-375-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=375">ASH participant declaration, PDF p. 375</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Abbvie | -“- | -“- | -“-</q></details></li>
+<li id="src-form-1-376-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=376">ASH participant declaration, PDF p. 376</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Jazz | -“- | -“- | -“-</q></details></li>
+<li id="src-form-1-392-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=392">ASH participant declaration, PDF p. 392</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>BlueNote | Supportive care research project for patients with new diagnosis of acute myeloid leukemia by testing in a randomized trial benefit of a psychosocial support app. We participated as a collaborating institution. Coordinating institution, who was responsible for the funding, was Massachusetts General Hospital. The study was terminated few months after starting due to lack of funds | Collaborat ing center local PI. | 04/06/20 22</q></details></li>
+<li id="src-form-1-122-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=122">ASH participant declaration, PDF p. 122</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Radiology Partners | My spouse has a small equity interest. This is very unlikely to relate to AML guidelines and she does not work for the company, nor have any say in their operations. | Ongoing. This is a private company.</q></details></li>
+<li id="src-form-1-242-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=242">ASH participant declaration, PDF p. 242</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Advent Home Medical | Passive equity investor alongside employer | Dr. Garcia’s spouse has no say in these investments as they are done by an investment committee.</q></details></li>
+<li id="src-form-1-242-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=242">ASH participant declaration, PDF p. 242</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Lakeview Health | Passive equity investor alongside employer</q></details></li>
+<li id="src-form-1-242-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=242">ASH participant declaration, PDF p. 242</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>MAS Medical Staffing | Passive equity investor alongside employer</q></details></li>
+<li id="src-form-1-242-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=242">ASH participant declaration, PDF p. 242</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Pathwell Health | Passive equity investor alongside employer</q></details></li>
+<li id="src-form-1-243-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=243">ASH participant declaration, PDF p. 243</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Sage Hospice | Passive equity investor alongside employer</q></details></li>
+<li id="src-form-1-243-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=243">ASH participant declaration, PDF p. 243</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Transitions Hospice | Passive equity investor alongside employer</q></details></li>
+<li id="src-form-1-292-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=292">ASH participant declaration, PDF p. 292</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Arvinas | Stock (valued at less than $2000) | current</q></details></li>
+<li id="src-form-1-324-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=324">ASH participant declaration, PDF p. 324</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Blueprint Medicines | Advisory Board Meeting | May 18, 2022</q></details></li>
+<li id="src-form-1-324-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=324">ASH participant declaration, PDF p. 324</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Cogent Biosciences | Advisory Board Meeting | September 14, 2022</q></details></li>
+<li id="src-form-1-422-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=422">ASH participant declaration, PDF p. 422</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Humana, Inc | Stock in basic portfolio</q></details></li>
+<li id="src-form-1-422-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=422">ASH participant declaration, PDF p. 422</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Some of these may be owned in irrevocable trusts for my benefit</q></details></li>
+<li id="src-form-1-422-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=422">ASH participant declaration, PDF p. 422</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>JNJ Inc. | Stock in basic portfolio</q></details></li>
+<li id="src-form-1-116-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=116">ASH participant declaration, PDF p. 116</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Relationship with Daichi Sankyo for travel expenses: Ended 6/24 | 5/15/25 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved</q></details></li>
+<li id="src-form-1-132-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=132">ASH participant declaration, PDF p. 132</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Consulting for Daichii regarding transplant eligibility for AML patients | 8/3/24 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this counts towards Dr. Artz $7,500 limit.</q></details></li>
+<li id="src-form-1-132-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=132">ASH participant declaration, PDF p. 132</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Consulting for Daiichi Sankyo | 2/19/25 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this counts towards Dr. Artz $7,500 limit.</q></details></li>
+<li id="src-form-1-167-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=167">ASH participant declaration, PDF p. 167</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Otsuka for participation in journal club at local Australian hospital sponsored by Pharma (including lunch and honorarium) $800 AUD | 3/29/24 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, however this activity counts towards the $7,500 limit.</q></details></li>
+<li id="src-form-1-183-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=183">ASH participant declaration, PDF p. 183</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Amgen talk on the management of adolescents and young adults with acute lymphoblastic leukemia (slides and talk made by Dr. Michelis) | March 2024 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this activity counts towards Dr. Michelis’ $7,500 limit. ($2333)</q></details></li>
+<li id="src-form-1-183-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=183">ASH participant declaration, PDF p. 183</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Servier talk on the management of adults with acute lymphoblastic leukemia (slides and talk made by Dr. Michelis) | April 2024 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this activity counts towards Dr. Michelis’ $7,500 limit. ($1369)</q></details></li>
+<li id="src-form-1-183-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=183">ASH participant declaration, PDF p. 183</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Bristol talk on the maintenance strategies in AML (slides and talk made by Dr. Michelis) | June 2024 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this activity counts towards Dr. Michelis’ $7,500 limit. ($1369)</q></details></li>
+<li id="src-form-1-183-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=183">ASH participant declaration, PDF p. 183</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Pfizer talk on B-Cell Acute Lymphoblastic Leukemia: Unmet Needs (slides and talk made by Dr. Michelis) | September 2024 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this activity counts towards Dr. Michelis’ $7,500 limit. ($1092)</q></details></li>
+<li id="src-form-1-183-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=183">ASH participant declaration, PDF p. 183</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Meet the expert informal talk about ALL with physicians from Central America | December 2024 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this activity counts towards Dr. Michelis’ $7,500 limit. ($500) Dr. Michelis was under the $7,500 limit for 2024.</q></details></li>
+<li id="src-form-1-183-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=183">ASH participant declaration, PDF p. 183</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Amgen honoraria for an ALL clinical case discussion in a local hospital in Mexico | March 2025 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this activity counts towards Dr. Michelis’ $7,500 2025 limit. ($684)</q></details></li>
+<li id="src-form-1-183-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=183">ASH participant declaration, PDF pp. 183–184</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Amgen honoraria for an ALL clinical case discussion in a local hospital in Mexico | March 2025 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this activity counts towards Dr. Michelis’ $7,500 2025 limit. ($684)</q></details></li>
+<li id="src-form-1-184-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=184">ASH participant declaration, PDF p. 184</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Abbvie honoraria for an AML clinical case discussion in Mexico | March 2025 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this activity counts towards Dr. Michelis’ $7,500 2025 limit. ($785)</q></details></li>
+<li id="src-form-1-184-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=184">ASH participant declaration, PDF p. 184</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Abbvie coordination of an academic meeting on CLL, MDS and AML | April 2025 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this activity counts towards Dr. Michelis’ $7,500 2025 limit. ($2879)</q></details></li>
+<li id="src-form-1-184-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=184">ASH participant declaration, PDF p. 184</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Pfizer honoraria for an ALL talk about novel treatment options | May 2025 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this activity counts towards Dr. Michelis’ $7,500 2025 limit. ($685)</q></details></li>
+<li id="src-form-1-201-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=201">ASH participant declaration, PDF p. 201</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Site PI for Pharma-led Therapeutic trial (a phase 2 mini inhibitor in AML study) | 10/23/24 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved as she is not receiving any financial benefit and does not require recusal</q></details></li>
+<li id="src-form-1-201-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=201">ASH participant declaration, PDF p. 201</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Site PI for the J&amp;J study ALE1001- A Phase ½ First-in-Human Study of Menin-KMT2A (MLL1) Inhibitor Bleximenib in Participants with Acute Myeloid Leukemia | 6/18/25 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, Dr. Egan is not receiving any financial compensation for this.</q></details></li>
+<li id="src-form-1-217-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=217">ASH participant declaration, PDF p. 217</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Study lead for “Ontada which is a research arm of McKesson/US oncology which my practice is a part of” | 4/25/24 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | This is approved. The study is on Myelobfibrosis- momelotinib.</q></details></li>
+<li id="src-form-1-217-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=217">ASH participant declaration, PDF p. 217</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AbbVie consultant for 2024 | 5/20/25 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | This is approved. This was under the $7,500 limit for 2024.</q></details></li>
+<li id="src-form-1-217-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=217">ASH participant declaration, PDF p. 217</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>BMS advisory committee: ongoing | 5/20/25 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | This is approved. Dr. Fletcher is under the $7,500 limit for 2025.</q></details></li>
+<li id="src-form-1-217-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=217">ASH participant declaration, PDF p. 217</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Novartis advisory board ended 12/6/2024 | 5/20/25 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | This is approved. This was under the $7,500 limit for 2024.</q></details></li>
+<li id="src-form-1-236-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=236">ASH participant declaration, PDF p. 236</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Ad Board with BMS in June 2025 | 6/21/25 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this will count towards Dr. Foucar’s $7,500 limit.</q></details></li>
+<li id="src-form-1-236-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=236">ASH participant declaration, PDF p. 236</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>BMS Panel discussion on low risk MDS | 6/21/25 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this will count towards Dr. Foucar’s $7,500 limit.</q></details></li>
+<li id="src-form-1-254-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=254">ASH participant declaration, PDF p. 254</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>CME event: “Evolving AML and MDS Treatment Landscape” sponsored by OncoBoard | 6/20/24 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, since this is a CME event this does not count towards the $7,500 limit.</q></details></li>
+<li id="src-form-1-254-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=254">ASH participant declaration, PDF p. 254</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>CME PeerVoice Educational activity for patients with AML that was entitled “Small words, big differences: best practices in supportive care for patients with AML” | 6/26/24 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, since this is a CME event this does not count towards the $7,500 limit.</q></details></li>
+<li id="src-form-1-254-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=254">ASH participant declaration, PDF p. 254</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Sanofi consulting from December 2023 | December 2023 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this counts towards Dr. Garcia’s $7,500 limit.</q></details></li>
+<li id="src-form-1-254-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=254">ASH participant declaration, PDF p. 254</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Astra Zeneca MDS review | December 2024 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this counts towards Dr. Garcia’s $7,500 limit.</q></details></li>
+<li id="src-form-1-286-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=286">ASH participant declaration, PDF p. 286</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Pfizer honoraria for talk | May 2025 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, Andres is under the $7500 limit from for-profit healthcare companies.</q></details></li>
+<li id="src-form-1-286-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=286">ASH participant declaration, PDF p. 286</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Servier honoraria for talk | May 2025 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, Andres is under the $7500 limit from for-profit healthcare companies.</q></details></li>
+<li id="src-form-1-302-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=302">ASH participant declaration, PDF p. 302</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Bristol Myers Squibb Ad Board | 4/5/24 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Dr. Lancet received $2,706 for this activity. He understands the $7,500 limit and this activity is approved.</q></details></li>
+<li id="src-form-1-302-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=302">ASH participant declaration, PDF p. 302</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Prelude Therapeutics Ad board | 5/23/24 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Dr. Lancet received $1,650 for this activity. He understands the $7,500 limit and this activity is approved.</q></details></li>
+<li id="src-form-1-302-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=302">ASH participant declaration, PDF p. 302</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Syndax Ad Board | 2/7/25 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio | Dr. Lancet received an honorarium for this activity and he stayed under the $7,500 limit. This activity is approved.</q></details></li>
+<li id="src-form-1-302-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=302">ASH participant declaration, PDF p. 302</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Daiichi-Sankyo Consulting | 6/12/25 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio | Dr. Lancet received an honorarium for this activity and he stayed under the $7,500 limit. This activity is approved.</q></details></li>
+<li id="src-form-1-335-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=335">ASH participant declaration, PDF p. 335</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Spouse’s Ad board for Istituto Gentili on systemic mastocytosis. | 1/12/24 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this does not count towards Dr. Malcovati’s $7,500 limit.</q></details></li>
+<li id="src-form-1-335-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=335">ASH participant declaration, PDF p. 335</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Spouse’s Ad board for Blueprint medicines on systemic mastocytosis. | 2/19/24 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved, this does not count towards Dr. Malcovati’s $7,500 limit.</q></details></li>
 <li id="src-label-vanflyta"><a href="https://api.fda.gov/drug/label.json?search=openfda.brand_name%3A%22Vanflyta%22&amp;limit=1">FDA label for Vanflyta, indications and usage</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>1 INDICATIONS AND USAGE VANFLYTA is indicated in combination with standard cytarabine and anthracycline induction and cytarabine consolidation, and as maintenance monotherapy following consolidation chemotherapy, for the treatment of adult patients with newly diagnosed acute myeloid leukemia (AML) that is FLT3 internal tandem duplication (ITD)-positive as detected by an FDA-approved test [see Dosage and Administration (2.1) and Clinical Studies (14) ] .</q></details></li>
 <li id="src-label-tibsovo"><a href="https://api.fda.gov/drug/label.json?search=openfda.brand_name%3A%22Tibsovo%22&amp;limit=1">FDA label for Tibsovo, indications and usage</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>1 INDICATIONS AND USAGE TIBSOVO is an isocitrate dehydrogenase-1 (IDH1) inhibitor indicated for patients with a susceptible IDH1 mutation as detected by an FDA-approved test with: Newly Diagnosed Acute Myeloid Leukemia (AML) In combination with azacitidine or as monotherapy for the treatment of newly diagnosed AML in adults 75 years or older, or who have comorbidities that preclude use of intensive induction chemotherapy ( 1.1 ).</q></details></li>
 <li id="src-label-vyxeos"><a href="https://api.fda.gov/drug/label.json?search=openfda.brand_name%3A%22Vyxeos%22&amp;limit=1">FDA label for Vyxeos, indications and usage</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>1 INDICATIONS AND USAGE VYXEOS is indicated for the treatment of newly diagnosed therapy-related acute myeloid leukemia (t-AML) or AML with myelodysplasia-related changes (AML-MRC) in adults and pediatric patients 1 year and older.</q></details></li>
@@ -7632,11 +8660,13 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li id="src-register-17-2023"><a href="https://openpaymentsdata.cms.gov/api/1/datastore/query/fb3a65aa-c901-4a38-a813-b04b00dfa2a9/0?conditions%5B0%5D%5Bproperty%5D=covered_recipient_npi&amp;conditions%5B0%5D%5Bvalue%5D=1972767978&amp;conditions%5B0%5D%5Boperator%5D=%3D&amp;properties%5B0%5D=record_id&amp;properties%5B1%5D=covered_recipient_first_name&amp;properties%5B2%5D=covered_recipient_last_name&amp;properties%5B3%5D=recipient_city&amp;properties%5B4%5D=covered_recipient_specialty_1&amp;properties%5B5%5D=applicable_manufacturer_or_applicable_gpo_making_payment_name&amp;properties%5B6%5D=total_amount_of_payment_usdollars&amp;properties%5B7%5D=date_of_payment&amp;properties%5B8%5D=nature_of_payment_or_transfer_of_value&amp;properties%5B9%5D=third_party_payment_recipient_indicator&amp;properties%5B10%5D=third_party_equals_covered_recipient_indicator&amp;properties%5B11%5D=name_of_drug_or_biological_or_device_or_medical_supply_1&amp;properties%5B12%5D=name_of_drug_or_biological_or_device_or_medical_supply_2&amp;properties%5B13%5D=name_of_drug_or_biological_or_device_or_medical_supply_3&amp;properties%5B14%5D=name_of_drug_or_biological_or_device_or_medical_supply_4&amp;properties%5B15%5D=name_of_drug_or_biological_or_device_or_medical_supply_5&amp;limit=500">CMS general payments, 2023, Mohamed L. Sorror (includes payment record numbers)</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read source records (6)</summary>The payment register says:<dl class="guideline-source-record"><dt data-field="record_id">Record identifier</dt><dd>1059097981</dd><dt data-field="covered_recipient_first_name">Recipient first name</dt><dd>MOHAMED</dd><dt data-field="covered_recipient_last_name">Recipient last name</dt><dd>SORROR</dd><dt data-field="recipient_city">Recipient city</dt><dd>SEATTLE</dd><dt data-field="covered_recipient_specialty_1">Recipient specialty</dt><dd>Allopathic &amp; Osteopathic Physicians|Internal Medicine|Medical Oncology</dd><dt data-field="applicable_manufacturer_or_applicable_gpo_making_payment_name">Company reporting the payment</dt><dd>Jazz Pharmaceuticals Inc.</dd><dt data-field="total_amount_of_payment_usdollars">Amount in US dollars</dt><dd>169.83</dd><dt data-field="date_of_payment">Payment date</dt><dd>11/24/2023</dd><dt data-field="nature_of_payment_or_transfer_of_value">Type of payment or benefit</dt><dd>Travel and Lodging</dd><dt data-field="third_party_payment_recipient_indicator">Third-party recipient indicator</dt><dd>No Third Party Payment</dd><dt data-field="third_party_equals_covered_recipient_indicator">Third party is the listed recipient</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_1">Product 1</dt><dd>VYXEOS</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_2">Product 2</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_3">Product 3</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_4">Product 4</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_5">Product 5</dt><dd>Empty field</dd></dl><dl class="guideline-source-record"><dt data-field="record_id">Record identifier</dt><dd>1059097977</dd><dt data-field="covered_recipient_first_name">Recipient first name</dt><dd>MOHAMED</dd><dt data-field="covered_recipient_last_name">Recipient last name</dt><dd>SORROR</dd><dt data-field="recipient_city">Recipient city</dt><dd>SEATTLE</dd><dt data-field="covered_recipient_specialty_1">Recipient specialty</dt><dd>Allopathic &amp; Osteopathic Physicians|Internal Medicine|Medical Oncology</dd><dt data-field="applicable_manufacturer_or_applicable_gpo_making_payment_name">Company reporting the payment</dt><dd>Jazz Pharmaceuticals Inc.</dd><dt data-field="total_amount_of_payment_usdollars">Amount in US dollars</dt><dd>20000.00</dd><dt data-field="date_of_payment">Payment date</dt><dd>11/06/2023</dd><dt data-field="nature_of_payment_or_transfer_of_value">Type of payment or benefit</dt><dd>Compensation for services other than consulting, including serving as faculty or as a speaker at a venue other than a continuing education program</dd><dt data-field="third_party_payment_recipient_indicator">Third-party recipient indicator</dt><dd>No Third Party Payment</dd><dt data-field="third_party_equals_covered_recipient_indicator">Third party is the listed recipient</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_1">Product 1</dt><dd>VYXEOS</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_2">Product 2</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_3">Product 3</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_4">Product 4</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_5">Product 5</dt><dd>Empty field</dd></dl><dl class="guideline-source-record"><dt data-field="record_id">Record identifier</dt><dd>1059097979</dd><dt data-field="covered_recipient_first_name">Recipient first name</dt><dd>MOHAMED</dd><dt data-field="covered_recipient_last_name">Recipient last name</dt><dd>SORROR</dd><dt data-field="recipient_city">Recipient city</dt><dd>SEATTLE</dd><dt data-field="covered_recipient_specialty_1">Recipient specialty</dt><dd>Allopathic &amp; Osteopathic Physicians|Internal Medicine|Medical Oncology</dd><dt data-field="applicable_manufacturer_or_applicable_gpo_making_payment_name">Company reporting the payment</dt><dd>Jazz Pharmaceuticals Inc.</dd><dt data-field="total_amount_of_payment_usdollars">Amount in US dollars</dt><dd>174.92</dd><dt data-field="date_of_payment">Payment date</dt><dd>11/24/2023</dd><dt data-field="nature_of_payment_or_transfer_of_value">Type of payment or benefit</dt><dd>Travel and Lodging</dd><dt data-field="third_party_payment_recipient_indicator">Third-party recipient indicator</dt><dd>No Third Party Payment</dd><dt data-field="third_party_equals_covered_recipient_indicator">Third party is the listed recipient</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_1">Product 1</dt><dd>VYXEOS</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_2">Product 2</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_3">Product 3</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_4">Product 4</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_5">Product 5</dt><dd>Empty field</dd></dl><dl class="guideline-source-record"><dt data-field="record_id">Record identifier</dt><dd>1039618476</dd><dt data-field="covered_recipient_first_name">Recipient first name</dt><dd>MOHAMED</dd><dt data-field="covered_recipient_last_name">Recipient last name</dt><dd>SORROR</dd><dt data-field="recipient_city">Recipient city</dt><dd>SEATTLE</dd><dt data-field="covered_recipient_specialty_1">Recipient specialty</dt><dd>Allopathic &amp; Osteopathic Physicians|Internal Medicine|Medical Oncology</dd><dt data-field="applicable_manufacturer_or_applicable_gpo_making_payment_name">Company reporting the payment</dt><dd>National Marrow Donor Program</dd><dt data-field="total_amount_of_payment_usdollars">Amount in US dollars</dt><dd>200.00</dd><dt data-field="date_of_payment">Payment date</dt><dd>04/14/2023</dd><dt data-field="nature_of_payment_or_transfer_of_value">Type of payment or benefit</dt><dd>Consulting Fee</dd><dt data-field="third_party_payment_recipient_indicator">Third-party recipient indicator</dt><dd>No Third Party Payment</dd><dt data-field="third_party_equals_covered_recipient_indicator">Third party is the listed recipient</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_1">Product 1</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_2">Product 2</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_3">Product 3</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_4">Product 4</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_5">Product 5</dt><dd>Empty field</dd></dl><dl class="guideline-source-record"><dt data-field="record_id">Record identifier</dt><dd>1059097975</dd><dt data-field="covered_recipient_first_name">Recipient first name</dt><dd>MOHAMED</dd><dt data-field="covered_recipient_last_name">Recipient last name</dt><dd>SORROR</dd><dt data-field="recipient_city">Recipient city</dt><dd>SEATTLE</dd><dt data-field="covered_recipient_specialty_1">Recipient specialty</dt><dd>Allopathic &amp; Osteopathic Physicians|Internal Medicine|Medical Oncology</dd><dt data-field="applicable_manufacturer_or_applicable_gpo_making_payment_name">Company reporting the payment</dt><dd>Jazz Pharmaceuticals Inc.</dd><dt data-field="total_amount_of_payment_usdollars">Amount in US dollars</dt><dd>4200.00</dd><dt data-field="date_of_payment">Payment date</dt><dd>09/06/2023</dd><dt data-field="nature_of_payment_or_transfer_of_value">Type of payment or benefit</dt><dd>Consulting Fee</dd><dt data-field="third_party_payment_recipient_indicator">Third-party recipient indicator</dt><dd>No Third Party Payment</dd><dt data-field="third_party_equals_covered_recipient_indicator">Third party is the listed recipient</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_1">Product 1</dt><dd>VYXEOS</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_2">Product 2</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_3">Product 3</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_4">Product 4</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_5">Product 5</dt><dd>Empty field</dd></dl><dl class="guideline-source-record"><dt data-field="record_id">Record identifier</dt><dd>1039618481</dd><dt data-field="covered_recipient_first_name">Recipient first name</dt><dd>MOHAMED</dd><dt data-field="covered_recipient_last_name">Recipient last name</dt><dd>SORROR</dd><dt data-field="recipient_city">Recipient city</dt><dd>SEATTLE</dd><dt data-field="covered_recipient_specialty_1">Recipient specialty</dt><dd>Allopathic &amp; Osteopathic Physicians|Internal Medicine|Medical Oncology</dd><dt data-field="applicable_manufacturer_or_applicable_gpo_making_payment_name">Company reporting the payment</dt><dd>National Marrow Donor Program</dd><dt data-field="total_amount_of_payment_usdollars">Amount in US dollars</dt><dd>200.00</dd><dt data-field="date_of_payment">Payment date</dt><dd>06/30/2023</dd><dt data-field="nature_of_payment_or_transfer_of_value">Type of payment or benefit</dt><dd>Consulting Fee</dd><dt data-field="third_party_payment_recipient_indicator">Third-party recipient indicator</dt><dd>No Third Party Payment</dd><dt data-field="third_party_equals_covered_recipient_indicator">Third party is the listed recipient</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_1">Product 1</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_2">Product 2</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_3">Product 3</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_4">Product 4</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_5">Product 5</dt><dd>Empty field</dd></dl></details></li>
 <li id="src-register-17-2024"><a href="https://openpaymentsdata.cms.gov/api/1/datastore/query/e6b17c6a-2534-4207-a4a1-6746a14911ff/0?conditions%5B0%5D%5Bproperty%5D=covered_recipient_npi&amp;conditions%5B0%5D%5Bvalue%5D=1972767978&amp;conditions%5B0%5D%5Boperator%5D=%3D&amp;properties%5B0%5D=record_id&amp;properties%5B1%5D=covered_recipient_first_name&amp;properties%5B2%5D=covered_recipient_last_name&amp;properties%5B3%5D=recipient_city&amp;properties%5B4%5D=covered_recipient_specialty_1&amp;properties%5B5%5D=applicable_manufacturer_or_applicable_gpo_making_payment_name&amp;properties%5B6%5D=total_amount_of_payment_usdollars&amp;properties%5B7%5D=date_of_payment&amp;properties%5B8%5D=nature_of_payment_or_transfer_of_value&amp;properties%5B9%5D=third_party_payment_recipient_indicator&amp;properties%5B10%5D=third_party_equals_covered_recipient_indicator&amp;properties%5B11%5D=name_of_drug_or_biological_or_device_or_medical_supply_1&amp;properties%5B12%5D=name_of_drug_or_biological_or_device_or_medical_supply_2&amp;properties%5B13%5D=name_of_drug_or_biological_or_device_or_medical_supply_3&amp;properties%5B14%5D=name_of_drug_or_biological_or_device_or_medical_supply_4&amp;properties%5B15%5D=name_of_drug_or_biological_or_device_or_medical_supply_5&amp;limit=500">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read source records (3)</summary>The payment register says:<dl class="guideline-source-record"><dt data-field="record_id">Record identifier</dt><dd>1111767231</dd><dt data-field="covered_recipient_first_name">Recipient first name</dt><dd>MOHAMED</dd><dt data-field="covered_recipient_last_name">Recipient last name</dt><dd>SORROR</dd><dt data-field="recipient_city">Recipient city</dt><dd>SEATTLE</dd><dt data-field="covered_recipient_specialty_1">Recipient specialty</dt><dd>Allopathic &amp; Osteopathic Physicians|Internal Medicine|Medical Oncology</dd><dt data-field="applicable_manufacturer_or_applicable_gpo_making_payment_name">Company reporting the payment</dt><dd>National Marrow Donor Program</dd><dt data-field="total_amount_of_payment_usdollars">Amount in US dollars</dt><dd>214.51</dd><dt data-field="date_of_payment">Payment date</dt><dd>04/28/2024</dd><dt data-field="nature_of_payment_or_transfer_of_value">Type of payment or benefit</dt><dd>Food and Beverage</dd><dt data-field="third_party_payment_recipient_indicator">Third-party recipient indicator</dt><dd>No Third Party Payment</dd><dt data-field="third_party_equals_covered_recipient_indicator">Third party is the listed recipient</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_1">Product 1</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_2">Product 2</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_3">Product 3</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_4">Product 4</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_5">Product 5</dt><dd>Empty field</dd></dl><dl class="guideline-source-record"><dt data-field="record_id">Record identifier</dt><dd>1101377080</dd><dt data-field="covered_recipient_first_name">Recipient first name</dt><dd>MOHAMED</dd><dt data-field="covered_recipient_last_name">Recipient last name</dt><dd>SORROR</dd><dt data-field="recipient_city">Recipient city</dt><dd>Seattle</dd><dt data-field="covered_recipient_specialty_1">Recipient specialty</dt><dd>Allopathic &amp; Osteopathic Physicians|Internal Medicine|Hematology &amp; Oncology</dd><dt data-field="applicable_manufacturer_or_applicable_gpo_making_payment_name">Company reporting the payment</dt><dd>E.R. Squibb &amp; Sons, L.L.C.</dd><dt data-field="total_amount_of_payment_usdollars">Amount in US dollars</dt><dd>2865.00</dd><dt data-field="date_of_payment">Payment date</dt><dd>11/21/2024</dd><dt data-field="nature_of_payment_or_transfer_of_value">Type of payment or benefit</dt><dd>Consulting Fee</dd><dt data-field="third_party_payment_recipient_indicator">Third-party recipient indicator</dt><dd>No Third Party Payment</dd><dt data-field="third_party_equals_covered_recipient_indicator">Third party is the listed recipient</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_1">Product 1</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_2">Product 2</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_3">Product 3</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_4">Product 4</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_5">Product 5</dt><dd>Empty field</dd></dl><dl class="guideline-source-record"><dt data-field="record_id">Record identifier</dt><dd>1111767233</dd><dt data-field="covered_recipient_first_name">Recipient first name</dt><dd>MOHAMED</dd><dt data-field="covered_recipient_last_name">Recipient last name</dt><dd>SORROR</dd><dt data-field="recipient_city">Recipient city</dt><dd>SEATTLE</dd><dt data-field="covered_recipient_specialty_1">Recipient specialty</dt><dd>Allopathic &amp; Osteopathic Physicians|Internal Medicine|Medical Oncology</dd><dt data-field="applicable_manufacturer_or_applicable_gpo_making_payment_name">Company reporting the payment</dt><dd>National Marrow Donor Program</dd><dt data-field="total_amount_of_payment_usdollars">Amount in US dollars</dt><dd>400.00</dd><dt data-field="date_of_payment">Payment date</dt><dd>04/12/2024</dd><dt data-field="nature_of_payment_or_transfer_of_value">Type of payment or benefit</dt><dd>Consulting Fee</dd><dt data-field="third_party_payment_recipient_indicator">Third-party recipient indicator</dt><dd>No Third Party Payment</dd><dt data-field="third_party_equals_covered_recipient_indicator">Third party is the listed recipient</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_1">Product 1</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_2">Product 2</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_3">Product 3</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_4">Product 4</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_5">Product 5</dt><dd>Empty field</dd></dl></details></li>
 <li id="src-register-17-2025"><a href="https://openpaymentsdata.cms.gov/api/1/datastore/query/fb0b1734-1410-429d-92f6-3f4b35218e5e/0?conditions%5B0%5D%5Bproperty%5D=covered_recipient_npi&amp;conditions%5B0%5D%5Bvalue%5D=1972767978&amp;conditions%5B0%5D%5Boperator%5D=%3D&amp;properties%5B0%5D=record_id&amp;properties%5B1%5D=covered_recipient_first_name&amp;properties%5B2%5D=covered_recipient_last_name&amp;properties%5B3%5D=recipient_city&amp;properties%5B4%5D=covered_recipient_specialty_1&amp;properties%5B5%5D=applicable_manufacturer_or_applicable_gpo_making_payment_name&amp;properties%5B6%5D=total_amount_of_payment_usdollars&amp;properties%5B7%5D=date_of_payment&amp;properties%5B8%5D=nature_of_payment_or_transfer_of_value&amp;properties%5B9%5D=third_party_payment_recipient_indicator&amp;properties%5B10%5D=third_party_equals_covered_recipient_indicator&amp;properties%5B11%5D=name_of_drug_or_biological_or_device_or_medical_supply_1&amp;properties%5B12%5D=name_of_drug_or_biological_or_device_or_medical_supply_2&amp;properties%5B13%5D=name_of_drug_or_biological_or_device_or_medical_supply_3&amp;properties%5B14%5D=name_of_drug_or_biological_or_device_or_medical_supply_4&amp;properties%5B15%5D=name_of_drug_or_biological_or_device_or_medical_supply_5&amp;limit=500">CMS general payments, 2025, Mohamed L. Sorror (includes payment record numbers)</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read source records (3)</summary>The payment register says:<dl class="guideline-source-record"><dt data-field="record_id">Record identifier</dt><dd>1249235387</dd><dt data-field="covered_recipient_first_name">Recipient first name</dt><dd>MOHAMED</dd><dt data-field="covered_recipient_last_name">Recipient last name</dt><dd>SORROR</dd><dt data-field="recipient_city">Recipient city</dt><dd>SEATTLE</dd><dt data-field="covered_recipient_specialty_1">Recipient specialty</dt><dd>Allopathic &amp; Osteopathic Physicians|Internal Medicine|Medical Oncology</dd><dt data-field="applicable_manufacturer_or_applicable_gpo_making_payment_name">Company reporting the payment</dt><dd>National Marrow Donor Program</dd><dt data-field="total_amount_of_payment_usdollars">Amount in US dollars</dt><dd>800.00</dd><dt data-field="date_of_payment">Payment date</dt><dd>05/23/2025</dd><dt data-field="nature_of_payment_or_transfer_of_value">Type of payment or benefit</dt><dd>Consulting Fee</dd><dt data-field="third_party_payment_recipient_indicator">Third-party recipient indicator</dt><dd>No Third Party Payment</dd><dt data-field="third_party_equals_covered_recipient_indicator">Third party is the listed recipient</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_1">Product 1</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_2">Product 2</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_3">Product 3</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_4">Product 4</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_5">Product 5</dt><dd>Empty field</dd></dl><dl class="guideline-source-record"><dt data-field="record_id">Record identifier</dt><dd>1249235385</dd><dt data-field="covered_recipient_first_name">Recipient first name</dt><dd>MOHAMED</dd><dt data-field="covered_recipient_last_name">Recipient last name</dt><dd>SORROR</dd><dt data-field="recipient_city">Recipient city</dt><dd>SEATTLE</dd><dt data-field="covered_recipient_specialty_1">Recipient specialty</dt><dd>Allopathic &amp; Osteopathic Physicians|Internal Medicine|Medical Oncology</dd><dt data-field="applicable_manufacturer_or_applicable_gpo_making_payment_name">Company reporting the payment</dt><dd>National Marrow Donor Program</dd><dt data-field="total_amount_of_payment_usdollars">Amount in US dollars</dt><dd>400.00</dd><dt data-field="date_of_payment">Payment date</dt><dd>11/07/2025</dd><dt data-field="nature_of_payment_or_transfer_of_value">Type of payment or benefit</dt><dd>Consulting Fee</dd><dt data-field="third_party_payment_recipient_indicator">Third-party recipient indicator</dt><dd>No Third Party Payment</dd><dt data-field="third_party_equals_covered_recipient_indicator">Third party is the listed recipient</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_1">Product 1</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_2">Product 2</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_3">Product 3</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_4">Product 4</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_5">Product 5</dt><dd>Empty field</dd></dl><dl class="guideline-source-record"><dt data-field="record_id">Record identifier</dt><dd>1249235383</dd><dt data-field="covered_recipient_first_name">Recipient first name</dt><dd>MOHAMED</dd><dt data-field="covered_recipient_last_name">Recipient last name</dt><dd>SORROR</dd><dt data-field="recipient_city">Recipient city</dt><dd>SEATTLE</dd><dt data-field="covered_recipient_specialty_1">Recipient specialty</dt><dd>Allopathic &amp; Osteopathic Physicians|Internal Medicine|Medical Oncology</dd><dt data-field="applicable_manufacturer_or_applicable_gpo_making_payment_name">Company reporting the payment</dt><dd>National Marrow Donor Program</dd><dt data-field="total_amount_of_payment_usdollars">Amount in US dollars</dt><dd>400.00</dd><dt data-field="date_of_payment">Payment date</dt><dd>02/14/2025</dd><dt data-field="nature_of_payment_or_transfer_of_value">Type of payment or benefit</dt><dd>Consulting Fee</dd><dt data-field="third_party_payment_recipient_indicator">Third-party recipient indicator</dt><dd>No Third Party Payment</dd><dt data-field="third_party_equals_covered_recipient_indicator">Third party is the listed recipient</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_1">Product 1</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_2">Product 2</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_3">Product 3</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_4">Product 4</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_5">Product 5</dt><dd>Empty field</dd></dl></details></li>
-<li id="src-australian-practice"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=151">Participant form, PDF p. 151</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Dr Chyn Chua is an emerging clinician researcher who is a clinical and laboratory hematologist from Melbourne, Australia. She practices across two different clinical settings: the Monash Hospital (a large quaternary hospital) as well as the Northern Hospital (a community-based hospital) and can bring insights and perspectives from both areas.</q></details></li>
+<li id="src-australian-practice"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=151">Participant form, PDF p. 151</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Dr Chyn Chua is an emerging clinician researcher who is a clinical and laboratory hematologist from Melbourne, Australia. She practices across two different clinical settings: the Monash Hospital (a large quaternary hospital) as well as the Northern Hospital (a community-based hospital) and can bring insights and perspectives from both areas.</q></details></li>
 <li id="src-hospital-address"><a href="https://www.nh.org.au/location/northern-hospital-epping/">Northern Hospital Epping, contact details</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>185 Cooper Street Epping VIC 3076</q></details></li>
 <li id="src-australian-register-march-2023"><a href="https://www.disclosureaustralia.com.au/resultsXMLHTTP.asp?CurrentPage=1&amp;SortBy=dateOfEvent&amp;nameOfHCP=Chua&amp;resultsPerPage=9999">Medicines Australia (payments from drug companies to health professionals), AbbVie, March-2023</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The payment register says: <q>AbbVie | March-2023 | Chua, Chong C. | Medical Practitioner | 185 Cooper Street, EPPING, VIC 3076 | Advisory Board/Committee Member | Advisory Board or Committee Meeting | Health Care Professional | $0.00 | $0.00 | $1,475.00 | May 2023 to October 2023</q></details></li>
 <li id="src-australian-register-september-2022"><a href="https://www.disclosureaustralia.com.au/resultsXMLHTTP.asp?CurrentPage=1&amp;SortBy=dateOfEvent&amp;nameOfHCP=Chua&amp;resultsPerPage=9999">Medicines Australia (payments from drug companies to health professionals), AstraZeneca Australia, September-2022</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The payment register says: <q>AstraZeneca Australia | September-2022 | Chua, Chong C. | Medical Practitioner | 185 Cooper Street EPPING VIC | Educational meeting speaker or chair person | Company meeting in Australia | Health Care Professional | $0.00 | $0.00 | $727.28 | May 2023 to October 2023</q></details></li>
 <li id="src-fsa"><a href="https://www.fsa-pharma.de/kodizes/transparenzkodex/veroffentlichungen-transparenzkodex/transparenzliste-2024/">2024 FSA company disclosure list</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>AbbVie Deutschland GmbH &amp; Co. KG</q></details></li>
 <li id="src-abbvie-de"><a href="https://www.abbvie.de/ueber-uns/mit-integritaet-handeln/transparenz-und-partnerschaften.html">AbbVie Germany, FSA disclosure link, HTTP 403</a> · AskRigor could not open the source · Text not read · checked 12 December 2026</li>
-<li id="src-fletcher-end"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=217">Participant form, PDF p. 217</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Morphosys ad board agreement ended 12/31/24 | 5/20/25 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | This is approved.</q></details></li>
-<li id="src-platzbecker-update"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=385">Participant form, PDF p. 385</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Most of the disclosures in Part A, question 4 have since ended. | 6/5/25 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved</q></details></li></ul>
+<li id="src-fletcher-end"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=217">Participant form, PDF p. 217</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Morphosys ad board agreement ended 12/31/24 | 5/20/25 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | This is approved.</q></details></li>
+<li id="src-platzbecker-update"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=385">Participant form, PDF p. 385</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Most of the disclosures in Part A, question 4 have since ended. | 6/5/25 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | Approved</q></details></li>
+<li id="src-humana-ownership-business"><a href="https://assets.humana.com/is/content/humana/2024-Humana-Impact-Reportpdf?linkId=100000374785413#page=11">2024 impact report, Medicare members</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Medicare members, including 6.21 million enrolled in Medicare Advantage (MA)</q></details></li>
+<li id="src-jnj-ownership-business"><a href="https://clinicaltrials.jnj.com/en/study-detail/NCT05453903">J&amp;J trial NCT05453903, study and start date</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>A Study of Bleximenib in Combination With Acute Myeloid Leukemia (AML) Directed Therapies</q></details></li></ul>

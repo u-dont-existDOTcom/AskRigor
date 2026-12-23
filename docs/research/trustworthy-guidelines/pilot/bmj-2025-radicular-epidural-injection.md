@@ -13,11 +13,22 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 
 ## What did AskRigor check?
 
-<p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A missing record does not show that no one was paid.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication.</p><p>Reporting years for this recommendation: The archived summaries do not say when people completed their forms or which years they covered. A rule from another edition cannot establish those dates.</p><details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. A personal ownership stake in a health company also counts for the first check. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A missing record does not show that no one was paid.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication.</p><p>The scale does not count a clinician’s income from providing the care a guideline recommends, unless the entry records it as a practice link. Broadcast and social media are not searched.</p><p>Reporting years for this recommendation: The archived summaries do not say when people completed their forms or which years they covered. A rule from another edition cannot establish those dates.</p><details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li></ul></details>
+
+## Earlier positions
+
+<ul>
+<li>0 members with an established earlier position. No leader with a recorded earlier position.</li>
+<li>Checked: Prior role or text was recorded, but direction on the exact recommendation was not established: The disclosure lists a 2010 article about indications and risks of lumbar epidural steroid injections under previously published opinions. Its population alignment with this exact recommendation was not verified.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li></ul></details></li>
+<li>Not checked: A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-expert">p. 4, How the recommendations were created</a></li>
+<li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li></ul></details></li>
+<li>Not checked: Earlier issuing-body direction on this exact recommendation was not established.</li></ul>
 
 ## Links the records show
 
@@ -27,9 +38,9 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 <li><a href="#src-less-author">PubMed 24988555, authors, Standaert</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li></ul></details></li>
-<li>Personal payments unrelated to this advice · from health companies · whether within reporting years is unknown — one panel member. Grünenthal: Conference travel, hotel costs and registration. The declaration reports sponsorship and describes the patch as unrelated to the article.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Personal payments unrelated to this advice · from health companies · within the reporting years — one panel member. Grünenthal: Conference travel, hotel costs and registration. The declaration reports sponsorship and describes the patch as unrelated to the article.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></li>
-<li>Workplace funding or support unrelated to this advice · whether within reporting years is unknown — one panel member. PIPRA AG and CADTH: The disclosure identifies institutional contract research and specifically describes PIPRA’s postoperative delirium model.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Workplace funding or support unrelated to this advice · within the reporting years — one panel member. PIPRA AG and CADTH: The disclosure identifies institutional contract research and specifically describes PIPRA’s postoperative delirium model.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li></ul></details></li>
 <li>The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group.</li>
 <li>Guideline funder: Chronic Pain Centre of Excellence for Canadian Veterans. The statement excludes sponsor control over conduct, analysis, writing, review and submission. Commercial interest in the procedure was not established.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
@@ -38,33 +49,24 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 ## What could not be checked
 
 <ul>
-<li>Published material checked: The public summaries do not give payment dates or reporting periods for everyone on the panel.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
+<li>Not published by the guideline maker: The public summaries do not give payment dates or reporting periods for everyone.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
-<li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
-<li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
-<li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li>
-<li><a href="#src-expert">p. 4, How the recommendations were created</a></li>
-<li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li>
-<li><a href="#src-funder">p. 8, Funding</a></li>
-<li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li></ul></details></li>
-<li>AskRigor’s checks: AskRigor did not obtain a record of participation in this decision or exact form dates, did not cover every person or kind of payment in the register, and could not verify all study roles or the funder’s benefit.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
+<li><a href="#src-funder">p. 8, Funding</a></li></ul></details></li>
+<li>Not checked by AskRigor or could not be opened: AskRigor did not obtain individual participation records or exact form dates, cover every payment register or verify all study roles or funder benefit.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
+<li><a href="#src-funder">p. 8, Funding</a></li>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
-<li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li>
-<li><a href="#src-expert">p. 4, How the recommendations were created</a></li>
-<li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li>
-<li><a href="#src-funder">p. 8, Funding</a></li>
-<li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li></ul></details></li>
+<li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li></ul></details></li>
 <li>The records checked do not establish direct or indirect benefit for Chronic Pain Centre of Excellence for Canadian Veterans.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-funder">p. 8, Funding</a></li></ul></details></li>
-<li>The records list workplace funding or support, other reported links, and personal payments for one panel leader and One panel member but do not establish whether they relate to this advice.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>The records list workplace funding or support, other reported links, and personal payments for one panel leader and one panel member but do not establish whether they relate to this advice.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li>
@@ -85,34 +87,62 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 
 ## Could money or research links have influenced the advice?
 
-<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part.</p><p>For the scale calculation only, AskRigor includes 22 of the 22 listed members in the assumed decision group; this is not a count of votes.</p><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion.</li><li>Step 3: Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace, a role in related research not used as direct evidence, or work on earlier related guidelines. <strong class="step-3">This recommendation’s step</strong></li><li>Step 4: Members with links sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>One panel member has an indirect research link. The record does not show whether the member joined the discussion or the decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Indirect links: 1 person; 1 count for this step because they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.</strong></p><details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment or having an ownership interest related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part. Earlier positions are shown on their own line.</p><p>For the scale calculation only, AskRigor includes 22 of the 22 listed members in the assumed decision group; this is not a count of votes.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-3">Step 3 · Indirect link to the recommendation</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion.</li><li>Step 3: Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace, a role in related research not used as direct evidence. <strong class="step-3">This recommendation’s step</strong></li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>4 panel members have an indirect link to the subject of the advice. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Indirect links: 4 people; 4 count for this step because they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.</strong></p><ul>
+<li>Behnam Sadeghirad — PIPRA AG and CADTH: counted because the dates were not published.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li></ul></details></li>
+<li>Stéphane Genevay — Pfizer Global Medical Grants: counted because the dates were not published.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li></ul></details></li>
+<li>Hilde Verbeke — Grünenthal: counted because the dates were not published.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></li>
+<li>Without those links: step 3; first check: Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li>
+<li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
+<li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></li></ul><details class="guideline-sources"><summary>Sources (9)</summary><ul>
+<li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
+<li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
+<li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less-author">PubMed 24988555, authors, Standaert</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details><p><strong>This could be step 1 if the funder were found to benefit directly (the records do not establish this); or step 2 if the personal payment record for one panel member established a direct link (the records leave relevance to this advice and whether the payment falls within the reporting years unknown).</strong></p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
-<li><a href="#src-funder">p. 8, Funding</a></li>
+<li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details><p><strong>The gaps leave open worse steps 1, 2.</strong></p><details class="guideline-sources"><summary>Sources (8)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
-<li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li></ul></details>
+<li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
+<li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
+<li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
+<li><a href="#src-funder">p. 8, Funding</a></li>
+<li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
+<li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
+<li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li></ul></details>
 
 ## Whose links explain this step?
 
-<p>1 panel member.</p><ul>
+<p>4 panel members.</p><ul>
+<li><strong>Behnam Sadeghirad</strong> — Methodologist (research methods expert). The record lists a link to PIPRA AG and CADTH: The disclosure identifies institutional contract research and specifically describes PIPRA’s postoperative delirium model. The member declared this link. The record does not say whether the member took part in the final decision. The record does not say whether the member left the discussion.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
+<li><strong>Stéphane Genevay</strong> — Clinical expert, clinical co-chair. The record lists a link to Pfizer Global Medical Grants: Unrestricted support for basic research, attributed to the institution. The form reports no personal payment and describes the research as unrelated to the article. The member declared this link. The record does not say whether the member took part in the final decision. The record does not say whether the member left the discussion.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
+<li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li></ul></details></li>
 <li><strong>Christopher J Standaert</strong> — Panel member with experience treating patients. The member helped write a study of steroid injections for a narrowing around the spinal nerves, but the record does not establish that he ran it. The member declared this link. The record does not say whether the member took part in the final decision. The record does not say whether the member left the discussion.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less-author">PubMed 24988555, authors, Standaert</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul><details><summary>Show 1 more</summary><ul>
+<li><strong>Hilde Verbeke</strong> — Panel member with experience treating patients. The record lists a link to Grünenthal: Conference travel, hotel costs and registration. The declaration reports sponsorship and describes the patch as unrelated to the article. The member declared this link. The record does not say whether the member took part in the final decision. The record does not say whether the member left the discussion.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
 
 ## 12 checks on how the advice was made
 
-<p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 6 are true. For 6, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of personal payments from health companies during the years members had to report.</em> AskRigor relied on the article’s assurances and published summaries. It did not obtain individual disclosure forms or ballots. Payment dates and reporting periods are missing for some members.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
-<li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
-<li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
+<p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 6 are true and 1 is not true. For 5, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
+<li><strong>Not true</strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</em> The records identify at least one personal payment in those years from Grünenthal. Without the links counted because of undated declarations or unresolved overlap, the first check would answer Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
+<li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li>
+<li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li></ul></details></li>
 <li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> The form and the published study listing show that a member helped write the study. AskRigor could not verify that a panel member directed or ran the trial. It could not check every other study for links to the panel.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
@@ -211,7 +241,11 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li></ul></details></li>
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li></ul></details></li>
-<li>About the same illness or treatment: No. Within the reporting period: Can&#39;t tell. AskRigor checked: The published form.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The published form.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li></ul></details></li>
+<li>Counted because the dates were not published.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li></ul></details></li></ul></details><details><summary>Per O Vandvik — Methodologist (research methods expert) · company payments: not fully checked</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Reed A C Siemieniuk — Methodologist (research methods expert) · company payments: not fully checked</summary><ul>
@@ -230,7 +264,11 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li></ul></details></li>
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li></ul></details></li>
-<li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Can&#39;t tell. AskRigor checked: The published form.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The published form.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li></ul></details></li>
+<li>Counted because the dates were not published.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li></ul></details></li></ul></details><details><summary>Christopher J Standaert — Clinical expert · company payments: not fully checked</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
@@ -251,6 +289,11 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less-author">PubMed 24988555, authors, Standaert</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
+<li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
+<li><a href="#src-less-author">PubMed 24988555, authors, Standaert</a></li>
+<li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li></ul></details></li></ul></details><details><summary>Kevin Carneiro — Clinical expert · company payments: not fully checked</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Jason Friedrich — Clinical expert · 2 payment records listed · USD 291.23 (US Dollar)</summary><ul>
@@ -264,6 +307,8 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 <li>The disclosure lists a 2010 article about indications and risks of lumbar epidural steroid injections under previously published opinions. Its population alignment with this exact recommendation was not verified.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. AskRigor checked: The published form.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li></ul></details></li>
 <li>Jason Friedrich — paid to the person (money, travel, meals or gifts). Company, organisation or study: MML US, Inc.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li>
@@ -279,6 +324,9 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Can&#39;t tell. AskRigor checked: CMS Open Payments and the author’s public form.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Manuela Ferreira — Clinical expert · company payments: not fully checked</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Hilde Verbeke — Clinical expert · 1 payment record listed · 1 record with amount unknown</summary><ul>
@@ -293,7 +341,11 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></li>
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></li>
-<li>About the same illness or treatment: No. Within the reporting period: Can&#39;t tell. AskRigor checked: The published form.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The published form.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></li>
+<li>Counted because the dates were not published.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></li></ul></details><details><summary>Jens Ivar Brox — Clinical expert · company payments: not fully checked</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Hong Xiao — Clinical expert · company payments: not fully checked</summary><ul>
@@ -385,12 +437,12 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 <li id="src-patient"><a href="https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=8">Archive PDF p. 8, Gunderson</a> · <a href="https://www.bmj.com/content/388/bmj-2024-079970">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>I was on an external advisory committee with the WHO guidelines for chronic low back pain</q></details></li>
 <li id="src-research"><a href="https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=10">Archive PDF p. 10, Sadeghirad, Contractual research</a> · <a href="https://www.bmj.com/content/388/bmj-2024-079970">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Contractual research: PIPRA AG and CADTH (PIPRA AG produce prediction model/app for post-operative delirium; PIPRA AG role: study design; data collection, access. CADTH: Canadian Agency For Drugs And Technologies In Health. no role.; no relation; yes to agreement to disseminate; no to author payments, yes to institutional payments).</q></details></li>
 <li id="src-protocol"><a href="https://www.nejm.org/doi/suppl/10.1056/NEJMoa1313265/suppl_file/nejmoa1313265_protocol.pdf#page=99">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a> · AskRigor could not open the source · Text not read · checked 12 December 2026</li>
-<li id="src-less"><a href="https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&amp;id=24988555&amp;retmode=xml">PubMed 24988555, abstract, Conclusions</a> · Listed in the publisher’s index · Read the study summary · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>(Funded by the Agency for Healthcare Research and Quality; ClinicalTrials.gov number, NCT01238536.).</q></details></li>
+<li id="src-less"><a href="https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&amp;id=24988555&amp;retmode=xml">PubMed 24988555, abstract, Conclusions</a> · Listed in an official index · Read the study summary · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>(Funded by the Agency for Healthcare Research and Quality; ClinicalTrials.gov number, NCT01238536.).</q></details></li>
 <li id="src-less-used"><a href="https://access.archive-ouverte.unige.ch/access/metadata/3b664011-b967-4050-bcca-fc03a661bbdc/download#page=12">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a> · <a href="https://www.bmj.com/content/388/bmj-2024-079971">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>hospitalisation, surgery, or both</q></details></li>
 <li id="src-nma-fund"><a href="https://access.archive-ouverte.unige.ch/access/metadata/3b664011-b967-4050-bcca-fc03a661bbdc/download#page=14">BMJ e079971, p. 13, Funding</a> · <a href="https://www.bmj.com/content/388/bmj-2024-079971">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Chronic Pain Centre of Excellence for Canadian Veterans</q></details></li>
-<li id="src-preferences"><a href="https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9854323/fullTextXML">Europe PMC full text, Acknowledgments</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>This work was funded by internal funds from the HTA unit of the CIUSSS de l&#39;Estrie—CHUS.</q></details></li>
+<li id="src-preferences"><a href="https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9854323/fullTextXML">Europe PMC full text, Acknowledgments</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>This work was funded by internal funds from the HTA unit of the CIUSSS de l&#39;Estrie—CHUS.</q></details></li>
 <li id="src-pref-used"><a href="https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=5">p. 5, Patient values and preferences, reference 47</a> · <a href="https://www.bmj.com/content/388/bmj-2024-079970">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>424 individuals with chronic low back pain</q></details></li>
 <li id="src-responses"><a href="https://www.bmj.com/content/388/bmj-2024-079970/rapid-responses">Publisher rapid responses; plain fetch refused</a> · AskRigor could not open the source · Text not read · checked 12 December 2026</li>
 <li id="src-cms"><a href="https://openpaymentsdata.cms.gov/api/1/datastore/query/df01c2f8-dc1f-4e79-96cb-8208beaf143c/0?limit=500&amp;conditions%5B0%5D%5Bproperty%5D=covered_recipient_profile_id&amp;conditions%5B0%5D%5Bvalue%5D=663095&amp;conditions%5B0%5D%5Boperator%5D=%3D&amp;properties%5B%5D=record_id&amp;properties%5B%5D=covered_recipient_first_name&amp;properties%5B%5D=covered_recipient_last_name&amp;properties%5B%5D=covered_recipient_specialty_1&amp;properties%5B%5D=recipient_city&amp;properties%5B%5D=recipient_state&amp;properties%5B%5D=applicable_manufacturer_or_applicable_gpo_making_payment_name&amp;properties%5B%5D=date_of_payment&amp;properties%5B%5D=total_amount_of_payment_usdollars&amp;properties%5B%5D=nature_of_payment_or_transfer_of_value&amp;properties%5B%5D=product_category_or_therapeutic_area_1&amp;properties%5B%5D=name_of_drug_or_biological_or_device_or_medical_supply_1&amp;keys=true&amp;schema=false">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read source records (2)</summary>The payment register says:<dl class="guideline-source-record"><dt data-field="record_id">Record identifier</dt><dd>963868373</dd><dt data-field="covered_recipient_first_name">Recipient first name</dt><dd>JASON</dd><dt data-field="covered_recipient_last_name">Recipient last name</dt><dd>FRIEDRICH</dd><dt data-field="covered_recipient_specialty_1">Recipient specialty</dt><dd>Allopathic &amp; Osteopathic Physicians|Physical Medicine &amp; Rehabilitation|Sports Medicine</dd><dt data-field="recipient_city">Recipient city</dt><dd>AURORA</dd><dt data-field="recipient_state">Recipient state</dt><dd>CO</dd><dt data-field="applicable_manufacturer_or_applicable_gpo_making_payment_name">Company reporting the payment</dt><dd>MML US, Inc.</dd><dt data-field="date_of_payment">Payment date</dt><dd>10/13/2022</dd><dt data-field="total_amount_of_payment_usdollars">Amount in US dollars</dt><dd>177.46</dd><dt data-field="nature_of_payment_or_transfer_of_value">Type of payment or benefit</dt><dd>Food and Beverage</dd><dt data-field="product_category_or_therapeutic_area_1">Product category or therapeutic area</dt><dd>Pain Management</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_1">Product 1</dt><dd>ReActiv8</dd></dl><dl class="guideline-source-record"><dt data-field="record_id">Record identifier</dt><dd>963868371</dd><dt data-field="covered_recipient_first_name">Recipient first name</dt><dd>JASON</dd><dt data-field="covered_recipient_last_name">Recipient last name</dt><dd>FRIEDRICH</dd><dt data-field="covered_recipient_specialty_1">Recipient specialty</dt><dd>Allopathic &amp; Osteopathic Physicians|Physical Medicine &amp; Rehabilitation|Sports Medicine</dd><dt data-field="recipient_city">Recipient city</dt><dd>AURORA</dd><dt data-field="recipient_state">Recipient state</dt><dd>CO</dd><dt data-field="applicable_manufacturer_or_applicable_gpo_making_payment_name">Company reporting the payment</dt><dd>MML US, Inc.</dd><dt data-field="date_of_payment">Payment date</dt><dd>04/19/2022</dd><dt data-field="total_amount_of_payment_usdollars">Amount in US dollars</dt><dd>113.77</dd><dt data-field="nature_of_payment_or_transfer_of_value">Type of payment or benefit</dt><dd>Food and Beverage</dd><dt data-field="product_category_or_therapeutic_area_1">Product category or therapeutic area</dt><dd>Pain Management</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_1">Product 1</dt><dd>ReActiv8</dd></dl></details></li>
 <li id="src-trainee"><a href="https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=8">Archival PDF p. 8, Arnav Agarwal (COI summary continues on p. 9)</a> · <a href="https://www.bmj.com/content/388/bmj-2024-079970">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Arnav Agarwal Methods trainee co-chair Internist, methodologist McMaster University, Hamilton, ON, Canada Arnav Agarwal is a resident physician in general internal medicine at McMaster University, and is involved with research focused on systematic reviews and clinical guideline development.</q></details></li>
-<li id="src-less-author"><a href="https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&amp;id=24988555&amp;retmode=xml">PubMed 24988555, authors, Standaert</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Standaert Christopher C</q></details></li></ul>
+<li id="src-less-author"><a href="https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&amp;id=24988555&amp;retmode=xml">PubMed 24988555, authors, Standaert</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Standaert Christopher C</q></details></li></ul>

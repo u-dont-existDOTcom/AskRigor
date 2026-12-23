@@ -13,7 +13,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 
 ## What did AskRigor check?
 
-<p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A missing record does not show that no one was paid.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication.</p><p>Reporting years for this recommendation: The May 2021 forms ask about ties at the time of declaration and in the previous 24 months. They also ask for updates while people serve. For recommendation 1a, the cutoff is 7 April 2021. The separate three-year check covers 25 March 2022 to 25 March 2025.</p><details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. A personal ownership stake in a health company also counts for the first check. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A missing record does not show that no one was paid.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication.</p><p>The scale does not count a clinician’s income from providing the care a guideline recommends, unless the entry records it as a practice link. Broadcast and social media are not searched.</p><p>Reporting years for this recommendation: The May 2021 forms ask about ties at the time of declaration and in the previous 24 months. They also ask for updates while people serve. For recommendation 1a, the cutoff is 7 April 2021. The separate three-year check covers 25 March 2022 to 25 March 2025.</p><details class="guideline-sources"><summary>Sources (8)</summary><ul>
 <li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
 <li><a href="#src-may-form-8">Participant form, PDF p. 122</a></li>
@@ -22,6 +22,28 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li>
 <li><a href="#src-form-16-307-5">ASH participant declaration, PDF p. 307</a></li></ul></details>
+
+## Earlier positions
+
+<ul>
+<li>0 members with an established earlier position. No leader with a recorded earlier position.</li>
+<li>Checked: The final summary identifies the same comparison in the earlier guideline and describes how the advice changed.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-prior">PDF p. 5</a></li>
+<li><a href="#src-trials">PDF p. 6</a></li></ul></details></li>
+<li>Checked: Prior role or text was recorded, but direction on the exact recommendation was not established: Co-authored COVID-19 anticoagulation guidance. The row does not specify a prior position on intermediate dosing.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-21-41-1">ASH participant declaration, PDF p. 41</a></li>
+<li><a href="#src-form-21-33-2">ASH participant declaration, PDF p. 33</a></li></ul></details></li>
+<li>Checked: Prior role or text was recorded, but direction on the exact recommendation was not established: Was an author of a guidance document by the Dutch internist society on management of COVID-19 coagulopathy (published April 2020), which states that thrombosis prophylaxis should be offered to all patients admitted to the hospital with or because of COVID-19 and that high-intensity prophylaxis may be considered in patients admitted to an ICU because of or with COVID-19.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-137-2">ASH participant declaration, PDF p. 137</a></li></ul></details></li>
+<li>Checked: Prior role or text was recorded, but direction on the exact recommendation was not established: Working group member for institutional anticoagulation dosing guidance in COVID-19; this row does not specify the direction on 1a.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-160-1">ASH participant declaration, PDF p. 160</a></li></ul></details></li>
+<li>Checked: Prior role or text was recorded, but direction on the exact recommendation was not established: Co-wrote institutional guidelines for COVID coagulopathy at WUSTL.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-227-9">ASH participant declaration, PDF p. 227</a></li></ul></details></li>
+<li>Not checked: A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-prior">PDF p. 5</a></li></ul></details></li>
+<li>Not checked: Earlier issuing-body direction on this exact recommendation was not established.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-prior">PDF p. 5</a></li>
+<li><a href="#src-trials">PDF p. 6</a></li></ul></details></li></ul>
 
 ## Links the records show
 
@@ -129,7 +151,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 ## What could not be checked
 
 <ul>
-<li>Published material checked: The Dutch and Swiss payment registers no longer supplied records covering the decision period for the members searched.<details class="guideline-sources"><summary>Sources (18)</summary><ul>
+<li>Not published by the guideline maker: The panel forms span several decision and update dates.<details class="guideline-sources"><summary>Sources (14)</summary><ul>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-16">May 2021 panel roster, PDF p. 1</a></li>
@@ -141,14 +163,10 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-swiss-retention">Key figures by company and calendar year</a></li>
 <li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li>
-<li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
-<li><a href="#src-trials">PDF p. 6</a></li>
-<li><a href="#src-prior">PDF p. 5</a></li>
 <li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
 <li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
-<li><a href="#src-payer">PDF p. 5</a></li>
-<li><a href="#src-form-16-307-5">ASH participant declaration, PDF p. 307</a></li></ul></details></li>
-<li>AskRigor’s checks: AskRigor read all 22 forms and checked US general payments, but did not verify research or ownership payments, early 2025 or individual payments in other countries, or match every trial investigator against the panel.<details class="guideline-sources"><summary>Sources (18)</summary><ul>
+<li><a href="#src-payer">PDF p. 5</a></li></ul></details></li>
+<li>Not checked by AskRigor or could not be opened: The Dutch and Swiss registers no longer supplied records covering the decision period. US research and ownership payment records, early 2025, payments in other countries and trial roles were not all checked.<details class="guideline-sources"><summary>Sources (16)</summary><ul>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-16">May 2021 panel roster, PDF p. 1</a></li>
@@ -160,13 +178,11 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-swiss-retention">Key figures by company and calendar year</a></li>
 <li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li>
-<li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
-<li><a href="#src-trials">PDF p. 6</a></li>
-<li><a href="#src-prior">PDF p. 5</a></li>
 <li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
 <li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
 <li><a href="#src-payer">PDF p. 5</a></li>
-<li><a href="#src-form-16-307-5">ASH participant declaration, PDF p. 307</a></li></ul></details></li>
+<li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
+<li><a href="#src-trials">PDF p. 6</a></li></ul></details></li>
 <li>The records checked do not establish indirect benefit for American Society of Hematology.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
 <li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
@@ -249,7 +265,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 
 ## Could money or research links have influenced the advice?
 
-<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part.</p><p>For the scale calculation only, AskRigor includes 21 of the 22 listed members in the assumed decision group; this is not a count of votes.</p><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace, a role in related research not used as direct evidence, or work on earlier related guidelines.</li><li>Step 4: Members with links sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>4 members with qualifying personal payments from health companies count for this step. The record shows that 3 took part in the decision. Known related personal payment records from health companies: 6 people; 5 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Counting people with both just once gives 5 distinct people with direct links. 4 of those people count for this step: they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.</strong></p><details class="guideline-sources"><summary>Sources (34)</summary><ul>
+<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment or having an ownership interest related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part. Earlier positions are shown on their own line.</p><p>For the scale calculation only, AskRigor includes 21 of the 22 listed members in the assumed decision group; this is not a count of votes.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace, a role in related research not used as direct evidence.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>4 members with qualifying personal payments from health companies count for this step. The record shows that 3 took part in the decision. Known related personal payment records from health companies: 6 people; 5 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Counting each person once gives 5 distinct people with direct links. 4 of those people count for this step: they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.</strong></p><details class="guideline-sources"><summary>Sources (34)</summary><ul>
 <li><a href="#src-register-6-2019">CMS general payments, 2019, David Diuguid (includes payment record numbers)</a></li>
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li>
 <li><a href="#src-may-roster-6">May 2021 panel roster, PDF p. 1</a></li>
@@ -283,13 +299,23 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-archive-2018-610376491">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 610376491; professional payment fields projected from the row</a></li>
 <li><a href="#src-form-16-307-5">ASH participant declaration, PDF p. 307</a></li>
 <li><a href="#src-form-16-306-9">ASH participant declaration, PDF pp. 306–307</a></li>
-<li><a href="#src-form-16-307-2">ASH participant declaration, PDF p. 307</a></li></ul></details><p><strong>This could be step 1 if any of the 3 personal payment records for one of the panel’s 3 leaders established a direct link (the records leave relevance to this advice unknown).</strong></p><details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li><a href="#src-form-16-307-2">ASH participant declaration, PDF p. 307</a></li></ul></details><p><strong>The gaps leave open worse step 1.</strong></p><details class="guideline-sources"><summary>Sources (16)</summary><ul>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
-<li><a href="#src-may-form-2">Participant form, PDF p. 32</a></li>
-<li><a href="#src-form-16-38-7">ASH participant declaration, PDF p. 38</a></li>
-<li><a href="#src-may-date-2">Participant form, PDF p. 44</a></li>
+<li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-roster-16">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-acknowledged-panel">Executive summary, PDF p. 11</a></li>
+<li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
+<li><a href="#src-may-form-8">Participant form, PDF p. 122</a></li>
+<li><a href="#src-dutch-retention">Veelgestelde vragen, retention</a></li>
+<li><a href="#src-swiss-retention">Key figures by company and calendar year</a></li>
 <li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
-<li><a href="#src-label-kcentra">FDA label for Kcentra, indications and usage</a></li></ul></details>
+<li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li>
+<li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
+<li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
+<li><a href="#src-payer">PDF p. 5</a></li>
+<li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
+<li><a href="#src-trials">PDF p. 6</a></li></ul></details>
 
 ## Whose links explain this step?
 
@@ -326,7 +352,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 ## 12 checks on how the advice was made
 
 <p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 8 are true and 2 are not true. For 2, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
-<li><strong>Not true</strong> — <em>The panel was free of personal payments from health companies during the years members had to report.</em> The records identify at least one personal payment in those years from PFIZER INC.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>Not true</strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</em> The records identify at least one personal payment in those years from PFIZER INC.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2019">CMS general payments, 2019, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
 <li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> The recorded role leading the IMPACT trial was grounds for stepping aside. AskRigor did not establish whether the review for recommendation 1a included that trial. It did not match all the investigators of the three trials against the panel list.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
@@ -563,6 +589,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-7-1">ASH participant declaration, PDF p. 7</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-7-1">ASH participant declaration, PDF p. 7</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-7-1">ASH participant declaration, PDF p. 7</a></li></ul></details></li>
 <li>Pantep Angchaisuksiri — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Spark Therapeutics.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-7-2">ASH participant declaration, PDF p. 7</a></li>
 <li><a href="#src-may-roster-0">May 2021 panel roster, PDF p. 1</a></li>
@@ -574,6 +602,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-7-2">ASH participant declaration, PDF p. 7</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-7-2">ASH participant declaration, PDF p. 7</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-7-2">ASH participant declaration, PDF p. 7</a></li></ul></details></li></ul></details><details><summary>Clifton Blair — Patient representative · company payments: none on the form AskRigor read</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
@@ -619,6 +649,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-37-1">ASH participant declaration, PDF p. 37</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-37-1">ASH participant declaration, PDF p. 37</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-37-1">ASH participant declaration, PDF p. 37</a></li></ul></details></li>
 <li>Adam Cuker — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Novartis.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-37-2">ASH participant declaration, PDF p. 37</a></li>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
@@ -630,6 +662,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-37-2">ASH participant declaration, PDF p. 37</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-37-2">ASH participant declaration, PDF p. 37</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-37-2">ASH participant declaration, PDF p. 37</a></li></ul></details></li>
 <li>Adam Cuker — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Novo Nordisk.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-37-3">ASH participant declaration, PDF p. 37</a></li>
@@ -643,6 +677,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-37-3">ASH participant declaration, PDF p. 37</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-37-3">ASH participant declaration, PDF p. 37</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-37-3">ASH participant declaration, PDF p. 37</a></li></ul></details></li>
 <li>Adam Cuker — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Pfizer.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-37-4">ASH participant declaration, PDF p. 37</a></li>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
@@ -654,6 +690,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-37-4">ASH participant declaration, PDF p. 37</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-37-4">ASH participant declaration, PDF p. 37</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-37-4">ASH participant declaration, PDF p. 37</a></li></ul></details></li>
 <li>Adam Cuker — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Spark.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-37-5">ASH participant declaration, PDF p. 37</a></li>
@@ -667,6 +705,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-37-5">ASH participant declaration, PDF p. 37</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-37-5">ASH participant declaration, PDF p. 37</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-37-5">ASH participant declaration, PDF p. 37</a></li></ul></details></li>
 <li>Adam Cuker — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Takeda.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-37-6">ASH participant declaration, PDF p. 37</a></li>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
@@ -678,6 +718,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-37-6">ASH participant declaration, PDF p. 37</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-37-6">ASH participant declaration, PDF p. 37</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-37-6">ASH participant declaration, PDF p. 37</a></li></ul></details></li>
 <li>Adam Cuker — had already spoken or written about this in public. Company, organisation or study: Anticoagulation Forum.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-21-41-1">ASH participant declaration, PDF p. 41</a></li>
@@ -697,6 +739,9 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-21-41-1">ASH participant declaration, PDF p. 41</a></li>
 <li><a href="#src-form-21-33-2">ASH participant declaration, PDF p. 33</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-21-41-1">ASH participant declaration, PDF p. 41</a></li>
+<li><a href="#src-form-21-33-2">ASH participant declaration, PDF p. 33</a></li></ul></details></li>
 <li>Adam Cuker — paid to the person (money, travel, meals or gifts). Company, organisation or study: MingSight Pharmaceuticals.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-16-36-3">ASH participant declaration, PDF p. 36</a></li>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
@@ -710,6 +755,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>USD 1250<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-36-3">ASH participant declaration, PDF p. 36</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-16-36-3">ASH participant declaration, PDF p. 36</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-36-3">ASH participant declaration, PDF p. 36</a></li></ul></details></li>
 <li>Adam Cuker — paid to the person (money, travel, meals or gifts). Company, organisation or study: PFIZER INC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-2-2019">CMS general payments, 2019, Adam Cuker (includes payment record numbers)</a></li>
@@ -725,6 +772,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-2-2019">CMS general payments, 2019, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2019">CMS general payments, 2019, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-2-2019">CMS general payments, 2019, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
 <li>Adam Cuker — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novo Nordisk Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
@@ -739,6 +788,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
 <li>Adam Cuker — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
@@ -752,6 +803,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>12 June 2020 · USD 111.28 · Payment record 725667767<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
 <li>Adam Cuker — paid to the person (money, travel, meals or gifts). Company, organisation or study: CSL Behring.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
@@ -771,6 +824,9 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-label-kcentra">FDA label for Kcentra, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-label-kcentra">FDA label for Kcentra, indications and usage</a></li></ul></details></li>
 <li>Adam Cuker — paid to the person (money, travel, meals or gifts). Company, organisation or study: CSL Behring.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
@@ -784,6 +840,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>23 September 2020 · USD 55.00 · Payment record 728969749<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
 <li>Adam Cuker — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-2-2021">CMS general payments, 2021, Adam Cuker (includes payment record numbers)</a></li>
@@ -803,6 +861,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-2-2021">CMS general payments, 2021, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2021">CMS general payments, 2021, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-2-2021">CMS general payments, 2021, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
 <li>Adam Cuker — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-2-2022">CMS general payments, 2022, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
@@ -816,6 +876,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>21 September 2022 · USD 50.53 · Payment record 893587603<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2022">CMS general payments, 2022, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-2-2022">CMS general payments, 2022, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2022">CMS general payments, 2022, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
 <li>Adam Cuker — other link to the subject. Company, organisation or study: CSL Behring.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-2-2022">CMS general payments, 2022, Adam Cuker (includes payment record numbers)</a></li>
@@ -835,6 +897,9 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-2-2022">CMS general payments, 2022, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-label-kcentra">FDA label for Kcentra, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-2-2022">CMS general payments, 2022, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-label-kcentra">FDA label for Kcentra, indications and usage</a></li></ul></details></li>
 <li>Adam Cuker — paid to the person (money, travel, meals or gifts). Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
@@ -849,6 +914,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-2-2023">CMS general payments, 2023, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
 <li>Adam Cuker — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
@@ -862,6 +929,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>7 December 2023 · USD 210.12 · Payment record 1000086157<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-2-2023">CMS general payments, 2023, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
 <li>Adam Cuker — other link to the subject. Company, organisation or study: CSL Behring.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Adam Cuker (includes payment record numbers)</a></li>
@@ -881,6 +950,9 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-label-kcentra">FDA label for Kcentra, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-2-2023">CMS general payments, 2023, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-label-kcentra">FDA label for Kcentra, indications and usage</a></li></ul></details></li>
 <li>Adam Cuker — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
@@ -897,6 +969,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-2-2023">CMS general payments, 2023, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
 <li>Adam Cuker — paid to the person (money, travel, meals or gifts). Company, organisation or study: SOBI, INC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-2-2024">CMS general payments, 2024, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
@@ -911,6 +985,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-2-2024">CMS general payments, 2024, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2024">CMS general payments, 2024, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-2-2024">CMS general payments, 2024, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
 <li>Adam Cuker — paid to the person (money, travel, meals or gifts). Company, organisation or study: PFIZER INC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-2-2024">CMS general payments, 2024, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
@@ -924,6 +1000,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>5 March 2024 · USD 2000.00 · Payment record 1131628694<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2024">CMS general payments, 2024, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-2-2024">CMS general payments, 2024, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2024">CMS general payments, 2024, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
 <li>Adam Cuker — paid to the person (money, travel, meals or gifts). Company, organisation or study: CSL Behring.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-2-2024">CMS general payments, 2024, Adam Cuker (includes payment record numbers)</a></li>
@@ -943,6 +1021,9 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-2-2024">CMS general payments, 2024, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-label-kcentra">FDA label for Kcentra, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-2-2024">CMS general payments, 2024, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-label-kcentra">FDA label for Kcentra, indications and usage</a></li></ul></details></li>
 <li>Adam Cuker — paid to the person (money, travel, meals or gifts). Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-archive-2018-602495079">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602495079; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
@@ -957,6 +1038,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-archive-2018-602495079">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602495079; professional payment fields projected from the row</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-602495079">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602495079; professional payment fields projected from the row</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-archive-2018-602495079">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602495079; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Adam Cuker — paid to the person (money, travel, meals or gifts). Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-archive-2018-602495083">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602495083; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
@@ -970,6 +1053,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>8 February 2018 · USD 1560.00 · Payment record 602495083<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-602495083">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602495083; professional payment fields projected from the row</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-archive-2018-602495083">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602495083; professional payment fields projected from the row</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-602495083">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602495083; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Adam Cuker — paid to the person (money, travel, meals or gifts). Company, organisation or study: Synergy CRO.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-narrative-42">Participant form, PDF p. 42</a></li>
@@ -986,6 +1071,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-narrative-42">Participant form, PDF p. 42</a></li></ul></details></li>
 <li>Paid by a health company: No. About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-narrative-42">Participant form, PDF p. 42</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-narrative-42">Participant form, PDF p. 42</a></li></ul></details></li></ul></details><details><summary>Kathryn Dane — Guideline panel member · 7 payment records listed · USD 200.00 (US Dollar) · 6 records with amount unknown</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-3">May 2021 panel roster, PDF p. 1</a></li>
@@ -1004,6 +1091,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-48-2">ASH participant declaration, PDF p. 48</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-48-2">ASH participant declaration, PDF p. 48</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-48-2">ASH participant declaration, PDF p. 48</a></li></ul></details></li>
 <li>Kathryn Dane — other reported funding or payment record. Company, organisation or study: Alexion via Pharmacy Times Continuing Education.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-48-3">ASH participant declaration, PDF p. 48</a></li>
 <li><a href="#src-may-roster-3">May 2021 panel roster, PDF p. 1</a></li>
@@ -1019,6 +1108,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-48-3">ASH participant declaration, PDF p. 48</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-48-3">ASH participant declaration, PDF p. 48</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-48-3">ASH participant declaration, PDF p. 48</a></li></ul></details></li>
 <li>Kathryn Dane — other reported funding or payment record. Company, organisation or study: Biomarin via Pharmacy Times Continuing Education.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-16-54-5">ASH participant declaration, PDF p. 54</a></li>
@@ -1041,6 +1132,9 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-16-54-5">ASH participant declaration, PDF p. 54</a></li>
 <li><a href="#src-form-21-48-3">ASH participant declaration, PDF p. 48</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-16-54-5">ASH participant declaration, PDF p. 54</a></li>
+<li><a href="#src-form-21-48-3">ASH participant declaration, PDF p. 48</a></li></ul></details></li>
 <li>Kathryn Dane — other link to the subject. Company, organisation or study: HOPA.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-48-4">ASH participant declaration, PDF pp. 48–49</a></li>
 <li><a href="#src-may-roster-3">May 2021 panel roster, PDF p. 1</a></li>
@@ -1054,6 +1148,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Dates in AskRigor’s entry: “Reported 3 December 2020”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-48-4">ASH participant declaration, PDF pp. 48–49</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Can&#39;t tell. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-48-4">ASH participant declaration, PDF pp. 48–49</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-48-4">ASH participant declaration, PDF pp. 48–49</a></li></ul></details></li>
 <li>Kathryn Dane — other reported funding or payment record. Company, organisation or study: Sanofi Genzyme, via PTCE.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-16-55-3">ASH participant declaration, PDF p. 55</a></li>
@@ -1071,6 +1167,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-55-3">ASH participant declaration, PDF p. 55</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-55-3">ASH participant declaration, PDF p. 55</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-16-55-3">ASH participant declaration, PDF p. 55</a></li></ul></details></li>
 <li>Kathryn Dane — other reported funding or payment record. Company, organisation or study: Alexion Pharmaceuticals, via PTCE.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-16-55-7">ASH participant declaration, PDF p. 55</a></li>
 <li><a href="#src-may-roster-3">May 2021 panel roster, PDF p. 1</a></li>
@@ -1086,6 +1184,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-55-7">ASH participant declaration, PDF p. 55</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-16-55-7">ASH participant declaration, PDF p. 55</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-55-7">ASH participant declaration, PDF p. 55</a></li></ul></details></li>
 <li>Kathryn Dane — other reported funding or payment record. Company, organisation or study: Bristol Myers Squibb, via PTCE.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-16-56-2">ASH participant declaration, PDF p. 56</a></li>
@@ -1103,6 +1203,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-56-2">ASH participant declaration, PDF p. 56</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-56-2">ASH participant declaration, PDF p. 56</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-16-56-2">ASH participant declaration, PDF p. 56</a></li></ul></details></li>
 <li>Kathryn Dane — other reported funding or payment record. Company, organisation or study: Apellis Pharmaceuticals, via PTCE.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-16-56-2">ASH participant declaration, PDF p. 56</a></li>
 <li><a href="#src-may-roster-3">May 2021 panel roster, PDF p. 1</a></li>
@@ -1119,6 +1221,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-56-2">ASH participant declaration, PDF p. 56</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-56-2">ASH participant declaration, PDF p. 56</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-16-56-2">ASH participant declaration, PDF p. 56</a></li></ul></details></li>
 <li>Kathryn Dane — other reported funding or payment record. Company, organisation or study: Vertex Pharmaceuticals, via PTCE.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-16-56-2">ASH participant declaration, PDF p. 56</a></li>
 <li><a href="#src-may-roster-3">May 2021 panel roster, PDF p. 1</a></li>
@@ -1134,6 +1238,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-56-2">ASH participant declaration, PDF p. 56</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-16-56-2">ASH participant declaration, PDF p. 56</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-56-2">ASH participant declaration, PDF p. 56</a></li></ul></details></li></ul></details><details><summary>Jennifer Davila — Guideline panel member · 95 payment records listed · USD 90,308.79 (US Dollar) · 5 records with amount unknown</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
@@ -1169,6 +1275,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-67-1">ASH participant declaration, PDF p. 67</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-67-1">ASH participant declaration, PDF p. 67</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-67-1">ASH participant declaration, PDF p. 67</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Spire Learning.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-67-2">ASH participant declaration, PDF p. 67</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
@@ -1180,6 +1288,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-67-2">ASH participant declaration, PDF p. 67</a></li></ul></details></li>
 <li>Paid by a health company: Can&#39;t tell. About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-67-2">ASH participant declaration, PDF p. 67</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-67-2">ASH participant declaration, PDF p. 67</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-67-3">ASH participant declaration, PDF p. 67</a></li>
@@ -1193,6 +1303,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-67-3">ASH participant declaration, PDF p. 67</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-67-3">ASH participant declaration, PDF p. 67</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-67-3">ASH participant declaration, PDF p. 67</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Octapharma.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-67-4">ASH participant declaration, PDF p. 67</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
@@ -1204,6 +1316,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-67-4">ASH participant declaration, PDF p. 67</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-67-4">ASH participant declaration, PDF p. 67</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-67-4">ASH participant declaration, PDF p. 67</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li>
@@ -1221,6 +1335,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Pharmacyclics LLC, An AbbVie Company.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
@@ -1237,6 +1353,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
@@ -1250,6 +1368,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>17 June 2019 · USD 3100.00 · Payment record 681165982<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li>
@@ -1267,6 +1387,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
@@ -1280,6 +1402,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>9 May 2019 · USD 83.50 · Payment record 692220821<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2020">CMS general payments, 2020, Jennifer Davila (includes payment record numbers)</a></li>
@@ -1295,6 +1419,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-4-2020">CMS general payments, 2020, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2020">CMS general payments, 2020, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2020">CMS general payments, 2020, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
@@ -1308,6 +1434,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>11 November 2021 · USD 306.44 · Payment record 835925233<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li>
@@ -1325,6 +1453,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
@@ -1338,6 +1468,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>12 July 2021 · USD 1000.00 · Payment record 812973797<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: CSL Behring.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li>
@@ -1353,6 +1485,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
@@ -1366,6 +1500,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>11 November 2021 · USD 4675.00 · Payment record 835925231<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: CSL Behring.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li>
@@ -1381,6 +1517,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
@@ -1394,6 +1532,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>18 August 2022 · USD 60.61 · Payment record 929757567<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li>
@@ -1413,6 +1553,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
@@ -1426,6 +1568,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>8 September 2022 · USD 3000.00 · Payment record 937550997<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li>
@@ -1449,6 +1593,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
@@ -1467,6 +1613,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bio Products Laboratory USA, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
@@ -1481,6 +1629,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
@@ -1494,6 +1644,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>26 October 2022 · USD 1024.00 · Payment record 929858305<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li>
@@ -1513,6 +1665,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Boehringer Ingelheim Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-label-pradaxa">FDA label for Pradaxa, indications and usage</a></li>
@@ -1531,6 +1685,9 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-label-pradaxa">FDA label for Pradaxa, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li>
+<li><a href="#src-label-pradaxa">FDA label for Pradaxa, indications and usage</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
@@ -1544,6 +1701,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>3 November 2022 · USD 4685.00 · Payment record 950644817<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li>
@@ -1563,6 +1722,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
@@ -1576,6 +1737,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>22 April 2023 · USD 9230.00 · Payment record 1049643217<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li>
@@ -1595,6 +1758,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
@@ -1610,6 +1775,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>23 May 2023 · USD 19.30 · Payment record 1042720683<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li>
@@ -1633,6 +1800,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
@@ -1646,6 +1815,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>11 March 2023 · USD 120.04 · Payment record 1040395937<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li>
@@ -1663,6 +1834,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
@@ -1677,6 +1850,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
@@ -1690,6 +1865,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>16 November 2023 · USD 5310.00 · Payment record 1040395965<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: BioMarin Pharmaceutical Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li>
@@ -1711,6 +1888,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
@@ -1727,6 +1906,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
@@ -1742,6 +1923,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>18 October 2024 · USD 17.00 · Payment record 1142313664<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li>
@@ -1765,6 +1948,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
@@ -1784,6 +1969,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>1 June 2024 · USD 608.55 · Payment record 1139580238<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: BioMarin Pharmaceutical Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li>
@@ -1805,6 +1992,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: BioMarin Pharmaceutical Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
@@ -1821,6 +2010,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
@@ -1835,6 +2026,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
@@ -1848,6 +2041,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>1 June 2024 · USD 12465.00 · Payment record 1139580252<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li>
@@ -1869,6 +2064,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
@@ -1882,6 +2079,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>18 October 2024 · USD 62.62 · Payment record 1142313666<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li>
@@ -1897,6 +2096,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
@@ -1910,6 +2111,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>25 October 2024 · USD 577.26 · Payment record 1133030619<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li>
@@ -1925,6 +2128,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Pharmacyclics LLC, An AbbVie Company.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
@@ -1938,6 +2143,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>8 August 2018 · USD 13.54 · Payment record 583188785<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Pharmacyclics LLC, An AbbVie Company.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-archive-2018-583167705">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583167705; professional payment fields projected from the row</a></li>
@@ -1953,6 +2160,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-archive-2018-583167705">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583167705; professional payment fields projected from the row</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-583167705">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583167705; professional payment fields projected from the row</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-archive-2018-583167705">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583167705; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Jennifer Davila — other reported funding or payment record. Company, organisation or study: ATHN and Takeda.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-narrative-73">Participant form, PDF p. 73</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
@@ -1966,6 +2175,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-narrative-73">Participant form, PDF p. 73</a></li></ul></details></li>
 <li>Paid by a health company: Can&#39;t tell. About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-narrative-73">Participant form, PDF p. 73</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-narrative-73">Participant form, PDF p. 73</a></li></ul></details></li></ul></details><details><summary>Maria DeSancho — Guideline panel member · 20 payment records listed · USD 41,276.70 (US Dollar) · 3 records with amount unknown</summary><ul>
 <li>Took part in deciding: No. Took part in the discussion: No.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-5">May 2021 panel roster, PDF p. 1</a></li>
@@ -2003,6 +2214,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-82-1">ASH participant declaration, PDF p. 82</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-82-1">ASH participant declaration, PDF p. 82</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-82-1">ASH participant declaration, PDF p. 82</a></li></ul></details></li>
 <li>Maria DeSancho — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bio Products Laboratory.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-82-2">ASH participant declaration, PDF p. 82</a></li>
 <li><a href="#src-may-roster-5">May 2021 panel roster, PDF p. 1</a></li>
@@ -2014,6 +2227,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-82-2">ASH participant declaration, PDF p. 82</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-82-2">ASH participant declaration, PDF p. 82</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-82-2">ASH participant declaration, PDF p. 82</a></li></ul></details></li>
 <li>Maria DeSancho — paid to the person (money, travel, meals or gifts). Company, organisation or study: Sanofi Genzyme.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-21-82-3">ASH participant declaration, PDF p. 82</a></li>
@@ -2028,6 +2243,9 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-82-3">ASH participant declaration, PDF p. 82</a></li>
 <li><a href="#src-form-21-127-1">ASH participant declaration, PDF p. 127</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-21-82-3">ASH participant declaration, PDF p. 82</a></li>
+<li><a href="#src-form-21-127-1">ASH participant declaration, PDF p. 127</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-21-82-3">ASH participant declaration, PDF p. 82</a></li>
 <li><a href="#src-form-21-127-1">ASH participant declaration, PDF p. 127</a></li></ul></details></li>
 <li>Maria DeSancho — other link to the subject. Company, organisation or study: IMPACT study.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
@@ -2051,6 +2269,10 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
 <li><a href="#src-form-16-75-7">ASH participant declaration, PDF p. 75</a></li>
 <li><a href="#src-trials">PDF p. 6</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
+<li><a href="#src-form-16-75-7">ASH participant declaration, PDF p. 75</a></li>
+<li><a href="#src-trials">PDF p. 6</a></li></ul></details></li>
 <li>Maria DeSancho — other link to the subject. Company, organisation or study: Pharmacosmos.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-16-74-4">ASH participant declaration, PDF p. 74</a></li>
 <li><a href="#src-may-roster-5">May 2021 panel roster, PDF p. 1</a></li>
@@ -2062,6 +2284,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>AskRigor’s entry: “One-day advisory board. The update does not specify compensation.”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-74-4">ASH participant declaration, PDF p. 74</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-16-74-4">ASH participant declaration, PDF p. 74</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-74-4">ASH participant declaration, PDF p. 74</a></li></ul></details></li>
 <li>Maria DeSancho — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-5-2019">CMS general payments, 2019, Maria DeSancho (includes payment record numbers)</a></li>
@@ -2079,6 +2303,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-5-2019">CMS general payments, 2019, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2019">CMS general payments, 2019, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-5-2019">CMS general payments, 2019, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
 <li>Maria DeSancho — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bio Products Laboratory USA, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-5-2019">CMS general payments, 2019, Maria DeSancho (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-5">May 2021 panel roster, PDF p. 1</a></li>
@@ -2092,6 +2318,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>9 May 2019 · USD 130.45 · Payment record 692563761<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2019">CMS general payments, 2019, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-5-2019">CMS general payments, 2019, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2019">CMS general payments, 2019, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
 <li>Maria DeSancho — paid to the person (money, travel, meals or gifts). Company, organisation or study: Shire North American Group Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-5-2019">CMS general payments, 2019, Maria DeSancho (includes payment record numbers)</a></li>
@@ -2107,6 +2335,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-5-2019">CMS general payments, 2019, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2019">CMS general payments, 2019, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-5-2019">CMS general payments, 2019, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
 <li>Maria DeSancho — paid to the person (money, travel, meals or gifts). Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-5-2020">CMS general payments, 2020, Maria DeSancho (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-5">May 2021 panel roster, PDF p. 1</a></li>
@@ -2120,6 +2350,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>11 May 2020 · USD 5393.00 · Payment record 744142389<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2020">CMS general payments, 2020, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-5-2020">CMS general payments, 2020, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2020">CMS general payments, 2020, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
 <li>Maria DeSancho — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-5-2022">CMS general payments, 2022, Maria DeSancho (includes payment record numbers)</a></li>
@@ -2135,6 +2367,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-5-2022">CMS general payments, 2022, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2022">CMS general payments, 2022, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-5-2022">CMS general payments, 2022, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
 <li>Maria DeSancho — paid to the person (money, travel, meals or gifts). Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-5-2022">CMS general payments, 2022, Maria DeSancho (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-5">May 2021 panel roster, PDF p. 1</a></li>
@@ -2148,6 +2382,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>16 August 2022 · USD 97.71 · Payment record 938822521<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2022">CMS general payments, 2022, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-5-2022">CMS general payments, 2022, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2022">CMS general payments, 2022, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
 <li>Maria DeSancho — paid to the person (money, travel, meals or gifts). Company, organisation or study: PFIZER INC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-5-2022">CMS general payments, 2022, Maria DeSancho (includes payment record numbers)</a></li>
@@ -2163,6 +2399,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-5-2022">CMS general payments, 2022, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2022">CMS general payments, 2022, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-5-2022">CMS general payments, 2022, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
 <li>Maria DeSancho — paid to the person (money, travel, meals or gifts). Company, organisation or study: Pharmacosmos Therapeutics Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-5">May 2021 panel roster, PDF p. 1</a></li>
@@ -2176,6 +2414,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>22 September 2023 · USD 12809.05 · Payment record 1046246520<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
 <li>Maria DeSancho — paid to the person (money, travel, meals or gifts). Company, organisation or study: Pharmacosmos Therapeutics Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li>
@@ -2191,6 +2431,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
 <li>Maria DeSancho — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-5">May 2021 panel roster, PDF p. 1</a></li>
@@ -2204,6 +2446,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>11 March 2023 · USD 77.26 · Payment record 1040448161<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
 <li>Maria DeSancho — paid to the person (money, travel, meals or gifts). Company, organisation or study: PFIZER INC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li>
@@ -2219,6 +2463,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
 <li>Maria DeSancho — paid to the person (money, travel, meals or gifts). Company, organisation or study: Pharmacosmos Therapeutics Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-5">May 2021 panel roster, PDF p. 1</a></li>
@@ -2232,6 +2478,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>30 October 2023 · USD 3750.00 · Payment record 1046246539<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
 <li>Maria DeSancho — paid to the person (money, travel, meals or gifts). Company, organisation or study: Pharmacosmos Therapeutics Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-5-2024">CMS general payments, 2024, Maria DeSancho (includes payment record numbers)</a></li>
@@ -2247,6 +2495,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-5-2024">CMS general payments, 2024, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2024">CMS general payments, 2024, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-5-2024">CMS general payments, 2024, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
 <li>Maria DeSancho — paid to the person (money, travel, meals or gifts). Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-5-2024">CMS general payments, 2024, Maria DeSancho (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-5">May 2021 panel roster, PDF p. 1</a></li>
@@ -2260,6 +2510,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>4 December 2024 · USD 38.07 · Payment record 1139639593<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2024">CMS general payments, 2024, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-5-2024">CMS general payments, 2024, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2024">CMS general payments, 2024, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
 <li>Maria DeSancho — paid to the person (money, travel, meals or gifts). Company, organisation or study: Pharmacosmos Therapeutics Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-5-2024">CMS general payments, 2024, Maria DeSancho (includes payment record numbers)</a></li>
@@ -2275,6 +2527,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-5-2024">CMS general payments, 2024, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2024">CMS general payments, 2024, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-5-2024">CMS general payments, 2024, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
 <li>Maria DeSancho — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-archive-2018-595356085">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 595356085; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-5">May 2021 panel roster, PDF p. 1</a></li>
@@ -2288,6 +2542,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>9 August 2018 · USD 24.36 · Payment record 595356085<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-595356085">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 595356085; professional payment fields projected from the row</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-archive-2018-595356085">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 595356085; professional payment fields projected from the row</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-595356085">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 595356085; professional payment fields projected from the row</a></li></ul></details></li></ul></details><details><summary>David Diuguid — Guideline panel member · 12 payment records listed · USD 299.54 (US Dollar) · 1 record with amount unknown</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-6">May 2021 panel roster, PDF p. 1</a></li>
@@ -2323,6 +2579,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-98-1">ASH participant declaration, PDF p. 98</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-98-1">ASH participant declaration, PDF p. 98</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-98-1">ASH participant declaration, PDF p. 98</a></li></ul></details></li>
 <li>David Diuguid — paid to the person (money, travel, meals or gifts). Company, organisation or study: Alnylam Pharmaceuticals Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2019">CMS general payments, 2019, David Diuguid (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-6">May 2021 panel roster, PDF p. 1</a></li>
@@ -2336,6 +2594,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>23 July 2019 · USD 33.82 · Payment record 701569509<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2019">CMS general payments, 2019, David Diuguid (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2019">CMS general payments, 2019, David Diuguid (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2019">CMS general payments, 2019, David Diuguid (includes payment record numbers)</a></li></ul></details></li>
 <li>David Diuguid — paid to the person (money, travel, meals or gifts). Company, organisation or study: Janssen Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-6-2019">CMS general payments, 2019, David Diuguid (includes payment record numbers)</a></li>
@@ -2358,6 +2618,9 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-6-2019">CMS general payments, 2019, David Diuguid (includes payment record numbers)</a></li>
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-6-2019">CMS general payments, 2019, David Diuguid (includes payment record numbers)</a></li>
+<li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li></ul></details></li>
 <li>David Diuguid — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, David Diuguid (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-6">May 2021 panel roster, PDF p. 1</a></li>
@@ -2371,6 +2634,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>21 September 2022 · USD 20.09 · Payment record 932707993<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, David Diuguid (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2022">CMS general payments, 2022, David Diuguid (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, David Diuguid (includes payment record numbers)</a></li></ul></details></li>
 <li>David Diuguid — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, David Diuguid (includes payment record numbers)</a></li>
@@ -2386,6 +2651,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-6-2023">CMS general payments, 2023, David Diuguid (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, David Diuguid (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2023">CMS general payments, 2023, David Diuguid (includes payment record numbers)</a></li></ul></details></li>
 <li>David Diuguid — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, David Diuguid (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-6">May 2021 panel roster, PDF p. 1</a></li>
@@ -2399,6 +2666,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>14 March 2024 · USD 25.50 · Payment record 1086959421<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, David Diuguid (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2024">CMS general payments, 2024, David Diuguid (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, David Diuguid (includes payment record numbers)</a></li></ul></details></li>
 <li>David Diuguid — paid to the person (money, travel, meals or gifts). Company, organisation or study: Alexion Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, David Diuguid (includes payment record numbers)</a></li>
@@ -2414,6 +2683,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-6-2024">CMS general payments, 2024, David Diuguid (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, David Diuguid (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2024">CMS general payments, 2024, David Diuguid (includes payment record numbers)</a></li></ul></details></li>
 <li>David Diuguid — paid to the person (money, travel, meals or gifts). Company, organisation or study: Agios Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, David Diuguid (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-6">May 2021 panel roster, PDF p. 1</a></li>
@@ -2427,6 +2698,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>17 September 2024 · USD 16.53 · Payment record 1149646732<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, David Diuguid (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-6-2024">CMS general payments, 2024, David Diuguid (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, David Diuguid (includes payment record numbers)</a></li></ul></details></li>
 <li>David Diuguid — paid to the person (money, travel, meals or gifts). Company, organisation or study: Janssen Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-archive-2018-549089299">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549089299; professional payment fields projected from the row</a></li>
@@ -2444,6 +2717,9 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-archive-2018-549089299">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549089299; professional payment fields projected from the row</a></li>
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: No. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-archive-2018-549089299">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549089299; professional payment fields projected from the row</a></li>
+<li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-archive-2018-549089299">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549089299; professional payment fields projected from the row</a></li>
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li></ul></details></li>
 <li>David Diuguid — paid to the person (money, travel, meals or gifts). Company, organisation or study: Janssen Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
@@ -2464,6 +2740,9 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-archive-2018-549089303">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549089303; professional payment fields projected from the row</a></li>
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-archive-2018-549089303">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549089303; professional payment fields projected from the row</a></li>
+<li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li></ul></details></li>
 <li>David Diuguid — paid to the person (money, travel, meals or gifts). Company, organisation or study: Janssen Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-archive-2018-549450977">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549450977; professional payment fields projected from the row</a></li>
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li>
@@ -2480,6 +2759,9 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-archive-2018-549450977">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549450977; professional payment fields projected from the row</a></li>
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-archive-2018-549450977">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549450977; professional payment fields projected from the row</a></li>
+<li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-archive-2018-549450977">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549450977; professional payment fields projected from the row</a></li>
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li></ul></details></li></ul></details><details><summary>Daniel Griffin — Guideline panel member · 21 payment records listed · USD 41,973.26 (US Dollar)</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
@@ -2513,6 +2795,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-7-2019">CMS general payments, 2019, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2019">CMS general payments, 2019, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-7-2019">CMS general payments, 2019, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
 <li>Daniel Griffin — paid to the person (money, travel, meals or gifts). Company, organisation or study: GlaxoSmithKline, LLC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-7">May 2021 panel roster, PDF p. 1</a></li>
@@ -2529,6 +2813,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
 <li>Daniel Griffin — paid to the person (money, travel, meals or gifts). Company, organisation or study: AbbVie Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-7">May 2021 panel roster, PDF p. 1</a></li>
@@ -2542,6 +2828,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>15 September 2021 · USD 22.50 · Payment record 794672935<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
 <li>Daniel Griffin — paid to the person (money, travel, meals or gifts). Company, organisation or study: Gilead Sciences, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li>
@@ -2557,6 +2845,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
 <li>Daniel Griffin — paid to the person (money, travel, meals or gifts). Company, organisation or study: Regeneron Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-7">May 2021 panel roster, PDF p. 1</a></li>
@@ -2571,6 +2861,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
 <li>Daniel Griffin — paid to the person (money, travel, meals or gifts). Company, organisation or study: Smith+Nephew, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-7">May 2021 panel roster, PDF p. 1</a></li>
@@ -2584,6 +2876,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>28 July 2021 · USD 118.39 · Payment record 843063433<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
 <li>Daniel Griffin — other link to the subject. Company, organisation or study: PFIZER INC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-7-2022">CMS general payments, 2022, Daniel Griffin (includes payment record numbers)</a></li>
@@ -2603,6 +2897,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-7-2022">CMS general payments, 2022, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2022">CMS general payments, 2022, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-7-2022">CMS general payments, 2022, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
 <li>Daniel Griffin — paid to the person (money, travel, meals or gifts). Company, organisation or study: Sentynl Therapeutics, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-7-2022">CMS general payments, 2022, Daniel Griffin (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-7">May 2021 panel roster, PDF p. 1</a></li>
@@ -2617,6 +2913,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-7-2022">CMS general payments, 2022, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2022">CMS general payments, 2022, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-7-2022">CMS general payments, 2022, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
 <li>Daniel Griffin — paid to the person (money, travel, meals or gifts). Company, organisation or study: Regeneron Healthcare Solutions, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-7-2022">CMS general payments, 2022, Daniel Griffin (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-7">May 2021 panel roster, PDF p. 1</a></li>
@@ -2630,6 +2928,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>9 September 2022 · USD 1746.50 · Payment record 927185939<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2022">CMS general payments, 2022, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-7-2022">CMS general payments, 2022, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2022">CMS general payments, 2022, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
 <li>Daniel Griffin — paid to the person (money, travel, meals or gifts). Company, organisation or study: PFIZER INC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-7-2023">CMS general payments, 2023, Daniel Griffin (includes payment record numbers)</a></li>
@@ -2647,6 +2947,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-7-2023">CMS general payments, 2023, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2023">CMS general payments, 2023, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-7-2023">CMS general payments, 2023, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
 <li>Daniel Griffin — other link to the subject. Company, organisation or study: PFIZER INC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-7-2023">CMS general payments, 2023, Daniel Griffin (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-7">May 2021 panel roster, PDF p. 1</a></li>
@@ -2660,6 +2962,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>27 January 2023 · USD 3250.00 · Payment record 1049142003<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2023">CMS general payments, 2023, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-7-2023">CMS general payments, 2023, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2023">CMS general payments, 2023, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
 <li>Daniel Griffin — paid to the person (money, travel, meals or gifts). Company, organisation or study: Shionogi Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-7-2024">CMS general payments, 2024, Daniel Griffin (includes payment record numbers)</a></li>
@@ -2675,6 +2979,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-7-2024">CMS general payments, 2024, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2024">CMS general payments, 2024, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-7-2024">CMS general payments, 2024, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
 <li>Daniel Griffin — paid to the person (money, travel, meals or gifts). Company, organisation or study: Melinta Therapeutics, LLC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-7-2024">CMS general payments, 2024, Daniel Griffin (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-7">May 2021 panel roster, PDF p. 1</a></li>
@@ -2688,6 +2994,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>13 December 2024 · USD 22.66 · Payment record 1140483836<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2024">CMS general payments, 2024, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-7-2024">CMS general payments, 2024, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2024">CMS general payments, 2024, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
 <li>Daniel Griffin — paid to the person (money, travel, meals or gifts). Company, organisation or study: PFIZER INC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-7-2024">CMS general payments, 2024, Daniel Griffin (includes payment record numbers)</a></li>
@@ -2707,6 +3015,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-7-2024">CMS general payments, 2024, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2024">CMS general payments, 2024, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-7-2024">CMS general payments, 2024, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
 <li>Daniel Griffin — paid to the person (money, travel, meals or gifts). Company, organisation or study: Insmed, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-7-2024">CMS general payments, 2024, Daniel Griffin (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-7">May 2021 panel roster, PDF p. 1</a></li>
@@ -2720,6 +3030,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>8 October 2024 · USD 16.24 · Payment record 1089557886<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2024">CMS general payments, 2024, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-7-2024">CMS general payments, 2024, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2024">CMS general payments, 2024, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Susan R. Kahn — Guideline panel member · 3 payment records listed · 3 records with amount unknown</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-8">May 2021 panel roster, PDF p. 1</a></li>
@@ -2741,6 +3053,9 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-21-126-1">ASH participant declaration, PDF p. 126</a></li>
 <li><a href="#src-form-21-127-1">ASH participant declaration, PDF p. 127</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-21-126-1">ASH participant declaration, PDF p. 126</a></li>
+<li><a href="#src-form-21-127-1">ASH participant declaration, PDF p. 127</a></li></ul></details></li>
 <li>Susan R. Kahn — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Sanofi.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-127-1">ASH participant declaration, PDF p. 127</a></li>
 <li><a href="#src-may-roster-8">May 2021 panel roster, PDF p. 1</a></li>
@@ -2752,6 +3067,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-127-1">ASH participant declaration, PDF p. 127</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-127-1">ASH participant declaration, PDF p. 127</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-127-1">ASH participant declaration, PDF p. 127</a></li></ul></details></li>
 <li>Susan R. Kahn — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Sanofi Global.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-123-3">ASH participant declaration, PDF p. 123</a></li>
@@ -2766,6 +3083,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-123-3">ASH participant declaration, PDF p. 123</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-123-3">ASH participant declaration, PDF p. 123</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-123-3">ASH participant declaration, PDF p. 123</a></li></ul></details></li></ul></details><details><summary>Frederikus A. Klok (listed as F.A. “Eric” Klok) — Guideline panel member · 1 payment record listed · 1 record with amount unknown</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-9">May 2021 panel roster, PDF p. 1</a></li>
@@ -2782,6 +3101,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-137-2">ASH participant declaration, PDF p. 137</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-137-2">ASH participant declaration, PDF p. 137</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-137-2">ASH participant declaration, PDF p. 137</a></li></ul></details></li>
 <li>F.A. “Eric” Klok — other link to the subject. Company, organisation or study: Boston Scientific.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-16-124-2">ASH participant declaration, PDF p. 124</a></li>
 <li><a href="#src-may-roster-9">May 2021 panel roster, PDF p. 1</a></li>
@@ -2795,6 +3116,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Dates in AskRigor’s entry: “Reported 11 August 2020”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-124-2">ASH participant declaration, PDF p. 124</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-16-124-2">ASH participant declaration, PDF p. 124</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-124-2">ASH participant declaration, PDF p. 124</a></li></ul></details></li>
 <li>F.A. “Eric” Klok — other reported funding or payment record. Company, organisation or study: BSCI.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-16-125-3">ASH participant declaration, PDF p. 125</a></li>
@@ -2811,6 +3134,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-125-3">ASH participant declaration, PDF p. 125</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-16-125-3">ASH participant declaration, PDF p. 125</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-125-3">ASH participant declaration, PDF p. 125</a></li></ul></details></li></ul></details><details><summary>Alfred Lee — Guideline panel member · 2 payment records listed · USD 214.03 (US Dollar)</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-10">May 2021 panel roster, PDF p. 1</a></li>
@@ -2835,6 +3160,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-160-1">ASH participant declaration, PDF p. 160</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-160-1">ASH participant declaration, PDF p. 160</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-160-1">ASH participant declaration, PDF p. 160</a></li></ul></details></li>
 <li>Alfred Lee — paid to the person (money, travel, meals or gifts). Company, organisation or study: Alexion Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-archive-2018-569325809">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 569325809; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-10">May 2021 panel roster, PDF p. 1</a></li>
@@ -2849,6 +3176,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-archive-2018-569325809">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 569325809; professional payment fields projected from the row</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-569325809">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 569325809; professional payment fields projected from the row</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-archive-2018-569325809">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 569325809; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Alfred Lee — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-archive-2018-602513203">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602513203; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-10">May 2021 panel roster, PDF p. 1</a></li>
@@ -2862,6 +3191,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>9 March 2018 · USD 94.28 · Payment record 602513203<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-602513203">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602513203; professional payment fields projected from the row</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-archive-2018-602513203">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602513203; professional payment fields projected from the row</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-602513203">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602513203; professional payment fields projected from the row</a></li></ul></details></li></ul></details><details><summary>Reem Mustafa — Methodology co-chair at the April 2021 decision (one of the people who led the work on research methods) · 6 payment records listed · USD 1,069.34 (US Dollar)</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
@@ -2898,6 +3229,10 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-171-1">ASH participant declaration, PDF p. 171</a></li>
 <li><a href="#src-form-21-167-0">ASH participant declaration, PDF p. 167</a></li>
 <li><a href="#src-form-16-160-3">ASH participant declaration, PDF p. 160</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-form-21-171-1">ASH participant declaration, PDF p. 171</a></li>
+<li><a href="#src-form-21-167-0">ASH participant declaration, PDF p. 167</a></li>
+<li><a href="#src-form-16-160-3">ASH participant declaration, PDF p. 160</a></li></ul></details></li>
 <li>Reem Mustafa — paid to the person (money, travel, meals or gifts). Company, organisation or study: Boehringer Ingelheim International GmbH.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-11-2019">CMS general payments, 2019, Reem Mustafa (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
@@ -2916,6 +3251,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-11-2019">CMS general payments, 2019, Reem Mustafa (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-11-2019">CMS general payments, 2019, Reem Mustafa (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-11-2019">CMS general payments, 2019, Reem Mustafa (includes payment record numbers)</a></li></ul></details></li>
 <li>Reem Mustafa — paid to the person (money, travel, meals or gifts). Company, organisation or study: Boehringer Ingelheim International GmbH.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-11-2019">CMS general payments, 2019, Reem Mustafa (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
@@ -2933,6 +3270,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>14 January 2019 · USD 566.98 · Payment record 708444939<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-11-2019">CMS general payments, 2019, Reem Mustafa (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-11-2019">CMS general payments, 2019, Reem Mustafa (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-11-2019">CMS general payments, 2019, Reem Mustafa (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Ignacio Neumann — Guideline panel member · company payments: none on the form AskRigor read</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-12">May 2021 panel roster, PDF p. 1</a></li>
@@ -2967,6 +3306,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-13-2021">CMS general payments, 2021, Ashok Pai (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-13-2021">CMS general payments, 2021, Ashok Pai (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-13-2021">CMS general payments, 2021, Ashok Pai (includes payment record numbers)</a></li></ul></details></li>
 <li>Ashok Pai — paid to the person (money, travel, meals or gifts). Company, organisation or study: Philips Electronics North America Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-13-2021">CMS general payments, 2021, Ashok Pai (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-13">May 2021 panel roster, PDF p. 1</a></li>
@@ -2980,6 +3321,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>18 March 2021 · USD 18.18 · Payment record 853260791<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-13-2021">CMS general payments, 2021, Ashok Pai (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-13-2021">CMS general payments, 2021, Ashok Pai (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-13-2021">CMS general payments, 2021, Ashok Pai (includes payment record numbers)</a></li></ul></details></li>
 <li>Ashok Pai — paid to the person (money, travel, meals or gifts). Company, organisation or study: CSL Behring.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-13-2023">CMS general payments, 2023, Ashok Pai (includes payment record numbers)</a></li>
@@ -2996,6 +3339,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>20 March 2023 · USD 59.63 · Payment record 1042994447<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-13-2023">CMS general payments, 2023, Ashok Pai (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-13-2023">CMS general payments, 2023, Ashok Pai (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-13-2023">CMS general payments, 2023, Ashok Pai (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Marc Righini — Guideline panel member · 1 payment record listed · 1 record with amount unknown</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-14">May 2021 panel roster, PDF p. 1</a></li>
@@ -3013,6 +3358,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-216-1">ASH participant declaration, PDF p. 216</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-216-1">ASH participant declaration, PDF p. 216</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-216-1">ASH participant declaration, PDF p. 216</a></li></ul></details></li></ul></details><details><summary>Kristen Sanfilippo — Guideline panel member · 48 payment records listed · USD 24,418.14 (US Dollar) · 1 record with amount unknown · 6 records with currency unknown</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
@@ -3066,6 +3413,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-231-1">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-231-1">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-231-1">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Amgen Inc.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-21-231-2">ASH participant declaration, PDF p. 231</a></li>
 <li><a href="#src-form-21-228-4">ASH participant declaration, PDF p. 228</a></li>
@@ -3081,6 +3430,9 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-21-231-2">ASH participant declaration, PDF p. 231</a></li>
 <li><a href="#src-form-21-228-4">ASH participant declaration, PDF p. 228</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-21-231-2">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-form-21-228-4">ASH participant declaration, PDF p. 228</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Amgen Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-231-3">ASH participant declaration, PDF p. 231</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
@@ -3093,6 +3445,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-231-3">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-231-3">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-231-3">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Amgen Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-231-4">ASH participant declaration, PDF p. 231</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
@@ -3104,6 +3458,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>USD 26.03<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-231-4">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-231-4">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-231-4">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: AstraZeneca.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-21-231-5">ASH participant declaration, PDF p. 231</a></li>
@@ -3120,6 +3476,9 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-21-231-5">ASH participant declaration, PDF p. 231</a></li>
 <li><a href="#src-form-21-228-4">ASH participant declaration, PDF p. 228</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-21-231-5">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-form-21-228-4">ASH participant declaration, PDF p. 228</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bayer HealthCare Pharmaceuticals.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-231-6">ASH participant declaration, PDF p. 231</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
@@ -3131,6 +3490,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>USD 5000.00<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-231-6">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-231-6">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-231-6">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bayer HealthCare Pharmaceuticals.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-231-7">ASH participant declaration, PDF p. 231</a></li>
@@ -3144,6 +3505,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-231-7">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-231-7">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-231-7">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Janssen.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-231-8">ASH participant declaration, PDF p. 231</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
@@ -3155,6 +3518,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>USD 111.39<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-231-8">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-231-8">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-231-8">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Pfizer.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-231-9">ASH participant declaration, PDF p. 231</a></li>
@@ -3168,6 +3533,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-231-9">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-231-9">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-231-9">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Pfizer.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-231-10">ASH participant declaration, PDF p. 231</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
@@ -3179,6 +3546,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>USD 265.16<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-231-10">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-231-10">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-231-10">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: AstraZeneca Pharmaceuticals LP $13,297.13.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-233-1">ASH participant declaration, PDF p. 233</a></li>
@@ -3192,6 +3561,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-233-1">ASH participant declaration, PDF p. 233</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-233-1">ASH participant declaration, PDF p. 233</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-233-1">ASH participant declaration, PDF p. 233</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Astellas Pharma Global $16,150.00.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-234-0">ASH participant declaration, PDF p. 234</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
@@ -3203,6 +3574,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>16150.00 (currency unknown)<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-234-0">ASH participant declaration, PDF p. 234</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-234-0">ASH participant declaration, PDF p. 234</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-234-0">ASH participant declaration, PDF p. 234</a></li></ul></details></li>
 <li>Kristen Sanfilippo — other reported funding or payment record. Company, organisation or study: Expert review; payer unnamed.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-expert-fee-1">Participant form, PDF p. 232</a></li>
@@ -3220,6 +3593,9 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-expert-fee-1">Participant form, PDF p. 232</a></li>
 <li><a href="#src-form-21-227-0">ASH participant declaration, PDF p. 227</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-expert-fee-1">Participant form, PDF p. 232</a></li>
+<li><a href="#src-form-21-227-0">ASH participant declaration, PDF p. 227</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-expert-fee-1">Participant form, PDF p. 232</a></li>
 <li><a href="#src-form-21-227-0">ASH participant declaration, PDF p. 227</a></li></ul></details></li>
 <li>Kristen Sanfilippo — other reported funding or payment record. Company, organisation or study: Expert review; payer unnamed.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
@@ -3240,6 +3616,9 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-expert-fee-2">Participant form, PDF p. 232</a></li>
 <li><a href="#src-form-21-227-1">ASH participant declaration, PDF p. 227</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-expert-fee-2">Participant form, PDF p. 232</a></li>
+<li><a href="#src-form-21-227-1">ASH participant declaration, PDF p. 227</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Health Services Advisory Group.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-228-1">ASH participant declaration, PDF p. 228</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
@@ -3253,6 +3632,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>2100 (currency unknown)<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-228-1">ASH participant declaration, PDF p. 228</a></li></ul></details></li>
 <li>Paid by a health company: Can&#39;t tell. About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-228-1">ASH participant declaration, PDF p. 228</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-228-1">ASH participant declaration, PDF p. 228</a></li></ul></details></li>
 <li>Kristen Sanfilippo — other reported funding or payment record. Company, organisation or study: Covington &amp; Burling LLP.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-228-2">ASH participant declaration, PDF p. 228</a></li>
@@ -3268,6 +3649,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-228-2">ASH participant declaration, PDF p. 228</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-228-2">ASH participant declaration, PDF p. 228</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-228-2">ASH participant declaration, PDF p. 228</a></li></ul></details></li>
 <li>Kristen Sanfilippo — had already spoken or written about this in public. Company, organisation or study: Washington University in St. Louis.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-227-9">ASH participant declaration, PDF p. 227</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
@@ -3279,6 +3662,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Dates in AskRigor’s entry: “Current on May 2021 form”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-227-9">ASH participant declaration, PDF p. 227</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-227-9">ASH participant declaration, PDF p. 227</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-227-9">ASH participant declaration, PDF p. 227</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Health Services Advisory Group.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-16-229-8">ASH participant declaration, PDF p. 229</a></li>
@@ -3293,6 +3678,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>USD 1300<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-229-8">ASH participant declaration, PDF p. 229</a></li></ul></details></li>
 <li>Paid by a health company: Can&#39;t tell. About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-16-229-8">ASH participant declaration, PDF p. 229</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-229-8">ASH participant declaration, PDF p. 229</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Sanofi.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-16-230-4">ASH participant declaration, PDF p. 230</a></li>
@@ -3310,6 +3697,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-230-4">ASH participant declaration, PDF p. 230</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Can&#39;t tell. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-230-4">ASH participant declaration, PDF p. 230</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-16-230-4">ASH participant declaration, PDF p. 230</a></li></ul></details></li>
 <li>Kristen Sanfilippo — other reported funding or payment record. Company, organisation or study: Quinn Johnston.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-16-231-2">ASH participant declaration, PDF p. 231</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
@@ -3325,6 +3714,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>USD 1125<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-231-2">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-16-231-2">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-231-2">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Amgen Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-15-2019">CMS general payments, 2019, Kristen Sanfilippo (includes payment record numbers)</a></li>
@@ -3342,6 +3733,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-15-2019">CMS general payments, 2019, Kristen Sanfilippo (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-15-2019">CMS general payments, 2019, Kristen Sanfilippo (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-15-2019">CMS general payments, 2019, Kristen Sanfilippo (includes payment record numbers)</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Amgen Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-15-2019">CMS general payments, 2019, Kristen Sanfilippo (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
@@ -3355,6 +3748,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>21 August 2019 · USD 78.66 · Payment record 662611305<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-15-2019">CMS general payments, 2019, Kristen Sanfilippo (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-15-2019">CMS general payments, 2019, Kristen Sanfilippo (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-15-2019">CMS general payments, 2019, Kristen Sanfilippo (includes payment record numbers)</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Amgen Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-15-2019">CMS general payments, 2019, Kristen Sanfilippo (includes payment record numbers)</a></li>
@@ -3370,6 +3765,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-15-2019">CMS general payments, 2019, Kristen Sanfilippo (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-15-2019">CMS general payments, 2019, Kristen Sanfilippo (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-15-2019">CMS general payments, 2019, Kristen Sanfilippo (includes payment record numbers)</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Amgen Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-15-2019">CMS general payments, 2019, Kristen Sanfilippo (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
@@ -3383,6 +3780,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>8 October 2019 · USD 8.81 · Payment record 662611303<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-15-2019">CMS general payments, 2019, Kristen Sanfilippo (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-15-2019">CMS general payments, 2019, Kristen Sanfilippo (includes payment record numbers)</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-15-2019">CMS general payments, 2019, Kristen Sanfilippo (includes payment record numbers)</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Janssen Scientific Affairs, LLC.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-archive-2018-549356217">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549356217; professional payment fields projected from the row</a></li>
@@ -3402,6 +3801,9 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-archive-2018-549356217">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549356217; professional payment fields projected from the row</a></li>
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-archive-2018-549356217">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549356217; professional payment fields projected from the row</a></li>
+<li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: AstraZeneca AB.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-archive-2018-559717355">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 559717355; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
@@ -3415,6 +3817,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>10 November 2018 · USD 109.97 · Payment record 559717355<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-559717355">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 559717355; professional payment fields projected from the row</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-archive-2018-559717355">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 559717355; professional payment fields projected from the row</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-559717355">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 559717355; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: AstraZeneca AB.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-archive-2018-560543199">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560543199; professional payment fields projected from the row</a></li>
@@ -3430,6 +3834,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-archive-2018-560543199">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560543199; professional payment fields projected from the row</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-560543199">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560543199; professional payment fields projected from the row</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-archive-2018-560543199">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560543199; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-archive-2018-560885840">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885840; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
@@ -3443,6 +3849,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>8 December 2018 · USD 61.75 · Payment record 560885840<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-560885840">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885840; professional payment fields projected from the row</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-archive-2018-560885840">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885840; professional payment fields projected from the row</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-560885840">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885840; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-archive-2018-560886710">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560886710; professional payment fields projected from the row</a></li>
@@ -3458,6 +3866,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-archive-2018-560886710">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560886710; professional payment fields projected from the row</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-560886710">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560886710; professional payment fields projected from the row</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-archive-2018-560886710">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560886710; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-archive-2018-560885941">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885941; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
@@ -3471,6 +3881,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>8 December 2018 · USD 48.32 · Payment record 560885941<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-560885941">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885941; professional payment fields projected from the row</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-archive-2018-560885941">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885941; professional payment fields projected from the row</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-560885941">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885941; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-archive-2018-560885291">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885291; professional payment fields projected from the row</a></li>
@@ -3486,6 +3898,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-archive-2018-560885291">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885291; professional payment fields projected from the row</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-560885291">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885291; professional payment fields projected from the row</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-archive-2018-560885291">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885291; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-archive-2018-560887335">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887335; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
@@ -3499,6 +3913,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>8 December 2018 · USD 5000.00 · Payment record 560887335<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-560887335">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887335; professional payment fields projected from the row</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-archive-2018-560887335">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887335; professional payment fields projected from the row</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-560887335">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887335; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-archive-2018-560885343">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885343; professional payment fields projected from the row</a></li>
@@ -3514,6 +3930,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-archive-2018-560885343">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885343; professional payment fields projected from the row</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-560885343">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885343; professional payment fields projected from the row</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-archive-2018-560885343">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885343; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-archive-2018-560887107">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887107; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
@@ -3527,6 +3945,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>8 December 2018 · USD 240.90 · Payment record 560887107<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-560887107">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887107; professional payment fields projected from the row</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-archive-2018-560887107">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887107; professional payment fields projected from the row</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-560887107">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887107; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-archive-2018-560887691">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887691; professional payment fields projected from the row</a></li>
@@ -3542,6 +3962,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-archive-2018-560887691">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887691; professional payment fields projected from the row</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-560887691">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887691; professional payment fields projected from the row</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-archive-2018-560887691">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887691; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-archive-2018-560888491">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560888491; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
@@ -3555,6 +3977,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>7 December 2018 · USD 122.50 · Payment record 560888491<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-560888491">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560888491; professional payment fields projected from the row</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-archive-2018-560888491">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560888491; professional payment fields projected from the row</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-560888491">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560888491; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-archive-2018-560887229">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887229; professional payment fields projected from the row</a></li>
@@ -3570,6 +3994,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-archive-2018-560887229">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887229; professional payment fields projected from the row</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-560887229">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887229; professional payment fields projected from the row</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-archive-2018-560887229">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887229; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-archive-2018-560888763">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560888763; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
@@ -3583,6 +4009,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>7 December 2018 · USD 110.07 · Payment record 560888763<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-560888763">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560888763; professional payment fields projected from the row</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-archive-2018-560888763">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560888763; professional payment fields projected from the row</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-560888763">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560888763; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: AstraZeneca AB.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-archive-2018-561168143">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 561168143; professional payment fields projected from the row</a></li>
@@ -3598,6 +4026,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-archive-2018-561168143">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 561168143; professional payment fields projected from the row</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-561168143">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 561168143; professional payment fields projected from the row</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-archive-2018-561168143">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 561168143; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: AstraZeneca AB.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-archive-2018-561325917">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 561325917; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
@@ -3611,6 +4041,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>9 November 2018 · USD 179.67 · Payment record 561325917<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-561325917">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 561325917; professional payment fields projected from the row</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-archive-2018-561325917">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 561325917; professional payment fields projected from the row</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-561325917">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 561325917; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: AstraZeneca AB.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-archive-2018-562223549">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562223549; professional payment fields projected from the row</a></li>
@@ -3626,6 +4058,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-archive-2018-562223549">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562223549; professional payment fields projected from the row</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-562223549">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562223549; professional payment fields projected from the row</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-archive-2018-562223549">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562223549; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: AstraZeneca AB.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-archive-2018-562358767">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562358767; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
@@ -3640,6 +4074,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-archive-2018-562358767">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562358767; professional payment fields projected from the row</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-562358767">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562358767; professional payment fields projected from the row</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-archive-2018-562358767">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562358767; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: AstraZeneca AB.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-archive-2018-562487235">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562487235; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
@@ -3653,6 +4089,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>9 November 2018 · USD 109.96 · Payment record 562487235<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-562487235">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562487235; professional payment fields projected from the row</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-archive-2018-562487235">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562487235; professional payment fields projected from the row</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-562487235">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562487235; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: PFIZER INC.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-archive-2018-610376491">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 610376491; professional payment fields projected from the row</a></li>
@@ -3670,6 +4108,9 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-archive-2018-610376491">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 610376491; professional payment fields projected from the row</a></li>
 <li><a href="#src-form-21-231-9">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-archive-2018-610376491">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 610376491; professional payment fields projected from the row</a></li>
+<li><a href="#src-form-21-231-9">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-archive-2018-610376491">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 610376491; professional payment fields projected from the row</a></li>
 <li><a href="#src-form-21-231-9">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
 <li>Kristen Sanfilippo — other link to the subject. Company, organisation or study: PFIZER INC.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
@@ -3690,6 +4131,9 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-archive-2018-610380293">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 610380293; professional payment fields projected from the row</a></li>
 <li><a href="#src-form-21-231-9">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-archive-2018-610380293">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 610380293; professional payment fields projected from the row</a></li>
+<li><a href="#src-form-21-231-9">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: CSL Behring.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-archive-2018-615394953">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 615394953; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
@@ -3703,6 +4147,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>8 March 2018 · USD 77.52 · Payment record 615394953<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-615394953">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 615394953; professional payment fields projected from the row</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-archive-2018-615394953">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 615394953; professional payment fields projected from the row</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-615394953">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 615394953; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-archive-2018-618245407">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 618245407; professional payment fields projected from the row</a></li>
@@ -3718,6 +4164,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-archive-2018-618245407">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 618245407; professional payment fields projected from the row</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-618245407">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 618245407; professional payment fields projected from the row</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-archive-2018-618245407">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 618245407; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-archive-2018-618245409">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 618245409; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
@@ -3731,6 +4179,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>22 August 2018 · USD 14.12 · Payment record 618245409<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-618245409">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 618245409; professional payment fields projected from the row</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-archive-2018-618245409">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 618245409; professional payment fields projected from the row</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-618245409">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 618245409; professional payment fields projected from the row</a></li></ul></details></li></ul></details><details><summary>Holger Schünemann — Methodology co-chair at the April 2021 decision (one of the people who led the work on research methods) · company payments: none on the form AskRigor read</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-16">May 2021 panel roster, PDF p. 1</a></li>
@@ -3750,6 +4200,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Dates in AskRigor’s entry: “Ongoing as declared”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-250-1">ASH participant declaration, PDF p. 250</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-250-1">ASH participant declaration, PDF p. 250</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-250-1">ASH participant declaration, PDF p. 250</a></li></ul></details></li></ul></details><details><summary>Deborah Siegal — Panel member at the April 2021 decision; clinical co-chair from March 2022 · 15 payment records listed · CAD 7,554.50 (Canadian Dollar) · 9 records with amount unknown · 2 records with currency unknown</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-may-roster-17">May 2021 panel roster, PDF p. 1</a></li>
@@ -3776,6 +4228,9 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-21-264-1">ASH participant declaration, PDF p. 264</a></li>
 <li><a href="#src-form-16-307-6">ASH participant declaration, PDF p. 307</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-21-264-1">ASH participant declaration, PDF p. 264</a></li>
+<li><a href="#src-form-16-307-6">ASH participant declaration, PDF p. 307</a></li></ul></details></li>
 <li>Deborah Siegal — paid to the person (money, travel, meals or gifts). Company, organisation or study: Leo Pharma.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-21-264-2">ASH participant declaration, PDF p. 264</a></li>
 <li><a href="#src-may-roster-17">May 2021 panel roster, PDF p. 1</a></li>
@@ -3788,6 +4243,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-264-2">ASH participant declaration, PDF p. 264</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-264-2">ASH participant declaration, PDF p. 264</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-264-2">ASH participant declaration, PDF p. 264</a></li></ul></details></li>
 <li>Deborah Siegal — paid to the person (money, travel, meals or gifts). Company, organisation or study: Portola.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-21-264-3">ASH participant declaration, PDF p. 264</a></li>
@@ -3802,6 +4259,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-264-3">ASH participant declaration, PDF p. 264</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-264-3">ASH participant declaration, PDF p. 264</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-264-3">ASH participant declaration, PDF p. 264</a></li></ul></details></li>
 <li>Deborah Siegal — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Novartis.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-21-265-1">ASH participant declaration, PDF p. 265</a></li>
 <li><a href="#src-may-roster-17">May 2021 panel roster, PDF p. 1</a></li>
@@ -3814,6 +4273,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-265-1">ASH participant declaration, PDF p. 265</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-265-1">ASH participant declaration, PDF p. 265</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-265-1">ASH participant declaration, PDF p. 265</a></li></ul></details></li>
 <li>Deborah Siegal — workplace link. Company, organisation or study: Thrombosis Canada.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-21-260-8">ASH participant declaration, PDF p. 260</a></li>
@@ -3830,6 +4291,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-260-8">ASH participant declaration, PDF p. 260</a></li></ul></details></li>
 <li>Paid by a health company: No. About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-260-8">ASH participant declaration, PDF p. 260</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-260-8">ASH participant declaration, PDF p. 260</a></li></ul></details></li>
 <li>Deborah Siegal — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Thrombosis-Canada VECTOR Annual Meeting / Best of Hematology Virtual Conference.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-21-261-0">ASH participant declaration, PDF p. 261</a></li>
 <li><a href="#src-may-roster-17">May 2021 panel roster, PDF p. 1</a></li>
@@ -3842,6 +4305,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-261-0">ASH participant declaration, PDF p. 261</a></li></ul></details></li>
 <li>Paid by a health company: Can&#39;t tell. About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-261-0">ASH participant declaration, PDF p. 261</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-261-0">ASH participant declaration, PDF p. 261</a></li></ul></details></li>
 <li>Deborah Siegal — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Institutions organizing the presentations named in the row.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-21-261-1">ASH participant declaration, PDF p. 261</a></li>
@@ -3857,6 +4322,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-261-1">ASH participant declaration, PDF p. 261</a></li></ul></details></li>
 <li>Paid by a health company: Can&#39;t tell. About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-261-1">ASH participant declaration, PDF p. 261</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-261-1">ASH participant declaration, PDF p. 261</a></li></ul></details></li>
 <li>Deborah Siegal — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Payers not named in the form.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-16-268-2">ASH participant declaration, PDF pp. 268–269</a></li>
@@ -3875,6 +4342,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-268-2">ASH participant declaration, PDF pp. 268–269</a></li></ul></details></li>
 <li>Paid by a health company: Can&#39;t tell. About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-268-2">ASH participant declaration, PDF pp. 268–269</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-16-268-2">ASH participant declaration, PDF pp. 268–269</a></li></ul></details></li>
 <li>Deborah Siegal — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Payer not named in the form.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-16-269-2">ASH participant declaration, PDF p. 269</a></li>
 <li><a href="#src-may-roster-17">May 2021 panel roster, PDF p. 1</a></li>
@@ -3891,6 +4360,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-269-2">ASH participant declaration, PDF p. 269</a></li></ul></details></li>
 <li>Paid by a health company: Can&#39;t tell. About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-16-269-2">ASH participant declaration, PDF p. 269</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-269-2">ASH participant declaration, PDF p. 269</a></li></ul></details></li>
 <li>Deborah Siegal — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Payers of the four presentations; no company specified.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-16-271-3">ASH participant declaration, PDF pp. 271–272</a></li>
@@ -3909,6 +4380,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-271-3">ASH participant declaration, PDF pp. 271–272</a></li></ul></details></li>
 <li>Paid by a health company: Can&#39;t tell. About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-271-3">ASH participant declaration, PDF pp. 271–272</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-16-271-3">ASH participant declaration, PDF pp. 271–272</a></li></ul></details></li>
 <li>Deborah Siegal — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: AstraZeneca.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-16-272-3">ASH participant declaration, PDF p. 272</a></li>
 <li><a href="#src-may-roster-17">May 2021 panel roster, PDF p. 1</a></li>
@@ -3925,6 +4398,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>CAD 734.50<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-272-3">ASH participant declaration, PDF p. 272</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-16-272-3">ASH participant declaration, PDF p. 272</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-272-3">ASH participant declaration, PDF p. 272</a></li></ul></details></li>
 <li>Deborah Siegal — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: AstraZeneca.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-16-272-4">ASH participant declaration, PDF pp. 272–273</a></li>
@@ -3943,6 +4418,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-272-4">ASH participant declaration, PDF pp. 272–273</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-272-4">ASH participant declaration, PDF pp. 272–273</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-16-272-4">ASH participant declaration, PDF pp. 272–273</a></li></ul></details></li>
 <li>Deborah Siegal — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: AstraZeneca.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-16-273-2">ASH participant declaration, PDF p. 273</a></li>
 <li><a href="#src-may-roster-17">May 2021 panel roster, PDF p. 1</a></li>
@@ -3959,6 +4436,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>CAD 2070<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-273-2">ASH participant declaration, PDF p. 273</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-16-273-2">ASH participant declaration, PDF p. 273</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-273-2">ASH participant declaration, PDF p. 273</a></li></ul></details></li>
 <li>Deborah Siegal — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: AstraZeneca.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-16-273-3">ASH participant declaration, PDF p. 273</a></li>
@@ -3977,6 +4456,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-273-3">ASH participant declaration, PDF p. 273</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-273-3">ASH participant declaration, PDF p. 273</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-16-273-3">ASH participant declaration, PDF p. 273</a></li></ul></details></li>
 <li>Deborah Siegal — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Servier.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-16-273-4">ASH participant declaration, PDF p. 273</a></li>
 <li><a href="#src-may-roster-17">May 2021 panel roster, PDF p. 1</a></li>
@@ -3994,6 +4475,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-273-4">ASH participant declaration, PDF p. 273</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-273-4">ASH participant declaration, PDF p. 273</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-16-273-4">ASH participant declaration, PDF p. 273</a></li></ul></details></li>
 <li>Deborah Siegal — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Servier.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-16-273-5">ASH participant declaration, PDF p. 273</a></li>
 <li><a href="#src-may-roster-17">May 2021 panel roster, PDF p. 1</a></li>
@@ -4010,6 +4493,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>2260 (currency unknown)<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-273-5">ASH participant declaration, PDF p. 273</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-16-273-5">ASH participant declaration, PDF p. 273</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-273-5">ASH participant declaration, PDF p. 273</a></li></ul></details></li></ul></details><details><summary>Mike Skara — Patient representative · company payments: none on the form AskRigor read</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-may-roster-18">May 2021 panel roster, PDF p. 1</a></li>
@@ -4032,6 +4517,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-292-2">ASH participant declaration, PDF p. 292</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-292-2">ASH participant declaration, PDF p. 292</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-292-2">ASH participant declaration, PDF p. 292</a></li></ul></details></li>
 <li>Deirdra Terrell — paid to the person (money, travel, meals or gifts). Company, organisation or study: Sanofi.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-16-289-5">ASH participant declaration, PDF p. 289</a></li>
 <li><a href="#src-may-roster-19">May 2021 panel roster, PDF p. 1</a></li>
@@ -4047,6 +4534,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-289-5">ASH participant declaration, PDF p. 289</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Can&#39;t tell. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-16-289-5">ASH participant declaration, PDF p. 289</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-289-5">ASH participant declaration, PDF p. 289</a></li></ul></details></li></ul></details><details><summary>Kamshad Touri — Patient representative · company payments: none on the form AskRigor read</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-may-roster-20">May 2021 panel roster, PDF p. 1</a></li>
@@ -4069,6 +4558,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-323-1">ASH participant declaration, PDF p. 323</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-323-1">ASH participant declaration, PDF p. 323</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-323-1">ASH participant declaration, PDF p. 323</a></li></ul></details></li>
 <li>Eric Tseng — paid to the person (money, travel, meals or gifts). Company, organisation or study: Fresenius Kabi.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-16-307-5">ASH participant declaration, PDF p. 307</a></li>
 <li><a href="#src-form-16-306-9">ASH participant declaration, PDF pp. 306–307</a></li>
@@ -4085,6 +4576,9 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-307-5">ASH participant declaration, PDF p. 307</a></li>
 <li><a href="#src-form-16-306-9">ASH participant declaration, PDF pp. 306–307</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-16-307-5">ASH participant declaration, PDF p. 307</a></li>
+<li><a href="#src-form-16-306-9">ASH participant declaration, PDF pp. 306–307</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-16-307-5">ASH participant declaration, PDF p. 307</a></li>
 <li><a href="#src-form-16-306-9">ASH participant declaration, PDF pp. 306–307</a></li></ul></details></li>
 <li>Eric Tseng — paid to the person (money, travel, meals or gifts). Company, organisation or study: Pfizer Pharmaceuticals.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
@@ -4105,6 +4599,9 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-16-307-6">ASH participant declaration, PDF p. 307</a></li>
 <li><a href="#src-form-16-307-2">ASH participant declaration, PDF p. 307</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-16-307-6">ASH participant declaration, PDF p. 307</a></li>
+<li><a href="#src-form-16-307-2">ASH participant declaration, PDF p. 307</a></li></ul></details></li>
 <li>Eric Tseng — paid to the person (money, travel, meals or gifts). Company, organisation or study: Pfizer Pharmaceuticals.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-16-307-7">ASH participant declaration, PDF p. 307</a></li>
 <li><a href="#src-may-roster-21">May 2021 panel roster, PDF p. 1</a></li>
@@ -4118,6 +4615,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>CAD 2000<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-307-7">ASH participant declaration, PDF p. 307</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-16-307-7">ASH participant declaration, PDF p. 307</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-307-7">ASH participant declaration, PDF p. 307</a></li></ul></details></li>
 <li>Eric Tseng — other reported funding or payment record. Company, organisation or study: Inari Medical.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-16-307-8">ASH participant declaration, PDF pp. 307–308</a></li>
@@ -4135,6 +4634,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-307-8">ASH participant declaration, PDF pp. 307–308</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-307-8">ASH participant declaration, PDF pp. 307–308</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-16-307-8">ASH participant declaration, PDF pp. 307–308</a></li></ul></details></li>
 <li>Eric Tseng — paid to the person (money, travel, meals or gifts). Company, organisation or study: Pfizer Pharmaceuticals.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-16-307-8">ASH participant declaration, PDF pp. 307–308</a></li>
 <li><a href="#src-may-roster-21">May 2021 panel roster, PDF p. 1</a></li>
@@ -4151,6 +4652,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-307-8">ASH participant declaration, PDF pp. 307–308</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-307-8">ASH participant declaration, PDF pp. 307–308</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-16-307-8">ASH participant declaration, PDF pp. 307–308</a></li></ul></details></li>
 <li>Eric Tseng — paid to the person (money, travel, meals or gifts). Company, organisation or study: Pfizer Pharmaceuticals.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-16-307-8">ASH participant declaration, PDF pp. 307–308</a></li>
 <li><a href="#src-may-roster-21">May 2021 panel roster, PDF p. 1</a></li>
@@ -4166,6 +4669,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>USD 1500<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-307-8">ASH participant declaration, PDF pp. 307–308</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-16-307-8">ASH participant declaration, PDF pp. 307–308</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-307-8">ASH participant declaration, PDF pp. 307–308</a></li></ul></details></li></ul></details>
 
 ### Who funded the guideline and what did they control?
@@ -4227,190 +4732,190 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 ### Every source
 
 <ul>
-<li id="src-wording"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=6">PDF p. 6</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>intermediate-intensity anticoagulation</q></details></li>
-<li id="src-search"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=5">PDF p. 5</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>updated until June 2023</q></details></li>
-<li id="src-trials"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=6">PDF p. 6</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Three randomized controlled trials</q></details></li>
-<li id="src-outcomes"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=7">PDF p. 7</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>16 fewer [from 85 fewer to</q></details></li>
-<li id="src-values"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=3">PDF p. 3</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Values and preferences</q></details></li>
-<li id="src-public"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=6">PDF p. 6</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>One individual submitted a response</q></details></li>
-<li id="src-currency"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=2">PDF p. 2</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>concludes the living phase</q></details></li>
-<li id="src-payer"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=5">PDF p. 5</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>approved by the ASH Guideline Oversight Subcommittee and the ASH Committee on Quality</q></details></li>
-<li id="src-prior"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=5">PDF p. 5</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Prophylactic vs intermediate</q></details></li>
-<li id="src-original-funding"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC7869684.1/PMC7869684.1.pdf#page=6">Original guideline, PDF p. 6, funding</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>wholly funded by ASH, a nonprofit medical specialty society that represents hematologists</q></details></li>
-<li id="src-may-roster-0"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Pantep Angchaisuksiri, MD (Ramathibodi Hospital, Mahidol University, Bangkok, Thailand)</q></details></li>
-<li id="src-may-form-0"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=2">Participant form, PDF p. 2</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Pantep Angchaisuksiri, MD</q></details></li>
-<li id="src-form-16-19-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=19">ASH participant declaration, PDF p. 19</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Review available evidence + form recommendation 1A | April 7, 2021 | Yes</q></details></li>
-<li id="src-may-date-0"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=14">Participant form, PDF p. 14</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date June 20, 2020</q></details></li>
-<li id="src-may-roster-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Clifton Blair (Union, New Jersey) / Patient Representative</q></details></li>
-<li id="src-may-form-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=17">Participant form, PDF p. 17</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Clifton Blair</q></details></li>
-<li id="src-may-date-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=29">Participant form, PDF p. 29</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 06/24/2020</q></details></li>
-<li id="src-may-roster-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Adam Cuker, MD, MS (University of Pennsylvania) / Clinical Co-chair</q></details></li>
-<li id="src-may-form-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=32">Participant form, PDF p. 32</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Adam Cuker, MD, MS</q></details></li>
-<li id="src-form-16-38-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=38">ASH participant declaration, PDF p. 38</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Review available evidence + form recommendation 1A | April 7, 2021 | Yes</q></details></li>
-<li id="src-may-date-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=44">Participant form, PDF p. 44</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date June 7, 2020</q></details></li>
-<li id="src-may-roster-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Kathryn E. Dane, PharmD (Johns Hopkins Hospital)</q></details></li>
-<li id="src-may-form-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=47">Participant form, PDF p. 47</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Kathryn Dane, PharmD</q></details></li>
-<li id="src-form-16-58-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=58">ASH participant declaration, PDF p. 58</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Review available evidence + form recommendation 1A | April 7, 2021 | Yes</q></details></li>
-<li id="src-may-date-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=60">Participant form, PDF p. 60</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 06/07/20</q></details></li>
-<li id="src-may-roster-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Jennifer Davila, MD (Children&#39;s Hospital at Montefiore)</q></details></li>
-<li id="src-may-form-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=63">Participant form, PDF p. 63</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Jennifer Davila, MD</q></details></li>
-<li id="src-may-date-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=75">Participant form, PDF p. 75</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date [6/8/2020]</q></details></li>
-<li id="src-may-roster-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Maria DeSancho, MD, MSc (Weill Cornell Medicine)</q></details></li>
-<li id="src-may-form-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=78">Participant form, PDF p. 78</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Maria DeSancho, MD, MSc</q></details></li>
-<li id="src-form-16-75-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=75">ASH participant declaration, PDF p. 75</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Review available evidence + form recommendation 1A | April 7, 2021 | Recused</q></details></li>
-<li id="src-may-date-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=90">Participant form, PDF p. 90</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date [9 June 2020]</q></details></li>
-<li id="src-may-roster-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>David L. Diuguid, MD (Columbia University)</q></details></li>
-<li id="src-may-form-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=93">Participant form, PDF p. 93</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>David Diuguid, MD</q></details></li>
-<li id="src-form-16-92-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=92">ASH participant declaration, PDF p. 92</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Review available evidence + form recommendation 1A | April 7, 2021 | Yes</q></details></li>
-<li id="src-may-date-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=105">Participant form, PDF p. 105</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date June 6, 2020</q></details></li>
-<li id="src-may-roster-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Daniel Griffin, MD, PhD (Columbia University and ProHealth Care, New Hyde Park, NY)</q></details></li>
-<li id="src-may-form-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=108">Participant form, PDF p. 108</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Daniel Griffin, MD, PhD</q></details></li>
-<li id="src-form-16-109-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=109">ASH participant declaration, PDF p. 109</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Review available evidence + form recommendation 1A | April 7, 2021 | Yes</q></details></li>
-<li id="src-may-date-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=120">Participant form, PDF p. 120</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date [6/6/2020]</q></details></li>
-<li id="src-may-roster-8"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Susan R. Kahn, MD, MSc (McGill University)</q></details></li>
-<li id="src-may-form-8"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=122">Participant form, PDF p. 122</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Susan Kahn, MD, MSc</q></details></li>
-<li id="src-may-date-8"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=134">Participant form, PDF p. 134</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date June 10, 2020</q></details></li>
-<li id="src-may-roster-9"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Frederikus A. Klok, MD, PhD (Leiden University Medical Center Einthoven Laboratory)</q></details></li>
-<li id="src-may-form-9"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=136">Participant form, PDF p. 136</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>F.A. (Erik) Klok, MD, PhD</q></details></li>
-<li id="src-form-16-127-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=127">ASH participant declaration, PDF p. 127</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Review available evidence + form recommendation 1A | April 7, 2021 | Yes</q></details></li>
-<li id="src-may-date-9"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=148">Participant form, PDF p. 148</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 6-6-2020</q></details></li>
-<li id="src-may-roster-10"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Alfred Ian Lee, MD, PhD (Yale School of Medicine)</q></details></li>
-<li id="src-may-form-10"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=151">Participant form, PDF p. 151</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Alfred Lee, MD, PhD</q></details></li>
-<li id="src-form-16-144-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=144">ASH participant declaration, PDF p. 144</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Review available evidence + form recommendation 1A | April 7, 2021 | Yes</q></details></li>
-<li id="src-may-date-10"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=163">Participant form, PDF p. 163</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date June 5, 2020</q></details></li>
-<li id="src-may-roster-11"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Reem Mustafa, MD, PhD, MPH (University of Kansas) / Methodology Co-chair</q></details></li>
-<li id="src-may-form-11"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=166">Participant form, PDF p. 166</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Reem Mustafa, MBBS, PhD, MPH</q></details></li>
-<li id="src-form-16-161-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=161">ASH participant declaration, PDF p. 161</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Review available evidence + form recommendation 1A | April 7, 2021 | Yes</q></details></li>
-<li id="src-may-date-11"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=178">Participant form, PDF p. 178</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date June 7, 2020</q></details></li>
-<li id="src-may-roster-12"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Ignacio Neumann, MD, PhD(Pontifica Universidad Católica de Chile, Santiago, Chile)</q></details></li>
-<li id="src-may-form-12"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=181">Participant form, PDF p. 181</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Ignacio Neumann, MD, PhD</q></details></li>
-<li id="src-form-16-179-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=179">ASH participant declaration, PDF p. 179</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Review available evidence + form recommendation 1A | April 7, 2021 | Yes</q></details></li>
-<li id="src-may-date-12"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=193">Participant form, PDF p. 193</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date June 7, 2020</q></details></li>
-<li id="src-may-roster-13"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Ashok Pai, MD (Kaiser Permanente, Oakland Medical Center)</q></details></li>
-<li id="src-may-form-13"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=196">Participant form, PDF p. 196</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Ashok Pai, MD</q></details></li>
-<li id="src-form-16-196-9"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=196">ASH participant declaration, PDF p. 196</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Review available evidence + form recommendation 1A | April 7, 2021 | Yes</q></details></li>
-<li id="src-may-date-13"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=208">Participant form, PDF p. 208</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 6/7/2020</q></details></li>
-<li id="src-may-roster-14"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Marc Righini, MD (University of Geneva, Switzerland)</q></details></li>
-<li id="src-may-form-14"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=211">Participant form, PDF p. 211</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Marc Righini, MD</q></details></li>
-<li id="src-form-16-213-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=213">ASH participant declaration, PDF p. 213</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Review available evidence + form recommendation 1A | April 7, 2021 | Yes</q></details></li>
-<li id="src-may-date-14"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=223">Participant form, PDF p. 223</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 19.06.2020</q></details></li>
-<li id="src-may-roster-15"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Kristen M. Sanfilippo, MD, MPHS (Washington University in St. Louis)</q></details></li>
-<li id="src-may-form-15"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=226">Participant form, PDF p. 226</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Kristen M. Sanfilippo, MD, MPHS</q></details></li>
-<li id="src-form-16-233-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=233">ASH participant declaration, PDF p. 233</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Review available evidence + form recommendation 1A | April 7, 2021 | Yes</q></details></li>
-<li id="src-may-date-15"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=241">Participant form, PDF p. 241</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 6/7/2020</q></details></li>
-<li id="src-may-roster-16"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Holger Schünemann, MD, PhD (McMaster University) / Methodology Co-chair</q></details></li>
-<li id="src-may-form-16"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=244">Participant form, PDF p. 244</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Holger J. Schünemann, MD, MSc, PhD</q></details></li>
-<li id="src-form-16-251-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=251">ASH participant declaration, PDF p. 251</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Review available evidence + form recommendation 1A | April 7, 2021 | Yes</q></details></li>
-<li id="src-may-date-16"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=256">Participant form, PDF p. 256</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date June 12, 2020</q></details></li>
-<li id="src-may-roster-17"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Deborah Siegal, MD, MSc (Ottawa Hospital)</q></details></li>
-<li id="src-may-form-17"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=259">Participant form, PDF p. 259</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Deborah Siegal, MD, MSc</q></details></li>
-<li id="src-form-16-274-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=274">ASH participant declaration, PDF p. 274</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Review available evidence + form recommendation 1A | April 7, 2021 | Yes</q></details></li>
-<li id="src-may-date-17"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=272">Participant form, PDF p. 272</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date June 9, 2020</q></details></li>
-<li id="src-may-roster-18"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Mike Skara (Cottage Grove,Minnesota) / Patient Representative</q></details></li>
-<li id="src-may-form-18"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=275">Participant form, PDF p. 275</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Mike Skara</q></details></li>
-<li id="src-may-date-18"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=287">Participant form, PDF p. 287</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date June 19, 2020</q></details></li>
-<li id="src-may-roster-19"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Deirdra Terrell, MPH, PhD (University of Oklahoma) / Ex Officio, Guideline Oversight Subcommittee</q></details></li>
-<li id="src-may-form-19"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=289">Participant form, PDF p. 289</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Deirdra Terrell, MPH, PhD</q></details></li>
-<li id="src-form-16-291-8"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=291">ASH participant declaration, PDF p. 291</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Review available evidence + form recommendation 1A | April 7, 2021 | Yes</q></details></li>
-<li id="src-may-date-19"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=301">Participant form, PDF p. 301</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 3/2/2021</q></details></li>
-<li id="src-may-roster-20"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Kamshad Touri (Ontario, Canada) / Patient Representative</q></details></li>
-<li id="src-may-form-20"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=304">Participant form, PDF p. 304</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Kamshad Touri</q></details></li>
-<li id="src-may-date-20"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=316">Participant form, PDF p. 316</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 23- June- 2020</q></details></li>
-<li id="src-may-roster-21"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Eric K. Tseng, MD, MSc (St. Michael&#39;s Hospital, Toronto) / Writer</q></details></li>
-<li id="src-may-form-21"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=319">Participant form, PDF p. 319</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Eric Tseng, MD, MSc</q></details></li>
-<li id="src-form-16-309-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=309">ASH participant declaration, PDF p. 309</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Review available evidence + form recommendation 1A | April 7, 2021 | Yes</q></details></li>
-<li id="src-may-date-21"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=331">Participant form, PDF p. 331</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date June 10, 2020</q></details></li>
-<li id="src-dated-siegal"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=252">Participant form, PDF p. 252</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Member of Guideline Panel (June 2020 – February 2022) Clinical Co-Chair of Guideline Panel (March 2022 - )</q></details></li>
-<li id="src-dated-nieuwlaat"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=629">Participant form, PDF p. 629</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Methods Team Member Methodology Co-Chair of the Guideline Panel (March 2022 - )</q></details></li>
-<li id="src-acknowledged-panel"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=11">Executive summary, PDF p. 11</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>They thank Susan Kahn and Jennifer Davila for their participation in the panel and previous contributions to recommendations and publications.</q></details></li>
-<li id="src-form-21-67-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=67">ASH participant declaration, PDF p. 67</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Octapharma | Travel support/meals | March 2019</q></details></li>
-<li id="src-form-21-67-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=67">ASH participant declaration, PDF p. 67</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Spire Learning | Lecturer | ongoing</q></details></li>
-<li id="src-form-21-67-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=67">ASH participant declaration, PDF p. 67</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Genentech | Ad board/consultant | June 18, 2020</q></details></li>
-<li id="src-form-21-67-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=67">ASH participant declaration, PDF p. 67</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Octapharma | Speaker Panel | June 18, 2020</q></details></li>
-<li id="src-form-21-82-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=82">ASH participant declaration, PDF p. 82</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Apellis Pharmaceutical | Advisory Board (1 day) | 31 Dec 2019</q></details></li>
-<li id="src-form-21-82-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=82">ASH participant declaration, PDF p. 82</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Bio Products Laboratory | Advisory Board (1 day) | June 16, 2020 | Dr. DeSancho agreed to divest this relationship to participate on the ASH covid panel.</q></details></li>
-<li id="src-form-21-82-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=82">ASH participant declaration, PDF p. 82</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Sanofi Genzyme | Advisory Board (1 day) | June 16, 2020 | Dr. DeSancho agreed to divest this relationship to participate on the ASH covid panel.</q></details></li>
-<li id="src-form-21-127-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=127">ASH participant declaration, PDF p. 127</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Sanofi | STEP CAT Study: stepping down to prophylactic doses of enoxaparin after 6 months of full dose for cancer-associated thrombosis | (c) Site co- investigator | Dec 2019</q></details></li>
-<li id="src-form-21-126-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=126">ASH participant declaration, PDF p. 126</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Sanofi | Consultancy | Dec. 2019</q></details></li>
-<li id="src-form-21-231-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=231">ASH participant declaration, PDF p. 231</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Amgen Inc $114.24 | Study Meeting Meal (Discuss Prostate Cancer Research possibilities using VA data) | 8/21/2019</q></details></li>
-<li id="src-form-21-231-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=231">ASH participant declaration, PDF p. 231</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Amgen Inc $8.81 | Coffee Meeting (Nplate) | 10/08/2019</q></details></li>
-<li id="src-form-21-228-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=228">ASH participant declaration, PDF p. 228</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>11/2/2020 | To clarify the disclosures above, Dr. Sanfilippo confirmed that she received transfers of value, not direct payments, for the Amgen and AstraZeneca activities that occurred on 10/8/2019 and 11/10/2018.</q></details></li>
-<li id="src-form-21-231-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=231">ASH participant declaration, PDF p. 231</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Amgen Inc $5.01 | Coffee Meeting (Nplate) | 2/19/2019</q></details></li>
-<li id="src-form-21-231-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=231">ASH participant declaration, PDF p. 231</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Amgen Inc $26.03 | Lunch Meeting (Xgeva) | 6/17/2019</q></details></li>
-<li id="src-form-21-231-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=231">ASH participant declaration, PDF p. 231</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AstraZeneca $1253.49 | Travel/Lodging/Food for Mandatory Investigator Meeting (see indirect below) | 11/10/2018</q></details></li>
-<li id="src-form-21-231-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=231">ASH participant declaration, PDF p. 231</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Bayer HealthCare Pharmaceuticals $5000.00 | Consulting Fee – Radium 223 | 12/08/2018</q></details></li>
-<li id="src-form-21-231-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=231">ASH participant declaration, PDF p. 231</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Bayer HealthCare Pharmaceuticals $1234.69 | Travel/Lodging Food for Consulting Meeting (above) | 12/08/2018</q></details></li>
-<li id="src-form-21-231-8"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=231">ASH participant declaration, PDF p. 231</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Janssen $111.39 | Food (unsure reason) | 9/26/2018</q></details></li>
-<li id="src-form-21-231-9"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=231">ASH participant declaration, PDF p. 231</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Pfizer $2925.00 | Consulting Fee (Understanding patients with cancer associated thrombosis) | 10/29/2018</q></details></li>
-<li id="src-form-21-231-10"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=231">ASH participant declaration, PDF p. 231</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Pfizer $265.16 | Travel/Lodging (for above consulting) | 10/29/2018</q></details></li>
-<li id="src-form-21-264-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=264">ASH participant declaration, PDF p. 264</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>BMS-Pfizer | consultant meetings, presentation | April 31, 2020</q></details></li>
-<li id="src-form-16-307-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=307">ASH participant declaration, PDF p. 307</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Pfizer Pharmaceuticals, Advisory Board (Fragmin, Dalteparin), $850 CAD, October 2022 | 5/10/23 | Griffin, Dr. Terrell</q></details></li>
-<li id="src-form-21-264-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=264">ASH participant declaration, PDF p. 264</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Leo Pharma | consultant meetings | May 14, 2020</q></details></li>
-<li id="src-form-21-264-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=264">ASH participant declaration, PDF p. 264</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Portola | consultant meetings | October 27, 2019</q></details></li>
-<li id="src-form-21-292-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=292">ASH participant declaration, PDF p. 292</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Takeda | TTP patient Advisory Board | 9/10/2020</q></details></li>
-<li id="src-form-21-323-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=323">ASH participant declaration, PDF p. 323</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Fresenius Pharmaceuticals | Advisory Board for intravenous iron (hoourarium of $1,000 CAD) | April 10, 2019</q></details></li>
-<li id="src-form-21-7-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=7">ASH participant declaration, PDF p. 7</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Novo Nordisk | Concizumab clinical trial in hemophilia A | Local investigator | ongoing</q></details></li>
-<li id="src-form-21-7-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=7">ASH participant declaration, PDF p. 7</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Spark Therapeutics | Gene therapy clinical trial in hemophilia A | Local investigator | ongoing</q></details></li>
-<li id="src-form-21-37-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=37">ASH participant declaration, PDF p. 37</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Alexion | Warm AIHA | Local PI | Current</q></details></li>
-<li id="src-form-21-37-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=37">ASH participant declaration, PDF p. 37</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Novartis | ITP | Local PI | Current</q></details></li>
-<li id="src-form-21-37-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=37">ASH participant declaration, PDF p. 37</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Novo Nordisk | Hemophilia | Local PI | Current</q></details></li>
-<li id="src-form-21-37-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=37">ASH participant declaration, PDF p. 37</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Pfizer | Hemophilia | Local PI | Current</q></details></li>
-<li id="src-form-21-37-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=37">ASH participant declaration, PDF p. 37</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Spark | Hemophilia | Local PI | Current</q></details></li>
-<li id="src-form-21-37-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=37">ASH participant declaration, PDF p. 37</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Takeda | TTP | Local PI | Current</q></details></li>
-<li id="src-form-21-98-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=98">ASH participant declaration, PDF p. 98</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>GBT Therapeutics | New treatment for sickle cell anemia | Local PI | 06/30/20</q></details></li>
-<li id="src-form-21-171-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=171">ASH participant declaration, PDF p. 171</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Boehringer Ingelheim | Study assessing the effect of Empagliflozin on patients with CKD (The Study of Heart and Kidney Protection With Empagliflozin) | Site investigator – I do not receive any direct or indirect compensation based on my role from this study | June 2022</q></details></li>
-<li id="src-form-21-167-0"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=167">ASH participant declaration, PDF p. 167</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Site investigator for a study assessing the effect of empagliflozin on patients with chronic kidney disease, funded by Boehringer Ingelheim (ongoing; expected to end June 2022). Dr. Mustafa reports that she does not receive any direct or indirect compensation for her role on this study.</q></details></li>
-<li id="src-form-16-160-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=160">ASH participant declaration, PDF p. 160</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Dr. Mustafa reports that all information in this form is correct, except that the Boehringer Ingelheim study described above in Part B, Question 1, ended September 2022 (rather than June 2022). | 5/2/2023 | Meghin Brooks, Rob Kunkle (ASH Staff)</q></details></li>
-<li id="src-form-21-216-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=216">ASH participant declaration, PDF p. 216</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Bayer | Voyager PAD study | Local PI | 10.03.202 0</q></details></li>
-<li id="src-form-21-233-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=233">ASH participant declaration, PDF p. 233</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AstraZeneca Pharmaceuticals LP $13,297.13 | Prostate cancer trial at the VA. Funds paid to the VA and cover the cost of the research coordinator. Abiraterone/Olaparib vs. Abiraterone/Placebo for first-line mCRPC | Site PI This study is closed to accrual. I am in the process of transferring PI to my colleague effective date 6/1/2020 | Last payment 12/31/19</q></details></li>
-<li id="src-form-21-234-0"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=234">ASH participant declaration, PDF p. 234</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Astellas Pharma Global $16,150.00 | Prostate cancer trial at the VA. (Observational study). Funds paid to the VA and cover the cost of the research coordinator. | Site PI This study is closed to accrual. I am in the process of transferring PI to my colleague effective date 6/1/2020 | Last payment 7/14/19</q></details></li>
-<li id="src-form-21-265-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=265">ASH participant declaration, PDF p. 265</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Novartis | Inflammation in Ph Negative MPNs (non- interventional, investigator initiated) | Co- investigator | ongoing</q></details></li>
-<li id="src-form-21-33-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=33">ASH participant declaration, PDF p. 33</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Clinical specialty: Hematology, hemostasis and thrombosis</q></details></li>
-<li id="src-form-21-41-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=41">ASH participant declaration, PDF p. 41</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AC Forum | See PMID 32440883* | Co-author</q></details></li>
-<li id="src-form-21-48-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=48">ASH participant declaration, PDF p. 48</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>6/25/2020 | For the Society of Hospital Medicine, Dr. Dane will develop educational materials about the prophylaxis of venous thromboembolism. The project is funded by Janssen and is expected to continue for 2 years. Dr. Dane will not receive any direct payments from Janssen. | Disclosure only</q></details></li>
-<li id="src-form-21-48-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=48">ASH participant declaration, PDF p. 48</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>6/29/2020 | For Pharmacy Times Continuing Education (PTCE), Dr. Dane will develop continuing education materials about atypical hemolytic uremic syndrome. PTCE is an accredited provider of pharmacy education. This project is funded by Alexion through an educational grant. On 8/31/2020, Dr. Dane disclosed that she received $200 in indirect payments from Biomarin for her participation as a peer reviewer of Pharmacy Times Continuing Education. | Disclosure only</q></details></li>
-<li id="src-form-16-54-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=54">ASH participant declaration, PDF p. 54</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Dr. Dane disclosed that she received $200 in indirect payments from Biomarin for her participation as a peer reviewer of PTCE. | 8/31/2020 | Russell, Pai | Disclosure only</q></details></li>
-<li id="src-form-21-48-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=48">ASH participant declaration, PDF pp. 48–49</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>12/3/2020 | Dr. Dane will be a speaker in the April 2021 HOPA conference on COVID-19 thrombosis during a 4-part session on “Fundamentals of Non-Malignant Hematology.” It will be accredited for pharmacist CE. Her speech will be on anticoagulation in special populations and COVID-19 thrombosis prophylaxis. She will be receiving direct payment from HOPA via honorarium and free conference registration. | Disclosure only</q></details></li>
-<li id="src-form-21-79-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=79">ASH participant declaration, PDF p. 79</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>2/19/2021 | Dr. DeSancho disclosed that she is the Principal Investigator for the IMPACT Trial, an ongoing trial on Anticoagulation in Critically Ill Patients With COVID-19 at Weill Medical College of Cornell University. | Recusal from PICO questions 1 &amp; 2</q></details></li>
-<li id="src-form-21-123-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=123">ASH participant declaration, PDF p. 123</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>3/19/2021 | Dr. Kahn is a member of an international steering committee that will review the literature on potential value/harms of post-discharge thromboprophylaxis in hospitalized medical patients. This research will be funded by Sanofi Global through a transfer of value to Dr. Kahn’s institution. | Disclosure only.</q></details></li>
-<li id="src-form-21-137-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=137">ASH participant declaration, PDF p. 137</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Was an author of a guidance document by the Dutch internist society on management of COVID-19 coagulopathy (published April 2020), which states that thrombosis prophylaxis should be offered to all patients admitted to the hospital with or because of COVID-19 and that high-intensity prophylaxis may be considered in patients admitted to an ICU because of or with COVID-19.</q></details></li>
-<li id="src-form-21-160-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=160">ASH participant declaration, PDF p. 160</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Yale New Haven Health System | Institutional anticoagulation dosing guidelines in COVID-19 | Working group member</q></details></li>
-<li id="src-expert-fee-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=232">Participant form, PDF p. 232</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>1. Anticoagulant-Related Bleeding Malpractice Case: $4811.25, work ended 10/15/2019</q></details></li>
-<li id="src-form-21-227-0"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=227">ASH participant declaration, PDF p. 227</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Direct payments for expert testimony for an anticoagulant-related bleeding case (10/15/2019)</q></details></li>
-<li id="src-expert-fee-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=232">Participant form, PDF p. 232</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>2. Post-op PE Malpractice Case: $2718.75, work ended 5/29/2019.</q></details></li>
-<li id="src-form-21-227-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=227">ASH participant declaration, PDF p. 227</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Direct payments for expert testimony for a post-operative pulmonary embolism case (5/29/2019)</q></details></li>
-<li id="src-form-21-228-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=228">ASH participant declaration, PDF p. 228</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>8/31/2020 | Dr. Sanfilippo received direct payments of $2,100 from Health Services Advisory Group for serving as Research Consultant on Risk factors for anticoagulant associated bleeding. | Disclosure</q></details></li>
-<li id="src-form-21-228-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=228">ASH participant declaration, PDF p. 228</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>8/31/2020 | Dr. Sanfilippo received direct payments of $900 from Covington &amp; Burling LLP $900 for an expert case review of a now closed case on anticoagulant associated bleeding. | Disclosure</q></details></li>
-<li id="src-form-21-227-9"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=227">ASH participant declaration, PDF p. 227</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Co-wrote institutional guidelines for COVID coagulopathy at WUSTL.</q></details></li>
-<li id="src-form-21-250-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=250">ASH participant declaration, PDF p. 250</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Evidence Prime | Support with GRADEpro development | Unpaid | ongoing</q></details></li>
-<li id="src-form-21-260-8"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=260">ASH participant declaration, PDF p. 260</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>10/30/2020 | On October 13, 2020, Dr. Siegal conducted an educational presentation for Thrombosis Canada (a not-for-profit organization) as part of World Thrombosis Day on Cancer Associated Thrombosis. She has not received an honorarium for this presentation. Thrombosis Canada will be paying an honorarium to her institution – Ottawa Hospital Research Institute. | Disclosure only</q></details></li>
-<li id="src-form-21-261-0"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=261">ASH participant declaration, PDF p. 261</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>3/21/2021 | In October 2020 and January 2021, Dr. Siegal gave two educational presentations relevant to the content of the ASH guidelines: (1) Venous Thromboembolism after Hospitalization for COVID-19, Thrombosis-Canada VECTOR Annual Meeting, and (2) COVID-19 and Thrombosis, Best of Hematology Virtual Conference. Both presentations paid honorarium to her institution. | Disclosure only</q></details></li>
-<li id="src-form-21-261-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=261">ASH participant declaration, PDF p. 261</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>3/21/2021 | Dr. Siegal disclosed that she also gave educational presentations not relevant to the content of the ASH guidelines: 1.My Patient with AF had a Major Bleed on DOAC: What Now? Cardiology Update, McMaster University (Nov 7, 2020) 2.Emergency Reversal of DOAC Therapy: Current Evidence on Best Approaches Thrombosis and Hemostasis Society of North America (Oct 29, 2020) 3.Balancing and Managing: Clinical Pearls for DOAC Use, Northern Ontario Nurse Practitioner Virtual Event (March 5, 2021) 4.NOAC Related Bleeding: A Hematologist’s Perspective, Winter Webinar Series (Nov 25, 2020) 5.Treatment of Cancer Associated Thrombosis: Maximizing Benefit and Minimizing Harm (Feb 11, 2021) All presentations paid honorarium to her institution. | Disclosure only.</q></details></li>
-<li id="src-form-16-36-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=36">ASH participant declaration, PDF p. 36</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Dr. Cuker reports, “I have consulted for MingSight Pharmaceuticals for which I have received $1,250.00 in 2023.” | 4/18/2023 | Rob Kunkle, ASH Staff</q></details></li>
-<li id="src-form-16-55-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=55">ASH participant declaration, PDF p. 55</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Dr. Dane disclosed she developed continuing education materials for PTCE on acquired thrombotic thrombocytopenic purpura, which th she delivered on July 15 . This project is funded by Sanofi Genzyme through an educational grant; Dr. Dane disclosed that she received indirect payment from PTCE. | 8/16/2021 | Russell | Disclosure only</q></details></li>
-<li id="src-form-16-55-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=55">ASH participant declaration, PDF p. 55</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Dr. Dane disclosed she developed continuing education materials for PTCE on atypical hemolytic uremic syndrome, which she completed on 3/8/22. This project is funded by Alexion Pharmaceuticals through an educational grant; Dr. Dane disclosed that she received indirect payment from PTCE. | 3/30/2022 | Deion Smith, ASH Staff Dee Terrell, PhD, Ex Officio for the Guideline Oversight Subcommittee | Dr. Dane made this disclosure and confirmed all information in this form is correct.</q></details></li>
-<li id="src-form-16-56-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=56">ASH participant declaration, PDF p. 56</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Dr. Dane made three (3) disclosures: 1) In June of 2022, she participated in a PTCE live continuing education presentation on beta thalassemia which was funded by Bristol Myers Squibb. 2) In July of 2022, she was a peer reviewer for PTCE for a continuing education activity on paroxysmal nocturnal hemoglobinuria which was funded by an educational grant from Apellis Pharmaceuticals. 3) In September of 2022, she was a peer reviewer for a PTCE for a continuing education activity on sickle cell disease which was funded by an educational grant from Vertex Pharmaceuticals | September 19, 2022 | Deion Smith, ASH Staff | Disclosure only – indirect payments</q></details></li>
-<li id="src-form-16-74-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=74">ASH participant declaration, PDF p. 74</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Advisory board Pharmacosmos (1 day) October 2023 | 5/20/2024 | Brooks</q></details></li>
-<li id="src-form-16-124-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=124">ASH participant declaration, PDF p. 124</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Dr. Klok disclosed that he is the national coordinator and a member of the steering committee for an investigator- initiated industry-sponsored trial - the HI-PEITHO study, a RCT to compare EKOS treatment with conventional anticoagulation in patients with intermediate-high risk pulmonary embolism (COVID- 19 patients are excluded from the study). The trial in sponsored by Boston Scientific. | 8/11/2020 | Russell, Alexander | Disclosure only.</q></details></li>
-<li id="src-form-16-125-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=125">ASH participant declaration, PDF p. 125</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Dr. Klok disclosed he received an unrestricted research grant to support the ICHOM-VTE project, focused on establishing a core outcome set for patients with VTE. The funder is BSCI. | 1/20/2022 | Alexander | Disclosure only.</q></details></li>
-<li id="src-form-16-229-8"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=229">ASH participant declaration, PDF p. 229</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Dr. Sanfilippo disclosed she received direct payments of $1300 from Health Services Advisory Group for serving as Research Consultant on Risk factors for anticoagulant associated bleeding in July 2021. | 8/16/2021 | Russell, Terrell | Disclosure only</q></details></li>
-<li id="src-form-16-230-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=230">ASH participant declaration, PDF p. 230</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Dr. Sanfilippo disclosed she received indirect payment (funds were paid to her institution) from Sanofi for an education talk for the International VTE Safety Zone Program 2021. The title of the talk was “Cancer and VTE: From risk assessment to optimal pharmacological management of the patient” | 1/24/2022 | Alexander | Disclosure only</q></details></li>
-<li id="src-form-16-231-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=231">ASH participant declaration, PDF p. 231</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Dr. Sanfilippo disclosed that she was awarded an ASH Junior Faculty Scholar Award grant titled “Anticoagulation Therapy in Patients with Cancer-Associated Thrombosis, A Risk-Based Approach”. It was not related to the current guideline project and started on July 1, 2022. She also disclosed that she participated in an expert case review for Quinn Johnston that ended in June of 2022. She was paid $1125. | September 6, 2022 | Deion Smith, ASH Staff | Dr. Sanfilippo confirmed that all information in this form is correct.</q></details></li>
-<li id="src-form-16-268-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=268">ASH participant declaration, PDF pp. 268–269</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Dr. Siegal disclosed she gave educational presentations on unrelated topics, where indirect funding was received via her institution: • Duration of Anticoagulation for VTE and the Role of Thrombophilia Testing, Kuwait Thrombosis &amp; Hemostasis webinar Series 2021: Approach, Challenges and Updates (March 28, 2021) • Balancing and Managing: Clinical Pearls for DOAC Use in the Elderly (March 25, 2021) • Management of Anticoagulant-Related Bleeding , Kuwait Thrombosis &amp; Hemostasis webinar Series 2021: Approach, Challenges and Updates (March 20, 2021) | 8/12/2021 | Russell | Disclosure only</q></details></li>
-<li id="src-form-16-269-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=269">ASH participant declaration, PDF p. 269</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Dr. Siegal disclosed she gave educational presentations on related topics, where indirect funding was received via her institution: Anticoagulation for the prevention of thrombosis associated with COVID-19 and biomarker for patient monitoring/ COVID Virtual Event – Mexico (June 2, 2021) | 8/12/2021 | Russell | Disclosure only</q></details></li>
-<li id="src-form-16-271-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=271">ASH participant declaration, PDF pp. 271–272</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Dr. Siegal disclosed that she had given four educational presentations as outlined below. All honoraria was given to her research institute. Perioperative Anticoagulation: Stop in the Name of Blood Society for Hospital Medicine Annual Meeting, Presented on April 9, 2022 at Nashville, USA Treatment of Cancer-Associated Thrombosis: Maximizing Benefit and Minimizing Harm AACR Meeting, Presented on April 11 at New Orleans, USA Restarting Anticoagulation after Major Bleeding: Whether, When, How Niagara Thrombosis Service Education Day Presented virtually on June 22, Reduce, Reverse, Resume: A Multimodal Approach to DOAC Bleed Management, Presented to the Blood Club at the University of British Columbia on September 14 at Vancouver, BC, | 9/19/2022 | Deion Smith, ASH Staff | Dr. Siegal confirmed that all information in this form is correct.</q></details></li>
-<li id="src-form-16-272-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=272">ASH participant declaration, PDF p. 272</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>“All of these payments were made indirectly to my research institute (Ottawa Hospital Research Institute).” AstraZeneca ANDEXXA Regional Advisory Board Meeting (end date Dec 14 2022), $734.50 CAD | 5/10/23 | Claire Griffin, ASH Temporary Staff</q></details></li>
-<li id="src-form-16-272-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=272">ASH participant declaration, PDF pp. 272–273</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>“All of these payments were made indirectly to my research institute (Ottawa Hospital Research Institute).” AstraZeneca Consulting Fees (end date Jan 29, 2023), $3,450 CAD | 5/10/23 | Claire Griffin, ASH Temporary Staff</q></details></li>
-<li id="src-form-16-273-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=273">ASH participant declaration, PDF p. 273</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>“All of these payments were made indirectly to my research institute (Ottawa Hospital Research Institute).” AstraZeneca ANDEXXA Consultancy Meeting (end date Feb 6, 2023), $2,070 CAD | 5/10/23 | Claire Griffin, ASH Temporary Staff</q></details></li>
-<li id="src-form-16-273-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=273">ASH participant declaration, PDF p. 273</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>“All of these payments were made indirectly to my research institute (Ottawa Hospital Research Institute).” AstraZeneca Consulting Fees (end date Apr 31, 2023), $1,300 CAD | 5/10/23 | Claire Griffin, ASH Temporary Staff</q></details></li>
-<li id="src-form-16-273-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=273">ASH participant declaration, PDF p. 273</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>“All of these payments were made indirectly to my research institute (Ottawa Hospital Research Institute).” Servier DOAC Prescribing and Management of Bleeding (end date Feb 2, 2023), $2,260 | 5/10/23 | Claire Griffin, ASH Temporary Staff</q></details></li>
-<li id="src-form-16-273-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=273">ASH participant declaration, PDF p. 273</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>“All of these payments were made indirectly to my research institute (Ottawa Hospital Research Institute).” Servier Management of DOAC Related Bleeding (end date Apr 12, 2023), $2,260 | 5/10/23 | Claire Griffin, ASH Temporary Staff</q></details></li>
-<li id="src-form-16-289-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=289">ASH participant declaration, PDF p. 289</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Dr. Terrell disclosed she received direct payment from Sanofi for consulting on racial disparities in patients with TTP. | 1/27/2022 | Alexander, Pai | Disclosure only</q></details></li>
-<li id="src-form-16-306-9"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=306">ASH participant declaration, PDF pp. 306–307</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Disclosure | 10/19/2022 | Deion Smith, ASH Staff | On October 18, 2022, Dr. Tseng disclosed that he participated in an advisory board for Fresenius Kabi on October 3, 2022 and received honorarium of $1600.</q></details></li>
-<li id="src-form-16-307-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=307">ASH participant declaration, PDF p. 307</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Fresenius Kabi, Advisory Board (Elonox, Enoxaparin biosimilar), $1,600 CAD, October 2022 | 5/10/23 | Griffin, Dr. Terrell</q></details></li>
-<li id="src-form-16-307-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=307">ASH participant declaration, PDF p. 307</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Disclosure | 10/19/2022 | Deion Smith, ASH Staff | On October 18, 2022, Dr. Tseng disclosed that he participated in an advisory board for Pfizer on October 14, 2022 and received honorarium of $800.</q></details></li>
-<li id="src-form-16-307-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=307">ASH participant declaration, PDF p. 307</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Pfizer Pharmaceuticals, Speaker Fees (Monoferric, Iron isomaltoside), $2,000 CAD, April 2023 | 5/10/23 | Griffin, Dr. Terrell | Dr. Tseng created his own slides; Dr. Terrell confirmed that is permissible</q></details></li>
-<li id="src-form-16-307-8"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=307">ASH participant declaration, PDF pp. 307–308</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Inari Medical, Advisory Board, end date Aug 2023, $1500 USD Pfizer Pharmaceuticals, Speakers Fee, end date Sept 2023, $1100 USD Pfizer Pharmaceuticals, Advisory Board, end date Sept 2023, $1500 USD | 3/20/2024 | Brooks</q></details></li>
+<li id="src-wording"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=6">PDF p. 6</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>intermediate-intensity anticoagulation</q></details></li>
+<li id="src-search"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=5">PDF p. 5</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>updated until June 2023</q></details></li>
+<li id="src-trials"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=6">PDF p. 6</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Three randomized controlled trials</q></details></li>
+<li id="src-outcomes"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=7">PDF p. 7</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>16 fewer [from 85 fewer to</q></details></li>
+<li id="src-values"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=3">PDF p. 3</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Values and preferences</q></details></li>
+<li id="src-public"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=6">PDF p. 6</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>One individual submitted a response</q></details></li>
+<li id="src-currency"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=2">PDF p. 2</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>concludes the living phase</q></details></li>
+<li id="src-payer"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=5">PDF p. 5</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>approved by the ASH Guideline Oversight Subcommittee and the ASH Committee on Quality</q></details></li>
+<li id="src-prior"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=5">PDF p. 5</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Prophylactic vs intermediate</q></details></li>
+<li id="src-original-funding"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC7869684.1/PMC7869684.1.pdf#page=6">Original guideline, PDF p. 6, funding</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>wholly funded by ASH, a nonprofit medical specialty society that represents hematologists</q></details></li>
+<li id="src-may-roster-0"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Pantep Angchaisuksiri, MD (Ramathibodi Hospital, Mahidol University, Bangkok, Thailand)</q></details></li>
+<li id="src-may-form-0"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=2">Participant form, PDF p. 2</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Pantep Angchaisuksiri, MD</q></details></li>
+<li id="src-form-16-19-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=19">ASH participant declaration, PDF p. 19</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Review available evidence + form recommendation 1A | April 7, 2021 | Yes</q></details></li>
+<li id="src-may-date-0"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=14">Participant form, PDF p. 14</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date June 20, 2020</q></details></li>
+<li id="src-may-roster-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Clifton Blair (Union, New Jersey) / Patient Representative</q></details></li>
+<li id="src-may-form-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=17">Participant form, PDF p. 17</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Clifton Blair</q></details></li>
+<li id="src-may-date-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=29">Participant form, PDF p. 29</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 06/24/2020</q></details></li>
+<li id="src-may-roster-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Adam Cuker, MD, MS (University of Pennsylvania) / Clinical Co-chair</q></details></li>
+<li id="src-may-form-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=32">Participant form, PDF p. 32</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Adam Cuker, MD, MS</q></details></li>
+<li id="src-form-16-38-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=38">ASH participant declaration, PDF p. 38</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Review available evidence + form recommendation 1A | April 7, 2021 | Yes</q></details></li>
+<li id="src-may-date-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=44">Participant form, PDF p. 44</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date June 7, 2020</q></details></li>
+<li id="src-may-roster-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Kathryn E. Dane, PharmD (Johns Hopkins Hospital)</q></details></li>
+<li id="src-may-form-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=47">Participant form, PDF p. 47</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Kathryn Dane, PharmD</q></details></li>
+<li id="src-form-16-58-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=58">ASH participant declaration, PDF p. 58</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Review available evidence + form recommendation 1A | April 7, 2021 | Yes</q></details></li>
+<li id="src-may-date-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=60">Participant form, PDF p. 60</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 06/07/20</q></details></li>
+<li id="src-may-roster-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Jennifer Davila, MD (Children&#39;s Hospital at Montefiore)</q></details></li>
+<li id="src-may-form-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=63">Participant form, PDF p. 63</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Jennifer Davila, MD</q></details></li>
+<li id="src-may-date-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=75">Participant form, PDF p. 75</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date [6/8/2020]</q></details></li>
+<li id="src-may-roster-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Maria DeSancho, MD, MSc (Weill Cornell Medicine)</q></details></li>
+<li id="src-may-form-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=78">Participant form, PDF p. 78</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Maria DeSancho, MD, MSc</q></details></li>
+<li id="src-form-16-75-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=75">ASH participant declaration, PDF p. 75</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Review available evidence + form recommendation 1A | April 7, 2021 | Recused</q></details></li>
+<li id="src-may-date-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=90">Participant form, PDF p. 90</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date [9 June 2020]</q></details></li>
+<li id="src-may-roster-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>David L. Diuguid, MD (Columbia University)</q></details></li>
+<li id="src-may-form-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=93">Participant form, PDF p. 93</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>David Diuguid, MD</q></details></li>
+<li id="src-form-16-92-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=92">ASH participant declaration, PDF p. 92</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Review available evidence + form recommendation 1A | April 7, 2021 | Yes</q></details></li>
+<li id="src-may-date-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=105">Participant form, PDF p. 105</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date June 6, 2020</q></details></li>
+<li id="src-may-roster-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Daniel Griffin, MD, PhD (Columbia University and ProHealth Care, New Hyde Park, NY)</q></details></li>
+<li id="src-may-form-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=108">Participant form, PDF p. 108</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Daniel Griffin, MD, PhD</q></details></li>
+<li id="src-form-16-109-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=109">ASH participant declaration, PDF p. 109</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Review available evidence + form recommendation 1A | April 7, 2021 | Yes</q></details></li>
+<li id="src-may-date-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=120">Participant form, PDF p. 120</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date [6/6/2020]</q></details></li>
+<li id="src-may-roster-8"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Susan R. Kahn, MD, MSc (McGill University)</q></details></li>
+<li id="src-may-form-8"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=122">Participant form, PDF p. 122</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Susan Kahn, MD, MSc</q></details></li>
+<li id="src-may-date-8"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=134">Participant form, PDF p. 134</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date June 10, 2020</q></details></li>
+<li id="src-may-roster-9"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Frederikus A. Klok, MD, PhD (Leiden University Medical Center Einthoven Laboratory)</q></details></li>
+<li id="src-may-form-9"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=136">Participant form, PDF p. 136</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>F.A. (Erik) Klok, MD, PhD</q></details></li>
+<li id="src-form-16-127-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=127">ASH participant declaration, PDF p. 127</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Review available evidence + form recommendation 1A | April 7, 2021 | Yes</q></details></li>
+<li id="src-may-date-9"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=148">Participant form, PDF p. 148</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 6-6-2020</q></details></li>
+<li id="src-may-roster-10"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Alfred Ian Lee, MD, PhD (Yale School of Medicine)</q></details></li>
+<li id="src-may-form-10"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=151">Participant form, PDF p. 151</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Alfred Lee, MD, PhD</q></details></li>
+<li id="src-form-16-144-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=144">ASH participant declaration, PDF p. 144</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Review available evidence + form recommendation 1A | April 7, 2021 | Yes</q></details></li>
+<li id="src-may-date-10"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=163">Participant form, PDF p. 163</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date June 5, 2020</q></details></li>
+<li id="src-may-roster-11"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Reem Mustafa, MD, PhD, MPH (University of Kansas) / Methodology Co-chair</q></details></li>
+<li id="src-may-form-11"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=166">Participant form, PDF p. 166</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Reem Mustafa, MBBS, PhD, MPH</q></details></li>
+<li id="src-form-16-161-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=161">ASH participant declaration, PDF p. 161</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Review available evidence + form recommendation 1A | April 7, 2021 | Yes</q></details></li>
+<li id="src-may-date-11"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=178">Participant form, PDF p. 178</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date June 7, 2020</q></details></li>
+<li id="src-may-roster-12"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Ignacio Neumann, MD, PhD(Pontifica Universidad Católica de Chile, Santiago, Chile)</q></details></li>
+<li id="src-may-form-12"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=181">Participant form, PDF p. 181</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Ignacio Neumann, MD, PhD</q></details></li>
+<li id="src-form-16-179-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=179">ASH participant declaration, PDF p. 179</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Review available evidence + form recommendation 1A | April 7, 2021 | Yes</q></details></li>
+<li id="src-may-date-12"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=193">Participant form, PDF p. 193</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date June 7, 2020</q></details></li>
+<li id="src-may-roster-13"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Ashok Pai, MD (Kaiser Permanente, Oakland Medical Center)</q></details></li>
+<li id="src-may-form-13"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=196">Participant form, PDF p. 196</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Ashok Pai, MD</q></details></li>
+<li id="src-form-16-196-9"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=196">ASH participant declaration, PDF p. 196</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Review available evidence + form recommendation 1A | April 7, 2021 | Yes</q></details></li>
+<li id="src-may-date-13"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=208">Participant form, PDF p. 208</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 6/7/2020</q></details></li>
+<li id="src-may-roster-14"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Marc Righini, MD (University of Geneva, Switzerland)</q></details></li>
+<li id="src-may-form-14"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=211">Participant form, PDF p. 211</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Marc Righini, MD</q></details></li>
+<li id="src-form-16-213-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=213">ASH participant declaration, PDF p. 213</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Review available evidence + form recommendation 1A | April 7, 2021 | Yes</q></details></li>
+<li id="src-may-date-14"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=223">Participant form, PDF p. 223</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 19.06.2020</q></details></li>
+<li id="src-may-roster-15"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Kristen M. Sanfilippo, MD, MPHS (Washington University in St. Louis)</q></details></li>
+<li id="src-may-form-15"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=226">Participant form, PDF p. 226</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Kristen M. Sanfilippo, MD, MPHS</q></details></li>
+<li id="src-form-16-233-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=233">ASH participant declaration, PDF p. 233</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Review available evidence + form recommendation 1A | April 7, 2021 | Yes</q></details></li>
+<li id="src-may-date-15"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=241">Participant form, PDF p. 241</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 6/7/2020</q></details></li>
+<li id="src-may-roster-16"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Holger Schünemann, MD, PhD (McMaster University) / Methodology Co-chair</q></details></li>
+<li id="src-may-form-16"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=244">Participant form, PDF p. 244</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Holger J. Schünemann, MD, MSc, PhD</q></details></li>
+<li id="src-form-16-251-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=251">ASH participant declaration, PDF p. 251</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Review available evidence + form recommendation 1A | April 7, 2021 | Yes</q></details></li>
+<li id="src-may-date-16"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=256">Participant form, PDF p. 256</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date June 12, 2020</q></details></li>
+<li id="src-may-roster-17"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Deborah Siegal, MD, MSc (Ottawa Hospital)</q></details></li>
+<li id="src-may-form-17"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=259">Participant form, PDF p. 259</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Deborah Siegal, MD, MSc</q></details></li>
+<li id="src-form-16-274-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=274">ASH participant declaration, PDF p. 274</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Review available evidence + form recommendation 1A | April 7, 2021 | Yes</q></details></li>
+<li id="src-may-date-17"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=272">Participant form, PDF p. 272</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date June 9, 2020</q></details></li>
+<li id="src-may-roster-18"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Mike Skara (Cottage Grove,Minnesota) / Patient Representative</q></details></li>
+<li id="src-may-form-18"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=275">Participant form, PDF p. 275</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Mike Skara</q></details></li>
+<li id="src-may-date-18"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=287">Participant form, PDF p. 287</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date June 19, 2020</q></details></li>
+<li id="src-may-roster-19"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Deirdra Terrell, MPH, PhD (University of Oklahoma) / Ex Officio, Guideline Oversight Subcommittee</q></details></li>
+<li id="src-may-form-19"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=289">Participant form, PDF p. 289</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Deirdra Terrell, MPH, PhD</q></details></li>
+<li id="src-form-16-291-8"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=291">ASH participant declaration, PDF p. 291</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Review available evidence + form recommendation 1A | April 7, 2021 | Yes</q></details></li>
+<li id="src-may-date-19"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=301">Participant form, PDF p. 301</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 3/2/2021</q></details></li>
+<li id="src-may-roster-20"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Kamshad Touri (Ontario, Canada) / Patient Representative</q></details></li>
+<li id="src-may-form-20"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=304">Participant form, PDF p. 304</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Kamshad Touri</q></details></li>
+<li id="src-may-date-20"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=316">Participant form, PDF p. 316</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date 23- June- 2020</q></details></li>
+<li id="src-may-roster-21"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=1">May 2021 panel roster, PDF p. 1</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Eric K. Tseng, MD, MSc (St. Michael&#39;s Hospital, Toronto) / Writer</q></details></li>
+<li id="src-may-form-21"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=319">Participant form, PDF p. 319</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Eric Tseng, MD, MSc</q></details></li>
+<li id="src-form-16-309-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=309">ASH participant declaration, PDF p. 309</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Review available evidence + form recommendation 1A | April 7, 2021 | Yes</q></details></li>
+<li id="src-may-date-21"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=331">Participant form, PDF p. 331</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Date June 10, 2020</q></details></li>
+<li id="src-dated-siegal"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=252">Participant form, PDF p. 252</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Member of Guideline Panel (June 2020 – February 2022) Clinical Co-Chair of Guideline Panel (March 2022 - )</q></details></li>
+<li id="src-dated-nieuwlaat"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=629">Participant form, PDF p. 629</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Methods Team Member Methodology Co-Chair of the Guideline Panel (March 2022 - )</q></details></li>
+<li id="src-acknowledged-panel"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=11">Executive summary, PDF p. 11</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>They thank Susan Kahn and Jennifer Davila for their participation in the panel and previous contributions to recommendations and publications.</q></details></li>
+<li id="src-form-21-67-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=67">ASH participant declaration, PDF p. 67</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Octapharma | Travel support/meals | March 2019</q></details></li>
+<li id="src-form-21-67-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=67">ASH participant declaration, PDF p. 67</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Spire Learning | Lecturer | ongoing</q></details></li>
+<li id="src-form-21-67-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=67">ASH participant declaration, PDF p. 67</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Genentech | Ad board/consultant | June 18, 2020</q></details></li>
+<li id="src-form-21-67-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=67">ASH participant declaration, PDF p. 67</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Octapharma | Speaker Panel | June 18, 2020</q></details></li>
+<li id="src-form-21-82-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=82">ASH participant declaration, PDF p. 82</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Apellis Pharmaceutical | Advisory Board (1 day) | 31 Dec 2019</q></details></li>
+<li id="src-form-21-82-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=82">ASH participant declaration, PDF p. 82</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Bio Products Laboratory | Advisory Board (1 day) | June 16, 2020 | Dr. DeSancho agreed to divest this relationship to participate on the ASH covid panel.</q></details></li>
+<li id="src-form-21-82-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=82">ASH participant declaration, PDF p. 82</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Sanofi Genzyme | Advisory Board (1 day) | June 16, 2020 | Dr. DeSancho agreed to divest this relationship to participate on the ASH covid panel.</q></details></li>
+<li id="src-form-21-127-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=127">ASH participant declaration, PDF p. 127</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Sanofi | STEP CAT Study: stepping down to prophylactic doses of enoxaparin after 6 months of full dose for cancer-associated thrombosis | (c) Site co- investigator | Dec 2019</q></details></li>
+<li id="src-form-21-126-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=126">ASH participant declaration, PDF p. 126</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Sanofi | Consultancy | Dec. 2019</q></details></li>
+<li id="src-form-21-231-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=231">ASH participant declaration, PDF p. 231</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Amgen Inc $114.24 | Study Meeting Meal (Discuss Prostate Cancer Research possibilities using VA data) | 8/21/2019</q></details></li>
+<li id="src-form-21-231-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=231">ASH participant declaration, PDF p. 231</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Amgen Inc $8.81 | Coffee Meeting (Nplate) | 10/08/2019</q></details></li>
+<li id="src-form-21-228-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=228">ASH participant declaration, PDF p. 228</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>11/2/2020 | To clarify the disclosures above, Dr. Sanfilippo confirmed that she received transfers of value, not direct payments, for the Amgen and AstraZeneca activities that occurred on 10/8/2019 and 11/10/2018.</q></details></li>
+<li id="src-form-21-231-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=231">ASH participant declaration, PDF p. 231</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Amgen Inc $5.01 | Coffee Meeting (Nplate) | 2/19/2019</q></details></li>
+<li id="src-form-21-231-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=231">ASH participant declaration, PDF p. 231</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Amgen Inc $26.03 | Lunch Meeting (Xgeva) | 6/17/2019</q></details></li>
+<li id="src-form-21-231-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=231">ASH participant declaration, PDF p. 231</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AstraZeneca $1253.49 | Travel/Lodging/Food for Mandatory Investigator Meeting (see indirect below) | 11/10/2018</q></details></li>
+<li id="src-form-21-231-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=231">ASH participant declaration, PDF p. 231</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Bayer HealthCare Pharmaceuticals $5000.00 | Consulting Fee – Radium 223 | 12/08/2018</q></details></li>
+<li id="src-form-21-231-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=231">ASH participant declaration, PDF p. 231</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Bayer HealthCare Pharmaceuticals $1234.69 | Travel/Lodging Food for Consulting Meeting (above) | 12/08/2018</q></details></li>
+<li id="src-form-21-231-8"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=231">ASH participant declaration, PDF p. 231</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Janssen $111.39 | Food (unsure reason) | 9/26/2018</q></details></li>
+<li id="src-form-21-231-9"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=231">ASH participant declaration, PDF p. 231</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Pfizer $2925.00 | Consulting Fee (Understanding patients with cancer associated thrombosis) | 10/29/2018</q></details></li>
+<li id="src-form-21-231-10"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=231">ASH participant declaration, PDF p. 231</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Pfizer $265.16 | Travel/Lodging (for above consulting) | 10/29/2018</q></details></li>
+<li id="src-form-21-264-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=264">ASH participant declaration, PDF p. 264</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>BMS-Pfizer | consultant meetings, presentation | April 31, 2020</q></details></li>
+<li id="src-form-16-307-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=307">ASH participant declaration, PDF p. 307</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Pfizer Pharmaceuticals, Advisory Board (Fragmin, Dalteparin), $850 CAD, October 2022 | 5/10/23 | Griffin, Dr. Terrell</q></details></li>
+<li id="src-form-21-264-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=264">ASH participant declaration, PDF p. 264</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Leo Pharma | consultant meetings | May 14, 2020</q></details></li>
+<li id="src-form-21-264-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=264">ASH participant declaration, PDF p. 264</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Portola | consultant meetings | October 27, 2019</q></details></li>
+<li id="src-form-21-292-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=292">ASH participant declaration, PDF p. 292</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Takeda | TTP patient Advisory Board | 9/10/2020</q></details></li>
+<li id="src-form-21-323-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=323">ASH participant declaration, PDF p. 323</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Fresenius Pharmaceuticals | Advisory Board for intravenous iron (hoourarium of $1,000 CAD) | April 10, 2019</q></details></li>
+<li id="src-form-21-7-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=7">ASH participant declaration, PDF p. 7</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Novo Nordisk | Concizumab clinical trial in hemophilia A | Local investigator | ongoing</q></details></li>
+<li id="src-form-21-7-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=7">ASH participant declaration, PDF p. 7</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Spark Therapeutics | Gene therapy clinical trial in hemophilia A | Local investigator | ongoing</q></details></li>
+<li id="src-form-21-37-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=37">ASH participant declaration, PDF p. 37</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Alexion | Warm AIHA | Local PI | Current</q></details></li>
+<li id="src-form-21-37-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=37">ASH participant declaration, PDF p. 37</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Novartis | ITP | Local PI | Current</q></details></li>
+<li id="src-form-21-37-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=37">ASH participant declaration, PDF p. 37</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Novo Nordisk | Hemophilia | Local PI | Current</q></details></li>
+<li id="src-form-21-37-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=37">ASH participant declaration, PDF p. 37</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Pfizer | Hemophilia | Local PI | Current</q></details></li>
+<li id="src-form-21-37-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=37">ASH participant declaration, PDF p. 37</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Spark | Hemophilia | Local PI | Current</q></details></li>
+<li id="src-form-21-37-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=37">ASH participant declaration, PDF p. 37</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Takeda | TTP | Local PI | Current</q></details></li>
+<li id="src-form-21-98-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=98">ASH participant declaration, PDF p. 98</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>GBT Therapeutics | New treatment for sickle cell anemia | Local PI | 06/30/20</q></details></li>
+<li id="src-form-21-171-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=171">ASH participant declaration, PDF p. 171</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Boehringer Ingelheim | Study assessing the effect of Empagliflozin on patients with CKD (The Study of Heart and Kidney Protection With Empagliflozin) | Site investigator – I do not receive any direct or indirect compensation based on my role from this study | June 2022</q></details></li>
+<li id="src-form-21-167-0"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=167">ASH participant declaration, PDF p. 167</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Site investigator for a study assessing the effect of empagliflozin on patients with chronic kidney disease, funded by Boehringer Ingelheim (ongoing; expected to end June 2022). Dr. Mustafa reports that she does not receive any direct or indirect compensation for her role on this study.</q></details></li>
+<li id="src-form-16-160-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=160">ASH participant declaration, PDF p. 160</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Dr. Mustafa reports that all information in this form is correct, except that the Boehringer Ingelheim study described above in Part B, Question 1, ended September 2022 (rather than June 2022). | 5/2/2023 | Meghin Brooks, Rob Kunkle (ASH Staff)</q></details></li>
+<li id="src-form-21-216-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=216">ASH participant declaration, PDF p. 216</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Bayer | Voyager PAD study | Local PI | 10.03.202 0</q></details></li>
+<li id="src-form-21-233-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=233">ASH participant declaration, PDF p. 233</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AstraZeneca Pharmaceuticals LP $13,297.13 | Prostate cancer trial at the VA. Funds paid to the VA and cover the cost of the research coordinator. Abiraterone/Olaparib vs. Abiraterone/Placebo for first-line mCRPC | Site PI This study is closed to accrual. I am in the process of transferring PI to my colleague effective date 6/1/2020 | Last payment 12/31/19</q></details></li>
+<li id="src-form-21-234-0"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=234">ASH participant declaration, PDF p. 234</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Astellas Pharma Global $16,150.00 | Prostate cancer trial at the VA. (Observational study). Funds paid to the VA and cover the cost of the research coordinator. | Site PI This study is closed to accrual. I am in the process of transferring PI to my colleague effective date 6/1/2020 | Last payment 7/14/19</q></details></li>
+<li id="src-form-21-265-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=265">ASH participant declaration, PDF p. 265</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Novartis | Inflammation in Ph Negative MPNs (non- interventional, investigator initiated) | Co- investigator | ongoing</q></details></li>
+<li id="src-form-21-33-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=33">ASH participant declaration, PDF p. 33</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Clinical specialty: Hematology, hemostasis and thrombosis</q></details></li>
+<li id="src-form-21-41-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=41">ASH participant declaration, PDF p. 41</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>AC Forum | See PMID 32440883* | Co-author</q></details></li>
+<li id="src-form-21-48-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=48">ASH participant declaration, PDF p. 48</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>6/25/2020 | For the Society of Hospital Medicine, Dr. Dane will develop educational materials about the prophylaxis of venous thromboembolism. The project is funded by Janssen and is expected to continue for 2 years. Dr. Dane will not receive any direct payments from Janssen. | Disclosure only</q></details></li>
+<li id="src-form-21-48-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=48">ASH participant declaration, PDF p. 48</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>6/29/2020 | For Pharmacy Times Continuing Education (PTCE), Dr. Dane will develop continuing education materials about atypical hemolytic uremic syndrome. PTCE is an accredited provider of pharmacy education. This project is funded by Alexion through an educational grant. On 8/31/2020, Dr. Dane disclosed that she received $200 in indirect payments from Biomarin for her participation as a peer reviewer of Pharmacy Times Continuing Education. | Disclosure only</q></details></li>
+<li id="src-form-16-54-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=54">ASH participant declaration, PDF p. 54</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Dr. Dane disclosed that she received $200 in indirect payments from Biomarin for her participation as a peer reviewer of PTCE. | 8/31/2020 | Russell, Pai | Disclosure only</q></details></li>
+<li id="src-form-21-48-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=48">ASH participant declaration, PDF pp. 48–49</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>12/3/2020 | Dr. Dane will be a speaker in the April 2021 HOPA conference on COVID-19 thrombosis during a 4-part session on “Fundamentals of Non-Malignant Hematology.” It will be accredited for pharmacist CE. Her speech will be on anticoagulation in special populations and COVID-19 thrombosis prophylaxis. She will be receiving direct payment from HOPA via honorarium and free conference registration. | Disclosure only</q></details></li>
+<li id="src-form-21-79-6"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=79">ASH participant declaration, PDF p. 79</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>2/19/2021 | Dr. DeSancho disclosed that she is the Principal Investigator for the IMPACT Trial, an ongoing trial on Anticoagulation in Critically Ill Patients With COVID-19 at Weill Medical College of Cornell University. | Recusal from PICO questions 1 &amp; 2</q></details></li>
+<li id="src-form-21-123-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=123">ASH participant declaration, PDF p. 123</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>3/19/2021 | Dr. Kahn is a member of an international steering committee that will review the literature on potential value/harms of post-discharge thromboprophylaxis in hospitalized medical patients. This research will be funded by Sanofi Global through a transfer of value to Dr. Kahn’s institution. | Disclosure only.</q></details></li>
+<li id="src-form-21-137-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=137">ASH participant declaration, PDF p. 137</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Was an author of a guidance document by the Dutch internist society on management of COVID-19 coagulopathy (published April 2020), which states that thrombosis prophylaxis should be offered to all patients admitted to the hospital with or because of COVID-19 and that high-intensity prophylaxis may be considered in patients admitted to an ICU because of or with COVID-19.</q></details></li>
+<li id="src-form-21-160-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=160">ASH participant declaration, PDF p. 160</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Yale New Haven Health System | Institutional anticoagulation dosing guidelines in COVID-19 | Working group member</q></details></li>
+<li id="src-expert-fee-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=232">Participant form, PDF p. 232</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>1. Anticoagulant-Related Bleeding Malpractice Case: $4811.25, work ended 10/15/2019</q></details></li>
+<li id="src-form-21-227-0"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=227">ASH participant declaration, PDF p. 227</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Direct payments for expert testimony for an anticoagulant-related bleeding case (10/15/2019)</q></details></li>
+<li id="src-expert-fee-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=232">Participant form, PDF p. 232</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>2. Post-op PE Malpractice Case: $2718.75, work ended 5/29/2019.</q></details></li>
+<li id="src-form-21-227-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=227">ASH participant declaration, PDF p. 227</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Direct payments for expert testimony for a post-operative pulmonary embolism case (5/29/2019)</q></details></li>
+<li id="src-form-21-228-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=228">ASH participant declaration, PDF p. 228</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>8/31/2020 | Dr. Sanfilippo received direct payments of $2,100 from Health Services Advisory Group for serving as Research Consultant on Risk factors for anticoagulant associated bleeding. | Disclosure</q></details></li>
+<li id="src-form-21-228-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=228">ASH participant declaration, PDF p. 228</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>8/31/2020 | Dr. Sanfilippo received direct payments of $900 from Covington &amp; Burling LLP $900 for an expert case review of a now closed case on anticoagulant associated bleeding. | Disclosure</q></details></li>
+<li id="src-form-21-227-9"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=227">ASH participant declaration, PDF p. 227</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Co-wrote institutional guidelines for COVID coagulopathy at WUSTL.</q></details></li>
+<li id="src-form-21-250-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=250">ASH participant declaration, PDF p. 250</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Evidence Prime | Support with GRADEpro development | Unpaid | ongoing</q></details></li>
+<li id="src-form-21-260-8"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=260">ASH participant declaration, PDF p. 260</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>10/30/2020 | On October 13, 2020, Dr. Siegal conducted an educational presentation for Thrombosis Canada (a not-for-profit organization) as part of World Thrombosis Day on Cancer Associated Thrombosis. She has not received an honorarium for this presentation. Thrombosis Canada will be paying an honorarium to her institution – Ottawa Hospital Research Institute. | Disclosure only</q></details></li>
+<li id="src-form-21-261-0"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=261">ASH participant declaration, PDF p. 261</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>3/21/2021 | In October 2020 and January 2021, Dr. Siegal gave two educational presentations relevant to the content of the ASH guidelines: (1) Venous Thromboembolism after Hospitalization for COVID-19, Thrombosis-Canada VECTOR Annual Meeting, and (2) COVID-19 and Thrombosis, Best of Hematology Virtual Conference. Both presentations paid honorarium to her institution. | Disclosure only</q></details></li>
+<li id="src-form-21-261-1"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=261">ASH participant declaration, PDF p. 261</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>3/21/2021 | Dr. Siegal disclosed that she also gave educational presentations not relevant to the content of the ASH guidelines: 1.My Patient with AF had a Major Bleed on DOAC: What Now? Cardiology Update, McMaster University (Nov 7, 2020) 2.Emergency Reversal of DOAC Therapy: Current Evidence on Best Approaches Thrombosis and Hemostasis Society of North America (Oct 29, 2020) 3.Balancing and Managing: Clinical Pearls for DOAC Use, Northern Ontario Nurse Practitioner Virtual Event (March 5, 2021) 4.NOAC Related Bleeding: A Hematologist’s Perspective, Winter Webinar Series (Nov 25, 2020) 5.Treatment of Cancer Associated Thrombosis: Maximizing Benefit and Minimizing Harm (Feb 11, 2021) All presentations paid honorarium to her institution. | Disclosure only.</q></details></li>
+<li id="src-form-16-36-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=36">ASH participant declaration, PDF p. 36</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Dr. Cuker reports, “I have consulted for MingSight Pharmaceuticals for which I have received $1,250.00 in 2023.” | 4/18/2023 | Rob Kunkle, ASH Staff</q></details></li>
+<li id="src-form-16-55-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=55">ASH participant declaration, PDF p. 55</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Dr. Dane disclosed she developed continuing education materials for PTCE on acquired thrombotic thrombocytopenic purpura, which th she delivered on July 15 . This project is funded by Sanofi Genzyme through an educational grant; Dr. Dane disclosed that she received indirect payment from PTCE. | 8/16/2021 | Russell | Disclosure only</q></details></li>
+<li id="src-form-16-55-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=55">ASH participant declaration, PDF p. 55</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Dr. Dane disclosed she developed continuing education materials for PTCE on atypical hemolytic uremic syndrome, which she completed on 3/8/22. This project is funded by Alexion Pharmaceuticals through an educational grant; Dr. Dane disclosed that she received indirect payment from PTCE. | 3/30/2022 | Deion Smith, ASH Staff Dee Terrell, PhD, Ex Officio for the Guideline Oversight Subcommittee | Dr. Dane made this disclosure and confirmed all information in this form is correct.</q></details></li>
+<li id="src-form-16-56-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=56">ASH participant declaration, PDF p. 56</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Dr. Dane made three (3) disclosures: 1) In June of 2022, she participated in a PTCE live continuing education presentation on beta thalassemia which was funded by Bristol Myers Squibb. 2) In July of 2022, she was a peer reviewer for PTCE for a continuing education activity on paroxysmal nocturnal hemoglobinuria which was funded by an educational grant from Apellis Pharmaceuticals. 3) In September of 2022, she was a peer reviewer for a PTCE for a continuing education activity on sickle cell disease which was funded by an educational grant from Vertex Pharmaceuticals | September 19, 2022 | Deion Smith, ASH Staff | Disclosure only – indirect payments</q></details></li>
+<li id="src-form-16-74-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=74">ASH participant declaration, PDF p. 74</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Advisory board Pharmacosmos (1 day) October 2023 | 5/20/2024 | Brooks</q></details></li>
+<li id="src-form-16-124-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=124">ASH participant declaration, PDF p. 124</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Dr. Klok disclosed that he is the national coordinator and a member of the steering committee for an investigator- initiated industry-sponsored trial - the HI-PEITHO study, a RCT to compare EKOS treatment with conventional anticoagulation in patients with intermediate-high risk pulmonary embolism (COVID- 19 patients are excluded from the study). The trial in sponsored by Boston Scientific. | 8/11/2020 | Russell, Alexander | Disclosure only.</q></details></li>
+<li id="src-form-16-125-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=125">ASH participant declaration, PDF p. 125</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Dr. Klok disclosed he received an unrestricted research grant to support the ICHOM-VTE project, focused on establishing a core outcome set for patients with VTE. The funder is BSCI. | 1/20/2022 | Alexander | Disclosure only.</q></details></li>
+<li id="src-form-16-229-8"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=229">ASH participant declaration, PDF p. 229</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Dr. Sanfilippo disclosed she received direct payments of $1300 from Health Services Advisory Group for serving as Research Consultant on Risk factors for anticoagulant associated bleeding in July 2021. | 8/16/2021 | Russell, Terrell | Disclosure only</q></details></li>
+<li id="src-form-16-230-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=230">ASH participant declaration, PDF p. 230</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Dr. Sanfilippo disclosed she received indirect payment (funds were paid to her institution) from Sanofi for an education talk for the International VTE Safety Zone Program 2021. The title of the talk was “Cancer and VTE: From risk assessment to optimal pharmacological management of the patient” | 1/24/2022 | Alexander | Disclosure only</q></details></li>
+<li id="src-form-16-231-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=231">ASH participant declaration, PDF p. 231</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Dr. Sanfilippo disclosed that she was awarded an ASH Junior Faculty Scholar Award grant titled “Anticoagulation Therapy in Patients with Cancer-Associated Thrombosis, A Risk-Based Approach”. It was not related to the current guideline project and started on July 1, 2022. She also disclosed that she participated in an expert case review for Quinn Johnston that ended in June of 2022. She was paid $1125. | September 6, 2022 | Deion Smith, ASH Staff | Dr. Sanfilippo confirmed that all information in this form is correct.</q></details></li>
+<li id="src-form-16-268-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=268">ASH participant declaration, PDF pp. 268–269</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Dr. Siegal disclosed she gave educational presentations on unrelated topics, where indirect funding was received via her institution: • Duration of Anticoagulation for VTE and the Role of Thrombophilia Testing, Kuwait Thrombosis &amp; Hemostasis webinar Series 2021: Approach, Challenges and Updates (March 28, 2021) • Balancing and Managing: Clinical Pearls for DOAC Use in the Elderly (March 25, 2021) • Management of Anticoagulant-Related Bleeding , Kuwait Thrombosis &amp; Hemostasis webinar Series 2021: Approach, Challenges and Updates (March 20, 2021) | 8/12/2021 | Russell | Disclosure only</q></details></li>
+<li id="src-form-16-269-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=269">ASH participant declaration, PDF p. 269</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Dr. Siegal disclosed she gave educational presentations on related topics, where indirect funding was received via her institution: Anticoagulation for the prevention of thrombosis associated with COVID-19 and biomarker for patient monitoring/ COVID Virtual Event – Mexico (June 2, 2021) | 8/12/2021 | Russell | Disclosure only</q></details></li>
+<li id="src-form-16-271-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=271">ASH participant declaration, PDF pp. 271–272</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Dr. Siegal disclosed that she had given four educational presentations as outlined below. All honoraria was given to her research institute. Perioperative Anticoagulation: Stop in the Name of Blood Society for Hospital Medicine Annual Meeting, Presented on April 9, 2022 at Nashville, USA Treatment of Cancer-Associated Thrombosis: Maximizing Benefit and Minimizing Harm AACR Meeting, Presented on April 11 at New Orleans, USA Restarting Anticoagulation after Major Bleeding: Whether, When, How Niagara Thrombosis Service Education Day Presented virtually on June 22, Reduce, Reverse, Resume: A Multimodal Approach to DOAC Bleed Management, Presented to the Blood Club at the University of British Columbia on September 14 at Vancouver, BC, | 9/19/2022 | Deion Smith, ASH Staff | Dr. Siegal confirmed that all information in this form is correct.</q></details></li>
+<li id="src-form-16-272-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=272">ASH participant declaration, PDF p. 272</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>“All of these payments were made indirectly to my research institute (Ottawa Hospital Research Institute).” AstraZeneca ANDEXXA Regional Advisory Board Meeting (end date Dec 14 2022), $734.50 CAD | 5/10/23 | Claire Griffin, ASH Temporary Staff</q></details></li>
+<li id="src-form-16-272-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=272">ASH participant declaration, PDF pp. 272–273</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>“All of these payments were made indirectly to my research institute (Ottawa Hospital Research Institute).” AstraZeneca Consulting Fees (end date Jan 29, 2023), $3,450 CAD | 5/10/23 | Claire Griffin, ASH Temporary Staff</q></details></li>
+<li id="src-form-16-273-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=273">ASH participant declaration, PDF p. 273</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>“All of these payments were made indirectly to my research institute (Ottawa Hospital Research Institute).” AstraZeneca ANDEXXA Consultancy Meeting (end date Feb 6, 2023), $2,070 CAD | 5/10/23 | Claire Griffin, ASH Temporary Staff</q></details></li>
+<li id="src-form-16-273-3"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=273">ASH participant declaration, PDF p. 273</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>“All of these payments were made indirectly to my research institute (Ottawa Hospital Research Institute).” AstraZeneca Consulting Fees (end date Apr 31, 2023), $1,300 CAD | 5/10/23 | Claire Griffin, ASH Temporary Staff</q></details></li>
+<li id="src-form-16-273-4"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=273">ASH participant declaration, PDF p. 273</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>“All of these payments were made indirectly to my research institute (Ottawa Hospital Research Institute).” Servier DOAC Prescribing and Management of Bleeding (end date Feb 2, 2023), $2,260 | 5/10/23 | Claire Griffin, ASH Temporary Staff</q></details></li>
+<li id="src-form-16-273-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=273">ASH participant declaration, PDF p. 273</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>“All of these payments were made indirectly to my research institute (Ottawa Hospital Research Institute).” Servier Management of DOAC Related Bleeding (end date Apr 12, 2023), $2,260 | 5/10/23 | Claire Griffin, ASH Temporary Staff</q></details></li>
+<li id="src-form-16-289-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=289">ASH participant declaration, PDF p. 289</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Dr. Terrell disclosed she received direct payment from Sanofi for consulting on racial disparities in patients with TTP. | 1/27/2022 | Alexander, Pai | Disclosure only</q></details></li>
+<li id="src-form-16-306-9"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=306">ASH participant declaration, PDF pp. 306–307</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Disclosure | 10/19/2022 | Deion Smith, ASH Staff | On October 18, 2022, Dr. Tseng disclosed that he participated in an advisory board for Fresenius Kabi on October 3, 2022 and received honorarium of $1600.</q></details></li>
+<li id="src-form-16-307-5"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=307">ASH participant declaration, PDF p. 307</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Fresenius Kabi, Advisory Board (Elonox, Enoxaparin biosimilar), $1,600 CAD, October 2022 | 5/10/23 | Griffin, Dr. Terrell</q></details></li>
+<li id="src-form-16-307-2"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=307">ASH participant declaration, PDF p. 307</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Disclosure | 10/19/2022 | Deion Smith, ASH Staff | On October 18, 2022, Dr. Tseng disclosed that he participated in an advisory board for Pfizer on October 14, 2022 and received honorarium of $800.</q></details></li>
+<li id="src-form-16-307-7"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=307">ASH participant declaration, PDF p. 307</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Pfizer Pharmaceuticals, Speaker Fees (Monoferric, Iron isomaltoside), $2,000 CAD, April 2023 | 5/10/23 | Griffin, Dr. Terrell | Dr. Tseng created his own slides; Dr. Terrell confirmed that is permissible</q></details></li>
+<li id="src-form-16-307-8"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=307">ASH participant declaration, PDF pp. 307–308</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>Inari Medical, Advisory Board, end date Aug 2023, $1500 USD Pfizer Pharmaceuticals, Speakers Fee, end date Sept 2023, $1100 USD Pfizer Pharmaceuticals, Advisory Board, end date Sept 2023, $1500 USD | 3/20/2024 | Brooks</q></details></li>
 <li id="src-register-2-2019"><a href="https://openpaymentsdata.cms.gov/api/1/datastore/query/4e54dd6c-30f8-4f86-86a7-3c109a89528e/0?conditions%5B0%5D%5Bproperty%5D=covered_recipient_profile_id&amp;conditions%5B0%5D%5Bvalue%5D=66131&amp;conditions%5B0%5D%5Boperator%5D=%3D&amp;properties%5B0%5D=record_id&amp;properties%5B1%5D=covered_recipient_first_name&amp;properties%5B2%5D=covered_recipient_last_name&amp;properties%5B3%5D=recipient_city&amp;properties%5B4%5D=covered_recipient_specialty_1&amp;properties%5B5%5D=applicable_manufacturer_or_applicable_gpo_making_payment_name&amp;properties%5B6%5D=total_amount_of_payment_usdollars&amp;properties%5B7%5D=date_of_payment&amp;properties%5B8%5D=nature_of_payment_or_transfer_of_value&amp;properties%5B9%5D=third_party_payment_recipient_indicator&amp;properties%5B10%5D=third_party_equals_covered_recipient_indicator&amp;properties%5B11%5D=name_of_drug_or_biological_or_device_or_medical_supply_1&amp;properties%5B12%5D=name_of_drug_or_biological_or_device_or_medical_supply_2&amp;properties%5B13%5D=name_of_drug_or_biological_or_device_or_medical_supply_3&amp;properties%5B14%5D=name_of_drug_or_biological_or_device_or_medical_supply_4&amp;properties%5B15%5D=name_of_drug_or_biological_or_device_or_medical_supply_5&amp;limit=500">CMS general payments, 2019, Adam Cuker (includes payment record numbers)</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read source record (1)</summary>The payment register says:<dl class="guideline-source-record"><dt data-field="record_id">Record identifier</dt><dd>672338599</dd><dt data-field="covered_recipient_first_name">Recipient first name</dt><dd>ADAM</dd><dt data-field="covered_recipient_last_name">Recipient last name</dt><dd>CUKER</dd><dt data-field="recipient_city">Recipient city</dt><dd>PHILADELPHIA</dd><dt data-field="covered_recipient_specialty_1">Recipient specialty</dt><dd>Allopathic &amp; Osteopathic Physicians|Internal Medicine|Hematology &amp; Oncology</dd><dt data-field="applicable_manufacturer_or_applicable_gpo_making_payment_name">Company reporting the payment</dt><dd>PFIZER INC.</dd><dt data-field="total_amount_of_payment_usdollars">Amount in US dollars</dt><dd>12.75</dd><dt data-field="date_of_payment">Payment date</dt><dd>03/15/2019</dd><dt data-field="nature_of_payment_or_transfer_of_value">Type of payment or benefit</dt><dd>Education</dd><dt data-field="third_party_payment_recipient_indicator">Third-party recipient indicator</dt><dd>No Third Party Payment</dd><dt data-field="third_party_equals_covered_recipient_indicator">Third party is the listed recipient</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_1">Product 1</dt><dd>XYNTHA</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_2">Product 2</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_3">Product 3</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_4">Product 4</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_5">Product 5</dt><dd>Empty field</dd></dl></details></li>
 <li id="src-register-2-2020"><a href="https://openpaymentsdata.cms.gov/api/1/datastore/query/a08c4b30-5cf3-4948-ad40-36f404619019/0?conditions%5B0%5D%5Bproperty%5D=covered_recipient_npi&amp;conditions%5B0%5D%5Bvalue%5D=1457414625&amp;conditions%5B0%5D%5Boperator%5D=%3D&amp;properties%5B0%5D=record_id&amp;properties%5B1%5D=covered_recipient_first_name&amp;properties%5B2%5D=covered_recipient_last_name&amp;properties%5B3%5D=recipient_city&amp;properties%5B4%5D=covered_recipient_specialty_1&amp;properties%5B5%5D=applicable_manufacturer_or_applicable_gpo_making_payment_name&amp;properties%5B6%5D=total_amount_of_payment_usdollars&amp;properties%5B7%5D=date_of_payment&amp;properties%5B8%5D=nature_of_payment_or_transfer_of_value&amp;properties%5B9%5D=third_party_payment_recipient_indicator&amp;properties%5B10%5D=third_party_equals_covered_recipient_indicator&amp;properties%5B11%5D=name_of_drug_or_biological_or_device_or_medical_supply_1&amp;properties%5B12%5D=name_of_drug_or_biological_or_device_or_medical_supply_2&amp;properties%5B13%5D=name_of_drug_or_biological_or_device_or_medical_supply_3&amp;properties%5B14%5D=name_of_drug_or_biological_or_device_or_medical_supply_4&amp;properties%5B15%5D=name_of_drug_or_biological_or_device_or_medical_supply_5&amp;limit=500">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read source records (4)</summary>The payment register says:<dl class="guideline-source-record"><dt data-field="record_id">Record identifier</dt><dd>744802679</dd><dt data-field="covered_recipient_first_name">Recipient first name</dt><dd>ADAM</dd><dt data-field="covered_recipient_last_name">Recipient last name</dt><dd>CUKER</dd><dt data-field="recipient_city">Recipient city</dt><dd>PHILADELPHIA</dd><dt data-field="covered_recipient_specialty_1">Recipient specialty</dt><dd>Allopathic &amp; Osteopathic Physicians|Internal Medicine|Hematology</dd><dt data-field="applicable_manufacturer_or_applicable_gpo_making_payment_name">Company reporting the payment</dt><dd>Novo Nordisk Inc</dd><dt data-field="total_amount_of_payment_usdollars">Amount in US dollars</dt><dd>500.81</dd><dt data-field="date_of_payment">Payment date</dt><dd>01/27/2020</dd><dt data-field="nature_of_payment_or_transfer_of_value">Type of payment or benefit</dt><dd>Grant</dd><dt data-field="third_party_payment_recipient_indicator">Third-party recipient indicator</dt><dd>No Third Party Payment</dd><dt data-field="third_party_equals_covered_recipient_indicator">Third party is the listed recipient</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_1">Product 1</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_2">Product 2</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_3">Product 3</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_4">Product 4</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_5">Product 5</dt><dd>Empty field</dd></dl><dl class="guideline-source-record"><dt data-field="record_id">Record identifier</dt><dd>725667767</dd><dt data-field="covered_recipient_first_name">Recipient first name</dt><dd>ADAM</dd><dt data-field="covered_recipient_last_name">Recipient last name</dt><dd>CUKER</dd><dt data-field="recipient_city">Recipient city</dt><dd>PHILADELPHIA</dd><dt data-field="covered_recipient_specialty_1">Recipient specialty</dt><dd>Allopathic &amp; Osteopathic Physicians|Internal Medicine|Hematology</dd><dt data-field="applicable_manufacturer_or_applicable_gpo_making_payment_name">Company reporting the payment</dt><dd>Novartis Pharmaceuticals Corporation</dd><dt data-field="total_amount_of_payment_usdollars">Amount in US dollars</dt><dd>111.28</dd><dt data-field="date_of_payment">Payment date</dt><dd>06/12/2020</dd><dt data-field="nature_of_payment_or_transfer_of_value">Type of payment or benefit</dt><dd>Compensation for services other than consulting, including serving as faculty or as a speaker at a venue other than a continuing education program</dd><dt data-field="third_party_payment_recipient_indicator">Third-party recipient indicator</dt><dd>No Third Party Payment</dd><dt data-field="third_party_equals_covered_recipient_indicator">Third party is the listed recipient</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_1">Product 1</dt><dd>PROMACTA</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_2">Product 2</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_3">Product 3</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_4">Product 4</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_5">Product 5</dt><dd>Empty field</dd></dl><dl class="guideline-source-record"><dt data-field="record_id">Record identifier</dt><dd>748311219</dd><dt data-field="covered_recipient_first_name">Recipient first name</dt><dd>ADAM</dd><dt data-field="covered_recipient_last_name">Recipient last name</dt><dd>CUKER</dd><dt data-field="recipient_city">Recipient city</dt><dd>PHILADELPHIA</dd><dt data-field="covered_recipient_specialty_1">Recipient specialty</dt><dd>Allopathic &amp; Osteopathic Physicians|Internal Medicine|Hematology &amp; Oncology</dd><dt data-field="applicable_manufacturer_or_applicable_gpo_making_payment_name">Company reporting the payment</dt><dd>CSL Behring</dd><dt data-field="total_amount_of_payment_usdollars">Amount in US dollars</dt><dd>4809.32</dd><dt data-field="date_of_payment">Payment date</dt><dd>12/16/2020</dd><dt data-field="nature_of_payment_or_transfer_of_value">Type of payment or benefit</dt><dd>Compensation for services other than consulting, including serving as faculty or as a speaker at a venue other than a continuing education program</dd><dt data-field="third_party_payment_recipient_indicator">Third-party recipient indicator</dt><dd>No Third Party Payment</dd><dt data-field="third_party_equals_covered_recipient_indicator">Third party is the listed recipient</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_1">Product 1</dt><dd>Kcentra</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_2">Product 2</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_3">Product 3</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_4">Product 4</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_5">Product 5</dt><dd>Empty field</dd></dl><dl class="guideline-source-record"><dt data-field="record_id">Record identifier</dt><dd>728969749</dd><dt data-field="covered_recipient_first_name">Recipient first name</dt><dd>ADAM</dd><dt data-field="covered_recipient_last_name">Recipient last name</dt><dd>CUKER</dd><dt data-field="recipient_city">Recipient city</dt><dd>PHILADELPHIA</dd><dt data-field="covered_recipient_specialty_1">Recipient specialty</dt><dd>Allopathic &amp; Osteopathic Physicians|Internal Medicine|Hematology &amp; Oncology</dd><dt data-field="applicable_manufacturer_or_applicable_gpo_making_payment_name">Company reporting the payment</dt><dd>CSL Behring</dd><dt data-field="total_amount_of_payment_usdollars">Amount in US dollars</dt><dd>55.00</dd><dt data-field="date_of_payment">Payment date</dt><dd>09/23/2020</dd><dt data-field="nature_of_payment_or_transfer_of_value">Type of payment or benefit</dt><dd>Education</dd><dt data-field="third_party_payment_recipient_indicator">Third-party recipient indicator</dt><dd>No Third Party Payment</dd><dt data-field="third_party_equals_covered_recipient_indicator">Third party is the listed recipient</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_1">Product 1</dt><dd>Idelvion</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_2">Product 2</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_3">Product 3</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_4">Product 4</dt><dd>Empty field</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_5">Product 5</dt><dd>Empty field</dd></dl></details></li>
 <li id="src-label-kcentra"><a href="https://api.fda.gov/drug/label.json?search=openfda.brand_name%3A%22Kcentra%22&amp;limit=1">FDA label for Kcentra, indications and usage</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>1 INDICATIONS AND USAGE KCENTRA, (Prothrombin Complex Concentrate (Human)), is a blood coagulation factor replacement product indicated for the urgent reversal of acquired coagulation factor deficiency induced by Vitamin K antagonist (VKA, e.g., warfarin) therapy in adult patients with: acute major bleeding or need for an urgent surgery/invasive procedure.</q></details></li>
@@ -4478,8 +4983,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li id="src-archive-2018-615394953"><a href="https://download.cms.gov/openpayments/PGYR2018_P01302025_01212025.zip">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 615394953; professional payment fields projected from the row</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read source record (1)</summary>The payment register says:<dl class="guideline-source-record"><dt data-field="Record_ID">Record identifier</dt><dd>615394953</dd><dt data-field="Covered_Recipient_First_Name">Recipient first name</dt><dd>KRISTEN</dd><dt data-field="Covered_Recipient_Middle_Name">Recipient middle name</dt><dd>MARIE</dd><dt data-field="Covered_Recipient_Last_Name">Recipient last name</dt><dd>SANFILIPPO</dd><dt data-field="Covered_Recipient_NPI">Recipient professional identifier</dt><dd>1528252483</dd><dt data-field="Covered_Recipient_Specialty_1">Recipient specialty</dt><dd>Allopathic &amp; Osteopathic Physicians|Internal Medicine|Hematology</dd><dt data-field="Recipient_City">Recipient city</dt><dd>SAINT LOUIS</dd><dt data-field="Recipient_State">Recipient state</dt><dd>MO</dd><dt data-field="Applicable_Manufacturer_or_Applicable_GPO_Making_Payment_Name">Company reporting the payment</dt><dd>CSL Behring</dd><dt data-field="Total_Amount_of_Payment_USDollars">Amount in US dollars</dt><dd>77.52</dd><dt data-field="Date_of_Payment">Payment date</dt><dd>03/08/2018</dd><dt data-field="Nature_of_Payment_or_Transfer_of_Value">Type of payment or benefit</dt><dd>Food and Beverage</dd><dt data-field="Third_Party_Payment_Recipient_Indicator">Third-party recipient indicator</dt><dd>No Third Party Payment</dd><dt data-field="Third_Party_Equals_Covered_Recipient_Indicator">Third party is the listed recipient</dt><dd>Empty field</dd><dt data-field="Name_of_Drug_or_Biological_or_Device_or_Medical_Supply_1">Product 1</dt><dd>Afstyla</dd><dt data-field="Name_of_Drug_or_Biological_or_Device_or_Medical_Supply_2">Product 2</dt><dd>Empty field</dd><dt data-field="Name_of_Drug_or_Biological_or_Device_or_Medical_Supply_3">Product 3</dt><dd>Empty field</dd><dt data-field="Name_of_Drug_or_Biological_or_Device_or_Medical_Supply_4">Product 4</dt><dd>Empty field</dd><dt data-field="Name_of_Drug_or_Biological_or_Device_or_Medical_Supply_5">Product 5</dt><dd>Empty field</dd></dl></details></li>
 <li id="src-archive-2018-618245407"><a href="https://download.cms.gov/openpayments/PGYR2018_P01302025_01212025.zip">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 618245407; professional payment fields projected from the row</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read source record (1)</summary>The payment register says:<dl class="guideline-source-record"><dt data-field="Record_ID">Record identifier</dt><dd>618245407</dd><dt data-field="Covered_Recipient_First_Name">Recipient first name</dt><dd>KRISTEN</dd><dt data-field="Covered_Recipient_Middle_Name">Recipient middle name</dt><dd>Empty field</dd><dt data-field="Covered_Recipient_Last_Name">Recipient last name</dt><dd>SANFILIPPO</dd><dt data-field="Covered_Recipient_NPI">Recipient professional identifier</dt><dd>1528252483</dd><dt data-field="Covered_Recipient_Specialty_1">Recipient specialty</dt><dd>Allopathic &amp; Osteopathic Physicians|Internal Medicine|Hematology</dd><dt data-field="Recipient_City">Recipient city</dt><dd>SAINT LOUIS</dd><dt data-field="Recipient_State">Recipient state</dt><dd>MO</dd><dt data-field="Applicable_Manufacturer_or_Applicable_GPO_Making_Payment_Name">Company reporting the payment</dt><dd>Novartis Pharmaceuticals Corporation</dd><dt data-field="Total_Amount_of_Payment_USDollars">Amount in US dollars</dt><dd>13.86</dd><dt data-field="Date_of_Payment">Payment date</dt><dd>08/06/2018</dd><dt data-field="Nature_of_Payment_or_Transfer_of_Value">Type of payment or benefit</dt><dd>Food and Beverage</dd><dt data-field="Third_Party_Payment_Recipient_Indicator">Third-party recipient indicator</dt><dd>No Third Party Payment</dd><dt data-field="Third_Party_Equals_Covered_Recipient_Indicator">Third party is the listed recipient</dt><dd>Empty field</dd><dt data-field="Name_of_Drug_or_Biological_or_Device_or_Medical_Supply_1">Product 1</dt><dd>ENTRESTO</dd><dt data-field="Name_of_Drug_or_Biological_or_Device_or_Medical_Supply_2">Product 2</dt><dd>Empty field</dd><dt data-field="Name_of_Drug_or_Biological_or_Device_or_Medical_Supply_3">Product 3</dt><dd>Empty field</dd><dt data-field="Name_of_Drug_or_Biological_or_Device_or_Medical_Supply_4">Product 4</dt><dd>Empty field</dd><dt data-field="Name_of_Drug_or_Biological_or_Device_or_Medical_Supply_5">Product 5</dt><dd>Empty field</dd></dl></details></li>
 <li id="src-archive-2018-618245409"><a href="https://download.cms.gov/openpayments/PGYR2018_P01302025_01212025.zip">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 618245409; professional payment fields projected from the row</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read source record (1)</summary>The payment register says:<dl class="guideline-source-record"><dt data-field="Record_ID">Record identifier</dt><dd>618245409</dd><dt data-field="Covered_Recipient_First_Name">Recipient first name</dt><dd>KRISTEN</dd><dt data-field="Covered_Recipient_Middle_Name">Recipient middle name</dt><dd>Empty field</dd><dt data-field="Covered_Recipient_Last_Name">Recipient last name</dt><dd>SANFILIPPO</dd><dt data-field="Covered_Recipient_NPI">Recipient professional identifier</dt><dd>1528252483</dd><dt data-field="Covered_Recipient_Specialty_1">Recipient specialty</dt><dd>Allopathic &amp; Osteopathic Physicians|Internal Medicine|Hematology</dd><dt data-field="Recipient_City">Recipient city</dt><dd>SAINT LOUIS</dd><dt data-field="Recipient_State">Recipient state</dt><dd>MO</dd><dt data-field="Applicable_Manufacturer_or_Applicable_GPO_Making_Payment_Name">Company reporting the payment</dt><dd>Novartis Pharmaceuticals Corporation</dd><dt data-field="Total_Amount_of_Payment_USDollars">Amount in US dollars</dt><dd>14.12</dd><dt data-field="Date_of_Payment">Payment date</dt><dd>08/22/2018</dd><dt data-field="Nature_of_Payment_or_Transfer_of_Value">Type of payment or benefit</dt><dd>Food and Beverage</dd><dt data-field="Third_Party_Payment_Recipient_Indicator">Third-party recipient indicator</dt><dd>No Third Party Payment</dd><dt data-field="Third_Party_Equals_Covered_Recipient_Indicator">Third party is the listed recipient</dt><dd>Empty field</dd><dt data-field="Name_of_Drug_or_Biological_or_Device_or_Medical_Supply_1">Product 1</dt><dd>ENTRESTO</dd><dt data-field="Name_of_Drug_or_Biological_or_Device_or_Medical_Supply_2">Product 2</dt><dd>Empty field</dd><dt data-field="Name_of_Drug_or_Biological_or_Device_or_Medical_Supply_3">Product 3</dt><dd>Empty field</dd><dt data-field="Name_of_Drug_or_Biological_or_Device_or_Medical_Supply_4">Product 4</dt><dd>Empty field</dd><dt data-field="Name_of_Drug_or_Biological_or_Device_or_Medical_Supply_5">Product 5</dt><dd>Empty field</dd></dl></details></li>
-<li id="src-narrative-42"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=42">Participant form, PDF p. 42</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>I serve as a paid consultant for Synergy CRO, a clinical research organization that specializes in safety monitoring and pharmacovigilance for clinical trials. I do not consider this a direct conflict because the company does not develop, produce, market, or distribute drugs, devices, services, or therapies used to diagnose, treat, monitor, manage, or alleviate health conditions.</q></details></li>
-<li id="src-narrative-73"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=73">Participant form, PDF p. 73</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>I am the recipient of the 2017 HTRS DREAM award which is sponsored by ATHN (American Thrombosis and Hemostasis Network) and Takeda.</q></details></li>
+<li id="src-narrative-42"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=42">Participant form, PDF p. 42</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>I serve as a paid consultant for Synergy CRO, a clinical research organization that specializes in safety monitoring and pharmacovigilance for clinical trials. I do not consider this a direct conflict because the company does not develop, produce, market, or distribute drugs, devices, services, or therapies used to diagnose, treat, monitor, manage, or alleviate health conditions.</q></details></li>
+<li id="src-narrative-73"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/advancesADV2021005493C-suppl4.pdf#page=73">Participant form, PDF p. 73</a> · Listed in an official index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The form says: <q>I am the recipient of the 2017 HTRS DREAM award which is sponsored by ATHN (American Thrombosis and Hemostasis Network) and Takeda.</q></details></li>
 <li id="src-dutch-retention"><a href="https://www.transparantieregister.nl/veelgestelde-vragen/">Veelgestelde vragen, retention</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Na drie jaar worden de gegevens uit het register verwijderd.</q></details></li>
 <li id="src-swiss-retention"><a href="https://www.scienceindustries.ch/en/services/416/disclosure-obligation">Key figures by company and calendar year</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Below, the key figures are listed pertaining to the disclosure of cooperation payments in Switzerland for the individual signatory companies of the PCC over the last three years:</q></details></li>
-<li id="src-original-panel"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC7869684.1/PMC7869684.1.pdf#page=6">Original guideline, PDF p. 6, panel formation</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>composed the guideline panel</q></details></li></ul>
+<li id="src-original-panel"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC7869684.1/PMC7869684.1.pdf#page=6">Original guideline, PDF p. 6, panel formation</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>composed the guideline panel</q></details></li></ul>

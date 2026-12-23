@@ -6679,6 +6679,31 @@
           "prior",
           "trials"
         ]
+      },
+      {
+        "text": "Prior role or text was recorded, but direction on the exact recommendation was not established: Co-authored COVID-19 anticoagulation guidance. The row does not specify a prior position on intermediate dosing.",
+        "refs": [
+          "form-21-41-1",
+          "form-21-33-2"
+        ]
+      },
+      {
+        "text": "Prior role or text was recorded, but direction on the exact recommendation was not established: Was an author of a guidance document by the Dutch internist society on management of COVID-19 coagulopathy (published April 2020), which states that thrombosis prophylaxis should be offered to all patients admitted to the hospital with or because of COVID-19 and that high-intensity prophylaxis may be considered in patients admitted to an ICU because of or with COVID-19.",
+        "refs": [
+          "form-21-137-2"
+        ]
+      },
+      {
+        "text": "Prior role or text was recorded, but direction on the exact recommendation was not established: Working group member for institutional anticoagulation dosing guidance in COVID-19; this row does not specify the direction on 1a.",
+        "refs": [
+          "form-21-160-1"
+        ]
+      },
+      {
+        "text": "Prior role or text was recorded, but direction on the exact recommendation was not established: Co-wrote institutional guidelines for COVID coagulopathy at WUSTL.",
+        "refs": [
+          "form-21-227-9"
+        ]
       }
     ],
     "notChecked": [
