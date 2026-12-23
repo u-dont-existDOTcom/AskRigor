@@ -4,7 +4,7 @@ import type { CHECKS, GuidelineEntry } from "./entry.js";
 const PANEL = "The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision.";
 const PAYMENT = "A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. A missing record does not show that no one was paid.";
 export const ABOUT = "AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. " + PANEL + " " + PAYMENT;
-export const LIST_ABOUT = "Each page looks at one recommendation. AskRigor checks how it was made, without judging whether you should follow it. " + PANEL + " " + PAYMENT;
+export const LIST_ABOUT = "Each page looks at one recommendation. AskRigor checks how it was made, without judging the advice or telling you whether to follow it. " + PANEL + " " + PAYMENT;
 export const LIST_TWELVE = "The first two statements are true if no member received a personal payment during the years they had to report and no member helped run or fund a study the panel used as direct evidence. The other checks cover who the advice is for, the search for studies, benefits and harms, confidence in the evidence, patients’ priorities, reported payments, voting, funding, outside review and plans to update the advice.";
 export const LINK_NOTE = "A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.";
 export const UNKNOWN = "Can't tell from what was published";

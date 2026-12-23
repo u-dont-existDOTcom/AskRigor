@@ -309,6 +309,7 @@ describe("the words and payment lists readers see", () => {
       expect(list.slice(list.indexOf("<article>"), list.indexOf("</article>"))).toContain("<strong>" + selected + "</strong>");
       expect(index).toContain("**" + selected.replace("&#39;", "'") + "**");
       for (const page of [list, index]) {
+        expect(page).toContain("without judging the advice or telling you whether to follow it.");
         expect(page).toContain("no member received a personal payment");
         expect(page).toContain("no member helped run or fund a study the panel used as direct evidence");
       }
