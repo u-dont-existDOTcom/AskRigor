@@ -45,7 +45,7 @@ export const CONVERSATION_LEARNING_FIELD = "conversation_learning";
 export const LEARNING_OFFER_FIELD = "learning_offer";
 export const LEARNING_OFFER_VERSION = "v2";
 
-/** Only the current form offers this choice. Leaving the box unchecked records an explicit opt-out.
+/** Only the current form offers this choice. An accepted form without a tick records the choice as off.
  * A legacy form never enables learning or changes a previously saved choice. */
 export function conversationLearningFromNoticeForm(form: URLSearchParams): boolean | undefined {
   const offers = form.getAll(LEARNING_OFFER_FIELD);

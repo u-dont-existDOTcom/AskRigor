@@ -800,4 +800,8 @@ it.each(["privacy", "terms"])("explains the independent follow-up choice in %s",
     "https://askrigor.com/atlas/account#conversation-learning", "turning", "expiry"]) {
     expect(page.toLowerCase()).toContain(term.toLowerCase());
   }
+  expect(page).not.toContain("By leaving this option on when you accept, or turning it on later");
+  if (name === "terms") {
+    expect(page).toContain("By ticking this option when you accept, or turning it on later");
+  }
 });
