@@ -1,3 +1,19 @@
+/** Request-local relevant-delivery pilot. Do not contradict the selector
+ * with the legacy instruction to load further parent sections. */
+export function relevantFullProtocolInspect(withCore: boolean, plain: boolean): string {
+  const startup = withCore
+    ? 'read HRP’s core as register_plain_answer directs, and load HRP’s index (section "index") if not held. '
+    : 'load HRP’s index and core (section "index", then "core") if not held. ';
+  const selection = 'Load Universal core if not held. Use load_protocol section "select" for the guide, then "select,@need,..." for both protocols. ' +
+    'Load every planned entry and page before the relevant step. Select individual rules, not parent sections; use "whole,SectionName" only when a mandatory workflow requires every rule. ' +
+    'Never omit section; parent names identify scope, not a direction to load a whole module. ';
+  const execution = "Do every applicable step AskRigor's results name, in order, skipping or shortening none. ";
+  return plain
+    ? PLAIN_OPENING + "the following scoped protocol delivery after registering the plain answer and before the first search: " +
+      startup + selection + execution + PLAIN_RESEARCH_DEPTH
+    : INSPECT_OPENING + startup + selection + execution + RESEARCH_DEPTH_GUIDANCE;
+}
+
 /**
  * W55 point 4 (owner answer 493): the bracket's form, said by every text that asks for a source's reading: one short
  * bracket right after the source's name, where the answer first uses it as evidence, with one invented example; a
@@ -72,6 +88,11 @@ export const FULL_PROTOCOL_GEMINI = "AskRigor: follow every step of the AskRigor
   'action first; then call load_protocol (protocol "hrp") now for whichever of section "index" and section "core" this ' +
   "conversation does not hold yet, index first. Load each further section the question needs before the step that " +
   "uses it (HRP ProtocolExecutionAndComplianceGate), and only those. " + RESEARCH_DEPTH_GUIDANCE;
+
+export const RELEVANT_PROTOCOL_GEMINI = "AskRigor: follow every applicable protocol step precisely; give urgent action first. " +
+  'Load the signed-in HRP index (section "index") and narrow cores if not held. Use section "select" and then "select,@need,..." for both protocols. ' +
+  'Load each returned individual rule and continuation before its step. Never omit section or load parent sections by default; use "whole,SectionName" only for a fully triggered mandatory workflow. ' +
+  RESEARCH_DEPTH_GUIDANCE;
 
 // The sense check adds this direction only where its switch holds for the account (ASKRIGOR_SENSE_CHECK).
 export const SENSE_CHECK_FIX_LINE = "Fix each confirmed item or dispute it with a reason. Preserve meaning; a correct answer need not change. " +

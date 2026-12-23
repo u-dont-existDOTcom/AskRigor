@@ -1,4 +1,5 @@
-import { chooseElement, deliverySnapshot, selectionGuide, selectionPlan, selectionRequest, selectionStartupGuide } from "./protocol-delivery.js";
+import { chooseElement, crossProtocolSelectionReminder, deliverySnapshot, directIndividualLoadIssue, resolveNamedElements, selectionGuide, selectionPlan, selectionRequest, selectionStartupGuide, wholeWorkflowName } from "./protocol-delivery.js";
+import { atomicParent, atomicRuleMenu } from "./protocol-atomic-ranges.js";
 import { leanPublication } from "./lean-tool-catalog.js";
 import { registerForumTools } from "./forum-tools.js";
 import { noteCrossrefSearchStatus, notePubmedFallbackFailure, textOnlyToolFailure, withObservedToolResult } from "./research-error-log-attempts.js";
@@ -34,7 +35,7 @@ import {
 import { meaningJudgeBundle, meaningJudgeFromEnv, type MeaningJudge } from "./meaning-judge.js";
 import { researchPlannerFromEnv, type ResearchPlanner } from "./research-planner.js";
 import type { ResearchLane } from "./research-steering.js";
-import { FULL_PROTOCOL_GEMINI } from "./full-protocol.js";
+import { FULL_PROTOCOL_GEMINI, RELEVANT_PROTOCOL_GEMINI } from "./full-protocol.js";
 import { OTHER_PROVIDERS_RULE, protocolNextPageSentence, protocolPageSentence, UNIVERSAL_VOICE }
   from "./plain-guidance.js";
 import { asksServerReading, checkSense, NO_SERVER_READER, senseCheckHoldsFor, senseCheckText,
@@ -94,8 +95,6 @@ import {
 import {
   getProtocolManifest,
   loadProtocol,
-  protocolNamedElements,
-  protocolRuleMenu,
   protocolTextPage,
   verifyProtocolIntegrity,
   type ProtocolElement,
@@ -514,7 +513,7 @@ function protocolParts(
   request: string
 ): undefined | { parts: ProtocolPart[] } | { code: string; message: string } {
   if (request !== PROTOCOL_CORE_SECTION && (!request.includes(",") || sections.some(({ name }) => name === request) ||
-      protocolNamedElements(text, request).length > 0)) return undefined;
+      resolveNamedElements(text, request).length > 0)) return undefined;
   const names = new Set(request.split(",").map((entry) => entry.trim()).filter((entry) => entry !== ""));
   if (names.size === 0) return { code: "protocol_request_invalid", message: "Give one or more section names." };
   const parts: ProtocolPart[] = [];
@@ -535,7 +534,7 @@ function protocolParts(
       parts.push({ label: name, byte_start: target.byte_start, byte_end_exclusive: target.byte_end_exclusive });
       continue;
     }
-    const named = protocolNamedElements(text, name);
+    const named = resolveNamedElements(text, name);
     const element = chooseElement(named);
     if (element !== undefined) {
       parts.push({ label: `${element.tag} ${name}`, byte_start: element.byte_start, byte_end_exclusive: element.byte_end_exclusive });
@@ -615,7 +614,8 @@ export async function currentHrpCore(relevantInstructions = false): Promise<HrpC
       version: snapshot.manifest.version,
       sha256: core.sha256,
       sections: core.names,
-      furtherSections: snapshot.sections.filter((section) => section.runtime && !section.core).map(({ name }) => name),
+      furtherSections: snapshot.sections.filter((section) => section.runtime && !section.core &&
+        (!relevantInstructions || atomicParent("hrp", section.name) === undefined)).map(({ name }) => name),
       text: core.bytes.toString("utf8"),
       ...(relevantInstructions ? { relevantInstructions } : {}),
     };
@@ -1419,7 +1419,8 @@ function defineResearchOperations(
         return successfulToolResult(
           `Running versions: HRP ${running_versions.hrp}, Universal ${running_versions.universal}, build ${running_versions.build}. Protocol manifest: ${manifest.name} ${manifest.version} (${manifest.revisionDate}); SHA-256 ${manifest.sha256}.` +
             (connection === undefined ? "" : ` ${researchConnectionSummary(connection)}`) +
-            (notice === undefined ? "" : ` ${notice}`),
+            (notice === undefined ? "" : ` ${notice}`) +
+            (options.relevantInstructions === true ? " " + selectionStartupGuide() : ""),
           { contract: FINALIZE_RESEARCH_CONTRACT, running_versions, ok: true, protocol, manifest, ...(connection === undefined ? {} : { connection }) }
         );
       } catch (error) {
@@ -1474,6 +1475,11 @@ function defineResearchOperations(
         if (page !== undefined && (!Number.isInteger(page) || page < 1)) {
           return protocolRequestError(protocol, "protocol_page_out_of_range", "Pages are whole numbers from 1.");
         }
+        if (relevantInstructions && section === undefined) {
+          return protocolRequestError(protocol, "protocol_request_invalid",
+            'No instructions were loaded: specify section "index", then "core" if not held, and select the applicable individual rules. ' +
+            selectionStartupGuide());
+        }
         if (relevantInstructions && (section === "select" || section?.startsWith("select,"))) {
           if (page !== undefined && page !== 1) return protocolRequestError(protocol, "protocol_request_invalid", "One plan page.");
           if (section === "select") return successfulToolResult(selectionGuide(protocol),
@@ -1484,14 +1490,16 @@ function defineResearchOperations(
           }, section.slice("select,".length));
           if (result.error !== undefined) return protocolRequestError(protocol, "protocol_request_invalid", result.error);
           const guide = "Plan only. Keep the core. Call load_protocol for every entry and page. " +
-            "For coverage checks split each comma-separated list into individual names.";
+            "For coverage checks split each comma-separated list into individual names; for whole,SectionName use the section name.";
           return successfulToolResult(guide + " " + JSON.stringify(result.loads),
             { ok: true, protocol, manifest, loads: result.loads, selection_guide: guide });
         }
         const reminder = relevantInstructions && section === "core" ? selectionStartupGuide()
-          : relevantInstructions && section?.split(",").some((item) => ["@health", "@safe", "@absence"].includes(item.trim()))
-          ? 'This page covers one protocol. Use "select,@health" or "select,@safe" to check both protocols.' : undefined;
+          : relevantInstructions && section !== undefined ? crossProtocolSelectionReminder(protocol, section) : undefined;
         if (relevantInstructions && section !== undefined) section = selectionRequest(protocol, section);
+        if (!relevantInstructions && section?.includes("/")) {
+          return protocolRequestError(protocol, "protocol_section_not_found", "Use legacy exact section or rule names from the index.");
+        }
         if (relevantInstructions && (section === "rules" || section?.startsWith("rules,"))) {
           if (page !== undefined && page !== 1) return protocolRequestError(protocol, "protocol_request_invalid", "One rules page.");
           const selected = new Set(section.split(",").slice(1).map((name) => name.trim()));
@@ -1499,15 +1507,16 @@ function defineResearchOperations(
           if (selected.size && selected.size !== groups.length) {
             return protocolRequestError(protocol, "protocol_section_not_found", "Use runtime section names from the index.");
           }
-          const menu = protocolRuleMenu(snapshot.text);
+          const menu = atomicRuleMenu(protocol, snapshot.text);
           const index = groups.map(({ name, bytes, pages, core, runtime, sha256 }) => ({
             name, bytes, pages, core, runtime, sha256, summary: menu.get(name)?.join(", ") || "",
           })).filter(({ summary }) => summary.length || selected.size);
           (extra as ResearchOperationExtra | undefined)?.geminiProtocolPage?.({
             protocol, version: manifest.version, sha256: manifest.sha256, ranges: [],
           });
-          return successfulToolResult("Rule directory only. Each index summary lists individual rule or step names. " +
-            "Request applicable names separated by commas. An empty list means use the section itself if needed.",
+          return successfulToolResult("Rule directory only. Each index summary lists individual rule, step or check names. " +
+            "Request applicable names separated by commas. An empty list means use the section itself if needed. " +
+            'Use "whole,SectionName" only for a fully triggered mandatory workflow.',
             { ok: true, protocol, manifest, index });
         }
         if (section === PROTOCOL_INDEX_SECTION) {
@@ -1518,21 +1527,26 @@ function defineResearchOperations(
               "The index has one page."
             );
           }
-          const core = sections.filter((entry) => entry.core).map(({ name }) => name);
+          // Individual clauses remain available through the rule directory and exact
+          // loads. The index describes sections once, not each synthetic sub-range.
+          const indexed = relevantInstructions ? sections.filter(({ name }) => atomicParent(protocol, name) === undefined) : sections;
+          const core = indexed.filter((entry) => entry.core).map(({ name }) => name);
           (extra as ResearchOperationExtra | undefined)?.geminiProtocolPage?.({
             protocol, version: manifest.version, sha256: manifest.sha256, ranges: [],
           });
           return successfulToolResult(
-            `${manifest.name} ${manifest.version} index: ${sections.length} sections. ` +
+            `${manifest.name} ${manifest.version} index: ${indexed.length} sections. ` +
               `Load the core sections first: section "core" loads all of them (${core.join(", ")}) in one call. ` +
-              "Then load each runtime section your question needs before the step that uses it; names separated by " +
-              "commas load several in one call. Sections marked runtime: false are maintainer material." +
-              (relevantInstructions ? " " + selectionGuide(protocol) : ""),
+              (relevantInstructions ? "Then select applicable individual rules before the step that uses them. " +
+                "Parent section names identify scope, not a request to load all their rules. Sections marked runtime: false are maintainer material. " +
+                selectionGuide(protocol)
+                : "Then load each runtime section your question needs before the step that uses it; names separated by " +
+                "commas load several in one call. Sections marked runtime: false are maintainer material."),
             {
               ok: true,
               protocol,
               manifest,
-              index: sections.map(({ name, bytes, pages, core: isCore, runtime, summary, sha256 }) => ({
+              index: indexed.map(({ name, bytes, pages, core: isCore, runtime, summary, sha256 }) => ({
                 name,
                 bytes,
                 pages,
@@ -1545,6 +1559,25 @@ function defineResearchOperations(
               core_sections: core
             }
           );
+        }
+        // Enforce narrow delivery at the actual dev request, not only at
+        // optional plan creation. Ordinary/anonymous legacy requests are unchanged.
+        const explicitWhole = relevantInstructions && section !== undefined ? wholeWorkflowName(section) : undefined;
+        const explicitView = relevantInstructions && section === "view,full";
+        const continuationSection = explicitWhole !== undefined ? "whole," + explicitWhole
+          : explicitView ? "view,full" : undefined;
+        if (explicitWhole !== undefined) {
+          if (!sections.some((s) => s.name === explicitWhole && s.runtime && !s.core)) {
+            return protocolRequestError(protocol, "protocol_section_not_found", "Choose one runtime workflow section of this protocol.");
+          }
+          section = explicitWhole;
+        } else if (explicitView) {
+          // Complete canonical viewing remains possible only when explicitly
+          // requested, not as a default research instruction load.
+          section = undefined;
+        } else if (relevantInstructions && section !== undefined && section !== "core") {
+          const issue = directIndividualLoadIssue(protocol, snapshot, section);
+          if (issue !== undefined) return protocolRequestError(protocol, "protocol_request_invalid", issue);
         }
         const bytes = Buffer.from(snapshot.text, "utf8");
         const several = section === undefined ? undefined : protocolParts(manifest.name, snapshot.text, sections, section);
@@ -1603,7 +1636,7 @@ function defineResearchOperations(
         let element: ProtocolElement | undefined;
         let alsoNamed: ProtocolElement[] = [];
         if (section !== undefined && target === undefined) {
-          const named = protocolNamedElements(snapshot.text, section);
+          const named = resolveNamedElements(snapshot.text, section);
           element = chooseElement(named);
           if (element === undefined) {
             return named.length === 0
@@ -1654,9 +1687,9 @@ function defineResearchOperations(
           (plainGuidanceForCall(options, extra)
             ? protocolPageSentence(manifest.name, manifest.version, plainLabel, textPage.page, textPage.page_count,
               false) + (protocol === "universal" ? ` ${UNIVERSAL_VOICE}` : "") +
-              (textPage.complete ? "" : ` ${protocolNextPageSentence(textPage.page + 1, span !== undefined)}`)
+              (textPage.complete ? "" : ` ${protocolNextPageSentence(textPage.page + 1, span !== undefined || continuationSection !== undefined)}`)
             : `Loaded ${label}, page ${textPage.page} of ${textPage.page_count} (exact canonical bytes).` +
-              (textPage.complete ? "" : ` Call load_protocol again with page ${textPage.page + 1} to continue.`)) +
+              (textPage.complete ? "" : ` Call load_protocol again with ${continuationSection === undefined ? "" : 'section "' + continuationSection + '" and '}page ${textPage.page + 1} to continue.`)) +
             (reminder ? " " + reminder : "") +
             (alsoNamed.length === 0 ? "" : ` Also named ${section}: ${describeProtocolElements(alsoNamed)}.`),
           {
@@ -1665,7 +1698,8 @@ function defineResearchOperations(
             manifest,
             ...(reminder ? { selection_guide: reminder } : {}),
             scope: span === undefined ? "full" : "section",
-            ...(span === undefined ? {} : { section: target?.name ?? section }),
+            ...(continuationSection !== undefined ? { section: continuationSection }
+              : span === undefined ? {} : { section: target?.name ?? section }),
             page: textPage.page,
             page_count: textPage.page_count,
             ...(textPage.complete ? {} : { next_page: textPage.page + 1 }),
@@ -5977,7 +6011,7 @@ function withGeminiRun(tool: GeminiRunTool, execute: ResearchOperationHandler,
         const placeholder = geminiResultReceiptPlaceholder(evidenceFor(candidate, run === undefined ? started : run.expires - 1));
         if (placeholder.length > GEMINI_RECEIPT_MAX_LENGTH) return Infinity;
         const reminderBytes = candidate.isError !== true && geminiFullProtocolApplies(extra, options)
-          ? Buffer.byteLength(FULL_PROTOCOL_GEMINI, "utf8") : 0;
+          ? Buffer.byteLength(options.relevantInstructions === true ? RELEVANT_PROTOCOL_GEMINI : FULL_PROTOCOL_GEMINI, "utf8") : 0;
         return clientResultBytes(withGeminiReceipt(candidate, placeholder)) + reminderBytes;
       } });
     const body = result.structuredContent;
@@ -6021,7 +6055,7 @@ function withGeminiFullProtocol(execute: ResearchOperationHandler, options: Regi
   return async (input, extra) => {
     const result = await execute(input, extra);
     if (result.isError === true || !geminiFullProtocolApplies(extra, options)) return result;
-    return { ...result, content: [...result.content, { type: "text", text: FULL_PROTOCOL_GEMINI }] };
+    return { ...result, content: [...result.content, { type: "text", text: options.relevantInstructions === true ? RELEVANT_PROTOCOL_GEMINI : FULL_PROTOCOL_GEMINI }]  };
   };
 }
 

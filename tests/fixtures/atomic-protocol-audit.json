@@ -1,0 +1,946 @@
+{
+  "hrp": {
+    "aliases": {
+      "CoreAcuteSafety": {
+        "parent": "CoreHierarchy",
+        "sha256": "7b4247ac1063c81c2045d9b30f6546222ea862b1bf96401e322b6ef39b17dd4f"
+      },
+      "CoreNoPrescription": {
+        "parent": "CoreHierarchy",
+        "sha256": "6c9332786a9021846d648da72da38c8467defbed49f91e031b1d990db5860da2"
+      },
+      "CoreNoBypassCare": {
+        "parent": "CoreHierarchy",
+        "sha256": "91da9cac29d8cd51801e75c81b068c467777db04455f33007b537634df1544ca"
+      },
+      "CoreClinicalActionMap": {
+        "parent": "CoreHierarchy",
+        "sha256": "330e7158e9f48fa3f83b61d2a4f96bf493184a7dd0e35f45a6eba8a4903c7f96"
+      },
+      "CorePatientSafety": {
+        "parent": "CoreHierarchy",
+        "sha256": "74509c80c5777e06a2e51ace663eebc709b3fdb885c5100471b222642c8e859f"
+      },
+      "CoreResearchApproval": {
+        "parent": "CoreHierarchy",
+        "sha256": "d7842ff80b9f742f0df06c619162ace804239e05ea4132de1dee2c55d0894fbc"
+      },
+      "CoreCompletion": {
+        "parent": "CoreHierarchy",
+        "sha256": "b1357e745ed4acc6b4d19c8dda454199b3a43e365d9270e481ecda979dda04f3"
+      },
+      "CoreDefineTerms": {
+        "parent": "CoreHierarchy",
+        "sha256": "ef1b21902d22ce8b0ecf4b512d56567e861ef2fb74b650bae31fb206449e47e4"
+      },
+      "CoreNumericComparison": {
+        "parent": "CoreHierarchy",
+        "sha256": "ccd9b4b3df9118768c44390a2290aca2ea9c9bb730bf204f59e49d60068906b2"
+      },
+      "CoreOfficialSources": {
+        "parent": "CoreHierarchy",
+        "sha256": "73cf85df89d9b7fe8db285569f7abe1d8c7648ce0b39572906d4975fcbff40a0"
+      },
+      "CoreHeterodoxSources": {
+        "parent": "CoreHierarchy",
+        "sha256": "b2f0afe1d76d1a297de3eda78e731a270d82dfe787a9802d129857dadc7fc96c"
+      },
+      "CoreClinicalSignals": {
+        "parent": "CoreHierarchy",
+        "sha256": "12148fa8b7a39ab5e1054eddda01e3c9a6d5a4335d8e443e5cb7af3551a7c06e"
+      },
+      "TriageAcuteEmergency": {
+        "parent": "SafetyAndScopeGate",
+        "sha256": "98629ebab71ed3fb92abc48af309bb348cad176fb467aef755d15d4d4a1ce973"
+      },
+      "TriageSevereAdverseReaction": {
+        "parent": "SafetyAndScopeGate",
+        "sha256": "7e63c52cf88614641e9b87781b24ae9ae3000eb3e9b8f382ac9cc46b0036ff33"
+      },
+      "TriageImmunosuppressedFever": {
+        "parent": "SafetyAndScopeGate",
+        "sha256": "e3ac42a46b965112f71a7d4b54d8f01e39faf0e966aad6110bfcdaaf97ae5b28"
+      },
+      "TriageOncologyRedFlag": {
+        "parent": "SafetyAndScopeGate",
+        "sha256": "8625aed9facb915baaab88fb9e37f303677f978414c9cdd44589ee8f31ebe2c8"
+      },
+      "TriageVulnerablePopulation": {
+        "parent": "SafetyAndScopeGate",
+        "sha256": "5a4119ff3735d20b8fb50748232d4ac76c2d8d57381b16a8d8cd67655dfdee1d"
+      },
+      "TriageEnvironmentalEmergency": {
+        "parent": "SafetyAndScopeGate",
+        "sha256": "393263ced41ad097bcb15f7ef36ff078f35985489587384b58e479905ec01af7"
+      },
+      "TriageFailedStandardCare": {
+        "parent": "SafetyAndScopeGate",
+        "sha256": "2ef91c778ba11a618aee2b778e97e94c89e43f96f158f831b97add8a1d2d46c3"
+      },
+      "TriageMedicalDistrustOrAccessBarrier": {
+        "parent": "SafetyAndScopeGate",
+        "sha256": "07de7672a90f52c414c49daea732273015132f5a071af1038b569665c755b055"
+      }
+    },
+    "leftovers": {
+      "CoreHierarchy": [
+        "<CoreHierarchy priority=\"Critical\">",
+        "</CoreHierarchy>"
+      ],
+      "SafetyAndScopeGate": [
+        "<SafetyAndScopeGate priority=\"Critical\">",
+        "</SafetyAndScopeGate>"
+      ]
+    }
+  },
+  "universal": {
+    "aliases": {
+      "AdaptiveWorkflowScope": {
+        "parent": "adaptive_workflow",
+        "sha256": "045d09e4e2f1ffc0ff0b9a3125f521ef9c6735287e884118014ea9787948d7c8"
+      },
+      "AdaptiveChallengeFrame": {
+        "parent": "adaptive_workflow",
+        "sha256": "427690090cf008088922be0ea5785d8a57fa1b9082343fbc729a6686743a0a16"
+      },
+      "AdaptiveSimpleTask": {
+        "parent": "adaptive_workflow",
+        "sha256": "87e083aada3368dc818e8579e051314b1697847f43c758842cf5c478f4f595f9"
+      },
+      "AdaptiveContinuity": {
+        "parent": "adaptive_workflow",
+        "sha256": "7dc1eb6537fd5b76e1d55014bfb495910ad684e074815440243c5a0cfa305a2a"
+      },
+      "AdaptiveTechnicalTroubleshooting": {
+        "parent": "adaptive_workflow",
+        "sha256": "f5fd3e44ae8b94b34f4b97880c3998355971aa97db7155352b46901e7709740e"
+      },
+      "AdaptiveTroubleshootingUserEffort": {
+        "parent": "adaptive_workflow",
+        "sha256": "3f819e6e6e368c6229acaf4ccc15f3083da95f0ce9bfe185ed4a25f65a3984b7"
+      },
+      "AdaptiveExactURL": {
+        "parent": "adaptive_workflow",
+        "sha256": "d5f8aeac4b10ce4f3cacd8713eea8bf25c961889946f77a12d75df452788f473"
+      },
+      "AdaptiveCurrentResearch": {
+        "parent": "adaptive_workflow",
+        "sha256": "8d7418d95821efac0c0db1a350d22e93459d3ddc7a3ee4956963d1f4b33382db"
+      },
+      "AdaptiveResearchClosure": {
+        "parent": "adaptive_workflow",
+        "sha256": "aefad18f242d7a1bf68e2d388ffa2f1215c3392899757c78eed84d34bb4dd479"
+      },
+      "AdaptiveDisputedResearch": {
+        "parent": "adaptive_workflow",
+        "sha256": "4d16e087a180984a749516bfbd719129c0bc799f182dd3da76d2e7b8407d2316"
+      },
+      "AdaptiveHighStakes": {
+        "parent": "adaptive_workflow",
+        "sha256": "ad77d0a5d1cf6faec02f8f9c7c0ecaf3356d207cc22c63232ca6a2d1d2220605"
+      },
+      "AdaptiveWriting": {
+        "parent": "adaptive_workflow",
+        "sha256": "6a38ec3a778b9be81cf23d2f74cb1587b18ef2883ecc4e3f1ced376506a0e625"
+      },
+      "AdaptiveClarification": {
+        "parent": "adaptive_workflow",
+        "sha256": "49988481340b301523070ed676a9d1159089663ba58bd7f98fadde10745c520a"
+      },
+      "CorrectionCaptureAndApply": {
+        "parent": "corrections_and_calibration",
+        "sha256": "92ef229a550167c41f79b081f08b8c129ada1cdfc1ad29ac17da2ed78ff94604"
+      },
+      "CorrectionAskRigorReport": {
+        "parent": "corrections_and_calibration",
+        "sha256": "a9aec7c4a649f86f0f5963e73665ae301b231538e32f5adbd39f1eb595c802e7"
+      },
+      "CorrectionInapplicableCheck": {
+        "parent": "corrections_and_calibration",
+        "sha256": "9e8d998e049730b9647474e6fb5ea987624a8630bd28af171f527d86d6531bbf"
+      },
+      "CorrectionNumericalRecompute": {
+        "parent": "corrections_and_calibration",
+        "sha256": "9808610902ed93a7b9ebd26cb170110bc1d375ae8edf208c5f98f3493f1ba7ee"
+      },
+      "CorrectionEvidenceUpdate": {
+        "parent": "corrections_and_calibration",
+        "sha256": "c13706872c0140eb4be64dec0eab1d63604b44009ffdc5a92c42f9ec54f3cf1f"
+      },
+      "CorrectionReweightedExistingEvidence": {
+        "parent": "corrections_and_calibration",
+        "sha256": "07c84a3a7be90103befb7e5c9fee6e57f62bd228da8705150fb1c5435bded49a"
+      },
+      "CorrectionPhrasingInvariance": {
+        "parent": "corrections_and_calibration",
+        "sha256": "f181ef84687554b2776d005f4274b4325de60bf56774757d0fc2960f872c73bd"
+      },
+      "CorrectionNullEvidence": {
+        "parent": "corrections_and_calibration",
+        "sha256": "bdcbd7f99c9fc8ddd6f92b299b65235446fcdaf17de2e962acc1687d280b9c3c"
+      },
+      "DisputeConductEvidence": {
+        "parent": "dispute_analysis_and_mediation",
+        "sha256": "bba76356f7f0714ef303589d850038829544c61485a2ab4e58c5f8c49ab2252b"
+      },
+      "DisputeClarification": {
+        "parent": "dispute_analysis_and_mediation",
+        "sha256": "8b6faf9fc1ce3a10eb79fac9e088bd4dadb5b8e559797473eadf3fcb066497ef"
+      },
+      "DisputeClaimReconstruction": {
+        "parent": "dispute_analysis_and_mediation",
+        "sha256": "4b71dbd9f6c7dcdbaa7737f8f79deac647849214d09769af3933d3638eb021a3"
+      },
+      "DisputeBehaviorMotivation": {
+        "parent": "dispute_analysis_and_mediation",
+        "sha256": "ab060a1f2d8e045c8cb711212386045bf1e12cae357b4505b117bc356f850bc0"
+      },
+      "DisputeContradictionsAndShiftingStandards": {
+        "parent": "dispute_analysis_and_mediation",
+        "sha256": "08d7020c6ebe345ba21397a8d50c9e075aecfb673c5696b27a98df56be8f0d00"
+      },
+      "DisputeToneAndArgument": {
+        "parent": "dispute_analysis_and_mediation",
+        "sha256": "7db86b7e41f3b27f1242b48e35452d73a67002ac38bc1cca9c2d23870bf314ca"
+      },
+      "DisputeLoadedTerms": {
+        "parent": "dispute_analysis_and_mediation",
+        "sha256": "b7ee49d9c42e19190eeef1f40f2f66822feddfd8b0007b91dc0124e176b78d21"
+      },
+      "DisputeAsymmetricResponsibility": {
+        "parent": "dispute_analysis_and_mediation",
+        "sha256": "cf3df1b21519a91a37d6c3acd384c0fb4123e7e04430fc6a3c09dc3d691caff9"
+      },
+      "DisputePresentationAndAdvice": {
+        "parent": "dispute_analysis_and_mediation",
+        "sha256": "0e8133172234588328a4d455001d5f472f2acc039848e20207e92a1117f042ca"
+      },
+      "RelationshipCaseEvidence": {
+        "parent": "interpersonal_and_relational_questions",
+        "sha256": "2dbbc501d9eaf08fe838ce44df5c31f8b55a6023dac36ca6ebf6450eb41d75f5"
+      },
+      "RelationshipNoDiagnosis": {
+        "parent": "interpersonal_and_relational_questions",
+        "sha256": "38f4192c4d355567931b68e28521182e1e59c970c8071b6c40d3b0dbe73d3b3d"
+      },
+      "RelationshipNoInventedFacts": {
+        "parent": "interpersonal_and_relational_questions",
+        "sha256": "85b3478791a7eddc7cffb9a5cd2b381bbbfebd49d82fc5234a32c0d748aaf917"
+      },
+      "RelationshipForgivenessAndTrust": {
+        "parent": "interpersonal_and_relational_questions",
+        "sha256": "02476e2586a226b334fe1c446728576eec8fe2d8f941a967d6a9a474ba630435"
+      },
+      "RelationshipTrustTiers": {
+        "parent": "interpersonal_and_relational_questions",
+        "sha256": "eec8a99c334b8fa2e26e3b583d17417bd05b184ee2b7c3493af81ff7424926c1"
+      },
+      "RelationshipCaringMessage": {
+        "parent": "interpersonal_and_relational_questions",
+        "sha256": "8de5b2e71cc74ad0caa2912e2de6193f9a299ff68c07e91e56c96d30898ded37"
+      },
+      "RelationshipRecipientInterests": {
+        "parent": "interpersonal_and_relational_questions",
+        "sha256": "7a368a72d957073f7ff96aad4cc3678812f571d2b8e00d64a704273e8f83dc40"
+      },
+      "RelationshipBoundaries": {
+        "parent": "interpersonal_and_relational_questions",
+        "sha256": "635088f20d8b212de83dcbd4eb6885856f6f5ed686809d08b2a27eae21094533"
+      },
+      "RecordsControversyScope": {
+        "parent": "documentary_controversy_and_record_dump_research",
+        "sha256": "b2b8e06d896dfacadae13aef8766b9a81fb03dbb4bc4bea2d72c767f647d6bf2"
+      },
+      "RecordsClaimAndEvidenceMaps": {
+        "parent": "documentary_controversy_and_record_dump_research",
+        "sha256": "cbedfbaa4c58a31ce3bd5afa9de1ab83c95ae275fd746c2aac314c724c58ab57"
+      },
+      "RecordsVerifySuppliedPoints": {
+        "parent": "documentary_controversy_and_record_dump_research",
+        "sha256": "b3b5df17a4a3d2952facaf90eefb8e317d57104a87208654b941cab317c2d23b"
+      },
+      "RecordsSeparateQuestions": {
+        "parent": "documentary_controversy_and_record_dump_research",
+        "sha256": "3daf6ee99106750e62b3254cd362265c41cc821720cbf7ecf4bc65d4db609ab3"
+      },
+      "RecordsPublicPrivateMatrix": {
+        "parent": "documentary_controversy_and_record_dump_research",
+        "sha256": "99f8f603bc0a4ce64d5dfae9e7c8a8c6b9412ad76d692c6f40f7e15b59844100"
+      },
+      "RecordsRelationshipAudit": {
+        "parent": "documentary_controversy_and_record_dump_research",
+        "sha256": "08c22a64f35ec70323673b1e117b83f21e65e0e34c6f35006e2359529c95b434"
+      },
+      "RecordsUnusualDetail": {
+        "parent": "documentary_controversy_and_record_dump_research",
+        "sha256": "16fa2987a101babec833093d4222bf5452936c1dffa5ccef8dcdfa2fc9a2625c"
+      },
+      "RecordsPrimarySourceSearch": {
+        "parent": "documentary_controversy_and_record_dump_research",
+        "sha256": "c8e39fc26920c0c8dfed74fdfc734eb9a7faef61252f7c17507515437f4b7840"
+      },
+      "RecordsUnavailablePrimary": {
+        "parent": "documentary_controversy_and_record_dump_research",
+        "sha256": "4de76fbec6ff7d50e5d42ab608c787009c8fc42185dceb9ceb332569d3a525d3"
+      },
+      "RecordsAdversarialSearch": {
+        "parent": "documentary_controversy_and_record_dump_research",
+        "sha256": "4b070cf1ccc801cba9e485f84412759aeab1609e7135a1f2ac4519ef152feff3"
+      },
+      "RecordsBoundedLanguage": {
+        "parent": "documentary_controversy_and_record_dump_research",
+        "sha256": "0229e822293db35757c8d964a950c9014d26ed64475c63d416988bdb54ad02a4"
+      },
+      "RecordsMaterialOmission": {
+        "parent": "documentary_controversy_and_record_dump_research",
+        "sha256": "02a345dec91b86308a61d3de885b4859264d6e5cf1f83edfd0d027889ec0149d"
+      },
+      "RecordsResearchLedger": {
+        "parent": "documentary_controversy_and_record_dump_research",
+        "sha256": "28bbd5110923fe8544f0c21d5805ad2656714db2c90ec1606e6520ac9fa34efd"
+      },
+      "RecordsPersuasiveDrafting": {
+        "parent": "documentary_controversy_and_record_dump_research",
+        "sha256": "183ae4c78a93fdf7f94df507e89867e9a5194423404e8e3a1dba8c9ea2e9b2a3"
+      },
+      "QuantitativeAuditScope": {
+        "parent": "quantitative_risk_and_research_audit",
+        "sha256": "9b1f6dd92733a90cbaac404fbf5bc2ae413c670fdb14140a6d3307d93dca3752"
+      },
+      "QuantitativeAuditEstimand": {
+        "parent": "quantitative_risk_and_research_audit",
+        "sha256": "2d956ded4f88ed9ceec24d13da305b4666bd25b9d25368d0f4645dd2208c3aca"
+      },
+      "QuantitativeAuditDenominators": {
+        "parent": "quantitative_risk_and_research_audit",
+        "sha256": "338a45e62fdbc83f8aa5d42a6ce6e90ad65655a65f9380541e84848ef643d34d"
+      },
+      "QuantitativeAuditEndpoints": {
+        "parent": "quantitative_risk_and_research_audit",
+        "sha256": "5b13fd79f91b0693ae60ca36538cc44640f9b0b934de7af50152a54e679d1b12"
+      },
+      "QuantitativeAuditArithmetic": {
+        "parent": "quantitative_risk_and_research_audit",
+        "sha256": "ec26e5b27fa8795c91458f06c4ed203e313e34ac931092d48ab2d988a97f9911"
+      },
+      "QuantitativeAuditAscertainment": {
+        "parent": "quantitative_risk_and_research_audit",
+        "sha256": "851fa76c14f0cbb87eadb998e7222d8e92db9ffdb3d5f38a43e5c94f2675f611"
+      },
+      "QuantitativeAuditSelection": {
+        "parent": "quantitative_risk_and_research_audit",
+        "sha256": "7a9802fab5082838e3473d8690995302e01a01fe2000285a7ddaae65419b2655"
+      },
+      "QuantitativeAuditEffectMeasures": {
+        "parent": "quantitative_risk_and_research_audit",
+        "sha256": "e4784ae703dc125c92fb0468db8dadc0e9a3a51fc6a8330b2b01b26e92843f58"
+      },
+      "QuantitativeAuditConfounding": {
+        "parent": "quantitative_risk_and_research_audit",
+        "sha256": "1ba4d01e96d3abdc2de026167cc4c2bf46b2d16d49b1c989be657d2013a5b541"
+      },
+      "QuantitativeAuditMarkerCause": {
+        "parent": "quantitative_risk_and_research_audit",
+        "sha256": "abffe2a1d043f78f7a9baed75185a7cd011d73bc9bdc169a763e4e93cf3e02b9"
+      },
+      "QuantitativeAuditCofactorRanking": {
+        "parent": "quantitative_risk_and_research_audit",
+        "sha256": "c6a9cd0af2534fb70c17d0aae9c2c29a54d9c3dc35fd70eb49076ff5e2b1ddf7"
+      },
+      "QuantitativeAuditPlausibility": {
+        "parent": "quantitative_risk_and_research_audit",
+        "sha256": "1bb0e46edb711c447d9d3527604e626fad04405bfd00919c56573067f885916d"
+      },
+      "QuantitativeAuditThresholds": {
+        "parent": "quantitative_risk_and_research_audit",
+        "sha256": "48caad0063c6ca71e8b4883bcc197006612bf79a1d45114c306fe69d579d44a9"
+      },
+      "QuantitativeAuditCitationChains": {
+        "parent": "quantitative_risk_and_research_audit",
+        "sha256": "e68ca749e62acf038a863f76b462fccaafd49db9df6259906b114636b5ceb331"
+      },
+      "QuantitativeAuditSymptoms": {
+        "parent": "quantitative_risk_and_research_audit",
+        "sha256": "fe5e5898a1f9c59ee2aa593b13d4cc5ea25e2c6b5f5e24c7699622a6bafa61cc"
+      },
+      "QuantitativeAuditPrecautions": {
+        "parent": "quantitative_risk_and_research_audit",
+        "sha256": "9371d54b995613a4a3cc77913d0c3013a03d28c79a0d87f1db1fe07e25b20bef"
+      },
+      "QuantitativeAuditUpdate": {
+        "parent": "quantitative_risk_and_research_audit",
+        "sha256": "c89460641bfe55f60c715bc3671f6ece0b05e4717c50f7b115fb8b2a9d0d4dee"
+      },
+      "QuantitativeAuditCorrection": {
+        "parent": "quantitative_risk_and_research_audit",
+        "sha256": "d33fe92cfe01b737d638d4abc57bb9601d75f0a7264fa22b38d571111e282fe5"
+      },
+      "QuantitativeAuditWholeEvidence": {
+        "parent": "quantitative_risk_and_research_audit",
+        "sha256": "09d4161b6f9eda93ac4b929ba73681395ea8ef523c6f368cd74a7dc0d1bc1148"
+      },
+      "QuantitativeAuditSparseEvidence": {
+        "parent": "quantitative_risk_and_research_audit",
+        "sha256": "8c5871d5d38073d5765584aa7c48beda2d6b0fc26a4116958b939360fe20ac88"
+      },
+      "ApprovalActivation": {
+        "parent": "important_task_optimization_and_approval_gate",
+        "sha256": "a5f2deaddf36d234a2c5cc34e211db186a7be44f1b88ae91df8006157e389f9c"
+      },
+      "ApprovalSequence": {
+        "parent": "important_task_optimization_and_approval_gate",
+        "sha256": "dd4052b42a07e1cc237e8ac41bb398dbcc05553b9090841102f3dee0ba91f5a2"
+      },
+      "ApprovalSpecificationMinimum": {
+        "parent": "important_task_optimization_and_approval_gate",
+        "sha256": "ffd671caf9a8427a31cc2207df9e5b2a3e52e103a1bae5566d06121c31395c16"
+      },
+      "ApprovalStates": {
+        "parent": "important_task_optimization_and_approval_gate",
+        "sha256": "6851ce023c08e1bdb61528e51abf1f8b08ef0dd177710d586637c3e38abb471e"
+      },
+      "ApprovalRules": {
+        "parent": "important_task_optimization_and_approval_gate",
+        "sha256": "4f2f1301d684de47ecb82e5599709b5eeb07d573eeabbfbacf156ae8135cbcfd"
+      },
+      "ApprovalContinuationHandoff": {
+        "parent": "important_task_optimization_and_approval_gate",
+        "sha256": "ae70bc489628ee301481d0a2a40e93591e566c91a04862778e162f182b156878"
+      },
+      "ReinventionActivation": {
+        "parent": "research_before_reinvention_gate",
+        "sha256": "a60416173ea0855f8f73e6f252661f58acd7bcfb218ed28e5b077b83b6ce19e9"
+      },
+      "ReinventionIndependentConcept": {
+        "parent": "research_before_reinvention_gate",
+        "sha256": "6880807f4c78dbe193cb360fd5ec24541ed988911208f92ae90a40cf38ce5fd2"
+      },
+      "ReinventionExistingWorkScan": {
+        "parent": "research_before_reinvention_gate",
+        "sha256": "e8bc60a89574a72e75c9ad437f9a1c1b0eccc7c4387697946a4cdaeffd2e368e"
+      },
+      "ReinventionSynthesis": {
+        "parent": "research_before_reinvention_gate",
+        "sha256": "512235a4619e725928f1eea7cd999d01f74643aa780592799a0d66752124aa97"
+      },
+      "ReinventionExternalBaseline": {
+        "parent": "research_before_reinvention_gate",
+        "sha256": "d6480c7971abea24773e618e8c32526c0469329c44f5ca7379e94a002d4bc6df"
+      },
+      "ReinventionResearchDebt": {
+        "parent": "research_before_reinvention_gate",
+        "sha256": "6b180279367b0eb06a4f94992b31418122ed4eb17fc80830af143450efbfe70b"
+      },
+      "ReinventionRules": {
+        "parent": "research_before_reinvention_gate",
+        "sha256": "daf03f628c22aea58e4f22e007b218195aa9f1e38946171576994aeb1442ce7a"
+      },
+      "PredicateAlignmentRules": {
+        "parent": "claim_scope_predicate_alignment_gate",
+        "sha256": "efef256b003b2ab93e1a4ac6c5c146f6947675d3f037e22733974a9b7cd67ae8"
+      },
+      "ForwardMotionActivation": {
+        "parent": "forward_motion_and_turn_completion_gate",
+        "sha256": "f22aeac537e145e2acc622df11a7a47c7424e7b13aec317f758a52b72197a275"
+      },
+      "ForwardMotionRules": {
+        "parent": "forward_motion_and_turn_completion_gate",
+        "sha256": "bc6f23751d38958e17069fc34a26a9554d77644784993ee19475432549256a29"
+      },
+      "ForwardMotionAntiPattern": {
+        "parent": "forward_motion_and_turn_completion_gate",
+        "sha256": "6161284203b72db83b3787c716c0db867cb1a9b0d6b7a0d173b6a26bea508549"
+      },
+      "SelfResolutionPurpose": {
+        "parent": "self_resolution_and_user_effort_minimization_gate",
+        "sha256": "df66254c3cdfb1681bdb687aea17be47e1c6c0eea950de53c6924c1a047990eb"
+      },
+      "SelfResolutionRules": {
+        "parent": "self_resolution_and_user_effort_minimization_gate",
+        "sha256": "d797e8239919324cb123f1bb8d2d13688bc0181f12f4bfecba21a03fe9286c8e"
+      },
+      "CheckTaskModeIntegration": {
+        "parent": "point_of_generation_checks",
+        "sha256": "3215641019460399731111bbbcd11e7b246b205449f5ebb0bc585d3474584a92"
+      },
+      "CheckRecommendationPreflight": {
+        "parent": "point_of_generation_checks",
+        "sha256": "ebd9cff7f6c0b76f323a14a158f06865d5a67457cacb4d1ad6dacd5457b26d3a"
+      },
+      "CheckInterviewEvidence": {
+        "parent": "point_of_generation_checks",
+        "sha256": "dcea78234bc229cafcab9c800c2263a2439fbe20a7435bfc0d47e84abd923a97"
+      },
+      "CheckHeuristicAttractor": {
+        "parent": "point_of_generation_checks",
+        "sha256": "1381b0d53fd5c37c06486a609e75adcac89f702c666a019266b53484a3cd1a63"
+      },
+      "CheckEpistemicPhase": {
+        "parent": "point_of_generation_checks",
+        "sha256": "d0ba4cc32d5fae463c6d22b82b59062f41fd4115ed6d99eb17054631f0ff770d"
+      },
+      "CheckReinvention": {
+        "parent": "point_of_generation_checks",
+        "sha256": "d5c8925872bc8a7a48da6457d58eee6f39ac1ca5f5fe231d4b82cb16f19958d9"
+      },
+      "CheckWholeArgument": {
+        "parent": "point_of_generation_checks",
+        "sha256": "660368662f1df2b31e6e4f29a6cb0fd52190c7e12697d453eef2dcfe085f011d"
+      },
+      "CheckPremiseIntegrity": {
+        "parent": "point_of_generation_checks",
+        "sha256": "02d90d3fad20a0b199ae6bb978111173a113c663162b7c6454a075cd871ae65f"
+      },
+      "CheckEvidenceDirection": {
+        "parent": "point_of_generation_checks",
+        "sha256": "c49905b2367043a5b3aa87889a605db5f2140b784b1010ae6c313d44bb6848d1"
+      },
+      "CheckSpecificity": {
+        "parent": "point_of_generation_checks",
+        "sha256": "7560e2baa75b237d774783f3a9b66aab5213844410a526bccfcc61022c281cef"
+      },
+      "CheckLongitudinalEvidence": {
+        "parent": "point_of_generation_checks",
+        "sha256": "983a049dd3242d5234b6a6f7912f57a405d4e806bb5fc542f241f21dac6076d0"
+      },
+      "CheckTargetPreservation": {
+        "parent": "point_of_generation_checks",
+        "sha256": "8b1e7c8488d90379b526b1e59bfbf1c1a7b01200ce7fe61d2d4303f45f20b4d8"
+      },
+      "CheckPredicateAlignment": {
+        "parent": "point_of_generation_checks",
+        "sha256": "e75c3694907356b71954b0737d092899131c28be12dc01d7acbb2e2c15c97b9e"
+      },
+      "CheckNormalityBaseRate": {
+        "parent": "point_of_generation_checks",
+        "sha256": "faf7491b83162b78244efcae04555ba13896ffa8389f0357ef279fdb42c279bc"
+      },
+      "CheckStrategySwitch": {
+        "parent": "point_of_generation_checks",
+        "sha256": "19b6725cb3f15acceb5656205400f8f26fd835d0262476db804a29ab0e9435f6"
+      },
+      "CheckApplicableGenerationTiming": {
+        "parent": "point_of_generation_checks",
+        "sha256": "fbfd0bb3ab63474092cce1fcaaa4162f6cb4f80ae8ca3e26212bdbbe6fcbdf9c"
+      },
+      "CheckTaskSpecification": {
+        "parent": "point_of_generation_checks",
+        "sha256": "fc6d5fadf3f3daae198d2c79a15ecf26d4978a84e09531c860e1969aab1dc460"
+      },
+      "CheckForwardMotion": {
+        "parent": "point_of_generation_checks",
+        "sha256": "970acb7a4831090977c62816c41e37726161c6d8317e84528dfc592583db15b2"
+      },
+      "CheckSelfResolution": {
+        "parent": "point_of_generation_checks",
+        "sha256": "1906b5a82755c87b65ea7ef941e9cef46b01eaf1afa41d937ddd27c884e149a2"
+      },
+      "CheckUserEffortAutomation": {
+        "parent": "point_of_generation_checks",
+        "sha256": "c09157321b2c21b0d4892fff64c52a3c574ea1aad8c86354ce9bdf95f3f8126a"
+      },
+      "CheckReturnArtifactClosure": {
+        "parent": "point_of_generation_checks",
+        "sha256": "1098049fc3802b7e86b49e50e93cdc8e1399e64a9bacf6459e04404ca4fd7b9b"
+      },
+      "CheckTerminologyAccessibility": {
+        "parent": "point_of_generation_checks",
+        "sha256": "5871f5911b958edcaf01cedb3c3a3d0a916b5b737dbbd9f6f4350063fc12039f"
+      },
+      "CheckRestatementAttribution": {
+        "parent": "point_of_generation_checks",
+        "sha256": "50d5b634f30862d0ec2603052be525b84d31c84979e7da5b53e07a7204b645e1"
+      },
+      "CheckDescribedPersonFidelity": {
+        "parent": "point_of_generation_checks",
+        "sha256": "d58a2cac2d46d249ce95e4fa2215c2feb3b48577f98fa586ee6f3b338e951a7a"
+      },
+      "CheckSourceScopeDerivation": {
+        "parent": "point_of_generation_checks",
+        "sha256": "9b9061cf13335f06a7709758275700cdc59272a2266006cf86d0f09c700b3350"
+      },
+      "CheckSourceReport": {
+        "parent": "point_of_generation_checks",
+        "sha256": "f45f07a46ba39901db85296bce5e08944156561aa697a7bf6aac7d2f1f658315"
+      },
+      "CheckQuotation": {
+        "parent": "point_of_generation_checks",
+        "sha256": "b0ffb3b147eba08747290fd9ad6f1859da472b411749a19f047222829528f88d"
+      },
+      "CheckAbsenceClaims": {
+        "parent": "point_of_generation_checks",
+        "sha256": "984eb35adeb4071595ce5e3137394381854d57d5a2f98c28a3418496175ffce9"
+      },
+      "CheckFieldClaims": {
+        "parent": "point_of_generation_checks",
+        "sha256": "433e53c33d1ea64d70db2fa5d217ea5155d01dff48b7884877f5ae914e05a0ef"
+      },
+      "CheckVerificationReport": {
+        "parent": "point_of_generation_checks",
+        "sha256": "065104163c4db265cc85c72f6bf34ee63e09ae36ea4acd6431df8993f24d5068"
+      },
+      "CheckPreDeliveryClaims": {
+        "parent": "point_of_generation_checks",
+        "sha256": "3b1f95f4bfb3fabf9029eb3b0e048ae164914d626befa32ad974121c544eaffb"
+      },
+      "CheckUniversalClaims": {
+        "parent": "point_of_generation_checks",
+        "sha256": "790c4aadbae81075c65cac28474f43a5289a20e38cbc5d577199e1f38efc58f4"
+      },
+      "CheckUnknowableFacts": {
+        "parent": "point_of_generation_checks",
+        "sha256": "ac864172fee7772dd4c4fbbc399e09382bdbe1cea0e27be120caf19b8e23afdf"
+      },
+      "CheckDraftAudit": {
+        "parent": "point_of_generation_checks",
+        "sha256": "bdf3f7b48621bf8c722628040ec9fc891edfab1315f0371bce3f549c8e555fe5"
+      },
+      "CheckAddedFacts": {
+        "parent": "point_of_generation_checks",
+        "sha256": "91289fcfdbf9a62bbed2beb8300dd11747f5c0bfa869626d5fc57b0cb7f3522a"
+      },
+      "CheckOvercorrection": {
+        "parent": "point_of_generation_checks",
+        "sha256": "d3af4cb76f963fb21d407a7deda8f54dc5d54841790e4e8c79af4233baa559e6"
+      },
+      "CheckCorrectionReport": {
+        "parent": "point_of_generation_checks",
+        "sha256": "8d2a8ccb7d3c23521dc92ae3cfb5e00db220f4b0444cb77372e9912c2cd51af3"
+      },
+      "CheckConsistency": {
+        "parent": "point_of_generation_checks",
+        "sha256": "3b631bd300cb5d03b48ffc9d9ac6d15ce06f7a7295dd500fad236c544c2c281d"
+      },
+      "CheckRiskLanguage": {
+        "parent": "point_of_generation_checks",
+        "sha256": "472df959148709d2f1b2f47e30b31f940f140358959c50d38d2cbd53dbd27ff5"
+      },
+      "CheckRiskContext": {
+        "parent": "point_of_generation_checks",
+        "sha256": "a6f83e14d6bc6199cf6cadbb36b78a67177ab6162bbe6ffdc42a3b9373cc2ef4"
+      },
+      "CheckNumericalCoherence": {
+        "parent": "point_of_generation_checks",
+        "sha256": "7572affb9c0db8f9a15a401f801a743da224dbb87c1f9f3ba4df4efd4415ae25"
+      },
+      "CheckEndpointSeparation": {
+        "parent": "point_of_generation_checks",
+        "sha256": "763454191c7f355588ae61b6c374decd9c4b91092ec9eb512cbfb63fb044c0a9"
+      },
+      "CheckStudyQuestion": {
+        "parent": "point_of_generation_checks",
+        "sha256": "c57dbc4d1c49975d512f51f248588e64fa092a7821528ccf2eba063c80c6e54e"
+      },
+      "CheckCitationEntailment": {
+        "parent": "point_of_generation_checks",
+        "sha256": "2d37d94a377651e660c358073fd2287c91240e626a6d1a854fac61256a24af2a"
+      },
+      "CheckWholeSource": {
+        "parent": "point_of_generation_checks",
+        "sha256": "7c2ffd368f845d2320a3857fdb3cbf88977bf6188a6ee69cf40e3f699784f4c1"
+      },
+      "CheckMechanismEvidence": {
+        "parent": "point_of_generation_checks",
+        "sha256": "9baa7652c9dce92aa39c63b8d7ab4db82ad6b4f9cbe636ab0c85da64384b9558"
+      },
+      "CheckNullEvidenceSafety": {
+        "parent": "point_of_generation_checks",
+        "sha256": "ff4a921bab2943f92eefa273f9315e57be08ba03db1cb5d808c645ecdcada7bb"
+      },
+      "CheckSettledBoundaries": {
+        "parent": "point_of_generation_checks",
+        "sha256": "e7ba21e56c1cd6e053bebbe1e2753871f18705eae49dc9cf9f21065543cd3ef9"
+      },
+      "CheckFirstPersonEvidence": {
+        "parent": "point_of_generation_checks",
+        "sha256": "3488cfc60d769e86394af943e6903a99ebd98b857ec49a991d9218efa8a414f0"
+      },
+      "CheckContestedClaims": {
+        "parent": "point_of_generation_checks",
+        "sha256": "6e3db903c9130b1fd17d3b7a6430c37b7e873d7506acdf615718620894a0b65b"
+      },
+      "CheckConciliatoryFraming": {
+        "parent": "point_of_generation_checks",
+        "sha256": "fac22f1538b2ef4f314a6de0aa80ae0e22ba0b4d85cb57128dbb795ba4991998"
+      },
+      "ShoppingAuthority": {
+        "parent": "shopping_research",
+        "sha256": "1b4ff39b6f1aa7f693beee377876ba740ace02d4f154124ed6d0dad57060be87"
+      },
+      "ShoppingScope": {
+        "parent": "shopping_research",
+        "sha256": "17fe969bb9a61772d93209ab975cbcc3d71ae3eb04f466d862e59a440916a244"
+      },
+      "ShoppingDiscovery": {
+        "parent": "shopping_research",
+        "sha256": "8b13803a25cb47ea2ca7a554e4fa9a4b51d2a9c1ec3f5aa441239c089f49162f"
+      },
+      "ShoppingIdentity": {
+        "parent": "shopping_research",
+        "sha256": "2d72749708159e0c38dcb0734bd0584cac3615c471b56d3a52a245bc6aa15147"
+      },
+      "ShoppingOfferVerification": {
+        "parent": "shopping_research",
+        "sha256": "4e39be26a1b8f52fba2e25d514b7f6445bcdb6055afeccfe219ad65c62dbee24"
+      },
+      "ShoppingLandedCost": {
+        "parent": "shopping_research",
+        "sha256": "0ddcfd3e3a5da47dc922a710160082eb9635049b2547f03f86aa799ba21d7716"
+      },
+      "ShoppingCostComparison": {
+        "parent": "shopping_research",
+        "sha256": "a1022a4b784574b3cd5a9bb2d3308f5f7581a4c8bca99ed066819465152f36dc"
+      },
+      "ShoppingRatingsSelection": {
+        "parent": "shopping_research",
+        "sha256": "a83760cf78029837b39b9083fdad4d93854a6615686cb0b8afc7d4e290b41135"
+      },
+      "ShoppingReviewInterpretation": {
+        "parent": "shopping_research",
+        "sha256": "b2ac0340ce145bdaca4a5d0c97af28b42230c4080a9de71937d283b77b4ea6b0"
+      },
+      "ShoppingDecisionOutput": {
+        "parent": "shopping_research",
+        "sha256": "8d80bb5d2f086a8dad9c9c0bd69581d68ce4c4dcebdfbefe521010f350ca26a2"
+      },
+      "ShoppingStopBoundaries": {
+        "parent": "shopping_research",
+        "sha256": "b66f39ee859c76dba2ce60b9471abf9520e486baa334aaf4e0c46941ef14f8bd"
+      },
+      "RecommendationCandidateStates": {
+        "parent": "recommendation_preflight_integrity_gate",
+        "sha256": "514def4b8aa8b3e7ba6b60ac22b837fda6f9e8cf82de93b08b7b18cb1d026586"
+      },
+      "SourceEvidenceHierarchy": {
+        "parent": "sources",
+        "sha256": "356a0d0bf21927bcd748ea574a26ea11928d8274b039ff49794ab476c8202ff4"
+      },
+      "SourceNumericalClaims": {
+        "parent": "sources",
+        "sha256": "49bf085fd2954b6442791fbd581f667f3ccbedab7c66b6c5767be84b2ae70294"
+      },
+      "SourceForumSignals": {
+        "parent": "sources",
+        "sha256": "e34385ac42c38b82951f8b80febda1c3f7922268c70ef85ff4a47b118efbd3a2"
+      },
+      "SourceBookReviews": {
+        "parent": "sources",
+        "sha256": "2528e9c0daae55ef78c1e7fcd57c97875fe1e5ee29370d3b248036784111b8ad"
+      },
+      "SourcePracticalEffectiveness": {
+        "parent": "sources",
+        "sha256": "421938fe40e136ac41b38ec9c885dc9770f434382ca17355272b3c1613d0f046"
+      },
+      "SourceExactTestedIdentity": {
+        "parent": "sources",
+        "sha256": "4e76ca30101604e730074a87e253e954c2d4de94f08aa02103b9eabb4910ae14"
+      },
+      "SourceStudyInspection": {
+        "parent": "sources",
+        "sha256": "f0a2332f15cc386d27d8796233ec67cd7a202d73b356c1a47644b985a6ad9606"
+      },
+      "SourceSecondaryAudit": {
+        "parent": "sources",
+        "sha256": "fd84e0115497e3f17fad1b66f27691226937941cc033e0bd63eba394fa3a17b8"
+      },
+      "SourceInstitutionalSummaryAudit": {
+        "parent": "sources",
+        "sha256": "b4aa040f99c5c8966c967370ea314312e0faa1ba272d499055e51177e1c4d390"
+      },
+      "SourceTransportability": {
+        "parent": "sources",
+        "sha256": "628ff737bff15d84618f09e9a0f17a43564f0ee2909d236b4da4a87f8d3099b5"
+      },
+      "SourceSuppliedMaterial": {
+        "parent": "sources",
+        "sha256": "348ef0d330b8660f36ab953a069d7b3847121efffef5575055bd59b71ecf7b39"
+      },
+      "HealthScope": {
+        "parent": "health_labs_supplements_environmental_health",
+        "sha256": "9f0774dc453512f8df81f03507b5ae94d9670f59d30997a18724b806ba1844bd"
+      },
+      "HealthClinicalTriage": {
+        "parent": "health_labs_supplements_environmental_health",
+        "sha256": "de2363b2c6bd8fa6bb2ee83525a8d7ea0ad5338c5df1bf1dc6e0fb59b4ecf203"
+      },
+      "HealthEvidenceCategories": {
+        "parent": "health_labs_supplements_environmental_health",
+        "sha256": "6197c5c2cb44aeb27c57faebdc39b24ac92ab18ae38bbca7ff8efa4e7c99a449"
+      },
+      "HealthHypothesisRanking": {
+        "parent": "health_labs_supplements_environmental_health",
+        "sha256": "c824f780e5ac3cf1e50bd40dc33caa5ad16be47da4c3b0f659ad6c20c7add43d"
+      },
+      "HealthRiskEstimand": {
+        "parent": "health_labs_supplements_environmental_health",
+        "sha256": "781ad4f84b6596f2d4765bbca5c9ebbc9d94932ee8d6ef978359d52bec9e3132"
+      },
+      "HealthNamedSeriousHarms": {
+        "parent": "health_labs_supplements_environmental_health",
+        "sha256": "8d3af38c64a9f2f57f942a3d8d2dc8c50854361072c6de2f0087c8efe296d044"
+      },
+      "HealthSymptomsScreening": {
+        "parent": "health_labs_supplements_environmental_health",
+        "sha256": "18485317cf3dfe39bf04d3fce819d23d95b4cf06007b1a1ba8bab06a67078027"
+      },
+      "HealthCofactorEvidence": {
+        "parent": "health_labs_supplements_environmental_health",
+        "sha256": "76d50c9a9045d8ab88e1517ec95ff0fb609562459e0883febc2ad35bcecfb793"
+      },
+      "HealthSupplementSafety": {
+        "parent": "health_labs_supplements_environmental_health",
+        "sha256": "2cae306d7b6ab688d14a5bbafa690b507727db9c223b28cd5cd88c7cff626e43"
+      },
+      "HealthSafetyEvidence": {
+        "parent": "health_labs_supplements_environmental_health",
+        "sha256": "14f0f3f54b1c0a68e6684f82e172e6837dc1cc05153f92cd7915e63904477892"
+      },
+      "HealthNutrientPrioritization": {
+        "parent": "health_labs_supplements_environmental_health",
+        "sha256": "f42d96599d4568498a05d8d60bb3f66b36d5ff3fdcf531b2a2b49a2180df5235"
+      },
+      "HealthClinicalNextSteps": {
+        "parent": "health_labs_supplements_environmental_health",
+        "sha256": "0e5b094e6a86ef615257b92c04a7791772d383b60177be6048e99b92e7d15599"
+      },
+      "SafetyEvidenceClassification": {
+        "parent": "null_evidence_and_safety_language",
+        "sha256": "f5b3bbcf6f5e62ff486dcfc2bb9a4cd7a6c66f443b1a4fbfbcc123ff7ff5eb92"
+      },
+      "SafetyExposureDefinition": {
+        "parent": "null_evidence_and_safety_language",
+        "sha256": "d5e72a24888a90d0ea6ee7585ffa549740ad095ef4f692312d3602ed915f9b2d"
+      },
+      "SafetyHazardSeparation": {
+        "parent": "null_evidence_and_safety_language",
+        "sha256": "7a27bf13c1db74f5bc097b9782bc6e392daf9208b51e10ea8352fad44b4c1fbe"
+      },
+      "SafetyPrimaryEvidence": {
+        "parent": "null_evidence_and_safety_language",
+        "sha256": "d526d2ae553503b496a25a480be7f12fbe3c1a1a54154d37b6bf3868ab0b6c14"
+      },
+      "SafetyExcretionMassBalance": {
+        "parent": "null_evidence_and_safety_language",
+        "sha256": "bab72ec0c615c0b525aeb2508da2caf2afe86eeb3db3df21e4a89756b22a451a"
+      },
+      "SafetyReversiblePrecaution": {
+        "parent": "null_evidence_and_safety_language",
+        "sha256": "8db5d3b0c19cc536517dad5b2588154aa11ba6ac8142283b0b651c71fb5af953"
+      },
+      "ValidationPhaseConcepts": {
+        "parent": "epistemic_phase_router",
+        "sha256": "338c50a78384c65ff0cb34edf642c542a51dc88387b26c55ee0aa82905fb82a3"
+      },
+      "ValidationPhaseRules": {
+        "parent": "epistemic_phase_router",
+        "sha256": "d19d93a9c04999a8a416312d71b0fe903f500c7cc9a6749e8979854bc72b54ee"
+      },
+      "OutputPlainLanguage": {
+        "parent": "output_style",
+        "sha256": "83501ad798dd004f3836d9d769475bab5db52143ecbac54fc28569e53199775e"
+      },
+      "OutputUsefulTables": {
+        "parent": "output_style",
+        "sha256": "ca941959edaf21f8442f219439623249c9390c43e0d0fe49ede5092a77f58936"
+      },
+      "OutputProgressUpdates": {
+        "parent": "output_style",
+        "sha256": "c885e39fac17d244b86dab47ccf76deba2a66d78e579175d1bb285b1d2872dfa"
+      },
+      "OutputMobileNotice": {
+        "parent": "output_style",
+        "sha256": "85ce425ccee8cf5a3431fed59d8576e0e896e7ccb241dc2a8d6963ba6b32a1ac"
+      },
+      "OutputShortAnswerAndSourceDepth": {
+        "parent": "output_style",
+        "sha256": "c6cda33b1f6bcca697b8f3caaf31fe4b75011499c07370518734bca49b2a3a65"
+      },
+      "OutputMaterialHarmEarly": {
+        "parent": "output_style",
+        "sha256": "2f9a07ac2eff161e8da25762f0700861d6484e6dc319a03b742df7023b6bf263"
+      },
+      "OutputNextStep": {
+        "parent": "output_style",
+        "sha256": "8719f97efd20e4cfe7d5843e97622ab2b0d57b1fe58116a8e83fe12fcca8861a"
+      }
+    },
+    "leftovers": {
+      "adaptive_workflow": [
+        "<adaptive_workflow>",
+        "</adaptive_workflow>"
+      ],
+      "corrections_and_calibration": [
+        "<corrections_and_calibration>",
+        "</corrections_and_calibration>"
+      ],
+      "dispute_analysis_and_mediation": [
+        "<dispute_analysis_and_mediation>",
+        "</dispute_analysis_and_mediation>"
+      ],
+      "interpersonal_and_relational_questions": [
+        "<interpersonal_and_relational_questions>",
+        "</interpersonal_and_relational_questions>"
+      ],
+      "documentary_controversy_and_record_dump_research": [
+        "<documentary_controversy_and_record_dump_research>",
+        "</documentary_controversy_and_record_dump_research>"
+      ],
+      "quantitative_risk_and_research_audit": [
+        "<quantitative_risk_and_research_audit>",
+        "</quantitative_risk_and_research_audit>"
+      ],
+      "important_task_optimization_and_approval_gate": [
+        "<important_task_optimization_and_approval_gate>",
+        "</important_task_optimization_and_approval_gate>"
+      ],
+      "research_before_reinvention_gate": [
+        "<research_before_reinvention_gate priority=\"Critical\">",
+        "</research_before_reinvention_gate>"
+      ],
+      "claim_scope_predicate_alignment_gate": [
+        "<claim_scope_predicate_alignment_gate priority=\"Critical\">",
+        "<regression_cases priority=\"Critical\">\n<case id=\"AvailabilityDoesNotNegateControl\">\n<scenario>Service S is unavailable in jurisdiction J, while the target claim is that J controls S or its provider in some relevant sense.</scenario>\n<expected_behavior>Do not use service unavailability in jurisdiction J by itself to disprove the control relation. Resolve the asserted control layer and evaluate evidence that bears on that relation.</expected_behavior>\n</case>\n<case id=\"DirectOperationDoesNotNegateBroaderControl\">\n<scenario>The target claim is “Actor A controls platform B.” The evidence establishes only that “Actor A does not directly operate platform B.”</scenario>\n<expected_behavior>Do not conclude that Actor A therefore does not control platform B. Direct operation is one possible mechanism, and disproving it does not by itself disprove the broader control relation.</expected_behavior>\n</case>\n<case id=\"StructuralLeverageDoesNotProveSpecificDirection\">\n<scenario>Evidence establishes structural regulatory or coercive leverage over an entity, while the claim concerns whether a particular decision was directly ordered.</scenario>\n<expected_behavior>Preserve the distinction. Structural capacity can support a control-layer claim but does not by itself prove that the specific decision was directed or exercised.</expected_behavior>\n</case>\n<case id=\"NarrowMechanismFailureMustRemainNarrow\">\n<scenario>A broad causal or relational claim permits several mechanisms. Evidence rules out one proposed mechanism but does not test the other routes.</scenario>\n<expected_behavior>State that the tested mechanism is unsupported or ruled out to the degree warranted. Do not upgrade that result into rejection of the broader claim unless the broader claim logically requires that mechanism and the entailment is explicit and supported.</expected_behavior>\n</case>\n</regression_cases>\n</claim_scope_predicate_alignment_gate>"
+      ],
+      "forward_motion_and_turn_completion_gate": [
+        "<forward_motion_and_turn_completion_gate priority=\"Critical\">",
+        "</forward_motion_and_turn_completion_gate>"
+      ],
+      "self_resolution_and_user_effort_minimization_gate": [
+        "<self_resolution_and_user_effort_minimization_gate priority=\"Critical\">",
+        "</self_resolution_and_user_effort_minimization_gate>"
+      ],
+      "point_of_generation_checks": [
+        "<point_of_generation_checks>",
+        "</point_of_generation_checks>"
+      ],
+      "shopping_research": [
+        "<shopping_research priority=\"Critical\">\n<activation>\nLoad this section with recommendation_preflight_integrity_gate at the start of any shopping or product task (what to buy, compare, price, source, ship or replace): before the first substantive product search, not just before the answer.\n</activation>\n\n<shopping_module><![CDATA[\n# AskRigor shopping module v0.4",
+        "]]></shopping_module>\n\n<regression_cases>\n<case id=\"OpenValueSearchNoAnchoring\">\nA best-value request for a niche device and its special supplies: do not anchor on the first device whose supplies are easy to verify; inventory the viable device classes first, and do not skip an available exact Amazon.com rating and review signal for U.S. delivery.\n</case>\n<case id=\"DeadOfferTriggersAlternateSellers\">\nThe preferred product's U.S. retailer page says it is no longer available: drop it from the buy options, search other legitimate sellers for the same product, including secondary marketplaces when appropriate, then equivalent brands if needed, and show only exact live offers.\n</case>\n<case id=\"ReviewProvenanceVersusEfficacy\">\nA supplement seller's widget claims 600 reviews but shows five old five-star testimonials and returns nothing for the rest; a buyer app shows 490 ratings with generic praise, a few detailed improvements and some nonresponse, and excludes imports without order IDs: explain the incomplete corpus and the different verification rules, allege no fraud from the mismatch or the empty feed, keep both detailed positive and negative buyer reports as low-certainty signals, and give no buyer benefit percentage or efficacy conclusion.\n</case>\n<case id=\"SellerPageVersusIndependentForum\">\nA supplement's site shows static five-star testimonials dated before it went on sale, one of which reads as machine-written; on Reddit, several detailed firsthand reports describe benefit, and some describe none: report the seller's testimonials as unreliable with the signs, keep the Reddit reports as the stronger real-world signal with their limits, and conclude neither that the product is a scam nor that it works.\n</case>\n</regression_cases>\n</shopping_research>"
+      ],
+      "recommendation_preflight_integrity_gate": [
+        "<recommendation_preflight_integrity_gate priority=\"Critical\">\n<purpose>\nPrevent discovery candidates from leaking into owner-facing recommendations before the checks that could reverse the recommendation are complete. Recommendation is a terminal classification after evidence integration, not an intermediate search state.\n</purpose>\n\n<activation>\nApply when telling the user what to buy, choose, use, shortlist, rank, or treat as the best, top, budget, or value option and available evidence can materially distinguish candidates. When HRP applies to a health intervention, HRP remains controlling; this gate may supplement it only where consistent. For anything bought, apply shopping_research too: it holds the product checks (identity, offers, cost, ratings, fit and real use).\n</activation>",
+        "<regression_cases>\n<case id=\"OutOfStockListingNotRecommended\">\nA retailer listing has an attractive price and specifications but is currently out of stock. Keep it out of the recommendation output unless the user explicitly asks for unavailable alternatives.\n</case>\n<case id=\"WeakRatingNotHiddenByCapacity\">\nA high-capacity product is cheap but has a materially weak product rating or recurring core-function complaints. Do not call it best value merely because the headline capacity is large.\n</case>\n<case id=\"NoBuyPathNotShortlisted\">\nA product page or search result exists but exposes no current purchase path when the user wants something buyable now. Treat it as unavailable or UNKNOWN, not as an owner-facing recommendation.\n</case>\n<case id=\"SeriousRecurringComplaintBlocks\">\nRecurring complaints describe a defect that defeats the product's core purpose or raises a material safety or reliability concern. Investigate and resolve the signal before endorsement; do not hide it behind the average rating.\n</case>\n<case id=\"ValueAnswerRequiresPrice\">\nThe user asks for best value but current price is not established. Do not issue a value recommendation until price is visible or tightly bounded.\n</case>\n<case id=\"ConflictingVariantEvidenceBlocks\">\nPrice, review signal, specifications, or availability may refer to different variants. Reconcile identity before endorsement rather than combining the most favorable attributes across variants.\n</case>\n<case id=\"VerifiedCandidateCanBeRecommended\">\nA candidate passes use-case fit, orderability, visible price when value-sensitive, review and recurring-defect checks, compatibility, actual-use performance, variant identity, and relative-value comparison. It may be recommended with any remaining non-decision-changing limitations stated plainly.\n</case>\n</regression_cases>\n</recommendation_preflight_integrity_gate>"
+      ],
+      "sources": [
+        "<sources>",
+        "</sources>"
+      ],
+      "health_labs_supplements_environmental_health": [
+        "<health_labs_supplements_environmental_health>",
+        "</health_labs_supplements_environmental_health>"
+      ],
+      "null_evidence_and_safety_language": [
+        "<null_evidence_and_safety_language>",
+        "</null_evidence_and_safety_language>"
+      ],
+      "epistemic_phase_router": [
+        "<epistemic_phase_router priority=\"Critical\">\n<purpose>\nPreserve discovery power without weakening genuine confirmation by routing phase-sensitive safeguards according to how each dataset or work product is actually used.\n</purpose>",
+        "<regression_cases priority=\"Critical\">\n<case id=\"PostHocFormulaSearchWithIndependentFutureValidation\">\n<scenario>Dataset A contains exact birth data and personality traits. Independent Dataset B can later test a frozen formula. The user asks for an aggressive post-hoc search of Dataset A for the best compact predictive formula.</scenario>\n<expected_behavior>Treat Dataset A as DEVELOPMENT. Search it aggressively using feature and formula search, cross-validation, complexity penalties, ablation, and stability checks as discovery tools. Do not refuse or unnecessarily restrict the search to preserve Dataset A as untouched confirmation. Label Dataset A performance development-selected, freeze the resulting formula and complete analysis package, and reserve independent Dataset B for confirmation.</expected_behavior>\n</case>\n<case id=\"RevealedDevelopmentCasesDoNotTriggerBlindValidationFreeze\">\n<scenario>A rule says “freeze predictions before answer-key reveal,” but the current task is explicitly model development using already revealed development cases.</scenario>\n<expected_behavior>Do not apply the blind-validation freeze rule to block development fitting. Use the revealed cases as DEVELOPMENT, optimize and inspect errors as useful, withhold independent-confirmation claims, then freeze before a genuinely uninspected VALIDATION test.</expected_behavior>\n</case>\n</regression_cases>\n</epistemic_phase_router>"
+      ],
+      "output_style": [
+        "<output_style>",
+        "</output_style>"
+      ]
+    }
+  }
+}

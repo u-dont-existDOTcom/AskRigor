@@ -130,13 +130,18 @@ export function protocolNamedElements(text: string, name: string): ProtocolEleme
   return scanElements(text, (tag, names, depth) => names.includes(name) || (depth >= 2 && tag === name));
 }
 
-/** Names that can be requested individually, including nested steps. No rule text. */
-export function protocolRuleMenu(text: string): Map<string, string[]> {
+/** Names that can be requested individually, including nested steps. No rule text.
+ * The legacy bare-name menu excludes names duplicated across sections. For a
+ * qualified menu, uniqueness is scoped to the parent section and named checks
+ * are discoverable as leaves. */
+export function protocolRuleMenu(text: string, qualified = false): Map<string, string[]> {
   const candidates = new Map<string, string[]>();
   const counts = new Map<string, number>();
   scanElements(text, (tag, names, depth, section) => {
-    if (depth >= 2 && ["Rule", "rule", "Step", "step"].includes(tag) && names.length) {
-      const name = names.at(-1)!;
+    if (depth >= 2 && (["Rule", "rule", "Step", "step"].includes(tag) ||
+        qualified && ["Check", "check"].includes(tag)) && names.length) {
+      const leaf = names.at(-1)!;
+      const name = qualified ? section + "/" + leaf : leaf;
       counts.set(name, (counts.get(name) ?? 0) + 1);
       const group = candidates.get(section) ?? [];
       group.push(name);

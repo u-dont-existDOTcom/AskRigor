@@ -1,3 +1,4 @@
+import { protocolCoverageNames } from "./protocol-delivery.js";
 import { evidenceDigest, type GeminiRunTool, type ResultEvidence, type SourceDepth, type SourceEvidence } from "./gemini-run-receipts.js";
 import { sourceIdentifier, sourceUrl, sourceUrlDigest } from "./gemini-source-identity.js";
 import { youtubeCommunityAuditOutputSchema } from "./youtube-community-audit.js";
@@ -84,7 +85,7 @@ export function geminiResultEvidence(tool: GeminiRunTool, input: Fields, body: F
     case "load_protocol": {
       // Retain only names in the server's resolved plan. Never copy the client
       // request into evidence. Only the page callback supplies actual ranges.
-      const plannedSections = rows(body.loads).flatMap((load) => text(load.section)?.split(",") ?? []);
+      const plannedSections = rows(body.loads).flatMap((load) => text(load.section) === undefined ? [] : protocolCoverageNames(text(load.section)!));
       return plannedSections.length ? { plannedSections } : {};
     }
     case "acquire_open_full_text":

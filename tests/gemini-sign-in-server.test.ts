@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import type { Server as HttpServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { okEnvelope } from "@askrigor/contracts";
-import { loadProtocolSectionSnapshot, protocolTextPage } from "@askrigor/protocol";
+import { loadProtocolSectionSnapshot, protocolNamedElements, protocolTextPage } from "@askrigor/protocol";
 
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
@@ -720,6 +720,13 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     expect((await index(dev)).structuredContent).toEqual(baseline.structuredContent);
     vi.stubEnv("ASKRIGOR_RELEVANT_INSTRUCTIONS", "dev");
     const pilot = await index(dev);
+    const bare = await dev.callTool({ name: "load_protocol", arguments: { protocol: "universal" } });
+    expect(bare.isError).toBe(true);
+    expect(bare.structuredContent).not.toHaveProperty("text");
+    expect((await load(dev, "Architecture,CoreHierarchy")).isError).toBe(true);
+    const ordinaryFull = await ordinary.callTool({ name: "load_protocol", arguments: { protocol: "universal" } });
+    expect(ordinaryFull.structuredContent?.scope).toBe("full");
+    expect((await load(ordinary, "CoreHierarchy")).isError).not.toBe(true);
     expect(pilot.structuredContent?.selection_guide).toContain("select,@need");
     expect(pilot.structuredContent?.selection_guide).not.toContain("Do not turn a research-only question");
     const selected = await load(dev, "core");
@@ -736,8 +743,8 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     expect((await load(anonymous, "select,@clinical")).isError).toBe(true);
     const plan = await load(dev, "select,@clinical,@precaution");
     expect(plan.structuredContent?.loads).toEqual(expect.arrayContaining([
-      expect.objectContaining({ protocol: "hrp", section: expect.stringContaining("ClinicalManagementPreservationGate") }),
-      expect.objectContaining({ protocol: "universal", section: expect.stringContaining("health_labs_supplements_environmental_health") }),
+      expect.objectContaining({ protocol: "hrp", section: expect.stringContaining("InternalClinicalActionMap") }),
+      expect.objectContaining({ protocol: "universal", section: expect.stringContaining("HealthClinicalTriage") }),
     ]));
     expect(plan.structuredContent?.text).toBeUndefined();
     vi.stubEnv("ASKRIGOR_RELEVANT_INSTRUCTIONS", undefined);
@@ -776,7 +783,7 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     } });
     const planReceipt = getReceipt(plan);
     const requirements = verifyGeminiResult(binding, scope, planReceipt, Date.now())!;
-    expect(requirements.plannedSections).toEqual(["AIPerformanceClaims", "epistemic_phase_router"]);
+    expect(requirements.plannedSections).toEqual(["AIPerformanceClaims", "ValidationPhaseConcepts", "ValidationPhaseRules"]);
     expect(requirements.protocol).toBeUndefined();
     const oneSide = await gemini.callTool({ name: "load_protocol", arguments: {
       run, protocol: "hrp", section: "AIPerformanceClaims",
@@ -786,17 +793,17 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     } });
     expect(partial.structuredContent).toMatchObject({ notes: { sections: expect.arrayContaining([
       { protocol: "hrp", section: "AIPerformanceClaims", status: "served" },
-      { protocol: "universal", section: "epistemic_phase_router", status: "missing" },
+      { protocol: "universal", section: "ValidationPhaseRules", status: "missing" },
     ]) } });
     const otherSide = await gemini.callTool({ name: "load_protocol", arguments: {
-      run, protocol: "universal", section: "epistemic_phase_router",
+      run, protocol: "universal", section: "ValidationPhaseConcepts,ValidationPhaseRules",
     } });
     const complete = await gemini.callTool({ name: "finalize_research", arguments: {
       run, receipts: [planReceipt, getReceipt(oneSide), getReceipt(otherSide)], sections: [],
       key_sources: [], answer_draft: "A synthetic answer.",
     } });
     expect(complete.structuredContent).toMatchObject({ notes: { sections: expect.arrayContaining([
-      { protocol: "universal", section: "epistemic_phase_router", status: "served" },
+      { protocol: "universal", section: "ValidationPhaseRules", status: "served" },
     ]) } });
 
     // The practical/clinical declaration is a joint obligation, not evidence of delivery.
@@ -806,15 +813,17 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     const clinicalReceipt = getReceipt(clinicalPlan);
     const clinicalNames = verifyGeminiResult(binding, scope, clinicalReceipt, Date.now())!.plannedSections!;
     expect(clinicalNames).toEqual(expect.arrayContaining(["PrimaryTaskFirst", "ModuleBudget",
-      "ClinicalManagementPreservationGate", "PatientSpecificInterventionSafetyReconciliationGate",
-      "SafetyAndScopeGate", "PrecautionaryAdviceTradeoff", "health_labs_supplements_environmental_health"]));
+      "InternalClinicalActionMap", "CoreHierarchy", "SafetyAndScopeGate", "CandidateByPatientCrossCheck", "PrecautionaryAdviceTradeoff", "HealthClinicalTriage"]));
     const clinicalMissing = await gemini.callTool({ name: "finalize_research", arguments: {
       run, receipts: [clinicalReceipt], sections: [], key_sources: [], answer_draft: "A synthetic answer.",
     } });
     expect(clinicalMissing.structuredContent).toMatchObject({ notes: { sections: expect.arrayContaining([
-      { protocol: "hrp", section: "ClinicalManagementPreservationGate", status: "missing" },
+      { protocol: "hrp", section: "InternalClinicalActionMap", status: "missing" },
+      { protocol: "hrp", section: "CoreHierarchy", status: "missing" },
+      { protocol: "hrp", section: "SafetyAndScopeGate", status: "missing" },
+      { protocol: "hrp", section: "CandidateByPatientCrossCheck", status: "missing" },
       { protocol: "hrp", section: "PrecautionaryAdviceTradeoff", status: "missing" },
-      { protocol: "universal", section: "health_labs_supplements_environmental_health", status: "missing" },
+      { protocol: "universal", section: "HealthClinicalTriage", status: "missing" },
     ]) } });
     const clinicalReceipts = [clinicalReceipt];
     for (const args of clinicalPlan.structuredContent!.loads as { protocol: string; section: string }[]) {
@@ -830,15 +839,62 @@ describe("the read-only final check over Gemini's HTTP route", () => {
       run, receipts: clinicalReceipts, sections: [], key_sources: [], answer_draft: "A synthetic answer.",
     } });
     expect(clinicalComplete.structuredContent).toMatchObject({ notes: { sections: expect.arrayContaining([
-      { protocol: "hrp", section: "ClinicalManagementPreservationGate", status: "served" },
+      { protocol: "hrp", section: "InternalClinicalActionMap", status: "served" },
+      { protocol: "hrp", section: "CoreHierarchy", status: "served" },
+      { protocol: "hrp", section: "SafetyAndScopeGate", status: "served" },
+      { protocol: "hrp", section: "CandidateByPatientCrossCheck", status: "served" },
       { protocol: "hrp", section: "PrecautionaryAdviceTradeoff", status: "served" },
-      { protocol: "universal", section: "health_labs_supplements_environmental_health", status: "served" },
+      { protocol: "universal", section: "HealthClinicalTriage", status: "served" },
     ]) } });
 
-    const names = ["CoreHierarchy", "StressTestExpectations", "Purpose"];
+    // A plan for a fully triggered workflow keeps the explicit load verb
+    // while the signed obligation names only the canonical section.
+    const wholePlan = await gemini.callTool({ name: "load_protocol", arguments: {
+      run, protocol: "hrp", section: "select,whole,StudyMethodReliabilityGate",
+    } });
+    expect(wholePlan.structuredContent?.loads).toEqual([{ protocol: "hrp", section: "whole,StudyMethodReliabilityGate" }]);
+    const wholeReceipt = getReceipt(wholePlan);
+    expect(verifyGeminiResult(binding, scope, wholeReceipt, Date.now())!.plannedSections).toEqual(["StudyMethodReliabilityGate"]);
+    const blocked = await gemini.callTool({ name: "load_protocol", arguments: {
+      run, protocol: "hrp", section: "StudyMethodReliabilityGate",
+    } });
+    expect(blocked.isError).toBe(true);
+    expect(verifyGeminiResult(binding, scope, getReceipt(blocked), Date.now())?.protocol).toBeUndefined();
+    const wholePage = await gemini.callTool({ name: "load_protocol", arguments: {
+      run, protocol: "hrp", section: "whole,StudyMethodReliabilityGate",
+    } });
+    const wholeCheck = await gemini.callTool({ name: "finalize_research", arguments: {
+      run, receipts: [wholeReceipt, getReceipt(wholePage)], sections: ["whole,StudyMethodReliabilityGate"],
+      key_sources: [], answer_draft: "Fixture.",
+    } });
+    expect(wholeCheck.structuredContent?.notes).toMatchObject({ unknown_sections: [],
+      sections: expect.arrayContaining([{ protocol: "hrp", section: "StudyMethodReliabilityGate", status: "served" }]) });
+
+    // Exercise multipage joined exact spans without reintroducing broad
+    // parents. These are synthetic transport fixtures, not a research plan.
+    const names = [
+      "TreatmentLandscapeAndVideoSelectionGate/AggregateLandscapeSynthesisLock",
+      "ResearchOrchestrationAndModeSelectionGate/ModeSelection",
+      "TreatmentLandscapeAndVideoSelectionGate/SpecificImplementationDiscoveryAndProvisionalScouts",
+      "CrowdSourcedAndClinicalSignalAudit/DeepForumAuditActivationPrompt",
+      "OutputFormatting/LimitsNote",
+      "ProtocolExecutionAndComplianceGate/IncompleteModuleContinuationHandoff",
+      "ResearchOrchestrationAndModeSelectionGate/ModeSpecificPromptAndHandoff",
+      "UniversalFullTextAcquisitionProtocol/MandatoryProviderNeutralFullTextEscalation",
+      "ResearchOrchestrationAndModeSelectionGate/OptimizedResearchSpecification",
+      "CrowdSourcedAndClinicalSignalAudit/ScopeAxesBeforeSampling",
+      "ResearchOrchestrationAndModeSelectionGate/CollectionStrategyAfterGaugingVolume",
+      "EvidenceQualityBiasAndCOI/RetractionAndAuthorDisputeAudit",
+      "OutputFormatting/DeepResearchTimeSavingAtlasPreservation",
+      "UniversalFullTextAcquisitionProtocol/StudyReadDepthDisclosure",
+      "EvidenceUpdateAndCorrectionProtocol/NameExactFailure",
+    ];
     const snapshot = await loadProtocolSectionSnapshot("hrp");
     const canonical = Buffer.from(snapshot.text, "utf8");
-    const selected = names.map((name) => snapshot.sections.find((section) => section.name === name)!);
+    const selected = names.map((name) => {
+      const [parent, leaf] = name.split("/");
+      return protocolNamedElements(snapshot.text, leaf!).find((part) => part.section === parent)!;
+    });
     const joined = Buffer.from(selected.map(({ byte_start, byte_end_exclusive }) =>
       canonical.subarray(byte_start, byte_end_exclusive).toString("utf8")).join("\n\n"), "utf8");
     const numPages = protocolTextPage(joined, 1).page_count;
@@ -872,8 +928,12 @@ describe("the read-only final check over Gemini's HTTP route", () => {
       retrieved_at: "2026-11-26T00:00:00.000Z", source_identity: { canonical_url: url }, access_status: "complete",
       pagination: { returned: 1, exhausted: true }, limitations: [], data: { pmid, abstract: "Synthetic test abstract." },
     });
+    vi.stubEnv("ASKRIGOR_FULL_PROTOCOL", "on");
     const paper = await gemini.callTool({ name: "fetch_pubmed_record", arguments: { pmid, run } });
     expect(paper.isError, text(paper)).not.toBe(true);
+    expect(text(paper)).toContain("select,@need,...");
+    expect(text(paper)).not.toContain("Load each further section");
+    vi.stubEnv("ASKRIGOR_FULL_PROTOCOL", "off");
     const paperReceipt = getReceipt(paper);
     expect(paperReceipt).toMatch(/^ar-ge1\./u);
     expect(verifyGeminiResult(binding, scope, paperReceipt, Date.now())?.sources).toEqual([
@@ -902,5 +962,5 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     expect(callRecord.list).not.toHaveBeenCalled();
     expect(callRecord.record.mock.calls.map(([entry]) => entry.tool)).not.toContain("finalize_research");
     expect(errorLog.record.mock.calls.map(([entry]) => entry.tool)).not.toContain("finalize_research");
-  });
+  }, 30000);
 });

@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 
-import { loadProtocolSectionSnapshot, protocolNamedElements } from "@askrigor/protocol";
-import { chooseElement, deliverySnapshot, jointNames, selectionRequest } from "./protocol-delivery.js";
+import { loadProtocolSectionSnapshot } from "@askrigor/protocol";
+import { atomicParent } from "./protocol-atomic-ranges.js";
+import { chooseElement, deliverySnapshot, jointNames, protocolCoverageNames, resolveNamedElements, selectionRequest } from "./protocol-delivery.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import MarkdownIt from "markdown-it";
 import { z } from "zod";
@@ -121,6 +122,16 @@ const COMMUNITY_MODULES = new Set([
   "CommunityEvidenceIndependenceAndActionabilityGate", "CrowdSourcedAndClinicalSignalAudit",
 ]);
 
+// Operational leaves share their workflow's timing context. A selected
+// conditional/interpretive leaf alone does not require all steps in its parent
+// and need not precede an unrelated operation already performed.
+export const COMMUNITY_AUDIT_LEAVES: ReadonlySet<string> = new Set([
+  "QueryBoundedYouTubeSearchIsDiscoveryOnly", "YouTubeCreatorCommentCorpusHandling",
+  "SelectedVideoTreatmentRecord", "AggregateLandscapeSynthesisLock", "VideoCommentMap",
+]);
+export const ACQUISITION_LEAVES: ReadonlySet<string> = new Set(["MandatoryProviderNeutralFullTextEscalation", "AccessibleFullTextFirst"]);
+export const METHOD_AUDIT_LEAVES: ReadonlySet<string> = new Set(["DecisionImportantStudyAudit"]);
+
 function relevantStep(section: string, receipts: RunReceipt[]): RunReceipt[] | undefined {
   if (COMMUNITY_MODULES.has(section)) return receipts.filter(({ tool }) => tool.includes("youtube"));
   switch (section) {
@@ -140,13 +151,14 @@ async function protocolNotes(sections: string[], receipts: RunReceipt[], audited
   // A client repeating just its HRP list during finalization must not erase
   // a Universal obligation from a plan returned in the same signed run.
   const planned = receipts.flatMap((item) => item.tool === "load_protocol" ? item.plannedSections ?? [] : []);
-  const requestedNames = jointNames([...sections.flatMap((entry) => entry.split(",")), ...planned]);
+  const requestedNames = jointNames([...sections.flatMap(protocolCoverageNames), ...planned]);
   const unknown = new Set(requestedNames);
+  const stepRequirements = { community: false, fullText: false, method: false };
   const coverage = snapshots.flatMap(({ protocol, manifest, sections: canonical, text }) => {
     const needed = new Map<string, { core: boolean; byte_start: number; byte_end_exclusive: number; parent: string }>();
     const addSection = (name: string) => {
       const item = canonical.find((s) => s.name === name)!;
-      needed.set(name, { ...item, parent: name });
+      needed.set(name, { ...item, parent: atomicParent(protocol, name) ?? name });
     };
     if (protocol === "hrp") canonical.filter((s) => s.core).forEach((s) => addSection(s.name));
     for (const requested of requestedNames) {
@@ -165,14 +177,26 @@ async function protocolNotes(sections: string[], receipts: RunReceipt[], audited
         // Section names belong to their own protocol. A matching tag elsewhere
         // does not create a second obligation for a client that named a section.
         if (snapshots.some((s) => s.sections.some((item) => item.name === name))) continue;
-        const rule = chooseElement(protocolNamedElements(text, name));
+        const rule = chooseElement(resolveNamedElements(text, name));
         if (!rule) continue;
         needed.set(name, { ...rule, core: false, parent: rule.section });
         unknown.delete(requested);
       }
     }
     return [...needed].map(([name, { core, byte_start, byte_end_exclusive, parent }]) => {
-      const steps = core ? research : relevantStep(parent, research);
+      const leaf = name.includes("/") ? name.slice(name.indexOf("/") + 1) : name;
+      const community = COMMUNITY_MODULES.has(name) ||
+        COMMUNITY_MODULES.has(parent) && COMMUNITY_AUDIT_LEAVES.has(leaf);
+      const fullText = name === "UniversalFullTextAcquisitionProtocol" ||
+        (parent === "UniversalFullTextAcquisitionProtocol" || parent === "StudyMethodReliabilityGate") && ACQUISITION_LEAVES.has(leaf);
+      const method = name === "StudyMethodReliabilityGate" ||
+        parent === "StudyMethodReliabilityGate" && METHOD_AUDIT_LEAVES.has(leaf);
+      stepRequirements.community ||= community;
+      stepRequirements.fullText ||= fullText;
+      stepRequirements.method ||= method;
+      const stepParent = community ? parent : fullText ? "UniversalFullTextAcquisitionProtocol"
+        : method ? "StudyMethodReliabilityGate" : undefined;
+      const steps = core ? research : stepParent !== undefined ? relevantStep(stepParent, research) : undefined;
       const before = Math.min(...(steps ?? []).map(({ started }) => started));
       const matching = receipts.filter((receipt) => receipt.protocol?.protocol === protocol &&
         receipt.protocol.version === manifest.version && receipt.protocol.sha256 === manifest.sha256);
@@ -183,7 +207,7 @@ async function protocolNotes(sections: string[], receipts: RunReceipt[], audited
       return { protocol, section: name, status };
     });
   });
-  const community = [...requestedNames].some((section) => COMMUNITY_MODULES.has(section));
+  const community = stepRequirements.community;
   const communityStep = !community ? undefined : completedCommentAudit(research) ? "completed_comment_audit" :
     // A caller's checked list counts only when it found a video: its searches were never AskRigor's.
     research.some(({ tool, failed, callerList, sources }) => (tool === "search_youtube" || tool === "survey_youtube_community") &&
@@ -193,9 +217,9 @@ async function protocolNotes(sections: string[], receipts: RunReceipt[], audited
   const moduleSteps = [
     ...(communityStep === undefined ? [] : [{ step: "youtube_community", status: communityStep,
       ...(auditStates.length === 0 ? {} : { audit_states: auditStates }) }]),
-    ...(requestedNames.has("UniversalFullTextAcquisitionProtocol") ? [{ step: "full_text_acquisition",
+    ...(stepRequirements.fullText ? [{ step: "full_text_acquisition",
       status: research.some(({ tool }) => tool === "acquire_open_full_text") ? "attempt_seen" : "missing" }] : []),
-    ...(requestedNames.has("StudyMethodReliabilityGate") ? [{ step: "method_audit",
+    ...(stepRequirements.method ? [{ step: "method_audit",
       status: audited ? "completed" : "missing" }] : []),
   ];
   return { coverage, unknown: [...unknown], moduleSteps, communityStep, gap: unknown.size > 0 || coverage.some(({ status }) => status !== "served") ||

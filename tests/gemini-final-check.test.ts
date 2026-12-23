@@ -240,15 +240,60 @@ describe("Gemini's two read-only final checks", () => {
     expect(result.structuredContent).toMatchObject({ notes: { unknown_sections: ["UnknownCheck"], sections: expect.arrayContaining([
       { protocol: "hrp", section: "Multiplicity", status: "served" },
       { protocol: "hrp", section: part!.section, status: "missing" },
-      { protocol: "hrp", section: "SafetyAndScopeGate", status: "missing" },
-      { protocol: "universal", section: "health_labs_supplements_environmental_health", status: "missing" },
       { protocol: "hrp", section: "CountsNeedTheirGroupSizes", status: "missing" },
       { protocol: "hrp", section: "RawCountsAndDenominators", status: "missing" },
       { protocol: "hrp", section: "AIPerformanceClaims", status: "missing" },
-      { protocol: "universal", section: "epistemic_phase_router", status: "missing" },
-      { protocol: "hrp", section: "NullEvidenceAndSafetyLanguage", status: "missing" },
-      { protocol: "universal", section: "null_evidence_and_safety_language", status: "missing" },
+      { protocol: "universal", section: "ValidationPhaseRules", status: "missing" },
+      { protocol: "hrp", section: "NullEvidenceClassification", status: "missing" },
+      { protocol: "hrp", section: "CoreHierarchy", status: "missing" },
+      { protocol: "hrp", section: "SafetyAndScopeGate", status: "missing" },
+      { protocol: "universal", section: "HealthScope", status: "missing" },
+      { protocol: "universal", section: "SafetyEvidenceClassification", status: "missing" },
     ]) } });
+  });
+
+  it("checks qualified individual rules and preserves only the workflow steps they actually require", async () => {
+    const run = session();
+    const { text, manifest } = await loadProtocolSectionSnapshot("hrp");
+    const leaf = "MandatoryProviderNeutralFullTextEscalation";
+    const parent = "UniversalFullTextAcquisitionProtocol";
+    const qualified = `${parent}/${leaf}`;
+    const range = protocolNamedElements(text, leaf).find((part) => part.section === parent)!;
+    const plan = run.sign("load_protocol", { plannedSections: [qualified] }, 10);
+    const first = run.sign("load_protocol", { protocol: { protocol: "hrp", version: manifest.version, sha256: manifest.sha256,
+      ranges: [[range.byte_start, range.byte_end_exclusive]] } }, 20);
+    const late = run.sign("load_protocol", { protocol: { protocol: "hrp", version: manifest.version, sha256: manifest.sha256,
+      ranges: [[range.byte_start, range.byte_end_exclusive]] } }, 120);
+    const acquisition = run.sign("acquire_open_full_text", {}, 100);
+    for (const [tokens, status, step] of [[[plan], "missing", "missing"], [[plan, first, acquisition], "served", "attempt_seen"],
+      [[plan, late, acquisition], "served_late", "attempt_seen"]] as const) {
+      const result = await check(run.token, [...tokens], { key_sources: [] });
+      expect(result.structuredContent?.notes).toMatchObject({ unknown_sections: [], sections: expect.arrayContaining([
+        { protocol: "hrp", section: qualified, status }]), module_steps: [{ step: "full_text_acquisition", status: step }] });
+    }
+    // A scoped read-depth disclosure is applicable to non-full-text sources too.
+    const disclosure = await check(run.token, [], { key_sources: [], sections: [`${parent}/StudyReadDepthDisclosure`] });
+    expect(disclosure.structuredContent?.notes).toMatchObject({ unknown_sections: [], module_steps: [] });
+    // Wording/disclosure guidance is still useful after acquisition. A signed
+    // disclosure page before the final answer is served, not served late, even
+    // if a prior signed acquisition was already seen.
+    const disclosureName = `${parent}/StudyReadDepthDisclosure`;
+    const disclosureRange = protocolNamedElements(text, "StudyReadDepthDisclosure").find((part) => part.section === parent)!;
+    const lateDisclosure = run.sign("load_protocol", { protocol: { protocol: "hrp", version: manifest.version, sha256: manifest.sha256,
+      ranges: [[disclosureRange.byte_start, disclosureRange.byte_end_exclusive]] } }, 150);
+    const disclosureAfterAcquisition = await check(run.token, [acquisition, lateDisclosure], {
+      key_sources: [], sections: [disclosureName],
+    });
+    expect(disclosureAfterAcquisition.structuredContent?.notes).toMatchObject({ unknown_sections: [],
+      sections: expect.arrayContaining([{ protocol: "hrp", section: disclosureName, status: "served" }]),
+      module_steps: [],
+    });
+    const method = await check(run.token, [], { key_sources: [], sections: ["StudyMethodReliabilityGate/DecisionImportantStudyAudit"] });
+    expect(method.structuredContent?.notes).toMatchObject({ unknown_sections: [], module_steps: [{ step: "method_audit", status: "missing" }] });
+    const community = await check(run.token, [], { key_sources: [], sections: ["CommunityCorpusCompletionGate/QueryBoundedYouTubeSearchIsDiscoveryOnly"] });
+    expect(community.structuredContent?.notes).toMatchObject({ unknown_sections: [], module_steps: [{ step: "youtube_community", status: "no_completed_comment_audit" }] });
+    const partial = await check(run.token, [], { key_sources: [], sections: ["CrowdSourcedAndClinicalSignalAudit/SnippetAndPartialAccessTier"] });
+    expect(partial.structuredContent?.notes).toMatchObject({ unknown_sections: [], module_steps: [] });
   });
 
   it("reports missed or late canonical protocol pages and distinguishes discovery from a completed comment audit", async () => {

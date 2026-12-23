@@ -339,9 +339,27 @@ describe("load_protocol's receipt for HRP's core", () => {
     }
   });
 
-  it("does not sign the later page of core plus two large sections", async () => {
+  it("does not sign the later page of core plus exact individual ranges", async () => {
     const { call } = await server("on");
-    const section = "core, OutputFormatting, ResearchOrchestrationAndModeSelectionGate";
+    // Synthetic transport fixture: enough exact rules for two pages, with the
+    // whole core on the first. The scoped delivery path refuses broad parents.
+    const section = ["core",
+      "TreatmentLandscapeAndVideoSelectionGate/AggregateLandscapeSynthesisLock",
+      "ResearchOrchestrationAndModeSelectionGate/ModeSelection",
+      "TreatmentLandscapeAndVideoSelectionGate/SpecificImplementationDiscoveryAndProvisionalScouts",
+      "CrowdSourcedAndClinicalSignalAudit/DeepForumAuditActivationPrompt",
+      "OutputFormatting/LimitsNote",
+      "ProtocolExecutionAndComplianceGate/IncompleteModuleContinuationHandoff",
+      "ResearchOrchestrationAndModeSelectionGate/ModeSpecificPromptAndHandoff",
+      "UniversalFullTextAcquisitionProtocol/MandatoryProviderNeutralFullTextEscalation",
+      "ResearchOrchestrationAndModeSelectionGate/OptimizedResearchSpecification",
+      "CrowdSourcedAndClinicalSignalAudit/ScopeAxesBeforeSampling",
+      "ResearchOrchestrationAndModeSelectionGate/CollectionStrategyAfterGaugingVolume",
+      "EvidenceQualityBiasAndCOI/RetractionAndAuthorDisputeAudit",
+      "OutputFormatting/DeepResearchTimeSavingAtlasPreservation",
+      "UniversalFullTextAcquisitionProtocol/StudyReadDepthDisclosure",
+      "EvidenceUpdateAndCorrectionProtocol/NameExactFailure",
+    ].join(", ");
     const core = (await currentHrpCore(true))!;
     const first = await call("load_protocol", { protocol: "hrp", section, page: 1 });
     expect(first.structuredContent).toMatchObject({ next_page: 2, text: expect.stringContaining(core.text) });

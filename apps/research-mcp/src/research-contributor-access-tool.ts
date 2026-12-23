@@ -159,7 +159,7 @@ import {
 import { PLAN_ADDITIONS_SKIP_REASONS, additionMenuBinding, additionsWithin, recognisedAdditions, skippedAdditions,
   type PlanAdditionsCall } from "./plan-additions.js";
 import type { ResearchReviewer } from "./research-reviewer.js";
-import { FULL_PROTOCOL_CHATGPT, FULL_PROTOCOL_INSPECT, FULL_PROTOCOL_INSPECT_PLAIN, FULL_PROTOCOL_INSPECT_WITH_CORE,
+import { FULL_PROTOCOL_CHATGPT, FULL_PROTOCOL_INSPECT, relevantFullProtocolInspect, FULL_PROTOCOL_INSPECT_PLAIN, FULL_PROTOCOL_INSPECT_WITH_CORE,
   FULL_PROTOCOL_INSPECT_WITH_CORE_PLAIN, READING_MARK_GUIDANCE } from "./full-protocol.js";
 import { PAID_PRIVATE_NOT_SHARED } from "./plain-guidance.js";
 import { senseCheckGuidance, senseCheckGuidanceSchema } from "./sense-check.js";
@@ -1823,10 +1823,15 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         ? planBuildingLine(planned) : undefined;
       const fullProtocolLine = parsed.action === "inspect" && access.status === "ACTIVE" &&
           options.fullProtocolFor?.(accountKey, devAccount) === true
-        ? (options.hrpCoreFor?.(accountKey, devAccount) === true
-          ? plainGuidance ? FULL_PROTOCOL_INSPECT_WITH_CORE_PLAIN : FULL_PROTOCOL_INSPECT_WITH_CORE
-          : plainGuidance ? FULL_PROTOCOL_INSPECT_PLAIN : FULL_PROTOCOL_INSPECT)
+        ? (options.relevantInstructions === true
+          ? relevantFullProtocolInspect(options.hrpCoreFor?.(accountKey, devAccount) === true, plainGuidance)
+          : options.hrpCoreFor?.(accountKey, devAccount) === true
+            ? plainGuidance ? FULL_PROTOCOL_INSPECT_WITH_CORE_PLAIN : FULL_PROTOCOL_INSPECT_WITH_CORE
+            : plainGuidance ? FULL_PROTOCOL_INSPECT_PLAIN : FULL_PROTOCOL_INSPECT)
         : undefined;
+      const relevantOnlyLine = parsed.action === "inspect" && access.status === "ACTIVE" &&
+        options.relevantInstructions === true && fullProtocolLine === undefined
+        ? 'For any protocol loads use section "index", then "core" if not held, and "select" to plan the applicable individual rules. Never omit section or load a parent by default.' : undefined;
       const senseGuidance = parsed.action === "inspect" && access.status === "ACTIVE" &&
         options.senseCheckFor?.(accountKey, devAccount) === true ? senseCheckGuidance() : undefined;
       const chatgptReminder = fullProtocolLine !== undefined && chatgpt ? FULL_PROTOCOL_CHATGPT : undefined;
@@ -1855,7 +1860,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       // payload as JSON; ChatGPT receives it directly. Neither path needs an additional orders block.
       const senseReference = senseGuidance === undefined ? undefined
         : "Sense-check reader guidance is in sense_check. It gives no permission to send the question, the draft or the research to another service.";
-      const inspectStep = [firstLookLine, fullProtocolLine, chatgptReminder, nextStep ?? askedRequest, healthRequest, firstLine,
+      const inspectStep = [firstLookLine, fullProtocolLine, relevantOnlyLine, chatgptReminder, nextStep ?? askedRequest, healthRequest, firstLine,
         correctionReportStep, notShared].filter(Boolean).join(" ");
       const primaryGates = ownerReviewGates(extra?.authInfo, options.allowedReviewerSubjects);
       const findingsOnly = !primaryGates.subjectAllowed &&
@@ -1890,7 +1895,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       return {
         content: [{
           type: "text",
-          text: [firstLookLine, fullProtocolLine, chatgptReminder, accessMessage, noticeMessage, senseReference].filter(Boolean).join(" ") +
+          text: [firstLookLine, fullProtocolLine, relevantOnlyLine, chatgptReminder, accessMessage, noticeMessage, senseReference].filter(Boolean).join(" ") +
             (plainRequest === undefined ? "" : ` ${plainRequest}`) +
             (askedRequest === undefined ? "" : ` ${askedRequest}`) +
             (healthRequest === undefined ? "" : ` ${healthRequest}`) +
