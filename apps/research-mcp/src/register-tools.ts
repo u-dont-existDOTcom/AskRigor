@@ -1,5 +1,5 @@
 import { chooseElement, crossProtocolSelectionReminder, deliverySnapshot, directIndividualLoadIssue, resolveNamedElements, selectionGuide, selectionPlan, selectionRequest, selectionStartupGuide, wholeWorkflowName } from "./protocol-delivery.js";
-import { atomicRuleMenu } from "./protocol-atomic-ranges.js";
+import { atomicParent, atomicRuleMenu } from "./protocol-atomic-ranges.js";
 import { leanPublication } from "./lean-tool-catalog.js";
 import { registerForumTools } from "./forum-tools.js";
 import { noteCrossrefSearchStatus, notePubmedFallbackFailure, textOnlyToolFailure, withObservedToolResult } from "./research-error-log-attempts.js";
@@ -614,7 +614,8 @@ export async function currentHrpCore(relevantInstructions = false): Promise<HrpC
       version: snapshot.manifest.version,
       sha256: core.sha256,
       sections: core.names,
-      furtherSections: snapshot.sections.filter((section) => section.runtime && !section.core).map(({ name }) => name),
+      furtherSections: snapshot.sections.filter((section) => section.runtime && !section.core &&
+        (!relevantInstructions || atomicParent("hrp", section.name) === undefined)).map(({ name }) => name),
       text: core.bytes.toString("utf8"),
       ...(relevantInstructions ? { relevantInstructions } : {}),
     };
@@ -1526,12 +1527,15 @@ function defineResearchOperations(
               "The index has one page."
             );
           }
-          const core = sections.filter((entry) => entry.core).map(({ name }) => name);
+          // Individual clauses remain available through the rule directory and exact
+          // loads. The index describes sections once, not each synthetic sub-range.
+          const indexed = relevantInstructions ? sections.filter(({ name }) => atomicParent(protocol, name) === undefined) : sections;
+          const core = indexed.filter((entry) => entry.core).map(({ name }) => name);
           (extra as ResearchOperationExtra | undefined)?.geminiProtocolPage?.({
             protocol, version: manifest.version, sha256: manifest.sha256, ranges: [],
           });
           return successfulToolResult(
-            `${manifest.name} ${manifest.version} index: ${sections.length} sections. ` +
+            `${manifest.name} ${manifest.version} index: ${indexed.length} sections. ` +
               `Load the core sections first: section "core" loads all of them (${core.join(", ")}) in one call. ` +
               (relevantInstructions ? "Then select applicable individual rules before the step that uses them. " +
                 "Parent section names identify scope, not a request to load all their rules. Sections marked runtime: false are maintainer material. " +
@@ -1542,7 +1546,7 @@ function defineResearchOperations(
               ok: true,
               protocol,
               manifest,
-              index: sections.map(({ name, bytes, pages, core: isCore, runtime, summary, sha256 }) => ({
+              index: indexed.map(({ name, bytes, pages, core: isCore, runtime, summary, sha256 }) => ({
                 name,
                 bytes,
                 pages,

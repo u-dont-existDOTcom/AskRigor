@@ -423,6 +423,24 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
     expect(texts(viewPlain).join(" ")).toContain("same section");
   }, 30000);
 
+  it("lists sections once in the development indexes and keeps atomic names discoverable in the rule directory", async () => {
+    const { call } = await server("on");
+    for (const protocol of ["hrp", "universal"] as const) {
+      const canonical = await loadProtocolSectionSnapshot(protocol);
+      const result = await call("load_protocol", { protocol, section: "index" }, { subject: "auth0|dev" });
+      const index = result.structuredContent!.index as Array<{ name: string }>;
+      const names = [...canonical.sections.map(({ name }) => name), ...(protocol === "hrp" ? ["NotFlatMerge"] : [])];
+      expect(index.map(({ name }) => name)).toEqual(names);
+      expect(texts(result).join(" ")).toContain(`${names.length} sections`);
+      const parent = protocol === "hrp" ? "CoreHierarchy" : "shopping_research";
+      const alias = protocol === "hrp" ? "CoreAcuteSafety" : "ShoppingCostComparison";
+      const directory = await call("load_protocol", { protocol, section: "rules," + parent }, { subject: "auth0|dev" });
+      expect(directory.structuredContent!.index).toEqual([expect.objectContaining({ name: parent, summary: expect.stringContaining(alias) })]);
+      expect((await call("load_protocol", { protocol, section: alias }, { subject: "auth0|dev" })).structuredContent!.ok).toBe(true);
+      console.info(`development ${protocol} index: ${index.length} entries, ${Buffer.byteLength(JSON.stringify(index))} JSON bytes`);
+    }
+  });
+
   it("indexes and loads exact atomic clauses without their unrelated siblings; whole legacy loads stay available", async () => {
     const { call } = await server("on");
     const read = async (protocol: string, section: string) => {
