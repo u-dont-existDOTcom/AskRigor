@@ -365,6 +365,9 @@ describe.each(["/mcp", "/mcp/claude"] as const)("final check panel on %s", (mcpS
         "\u2713 AskRigor checked a draft of this answer, with 1 limit below. The answer in the chat may be worded differently.");
       // The panel draws from the structured result; nothing is sent only for it.
       expect(result._meta).toBeUndefined();
+      const draft = fold(render(result.structuredContent), "The draft AskRigor checked, word for word");
+      expect(draft.all("pre")[0]!.textContent).toBe(input.answer_draft);
+      expect(Buffer.from(draft.all("pre")[0]!.textContent)).toEqual(Buffer.from(output.checked_answer!));
     } finally { await client.close(); await server.close(); }
   });
 });
@@ -472,6 +475,7 @@ describe("self-contained panel document", () => {
     expect(csp).toBe("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:");
     expect(csp).not.toContain("connect-src");
     expect(html).toContain("p { margin: 0; white-space: pre-wrap; }");
+    expect(html).toContain("details > pre { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text;");
     // Schema/validation URL strings in the installed bundle are data, not resource loads.
     expect(html).not.toMatch(/\b(?:src|href|action)\s*=\s*["']?\s*(?:https?:|\/\/)/iu);
     expect(html).not.toMatch(/@import\s+(?:url\(\s*)?["']?\s*(?:https?:|\/\/)/iu);
@@ -522,6 +526,7 @@ function fold(root: Element, opening: string): Element {
     tagName === "details" && children[0]?.tagName === "summary" && children[0].textContent.startsWith(opening));
   expect(found).toHaveLength(1);
   expect("open" in found[0]!).toBe(false);
+  expect(found[0]!.getAttribute("open")).toBeUndefined();
   return found[0]!;
 }
 const COUNTS = (audited: number, leads: number, communities: number) => `Key studies whose methods were audited: ` +
@@ -1469,8 +1474,11 @@ describe("rendered final check result", () => {
     expect(checked.children[0]!.textContent).toBe(`What AskRigor checked, and this answer's ${limits.length} limits`);
     expect(checked.all("li").map(({ textContent }) => textContent)).toEqual(limits);
     expect(root.all("b")).toEqual([]);
-    // The panel no longer repeats the checked answer (owner question 217).
-    expect(root.textContent).not.toContain(input.answer_draft);
+    // The exact returned checked answer (including existing source-reading disclosures) stays in the closed fold.
+    const draft = fold(root, "The draft AskRigor checked, word for word");
+    expect(draft.all("pre")[0]!.textContent).toBe(result.checked_answer);
+    expect(root.children.filter((element) => element !== draft).map((element) => element.textContent).join(""))
+      .not.toContain(input.answer_draft);
     expect(render({ status: "not_ready", limits, checked_answer: input.answer_draft }).textContent)
       .not.toContain("What AskRigor checked");
   });
@@ -1490,7 +1498,7 @@ describe("rendered final check result", () => {
   it("folds the notes for the AI under one closed line at the end, under every status", () => {
     const notes = ["Give findings_card with answer_draft.", 7, "Try acquire_open_full_text for 12345678."];
     const passing = render({ status: "ready_with_limits", checked_answer: "The answer.", limits: ["A limit."], notes });
-    expect(passing.children.map(({ tagName }) => tagName)).toEqual(["p", "details", "details"]);
+    expect(passing.children.map(({ tagName }) => tagName)).toEqual(["p", "details", "details", "details"]);
     const details = passing.children.at(-1)!;
     expect(details.children.map(({ tagName, textContent }) => [tagName, textContent])).toEqual([
       ["summary", "Notes for the AI (2)"], ["ul", "Give findings_card with answer_draft.Try acquire_open_full_text for 12345678."]
@@ -1546,18 +1554,26 @@ describe("rendered final check result", () => {
     });
 
   // Owner answer 217b (2 Nov): "people can unfold if they want to see how the answer is different (and it should briefly
-  // explain why it's different)". The panel never repeats the checked answer.
-  it.each(["ready", "ready_with_limits"])("folds the quick-answer note as text, and never shows the checked answer, for %s", (status) => {
+  // explain why it's different)". The exact checked draft stays in its own opt-in fold.
+  it.each(["ready", "ready_with_limits"])("folds the quick-answer note and exact checked draft separately, for %s", (status) => {
     const note = ' \n<script>alert(1)</script>\n<img src=x onerror="alert(2)">\nWithout AskRigor, a quick answer would ' +
       'have said: "**not rendered**".\r\n ';
-    const root = render({ status, checked_answer: "The checked draft, not shown.", plain_answer_note: note });
-    expect(root.children.map(({ tagName }) => tagName)).toEqual(["p", "details", "details"]);
+    const answer = ' \n<script>alert(1)</script>\n<img src=x onerror="alert(2)">\n# Checked draft — ١٢٪ **verbatim**\r\n ';
+    const root = render({ status, checked_answer: answer, plain_answer_note: note });
+    expect(root.children.map(({ tagName }) => tagName)).toEqual(["p", "details", "details", "details"]);
     const difference = fold(root, "How this answer differs from a quick answer");
     expect(root.children[1]).toBe(difference);
     expect(difference.children.map(({ tagName, textContent }) => [tagName, textContent])).toEqual([
       ["summary", "How this answer differs from a quick answer"], ["p", FINAL_CHECK_PANEL_DIFFERENCE_LEAD], ["p", note],
     ]);
-    expect(root.textContent).not.toContain("The checked draft, not shown.");
+    const draft = fold(root, "The draft AskRigor checked, word for word");
+    expect(draft.children.map(({ tagName, textContent }) => [tagName, textContent])).toEqual([
+      ["summary", "The draft AskRigor checked, word for word"],
+      ["p", "This is the exact draft AskRigor checked. The answer in the chat may differ."],
+      ["pre", answer],
+    ]);
+    expect(root.children.filter((element) => element !== draft).map((element) => element.textContent).join(""))
+      .not.toContain(answer);
     expect(root.all("script")).toEqual([]);
     expect(root.all("img")).toEqual([]);
     for (const empty of ["", "  \n", 7, undefined]) {
@@ -1565,6 +1581,22 @@ describe("rendered final check result", () => {
     }
     expect(render({ status: "not_ready", plain_answer_note: note }).textContent).not.toContain("How this answer differs");
   });
+
+  it.each(["ready", "ready_with_limits"])("omits the exact checked draft fold for absent, empty or malformed text, %s", (status) => {
+    for (const checked_answer of [undefined, null, "", "  \n", 7, ["text"], { text: "text" }]) {
+      const root = render({ status, checked_answer });
+      expect(root.all("pre")).toEqual([]);
+      expect(root.all("summary").map(({ textContent }) => textContent)).toEqual(["What AskRigor checked"]);
+    }
+  });
+
+  it.each(["not_ready", "stopped", "receipts_unavailable", "unknown"])(
+    "never creates the checked-draft fold for %s even if text is present", (status) => {
+      const root = render({ status, checked_answer: "not passed", answer_draft: "not passed either" });
+      expect(root.all("pre")).toEqual([]);
+      expect(root.textContent).not.toContain("The draft AskRigor checked, word for word");
+      expect(root.textContent).not.toContain("not passed");
+    });
 
   // The owner, 8 Nov (#434): a passing check with no quick-answer note said nothing about it, so a research account's
   // person couldn't tell the comparison had failed. One line now says why; the person's own note_off shows nothing.
@@ -1694,8 +1726,10 @@ describe("rendered final check result", () => {
     }
     await runInNewContext(FINAL_CHECK_PANEL_RENDER_SOURCE + FINAL_CHECK_PANEL_BOOTSTRAP_SOURCE, { document: doc, App: TestApp });
     expect(doc.root.textContent).toBe("Waiting for AskRigor's final check");
-    app!.ontoolresult!({ structuredContent: { status: "ready" }, content: [{ type: "text", text: "Ignored prose" }] });
-    expect(doc.root.children[0]!.textContent).toBe("AskRigor's final check result does not include a checked draft.");
+    app!.ontoolresult!({ structuredContent: { status: "ready", checked_answer: "Exact checked body." },
+      content: [{ type: "text", text: "Ignored prose" }] });
+    expect(doc.root.children[0]!.textContent).toBe("\u2713 AskRigor checked a draft of this answer. The answer in the chat may be worded differently.");
+    expect(fold(doc.root, "The draft AskRigor checked, word for word").all("pre")[0]!.textContent).toBe("Exact checked body.");
     expect(doc.root.textContent).not.toContain("Ignored prose");
   });
 

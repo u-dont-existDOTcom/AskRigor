@@ -32,9 +32,9 @@ Not done: simplifying answers so they pass (the owner: "no need to dumb down the
 
 <a id="visible-final-check"></a>
 
-**AskRigor can't see or hold back the answer a person reads, so it makes the check visible: a closing check line, and a folded panel with what was checked, every limit and the checked figures.**\
+**AskRigor can't see or hold back the answer a person reads, so it makes the check visible: a closing check line, and a folded panel with what was checked, every limit, the checked figures and (on request) the exact checked draft.**\
 Why: answers were often reworded after the check and another instruction didn't stop it; a figure missing from the panel's list was added after the check. The owner approved the explicit wording on 23 Dec 2026: the panel and closing line say a draft was checked, not the subsequent chat answer; the panel also says the chat may be worded differently.\
-Not done: repeating the whole checked answer in the panel (dropped 2 Nov). · Decided: 16 Oct 2026 (owner answers 99a, 100a); folded panel, 2 Nov (217b); checked figures, 2 Nov (220a).
+Not done: repeating the whole checked answer in the panel by default (dropped 2 Nov); claiming the answer in chat is the checked draft; another storage, network or tool call. · Decided: 16 Oct 2026 (owner answers 99a, 100a); folded panel, 2 Nov (217b); checked figures, 2 Nov (220a); optional closed view of the exact checked draft, 21 Dec 2026 (owner approval).
 
 <a id="evidence-explorer"></a>
 

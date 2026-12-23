@@ -91,7 +91,10 @@ line and folds the rest under closed lines that open on a click (owner answer 21
 folded, people can unfold if they want to see how the answer is different"): first the plain-answer note, how the
 answer differs from the quick answer written before the research and what backs each change; then what the check
 covers, with the counts of audited key studies, leads and communities searched, the figures of the checked answer,
-and every limit, even one the draft omitted. It no longer repeats the checked answer. AskRigor never sees the answer
+and every limit, even one the draft omitted. The checked answer is not repeated by default. The owner on 21 December
+2026 approved a closed “The draft AskRigor checked, word for word” section, displayed only when a passing result includes a nonempty
+checked draft. Expanding it shows the exact checked draft returned by the check as selectable plain text (not rendered Markdown or HTML),
+using the existing `checked_answer` in the result without another call or store. AskRigor never sees the answer
 the AI writes after the check, so the figures make a change visible (owner answer 220a, 2 November 2026): any other
 figure in the answer, apart from those the plain-answer note quotes, was added or changed after the check. A figure is
 a number in digits of any script, as written, with its decimal or group separators, a fraction's slash and a percent
