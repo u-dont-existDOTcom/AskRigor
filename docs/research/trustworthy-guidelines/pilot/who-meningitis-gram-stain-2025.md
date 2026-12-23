@@ -2,10 +2,13 @@
 
 ## In short
 
-<p>The result uses workplace funding or support involving 1 of the 2 members with links in reported interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li></ul></details></p><p>The records do not establish participation in discussion for this member.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<p>1 of 26 listed panel members has links counted as indirect under assumptions (workplace funding).<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details></p><p>The records are incomplete because of gaps in World Health Organization’s published records, AskRigor’s checking, and public payment-register coverage.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
+<li><a href="#src-vote">PDF p. 40</a></li>
+<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li></ul></details></p><p>AskRigor’s result: step 3 of 5; step 1 is the most concern and step 5 the least.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></p><p>The result is not final because of gaps in World Health Organization’s published records, AskRigor’s checking, and public payment-register coverage.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
 <li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
 <li><a href="#src-chair">PDF p. 114</a></li>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
@@ -15,7 +18,21 @@
 <li><a href="#src-evidence">PDF p. 45</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li>
 <li><a href="#src-outside">PDF p. 41</a></li>
-<li><a href="#src-update">PDF p. 94</a></li></ul></details></p>
+<li><a href="#src-update">PDF p. 94</a></li></ul></details></p><p>The step concerns links, not medical evidence quality.</p>
+
+## Why this result
+
+<p>An indirect link for a participating member or funder sets step 3 when no direct link sets a stronger step.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></p><p>Links setting the step: row C.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li></ul></details></p>
+<p>Where individual decision participation is unknown, AskRigor assumes each listed member could decide unless the record says otherwise.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
+<li><a href="#src-chair">PDF p. 114</a></li></ul></details></p><p>AskRigor treats undated declarations as within the reporting years unless contrary evidence rules them out (row C).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li></ul></details></p><p>Without those links counted under the assumptions (row C), the result would be Link found, not placed: no step would be assigned; the assumed links would remain recorded but unplaced; other unresolved links: row B; step 5 requires complete records showing no qualifying link.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></p><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
 
 ## What the guideline says
 
@@ -27,8 +44,7 @@
 
 ## What AskRigor checked
 
-<ul>
-<li>World Health Organization published a summary of interests that AskRigor read. 0 of 26 listed individual interest forms were read in full.<details class="guideline-sources"><summary>Sources (34)</summary><ul>
+<p>Checked 23 December 2026.</p><p>World Health Organization published a summary of interests that AskRigor read. AskRigor read none of the 26 members’ own forms in full.<details class="guideline-sources"><summary>Sources (34)</summary><ul>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
@@ -62,8 +78,8 @@
 <li><a href="#src-member-singhi">Annex 2, development group, row Pratibha Singhi</a></li>
 <li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-member-tan">Annex 2, development group, row Kevin Tan</a></li>
-<li><a href="#src-member-teferi">Annex 2, development group, row Mekonnen Teferi</a></li></ul></details></li>
-<li>The recommendation and its evidence: PDF p. 45 — read in part.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
+<li><a href="#src-member-teferi">Annex 2, development group, row Mekonnen Teferi</a></li></ul></details></p><ul>
+<li>Advice and evidence: 1 document read in part; to identify the advice and studies used.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
 <li><a href="#src-wording">PDF p. 45</a></li>
 <li><a href="#src-evidence">PDF p. 45</a></li>
 <li><a href="#src-chair">PDF p. 114</a></li>
@@ -77,7 +93,7 @@
 <li><a href="#src-update">PDF p. 94</a></li>
 <li><a href="#src-harm">PDF p. 46</a></li>
 <li><a href="#src-roles">PDF p. 115</a></li></ul></details></li>
-<li>The panel list and records of members’ reported interests: Annex 2, development group, row Satinjar Aneja (co-chair) — read in part.<details class="guideline-sources"><summary>Sources (31)</summary><ul>
+<li>Panel and interests: 1 document read in part; to identify members and what they reported.<details class="guideline-sources"><summary>Sources (31)</summary><ul>
 <li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
 <li><a href="#src-member-alsaadi">Annex 2, development group, row Taoufik Alsaadi</a></li>
 <li><a href="#src-member-amos">Annex 2, development group, row Action Amos</a></li>
@@ -109,83 +125,81 @@
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-vaccine-advice">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
-<li>Payment records and other records about members: PDF p. 2 — read in part.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Outside member records: 1 document read in part; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-declaration-window">PDF p. 2</a></li></ul></details></li>
-<li>World Health Organization’s identity and recommendation wording: About WHO, who we are — read in part.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-reader-maker">About WHO, who we are</a></li></ul></details></li>
-<li>World Health Organization’s identity and recommendation wording: WHO meningitis guideline, Methodology — read in part.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Maker and wording: 2 documents read in part; to explain who made the advice and its meaning.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-reader-maker">About WHO, who we are</a></li>
 <li><a href="#src-reader-strength">WHO meningitis guideline, Methodology</a></li></ul></details></li>
-<li>Other cited material: Issuer catalogue, publication date — read in part.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-edition">Issuer catalogue, publication date</a></li></ul></details></li>
-<li>Other cited material: p. 2, CSF investigations comparison — read in part.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-earlier">p. 2, CSF investigations comparison</a></li></ul></details></li>
-<li>AskRigor did not judge whether the advice is right or whether you should follow it.</li></ul><details><summary>Read-access counts</summary><ul>
-<li>The recommendation and its evidence: 2 × labelled copy, extract.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Other material: 2 documents read in part; to check other cited facts.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-edition">Issuer catalogue, publication date</a></li>
+<li><a href="#src-earlier">p. 2, CSF investigations comparison</a></li></ul></details></li></ul><details><summary>Documents read and why (7)</summary><ul>
+<li>PDF p. 45 — read in part; to identify the advice and studies used.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
 <li><a href="#src-wording">PDF p. 45</a></li>
-<li><a href="#src-evidence">PDF p. 45</a></li></ul></details></li>
-<li>The panel list and records of members’ reported interests: 31 × official index, extract and 4 × labelled copy, extract.<details class="guideline-sources"><summary>Sources (35)</summary><ul>
-<li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
+<li><a href="#src-evidence">PDF p. 45</a></li>
 <li><a href="#src-chair">PDF p. 114</a></li>
-<li><a href="#src-member-alsaadi">Annex 2, development group, row Taoufik Alsaadi</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li>
-<li><a href="#src-member-amos">Annex 2, development group, row Action Amos</a></li>
 <li><a href="#src-lived-1">PDF p. 114</a></li>
-<li><a href="#src-member-aneja">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
-<li><a href="#src-member-brouwer">Annex 2, development group, row Matthijs Brouwer</a></li>
-<li><a href="#src-member-triki">Annex 2, development group, row Chahnez Charfi Triki</a></li>
-<li><a href="#src-member-cohen">Annex 2, development group, row Adam Cohen</a></li>
-<li><a href="#src-member-coldiron">Annex 2, development group, row Matthew Coldiron</a></li>
-<li><a href="#src-member-elicer">Annex 2, development group, row Isabel Elicer</a></li>
-<li><a href="#src-member-groce">Annex 2, development group, row Nora Groce</a></li>
-<li><a href="#src-member-hassan">Annex 2, development group, row Mariam Hassan</a></li>
-<li><a href="#src-member-heyderman">Annex 2, development group, row Robert Heyderman</a></li>
-<li><a href="#src-member-mwesige">Annex 2, development group, row Angelina Kakooza Mwesige</a></li>
-<li><a href="#src-member-khalil">Annex 2, development group, row Hanan Khalil</a></li>
-<li><a href="#src-member-marso">Annex 2, development group, row Andy Marso</a></li>
 <li><a href="#src-lived-13">PDF p. 115</a></li>
-<li><a href="#src-member-milner">Annex 2, development group, row Kate MacKinnon Milner</a></li>
-<li><a href="#src-member-newton">Annex 2, development group, row Charles Newton</a></li>
-<li><a href="#src-member-okubadejo">Annex 2, development group, row Njideka Okubadejo</a></li>
-<li><a href="#src-member-zogo">Annex 2, development group, row Pierre Ongolo Zogo</a></li>
-<li><a href="#src-member-poda">Annex 2, development group, row Armel Poda</a></li>
-<li><a href="#src-member-prasad">Annex 2, development group, row Kameshwar Prasad</a></li>
-<li><a href="#src-member-reges">Annex 2, development group, row Paula Reges</a></li>
-<li><a href="#src-member-sejvar">Annex 2, development group, row James Sejvar</a></li>
-<li><a href="#src-member-singhi">Annex 2, development group, row Pratibha Singhi</a></li>
-<li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
-<li><a href="#src-member-tan">Annex 2, development group, row Kevin Tan</a></li>
-<li><a href="#src-member-teferi">Annex 2, development group, row Mekonnen Teferi</a></li>
-<li><a href="#src-nonprofit">Annex 2, development group, row Andy Marso</a></li>
-<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
-<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
-<li><a href="#src-vaccine-advice">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
-<li>Payment records and other records about members: 1 × opened, extract.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-declaration-window">PDF p. 2</a></li></ul></details></li>
-<li>Statements about funding, voting and how the recommendation was made: 5 × labelled copy, extract.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-payer">PDF p. 8</a></li>
 <li><a href="#src-grade">PDF p. 45</a></li>
 <li><a href="#src-values">PDF p. 39</a></li>
 <li><a href="#src-outside">PDF p. 41</a></li>
-<li><a href="#src-update">PDF p. 94</a></li></ul></details></li>
-<li>World Health Organization’s identity and recommendation wording: 2 × opened, extract.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
-<li><a href="#src-reader-maker">About WHO, who we are</a></li>
-<li><a href="#src-reader-strength">WHO meningitis guideline, Methodology</a></li></ul></details></li>
-<li>Other cited material: 2 × opened, extract and 2 × labelled copy, extract.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
-<li><a href="#src-edition">Issuer catalogue, publication date</a></li>
+<li><a href="#src-update">PDF p. 94</a></li>
 <li><a href="#src-harm">PDF p. 46</a></li>
-<li><a href="#src-roles">PDF p. 115</a></li>
+<li><a href="#src-roles">PDF p. 115</a></li></ul></details></li>
+<li>Annex 2, development group, row Satinjar Aneja (co-chair) — read in part; to identify members and what they reported.<details class="guideline-sources"><summary>Sources (31)</summary><ul>
+<li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
+<li><a href="#src-member-alsaadi">Annex 2, development group, row Taoufik Alsaadi</a></li>
+<li><a href="#src-member-amos">Annex 2, development group, row Action Amos</a></li>
+<li><a href="#src-member-aneja">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
+<li><a href="#src-member-brouwer">Annex 2, development group, row Matthijs Brouwer</a></li>
+<li><a href="#src-member-triki">Annex 2, development group, row Chahnez Charfi Triki</a></li>
+<li><a href="#src-member-cohen">Annex 2, development group, row Adam Cohen</a></li>
+<li><a href="#src-member-coldiron">Annex 2, development group, row Matthew Coldiron</a></li>
+<li><a href="#src-member-elicer">Annex 2, development group, row Isabel Elicer</a></li>
+<li><a href="#src-member-groce">Annex 2, development group, row Nora Groce</a></li>
+<li><a href="#src-member-hassan">Annex 2, development group, row Mariam Hassan</a></li>
+<li><a href="#src-member-heyderman">Annex 2, development group, row Robert Heyderman</a></li>
+<li><a href="#src-member-mwesige">Annex 2, development group, row Angelina Kakooza Mwesige</a></li>
+<li><a href="#src-member-khalil">Annex 2, development group, row Hanan Khalil</a></li>
+<li><a href="#src-member-marso">Annex 2, development group, row Andy Marso</a></li>
+<li><a href="#src-member-milner">Annex 2, development group, row Kate MacKinnon Milner</a></li>
+<li><a href="#src-member-newton">Annex 2, development group, row Charles Newton</a></li>
+<li><a href="#src-member-okubadejo">Annex 2, development group, row Njideka Okubadejo</a></li>
+<li><a href="#src-member-zogo">Annex 2, development group, row Pierre Ongolo Zogo</a></li>
+<li><a href="#src-member-poda">Annex 2, development group, row Armel Poda</a></li>
+<li><a href="#src-member-prasad">Annex 2, development group, row Kameshwar Prasad</a></li>
+<li><a href="#src-member-reges">Annex 2, development group, row Paula Reges</a></li>
+<li><a href="#src-member-sejvar">Annex 2, development group, row James Sejvar</a></li>
+<li><a href="#src-member-singhi">Annex 2, development group, row Pratibha Singhi</a></li>
+<li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-member-tan">Annex 2, development group, row Kevin Tan</a></li>
+<li><a href="#src-member-teferi">Annex 2, development group, row Mekonnen Teferi</a></li>
+<li><a href="#src-nonprofit">Annex 2, development group, row Andy Marso</a></li>
+<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-vaccine-advice">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
+<li>PDF p. 2 — read in part; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-declaration-window">PDF p. 2</a></li></ul></details></li>
+<li>About WHO, who we are — read in part; to explain who made the advice and its meaning.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-reader-maker">About WHO, who we are</a></li></ul></details></li>
+<li>WHO meningitis guideline, Methodology — read in part; to explain who made the advice and its meaning.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-reader-strength">WHO meningitis guideline, Methodology</a></li></ul></details></li>
+<li>Issuer catalogue, publication date — read in part; to check other cited facts.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-edition">Issuer catalogue, publication date</a></li></ul></details></li>
+<li>p. 2, CSF investigations comparison — read in part; to check other cited facts.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-earlier">p. 2, CSF investigations comparison</a></li></ul></details></li></ul></details>
 
 ## What the records show
 
 <ul>
-<li>2 members with a reported link in World Health Organization’s published summary of interests.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>2 members with reported links in the published summary.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-marso">Annex 2, development group, row Andy Marso</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li>
 <li><a href="#src-lived-13">PDF p. 115</a></li>
 <li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
-<li>0 more members with a link found only in another public record.</li>
-<li>24 members with no link recorded in the material AskRigor read.<details class="guideline-sources"><summary>Sources (28)</summary><ul>
+<li>0 members with links only in outside records.</li>
+<li>24 members without a link in the records read.<details class="guideline-sources"><summary>Sources (28)</summary><ul>
 <li><a href="#src-member-alsaadi">Annex 2, development group, row Taoufik Alsaadi</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li>
 <li><a href="#src-member-amos">Annex 2, development group, row Action Amos</a></li>
@@ -214,63 +228,25 @@
 <li><a href="#src-member-singhi">Annex 2, development group, row Pratibha Singhi</a></li>
 <li><a href="#src-member-tan">Annex 2, development group, row Kevin Tan</a></li>
 <li><a href="#src-member-teferi">Annex 2, development group, row Mekonnen Teferi</a></li></ul></details></li>
-<li>This is not a finding that those 24 members were fully checked.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Finding no link for a member does not mean every record was checked.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
-<li><a href="#src-evidence">PDF p. 45</a></li></ul></details></li></ul><p>The reporting years are the period World Health Organization asked members to disclose, not necessarily the three years before publication.</p><p>Reporting years for this recommendation: WHO’s standard form asks about pay and support for a person’s research group over the past four years, and public statements over the past three. AskRigor could not find signed forms or individual signing dates in what was published.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-evidence">PDF p. 45</a></li></ul></details></li></ul><p>The reporting years are the period World Health Organization asked members to disclose, not necessarily the three years before publication.</p><p>Reporting years for this recommendation: WHO (World Health Organization)’s standard form asks about pay and support for a person’s research group over the past four years, and public statements over the past three. AskRigor could not find signed forms or individual signing dates in what was published.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-declaration-window">PDF p. 2</a></li></ul></details></p>
-<section class="guideline-member-facts"><h3>Member with a recorded link 1</h3>
-<p><strong>Community Care Network of Kansas</strong><details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-nonprofit">Annex 2, development group, row Andy Marso</a></li></ul></details></p><ul>
-<li>Record: Published summary of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-nonprofit">Annex 2, development group, row Andy Marso</a></li></ul></details></li>
-<li>Recorded relationship: Immunization training talk for a nonprofit.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-nonprofit">Annex 2, development group, row Andy Marso</a></li></ul></details></li>
-<li>Timing: June 2022.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-nonprofit">Annex 2, development group, row Andy Marso</a></li></ul></details></li>
-<li>Not used: the recorded work is outside the subject of this advice.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-nonprofit">Annex 2, development group, row Andy Marso</a></li></ul></details></li>
-<li>Listed amount: USD 500.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-nonprofit">Annex 2, development group, row Andy Marso</a></li></ul></details></li></ul></section><section class="guideline-member-facts"><h3>Member with a recorded link 2</h3>
-<p><strong>Siemens</strong><details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></p><ul>
-<li>Record: Published summary of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
-<li>Recorded relationship: Diagnostics advisory work; whether products intersected specifically with Gram stain was not established.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
-<li>The relationship of this link to the advice is not established.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
-<li>Timing: 2018 and 2019; months absent.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
-<li>Unresolved (not used for the result): the records do not show whether the link falls in the years members had to report.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></li><li>Published summary of interests: <q>Advisor to the GSK Ebola Vaccine programme in 2015 and the Siemens Diagnostic Programme in 2018 and 2019 (paid).</q><details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></li></ul><p><strong>Innova, CSL Seqirus, Aviva and DAM Health</strong><details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li></ul></details></p><ul>
-<li>Record: Published summary of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
-<li>Recorded relationship: Funding to The Pandemic Institute, of which the member was unpaid director.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
-<li>The relationship of this link to the advice is not established.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
-<li>Timing: Director since September 2021; dates of funding absent.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
-<li>Used for the result on the assumption that the undated reported link falls inside the reporting years.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li></ul></details></li><li>Published summary of interests: <q>The Pandemic Institute (since September 2021), which has received funding from Innova, CSL Seqirus, Aviva and DAM Health (unpaid).</q><details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li></ul></details></li></ul><p><strong>GSK</strong><details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-vaccine-advice">Annex 2, development group, row Tom Solomon</a></li></ul></details></p><ul>
-<li>Record: Published summary of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-vaccine-advice">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
-<li>Recorded relationship: Ebola vaccine programme advice.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-vaccine-advice">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
-<li>Timing: 2015.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-vaccine-advice">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
-<li>Not used: the link is outside the reporting years.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-vaccine-advice">Annex 2, development group, row Tom Solomon</a></li></ul></details></li></ul></section>
+<table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Related-product companies; counts of other named records</th><th scope="col">Outcome</th></tr></thead><tbody><tr id="link-A"><th scope="row">A</th><td>1</td><td>other relationships</td><td>Published summary; timing stated</td><td>1 other</td><td>Not counted: work concerns another subject.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-nonprofit">Annex 2, development group, row Andy Marso</a></li></ul></details></td></tr><tr id="link-B"><th scope="row">B</th><td>1</td><td>personal payments</td><td>Published summary; timing unresolved</td><td>1 other</td><td>Not placed: member’s form date missing; reporting-year overlap unknown.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></td></tr><tr id="link-C"><th scope="row">C</th><td>1</td><td>workplace funding</td><td>Published summary; undated</td><td>1 other</td><td>Indirect: workplace support, not personal payment; undated declaration assumed within reporting years; sets step.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li></ul></details></td></tr><tr id="link-D"><th scope="row">D</th><td>1</td><td>personal payments</td><td>Published summary; timing stated</td><td>1 other</td><td>Not counted: outside the reporting years.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-vaccine-advice">Annex 2, development group, row Tom Solomon</a></li></ul></details></td></tr></tbody></table><p>A member can appear in more than one row. The tally counts each member once.</p>
+
+
+## Panel discussion and decision
+
 <ul>
-<li>Discussion among the 26 listed members: the record does not identify participation for 26.<details class="guideline-sources"><summary>Sources (31)</summary><ul>
+<li>Discussion (26 listed members): 26 with participation unknown.<details class="guideline-sources"><summary>Sources (31)</summary><ul>
 <li><a href="#src-member-alsaadi">Annex 2, development group, row Taoufik Alsaadi</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li>
 <li><a href="#src-member-amos">Annex 2, development group, row Action Amos</a></li>
@@ -302,7 +278,7 @@
 <li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-member-tan">Annex 2, development group, row Kevin Tan</a></li>
 <li><a href="#src-member-teferi">Annex 2, development group, row Mekonnen Teferi</a></li></ul></details></li>
-<li>Decision among the 26 listed members: the record does not identify which of 26 members voted.<details class="guideline-sources"><summary>Sources (31)</summary><ul>
+<li>Decision (26 listed members): 26 with decision participation unknown.<details class="guideline-sources"><summary>Sources (31)</summary><ul>
 <li><a href="#src-member-alsaadi">Annex 2, development group, row Taoufik Alsaadi</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li>
 <li><a href="#src-member-amos">Annex 2, development group, row Action Amos</a></li>
@@ -333,67 +309,39 @@
 <li><a href="#src-member-singhi">Annex 2, development group, row Pratibha Singhi</a></li>
 <li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-member-tan">Annex 2, development group, row Kevin Tan</a></li>
-<li><a href="#src-member-teferi">Annex 2, development group, row Mekonnen Teferi</a></li></ul></details></li>
-<li>Guideline funder: French Ministry for Europe and Foreign Affairs. Financed guideline development. Its role in choosing or approving the recommendation was not specified.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-payer">PDF p. 8</a></li></ul></details></li></ul>
+<li><a href="#src-member-teferi">Annex 2, development group, row Mekonnen Teferi</a></li></ul></details></li></ul>
 
 ## What could not be checked
 
-<h3>What World Health Organization’s published records leave unresolved</h3><ul>
-<li>Interests list gives years for company work, not exact dates, signatures or enough information on relevance.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<h3>What World Health Organization’s published records leave unresolved</h3><p>missing dates and relevance of company work; incomplete member-interest records.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
 <li><a href="#src-chair">PDF p. 114</a></li>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
-<li><a href="#src-payer">PDF p. 8</a></li></ul></details></li>
-<li>WHO published a summary. It does not show when every payment was made or how each relates to this test.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></li></ul><h3>What AskRigor did not obtain or check</h3><ul>
-<li>AskRigor could not open WHO IRIS; it read a copy and the NCBI interest list. It did not recover individual forms, ballots, all payment and study links or the funder’s powers. Coverage by payment registers for members outside US jurisdiction was not established.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
-<li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
-<li><a href="#src-chair">PDF p. 114</a></li>
-<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
-<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
-<li><a href="#src-declaration-window">PDF p. 2</a></li>
-<li><a href="#src-payer">PDF p. 8</a></li>
-<li><a href="#src-evidence">PDF p. 45</a></li></ul></details></li>
-<li>The supporting recommendation names the studies. AskRigor did not verify when the search ended.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-evidence">PDF p. 45</a></li></ul></details></li>
-<li>Only members of the group that wrote the guideline could vote. AskRigor could not tell who took part in this decision, how they voted or what agreement they reached.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
-<li>Both conditions must be met for this check. The guideline names one funder. AskRigor could not tell what the funder had the right to decide.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-payer">PDF p. 8</a></li></ul></details></li>
-<li>WHO says it sent the advice to outsiders for comments. AskRigor could not verify whether anyone objected to the Gram stain advice or how the panel handled any objections.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-outside">PDF p. 41</a></li></ul></details></li>
-<li>The guideline says what would prompt an update. AskRigor could not tell when the search for studies of the test ended.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-update">PDF p. 94</a></li></ul></details></li></ul><h3>What the public payment register does not cover</h3><ul>
-<li>The US public payment register does not cover members outside its jurisdiction. This does not establish the absence of a register in another country.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
+<li><a href="#src-payer">PDF p. 8</a></li></ul></details></p><h3>What AskRigor did not obtain or check</h3><p>unobtained forms, ballots and incomplete register, study and funder checks; unestablished search end date; unestablished voting and withdrawal record; unestablished funder role; unestablished outside review or final agreement; unestablished next review.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
 <li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
 <li><a href="#src-chair">PDF p. 114</a></li>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
 <li><a href="#src-payer">PDF p. 8</a></li>
-<li><a href="#src-evidence">PDF p. 45</a></li></ul></details></li></ul>
-
-## What this means
-
-<p>From the records AskRigor could read, this recommendation is at step 3: Indirect link involving a member or funder.</p><p>The records are incomplete, so this result is not final.</p><p>Fuller records could move it to step 1, step 2, step 4 or step 5.</p>
-<p>The step counts workplace funding or support as indirect links under the assumptions below.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-evidence">PDF p. 45</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li>
+<li><a href="#src-outside">PDF p. 41</a></li>
+<li><a href="#src-update">PDF p. 94</a></li></ul></details></p><h3>What the public payment register does not cover</h3><p>members outside US jurisdiction.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
+<li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
+<li><a href="#src-chair">PDF p. 114</a></li>
+<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
-<li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details></p><p>Numbered member records used for this step: 2.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li></ul></details></p>
-<p>Actual participation is not established for 1 member used for the result.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
-<li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details></p><p>AskRigor counts a listed member who could have decided as taking part.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
-<li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
-<li><a href="#src-chair">PDF p. 114</a></li></ul></details></p><p>Withdrawing from the vote does not establish that the member also stayed out of the discussion.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
-<li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
-<li><a href="#src-chair">PDF p. 114</a></li></ul></details></p><p>AskRigor assumes links reported for this guideline without dates fall in the years members were asked to report, unless other evidence rules this out.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li></ul></details></p>
+<li><a href="#src-declaration-window">PDF p. 2</a></li>
+<li><a href="#src-payer">PDF p. 8</a></li>
+<li><a href="#src-evidence">PDF p. 45</a></li></ul></details></p>
+
+## What would change the result
+
 <ul>
-<li>What would move it to step 1: A record establishing a direct link for a panel leader, a funder that stands to gain, or more than half of the members who decided. Already-recorded links to clarify: numbered member records 2. Other gaps listed above may also matter; these numbered records are not all the evidence needed.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
+<li>What would move it to step 1: A record establishing a direct link for a panel leader, a funder that stands to gain, or more than half of the members who decided. See row B. Unresolved gaps may also matter.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
 <li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
@@ -403,7 +351,7 @@
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
 <li><a href="#src-payer">PDF p. 8</a></li>
 <li><a href="#src-evidence">PDF p. 45</a></li></ul></details></li>
-<li>What would move it to step 2: Records establishing a direct link for a member who joined the discussion or decision. Already-recorded links to clarify: numbered member records 2. Other gaps listed above may also matter; these numbered records are not all the evidence needed.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
+<li>What would move it to step 2: Records establishing a direct link for a member who joined the discussion or decision. See row B. Unresolved gaps may also matter.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
 <li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
@@ -417,7 +365,7 @@
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
-<li>What would move it to step 4: Complete records, no qualifying funder link, and proof that every member with a qualifying link stayed out of both the discussion and the decision; none may be a leader. Already-recorded links to clarify: numbered member records 2. Other gaps listed above may also matter; these numbered records are not all the evidence needed.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
+<li>What would move it to step 4: Complete records, no qualifying funder link, and proof that every member with a qualifying link stayed out of both the discussion and the decision; none may be a leader. See rows B and C. Unresolved gaps may also matter.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
 <li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
@@ -427,7 +375,7 @@
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
 <li><a href="#src-payer">PDF p. 8</a></li>
 <li><a href="#src-evidence">PDF p. 45</a></li></ul></details></li>
-<li>What would move it to step 5: Complete records establishing that no member or funder had a qualifying link. Already-recorded links to clarify: numbered member records 2. Other gaps listed above may also matter; these numbered records are not all the evidence needed.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
+<li>What would move it to step 5: Complete records establishing that no member or funder had a qualifying link. See rows B and C. Unresolved gaps may also matter.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
 <li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
@@ -436,86 +384,29 @@
 <li><a href="#src-chair">PDF p. 114</a></li>
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
 <li><a href="#src-payer">PDF p. 8</a></li>
-<li><a href="#src-evidence">PDF p. 45</a></li></ul></details></li>
-<li>Without those links counted under the stated assumptions, no step would be assigned; the remaining records are in member blocks 2.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
-<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
-<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></li></ul><p>Step 1 is the most concern and step 5 the least. The step is about members’ and funders’ links, not whether the recommendation is correct.</p><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote.</li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment. <strong class="step-3">This recommendation’s step</strong></li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol>
-<details><summary>How the step is worked out</summary><p>A direct link is a personal payment from a health company whose product relates to the advice, a qualifying company founding or ownership link, or a role running or funding a study used as evidence for the advice.</p><p>An indirect link can be a payment from a health company about something else, company funding paid to a member’s workplace, ownership in a different health field, a related society or research role not used as direct evidence, an earlier role or text whose position on this exact advice is not established, or a recorded interest in providing the treatment. An indirect link matters because a person&#39;s other work and funding can shape how they approach the question; it weighs less than a direct link.</p><p>Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A known different health field or a role with no personal stake is indirect.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision, unless a dated record, the statement’s own window, or a mandatory register covering the member and that link throughout the reporting years clears it. A link found only in an outside record needs evidence that it existed during those years; even a dated register payment remains unplaced when the reporting years are unknown. A role that has a date or is known only from outside records needs evidence of that same overlap. A role running or funding a study used as direct evidence is checked separately: it must not begin after the decision.</p><p>Reporting years for this recommendation: WHO’s standard form asks about pay and support for a person’s research group over the past four years, and public statements over the past three. AskRigor could not find signed forms or individual signing dates in what was published.</p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
-<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
-<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
-<li><a href="#src-declaration-window">PDF p. 2</a></li></ul></details>
-<p>Leaving a decision alone does not establish withdrawal from the discussion.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
-<li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
-<li><a href="#src-chair">PDF p. 114</a></li></ul></details></p><p>For the scale, every listed member is treated as someone who could have decided. It does not establish who voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
-<li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
-<li><a href="#src-chair">PDF p. 114</a></li></ul></details></p>
-<ul>
-<li>1 member with indirect links of this kind: company support to a member’s workplace, rather than a personal payment (Innova, CSL Seqirus, Aviva and DAM Health).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li></ul></details></li></ul><p>Assumptions for this step</p><ul>
-<li>a panel member — Innova, CSL Seqirus, Aviva and DAM Health: counted because the dates were not published.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li></ul></details></li></ul></details><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
+<li><a href="#src-evidence">PDF p. 45</a></li></ul></details></li></ul><details><summary>How the step is worked out</summary><p>Step 1 is the most concern and step 5 the least. The step is about members’ and funders’ links, not whether the recommendation is correct.</p><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote.</li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment. <strong class="step-3">This recommendation’s step</strong></li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p>A direct link is a personal payment from a health company whose product relates to the advice, a qualifying company founding or ownership link, or a role running or funding a study used as evidence for the advice.</p><p>An indirect link can be a payment from a health company about something else, company funding paid to a member’s workplace, ownership in a different health field, a related society or research role not used as direct evidence, an earlier role or text whose position on this exact advice is not established, or a recorded interest in providing the treatment. An indirect link matters because a person&#39;s other work and funding can shape how they approach the question; it weighs less than a direct link.</p><p>Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision, unless a dated record, the statement’s own window, or a mandatory register covering the member and that link throughout the reporting years clears it. A link found only in an outside record needs evidence that it existed during those years; even a dated register payment remains unplaced when the reporting years are unknown. A role that has a date or is known only from outside records needs evidence of that same overlap. A role running or funding a study used as direct evidence is checked separately: it must not begin after the decision.</p></details>
 
 ## The 12 checks
 
-<p>The step describes links to members and funders. The 12 checks do not determine that step: two are about members’ links, and ten are about what World Health Organization did and reported.</p><h3>Not true (0)</h3><ul></ul><h3>Can&#39;t tell (8)</h3><ul><li><strong>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</strong><ul>
-<li>The records list Siemens, but do not establish whether those links fall within the reporting years.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
-<li>The records do not show whether advisory work in 2019 fell within the period members had to report.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
-<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
-<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
-<li><a href="#src-declaration-window">PDF p. 2</a></li>
-<li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
-<li><a href="#src-chair">PDF p. 114</a></li>
-<li><a href="#src-payer">PDF p. 8</a></li>
-<li><a href="#src-evidence">PDF p. 45</a></li></ul></details></li>
-<li>AskRigor could not open WHO IRIS; it read a copy and the NCBI interest list. It did not recover individual forms, ballots, all payment and study links or the funder’s powers. Coverage by payment registers for members outside US jurisdiction was not established.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
-<li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
-<li><a href="#src-chair">PDF p. 114</a></li>
-<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
-<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
-<li><a href="#src-declaration-window">PDF p. 2</a></li>
-<li><a href="#src-payer">PDF p. 8</a></li>
-<li><a href="#src-evidence">PDF p. 45</a></li></ul></details></li></ul></li><li><strong>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</strong><ul>
-<li>AskRigor could not identify every link between panel members and the people who ran or funded the studies of the test.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
+<p>The 12 checks do not determine that step: two concern member links; ten concern how World Health Organization made and reported its advice.</p><ol class="guideline-checks"><li><strong>Can&#39;t tell</strong> — The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. Even payments about other products can count for this check. The records cannot establish that payments or qualifying stakes were absent: row B remains unresolved.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — The panel was free of members with a role running or funding a study used as direct evidence for this recommendation. AskRigor could not identify every link between panel members and the people who ran or funded the studies of the test.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
 <li><a href="#src-evidence">PDF p. 45</a></li>
 <li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
 <li><a href="#src-chair">PDF p. 114</a></li>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
-<li><a href="#src-payer">PDF p. 8</a></li></ul></details></li>
-<li>AskRigor could not open WHO IRIS; it read a copy and the NCBI interest list. It did not recover individual forms, ballots, all payment and study links or the funder’s powers. Coverage by payment registers for members outside US jurisdiction was not established.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
-<li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
-<li><a href="#src-chair">PDF p. 114</a></li>
-<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
-<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
-<li><a href="#src-declaration-window">PDF p. 2</a></li>
-<li><a href="#src-payer">PDF p. 8</a></li>
-<li><a href="#src-evidence">PDF p. 45</a></li></ul></details></li></ul></li><li><strong>It explains how and when the panel looked for studies.</strong><ul>
-<li>The supporting recommendation names the studies. AskRigor did not verify when the search ended.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-evidence">PDF p. 45</a></li></ul></details></li>
-<li>The supporting recommendation names the studies. AskRigor did not verify when the search ended.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-evidence">PDF p. 45</a></li></ul></details></li></ul></li><li><strong>It publishes the money links each panel member reported.</strong><ul>
-<li>WHO published a summary. It does not show when every payment was made or how each relates to this test.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
-<li>WHO published a summary. It does not show when every payment was made or how each relates to this test.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></li></ul></li><li><strong>It says who could vote and who stepped aside from this decision.</strong><ul>
-<li>Only members of the group that wrote the guideline could vote. AskRigor could not tell who took part in this decision, how they voted or what agreement they reached.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
-<li>Only members of the group that wrote the guideline could vote. AskRigor could not tell who took part in this decision, how they voted or what agreement they reached.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></li><li><strong>It names the funder and shows that the funder did not shape the advice.</strong><ul>
-<li>Both conditions must be met for this check. The guideline names one funder. AskRigor could not tell what the funder had the right to decide.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-payer">PDF p. 8</a></li></ul></details></li>
-<li>Both conditions must be met for this check. The guideline names one funder. AskRigor could not tell what the funder had the right to decide.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-payer">PDF p. 8</a></li></ul></details></li></ul></li><li><strong>It shows how people outside the panel reviewed the advice and how disagreements were handled.</strong><ul>
-<li>WHO says it sent the advice to outsiders for comments. AskRigor could not verify whether anyone objected to the Gram stain advice or how the panel handled any objections.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-outside">PDF p. 41</a></li></ul></details></li>
-<li>WHO says it sent the advice to outsiders for comments. AskRigor could not verify whether anyone objected to the Gram stain advice or how the panel handled any objections.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-outside">PDF p. 41</a></li></ul></details></li></ul></li><li><strong>It gives a plan for keeping the advice up to date.</strong><ul>
-<li>The guideline says what would prompt an update. AskRigor could not tell when the search for studies of the test ended.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-update">PDF p. 94</a></li></ul></details></li>
-<li>The guideline says what would prompt an update. AskRigor could not tell when the search for studies of the test ended.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-update">PDF p. 94</a></li></ul></details></li></ul></li></ul><h3>True (4)</h3><p>The guideline says who the advice is for and which choices the panel compared. · It weighs benefits, harms and what the choices demand of patients. · It says how sure the panel is of the evidence and how strongly it advises. · It explains how patients’ priorities shaped the advice.</p>
+<li><a href="#src-payer">PDF p. 8</a></li></ul></details></li><li><strong>True</strong> — The guideline says who the advice is for and which choices the panel compared. The recommendation says which sample to test, which test to use and who it is for.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-wording">PDF p. 45</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — It explains how and when the panel looked for studies. The supporting recommendation names the studies. AskRigor did not verify when the search ended.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-evidence">PDF p. 45</a></li></ul></details></li><li><strong>True</strong> — It weighs benefits, harms and what the choices demand of patients. In one study the test identified 85% of cases (95% confidence interval 55–96%) and correctly ruled out disease in 99% of people without it. WHO cautions that the test can give wrong results.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-evidence">PDF p. 45</a></li></ul></details></li><li><strong>True</strong> — It says how sure the panel is of the evidence and how strongly it advises. The panel says which option it favours, how strongly it advises it and that it has moderate confidence in the evidence.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-grade">PDF p. 45</a></li></ul></details></li><li><strong>True</strong> — It explains how patients’ priorities shaped the advice. The panel drew on a review of people’s experiences and views, including those of people affected by meningitis.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-values">PDF p. 39</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — It publishes the money links each panel member reported. WHO published a summary. It does not show when every payment was made or how each relates to this test.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — It says who could vote and who stepped aside from this decision. Only members of the group that wrote the guideline could vote. AskRigor could not tell who took part in this decision, how they voted or what agreement they reached.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — It names the funder and shows that the funder did not shape the advice. Both conditions must be met for this check. The guideline names one funder. AskRigor could not tell what the funder had the right to decide.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-payer">PDF p. 8</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — It shows how people outside the panel reviewed the advice and how disagreements were handled. WHO says it sent the advice to outsiders for comments. AskRigor could not verify whether anyone objected to the Gram stain advice or how the panel handled any objections.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-outside">PDF p. 41</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — It gives a plan for keeping the advice up to date. The guideline says what would prompt an update. AskRigor could not tell when the search for studies of the test ended.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-update">PDF p. 94</a></li></ul></details></li></ol>
 
 <details><summary>More detail</summary>
 <section><h3>What the guideline says</h3><p>The World Health Organization advises a Gram stain [a dye test for bacteria] on fluid from around the brain and spinal cord when acute meningitis [sudden inflammation of their protective lining] is suspected.</p><blockquote>In individuals with suspected acute meningitis, Gram stain should be performed on cerebrospinal fluid samples.</blockquote><details class="guideline-sources"><summary>Sources (1)</summary><ul>
@@ -588,7 +479,7 @@
 <li><a href="#src-earlier">p. 2, CSF investigations comparison</a></li>
 <li><a href="#src-payer">PDF p. 8</a></li></ul></details></li>
 <li>Decision participation: Only members of the group that wrote the guideline could vote. AskRigor could not tell who took part in this decision, how they voted or what agreement they reached.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean a personal payment from a health company related to the advice, a qualifying company founding or ownership link, or helping run or fund a study the panel used as direct evidence. Earlier positions are shown on their own line. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A known different health field or a role with no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-3">Step 3 · Indirect link involving a member or funder</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor; outside public payment register coverage</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote.</li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment. <strong class="step-3">This recommendation’s step</strong></li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>One panel member has an indirect link. The record does not show whether the member joined the discussion or the decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Indirect links: 1 person; 1 counts for this step because they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><p><strong>Assumptions for this step</strong></p><ul>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean a personal payment from a health company related to the advice, a qualifying company founding or ownership link, or helping run or fund a study the panel used as direct evidence. Earlier positions are shown on their own line. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-3">Step 3 · Indirect link involving a member or funder</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor; outside public payment register coverage</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote.</li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment. <strong class="step-3">This recommendation’s step</strong></li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>One panel member has an indirect link. The record does not show whether the member joined the discussion or the decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Indirect links: 1 person; 1 counts for this step because they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><p><strong>Assumptions for this step</strong></p><ul>
 <li>Tom Solomon — Innova, CSL Seqirus, Aviva and DAM Health: counted because the dates were not published.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
 <li>Without those links: Link found, not placed, these links would remain recorded but could not set a step on the available evidence: Tom Solomon — Siemens; Tom Solomon — Innova, CSL Seqirus, Aviva and DAM Health.<details class="guideline-sources"><summary>Sources (2)</summary><ul>

@@ -2,12 +2,15 @@
 
 ## In short
 
-<p>The result uses roles in studies used as evidence involving 1 of the 3 members with links in reported interests.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<p>1 of 13 listed panel members has direct links (study roles).<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
 <li><a href="#src-trial">PDF p. 35</a></li>
 <li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
-<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></p><p>The records do not establish participation in discussion for this member.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></p><p>The records are incomplete because of gaps in World Health Organization’s published records, AskRigor’s checking, and public payment-register coverage.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
+<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></p><p>AskRigor’s result: step 2 of 5; step 1 is the most concern and step 5 the least.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
+<li><a href="#src-trial">PDF p. 35</a></li>
+<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
+<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></p><p>The result is not final because of gaps in World Health Organization’s published records, AskRigor’s checking, and public payment-register coverage.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
 <li><a href="#src-chair">PDF p. 59</a></li>
 <li><a href="#src-member-bey">PDF p. 66</a></li>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
@@ -18,7 +21,22 @@
 <li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
 <li><a href="#src-hrp-department">WHO SRH department overview</a></li>
 <li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
-<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></p>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></p><p>The step concerns links, not medical evidence quality.</p>
+
+## Why this result
+
+<p>A direct link for a member who took part or is assumed to have taken part sets step 2.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
+<li><a href="#src-trial">PDF p. 35</a></li>
+<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
+<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></p><p>Links setting the step: row B.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
+<li><a href="#src-trial">PDF p. 35</a></li>
+<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
+<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></p>
+<p>Withdrawal from the decision alone does not establish withdrawal from discussion; AskRigor counts such a member unless both withdrawals are recorded.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-chair">PDF p. 59</a></li>
+<li><a href="#src-member-bey">PDF p. 66</a></li></ul></details></p><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
 
 ## What the guideline says
 
@@ -30,8 +48,7 @@
 
 ## What AskRigor checked
 
-<ul>
-<li>World Health Organization published a summary of interests that AskRigor read. 0 of 13 listed individual interest forms were read in full.<details class="guideline-sources"><summary>Sources (15)</summary><ul>
+<p>Checked 23 December 2026.</p><p>World Health Organization published a summary of interests that AskRigor read. AskRigor read none of the 13 members’ own forms in full.<details class="guideline-sources"><summary>Sources (15)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-member-joseph">PDF p. 66</a></li>
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
@@ -46,8 +63,53 @@
 <li><a href="#src-member-ehiri">PDF p. 66</a></li>
 <li><a href="#src-member-odame">PDF p. 66</a></li>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
-<li><a href="#src-member-pollock">PDF p. 67</a></li></ul></details></li>
-<li>The recommendation and its evidence: PDF p. 33 — read in part.<details class="guideline-sources"><summary>Sources (28)</summary><ul>
+<li><a href="#src-member-pollock">PDF p. 67</a></li></ul></details></p><ul>
+<li>Advice and evidence: 2 documents read in part; to identify the advice and studies used.<details class="guideline-sources"><summary>Sources (29)</summary><ul>
+<li><a href="#src-wording">PDF p. 33</a></li>
+<li><a href="#src-chair">PDF p. 59</a></li>
+<li><a href="#src-member-bey">PDF p. 66</a></li>
+<li><a href="#src-member-afolabi">PDF p. 65</a></li>
+<li><a href="#src-member-aldughaishi">PDF p. 65</a></li>
+<li><a href="#src-member-asare">PDF p. 65</a></li>
+<li><a href="#src-member-asnani">PDF p. 65</a></li>
+<li><a href="#src-member-babah">PDF p. 66</a></li>
+<li><a href="#src-member-birungi">PDF p. 66</a></li>
+<li><a href="#src-member-cançado">PDF p. 66</a></li>
+<li><a href="#src-member-ehiri">PDF p. 66</a></li>
+<li><a href="#src-member-joseph">PDF p. 66</a></li>
+<li><a href="#src-member-odame">PDF p. 66</a></li>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
+<li><a href="#src-member-pollock">PDF p. 67</a></li>
+<li><a href="#src-trial">PDF p. 35</a></li>
+<li><a href="#src-payer">PDF p. 7</a></li>
+<li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
+<li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
+<li><a href="#src-benefits">PDF p. 34</a></li>
+<li><a href="#src-strength">PDF p. 27</a></li>
+<li><a href="#src-values">PDF p. 24</a></li>
+<li><a href="#src-review">PDF p. 28</a></li>
+<li><a href="#src-update">PDF p. 58</a></li>
+<li><a href="#src-burden">PDF p. 35</a></li>
+<li><a href="#src-voting">PDF p. 28</a></li>
+<li><a href="#src-dissent">PDF p. 28</a></li>
+<li><a href="#src-older">PDF p. 34</a></li>
+<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li></ul></details></li>
+<li>Panel and interests: 1 document read in part; to identify members and what they reported.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></li>
+<li>Outside member records: 1 document read in part; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-declaration-window">PDF p. 2</a></li></ul></details></li>
+<li>Process and funding: 2 documents read in part; to check how the advice was made and funded.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-hrp-department">WHO SRH department overview</a></li>
+<li><a href="#src-review-search">PDF p. 1</a></li>
+<li><a href="#src-review-fund">PDF p. 1</a></li>
+<li><a href="#src-rev-bias">PDF p. 14</a></li></ul></details></li>
+<li>Maker and wording: 1 document read in part; to explain who made the advice and its meaning.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-reader-maker">About WHO, who we are</a></li></ul></details></li>
+<li>Other material: 2 documents read in part and 1 document read as a study summary; to check other cited facts.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-edition">Issuer catalogue, publication date</a></li>
+<li><a href="#src-koshy">PubMed 3054555, abstract</a></li>
+<li><a href="#src-koshy-grant">Grant entry for PMID 3054555</a></li></ul></details></li></ul><details><summary>Documents read and why (10)</summary><ul>
+<li>PDF p. 33 — read in part; to identify the advice and studies used.<details class="guideline-sources"><summary>Sources (28)</summary><ul>
 <li><a href="#src-wording">PDF p. 33</a></li>
 <li><a href="#src-chair">PDF p. 59</a></li>
 <li><a href="#src-member-bey">PDF p. 66</a></li>
@@ -76,83 +138,37 @@
 <li><a href="#src-voting">PDF p. 28</a></li>
 <li><a href="#src-dissent">PDF p. 28</a></li>
 <li><a href="#src-older">PDF p. 34</a></li></ul></details></li>
-<li>The recommendation and its evidence: ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row — read in part.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row — read in part; to identify the advice and studies used.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li></ul></details></li>
-<li>The panel list and records of members’ reported interests: PDF p. 9 — read in part.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>PDF p. 9 — read in part; to identify members and what they reported.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></li>
-<li>Payment records and other records about members: PDF p. 2 — read in part.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>PDF p. 2 — read in part; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-declaration-window">PDF p. 2</a></li></ul></details></li>
-<li>Statements about funding, voting and how the recommendation was made: WHO SRH department overview — read in part.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>WHO SRH department overview — read in part; to check how the advice was made and funded.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-hrp-department">WHO SRH department overview</a></li></ul></details></li>
-<li>Statements about funding, voting and how the recommendation was made: PDF p. 1 — read in part.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>PDF p. 1 — read in part; to check how the advice was made and funded.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-review-search">PDF p. 1</a></li>
 <li><a href="#src-review-fund">PDF p. 1</a></li>
 <li><a href="#src-rev-bias">PDF p. 14</a></li></ul></details></li>
-<li>World Health Organization’s identity and recommendation wording: About WHO, who we are — read in part.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>About WHO, who we are — read in part; to explain who made the advice and its meaning.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-reader-maker">About WHO, who we are</a></li></ul></details></li>
-<li>Other cited material: Issuer catalogue, publication date — read in part.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Issuer catalogue, publication date — read in part; to check other cited facts.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-edition">Issuer catalogue, publication date</a></li></ul></details></li>
-<li>Other cited material: PubMed 3054555, abstract — read the study summary.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>PubMed 3054555, abstract — read as study summaries; to check other cited facts.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-koshy">PubMed 3054555, abstract</a></li></ul></details></li>
-<li>Other cited material: Grant entry for PMID 3054555 — read in part.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-koshy-grant">Grant entry for PMID 3054555</a></li></ul></details></li>
-<li>AskRigor did not judge whether the advice is right or whether you should follow it.</li></ul><details><summary>Read-access counts</summary><ul>
-<li>The recommendation and its evidence: 1 × labelled copy, extract and 1 × official index, extract.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
-<li><a href="#src-wording">PDF p. 33</a></li>
-<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li></ul></details></li>
-<li>The panel list and records of members’ reported interests: 15 × labelled copy, extract and 1 × official index, extract.<details class="guideline-sources"><summary>Sources (16)</summary><ul>
-<li><a href="#src-chair">PDF p. 59</a></li>
-<li><a href="#src-member-bey">PDF p. 66</a></li>
-<li><a href="#src-member-afolabi">PDF p. 65</a></li>
-<li><a href="#src-member-aldughaishi">PDF p. 65</a></li>
-<li><a href="#src-member-asare">PDF p. 65</a></li>
-<li><a href="#src-member-asnani">PDF p. 65</a></li>
-<li><a href="#src-member-babah">PDF p. 66</a></li>
-<li><a href="#src-member-birungi">PDF p. 66</a></li>
-<li><a href="#src-member-cançado">PDF p. 66</a></li>
-<li><a href="#src-member-ehiri">PDF p. 66</a></li>
-<li><a href="#src-member-joseph">PDF p. 66</a></li>
-<li><a href="#src-member-odame">PDF p. 66</a></li>
-<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
-<li><a href="#src-member-pollock">PDF p. 67</a></li>
-<li><a href="#src-trial">PDF p. 35</a></li>
-<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></li>
-<li>Payment records and other records about members: 1 × opened, extract.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-declaration-window">PDF p. 2</a></li></ul></details></li>
-<li>Statements about funding, voting and how the recommendation was made: 8 × labelled copy, extract, 1 × opened, extract, and 1 × official index, extract.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
-<li><a href="#src-payer">PDF p. 7</a></li>
-<li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
-<li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
-<li><a href="#src-hrp-department">WHO SRH department overview</a></li>
-<li><a href="#src-review-search">PDF p. 1</a></li>
-<li><a href="#src-benefits">PDF p. 34</a></li>
-<li><a href="#src-strength">PDF p. 27</a></li>
-<li><a href="#src-values">PDF p. 24</a></li>
-<li><a href="#src-review">PDF p. 28</a></li>
-<li><a href="#src-update">PDF p. 58</a></li></ul></details></li>
-<li>World Health Organization’s identity and recommendation wording: 1 × opened, extract.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-reader-maker">About WHO, who we are</a></li></ul></details></li>
-<li>Other cited material: 1 × opened, extract, 4 × labelled copy, extract, 3 × official index, extract, and 1 × official index, abstract.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
-<li><a href="#src-edition">Issuer catalogue, publication date</a></li>
-<li><a href="#src-burden">PDF p. 35</a></li>
-<li><a href="#src-voting">PDF p. 28</a></li>
-<li><a href="#src-dissent">PDF p. 28</a></li>
-<li><a href="#src-older">PDF p. 34</a></li>
-<li><a href="#src-review-fund">PDF p. 1</a></li>
-<li><a href="#src-rev-bias">PDF p. 14</a></li>
-<li><a href="#src-koshy">PubMed 3054555, abstract</a></li>
+<li>Grant entry for PMID 3054555 — read in part; to check other cited facts.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-koshy-grant">Grant entry for PMID 3054555</a></li></ul></details></li></ul></details>
 
 ## What the records show
 
 <ul>
-<li>3 members with a reported link in World Health Organization’s published summary of interests.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>3 members with reported links in the published summary.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-chair">PDF p. 59</a></li>
 <li><a href="#src-member-joseph">PDF p. 66</a></li>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></li>
-<li>0 more members with a link found only in another public record.</li>
-<li>10 members with no link recorded in the material AskRigor read.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
+<li>0 members with links only in outside records.</li>
+<li>10 members without a link in the records read.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
 <li><a href="#src-member-aldughaishi">PDF p. 65</a></li>
 <li><a href="#src-member-asare">PDF p. 65</a></li>
 <li><a href="#src-member-asnani">PDF p. 65</a></li>
@@ -163,68 +179,27 @@
 <li><a href="#src-member-ehiri">PDF p. 66</a></li>
 <li><a href="#src-member-odame">PDF p. 66</a></li>
 <li><a href="#src-member-pollock">PDF p. 67</a></li></ul></details></li>
-<li>This is not a finding that those 10 members were fully checked.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Finding no link for a member does not mean every record was checked.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-member-joseph">PDF p. 66</a></li>
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
-<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li></ul></details></li></ul><p>The reporting years are the period World Health Organization asked members to disclose, not necessarily the three years before publication.</p><p>Reporting years for this recommendation: WHO’s standard form asks about pay and support for a person’s research group over the past four years, and public statements over the past three. AskRigor could not find signed forms or individual signing dates in what was published.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li></ul></details></li></ul><p>The reporting years are the period World Health Organization asked members to disclose, not necessarily the three years before publication.</p><p>Reporting years for this recommendation: WHO (World Health Organization)’s standard form asks about pay and support for a person’s research group over the past four years, and public statements over the past three. AskRigor could not find signed forms or individual signing dates in what was published.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-member-joseph">PDF p. 66</a></li>
 <li><a href="#src-declaration-window">PDF p. 2</a></li></ul></details></p>
-<section class="guideline-member-facts"><h3>Member with a recorded link 1</h3>
-<p><strong>Payer not named in this summary</strong><details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-afolabi">PDF p. 65</a></li></ul></details></p><ul>
-<li>Record: Published summary of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-afolabi">PDF p. 65</a></li></ul></details></li>
-<li>Recorded relationship: Conference speaking honorarium.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-afolabi">PDF p. 65</a></li></ul></details></li>
-<li>The relationship of this link to the advice is not established.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-afolabi">PDF p. 65</a></li></ul></details></li>
-<li>Timing: Declaration summarized in the 2025 edition; transaction date absent.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-afolabi">PDF p. 65</a></li></ul></details></li>
-<li>Unresolved (not used for the result): the payer&#39;s health-company status is not established.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-afolabi">PDF p. 65</a></li></ul></details></li><li>Published summary of interests: <q>received an honorarium to speak at a conference (under 2000 USD)</q><details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-afolabi">PDF p. 65</a></li></ul></details></li></ul></section><section class="guideline-member-facts"><h3>Member with a recorded link 2</h3>
-<p><strong>Payer not named in this summary</strong><details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></p><ul>
-<li>Record: Published summary of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
-<li>Recorded relationship: Consulting honoraria and conference travel.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
-<li>The relationship of this link to the advice is not established.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
-<li>Timing: Declaration summarized in the 2025 edition; transaction date absent.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
-<li>Unresolved (not used for the result): the payer&#39;s health-company status is not established.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li><li>Published summary of interests: <q>Received honorarium fees for consulting activities and travel to conferences</q><details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li></ul></section><section class="guideline-member-facts"><h3>Member with a recorded link 3</h3>
-<p><strong>National Institute for Health and Care Research</strong><details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Related-product companies; counts of other named records</th><th scope="col">Outcome</th></tr></thead><tbody><tr id="link-A"><th scope="row">A</th><td>2</td><td>personal payments</td><td>Published summary; undated</td><td>1 other</td><td>Not placed: payer’s health-company status not established.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-afolabi">PDF p. 65</a></li>
+<li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></td></tr><tr id="link-B"><th scope="row">B</th><td>1</td><td>study roles</td><td>Published summary; timing stated</td><td>1 other</td><td>Direct: role running or funding evidence study; sets step.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
 <li><a href="#src-trial">PDF p. 35</a></li>
 <li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
-<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></p><ul>
-<li>Record: Published summary of interests.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
-<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
-<li><a href="#src-trial">PDF p. 35</a></li>
-<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
-<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></li>
-<li>Recorded relationship: Chief investigator of TAPS2, the exchange-transfusion feasibility trial weighed by WHO.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
-<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
-<li><a href="#src-trial">PDF p. 35</a></li>
-<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
-<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></li>
-<li>Timing: Trial published in 2024.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
-<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
-<li><a href="#src-trial">PDF p. 35</a></li>
-<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
-<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></li>
-<li>Used for the result.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
-<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
-<li><a href="#src-trial">PDF p. 35</a></li>
-<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
-<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></li></ul></section>
+<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></td></tr></tbody></table><p>A member can appear in more than one row. The tally counts each member once.</p>
+
+
+## Panel discussion and decision
+
 <ul>
-<li>Discussion among the 13 listed members: the record does not identify participation for 13.<details class="guideline-sources"><summary>Sources (14)</summary><ul>
+<li>Discussion (13 listed members): 13 with participation unknown.<details class="guideline-sources"><summary>Sources (14)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-chair">PDF p. 59</a></li>
 <li><a href="#src-member-aldughaishi">PDF p. 65</a></li>
@@ -239,7 +214,7 @@
 <li><a href="#src-member-odame">PDF p. 66</a></li>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
 <li><a href="#src-member-pollock">PDF p. 67</a></li></ul></details></li>
-<li>Decision among the 13 listed members: 1 recorded as staying out.<details class="guideline-sources"><summary>Sources (14)</summary><ul>
+<li>Decision (13 listed members): 1 stayed out; 12 with decision participation unknown.<details class="guideline-sources"><summary>Sources (14)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-chair">PDF p. 59</a></li>
 <li><a href="#src-member-aldughaishi">PDF p. 65</a></li>
@@ -253,36 +228,11 @@
 <li><a href="#src-member-joseph">PDF p. 66</a></li>
 <li><a href="#src-member-odame">PDF p. 66</a></li>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
-<li><a href="#src-member-pollock">PDF p. 67</a></li></ul></details></li>
-<li>Decision among the 13 listed members: the record does not identify which of 12 members voted.<details class="guideline-sources"><summary>Sources (14)</summary><ul>
-<li><a href="#src-member-afolabi">PDF p. 65</a></li>
-<li><a href="#src-chair">PDF p. 59</a></li>
-<li><a href="#src-member-aldughaishi">PDF p. 65</a></li>
-<li><a href="#src-member-asare">PDF p. 65</a></li>
-<li><a href="#src-member-asnani">PDF p. 65</a></li>
-<li><a href="#src-member-babah">PDF p. 66</a></li>
-<li><a href="#src-member-bey">PDF p. 66</a></li>
-<li><a href="#src-member-birungi">PDF p. 66</a></li>
-<li><a href="#src-member-cançado">PDF p. 66</a></li>
-<li><a href="#src-member-ehiri">PDF p. 66</a></li>
-<li><a href="#src-member-joseph">PDF p. 66</a></li>
-<li><a href="#src-member-odame">PDF p. 66</a></li>
-<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
-<li><a href="#src-member-pollock">PDF p. 67</a></li></ul></details></li>
-<li>Guideline funder: UNDP/UNFPA/UNICEF/WHO/World Bank human reproduction programme. WHO names three funding bodies and states that they did not influence content. The Human Reproduction Programme (HRP), co-sponsored by UNDP, UNFPA, UNICEF, WHO and the World Bank and hosted by WHO, sits in the WHO department that initiated the guideline and managed its development; a member of that department contributed substantially to drafting the final document. The maker-pays-for-its-own-guideline rule therefore applies: this was more than financial or administrative support. It does not show that a funder changed a recommendation.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
-<li><a href="#src-payer">PDF p. 7</a></li>
-<li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
-<li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
-<li><a href="#src-hrp-department">WHO SRH department overview</a></li></ul></details></li>
-<li>Guideline funder: WHO Global Noncommunicable Diseases Platform. WHO states that the funding bodies did not influence the content.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-payer">PDF p. 7</a></li></ul></details></li>
-<li>Guideline funder: United States Agency for International Development. WHO states that the funding bodies did not influence the content.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-payer">PDF p. 7</a></li></ul></details></li></ul>
+<li><a href="#src-member-pollock">PDF p. 67</a></li></ul></details></li></ul>
 
 ## What could not be checked
 
-<h3>What World Health Organization’s published records leave unresolved</h3><ul>
-<li>Published summary omits some payers and dates; the roster does not identify who attended each decision.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
+<h3>What World Health Organization’s published records leave unresolved</h3><p>missing payers, dates and attendance; incomplete member-interest records.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
 <li><a href="#src-chair">PDF p. 59</a></li>
 <li><a href="#src-member-bey">PDF p. 66</a></li>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
@@ -291,23 +241,7 @@
 <li><a href="#src-payer">PDF p. 7</a></li>
 <li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
 <li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
-<li><a href="#src-hrp-department">WHO SRH department overview</a></li></ul></details></li>
-<li>One payer is unnamed and some fees have no dates. That leaves AskRigor unable to classify the ties of every panel member.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li></ul><h3>What AskRigor did not obtain or check</h3><ul>
-<li>AskRigor could not obtain individual forms or open the evidence-to-decision explanation; it did not match the trial leader to a payment register or verify every other investigator’s links. Coverage by payment registers for members outside US jurisdiction was not established.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
-<li><a href="#src-chair">PDF p. 59</a></li>
-<li><a href="#src-member-bey">PDF p. 66</a></li>
-<li><a href="#src-member-afolabi">PDF p. 65</a></li>
-<li><a href="#src-member-joseph">PDF p. 66</a></li>
-<li><a href="#src-declaration-window">PDF p. 2</a></li>
-<li><a href="#src-payer">PDF p. 7</a></li>
-<li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
-<li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
-<li><a href="#src-hrp-department">WHO SRH department overview</a></li>
-<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li></ul></details></li>
-<li>The guideline names someone who stepped aside. AskRigor could not tell whether that included the discussion or exactly who attended the decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></li></ul><h3>What the public payment register does not cover</h3><ul>
-<li>The US public payment register does not cover members outside its jurisdiction. This does not establish the absence of a register in another country.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
+<li><a href="#src-hrp-department">WHO SRH department overview</a></li></ul></details></p><h3>What AskRigor did not obtain or check</h3><p>unobtained forms and evidence explanation, incomplete register and study checks; unestablished voting and withdrawal record.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
 <li><a href="#src-chair">PDF p. 59</a></li>
 <li><a href="#src-member-bey">PDF p. 66</a></li>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
@@ -317,28 +251,23 @@
 <li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
 <li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
 <li><a href="#src-hrp-department">WHO SRH department overview</a></li>
-<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li></ul></details></li></ul>
-
-## What this means
-
-<p>From the records AskRigor could read, this recommendation is at step 2: Direct link involving a panel member.</p><p>The records are incomplete, so this result is not final.</p><p>Fuller records could move it to step 1, step 3 or step 4.</p>
-<p>The step counts 1 member with direct links.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
-<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
-<li><a href="#src-trial">PDF p. 35</a></li>
 <li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
-<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></p><p>Numbered member records used for this step: 3.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
-<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
-<li><a href="#src-trial">PDF p. 35</a></li>
-<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
-<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></p>
-<p>Actual participation is not established for 1 member used for the result.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></p><p>AskRigor counts a listed member who could have decided as taking part.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></p><h3>What the public payment register does not cover</h3><p>members outside US jurisdiction.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
 <li><a href="#src-chair">PDF p. 59</a></li>
-<li><a href="#src-member-bey">PDF p. 66</a></li></ul></details></p><p>Withdrawing from the vote does not establish that the member also stayed out of the discussion.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
-<li><a href="#src-chair">PDF p. 59</a></li>
-<li><a href="#src-member-bey">PDF p. 66</a></li></ul></details></p>
+<li><a href="#src-member-bey">PDF p. 66</a></li>
+<li><a href="#src-member-afolabi">PDF p. 65</a></li>
+<li><a href="#src-member-joseph">PDF p. 66</a></li>
+<li><a href="#src-declaration-window">PDF p. 2</a></li>
+<li><a href="#src-payer">PDF p. 7</a></li>
+<li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
+<li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
+<li><a href="#src-hrp-department">WHO SRH department overview</a></li>
+<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li></ul></details></p>
+
+## What would change the result
+
 <ul>
-<li>What would move it to step 1: A record establishing a direct link for a panel leader, a funder that stands to gain, or more than half of the members who decided. Already-recorded links to clarify: numbered member records 1 and 2. Other gaps listed above may also matter; these numbered records are not all the evidence needed.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
+<li>What would move it to step 1: A record establishing a direct link for a panel leader, a funder that stands to gain, or more than half of the members who decided. See row A. Unresolved gaps may also matter.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-chair">PDF p. 59</a></li>
 <li><a href="#src-member-joseph">PDF p. 66</a></li>
@@ -354,7 +283,7 @@
 <li><a href="#src-trial">PDF p. 35</a></li>
 <li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
 <li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></li>
-<li>What would move it to step 3: Records showing that no direct link remained among those who took part, and establishing at least one indirect link for a participating member or funder. Already-recorded links to clarify: numbered member records 1, 2, and 3. Other gaps listed above may also matter; these numbered records are not all the evidence needed.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
+<li>What would move it to step 3: Records showing that no direct link remained among those who took part, and establishing at least one indirect link for a participating member or funder. See rows A and B. Unresolved gaps may also matter.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-chair">PDF p. 59</a></li>
 <li><a href="#src-member-joseph">PDF p. 66</a></li>
@@ -368,7 +297,7 @@
 <li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
 <li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
 <li><a href="#src-hrp-department">WHO SRH department overview</a></li></ul></details></li>
-<li>What would move it to step 4: Complete records, no qualifying funder link, and proof that every member with a qualifying link stayed out of both the discussion and the decision; none may be a leader. Already-recorded links to clarify: numbered member records 1, 2, and 3. Other gaps listed above may also matter; these numbered records are not all the evidence needed.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
+<li>What would move it to step 4: Complete records, no qualifying funder link, and proof that every member with a qualifying link stayed out of both the discussion and the decision; none may be a leader. See rows A and B. Unresolved gaps may also matter.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-chair">PDF p. 59</a></li>
 <li><a href="#src-member-joseph">PDF p. 66</a></li>
@@ -382,75 +311,36 @@
 <li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
 <li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
 <li><a href="#src-hrp-department">WHO SRH department overview</a></li></ul></details></li>
-<li>Step 5 is not open: at least one qualifying member link remains even without the assumptions.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>Step 5 is not open on the recorded facts: a qualifying member link remains (row B).<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
 <li><a href="#src-trial">PDF p. 35</a></li>
 <li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
 <li><a href="#src-trialfund">PDF p. 9</a></li>
 <li><a href="#src-chair">PDF p. 59</a></li>
-<li><a href="#src-member-bey">PDF p. 66</a></li></ul></details></li></ul><p>Step 1 is the most concern and step 5 the least. The step is about members’ and funders’ links, not whether the recommendation is correct.</p><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol>
-<details><summary>How the step is worked out</summary><p>A direct link is a personal payment from a health company whose product relates to the advice, a qualifying company founding or ownership link, or a role running or funding a study used as evidence for the advice.</p><p>An indirect link can be a payment from a health company about something else, company funding paid to a member’s workplace, ownership in a different health field, a related society or research role not used as direct evidence, an earlier role or text whose position on this exact advice is not established, or a recorded interest in providing the treatment. An indirect link matters because a person&#39;s other work and funding can shape how they approach the question; it weighs less than a direct link.</p><p>Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A known different health field or a role with no personal stake is indirect.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision, unless a dated record, the statement’s own window, or a mandatory register covering the member and that link throughout the reporting years clears it. A link found only in an outside record needs evidence that it existed during those years; even a dated register payment remains unplaced when the reporting years are unknown. A role that has a date or is known only from outside records needs evidence of that same overlap. A role running or funding a study used as direct evidence is checked separately: it must not begin after the decision.</p><p>Reporting years for this recommendation: WHO’s standard form asks about pay and support for a person’s research group over the past four years, and public statements over the past three. AskRigor could not find signed forms or individual signing dates in what was published.</p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
-<li><a href="#src-member-afolabi">PDF p. 65</a></li>
-<li><a href="#src-member-joseph">PDF p. 66</a></li>
-<li><a href="#src-declaration-window">PDF p. 2</a></li></ul></details>
-<p>Leaving a decision alone does not establish withdrawal from the discussion.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
-<li><a href="#src-chair">PDF p. 59</a></li>
-<li><a href="#src-member-bey">PDF p. 66</a></li></ul></details></p><p>For the scale, 12 of the 13 listed members could have decided; the others are recorded as not deciding. It does not establish who voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
-<li><a href="#src-chair">PDF p. 59</a></li>
-<li><a href="#src-member-bey">PDF p. 66</a></li></ul></details></p>
-<ul>
-<li>1 member with direct links of this kind: a role running or funding a study used as evidence for this advice (National Institute for Health and Care Research).<details class="guideline-sources"><summary>Sources (4)</summary><ul>
-<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
-<li><a href="#src-trial">PDF p. 35</a></li>
-<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
-<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></li></ul></details><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
+<li><a href="#src-member-bey">PDF p. 66</a></li></ul></details></li></ul><details><summary>How the step is worked out</summary><p>Step 1 is the most concern and step 5 the least. The step is about members’ and funders’ links, not whether the recommendation is correct.</p><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p>A direct link is a personal payment from a health company whose product relates to the advice, a qualifying company founding or ownership link, or a role running or funding a study used as evidence for the advice.</p><p>An indirect link can be a payment from a health company about something else, company funding paid to a member’s workplace, ownership in a different health field, a related society or research role not used as direct evidence, an earlier role or text whose position on this exact advice is not established, or a recorded interest in providing the treatment. An indirect link matters because a person&#39;s other work and funding can shape how they approach the question; it weighs less than a direct link.</p><p>Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision, unless a dated record, the statement’s own window, or a mandatory register covering the member and that link throughout the reporting years clears it. A link found only in an outside record needs evidence that it existed during those years; even a dated register payment remains unplaced when the reporting years are unknown. A role that has a date or is known only from outside records needs evidence of that same overlap. A role running or funding a study used as direct evidence is checked separately: it must not begin after the decision.</p></details>
 
 ## The 12 checks
 
-<p>The step describes links to members and funders. The 12 checks do not determine that step: two are about members’ links, and ten are about what World Health Organization did and reported.</p><h3>Not true (2)</h3><ul><li><strong>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</strong><ul>
-<li>One member led a blood transfusion study the panel used. AskRigor did not check every other investigator against the panel list.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<p>The 12 checks do not determine that step: two concern member links; ten concern how World Health Organization made and reported its advice.</p><ol class="guideline-checks"><li><strong>Can&#39;t tell</strong> — The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. Even payments about other products can count for this check. The records cannot establish that payments or qualifying stakes were absent: row A remains unresolved.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-afolabi">PDF p. 65</a></li>
+<li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li><li><strong>Not true</strong> — The panel was free of members with a role running or funding a study used as direct evidence for this recommendation. One member led a blood transfusion study the panel used. AskRigor did not check every other investigator against the panel list.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
 <li><a href="#src-trial">PDF p. 35</a></li>
 <li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
-<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></li></ul></li><li><strong>It names the funder and shows that the funder did not shape the advice.</strong><ul>
-<li>Both conditions must be met for this check. WHO names three funding bodies and states that they did not influence content. The Human Reproduction Programme (HRP), co-sponsored by UNDP, UNFPA, UNICEF, WHO and the World Bank and hosted by WHO, sits in the WHO department that initiated the guideline and managed its development; a member of that department contributed substantially to drafting the final document. The maker-pays-for-its-own-guideline rule therefore applies: this was more than financial or administrative support. It does not show that a funder changed a recommendation.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></li><li><strong>True</strong> — The guideline says who the advice is for and which choices the panel compared. The guideline says which subgroup the advice covers and names an alternative: giving a transfusion when there is a medical reason for one.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-wording">PDF p. 33</a></li></ul></details></li><li><strong>True</strong> — It explains how and when the panel looked for studies. The review followed a plan and says which databases were searched, how studies were chosen and when the search ended. WHO identifies later research separately.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-review-search">PDF p. 1</a></li></ul></details></li><li><strong>True</strong> — It weighs benefits, harms and what the choices demand of patients. WHO reports a lower risk of crises for mothers, uncertainty about outcomes around the time of birth, and the burdens of having transfusions.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-benefits">PDF p. 34</a></li></ul></details></li><li><strong>True</strong> — It says how sure the panel is of the evidence and how strongly it advises. The panel chose to leave the strength of the advice ungraded. It gives separate confidence ratings for different outcomes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-strength">PDF p. 27</a></li></ul></details></li><li><strong>True</strong> — It explains how patients’ priorities shaped the advice. WHO used a qualitative review of how women and care providers described their experiences. The advice lists previous benefit to the woman as one criterion.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-values">PDF p. 24</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — It publishes the money links each panel member reported. One payer is unnamed and some fees have no dates. That leaves AskRigor unable to classify the ties of every panel member.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — It says who could vote and who stepped aside from this decision. The guideline names someone who stepped aside. AskRigor could not tell whether that included the discussion or exactly who attended the decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></li><li><strong>Not true</strong> — It names the funder and shows that the funder did not shape the advice. Both conditions must be met for this check. WHO names three funding bodies and states that they did not influence content. The Human Reproduction Programme (HRP), co-sponsored by UNDP (United Nations Development Programme), UNFPA (United Nations Population Fund), UNICEF (United Nations Children’s Fund), WHO and the World Bank and hosted by WHO, sits in the WHO department that initiated the guideline and managed its development; a member of that department contributed substantially to drafting the final document. The maker-pays-for-its-own-guideline rule therefore applies: this was more than financial or administrative support. It does not show that a funder changed a recommendation.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-payer">PDF p. 7</a></li>
 <li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
 <li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
-<li><a href="#src-hrp-department">WHO SRH department overview</a></li></ul></details></li></ul></li></ul><h3>Can&#39;t tell (3)</h3><ul><li><strong>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</strong><ul>
-<li>The records list Payer not named in this summary, but leave facts needed to classify those links missing.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
-<li><a href="#src-member-afolabi">PDF p. 65</a></li>
-<li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
-<li>Some fees have no published payer or date.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
-<li><a href="#src-member-afolabi">PDF p. 65</a></li>
-<li><a href="#src-member-joseph">PDF p. 66</a></li>
-<li><a href="#src-declaration-window">PDF p. 2</a></li>
-<li><a href="#src-chair">PDF p. 59</a></li>
-<li><a href="#src-member-bey">PDF p. 66</a></li>
-<li><a href="#src-payer">PDF p. 7</a></li>
-<li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
-<li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
-<li><a href="#src-hrp-department">WHO SRH department overview</a></li>
-<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li></ul></details></li>
-<li>AskRigor could not obtain individual forms or open the evidence-to-decision explanation; it did not match the trial leader to a payment register or verify every other investigator’s links. Coverage by payment registers for members outside US jurisdiction was not established.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
-<li><a href="#src-chair">PDF p. 59</a></li>
-<li><a href="#src-member-bey">PDF p. 66</a></li>
-<li><a href="#src-member-afolabi">PDF p. 65</a></li>
-<li><a href="#src-member-joseph">PDF p. 66</a></li>
-<li><a href="#src-declaration-window">PDF p. 2</a></li>
-<li><a href="#src-payer">PDF p. 7</a></li>
-<li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
-<li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
-<li><a href="#src-hrp-department">WHO SRH department overview</a></li>
-<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li></ul></details></li></ul></li><li><strong>It publishes the money links each panel member reported.</strong><ul>
-<li>One payer is unnamed and some fees have no dates. That leaves AskRigor unable to classify the ties of every panel member.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
-<li>One payer is unnamed and some fees have no dates. That leaves AskRigor unable to classify the ties of every panel member.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li></ul></li><li><strong>It says who could vote and who stepped aside from this decision.</strong><ul>
-<li>The guideline names someone who stepped aside. AskRigor could not tell whether that included the discussion or exactly who attended the decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></li>
-<li>The guideline names someone who stepped aside. AskRigor could not tell whether that included the discussion or exactly who attended the decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></li></ul></li></ul><h3>True (7)</h3><p>The guideline says who the advice is for and which choices the panel compared. · It explains how and when the panel looked for studies. · It weighs benefits, harms and what the choices demand of patients. · It says how sure the panel is of the evidence and how strongly it advises. · It explains how patients’ priorities shaped the advice. · It shows how people outside the panel reviewed the advice and how disagreements were handled. · It gives a plan for keeping the advice up to date.</p>
+<li><a href="#src-hrp-department">WHO SRH department overview</a></li></ul></details></li><li><strong>True</strong> — It shows how people outside the panel reviewed the advice and how disagreements were handled. Four outside reviewers read the final document; the group recorded no opposition.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-review">PDF p. 28</a></li></ul></details></li><li><strong>True</strong> — It gives a plan for keeping the advice up to date. The technical advisory group decides which updates to do first when important new research appears.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-update">PDF p. 58</a></li></ul></details></li></ol>
 
 <details><summary>More detail</summary>
 <section><h3>What the guideline says</h3><p>The World Health Organization says to consider preventive blood transfusions [giving donated blood] for pregnant women with sickle-cell disease [an inherited condition affecting red blood cells] who have a history of severe attacks that kept returning or did not respond to other treatment, or who previously benefited from preventive transfusions outside pregnancy.</p><blockquote>For pregnant women with SCD and a history of severe intractable crises (i.e. recurrent painful crises and/or events unresponsive to other treatment modalities) or with lived experience of previous benefit from prophylactic transfusion outside of pregnancy, consider prophylactic blood transfusion.</blockquote><p>[SCD means sickle-cell disease. Prophylactic means preventive.]</p><details class="guideline-sources"><summary>Sources (1)</summary><ul>
@@ -541,7 +431,7 @@
 <li><a href="#src-member-bey">PDF p. 66</a></li>
 <li><a href="#src-older">PDF p. 34</a></li></ul></details></li>
 <li>Decision participation: The guideline names someone who stepped aside. AskRigor could not tell whether that included the discussion or exactly who attended the decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean a personal payment from a health company related to the advice, a qualifying company founding or ownership link, or helping run or fund a study the panel used as direct evidence. Earlier positions are shown on their own line. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A known different health field or a role with no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor; outside public payment register coverage</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>One member with a direct link to a study stepped aside from the decision. The record does not show whether the member left the discussion. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 1 distinct person with direct links. 1 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean a personal payment from a health company related to the advice, a qualifying company founding or ownership link, or helping run or fund a study the panel used as direct evidence. Earlier positions are shown on their own line. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor; outside public payment register coverage</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>One member with a direct link to a study stepped aside from the decision. The record does not show whether the member left the discussion. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 1 distinct person with direct links. 1 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
 <li><a href="#src-trial">PDF p. 35</a></li>
 <li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
