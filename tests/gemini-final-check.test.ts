@@ -201,7 +201,8 @@ describe("Gemini's two read-only final checks", () => {
       expect((await validate([terminal,first,middle,invalid],audited)).structuredContent).toMatchObject({status:"blocked"});
     }
     expect((await validate([terminal, first, middle, audit], audited)).structuredContent).toMatchObject({
-      status:"passed", notes:{visual_limits:[{limit:expect.stringContaining("3/B discrepant")}]}
+      status:"passed", notes:{visual_limits:[{limit:expect.stringContaining(`Study "the study" (${doi}): The graph and text disagreed in Figure 3, panel B.`)}]},
+      instruction:expect.stringContaining("Send the checked draft and relay the check line. Disclose material limits in the answer.")
     });
   });
 

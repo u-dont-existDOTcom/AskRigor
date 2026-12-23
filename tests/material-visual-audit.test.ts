@@ -50,6 +50,9 @@ describe("visual read depth",()=>{
     expect(delivery(await checkVisualAudit("handle",doc,undefined,fetcher)).text).toContain("Not attempted");
     expect(delivery(await checkVisualAudit("handle",doc,{figures:[],none_reason:"No graphs here"},fetcher)).text).toContain("Not attempted");
     expect(fetcher).not.toHaveBeenCalled();
+    const prose = {...doc,blocks:[{...doc.blocks[0]!,kind:"paragraph" as const,text:"A letter.\nFigure 2. Result"}]};
+    expect(delivery(await checkVisualAudit("handle",prose,{figures:[],none_reason:"No graphs here"},fetcher)).text)
+      .toContain("recognized labels Figure 2");
     expect(delivery(await run({...figure,panels:[{...panel,observation}]},fetcher)).text).toContain("not inspected");
     expect(fetcher).toHaveBeenCalledOnce();
     expect(delivery(await run(figure,acquire(Buffer.from("caption")))).image).toBeUndefined();
@@ -90,7 +93,7 @@ describe("visual read depth",()=>{
     expect(depth.missing).toBe(false);
     expect(depth.restrictions.join(" ")).toContain("withhold");
     expect(depth.restrictions.join(" ")).toContain("responder");
-    expect(depth.restrictions.join(" ")).toContain("1/A");
+    expect(depth.restrictions.join(" ")).toContain("Figure 1, panel A");
   });
   it("limits a real failed acquisition and never accepts invented inspection",async()=>{
     const fetcher = vi.fn(async ():Promise<never>=>{throw Error("unavailable");});
@@ -106,7 +109,7 @@ describe("visual read depth",()=>{
     expect(result).toMatchObject({summary:{vis:"excluded",vlim:"1/whole excluded"}});
     if (!("summary" in result)) throw Error("Missing visual summary");
     expect(visualDepth([{kind:"study_audit",claims:result.summary}]).restrictions.join(" "))
-      .toContain("1/whole excluded");
+      .toContain("excluded Figure 1 (whole figure) without inspecting");
     expect(fetcher).not.toHaveBeenCalled();
   });
   it("rejects aggregate responder fields and legacy numeric-only receipts",()=>{

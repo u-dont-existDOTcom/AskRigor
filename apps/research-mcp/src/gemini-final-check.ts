@@ -37,14 +37,23 @@ const markdown = new MarkdownIt({ linkify: true });
 function readDraft(draft: string) {
   const links = new Map<string, URL>();
   const prose: string[] = [];
+  const labels = new Map<string,string>();
   for (const block of markdown.parse(draft, {})) {
     const line: string[] = [];
+    let link: URL | undefined;
+    let label = "";
     for (const token of block.children ?? []) {
       if (token.type === "link_open") {
         const url = sourceUrl(token.attrGet("href"));
         if (url !== undefined) links.set(url.href, url);
+        link = url;
+        label = "";
+      } else if (token.type === "link_close") {
+        if (link && label.trim() && !labels.has(link.href)) labels.set(link.href,label.trim());
+        link = undefined;
       } else if (token.type === "text" || token.type === "text_special") {
         line.push(token.content);
+        if (link) label += token.content;
       } else if (token.type === "softbreak" || token.type === "hardbreak") {
         line.push(" ");
       } else if (token.type === "code_inline" || token.type === "image") {
@@ -53,7 +62,7 @@ function readDraft(draft: string) {
     }
     prose.push(line.join(""));
   }
-  return { links: [...links.values()], prose };
+  return { links: [...links.values()], prose, labels };
 }
 
 function linkMatches(source: SourceEvidence, url: URL): boolean {
@@ -264,8 +273,6 @@ export async function finalizeGeminiResearch(input: FinalCheckInput, binding: Ru
     seen.add(token);
   }
   const fullText = completedFullText(receipts);
-  const visualLimits = fullText.flatMap(({ids,restrictions}) =>
-    restrictions.map(limit=>({sources:ids,limit})));
   const sources = [...receipts.flatMap(({ sources }) => sources ?? []), ...fullText];
   const byIdentity = new Map<string, SourceEvidence[]>();
   for (const source of sources) {
@@ -277,6 +284,17 @@ export async function finalizeGeminiResearch(input: FinalCheckInput, binding: Ru
   }
   const linkKey = (url: URL) => urlIdentifier(url) ?? sourceUrlDigest(url);
   const draft = readDraft(input.answer_draft);
+  const visualLimits = fullText.flatMap(source => {
+    const key = input.key_sources.find(key => {
+      const url = sourceUrl(key.url);
+      return url !== undefined && linkMatches(source,url);
+    });
+    const link = draft.links.find(url=>key ? identitiesAgree(url,sourceUrl(key.url)!) : linkMatches(source,url));
+    const id = key?.id ?? source.ids[0] ?? link?.href ?? "unidentified study";
+    const label = link ? draft.labels.get(link.href)?.slice(0,80) : undefined;
+    const name = label && label.toLowerCase() !== id.toLowerCase() && !/^https?:\/\//iu.test(label) ? `"${label}" (${id})` : id;
+    return source.restrictions.map(limit=>({sources:source.ids,limit:`Study ${name}: ${limit}`}));
+  });
   const problems: { check: number; source?: number; code: string }[] = [];
   const matched = new Set<string>();
   for (const [index, key] of input.key_sources.entries()) {
@@ -318,9 +336,8 @@ export async function finalizeGeminiResearch(input: FinalCheckInput, binding: Ru
     refused_receipts: refused, unmatched_links: unmatched,
     notes: { ...(visualLimits.length ? {visual_limits:visualLimits} : {}), sections: sections.coverage, unknown_sections: sections.unknown, module_steps: sections.moduleSteps,
       failed_routes: failed, externally_supplied_full_text: receipts.some(({ fullText }) => fullText?.external === true) },
-    instruction: passed ? visualLimits.length
-      ? "Apply notes.visual_limits beside each affected conclusion. Withhold contradicted claims and recheck any changed draft."
-      : "Send the checked draft and relay the check line. Disclose material limits in the answer."
+    instruction: passed ? "Send the checked draft and relay the check line. Disclose material limits in the answer." +
+      (visualLimits.length ? " Apply notes.visual_limits beside each affected conclusion and withhold contradicted claims. If this changes the checked draft, check the revised draft before sending." : "")
       : "Fix each problem and check the revised draft. If it still cannot pass, relay the failure line.",
   });
 }

@@ -3379,10 +3379,10 @@ export function finalizeResearch(
   const studyAuditLimits = new AuditLimitsByStudy(auditKey);
   const attributed = linkedPapers.attributedReceipts(verified);
   const receiptsFor = (id: string) => attributed.get(auditKey(id)) ?? [];
-  const restrictVisuals = (id: string, marker: string) => {
+  const restrictVisuals = (id: string, marker: string | CheckRule) => {
     const depth = visualDepth(receiptsFor(id));
     for (const restriction of depth.restrictions) {
-      const limit = rule`Study ${marker}. ${restriction}`;
+      const limit = rule`Study ${marker}: ${restriction}`;
       requireLimit(limit,limit.text);
     }
     return depth;
@@ -3506,7 +3506,7 @@ export function finalizeResearch(
     const linked = (link: string): boolean => keyStudyLinked(link, linkIds, linkPages) ||
       (threadRead && comparableUrl(link) === comparableUrl(source.id));
     const sourceReceipts = paperReceipts(keyLinks[index]!);
-    const depth = restrictVisuals(id,source.answer_marker ?? source.id);
+    const depth = restrictVisuals(id,keySourceName(source));
     // An old signed audit proves provenance, not current visual-audit depth.
     const historicalOnly = depth.missing && receiptsFor(id).some(r => historical.has(r));
     const needsCurrentAudit = historicalOnly &&
@@ -3894,7 +3894,7 @@ export function finalizeResearch(
         continue;
       }
       if (!visualPapers.has(auditKey(paper))) {
-        restrictVisuals(paper,paper);
+        restrictVisuals(paper,linkedStudyName(label,paper));
         visualPapers.add(auditKey(paper));
       }
       if (keyPapers.has(paper) || linkedReadings.length >= LINKED_READINGS_SHOWN) continue;

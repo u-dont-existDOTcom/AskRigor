@@ -291,8 +291,8 @@ describe("finalize_research reads each key study's figures check", () => {
     expect(shared.next_steps).toEqual([
       `The study audit for ${A} covers text and numbers only. Revalidate with later_inputs.visual_audit on the exhausted document, obtaining material panels or recording failed acquisition. Pass its new receipt. For text-only research use the actual reading receipt, lead_only and full_text_read.`
     ]);
-    expect(shared.limits.filter(s=>s.includes("5/A discrepant"))).toHaveLength(1);
-    expect(shared.limits.join(" ")).toContain("Paper 2018");
+    expect(shared.limits.filter(s=>s.includes("Figure 5, panel A"))).toHaveLength(1);
+    expect(shared.limits.join(" ")).toContain(`Study "Paper 2018" (${B}): The graph and text disagreed in Figure 5, panel A.`);
     const read = issueResearchReceipt("full_text_read",{id:A,doi:A,url},{secret:SECRET});
     const lower = check([old,read,b],LINKS,true);
     expect(lower.status).toBe("ready_with_limits");
@@ -304,7 +304,7 @@ describe("finalize_research reads each key study's figures check", () => {
     const result = check([sign({id:A,vis:"excluded",vlim:"1/whole excluded"}),b]);
     expect(result.status).toBe("ready_with_limits");
     expect(result.limits.join(" ")).toContain("Paper 2017");
-    expect(result.limits.join(" ")).toContain("1/whole excluded");
+    expect(result.limits.join(" ")).toContain("excluded Figure 1 (whole figure)");
     expect(check([sign({id:A}),b]).limits.join(" ")).not.toContain("excluded");
   });
   it("keeps restrictions on a linked non-key paper",()=>{
@@ -312,7 +312,7 @@ describe("finalize_research reads each key study's figures check", () => {
     const url = "https://journal.example/issue";
     const other = sign({id:extra,url,vis:"discrepant",vlim:"6/B discrepant"});
     const r = check([sign({id:A,url}),sign({id:B}),other],LINKS+" See [another study](https://doi.org/"+extra+").");
-    expect(r.limits.join(" ")).toContain("6/B discrepant");
+    expect(r.limits.join(" ")).toContain(`Study "another study" (${extra}): The graph and text disagreed in Figure 6, panel B.`);
   });
 
   it("separates historic arithmetic, failed visual routes and discrepancies at finalization", () => {
@@ -321,7 +321,7 @@ describe("finalize_research reads each key study's figures check", () => {
     expect(check([legacy,b]).next_steps.join(" ")).toContain("visual_audit");
     const limited = check([sign({id:A,fig:"consistent",vis:"inaccessible",vlim:"1/A inaccessible"}),b]);
     expect(limited.status).toBe("ready_with_limits");
-    expect(limited.limits.join(" ")).toContain("1/A inaccessible");
+    expect(limited.limits.join(" ")).toContain("Visual evidence was unavailable for Figure 1, panel A");
     const conflict = check([sign({id:A,fig:"consistent",vis:"discrepant",vlim:"2/B discrepant"}),b]);
     expect(conflict.limits.join(" ")).toContain("withhold");
   });

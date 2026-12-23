@@ -157,14 +157,15 @@ export async function checkVisualAudit(handle:string, doc:Document, input:Invent
   const grouped = Math.max(owners.size-new Set(owners.values()).size,
     (known?.figures.length ?? 0)+(known?.more_figures ?? 0)-references);
   const minimum = Math.max(labels.size,references,captions.size-grouped);
-  const inventory = " Indexed captions "+[...captions].slice(0,100).join(", ")+"; image references "+
-    (known?.figures.join(", ") ?? "")+"; minimum count "+minimum+".";
+  const foundLabels = [...labels].map(([id,panels])=>"Figure "+id+(panels.size ? " (panels "+[...panels].join(", ")+")" : ""));
+  const inventory = " Indexed captions "+([...captions].slice(0,100).join(", ") || "none")+"; image references "+
+    (known?.figures.join(", ") || "none")+"; recognized labels "+(foundLabels.join(", ") || "none")+"; minimum count "+minimum+".";
   if (!input || input.figures.length < minimum || !unique(input.figures.map(f=>f.id)) ||
       (!!input.none_reason !== (input.figures.length===0))) return pending("Not attempted. "+VISUAL_INPUT+inventory);
   for (const [id,panels] of labels) {
     const f = input.figures.find(f=>f.id.toLowerCase()===id);
     if (!f || [...panels].some(panel=>!f.panels.some(p=>p.id.toLowerCase()===panel)))
-      return pending("Missing labeled figure "+id+" or panels "+[...panels].join(", ")+". "+VISUAL_INPUT);
+      return pending("Missing labeled figure "+id+(panels.size ? " or panels "+[...panels].join(", ") : "")+". "+VISUAL_INPUT+inventory);
   }
   const remaining = new Set(captions);
   for (const f of input.figures) {
@@ -247,13 +248,27 @@ export function visualDepth(receipts:readonly {kind:string; claims:Readonly<Reco
   for (const {claims:c} of current) {
     const status = String(c.vis).split(",");
     const groups = typeof c.vlim==="string" ? c.vlim.split(" | ") : [];
-    const ids = (...selected:Reason[]) => groups.filter(group=>selected.some(reason=>group.endsWith(reason))).join(" | ");
-    if (status.includes("discrepant")) restrictions.add("Report the graph/text conflict beside the affected conclusion and withhold the contradicted interpretation. "+ids("discrepant"));
-    if (status.includes("inaccessible") || status.includes("unclear"))
-      restrictions.add("Rely only on independently supported results. State the missing or unclear visual evidence beside the affected conclusion. "+ids("inaccessible","unclear"));
-    if (status.includes("aggregates only")) restrictions.add("Group summaries cannot establish individual responses or responder counts. "+ids("aggregates only"));
-    if (status.includes("excluded")) restrictions.add("The reader excluded these figure panels without inspecting their pixels: "+
-      (ids("excluded") || "figure and panel identifiers were not recorded in the receipt.")+".");
+    const namedPanels = (reason:Reason) => {
+      const group = groups.find(group=>group.endsWith(" "+reason));
+      const ids = group?.slice(0,-reason.length).trim() ?? "";
+      const more = /(?:^| )\+(\d+) more$/u.exec(ids);
+      const shown = (more ? ids.slice(0,more.index).trim() : ids).split(", ").filter(Boolean).map(id=>{
+        const [figure,panel] = id.split("/");
+        return "Figure "+figure+(panel && panel !== "whole" ? ", panel "+panel : " (whole figure)");
+      });
+      if (more) shown.push(more[1]+" further panel(s)");
+      return shown.join("; ") || "figure panels whose identifiers were not recorded";
+    };
+    if (status.includes("discrepant")) restrictions.add("The graph and text disagreed in "+namedPanels("discrepant")+
+      ". Report the conflict beside the affected conclusion and withhold the contradicted interpretation.");
+    if (status.includes("inaccessible")) restrictions.add("Visual evidence was unavailable for "+namedPanels("inaccessible")+
+      ". State the missing evidence beside the affected conclusion and rely only on independently supported results.");
+    if (status.includes("unclear")) restrictions.add("The visual evidence was unclear in "+namedPanels("unclear")+
+      ". State the uncertainty beside the affected conclusion and rely only on independently supported results.");
+    if (status.includes("aggregates only")) restrictions.add("Only group summaries were shown in "+namedPanels("aggregates only")+
+      ". Group summaries cannot establish individual responses or responder counts.");
+    if (status.includes("excluded")) restrictions.add("The reader excluded "+namedPanels("excluded")+
+      " without inspecting the pixels.");
   }
   return {missing:studies.length>0 && !current.length,restrictions:[...restrictions]};
 }
