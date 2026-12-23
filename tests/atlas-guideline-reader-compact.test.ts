@@ -289,3 +289,15 @@ it("small 8: ownership copy distinguishes a known absence of a stake from an unk
     }
   }
 });
+
+it("small 9: the European polyp register gap explains its US coverage and why it was considered",()=>{
+  for(const e of readGuidelines()){
+    const relevant=(e.recordGaps??[]).filter(g=>g.text.includes("only public payment register available to AskRigor for this panel"));
+    if(e.slug==="esge-2025-colonoscopy-polyp-detection"){
+      expect(relevant).toHaveLength(1);
+      expect(relevant[0]!.short).toContain("covers US physicians, and none was identified");
+      expect(relevant[0]!.refs.some(id=>e.sources[id]?.quote?.includes("Any physician"))).toBe(true);
+      expect(visibleText(renderMarkdown(e))).toContain("the only public payment register AskRigor could search for this panel covers US physicians");
+    }else expect(relevant).toHaveLength(0);
+  }
+});

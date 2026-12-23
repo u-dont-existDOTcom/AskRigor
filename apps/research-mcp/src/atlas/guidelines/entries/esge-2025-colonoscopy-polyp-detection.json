@@ -369,6 +369,14 @@
       "depth": "extract",
       "access": "indexed extract",
       "memberRecord": "context"
+    },
+    "us-register-coverage": {
+      "url": "https://www.cms.gov/files/document/open-payments-user-guide-covered-recipients.pdf#page=12",
+      "page": "CMS 2026 Open Payments covered recipient definition",
+      "date": "2026-12-23",
+      "quote": "Any physician, physician assistant, nurse practitioner, clinical nurse specialist, certified registered nurse anesthetist, anesthesiologist assistant, or certified nurse-midwife",
+      "depth": "extract",
+      "access": "indexed extract"
     }
   },
   "checks": {
@@ -1461,7 +1469,7 @@
     },
     {
       "group": "askrigor",
-      "text": "AskRigor did not obtain individual forms, a dated recruitment form or every role in studies used directly. It could not identify a US physician to match against the US payment register.",
+      "text": "AskRigor did not obtain individual forms, a dated recruitment form or every role in studies used directly. The only public payment register available to AskRigor for this panel covers US physicians; AskRigor could not identify a US physician to match.",
       "refs": [
         "names",
         "roster",
@@ -1472,13 +1480,14 @@
         "policy",
         "search",
         "nordicc",
-        "inputs"
+        "inputs",
+        "us-register-coverage"
       ],
       "checks": [
         "first",
         "second"
       ],
-      "short": "unobtained individual forms and incomplete study and payment checks"
+      "short": "unobtained forms and incomplete study and payment checks; the only public payment register AskRigor could search for this panel covers US physicians, and none was identified"
     },
     {
       "group": "askrigor",

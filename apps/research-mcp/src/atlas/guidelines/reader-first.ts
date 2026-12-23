@@ -107,6 +107,7 @@ const LIST_GAPS:Record<string,string>={
   "missing attendance and form dates; incomplete register, study and funder checks":"attendance/forms/registers/studies/funder",
   "unidentified leader, voters, funder and fee dates":"leader/voters/funder/fee dates",
   "unobtained individual forms and incomplete study and payment checks":"forms/studies/payments",
+  "unobtained forms and incomplete study and payment checks; the only public payment register AskRigor could search for this panel covers US physicians, and none was identified":"forms/studies/payments, US register",
   "missing application dates and participation":"application dates/participation",
   "unread individual forms, incomplete register and study checks":"forms/registers/studies",
   "unestablished injury outcomes and burdens":"injuries/burdens",
