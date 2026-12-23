@@ -138,10 +138,26 @@ describe("the source comparison and the current research plan", () => {
   it("uses the latest supplied signed continuation for one handle", () => {
     const old = continuation({ sfv: "old", fr: "1", t: 300, plan: ["method_audit.1"] });
     const latest = continuation({ sfv: "new", t: 400, plan: ["full_text.1"] });
-    const result = check([latest, old, registration()], target, comparison);
-    expect(result.notes?.join(" ")).toContain("Task 1 (full_text)");
-    expect(result.notes?.join(" ")).not.toContain("Task 1 (method_audit)");
-    expect(result.limits.join(" ")).not.toContain("current source plan could not be verified");
+    for (const receipts of [[old, latest, registration()], [latest, old, registration()]]) {
+      const result = check(receipts, target, comparison);
+      expect(result.notes?.join(" ")).toContain("Task 1 (full_text)");
+      expect(result.notes?.join(" ")).not.toContain("Task 1 (method_audit)");
+      expect(result.limits.join(" ")).not.toContain("current source plan could not be verified");
+    }
+  });
+
+  it("refuses different signed continuation versions tied at the latest issue order", () => {
+    const first = continuation({ sfv: "a", fr: "1", t: 400, plan: ["method_audit.1"] });
+    const second = continuation({ sfv: "b", fr: "1", t: 400, plan: ["full_text.1"] });
+    for (const pair of [[first, second], [second, first]]) {
+      const result = check([...pair, registration(), page(500)], target, { ...comparison, ...pending });
+      expect(result.limits.join(" ")).toContain("current source plan could not be verified");
+      expect(result.notes?.join(" ") ?? "").not.toContain("Task 1");
+      expect(result.full_research_next).toBeUndefined();
+    }
+    const duplicate = check([second, second, registration()], target, comparison);
+    expect(duplicate.notes?.join(" ")).toContain("Task 1 (full_text)");
+    expect(duplicate.limits.join(" ")).not.toContain("current source plan could not be verified");
   });
 
   it("keeps signed legacy work and distinguishes a clarified term from a supplied source", () => {

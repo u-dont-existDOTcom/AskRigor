@@ -4056,6 +4056,20 @@ describe("ARL-0137: inspect a supplied source before picking a meaning", () => {
       expect(JSON.stringify(memory.seen)).not.toContain(link);
     });
 
+    it("redacts a pasted link in the latest reply of a message list before planning", async () => {
+      const memory = transitPlanner();
+      const { call } = await tool(memory.planner);
+      const request = resume(read(await call(start())).receipt);
+      const link = "www.example.org/reply";
+      const latest = "Please continue with " + link + "这个视频说的对吗？";
+      const sanitized = "Please continue with [supplied link]这个视频说的对吗？";
+      const result = await call({ ...request, later_inputs: { ...request.later_inputs, asked: [asked, latest] } });
+      expect(result.structuredContent, words(result)).toHaveProperty("research_plan");
+      expect(memory.seen).toHaveLength(1);
+      expect(memory.seen[0]!.source).toMatchObject({ asked: [asked, sanitized].join("\n\n"), latestMessage: sanitized });
+      expect(JSON.stringify(memory.seen)).not.toContain(link);
+    });
+
     it("keeps a link in other continuation fields out of planning and preserves the local route", async () => {
       const memory = transitPlanner();
       const { call } = await tool(memory.planner);
