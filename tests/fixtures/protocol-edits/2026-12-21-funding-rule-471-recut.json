@@ -8,7 +8,7 @@
     "to": {
       "version": "20.6.58",
       "revisionDate": "2026-12-23",
-      "sha256": "1d4110bf88b47e0683353b0e761b725f69baf00578cc00468a37044acc791af6"
+      "sha256": "ae3afc423fa9df7628e6909cd1e9694c2ce036664be4ddeb0d8dd7fa326d677b"
     },
     "edits": [
       [
@@ -90,6 +90,14 @@
       [
         "   where it gave no reason or its stated reasoning does not account for the difference, as you judge it, saying how sure you are.\n  </Revision>",
         "   where it gave no reason or its stated reasoning does not account for the difference, as you judge it, saying how sure you are.\n   Owner decision of 23 December 2026: for a separate study that would have confirmed a lead but for a lesser tie\n   to a party that does not gain from the result, weigh that study before advising; two new cases distinguish ties\n   to other companies from ties to the interested party itself.\n  </Revision>"
+      ],
+      [
+        "Name the funder and absence of independent confirmation beside every result or ranking. Lower confidence, search\n    the registry for unpublished trials if recommending it, and say what an independent study would need to show.",
+        "Name the funder and absence of independent confirmation beside every result or ranking. Lower confidence.\n    When the lead bears on a recommendation or a main conclusion, search the trial registries and report what was found under CountTheTrialsBehindAResult.\n    Say what an independent study would need to show."
+      ],
+      [
+        "Say whether an independent study was sought, call the claim untested, and name what a useful study would measure.\n    The evidence gap does not show ineffectiveness.",
+        "Say whether an independent study was sought. If sellers or promoters have studies, report their results as leads, not established results; say what was and was not confirmed. Call the claim untested only if no adequate study exists, and say what a useful study would measure.\n    The evidence gap does not show ineffectiveness."
       ]
     ]
   }

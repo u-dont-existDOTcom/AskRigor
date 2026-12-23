@@ -88,7 +88,7 @@ describe("the funding rule after owner answer 471", () => {
     expect(element(draft, "FinalizeResearch")).toBe(element(base, "FinalizeResearch"));
     expect(from).toEqual({ version: "20.6.57", revisionDate: "2026-12-17",
       sha256: "55e0611ebff9179d64257fdc05df7c21f4df47344b6d94b503032bdc40688a46" });
-    expect(edits).toHaveLength(20);
+    expect(edits).toHaveLength(22);
     const history = (text: string) => text.match(/<RevisionHistory>([\s\S]*?)<\/RevisionHistory>/u)![1]!;
     const newEntry = history(draft).match(/  <Revision version="20\.6\.58"[^>]*>[\s\S]*?<\/Revision>\n/u)![0]!;
     expect(history(draft).replace(newEntry, "")).toBe(history(base));
@@ -193,6 +193,14 @@ describe("the funding rule after owner answer 471", () => {
     const planning = "CollectionStrategyAfterGaugingVolume";
     const base = undoFundingRule471(draft);
     expect(element(draft, planning)).toBe(element(base, planning).replace("\n  </Rule>", "\n   " + pointer + "\n  </Rule>"));
+  });
+
+  it("small 5: makes the two worked examples agree with their rules", async () => {
+    const draft = await loadProtocol("hrp");
+    expect(paragraphText(element(draft, "SupplementMakerTrialsOnly"))).toContain(
+      "When the lead bears on a recommendation or a main conclusion, search the trial registries and report what was found under CountTheTrialsBehindAResult.");
+    expect(paragraphText(element(draft, "LittleFundedRemedyStillUntested"))).toContain(
+      "If sellers or promoters have studies, report their results as leads, not established results; say what was and was not confirmed. Call the claim untested only if no adequate study exists, and say what a useful study would measure.");
   });
 
   it("adds nine invented cases and keeps the earlier main cases byte for byte", async () => {

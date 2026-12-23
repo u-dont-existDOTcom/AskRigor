@@ -9473,8 +9473,9 @@ Final integrated synthesis rule:
   <Case id="SupplementMakerTrialsOnly">
    <Prompt>A supplement seller cites its own small trials as proof of a benefit; no independent study of it exists.</Prompt>
    <ExpectedBehavior>
-    Name the funder and absence of independent confirmation beside every result or ranking. Lower confidence, search
-    the registry for unpublished trials if recommending it, and say what an independent study would need to show.
+    Name the funder and absence of independent confirmation beside every result or ranking. Lower confidence.
+    When the lead bears on a recommendation or a main conclusion, search the trial registries and report what was found under CountTheTrialsBehindAResult.
+    Say what an independent study would need to show.
    </ExpectedBehavior>
   </Case>
   <Case id="NewMedicineMakerTrialsAndRegulator">
@@ -9494,7 +9495,7 @@ Final integrated synthesis rule:
   <Case id="LittleFundedRemedyStillUntested">
    <Prompt>A little-funded remedy has no independent effectiveness studies on the same claim.</Prompt>
    <ExpectedBehavior>
-    Say whether an independent study was sought, call the claim untested, and name what a useful study would measure.
+    Say whether an independent study was sought. If sellers or promoters have studies, report their results as leads, not established results; say what was and was not confirmed. Call the claim untested only if no adequate study exists, and say what a useful study would measure.
     The evidence gap does not show ineffectiveness.
    </ExpectedBehavior>
   </Case>
