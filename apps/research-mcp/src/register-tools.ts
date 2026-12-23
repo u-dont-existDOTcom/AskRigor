@@ -3847,6 +3847,7 @@ function defineResearchOperations(
       const panelAnswer = panelTrialEnabled && !researchPending ? checkedDraftPanelPayload(result, secret) : undefined;
       // A later failure must invalidate the earlier panel even if this call has lost the availability signal.
       // Only a same-target signed token/receipt counts as evidence of an earlier C result; no server history.
+      // switch: checked-draft-panel-answer
       const earlierPanel = devResearcher && options.signIn?.state === "accepted" &&
         options.mcpSurface === "/mcp" && !options.leanCatalog && isChatGptCall(extra) &&
         previousCheckedDraftPanel(checkedInput ?? rawInput, secret);
