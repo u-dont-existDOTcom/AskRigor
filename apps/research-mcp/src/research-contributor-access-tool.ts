@@ -1121,14 +1121,18 @@ const BENCHMARK_SHAPE = "finalize_research later_inputs.benchmark_comparison tak
   "recount, rescored, false_positives?, rescored_false_positives?}]}]. Unavailable recounts and rescored counts are null. ";
 const BENCHMARK_CHECK = BENCHMARK_SHAPE +
   "Give paired uncertainty for each difference. Without item-level results, bound paired sampling uncertainty by the " +
-  "maximum possible disagreements the counts allow; shared-source dependence may widen it. Unreported uncertainty " +
+  "maximum possible disagreements the counts allow; shared-source dependence may widen it. " +
+  "A lead that clears a tie at the bound stands against paired sampling uncertainty; failure at the bound alone does not make it unresolved, so judge and state how plausible that much disagreement is." +
+  " Unreported uncertainty " +
   "is a limit to state, not by itself a reason to withhold a lead. Leave the order unresolved if uncertainty spans a tie, " +
   "or, when missing, a plausible error could close the gap. Report every rule tried. Justify the alternative regardless of who " +
   "benefits. Equal cutoffs can differ in calibration. Give false positives under each rule when negatives were " +
   "tested and weigh error costs. Catch rate alone cannot establish accuracy.";
 const BENCHMARK_CHECK_PLAIN = BENCHMARK_SHAPE +
   "Each difference needs paired uncertainty. Without item-level results, bound paired sampling uncertainty by the " +
-  "maximum possible disagreements the counts allow; shared-source dependence may widen it. Unreported uncertainty " +
+  "maximum possible disagreements the counts allow; shared-source dependence may widen it. " +
+  "A lead that clears a tie at the bound stands against paired sampling uncertainty; failure at the bound alone does not make it unresolved, so judge and state how plausible that much disagreement is." +
+  " Unreported uncertainty " +
   "is a limit to state, not by itself a reason to withhold a lead. The order is unresolved if uncertainty spans a tie, " +
   "or, when missing, a plausible error could close the gap. The comparison covers every rule tried and why the alternative is " +
   "defensible regardless of who benefits. Equal cutoffs can differ in calibration. Tested negatives call for false " +

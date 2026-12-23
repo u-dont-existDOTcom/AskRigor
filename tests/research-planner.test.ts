@@ -238,6 +238,7 @@ describe("AskRigor's own planning call (owner answer 298b): the call", () => {
     expect(benchmark).toContain("Plan to obtain uncertainty for each difference and, if missing, assess whether a plausible error could close the gap.");
     expect(benchmark).toContain("Unreported uncertainty is a limit to state, not by itself a reason to withhold a lead.");
     expect(benchmark).toContain("For classifier or detection rates, plan paired uncertainty with shared inputs rescored where possible. Without item-level results, plan to bound paired sampling uncertainty by the maximum possible disagreements the counts allow; shared-source dependence may widen it.");
+    expect(benchmark).toContain("A lead that clears a tie at the bound stands against paired sampling uncertainty; failure at the bound alone does not make it unresolved, so judge and state how plausible that much disagreement is.");
     expect(benchmark).not.toContain("missing uncertainty");
     expect(benchmark).toContain("The plan checks whether uncertainty spans a tie or, when missing, a plausible error could close the gap; it does not decide the order.");
     expect(benchmark).not.toContain("or is unknown");
@@ -2714,7 +2715,7 @@ describe("a test round's pause of the planning call (owner answer 395b)", () => 
 // before; a question on 8 of 9 invented cases that need one); this keeps the rule's text from drifting back.
 describe("the plan names a question only when the research needs the person's answer (21 Nov 2026)", () => {
   it("asks for a fact only the person can give, or between two things one answer can't serve, and else goes on", () => {
-    expect(RESEARCH_PLANNER_RUBRIC_VERSION).toBe("2026-12-21.1");
+    expect(RESEARCH_PLANNER_RUBRIC_VERSION).toBe("2026-12-23.1");
     expect(RESEARCH_PLANNER_RUBRIC).toContain("Write none unless the research needs\nthe person's answer");
     expect(RESEARCH_PLANNER_RUBRIC).toContain("- A fact only they can give, for a decision about one person or one thing:");
     expect(RESEARCH_PLANNER_RUBRIC).toContain("- Two different things: their words can mean two or more different things");
@@ -2782,7 +2783,7 @@ describe("tasks the person's own words asked for (21 Nov 2026)", () => {
 
 describe("the planner's reading of forms (22 Nov 2026)", () => {
   it("plans for forms people buy or prepare and names the nearest excluded reading", () => {
-    expect(RESEARCH_PLANNER_RUBRIC_VERSION).toBe("2026-12-21.1");
+    expect(RESEARCH_PLANNER_RUBRIC_VERSION).toBe("2026-12-23.1");
     expect(RESEARCH_PLANNER_RUBRIC.replace(/\s+/gu, " ")).toContain("a substance or thing that comes in several forms: plan for the whole class, with its main members grouped. Before you plan, list for yourself the forms a person asking this could have in hand: what is sold, and what people make or prepare themselves. When they differ much in strength, content or how they are used, the form a person is most likely to have gets a task of its own. Say in about what you took it to cover: which members or forms, and the nearest one left out;");
     expect(RESEARCH_PLANNER_RUBRIC.replace(/\s+/gu, " ")).toContain("Say in about what you took it to cover: which members or forms, and the nearest one left out;");
     expect(RESEARCH_PLANNER_RUBRIC).toContain("In about, say which meaning the research takes and the nearest one it leaves out.");
@@ -2809,7 +2810,7 @@ describe("Round 3: one whole-class reading instruction", () => {
 
 describe("traditional accounts in the plan (owner answer 402a)", () => {
   it("keeps the approved instruction exactly in step 3 after people's reports", () => {
-    expect(RESEARCH_PLANNER_RUBRIC_VERSION).toBe("2026-12-21.1");
+    expect(RESEARCH_PLANNER_RUBRIC_VERSION).toBe("2026-12-23.1");
     const approved = "When the question is about a traditional, regional or folk medical system's concepts or claims, or about " +
       "a remedy, diagnostic method or practice known or sold as traditional even when no system is named, the " +
       "tasks include what that tradition's own sources say that could change the answer (who it is for and not " +
@@ -2834,7 +2835,7 @@ describe("open health options in the plan (owner answer 410b)", () => {
       "Honour explicit topic/source limits and omit source work they exclude; do not widen confined treatment, diagnostic, " +
       "administrative or lookup requests, or add this search during an emergency. Combine overlapping work; split only " +
       "distinct questions. Preserve serious-risk tasks and existing task limits.";
-    expect(RESEARCH_PLANNER_RUBRIC_VERSION).toBe("2026-12-21.1");
+    expect(RESEARCH_PLANNER_RUBRIC_VERSION).toBe("2026-12-23.1");
     const step3 = RESEARCH_PLANNER_RUBRIC.slice(RESEARCH_PLANNER_RUBRIC.indexOf("\n3. "),
       RESEARCH_PLANNER_RUBRIC.indexOf("\n4. ")).replace(/\s+/gu, " ");
     // Since AskRigor#527 (owner answer 424a) the open discovery search's paragraph follows it.

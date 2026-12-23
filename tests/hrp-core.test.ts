@@ -668,6 +668,7 @@ describe("the core with plan_research, when the registration has no room for it"
           expect(message).toContain("paired uncertainty");
           expect(message).toContain("not by itself a reason to withhold a lead");
           expect(message).toContain("Without item-level results, bound paired sampling uncertainty by the maximum possible disagreements the counts allow; shared-source dependence may widen it.");
+          expect(message).toContain("A lead that clears a tie at the bound stands against paired sampling uncertainty; failure at the bound alone does not make it unresolved, so judge and state how plausible that much disagreement is.");
           expect(message).not.toContain("missing uncertainty");
           expect(message).toContain("if uncertainty spans a tie, or, when missing, a plausible error could close the gap");
           expect(message).not.toContain("or is unknown");

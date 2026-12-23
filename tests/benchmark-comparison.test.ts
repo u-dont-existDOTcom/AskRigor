@@ -78,6 +78,7 @@ describe("matched product benchmarks", () => {
     expect(finding).toContain("The observed order depends on the scoring rule");
     expect(finding).toContain("Unreported uncertainty is a limit to state, not by itself a reason to withhold a lead");
     expect(finding).toContain("Without item-level results, bound paired sampling uncertainty by the maximum possible disagreements the counts allow; shared-source dependence may widen it.");
+    expect(finding).toContain("A lead that clears a tie at the bound stands against paired sampling uncertainty; failure at the bound alone does not make it unresolved, so judge and state how plausible that much disagreement is.");
     expect(finding).not.toContain("missing uncertainty");
     expect(finding).not.toContain("leader is unresolved from totals alone");
     expect(finding).toContain("If uncertainty spans a tie, or, when missing, a plausible error could close the gap");
@@ -88,6 +89,7 @@ describe("matched product benchmarks", () => {
     const section = docs.slice(docs.indexOf("## Classifier benchmarks"), docs.indexOf("## Reading depth on benefits and harms"));
     expect(section).toContain("Unreported uncertainty is a limit to state, not by itself a reason to withhold a lead.");
     expect(section).toContain("maximum possible disagreements the counts allow: for catches a and b on the same n items, the maximum is min(a+b, 2n−a−b). Shared-source dependence may widen uncertainty");
+    expect(section).toContain("A lead that clears a tie at the bound stands against paired sampling uncertainty; failure at the bound alone does not make it unresolved, so judge and state how plausible that much disagreement is.");
     expect(section).not.toContain("missing uncertainty");
     expect(section).toContain("The order is unresolved if uncertainty spans a tie, or, when missing, a plausible error could close the gap.");
     expect(section).not.toContain("Marginal counts alone leave the leader unresolved.");

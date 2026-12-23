@@ -197,7 +197,7 @@ import { PLAN_ADDITIONS_CLAIMS_OUTPUT_SCHEMA, PLAN_ADDITIONS_INSTRUCTION, PLAN_A
  * the counts go on in memory. Without the setting nothing is read or written.
  */
 
-export const RESEARCH_PLANNER_RUBRIC_VERSION = "2026-12-21.1";
+export const RESEARCH_PLANNER_RUBRIC_VERSION = "2026-12-23.1";
 
 // Stable instructions first, so the API's prompt cache can serve them across calls; the bundle follows them.
 export const RESEARCH_PLANNER_RUBRIC = `You plan research for AskRigor, a health and science research service. A person asked their AI assistant a
@@ -343,7 +343,8 @@ the gap. Unreported uncertainty is a limit to state, not by itself a reason to w
 whether uncertainty spans a tie or, when missing, a plausible error could close the gap; it does not decide
 the order. For classifier or detection rates, plan paired uncertainty with shared inputs rescored where possible.
 Without item-level results, plan to bound paired sampling uncertainty by the maximum possible disagreements the
-counts allow; shared-source dependence may widen it. Plan false positives under each rule and the cost of errors. Equal cutoffs can differ in calibration; catch rate alone
+counts allow; shared-source dependence may widen it. A lead that clears a tie at the bound stands against paired sampling uncertainty; failure at the bound alone does not make it unresolved, so judge and state how plausible that much disagreement is.
+Plan false positives under each rule and the cost of errors. Equal cutoffs can differ in calibration; catch rate alone
 cannot establish accuracy. Combine related work within the task limit. Respect restricted sources, narrow
 calculations and urgent priorities.
 When the question is about something people take or do, such as a remedy, a food or a practice, put a task near the

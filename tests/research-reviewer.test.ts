@@ -219,13 +219,14 @@ describe("AskRigor's own review of a draft: the call", () => {
       usage: { input: 6_000, output: 900, cacheWrite: 1_000, cacheRead: 15_000, searches: 2 } });
     expect(made.logs).toEqual([]);
     // The rubric is the owner's, with its version, and the schema names every kind a gap may have.
-    expect(RESEARCH_REVIEWER_RUBRIC_VERSION).toBe("2026-12-21.1");
+    expect(RESEARCH_REVIEWER_RUBRIC_VERSION).toBe("2026-12-23.1");
     expect(RESEARCH_REVIEWER_RUBRIC).toContain("missing buyer evidence for either product");
     expect(RESEARCH_REVIEWER_RUBRIC).toContain("a catch rate is not accuracy");
     expect(RESEARCH_REVIEWER_RUBRIC).toContain("For classifier or detection rates, check paired uncertainty from shared items where available. Without item-level results, bound paired sampling uncertainty by the maximum possible disagreements the counts allow; shared-source dependence may widen it.");
     expect(RESEARCH_REVIEWER_RUBRIC).toContain("Check false positives and error costs under each rule.");
     expect(RESEARCH_REVIEWER_RUBRIC).toContain("Unreported uncertainty is a limit to state, not by itself a reason to withhold a lead.");
     expect(RESEARCH_REVIEWER_RUBRIC).toContain("Flag an asserted order as unresolved if uncertainty spans a tie, or, when missing, a plausible error could close the gap.");
+    expect(RESEARCH_REVIEWER_RUBRIC).toContain("A lead that clears a tie at the bound stands against paired sampling uncertainty; failure at the bound alone does not make it unresolved, so judge and state how plausible that much disagreement is.");
     expect(RESEARCH_REVIEWER_RUBRIC).not.toContain("missing uncertainty");
     // AskRigor-lessons#116: a review relabelled claims found eligible as claims paid and offered an older cut-off as
     // current; a figure it gives keeps its source's status, group, denominator and date.
