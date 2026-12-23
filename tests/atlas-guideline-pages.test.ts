@@ -1394,3 +1394,21 @@ it("keeps the examples of payment attached to the payment definition across ever
     expect(page.indexOf("It can include a fee, meals or travel."), e.slug).toBeLessThan(page.indexOf("A personal ownership stake in a health company also counts for the first check."));
   }
 });
+
+it("counts unresolved results rather than every incomplete record in the rule comparison", () => {
+  const entries = readGuidelines();
+  const scenarios = ["threeYears", "employer", "wider"] as const;
+  const rows = comparisons(entries);
+  for (const [i, scenario] of scenarios.entries()) {
+    const unresolved = entries.filter(e => {
+      const results = [derive(e, e.checked), derive(e, e.checked, scenario)];
+      return results.some(r => !r.step || r.industry === "Can't tell" || r.ranStudy === "Can't tell") ||
+        scenario === "wider" && !e.coverage.wider.complete;
+    });
+    expect(rows[i]![4]).toBe(unresolved.length);
+  }
+  for (const page of [renderGuidelineList(entries, new URLSearchParams(), day, new Set()), renderPreviews(entries).get("README.md")!]) {
+    expect(page).toContain("Unresolved step or link evidence under either rule");
+    expect(page).toContain("It does not count all recommendations with incomplete records.");
+  }
+});

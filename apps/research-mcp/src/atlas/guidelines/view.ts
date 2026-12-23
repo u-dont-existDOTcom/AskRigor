@@ -545,8 +545,8 @@ export const MARK_RULE = "A process and disclosure mark may appear on a recommen
 export function markListNote(views: readonly { mark: boolean }[]) {
   return views.length && !views.some(v => v.mark) ? "None of the recommendations on this list currently displays the mark." : "";
 }
-export const COMPARISON_NOTE = "This comparison asks what would change if one calculation rule changed, not which recommendation is better. Each row changes one rule at a time. The change columns count recommendations whose final mark or step changes, not changes to each individual check or link. A zero in a change column does not mean there was no workplace funding or that no individual check changed. The last column counts recommendations where either set of rules leaves a question about links or the step unanswered.";
-export const COMPARISON_COLUMNS = ["Rule changed", "Mark changes", "Step changes", "Mark, step or both change", "Information missing under either rule"];
+export const COMPARISON_NOTE = "This comparison asks what would change if one calculation rule changed, not which recommendation is better. Each row changes one rule at a time. The change columns count recommendations whose final mark or step changes, not changes to each individual check or link. A zero in a change column does not mean there was no workplace funding or that no individual check changed. The last column counts recommendations with no assigned step or an unanswered payment or study-role check under either rule. In the row about other personal interests it also counts recommendations where evidence for those interests is incomplete. It does not count all recommendations with incomplete records.";
+export const COMPARISON_COLUMNS = ["Rule changed", "Mark changes", "Step changes", "Mark, step or both change", "Unresolved step or link evidence under either rule"];
 export function comparisons(entries: readonly GuidelineEntry[]) {
   return [
     sensitivity(entries, "threeYears", "Use the three years before publication for payments"),
