@@ -1869,3 +1869,15 @@ it("B1: participation states the size and identity of its group for every entry"
       expect(row.text).toContain(group.length+" listed member");
   }
 });
+
+it("B2: discussion and voting facts are separate and distinguish recorded participation from missing identities",()=>{
+  for(const e of readGuidelines()){
+    const rows=participationFacts(e.people,"listed member");
+    for(const r of rows) {
+      expect(r.text.startsWith("Discussion")&&/vote|decision/i.test(r.text)).toBe(false);
+      expect(r.text.startsWith("Decision")&&/discussion/i.test(r.text)).toBe(false);
+      expect(/participating|deciding/.test(r.text)&&/not recorded|does not identify/.test(r.text)).toBe(false);
+    }
+    if(e.people.some(p=>p.decided!=="yes"&&p.leftDecision!=="yes")) expect(rows.some(r=>r.text.includes("who voted is not recorded"))).toBe(true);
+  }
+});

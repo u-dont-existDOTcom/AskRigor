@@ -140,14 +140,9 @@ export function readerFacts(e: GuidelineEntry): ReaderFact[] {
     const quotations=quote&&!e.people.some(p=>quote.text.includes(p.name))&&!/\b(?:direct|indirect|step|counted|placed)\b/iu.test(quote.text)?[line(quote.text,quote.refs)]:[];
     facts.push({...fact(anonymousText(e,t.payer),t.refs,[{p,t}]),fields,quotations});
   }
-  const discussed = e.people.filter(p=>p.leftDiscussion==="no").length;
-  const decisions = e.people.filter(p=>p.decided==="yes" && p.leftDecision==="no").length;
-  const satOut = e.people.filter(p=>p.leftDiscussion==="yes" && p.leftDecision==="yes").length;
-  const uncertain = e.people.filter(p=>p.leftDiscussion==="unknown" || p.leftDecision==="unknown").length;
-  const participation = [discussed ? count(discussed,"member")+" took part in discussion" : "",decisions ? count(decisions,"member")+" individually recorded as taking part in the decision" : "",satOut ? count(satOut,"member")+" stayed out of both" : "",uncertain ? "individual participation not fully established for "+count(uncertain,"member") : ""].filter(Boolean);
-  if (e.votingCount !== undefined) participation.push(count(e.votingCount,"vote")+" reported without establishing each individual voter");
-  if (e.votingRule?.tally) participation.push(e.votingRule.tally.for+" for the advice and "+e.votingRule.tally.against+" against");
-  if (participation.length) facts.push(fact(participation.join("; ")+".",[...e.people.flatMap(p=>p.refs),...(e.votingRule?.tally?.refs??[])]));
+  for(const row of participationFacts(e.people,"listed member")) facts.push(fact(row.text,row.refs));
+  if(e.votingCount!==undefined) facts.push(fact(count(e.votingCount,"vote")+" reported.",e.votingRule?.refs??e.coverage.roster.refs));
+  if(e.votingRule?.tally) facts.push(fact(e.votingRule.tally.for+" votes for the advice and "+e.votingRule.tally.against+" against.",e.votingRule.tally.refs));
   if (e.votingRule) facts.push(fact(e.votingRule.text,e.votingRule.refs));
   for (const p of e.payers) facts.push(fact("Guideline funder: "+p.name+". "+sentence(p.control),p.refs));
   return facts;
