@@ -2097,9 +2097,14 @@ export const STYLE_REPLY = "If the reply asks for another research style, set it
  * menus stay as they were. Whether the person asked to turn it on, and what their reason is, are the model's to read,
  * in any language; AskRigor reads only the true or false it is sent, and keeps the reason as given.
  */
+const MENU_HISTORY_COPIES = "The full call log and your research record can also keep copies of your choices and " +
+  "reasons in calls and results; both start on for development accounts. In your signed-in Atlas account, turn off " +
+  'Keep my full call log to delete that log (it also expires after 30 days). Use Delete my entire research record ' +
+  "to delete the saved record, and turn recording off to stop new writes. Deleting server records does not delete " +
+  "backups, downloads or other copies already made.";
 const CALLER_HISTORY_DISCLOSURE = "AskRigor sends your choices and reasons in the planning tool result to your app, " +
-  "where your chat or provider may retain them. Turning learn mode off deletes only AskRigor's stored copy, not " +
-  "copies already sent.";
+  "where your chat or provider may retain them. Turning learn mode off deletes only the saved learn-mode history. " +
+  MENU_HISTORY_COPIES;
 
 export function learnModeLine(on: boolean, ownAi = false): string {
   if (ownAi) return (on
@@ -2125,8 +2130,8 @@ export const LEARN_MODE_ON_OWN_AI = "Learn mode is on: AskRigor now keeps this a
   "how many minutes, and the person's reason when they give one, in their own words, the last 20) and includes them in " +
   "the planning request it gives your own AI. " + CALLER_HISTORY_DISCLOSURE +
   ' Say "learn mode off" to stop.';
-export const LEARN_MODE_OFF = "Learn mode is off, and only AskRigor's stored copy of this account's menu choices " +
-  "is deleted. It cannot delete copies already sent to your chat or provider.";
+export const LEARN_MODE_OFF = "Learn mode is off, and the saved learn-mode history is deleted. " +
+  "It cannot delete copies already sent to your chat or provider. " + MENU_HISTORY_COPIES;
 /** The refusal for any other account, or while the planning call is off: the whole call, its other settings too. */
 export const LEARN_MODE_UNAVAILABLE = "Learn mode is being tried on AskRigor's own test accounts only; nothing was " +
   "kept or changed.";

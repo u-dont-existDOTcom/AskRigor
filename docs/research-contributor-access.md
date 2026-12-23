@@ -1802,5 +1802,9 @@ writer semantics.
 With `dev`, learn mode stays available to development accounts, off by default. When it is on, the newest 20 menu
 choices and reasons of the account go in the planning request AskRigor gives the account's own AI, as preference
 context. The exact history is bound into the signed registration's digest, so a changed history invalidates a
-registration given before it. Turning learn mode off deletes the stored choices, and no history is read or sent while
-it is off. With `off` or `trial`, learn mode is as owner answer 303a describes above.
+registration given before it. Turning learn mode off deletes the learn-mode choices in the research-access store,
+and no history is read or sent while it is off. The full call log and research record, both on by default for
+development accounts, can still contain the history returned in the registration result and the original menu calls.
+To remove their server copies, turn off **Keep my full call log** in the signed-in Atlas account and use
+**Delete my entire research record** (turn recording off to stop new writes). The full log also expires after
+30 days; record deletion does not erase backups, downloads, or copies already sent outside AskRigor. With `off` or `trial`, learn mode is as owner answer 303a describes above.

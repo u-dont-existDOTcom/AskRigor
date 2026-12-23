@@ -3396,7 +3396,7 @@ describe("the development trial for planning in the caller", () => {
       expect(learn.content[0]).toEqual({ type: "text", text: LEARN_MODE_ON_OWN_AI });
       expect(words(learn)).toContain("tool result to your app");
       expect(words(learn)).toContain("chat or provider");
-      expect(words(learn)).toContain("only AskRigor's stored copy");
+      expect(words(learn)).toContain("only the saved learn-mode history");
       const inspection = await call({ action: "inspect" });
       expect(words(inspection)).toContain("already opted in");
       expect(words(inspection)).toContain("chat or provider");
@@ -3444,7 +3444,7 @@ describe("the development trial for planning in the caller", () => {
       const off = await call({ action: "set_research_steering",
         later_inputs: { researchSteering: { learnMenuChoices: false } } });
       expect(off.structuredContent).toMatchObject({ ok: true, steering: { learnMenuChoices: false } });
-      expect(words(off)).toContain("only AskRigor's stored copy");
+      expect(words(off)).toContain("the saved learn-mode history is deleted");
       expect(words(off)).toContain("chat or provider");
       expect(await service.menuChoices(accountKey)).toEqual([]);
       const readHistory = vi.spyOn(service, "menuChoices").mockResolvedValue([{

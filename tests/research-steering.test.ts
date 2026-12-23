@@ -3237,8 +3237,9 @@ describe("learn mode's words and record (owner answer 303a)", () => {
     expect(LEARN_MODE_ON).toBe("Learn mode is on: AskRigor now keeps this account's menu choices (which tasks, how " +
       "many minutes, and the person's reason when they give one, in their own words, the last 20) and gives them to " +
       "its own planning call. Say \"learn mode off\" to stop and delete them.");
-    expect(LEARN_MODE_OFF).toBe("Learn mode is off, and only AskRigor's stored copy of this account's menu choices " +
-      "is deleted. It cannot delete copies already sent to your chat or provider.");
+    expect(LEARN_MODE_OFF).toContain("Learn mode is off, and the saved learn-mode history is deleted.");
+    expect(LEARN_MODE_OFF).toContain("chat or provider");
+    expect(LEARN_MODE_OFF).toContain("Delete my entire research record");
     expect(LEARN_MODE_UNAVAILABLE).toBe("Learn mode is being tried on AskRigor's own test accounts only; nothing was " +
       "kept or changed.");
     // ASKRIGOR_OWN_AI_PLANNER dev: the same, with the account's own AI's planning request in place of AskRigor's call.
@@ -3254,7 +3255,12 @@ describe("learn mode's words and record (owner answer 303a)", () => {
   it("discloses the caller's copy in the dev menu and inspect before or after consent", () => {
     for (const on of [false, true]) {
       expect(learnModeLine(on, true)).toContain("tool result to your app");
-      expect(learnModeLine(on, true)).toContain("only AskRigor's stored copy");
+      expect(learnModeLine(on, true)).toContain("only the saved learn-mode history");
+      for (const shown of [learnModeLine(on, true), learnModeInspectSentence(on, 1, true)]) {
+        expect(shown).toContain("both start on for development accounts");
+        expect(shown).toContain("Keep my full call log");
+        expect(shown).toContain("Delete my entire research record");
+      }
       expect(learnModeInspectSentence(on, 1, true)).toContain("chat or provider");
     }
   });
