@@ -1841,7 +1841,8 @@ it("distinguishes the retried journal article from individual forms still not ob
   const e=readGuidelines().find(e=>e.slug.startsWith("uspstf-osteoporosis"))!;
   for(const id of ["jama-full","jama-doi","jama-cdn","jama-abstract","jama-pubmed"]) expect(e.sources[id]!.access).not.toBe("not reached");
   expect(e.people.every(p=>p.declarationRead!=="yes")).toBe(true);
-  expect(readerGaps(e).find(g=>g.group==="askrigor")!.lines.some(l=>l.text.includes("error or access barrier was not logged"))).toBe(true);
+  expect(e.history.some(h=>h.text.includes("Earlier access failure"))).toBe(true);
+  expect(readerGaps(e).find(g=>g.group==="askrigor")!.lines.some(l=>l.text.includes("not the individual forms"))).toBe(true);
 });
 
 it("does not introduce a without-assumptions sentence when the assigned result is unchanged",()=>{
@@ -1990,5 +1991,16 @@ it("E: every reached source has a visible document row with plain access depth; 
     for(const row of docs) expect(row.text).toMatch(/read in full|read in part|read the study summary|seen only as a search-engine extract/u);
     expect(docs.every(r=>!r.text.includes(" × "))).toBe(true);
     expect(readerAccessCounts(e).flatMap(r=>r.refs).sort()).toEqual(docs.flatMap(r=>r.refs).sort());
+  }
+});
+
+it("F: recommendation strength includes its meaning and payments distinguish product from payment purpose",()=>{
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked);
+    expect(readerRecommendation(e,v)[2]!.text).toContain(e.issuer);
+    for(const f of readerFacts(e).filter(f=>f.rows.length)){
+      const {t}=f.rows[0]!;
+      if(t.kind==="personal"&&t.inField==="yes"&&(t.industryPayer??"yes")==="yes") expect(f.fields!.some(l=>l.text.includes("company that sells a product this advice is about"))).toBe(true);
+    }
   }
 });

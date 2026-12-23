@@ -1193,7 +1193,7 @@
   "studies": [],
   "gaps": [
     "AskRigor checked US records of general payments, research payments and ownership for 13 clinicians named across these two Task Force statements, for 2020–2025. It found no matches among research recipients, the five investigator fields or ownership records. The individual entries show selected general payments. The years checked span publication. Some form dates and identities remain uncertain. The check cannot rule out earlier payments or payments missing from the records.",
-    "AskRigor did not obtain the members’ individual journal forms. The earlier check did not open the JAMA article; the error or access barrier was not logged. On 23 December the article, DOI, abstract, minimal-page and PubMed routes returned public article text or index material; the article reports a summary and links to the Task Force disclosure policy, not the individual forms in the text reached. AskRigor still did not obtain individual forms, match every member against the people who ran or funded the studies, or recover an earlier topic-specific ballot or recusal list. The Task Force-hosted statement and review PDFs were also reached. The current disclosure webpage reports a later meeting."
+    "AskRigor obtained the article’s summary of interests but not the individual forms. AskRigor did not match every member against the people who ran or funded the studies, or recover a topic-specific ballot or withdrawal record. The Task Force-hosted statement and review PDFs were also reached. The current disclosure webpage reports a later meeting."
   ],
   "checked": "2026-12-23",
   "recheckBy": "2027-03-12",
@@ -1245,7 +1245,7 @@
     },
     {
       "group": "askrigor",
-      "text": "AskRigor did not obtain the members’ individual journal forms. The earlier check did not open the JAMA article; the error or access barrier was not logged. On 23 December the article, DOI, abstract, minimal-page and PubMed routes returned public article text or index material; the article reports a summary and links to the Task Force disclosure policy, not the individual forms in the text reached. AskRigor still did not obtain individual forms, match every member against the people who ran or funded the studies, or recover an earlier topic-specific ballot or recusal list.",
+      "text": "AskRigor obtained the article’s summary of interests but not the individual forms. AskRigor did not match every member against the people who ran or funded the studies, or recover a topic-specific ballot or withdrawal record.",
       "refs": [
         "roster-nicholson",
         "vote",

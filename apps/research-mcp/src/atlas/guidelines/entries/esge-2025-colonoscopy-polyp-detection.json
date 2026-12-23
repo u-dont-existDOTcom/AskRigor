@@ -391,7 +391,7 @@
     },
     "outcomes": {
       "status": "Documented",
-      "reason": "Tables 1–3 show estimated effects on cancer, extra follow-up checks and harms from the procedure. They give the time periods and the uncertainty in those estimates.",
+      "reason": "The evidence gives estimated effects on cancer, extra follow-up checks and harms from the procedure. They give the time periods and the uncertainty in those estimates.",
       "refs": [
         "evidence",
         "inputs"
@@ -540,7 +540,7 @@
           "provenance": "other record",
           "relatedResearchRole": true,
           "readerDescription": "Research role in the NordICC screening trial; its figures supplied starting rates for the model, but the trial did not test computer help.",
-          "readerKind": "research roles in studies not testing the intervention"
+          "readerKind": "research roles in studies that did not test computer help"
         }
       ],
       "declarationRead": "no",
@@ -1423,7 +1423,7 @@
   "lastSearch": "The shared review searched for trials through February 2024. AskRigor found no report of a later, separate ESGE search.",
   "population": "Adults who have already decided on primary colorectal cancer screening, colonoscopy following a positive faecal immunochemical test, or polyp surveillance.",
   "strength": "Weak in favour",
-  "certainty": "The evidence is limited and uncertain. The panel had low confidence in estimates from a model for outcomes that matter to patients. Tables 1–3 rate each outcome separately.",
+  "certainty": "The evidence is limited and uncertain. The panel had low confidence in estimates from a model for outcomes that matter to patients. The evidence gives a separate certainty rating for each outcome.",
   "recommendationRefs": [
     "rec",
     "evidence",
@@ -1433,7 +1433,7 @@
   "recordGaps": [
     {
       "group": "maker",
-      "text": "The maker names all 23 members but not the leader, identities of 19 voters, dates of fees, reporting years or funder.",
+      "text": "The European Society of Gastrointestinal Endoscopy names all 23 members but not the leader, identities of 19 voters, dates of fees, reporting years or funder.",
       "refs": [
         "names",
         "roster",
@@ -1564,7 +1564,7 @@
     ]
   },
   "votingRule": {
-    "text": "The maker allowed only members without financial interests in entities associated with computer-aided detection (CADe) products to vote. Three members lacked voting rights and one did not vote; the report does not identify them.",
+    "text": "The European Society of Gastrointestinal Endoscopy allowed only members without financial interests in entities associated with computer-aided detection (CADe) products to vote. Three members lacked voting rights and one did not vote; the report does not identify them.",
     "refs": [
       "rules",
       "vote",

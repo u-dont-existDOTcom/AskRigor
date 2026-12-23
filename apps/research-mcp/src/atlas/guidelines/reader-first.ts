@@ -69,8 +69,8 @@ export function readerRecommendation(e: GuidelineEntry, v: ReaderView): Line[] {
   return [
     line(e.issuer + (c ? " is " + sentence(c.maker.text) : "."), c?.maker.refs ?? e.recommendationRefs),
     line(v.advice, c?.advice.refs ?? e.recommendationRefs),
-    line("The maker’s strength term: " + sentence(e.strength) + (c ? " " + sentence(c.strengthMeaning.text) : ""), c?.strengthMeaning.refs ?? e.recommendationRefs),
-    line("The maker’s certainty: " + sentence(e.certainty), e.recommendationRefs),
+    line(e.issuer+"’s recommendation strength: "+e.strength.replace(/[.]$/u,"")+(c? " — "+sentence(c.strengthMeaning.text):"."), c?.strengthMeaning.refs ?? e.recommendationRefs),
+    line(e.issuer+"’s certainty: "+sentence(e.certainty), e.recommendationRefs),
   ];
 }
 
@@ -82,7 +82,7 @@ export function readerReadGroups(e: GuidelineEntry): ReadGroup[] {
     { label: "The panel list and records of members’ reported interests", refs: [...e.coverage.roster.refs,...e.people.flatMap(p=>p.refs),...e.people.flatMap(p=>p.ties.filter(t=>t.provenance==="guideline declaration").flatMap(t=>t.refs))] },
     { label: "Payment records and other records about members", refs: [...e.coverage.money.refs,...e.people.flatMap(p=>p.ties.filter(t=>t.provenance!=="guideline declaration").flatMap(t=>t.refs))] },
     { label: "Statements about funding, voting and how the recommendation was made", refs: [...e.coverage.funders.refs,...Object.values(e.checks).flatMap(c=>c.refs)] },
-    { label: "The maker’s identity and recommendation wording", refs: Object.values(e.readerContext ?? {}).flatMap(c=>c.refs) },
+    { label: e.issuer+"’s identity and recommendation wording", refs: Object.values(e.readerContext ?? {}).flatMap(c=>c.refs) },
     { label: "Other cited material", refs: Object.keys(e.sources) },
   ];
   return groups.map(g=>({ ...g, refs: [...new Set(g.refs)].filter(id=>{
@@ -176,7 +176,9 @@ export function readerFacts(e: GuidelineEntry): ReaderFact[] {
   for (const {p,t} of links(e)) {
     const fields=[
       line("Record: "+basisLabel(p,t)+".",t.refs),
-      line("Relationship: "+sentence(anonymousText(e,t.readerDescription??t.purpose)),t.refs),
+      line("Recorded relationship: "+sentence(anonymousText(e,t.companyProductChecks?.length?t.purpose:t.readerDescription??t.purpose)),t.refs),
+      ...(t.kind==="personal"&&t.inField==="yes"&&(t.industryPayer??"yes")==="yes"?[line("The payment comes from a company that sells a product this advice is about.",t.refs)]:[]),
+      ...(t.inField==="unknown"?[line("The relationship of this link to the advice is not established.",t.refs)]:[]),
       ...(t.companyProductChecks??[]).map(c=>line("Product check: "+sentence(c.company+": "+c.text),c.refs)),
       line("Timing: "+sentence(t.dates),t.refs),
       line(readerUse(e,p,t,step),t.refs),
@@ -205,7 +207,7 @@ export const gapHeading = (e: GuidelineEntry, group: GapGroup) =>
 export function readerGaps(e: GuidelineEntry) {
   return (["maker","askrigor","no public register"] as const).flatMap(group=>{
     const gaps = (e.recordGaps??[]).filter(g=>g.group===group);
-    return gaps.length ? [{group, heading:gapHeading(e,group), lines:gaps.map(g=>line(g.text,g.refs))}] : [];
+    return gaps.length ? [{group, heading:gapHeading(e,group), lines:gaps.map(g=>line(g.text.replace(/The maker\b/gu,e.issuer).replace(/the maker\b/gu,e.issuer),g.refs))}] : [];
   });
 }
 
@@ -356,7 +358,7 @@ export function readerCheckReason(e: GuidelineEntry,v:ReaderView,i:number): Line
   const base=suffix&&c.text.endsWith(suffix)?c.text.slice(0,-suffix.length):c.text;
   const rows=i===0&&c.outcome===OUTCOME.unknown?links(e).filter(({t})=>(t.kind==="personal"||t.kind==="ownership")&&tieLevel(t)==="unknown"):[];
   return [...(rows.length?[line("The records list "+list(rows.map(r=>r.t.payer))+".",rows.flatMap(r=>r.t.refs))]:[]),
-    line(base,c.refs),...gaps.map(g=>line(g.text,g.refs))];
+    line(base,c.refs),...gaps.map(g=>line(g.text.replace(/The maker\b/gu,e.issuer).replace(/the maker\b/gu,e.issuer),g.refs))];
 }
 export function readerChecks(v: ReaderView) {
   return [OUTCOME.unmet,OUTCOME.unknown,OUTCOME.met].map(outcome=>({
@@ -365,7 +367,7 @@ export function readerChecks(v: ReaderView) {
     checks:v.checks.filter(c=>c.outcome===outcome),
   }));
 }
-export const READER_CHECKS_INTRO = "The step describes links to members and funders. The 12 checks are separate: two are about members’ links, and ten are about what the maker did and reported.";
+export const READER_CHECKS_INTRO = (e:GuidelineEntry) => "The step describes links to members and funders. The 12 checks are separate: two are about members’ links, and ten are about what "+e.issuer+" did and reported.";
 
 // Each classified kind has a concrete reason, not a pointer to a separate method page.
 export function readerLinkReasons(e: GuidelineEntry) {
@@ -378,7 +380,7 @@ export function readerLinkReasons(e: GuidelineEntry) {
   }
   return [...groups].map(([key,rows])=>{
     const [kind,level]=key.split(":");
-    const reason=kind==="personal" ? level==="direct" ? "personal health-company payments about the advice" : "personal health-company payments about a different subject" :
+    const reason=kind==="personal" ? level==="direct" ? "personal payments from a company that sells a product this advice is about" : "personal payments from a health company with a link to a different subject" :
       kind==="employer" ? "company support to a member’s workplace, rather than a personal payment" :
       kind==="study" ? "a role running or funding a study used as evidence for this advice" :
       kind==="ownership" ? level==="direct" ? "a company founding, set-up or ownership link involving a product about the advice, including the declared overlap rule explained above" : "a company role without a personal stake or in a different health field" :
