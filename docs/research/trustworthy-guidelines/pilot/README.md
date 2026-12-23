@@ -252,6 +252,8 @@ The US Preventive Services Task Force recommends that health professionals check
 
 **What could not be checked**
 
+- AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all 17 members listed on this page.
+
 - Incomplete evidence about payments and reporting years, roles in the studies used, and other links to this subject.
 
 - Decision participation: The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice.
@@ -277,6 +279,8 @@ The US Preventive Services Task Force recommends checking women aged 65 or older
 **What could not be checked**
 
 - The records list other reported links for one panel member but do not establish whether they relate to this advice.
+
+- AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all 18 members listed on this page.
 
 - Incomplete evidence about payments and reporting years, roles in the studies used, and other links to this subject.
 

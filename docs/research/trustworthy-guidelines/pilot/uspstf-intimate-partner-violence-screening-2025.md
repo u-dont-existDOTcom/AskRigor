@@ -32,6 +32,13 @@ The US Preventive Services Task Force recommends that health professionals check
 ## What could not be checked
 
 <ul>
+<li>AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all 17 members listed on this page.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
+<li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
+<li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
+<li><a href="#src-cms-965334923">General payments, reporting year 2022, record 965334923</a></li>
+<li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li>
+<li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li></ul></details></li>
 <li>Incomplete evidence about payments and reporting years, roles in the studies used, and other links to this subject.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
 <li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
@@ -271,7 +278,7 @@ The US Preventive Services Task Force recommends that health professionals check
 ### Gaps in the record
 
 <ul>
-<li>AskRigor checked US records of general payments, research payments and ownership for 13 clinicians named across these two Task Force statements, for 2020–2025. It found no matches among research recipients, the five investigator fields or ownership records. The individual entries show selected general payments. The years checked span publication. Some form dates and identities remain uncertain. The check cannot rule out earlier payments or payments missing from the records.</li>
+<li>AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all 17 members listed on this page. It found no matches among research recipients, the five investigator fields or ownership records. The individual entries show selected general payments. The years checked span publication. Some form dates and identities remain uncertain. The check cannot rule out earlier payments or payments missing from the records.</li>
 <li>AskRigor could not open the JAMA article to look for each person’s journal form. The Task Force-hosted statement and review PDFs were reached. The current disclosure webpage reports a later meeting. An earlier topic-specific ballot or recusal list was not recovered.</li></ul>
 
 ### When AskRigor checked this page

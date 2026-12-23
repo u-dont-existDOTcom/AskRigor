@@ -791,6 +791,19 @@ describe("the words and payment lists readers see", () => {
     for (const person of e.people) expect(subjects.some(s => s.text.startsWith(person.name + " — "))).toBe(true);
   });
 
+  it("distinguishes the two-statement register search from the roster of each USPSTF recommendation", () => {
+    const entries = readGuidelines().filter(e => e.slug.startsWith("uspstf-"));
+    expect(entries).toHaveLength(2);
+    for (const e of entries) {
+      const explanation = `AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all ${e.people.length} members listed on this page.`;
+      for (const page of [renderMarkdown(e), renderGuideline(e, day, false)]) {
+        expect(page).toContain(escapeHtml(explanation));
+        expect(page.slice(0, page.indexOf(SCALE_TITLE))).toContain(escapeHtml(explanation));
+        expect(page).not.toContain("13 clinicians named across these two Task Force statements");
+      }
+    }
+  });
+
   it("keeps the recorded vote tally separate from the members counted for the scale", () => {
     const entries = readGuidelines();
     const esge = entries.find(e => e.slug === "esge-2025-colonoscopy-polyp-detection")!;

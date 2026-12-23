@@ -322,6 +322,12 @@ function roles(rows: MemberTie[]) {
   return [leaders && howMany(leaders, "panel leader"), members.length > leaders && howMany(members.length - leaders, "panel member")]
     .filter(Boolean).join(" and ").replace(/^One /u, "one ");
 }
+// The stored gap describes a search across two statements, not a roster count for either.
+const sharedUsSearch = "AskRigor checked US records of general payments, research payments and ownership for 13 clinicians named across these two Task Force statements, for 2020–2025.";
+function sharedUsSearchSummary(e: GuidelineEntry) {
+  if (!e.slug.startsWith("uspstf-") || !e.gaps.some(g => g.startsWith(sharedUsSearch))) return "";
+  return `AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all ${e.people.length} members listed on this page.`;
+}
 function readerEvidence(e: GuidelineEntry) {
   const rows = e.people.flatMap(member => member.ties.map(tie => ({ member, tie })));
   const known: Line[] = [];
@@ -370,6 +376,8 @@ function readerEvidence(e: GuidelineEntry) {
   if (dated.length) gaps.push(line(`The records do not establish whether related payments or workplace support fell within the reporting years for ${roles(dated)}. These records have not established a direct link within the reporting years.`, dated.flatMap(r => r.tie.refs)));
   const payerUnknown = rows.filter(r => r.tie.kind === "personal" && r.tie.industryPayer === "unknown" && !r.tie.afterDecision && r.tie.inField !== "no" && r.tie.inPeriod !== "no");
   if (payerUnknown.length) gaps.push(line(`The records do not establish whether the payer was a health company for payment records for ${roles(payerUnknown)}.`, payerUnknown.flatMap(r => r.tie.refs)));
+  const sharedSearch = sharedUsSearchSummary(e);
+  if (sharedSearch) gaps.push(line(sharedSearch, e.coverage.money.refs));
   const missing = Object.entries(e.coverage).filter(([key, coverage]) => key !== "threeYears" && !coverage.complete);
   const names = { roster: "who was on the panel", money: "payments and reporting years", study: "roles in the studies used", wider: "other links to this subject", funders: "the funder’s role or benefit", threeYears: "three-year payment history" };
   if (missing.length) {
@@ -470,7 +478,7 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
         ? line("Joseph C Anderson helped write the guideline article, which lists this coauthor’s workplaces as White River Junction VAMC and the University of Connecticut. CMS Open Payments (the US government register of payments from health companies) has food and drink entries for a gastroenterologist named Joseph Anderson, recorded in Windsor, Vermont, and Farmington, Connecticut. The entries name Lenvima and VIO3 APC3. AskRigor did not establish that the entries are this coauthor’s, and the documents do not establish that this author was on the decision panel, so these entries do not set the step.", note.refs)
         : note)] },
     { title: "Studies and research summaries", lines: e.studies.map(l => line(l.text.replace("The contributor statement identifies PW’s study-design, data and analysis roles. Pu Wang is a guideline coauthor.", "Guideline coauthor Pu Wang helped design that study and worked on its data and analysis."), l.refs)) },
-    { title: "Gaps in the record", lines: e.gaps.map(g => line(g)) },
+    { title: "Gaps in the record", lines: e.gaps.map(g => line(sharedUsSearchSummary(e) && g.startsWith(sharedUsSearch) ? g.replace(sharedUsSearch, sharedUsSearchSummary(e)) : g)) },
     { title: "When AskRigor checked this page", lines: e.history.map(h => line(datesInWords(h.date) + " — " + h.text)) },
   ];
   return { ...result, mark: result.mark && !reopened, hold: reopened === "unavailable" ? "AskRigor could not check right now whether an error has been reported on this page, so the mark is on hold."
