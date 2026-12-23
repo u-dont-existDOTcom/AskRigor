@@ -289,7 +289,7 @@ export const readerPayerName=(e:GuidelineEntry,name:string)=>
   e.readerPayerNames?.find(g=>g.name===name||g.aliases.includes(name))?.name??name;
 export function readerRowCompanies(e:GuidelineEntry,rows:LinkRow[]) {
   // Local presentation categories, never final-check report codes.
-  const rank={unknown:0,unrelated:1,related:2,nonCompany:3} as const;
+  const rank={unknown:0,unrelated:1,related:2,nonHealth:3,nonCompany:4} as const;
   type Status=keyof typeof rank;
   const names=new Map<string,{name:string;status:Status}>();
   let unnamed=0,additional=false;
@@ -304,12 +304,12 @@ export function readerRowCompanies(e:GuidelineEntry,rows:LinkRow[]) {
         t.ownership?.relationship==="same"&&t.ownership.healthCompany==="yes"||
         !t.relatedProductCompanies&&!t.companyProductChecks&&t.kind==="personal"&&t.inField==="yes"&&(t.industryPayer??"yes")==="yes";
       const status:Status=e.readerNonCompanyPayers?.includes(n)||e.readerNonCompanyPayers?.includes(name)?"nonCompany":
-        related?"related":check==="no"||t.ownership?.relationship==="different"||t.inField==="no"&&t.industryPayer!=="unknown"?"unrelated":"unknown";
+        t.industryPayer==="no"?"nonHealth":related?"related":check==="no"||t.ownership?.relationship==="different"||t.inField==="no"&&t.industryPayer!=="unknown"?"unrelated":"unknown";
       const prev=names.get(key);if(!prev||rank[status]>rank[prev.status])names.set(key,{name,status});
     }
   }
   const of=(status:Status)=>[...names.values()].filter(n=>n.status===status).map(n=>n.name);
-  return {related:of("related"),unrelated:of("unrelated"),unknown:of("unknown"),nonCompany:of("nonCompany"),unnamed,additional};
+  return {related:of("related"),unrelated:of("unrelated"),unknown:of("unknown"),nonCompany:of("nonCompany"),nonHealth:of("nonHealth"),unnamed,additional};
 }
 export function readerTable(e:GuidelineEntry,step:number):ReaderTableRow[] {
   // The step setting is constant for this table, not recomputed per link.
@@ -326,7 +326,7 @@ export function readerTable(e:GuidelineEntry,step:number):ReaderTableRow[] {
     const companies=readerRowCompanies(e,g.rows);
     const undated=g.rows.filter(({t})=>t.declarationTiming?.undated===true).length;
     const timing=g.outcome.assumedDate?"":undated===g.rows.length?"undated":undated?"some undated":"";
-    const relatedCompanies=companies.related, otherNames=[...companies.unrelated,...companies.unknown,...companies.nonCompany];
+    const relatedCompanies=companies.related, otherNames=[...companies.unrelated,...companies.unknown,...companies.nonCompany,...companies.nonHealth];
     const remaining=relatedCompanies.length-5;
     const paymentKind=g.rows.every(({t})=>t.kind==="personal"||t.kind==="employer");
     const entity=paymentKind?"payer":"organization";
@@ -334,6 +334,7 @@ export function readerTable(e:GuidelineEntry,step:number):ReaderTableRow[] {
       ...(companies.unrelated.length?[count(companies.unrelated.length,"company","companies")+", unrelated "+(g.rows.every(({t})=>t.kind==="personal")?"products":"links")]:[]),
       ...(companies.unknown.length?[count(companies.unknown.length,entity)+", product unknown"]:[]),
       ...(companies.nonCompany.length?[count(companies.nonCompany.length,"non-company "+entity)]:[]),
+      ...(companies.nonHealth.length?[count(companies.nonHealth.length,entity)+", not a health company"]:[]),
       ...(companies.unnamed?[count(companies.unnamed,"record")+(paymentKind?", payer unnamed":", organization unnamed")]:[]),
       ...(companies.additional?["additional payers unnamed"]:[])].filter(Boolean).join("; ")||"No company named";
     const kinds=distinct(g.rows.map(({t})=>t.readerKind==="society guideline roles"?"society guideline offices: "+t.payer:t.readerKind??({personal:"payments",employer:"workplace funding",study:"study roles",ownership:"company roles",practice:"treatment income",position:"earlier role, direction unestablished",other:t.relatedResearchRole?"related research roles":"other relationships","earlier stance":"earlier positions"}[t.kind])));

@@ -668,3 +668,18 @@ it("round 4 item 10: drafting exclusion appears beside actual participation, wit
     expect(countedInDecision(p)).toBe(true);
   }
 });
+
+it("round 4 item 11: a payer explicitly not a health company is not an unrelated health-product company",()=>{
+  for(const e of readGuidelines()){
+    const step=derive(e,e.checked).step;
+    for(const row of readerTable(e,step)){
+      for(const {p,t} of row.rows.filter(({t})=>t.industryPayer==="no")){
+        const c=readerRowCompanies(e,[{p,t}]);
+        expect(c.unrelated).toHaveLength(0);
+      }
+    }
+  }
+  const e=readGuidelines().find(e=>e.slug==="ash-covid-critical-anticoagulation-2025")!;
+  const p=e.people[2]!,t=p.ties[25]!;
+  expect(readerRowCompanies(e,[{p,t}]).nonHealth).toContain("Synergy CRO");
+});
