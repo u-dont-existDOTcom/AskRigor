@@ -89,3 +89,14 @@ it("I: marks on links and the window/overlap notes are exactly the recorded assu
     }
   }
 });
+import { firstReporting } from "../apps/research-mcp/src/atlas/guidelines/reader-rebuild.js";
+it("J: each entry supplies its own reporting period and only the calculation rules relevant to its selected links",()=>{
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked);
+    const lines=firstReporting(e,v);
+    expect(lines.at(-1)?.text).toBe("The years members had to report: "+e.period);
+    expect(lines.some(l=>l.text.includes("without dates within the years"))).toBe([...v.stepCounted,...v.industryCounted].some(r=>r.undated));
+    const selected=stepLinks(e,v.step).counted;
+    expect(lines.some(l=>l.text.includes("also shows withdrawal from discussion"))).toBe(selected.some(({p})=>p.leftDecision==="yes"&&p.leftDiscussion!=="yes"));
+  }
+});

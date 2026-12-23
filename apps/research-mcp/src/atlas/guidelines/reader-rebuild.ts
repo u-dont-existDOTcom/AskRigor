@@ -69,7 +69,7 @@ export function firstCheckAssumptions(v:ReaderView):Line[] {
     " the first check would be "+(v.industry===v.withoutIndustry?"the same: ":"")+result+".",v.industryCounted.flatMap(t=>t.refs))];
 }
 
-import { SCALE, DIRECT_LINK_DEFINITION, INDIRECT_LINK_DEFINITION, ownershipRuleCopy } from "./reader-copy.js";
+import { SCALE, DIRECT_LINK_DEFINITION, INDIRECT_LINK_DEFINITION, ownershipRuleCopy, REPORTING_YEARS } from "./reader-copy.js";
 export const FIRST_SCALE = [
   ...SCALE.map((text,i)=>({key:"step-"+(i+1),text:"Step "+(i+1)+": "+text})),
   {key:"No step",text:"No step: the panel or the facts needed to assign a step are not established."},
@@ -210,6 +210,19 @@ function possibleWords(e:GuidelineEntry,v:ReaderView,rows:EvidenceRow[]) {
   const steps=unique(rows.flatMap(r=>possibleLinkSteps(e,v,r))).sort();
   return steps.length?" With missing facts resolved, "+(rows.length===1?"this link could set":"these links could set")+" "+readerList(steps.map(s=>s===1?"step 1 if a leader or majority has a direct link":s===4?"step 4 if all requirements for withdrawal and complete records are met":"step "+s))+".":" The recorded facts do not yet establish a condition for a step.";
 }
+export function firstReporting(e:GuidelineEntry,v:ReaderView):Line[] {
+  const {setting}=firstEvidence(e,v);
+  const selected=peopleIn(setting).members;
+  const rules:Line[]=[];
+  const roster=e.coverage.roster.refs;
+  if(v.stepCounted.some(r=>r.undated)||v.industryCounted.some(r=>r.undated))
+    rules.push(readerLine("For this result or the first check, AskRigor counts a link declared for this guideline without dates within the years members had to report, unless the records rule that timing out. Dated outside records need evidence of overlap.",[...v.stepCounted.flatMap(r=>r.refs),...v.industryCounted.flatMap(r=>r.refs)]));
+  if(selected.some(p=>countedInDecision(p)&&!(p.decided==="yes"&&p.leftDecision==="no")&&(v.step===1||p.leftDiscussion!=="no")))
+    rules.push(readerLine("A listed member whose part in the decision is not recorded is counted as someone who could decide, not as someone known to have voted.",roster));
+  if(selected.some(p=>p.leftDecision==="yes"&&p.leftDiscussion!=="yes"))
+    rules.push(readerLine("A member who left the decision is still counted unless the record also shows withdrawal from discussion.",roster));
+  return [...rules,readerLine("The years members had to report: "+e.period,v.reportingPeriod.refs)];
+}
 export function firstWho(e:GuidelineEntry,v:ReaderView):Line[] {
   const {selected,setting,unresolved,other}=firstEvidence(e,v);
   const out:Line[]=[];
@@ -251,7 +264,11 @@ export function firstWho(e:GuidelineEntry,v:ReaderView):Line[] {
   // Report participation across the whole roster, not just the selected links.
   out.push(...participationFacts(e.people,e.coverage.roster.complete?"listed member":"identified member"));
   for(const p of e.people)if(p.draftingExclusion)out.push(readerLine(p.draftingExclusion.text,p.draftingExclusion.refs));
-  if(e.votingRule)out.push(readerLine(e.votingRule.text,e.votingRule.refs));
+  if(e.votingRule){
+    out.push(readerLine(e.votingRule.text,e.votingRule.refs));
+    const affected=memberCount("members whose declared financial links may be covered by the voting rule",e.people,p=>votingRuleApplies(e,p));
+    if(affected.numerator)out.push(readerLine("This voting rule may apply to "+affected.numerator+" "+(affected.numerator===1?"member":"members")+" with recorded financial links. The record does not identify the members who lacked voting rights.",e.votingRule.refs));
+  }
   if(e.votingRule?.tally)out.push(readerLine("Votes: "+e.votingRule.tally.for+" for and "+e.votingRule.tally.against+" against; individual voters not identified.",e.votingRule.tally.refs));
   const without=memberCount("members with no recorded link",e.people,p=>!all.some(r=>r.p===p));
   if(without.numerator&&all.length)out.push(readerLine(without.numerator+" "+(without.numerator===1?"member has":"members have")+" no link in the records checked.",without.members.flatMap(p=>p.refs)));
@@ -274,5 +291,5 @@ export function firstWho(e:GuidelineEntry,v:ReaderView):Line[] {
   if(checkOnly.length)out.push(readerLine("Other links counted under the first check’s date rule:",refs(checkOnly)),...compactLinkNotes(e,v,checkOnly));
   const excluded=selected.members.filter(m=>!selected.counted.some(c=>c.p===m.p));
   if(v.step===1&&selected.majority&&excluded.length)add(excluded.length+" further listed "+(excluded.length===1?"member has a direct link":"members have direct links")+" but "+(excluded.length===1?"is":"are")+" not counted for this step.",excluded.flatMap(m=>m.ties.map(t=>({p:m.p,t}))));
-  return out;
+  return [...out,...firstReporting(e,v)];
 }
