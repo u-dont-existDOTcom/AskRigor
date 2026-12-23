@@ -583,11 +583,11 @@ describe("later_inputs (owner answer 189a)", () => {
           reason_code: "invalid_request" });
         const error = body(response).error;
         expect(error.code).toBe("invalid_input");
-        for (const phrase of ["finalization_receipt", "already saved", "unconfirmed", "from this run", "not_ready",
+        for (const phrase of ["finalization_receipt", "already succeeded", "unconfirmed", "from this run", "not_ready",
           "next_steps", "resubmit finalize_research", "earlier valid receipts", "new ones", "stopped",
           "round_token only within the same turn", "saving enabled", "do not retry this turn", "full_research_next",
-          "Never repeat a pass on an unchanged draft in the same turn", "Keep any findings_save off choice",
-          "On a later authorized save request", "recheck if the receipt is missing or expired"]) {
+          "Do not repeat an unchanged pass in the same turn just to obtain another receipt", "Keep any findings_save off choice",
+          "On a later authorized save request", "Recover the valid finalization_receipt"]) {
           expect(error.message).toContain(phrase);
         }
         expect(JSON.stringify(response)).not.toContain("privateMarker");

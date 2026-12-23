@@ -204,12 +204,22 @@ describe("findings library save", () => {
       expect(reply.isError).toBe(true);
       expect(reply.structuredContent).toEqual(declined);
       const message = JSON.stringify(reply.content);
-      expect(message).toContain("exact checked card from this run");
-      expect(message).toContain("Never repeat a pass on an unchanged draft in the same turn");
-      expect(message).toContain("On a later authorized save request");
-      expect(message).toContain("recheck if the receipt is missing or expired");
+      const next: Record<string, string> = {
+        receipt_invalid: "Recover the valid finalization_receipt for the exact checked card from this run",
+        receipt_expired: "On a later authorized save request, recheck the matching draft and card with finalize_research",
+        card_not_in_receipt: "Call finalize_research on the same draft once with the findings_card included",
+        card_changed: "Restore the exact checked card and its matching valid finalization_receipt",
+      };
+      expect(message).toContain(next[reason]);
+      expect(message).toContain("Do not repeat a save if it already succeeded or is unconfirmed");
+      expect(message).toContain("Keep any findings_save off choice");
       expect(message).toContain("resubmit finalize_research");
       expect(message).toContain("only as authorized");
+      if (reason === "card_not_in_receipt") {
+        expect(message).toContain("Adding the card is a new input, not a repeat of the same check");
+        expect(message).not.toContain("Never repeat a pass on an unchanged draft");
+      }
+      if (reason === "card_changed") expect(message).toContain("If the changed card is intended, check it first");
       expect(message).not.toContain("rr1~");
       expect(message).not.toContain(CARD.question);
     }

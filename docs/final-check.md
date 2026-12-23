@@ -91,7 +91,11 @@ and any later corrections. The pointers do not establish relevance, validity or 
 
 A failed or interrupted check cannot authorize saving. Inspect any earlier save before repeating a write.
 Follow `full_research_next` when present. Respect the account setting, any saving-off instruction and the
-permission for the specific card. A checked card alone does not show that it was saved or made public.
+permission for the specific card. A checked card alone does not show that it was saved or made public. A check that passed without a
+findings card may be checked once more with the card included: a new input, not an unchanged repeat.
+For a changed card, restore the exact checked one or check the intended card and obtain permission
+for it. Recover a valid receipt for an invalid or absent one; a later authorized save with an expired
+receipt needs a fresh check.
 
 A field the check cannot use is dropped, with a note naming it and why. An object goes as a whole when a field it
 requires is unusable (an open lead goes with any field it loses), and a second note says so: the AI then sends the

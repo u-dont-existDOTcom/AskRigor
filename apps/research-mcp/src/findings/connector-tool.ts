@@ -20,16 +20,31 @@ const UNAVAILABLE: FindingsSaveResult = {
   reason_code: "queue_service_unavailable",
 };
 
-// This is recovery advice only. An earlier check may have passed, stopped, or never finished.
-export const FINDINGS_RECEIPT_RECOVERY =
-  "If this card was already saved or the save is unconfirmed, do not repeat it. Use only a valid " +
-  "finalization_receipt for the exact checked card from this run. If none is available, resume the matching " +
-  "check on this account. Keep any findings_save off choice. If stopped, report the blocker and do not " +
-  "retry this turn. Follow full_research_next when present. Never repeat a pass on an unchanged draft " +
-  "in the same turn. On a later authorized save request, recover the matching record and recheck if the receipt " +
-  "is missing or expired. For not_ready, finish next_steps. Repeat missing or expired retrievals only as " +
-  "authorized. After repairs, resubmit finalize_research with the earlier valid receipts and any new ones. " +
+// The next action depends on what was refused. These are recovery instructions, not authorization.
+const SAVE_RECOVERY_CAUTION =
+  " Do not repeat a save if it already succeeded or is unconfirmed. Keep any findings_save off choice. " +
+  "If stopped, report the blocker and do not retry this turn. Follow full_research_next when present. " +
+  "For not_ready, finish next_steps; repeat missing or expired retrievals only as authorized, then " +
+  "resubmit finalize_research with the earlier valid receipts and any new ones. " +
   "Use round_token only within the same turn. Save only after a pass, with permission for this card and saving enabled.";
+
+const RECOVER_INVALID_RECEIPT =
+  "Recover the valid finalization_receipt for the exact checked card from this run and use it for save_research_findings. " +
+  "If none exists, resume the matching unfinished check on this account. Do not repeat an unchanged pass in the same turn just to obtain another receipt. " +
+  "On a later authorized save request, recheck the matching draft and card if necessary.";
+
+const RECOVER_RECEIPT: Record<"receipt_invalid" | "receipt_expired" | "card_not_in_receipt" | "card_changed", string> = {
+  receipt_invalid: RECOVER_INVALID_RECEIPT,
+  receipt_expired: "On a later authorized save request, recheck the matching draft and card with finalize_research " +
+    "to obtain a fresh receipt. Do not repeat an unchanged pass in the same turn just to obtain another receipt.",
+  card_not_in_receipt: "Call finalize_research on the same draft once with the findings_card included, using its matching receipts. " +
+    "Adding the card is a new input, not a repeat of the same check. Use the returned receipt only if it checks that card.",
+  card_changed: "Restore the exact checked card and its matching valid finalization_receipt in save_research_findings. " +
+    "If the changed card is intended, check it first with finalize_research and obtain permission for that card."
+};
+
+// Also used by the input envelope when no usable signed receipt reached the save handler.
+export const FINDINGS_RECEIPT_RECOVERY = RECOVER_INVALID_RECEIPT + SAVE_RECOVERY_CAUTION;
 
 // Why a card was not saved as checked, for the user.
 const NOT_CHECKED: Partial<Record<FindingsSaveReason, string>> = {
@@ -74,7 +89,7 @@ export function findingsSaveToolResult(raw: FindingsSaveResult): CallToolResult 
     case "card_not_checked":
       if (result.reason_code === "receipt_invalid" || result.reason_code === "receipt_expired" ||
           result.reason_code === "card_not_in_receipt" || result.reason_code === "card_changed") {
-        return receipt(`Not saved: ${NOT_CHECKED[result.reason_code]}. ${FINDINGS_RECEIPT_RECOVERY}`, result, true);
+        return receipt(`Not saved: ${NOT_CHECKED[result.reason_code]}. ${RECOVER_RECEIPT[result.reason_code]}${SAVE_RECOVERY_CAUTION}`, result, true);
       }
       return receipt(
         `Not saved: ${NOT_CHECKED[result.reason_code ?? "invalid_request"] ?? NOT_CHECKED.invalid_request}. Save the ` +
