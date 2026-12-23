@@ -4167,7 +4167,9 @@ function registerFindingsSave(
         toolCatalogSha256: toolCatalogSha256(),
         // Decision 171, section 4B: a paid private card is never published at its save; a free contributor's is.
         account: findingsSaveAccount(account),
-        // A second card-only call cannot release a paired card while the source dossier is held.
+        // With automatic dossiers on, every standalone save on an owner or contributor route waits for
+        // supervisor review, even without a paired receipt. Defer on an unreadable permission too, so
+        // a card-only call cannot bypass a dossier hold. The off route keeps normal publication rules.
         ...(!blindEvaluationEnabled() && options.automaticDossiers && (await dossierPermission(options.researchDossiers, account, false)).route !== "off"
           ? { deferToDossier: true } : {}),
       }));
