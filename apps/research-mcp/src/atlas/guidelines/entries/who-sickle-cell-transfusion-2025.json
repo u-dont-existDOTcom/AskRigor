@@ -364,81 +364,233 @@
       "access": "opened",
       "date": "2026-12-23",
       "memberRecord": "context"
+    },
+    "process-population": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=33",
+      "page": "PDF p. 33",
+      "quote": "For pregnant women with SCD and a history of severe intractable crises",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "process-comparator": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=34",
+      "page": "PDF p. 34",
+      "quote": "compared to usual care (indicated therapeutic transfusion)",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "process-databases": {
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13344818.1/PMC13344818.1.pdf#page=4",
+      "page": "PDF p. 4",
+      "quote": "PubMed, Cochrane Central Register of Controlled Trials (CENTRAL), Scopus, Embase, and CINAHL",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-selection": {
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13344818.1/PMC13344818.1.pdf#page=4",
+      "page": "PDF p. 4",
+      "quote": "The remaining abstracts were independently reviewed by three reviewers",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-risk-balance": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=35",
+      "page": "PDF p. 35",
+      "quote": "the balance of benefits of transfusion against the risks of transfusion reactions, hyperhaemolysis, blood-borne infections, iron overload and alloimmunization, costs and availability.",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "process-certainty": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=34",
+      "page": "PDF p. 34",
+      "quote": "one trial, 72 women; low certainty",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "process-values-judgment": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=27",
+      "page": "PDF p. 27",
+      "quote": "there was probably no important uncertainty or variability in how much women with SCD (and their families) value the main outcomes associated with the interventions",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "process-declarations": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=28",
+      "page": "PDF p. 28",
+      "quote": "Annex 3 shows a summary of the declaration of interest statements and how conflicts of interest declared by invited experts were managed by the WHO Steering Group.",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "process-who-funder": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=7",
+      "page": "PDF p. 7",
+      "quote": "WHO acknowledges the financial support for this work received from United Nations Development Programme (UNDP)/ United Nations Population Fund (UNFPA)/UNICEF/WHO/World Bank",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "process-outside-review": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=28",
+      "page": "PDF p. 28",
+      "quote": "The WHO Steering Group evaluated the advice of the peer reviewers for inclusion in this document.",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "process-update-trigger": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=58",
+      "page": "PDF p. 58",
+      "quote": "In the event that new evidence that could potentially impact the current evidence base is identified, these recommendations may be updated.",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "process-update-owner": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=58",
+      "page": "PDF p. 58",
+      "quote": "The Maternal and Perinatal Health Guideline Technical Advisory Group convenes regularly to review WHO’s current portfolio of maternal and perinatal health recommendations",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
     }
   },
   "checks": {
     "scope": {
       "status": "Documented",
-      "reason": "The guideline says which subgroup the advice covers and names an alternative: giving a transfusion when there is a medical reason for one.",
+      "reason": "Recommendation 1e identifies pregnant women with sickle cell disease and severe crises or previous benefit, and compares preventive transfusion with usual care (transfusion when indicated).",
       "refs": [
-        "wording"
+        "process-population",
+        "wording",
+        "process-comparator"
       ]
     },
     "search": {
       "status": "Documented",
-      "reason": "The review followed a plan and says which databases were searched, how studies were chosen and when the search ended. WHO identifies later research separately.",
+      "reason": "The underlying commissioned review protocol identifies databases, eligible studies and search ending 24 November 2023; WHO separately labels the later feasibility trial.",
       "refs": [
-        "review-search"
+        "process-databases",
+        "process-selection",
+        "review-search",
+        "trial"
       ]
     },
     "outcomes": {
       "status": "Documented",
-      "reason": "WHO reports a lower risk of crises for mothers, uncertainty about outcomes around the time of birth, and the burdens of having transfusions.",
+      "reason": "WHO reports fewer maternal crises, uncertain perinatal effects, and explicitly asks for an individual balance of benefits against transfusion reactions, iron overload, costs and availability.",
       "refs": [
-        "benefits"
+        "benefits",
+        "process-risk-balance",
+        "burden"
       ]
     },
     "certainty": {
-      "status": "Documented",
-      "reason": "The panel chose to leave the strength of the advice ungraded. It gives separate confidence ratings for different outcomes.",
+      "status": "Falls short",
+      "reason": "The evidence is rated separately for each outcome, including low certainty for maternal crises; the GDG explicitly chose not to grade the strength of the recommendations.",
       "refs": [
-        "strength"
-      ]
+        "strength",
+        "process-certainty"
+      ],
+      "notTrueBasis": {
+        "kind": "the record says so",
+        "part": "the maker explicitly says the group did not state recommendation strength",
+        "refs": [
+          "strength",
+          "process-certainty"
+        ]
+      }
     },
     "values": {
-      "status": "Documented",
-      "reason": "WHO used a qualitative review of how women and care providers described their experiences. The advice lists previous benefit to the woman as one criterion.",
+      "status": "Unclear",
+      "reason": "The group considered women’s and care providers’ experiences and judged outcome values across all frameworks; AskRigor could not establish how that actual input shaped the individual transfusion trade-off.",
       "refs": [
-        "values"
+        "values",
+        "process-values-judgment"
       ]
     },
     "interests": {
-      "status": "Unclear",
-      "reason": "Two recorded fee links have unnamed payers and no stated dates. That leaves AskRigor unable to classify all member links.",
+      "status": "Documented",
+      "reason": "The published Annex 3 names all 13 development group members and gives each disclosed interest or no declaration, with its management; this check does not require identifying every payer or date.",
       "refs": [
+        "process-declarations",
         "member-afolabi",
-        "member-joseph"
+        "member-aldughaishi",
+        "member-asare",
+        "member-asnani",
+        "member-babah",
+        "member-bey",
+        "member-birungi",
+        "member-cançado",
+        "member-ehiri",
+        "member-joseph",
+        "member-odame",
+        "member-oteng-ntim",
+        "member-pollock"
       ]
     },
     "voting": {
       "status": "Unclear",
-      "reason": "The guideline names someone who stepped aside. AskRigor could not tell whether that included the discussion or exactly who attended the decision.",
+      "reason": "WHO names the member who was recused from developing advice on transfusions and describes consensus among the GDG; AskRigor could not establish the full group entitled to decide recommendation 1e.",
       "refs": [
-        "member-oteng-ntim"
+        "member-oteng-ntim",
+        "voting"
       ]
     },
     "funding": {
       "status": "Falls short",
-      "reason": "This check is not true when a funder, including the maker itself, guided panel selection, helped develop or draft the advice, or controlled final approval. WHO names three funding bodies and states that they did not influence content. The Human Reproduction Programme (HRP), co-sponsored by UNDP, UNFPA, UNICEF, WHO and the World Bank and hosted by WHO, sits in the WHO department that initiated the guideline and managed its development; a member of that department contributed substantially to drafting the final document. This was more than financial or administrative support. It does not show that a funder changed a recommendation.",
+      "reason": "WHO identifies HRP as a source of support and says the funders did not influence content; HRP is in the WHO department that initiated and managed the guideline, and that department contributed to drafting the final document. That is participation in development, not evidence a funder changed the advice.",
       "refs": [
         "payer",
+        "process-who-funder",
         "maker-role",
         "maker-draft",
         "hrp-department"
-      ]
+      ],
+      "notTrueBasis": {
+        "kind": "the record says so",
+        "part": "the record identifies a supporting maker programme and its department’s development and drafting role",
+        "refs": [
+          "payer",
+          "process-who-funder",
+          "maker-role",
+          "maker-draft",
+          "hrp-department"
+        ]
+      }
     },
     "review": {
       "status": "Documented",
-      "reason": "Four outside reviewers read the final document; the group recorded no opposition.",
+      "reason": "The maker describes actual peer review by four independent external experts and how their feedback was evaluated; it defines consensus as three quarters or more of the GDG provided disagreement was not strong.",
       "refs": [
-        "review"
+        "review",
+        "process-outside-review",
+        "voting",
+        "dissent"
       ]
     },
     "currency": {
       "status": "Documented",
-      "reason": "The technical advisory group decides which updates to do first when important new research appears.",
+      "reason": "The maternal and perinatal health technical advisory group regularly reviews the portfolio including these recommendations, and new evidence that may affect the evidence base can trigger an update.",
       "refs": [
-        "update"
+        "process-update-owner",
+        "process-update-trigger"
       ]
     }
   },
@@ -510,7 +662,10 @@
       "ties": [
         {
           "kind": "personal",
-          "readerPayers": {"names": [], "moreUnnamed": true},
+          "readerPayers": {
+            "names": [],
+            "moreUnnamed": true
+          },
           "payer": "Payer not named in this summary",
           "purpose": "Conference speaking honorarium",
           "dates": "Declaration summarized in the 2025 edition; transaction date absent",
@@ -663,7 +818,10 @@
       "ties": [
         {
           "kind": "personal",
-          "readerPayers": {"names": [], "moreUnnamed": true},
+          "readerPayers": {
+            "names": [],
+            "moreUnnamed": true
+          },
           "payer": "Payer not named in this summary",
           "purpose": "Consulting honoraria and conference travel",
           "dates": "Declaration summarized in the 2025 edition; transaction date absent",
@@ -718,7 +876,12 @@
       "ties": [
         {
           "kind": "study",
-          "readerPayers": {"names": ["National Institute for Health and Care Research"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "National Institute for Health and Care Research"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "National Institute for Health and Care Research",
           "purpose": "Chief investigator of the TAPS2 exchange-transfusion feasibility trial weighed by WHO.",
           "dates": "Trial published in 2024",
@@ -938,14 +1101,27 @@
     },
     {
       "group": "askrigor",
-      "text": "The guideline names someone who stepped aside. AskRigor could not tell whether that included the discussion or exactly who attended the decision.",
+      "text": "the full decision-eligible set for recommendation 1e remains unconfirmed",
       "refs": [
-        "member-oteng-ntim"
+        "member-oteng-ntim",
+        "voting"
       ],
       "checks": [
         "voting"
       ],
-      "short": "whether withdrawal included discussion or who attended the decision"
+      "short": "the full decision-eligible set for recommendation 1e remains unconfirmed"
+    },
+    {
+      "group": "askrigor",
+      "text": "the connection between affected women’s input and the preventive transfusion decision remains unconfirmed",
+      "short": "the connection between affected women’s input and the preventive transfusion decision remains unconfirmed",
+      "checks": [
+        "values"
+      ],
+      "refs": [
+        "values",
+        "process-values-judgment"
+      ]
     }
   ],
   "earlierChecks": {
@@ -1005,5 +1181,6 @@
   "readerNonCompanyPayers": [
     "National Institute for Health and Care Research"
   ],
-  "unreadForms": "not obtained"
+  "unreadForms": "not obtained",
+  "processCheckDate": "2026-12-23"
 }
