@@ -76,7 +76,7 @@ export function tieLevel(t: Tie, scenario: Scenario = "record") {
     const own = t.ownership!;
     const period = effectivePeriod(t, scenario);
     if (period === "no" || own.healthCompany === "no") return "none";
-    if (period === "unknown" || own.healthCompany === "unknown") return "unknown";
+    if (period === "unknown" || (own.healthCompany === "unknown" && !countedByVagueness(t))) return "unknown";
     if (own.personalStake === "no" || own.relationship === "different") return "indirect";
     if (own.relationship === "same" || countedByVagueness(t)) return "direct";
     return "unknown";
@@ -183,7 +183,7 @@ function resultDetails(e: GuidelineEntry, scenario: Scenario, step: number) {
   if (!complete && step !== 1) {
     if (worse(1) && (gaps.some(g => g.leader || g.funder) || !e.people.some(p => p.chair) ||
       !e.payers.length || e.payers.some(p => p.direct === "unknown") ||
-      e.people.some(p => p.chair && p.declarationRead !== "yes") ||
+      e.people.some(p => p.chair && (p.declarationRead !== "yes" || p.ties.some(t => possibleLevels(t, scenario).includes("direct")))) ||
       directOrUnresolved + missingMembers > denominator / 2)) open.push(1);
     if (worse(2) && (missingMembers > 0 || !e.coverage.roster.complete ||
       e.people.some(p => participated(p) && (p.declarationRead !== "yes" || p.ties.some(t => possibleLevels(t, scenario).includes("direct")))))) open.push(2);

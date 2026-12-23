@@ -66,7 +66,6 @@ const interest = z.object({
   if (tie.declarationTiming && tie.provenance !== "guideline declaration") issue("Declaration timing requires guideline declaration provenance");
   if ((tie.kind === "ownership") !== !!tie.ownership) issue("Ownership details belong to an ownership link");
   if ((tie.kind === "earlier stance") !== !!tie.earlierStance) issue("Earlier stance direction and kind are required only for an earlier stance link");
-  if (tie.ownership?.relationship === "too vague" && tie.ownership.healthCompany !== "yes") issue("Too-vague overlap requires a known health company");
 });
 const member = z.object({
   name: text, role: text, chair: z.boolean(), decided: answer, leftDiscussion: answer, leftDecision: answer,
@@ -117,7 +116,7 @@ export const guidelineSchema = z.object({
     if (required && !ids.length) problem("Evidence reference required");
     if (needsRecord && !ids.some(id => {
       const source = entry.sources[id];
-      return source && ["opened", "official index", "labelled copy"].includes(source.access);
+      return source && !source.notAttributedToMember && ["opened", "official index", "labelled copy"].includes(source.access);
     })) problem("An opened record, official index or labelled copy is required");
     for (const id of ids) if (!Object.hasOwn(entry.sources, id)) problem("Unknown evidence reference: " + id);
   };

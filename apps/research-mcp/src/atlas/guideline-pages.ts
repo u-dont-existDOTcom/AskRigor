@@ -145,7 +145,7 @@ export function renderGuidelineList(entries: readonly GuidelineEntry[], query: U
 ${rows.map(({ e, v }) => html`<article><h2><a href="${pathOf(e)}">${e.title}</a></h2>
 <p>${v.advice}</p><p>${v.reportingPeriod.text}</p><p><strong>Links the records show</strong></p><ul>${v.readerEvidence.known.map(l => html`<li>${l.text}</li>`)}</ul>
 <p><strong>What could not be checked</strong></p><ul>${v.readerEvidence.gaps.map(l => html`<li>${l.text}</li>`)}</ul>
-${twoResults(v)}<p>${v.headline.text}</p>${v.assumptionLines.map(l => html`<p>${listEvidence(e,l)}</p>`)}${v.unplacedLines.map(l => html`<p>${listEvidence(e,l)}</p>`)}<p><strong>Earlier positions</strong></p><ul>${v.earlierLines.map(l => html`<li>${listEvidence(e,l)}</li>`)}</ul>${v.decisionAssumption ? html`<p>${v.decisionAssumption}</p>` : ""}${v.possibleHigherStep ? html`<p>${v.possibleHigherStep.text}</p>` : ""}<p>${v.summary}</p>${mark(v)}</article>`)}
+${twoResults(v)}<p>${v.headline.text}</p>${v.listAssumptionLines.map(l => html`<p>${listEvidence(e,l)}</p>`)}${v.listUnplacedLines.map(l => html`<p>${listEvidence(e,l)}</p>`)}<p><strong>Earlier positions</strong></p><ul>${v.listEarlierLines.map(l => html`<li>${listEvidence(e,l)}</li>`)}</ul>${v.decisionAssumption ? html`<p>${v.decisionAssumption}</p>` : ""}${v.possibleHigherStep ? html`<p>${v.possibleHigherStep.text}</p>` : ""}<p>${v.summary}</p>${mark(v)}</article>`)}
 <h2>${COMPARISON_TITLE}</h2><p>${COMPARISON_NOTE}</p>
 <table><thead><tr>${COMPARISON_COLUMNS.map(h => html`<th scope="col">${h}</th>`)}</tr></thead><tbody>
 ${comparisons(filtered).map(([title, ...counts]) => html`<tr><th scope="row">${title}</th>${counts.map(n => html`<td>${n}</td>`)}</tr>`)}

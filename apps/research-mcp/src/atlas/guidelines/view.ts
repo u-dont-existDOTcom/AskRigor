@@ -96,7 +96,7 @@ function fundingWords(e: GuidelineEntry, text: string): string {
 function tieLines(e: GuidelineEntry, p: Member, t: Tie): Line[] {
   const rows = payments(t);
   const id = t.refs[0]!;
-  const quote = e.sources[id]?.quote;
+  const quote = e.sources[id]?.notAttributedToMember ? null : e.sources[id]?.quote;
   const form = t.checkedAgainst === "The participant’s ASH declaration of interests";
   const register = t.checkedAgainst.startsWith("CMS Open Payments");
   const kind = otherFunding(t) ? "other reported funding or payment record" : t.kind === "study" && t.inField !== "yes" ? "linked to a study" : tieKinds[t.kind];
@@ -159,14 +159,14 @@ function tieLines(e: GuidelineEntry, p: Member, t: Tie): Line[] {
 // counterfactual, never a link recorded as outside the subject, reporting period or payer type.
 function unknownDirectTies(p: Member) {
   return p.ties.filter(t => (t.kind === "study" || t.kind === "personal") && tieLevel(t) === "unknown" &&
-    t.inField !== "no" && (t.kind === "study" || (t.inPeriod !== "no" && t.industryPayer !== "no")));
+    t.inField !== "no" && (t.kind === "study" || (effectivePeriod(t) !== "no" && t.industryPayer !== "no")));
 }
 /** Unknown direct-link facts are grouped by record, not merged across records with different evidence. */
 function unknownFacts(ties: Tie[], includeCount = false) {
   const groups = new Map<string, { field: boolean; period: boolean; payer: boolean; ties: Tie[] }>();
   for (const tie of ties) {
     const field = tie.inField === "unknown";
-    const period = tie.kind === "personal" && tie.inPeriod === "unknown";
+    const period = tie.kind === "personal" && effectivePeriod(tie) === "unknown";
     const payer = tie.kind === "personal" && tie.industryPayer === "unknown";
     const key = `${field}:${period}:${payer}`;
     if (!groups.has(key)) groups.set(key, { field, period, payer, ties: [] });
@@ -194,67 +194,6 @@ function unknownLinkKind(ties: Tie[]) {
     : ties.every(t => t.kind === "study") ? "study role record" : "personal payment and study role record";
   return kind + (ties.length === 1 ? "" : "s");
 }
-function possibleHigherStep(e: GuidelineEntry, day: string, step: number): Line | undefined {
-  if (step < 2) return;
-  const candidates = e.people.filter(p => (p.chair || participated(p)) && unknownDirectTies(p).length &&
-    !p.ties.some(t => tieLevel(t) === "direct"));
-  const leaders = candidates.filter(p => p.chair);
-  const members = candidates.filter(p => !p.chair);
-  const funders = e.payers.filter(p => p.direct === "unknown");
-  // Derive on copies for display alone. Resolving several unknown member links can
-  // create a majority even when resolving any one would not change the current step.
-  const hypothetical = (group: Member[], resolveFunders = false) => derive({
-    ...e,
-    people: e.people.map(p => group.includes(p) ? { ...p, ties: p.ties.map(t =>
-      unknownDirectTies(p).includes(t) ? { ...t, inField: "yes" as const,
-        ...(t.kind === "personal" ? { inPeriod: "yes" as const, industryPayer: "yes" as const } : {}) } : t) } : p),
-    payers: e.payers.map(p => resolveFunders && funders.includes(p) ? { ...p, direct: "yes" as const } : p),
-  }, day).step;
-  const clauses: { step: number; condition: string; refs: string[] }[] = [];
-  const candidateSets: string[] = [];
-  if (funders.length) {
-    const n = hypothetical([], true);
-    if (n > 0 && n < step) clauses.push({ step: n, condition: funders.length === 1
-      ? "the funder were found to benefit directly (the records do not establish this)"
-      : "any of the funders with unknown direct benefit were found to benefit directly", refs: funders.flatMap(p => p.refs) });
-  }
-  for (const [group, role] of [[leaders, "panel leader"], [members, "panel member"]] as const) {
-    if (!group.length) continue;
-    const n = hypothetical(group);
-    if (n === 0 || n >= step) continue;
-    const ties = group.flatMap(unknownDirectTies);
-    const leaderCount = e.people.filter(p => p.chair).length;
-    const who = group.length === 1 ? (role === "panel leader" && leaderCount > 1
-      ? `one of the panel’s ${leaderCount} leaders` : "one " + role) : group.length + " " + role + "s";
-    const records = ties.length === 1 ? "the " + unknownLinkKind(ties) : group.length === 1
-      ? "any of the " + ties.length + " " + unknownLinkKind(ties) : "any of the " + unknownLinkKind(ties);
-    const majority = role === "panel member" && n === 1;
-    const condition = majority
-      ? `enough of the ${unknownLinkKind(ties)} for ${who} established direct links to put more than half of those counted in the decision at a direct link`
-      : `${records} for ${who} established a direct link`;
-    const refs = [...group.flatMap(p => p.refs), ...ties.flatMap(t => t.refs)];
-    // The gaps above separate known relevance from unknown relevance. The
-    // possible-step set is their union, not another finding of related links.
-    const related = group.filter(p => unknownDirectTies(p).some(t => t.inField === "yes")).length;
-    if (related > 0 && related < group.length) candidateSets.push(
-      `Of these ${group.length} possible candidates, ${related} have records already known to relate to the advice and ${group.length - related} ${group.length - related === 1 ? "has" : "have"} only records whose relevance is unknown.`);
-    clauses.push({ step: n, condition: condition + ` (${unknownFacts(ties)})`, refs });
-    if (majority && step > 2) {
-      // A possible majority does not hide the intermediate consequence of only one additional direct link.
-      const singleSteps = group.map(p => hypothetical([p]));
-      if (singleSteps.includes(2)) clauses.push({ step: 2, condition:
-        (singleSteps.every(single => single === 2)
-          ? `any one of the ${unknownLinkKind(ties)} for ${who} established a direct link`
-          : `one of the ${unknownLinkKind(ties)} for ${who} established a direct link without creating a majority`) +
-        ` (${unknownFacts(ties)})`, refs });
-    }
-  }
-  if (!clauses.length) return;
-  clauses.sort((a, b) => a.step - b.step);
-  return line("This could be " + clauses.map(c => `step ${c.step} if ${c.condition}`).join("; or ") + "." + (candidateSets.length ? " " + candidateSets.join(" ") : ""),
-    clauses.flatMap(c => c.refs));
-}
-
 // This register records the instruction, with no separate attendance or ballot record.
 function withdrawalInstruction(e: GuidelineEntry, p: Member) {
   return e.slug === "nice-falls-risk-prediction-2025" && p.leftDecision === "yes" && p.refs.includes("withdraw");
@@ -296,7 +235,7 @@ function checks(e: GuidelineEntry, result: Result): Check[] {
   const personal = e.people.flatMap(p => p.ties.filter(t => !t.afterDecision && effectivePeriod(t) === "yes" && ((t.kind === "personal" && (t.industryPayer ?? "yes") === "yes") || (t.kind === "ownership" && t.ownership?.healthCompany === "yes" && t.ownership.personalStake === "yes"))));
   const studies = e.people.flatMap(p => p.ties.filter(t => t.kind === "study" && tieLevel(t) === "direct"));
   const c = e.coverage;
-  const moneyReason = result.industry === "Yes" ? `The records identify ${personal[0]?.kind === "ownership" ? "a personal ownership interest in" : "at least one personal payment from"} ${end(personal[0]?.payer ?? "a health company")}`
+  const moneyReason = result.industry === "Yes" ? `The records identify ${personal[0]?.kind === "ownership" ? "a personal ownership interest in" : "at least one personal payment in those years from"} ${end(personal[0]?.payer ?? "a health company")}`
     : result.industry === "No" ? "The declarations checked for the whole panel show no such payment."
     : missingMoney[e.slug] ?? (!c.roster.complete ? "The list of members is incomplete, so the records cannot answer for everyone." : c.money.reason);
   let studyReason = c.study.reason;
@@ -340,7 +279,7 @@ function roles(rows: MemberTie[]) {
   const members = distinctPeople(rows);
   const leaders = members.filter(p => p.chair).length;
   return [leaders && howMany(leaders, "panel leader"), members.length > leaders && howMany(members.length - leaders, "panel member")]
-    .filter(Boolean).join(" and ").replace(/^One /u, "one ");
+    .filter(Boolean).join(" and ").replace(/\bOne\b/gu, "one");
 }
 // The stored gap describes a search across two statements, not a roster count for either.
 const sharedUsSearch = "AskRigor checked US records of general payments, research payments and ownership for 13 clinicians named across these two Task Force statements, for 2020–2025.";
@@ -352,7 +291,7 @@ function sharedUsSearchSummary(e: GuidelineEntry) {
 // boolean coverage flag. Never infer absence from an unsuccessful search.
 function sourceGapLines(e: GuidelineEntry): Line[] {
   const label = { maker: "Not published by the guideline maker", askrigor: "Not checked by AskRigor or could not be opened", "no public register": "No public payment register covers the member" };
-  return (e.recordGaps ?? []).map(g => line(label[g.group] + ": " + g.text, g.refs));
+  return (e.recordGaps ?? []).map(g => line(label[g.group] + ": " + g.text + (g.group === "askrigor" && sharedUsSearchSummary(e) ? " " + sharedUsSearchSummary(e) : ""), g.refs));
 }
 function benefitGaps(e: GuidelineEntry) {
   return e.payers.filter(p => p.direct === "unknown" || p.indirect === "unknown").map(p => line(
@@ -375,7 +314,7 @@ function readerEvidence(e: GuidelineEntry) {
   for (const r of rows) {
     const t = r.tie;
     if (t.kind === "ownership") {
-      known.push(line(`${r.member.name}: ownership interest (${t.payer}); ${tieLevel(t)} link. ${t.ownership!.publicRecord.text}` + (countedByVagueness(t) ? " Counted because the declaration does not rule out an overlap." : ""), [...t.refs, ...t.ownership!.publicRecord.refs]));
+      known.push(line(`Ownership interest (${t.payer}); ${tieLevel(t)} link. ${t.ownership!.publicRecord.text}` + (countedByVagueness(t) ? " Counted because the declaration does not rule out an overlap." : ""), [...t.refs, ...t.ownership!.publicRecord.refs]));
       continue;
     }
     if (t.inField === "unknown") continue;
@@ -545,7 +484,7 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
     ...(e.earlierChecks?.checked ?? []).map(n => line("Checked: " + n.text, n.refs)),
     ...(e.earlierChecks?.notChecked ?? [{text:"Earlier positions not checked.", refs:[]}]).map(n => line("Not checked: " + n.text, n.refs)),
   ];
-  const unplacedLines = result.unplaced.map(t => line(t.person + " — " + t.payer + ": could set " + t.levels.map(l => l === "direct" ? "step 2 (step 1 for a leader or majority)" : "step 3").join(" or ") + " if the missing facts are established.", t.refs));
+  const unplacedLines = (result.result === "Link found, not placed" ? result.unplaced : []).map(t => line(t.person + " — " + t.payer + ": could set " + t.levels.map(l => l === "direct" ? "step 2 (step 1 for a leader or majority)" : "step 3").join(" or ") + " if the missing facts are established.", t.refs));
   const c = e.coverage;
   const coverageText = formCoverage[e.slug] ?? c.money.reason;
   const studyCoverage = rows[1]!;
@@ -562,7 +501,10 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
     { title: "Gaps in the record", lines: e.gaps.map(g => line(sharedUsSearchSummary(e) && g.startsWith(sharedUsSearch) ? g.replace(sharedUsSearch, sharedUsSearchSummary(e)) : g)) },
     { title: "When AskRigor checked this page", lines: e.history.map(h => line(datesInWords(h.date) + " — " + h.text.replace("AskRigor first reviewed this edition for the Atlas pilot. The pilot scheduled the next check.", "AskRigor first reviewed this edition and scheduled the next check.").replace("For the pilot, AskRigor first checked", "AskRigor first checked"))) },
   ];
-  return { ...result, recordResult, completeness, earlierLines, assumptionLines, unplacedLines, mark: result.mark && !reopened, hold: reopened === "unavailable" ? "AskRigor could not check right now whether an error has been reported on this page, so the mark is on hold."
+  // List rows remain anonymous; named record lines and source folds are on the detail page.
+  const anonymous = (l: Line) => line(e.people.reduce((text,p) => text.replaceAll(p.name, "a panel member"), l.text), l.refs);
+  return { ...result, recordResult, completeness, earlierLines, assumptionLines, unplacedLines,
+    listEarlierLines: earlierLines.map(anonymous), listAssumptionLines: assumptionLines.map(anonymous), listUnplacedLines: unplacedLines.map(anonymous), mark: result.mark && !reopened, hold: reopened === "unavailable" ? "AskRigor could not check right now whether an error has been reported on this page, so the mark is on hold."
     : reopened ? "Someone reported an error on this page. AskRigor is checking it again, so the mark is on hold." : "",
     advice: adviceSummary(e), gloss: e.wording && quoteGloss[e.slug], checks: rows,
     summary: countSentence(rows.map(r => r.outcome)), readerEvidence: readerEvidence(e),

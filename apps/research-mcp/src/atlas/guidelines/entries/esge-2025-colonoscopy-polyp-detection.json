@@ -987,7 +987,7 @@
     },
     {
       "group": "askrigor",
-      "text": "AskRigor did not obtain individual forms, a dated recruitment form or every role in studies used directly. It could not identify any US physician for CMS matching.",
+      "text": "AskRigor did not obtain individual forms, a dated recruitment form or every role in studies used directly. It could not identify a US physician to match against the US payment register.",
       "refs": [
         "names",
         "roster",

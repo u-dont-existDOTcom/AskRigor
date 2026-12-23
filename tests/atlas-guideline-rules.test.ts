@@ -2,7 +2,7 @@ import { ABOUT, SCALE_TITLE, STATEMENTS } from "../apps/research-mcp/src/atlas/g
 import { describe, expect, it, vi } from "vitest";
 import { InMemoryAtlasPersonClaims } from "@askrigor/evidence-repository";
 import * as catalog from "../apps/research-mcp/src/atlas/guidelines/catalog.js";
-import { derive, MARK } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
+import { derive, countedByDate, countedByVagueness, tieLevel, MARK } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
 import { guidelineSchema } from "../apps/research-mcp/src/atlas/guidelines/entry.js";
 import { renderGuideline, renderGuidelineList } from "../apps/research-mcp/src/atlas/guideline-pages.js";
 import { createAtlasPagesHandler, createAtlasPagesHandlerFromEnv } from "../apps/research-mcp/src/atlas/pages-http.js";
@@ -332,5 +332,93 @@ describe("positive participation labels", () => {
     const page = renderGuideline(e, day, false);
     expect(page).toContain(escapeHtml(`Took part in deciding: ${voted}. Took part in the discussion: ${spoke}.`));
     expect(page).not.toContain("Counted in the decision for the scale:");
+  });
+});
+
+
+describe("the four guideline method decisions (invented records)", () => {
+  const declared = { ...payment, inPeriod: "unknown" as const, inThreeYears: "unknown" as const, provenance: "guideline declaration" as const,
+    declarationTiming: { undated: true, window: "unknown" as const } };
+  it("counts an undated declared fee and shows the counterfactual, but not the same register-only fee", () => {
+    const e = fixture();
+    e.people[0]!.ties.push(declared);
+    e.coverage.money.complete = false;
+    expect(derive(e, day)).toMatchObject({ step: 2, industry: "Yes", withoutStep: 0, withoutIndustry: "Can't tell", recordsComplete: false });
+    expect(countedByDate(declared)).toBe(true);
+    const outside = { ...declared, provenance: "register" as const, declarationTiming: undefined };
+    expect(tieLevel(outside)).toBe("unknown");
+    expect(countedByDate(outside)).toBe(false);
+    e.people[0]!.ties = [outside];
+    expect(derive(e, day)).toMatchObject({ step: 0, result: "Link found, not placed", industry: "Can't tell" });
+  });
+  it("clears an undated declared payment only with qualified mandatory register evidence", () => {
+    const e = fixture();
+    const cleared = { ...declared, declarationTiming: { ...declared.declarationTiming, cleared: {
+      reason: "mandatory register" as const, mandatory: true as const, coversMemberAndPaymentEveryYear: true as const, register: "Invented mandatory register", refs: ["record"] } } };
+    e.people[0]!.ties.push(cleared);
+    expect(guidelineSchema.safeParse(e).success).toBe(true);
+    expect(derive(e, day)).toMatchObject({ step: 5, industry: "No" });
+    const page = renderMarkdown(e);
+    expect(page).toContain("Invented mandatory register");
+    const optOut = structuredClone(e);
+    // The untrusted raw input tries to assert register clearance despite an opt-out.
+    const raw = optOut.people[0]!.ties[0]!.declarationTiming!.cleared!;
+    expect(guidelineSchema.safeParse({ ...optOut, people: [{ ...optOut.people[0], ties: [{ ...cleared, declarationTiming: { ...cleared.declarationTiming, cleared: { ...raw, mandatory: false } } }] }, ...optOut.people.slice(1)] }).success).toBe(false);
+    e.people[0]!.ties = [declared]; // an opt-out search supplies no qualifying clearance
+    expect(derive(e, day)).toMatchObject({ step: 2, industry: "Yes" });
+  });
+  it("places a declared health-company founder with a vague product and keeps the stake uncertainty visible", () => {
+    const e = fixture();
+    const founder = { ...declared, kind: "ownership" as const, ownership: { healthCompany: "yes" as const,
+      personalStake: "unknown" as const, relationship: "too vague" as const,
+      publicRecord: { text: "Invented public record does not state the product.", refs: ["record"] } } };
+    e.people[0]!.ties.push(founder);
+    expect(guidelineSchema.safeParse(e).success).toBe(true);
+    expect(countedByVagueness(founder)).toBe(true);
+    expect(derive(e, day)).toMatchObject({ step: 2, industry: "Can't tell", withoutStep: 0 });
+    e.people[0]!.ties[0]!.ownership = { ...founder.ownership, healthCompany: "unknown", relationship: "unknown" };
+    expect(derive(e, day)).toMatchObject({ step: 0, result: "Link found, not placed" });
+    e.people[0]!.ties[0]!.ownership = { ...founder.ownership, relationship: "different", personalStake: "yes" };
+    expect(derive(e, day)).toMatchObject({ step: 3, industry: "Yes" });
+  });
+  it("keeps an unrelated but unknown-date outside payment not placed, not step 5", () => {
+    const e = fixture();
+    e.people[0]!.ties.push({ ...payment, provenance: "register", inField: "no", inPeriod: "unknown" });
+    expect(derive(e, day)).toMatchObject({ step: 0, result: "Link found, not placed", recordsComplete: false, openSteps: [3] });
+  });
+  it("assigns a funder-driven step even with no members identified", () => {
+    const e = fixture(); e.people = []; e.coverage.roster.complete = false; e.coverage.money.complete = false;
+    expect(derive(e, day).result).toBe("No step");
+    e.payers[0]!.direct = "yes";
+    expect(derive(e, day)).toMatchObject({ step: 1, result: "step", recordsComplete: false });
+  });
+  it("uses the 19 published unnamed votes, not 23 listed people, for a possible majority", () => {
+    const e = fixture();
+    e.votingCount = 19; e.coverage.money.complete = false;
+    const template = e.people[0]!;
+    e.people = Array.from({ length: 23 }, (_, i) => ({ ...template, name: "Invented member " + i,
+      chair: i === 22, decided: "unknown", declarationRead: "yes", leftDecision: "no", leftDiscussion: "no",
+      ties: i < 8 ? [{ ...payment }] : i < 10 ? [{ ...payment, inPeriod: "unknown" }] : [] }));
+    expect(derive(e, day)).toMatchObject({ step: 2, openSteps: [1] });
+    e.votingCount = 23;
+    expect(derive(e, day).openSteps).toEqual([]);
+  });
+  it("moves the chair and majority of an earlier edition to a separate neutral line; an office remains an indirect interest", () => {
+    const e = fixture();
+    const earlier = { ...payment, kind: "earlier stance" as const,
+      earlierStance: { kind: "earlier edition" as const, direction: "same" as const } };
+    for (const p of e.people) p.ties.push(earlier);
+    e.earlierChecks = { checked: [{ text: "Earlier invented edition", refs: ["record"] }], notChecked: [{ text: "Individual opinions", refs: [] }] };
+    expect(derive(e, day)).toMatchObject({ step: 5, recordsComplete: true, mark: true });
+    expect(renderMarkdown(e)).toContain("Earlier positions");
+    expect(renderMarkdown(e)).toContain("earlier edition");
+    e.people[0]!.ties.push({ ...payment, kind: "other", purpose: "Invented society office; no stance stated." });
+    expect(derive(e, day).step).toBe(3);
+  });
+  it("hides a flagged unattributed source irrespective of page or source name", () => {
+    const e = fixture();
+    e.sources["unmatched"] = { ...e.sources.record!, quote: JSON.stringify({ "recipient": "Invented unmatched secret row" }), notAttributedToMember: true };
+    expect(renderMarkdown(e)).toContain("Payment row not attributed");
+    expect(renderMarkdown(e)).not.toContain("Invented unmatched secret row");
   });
 });
