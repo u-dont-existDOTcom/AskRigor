@@ -777,7 +777,7 @@ describe("the words and payment lists readers see", () => {
       const paymentClause = `Known related personal payment records from health companies: ${related} ${related === 1 ? "person" : "people"}; ${paid} meet the direct payment rule`;
       const directClause = `Qualifying study roles established in the records checked: ${studied} ${studied === 1 ? "person" : "people"}.` +
         (direct.length ? ` Counting each person once gives ${direct.length} distinct ${direct.length === 1 ? "person" : "people"} with direct links.` : "");
-      const usedClause = v.step === 1 ? `${counted} of those people are counted in the assumed decision group` : v.step === 2 ? `${involved} of those people count for this step` : "";
+      const usedClause = v.step === 1 ? `${counted} of those people are eligible to count toward the decision total` : v.step === 2 ? `${involved} of those people count for this step` : "";
       for (const page of [v.headline.text, textOf(renderGuideline(entry, day, false)), textOf(renderGuidelineList([entry], new URLSearchParams(), day, new Set())), renderPreviews([entry]).get("README.md")!, textOf(renderMarkdown(entry))]) {
         expect(page, entry.slug).toContain(paymentClause);
         expect(page, entry.slug).toContain(directClause);
@@ -820,7 +820,7 @@ describe("the words and payment lists readers see", () => {
   it("pins the entire members' note and unresolved leader line, only above step 1", () => {
     const entries = readGuidelines();
     const esge = entries.find(e => e.slug === "esge-2025-colonoscopy-polyp-detection")!;
-    const note = "AskRigor counts a listed member in the decision unless the record says they did not take part. Being counted does not establish who voted or how. Where no vote is recorded, do not infer one from this count.";
+    const note = "A listed member is eligible for the scale unless the record says they did not take part in deciding. Being counted does not establish who voted or how. Where no vote is recorded, do not infer one from this count.";
     for (const page of [renderGuideline(esge, day, false), renderMarkdown(esge)]) {
       expect(page).toContain(`<p>${escapeHtml(note)}</p>`);
     }
@@ -1022,7 +1022,7 @@ describe("the words and payment lists readers see", () => {
       const page = textOf(render(esge)).replaceAll("&#39;", "'");
       expect(page).toContain("19 votes were recorded");
       expect(page).not.toContain("Counted in the decision for the scale:");
-      const assumption = "The published decision group contains 19 voters. The records list 23 members; the scale does not assume which of them voted.";
+      const assumption = "The records report 19 voters and list 23 members. For the scale, 23 listed members are eligible unless nonparticipation or withdrawal from the decision is recorded. AskRigor uses the published voter total and bounds how many of those eligible members could have voted; this does not identify individual votes.";
       expect(page).toContain(assumption);
       const opening = page.slice(0, page.indexOf("12 checks on how the advice was made"));
       expect(opening).toContain("19 votes were recorded");
@@ -1203,7 +1203,7 @@ it("uses singular agreement for one member with a qualifying personal payment", 
 it("reports earlier positions, unknown ballots and checked/not-checked even for an empty search", () => {
   const e = fixture(); e.people[0]!.leftDecision = "unknown"; e.earlierChecks = { checked: [], notChecked: [] };
   const lines = guidelineView(e, day).earlierLines.map(l => l.text).join("\n");
-  expect(lines).toContain("Who voted is not published");
+  expect(guidelineView(e, day).decisionAssumption).toContain("This is a calculation group, not a count of votes.");
   expect(lines).toContain("Checked: No earlier-position checks recorded.");
   expect(lines).toContain("Not checked: No prior-position search recorded.");
   const covid = readGuidelines().find(e => e.slug === "ash-covid-critical-anticoagulation-2025")!;
@@ -1221,7 +1221,7 @@ it("does not state exact subject overlap for a vague ownership link or overstate
   expect(renderGuidelineList([pneumonia], new URLSearchParams(), day, new Set())).not.toContain("identifies Head as");
   expect(renderMarkdown(pneumonia)).not.toContain("Midnight Health");
   const esge = entries.find(e => e.slug === "esge-2025-colonoscopy-polyp-detection")!;
-  expect(guidelineView(esge, day).earlierLines.map(l => l.text).join("\n")).toContain("Who voted is not published; the scale uses the recorded count of 19 voters without assuming who voted.");
+  expect(guidelineView(esge, day).decisionAssumption).toContain("The records report 19 voters and list 23 members.");
   const bmj = entries.find(e => e.slug === "bmj-2025-colonoscopy-polyp-detection")!;
   expect(guidelineView(bmj, day).recordResult).toBe("No related link found among 1 identified member");
 });
@@ -1310,4 +1310,21 @@ it("keeps scale assumptions and first-check assumptions in their own lists acros
   const v = guidelineView(e, day);
   expect(v.stepCounted.some(a => a.person === e.people[14]!.name)).toBe(false);
   expect(v.industryCounted.some(a => a.person === e.people[14]!.name)).toBe(true);
+});
+
+it("uses one bounded decision-count explanation across all recommendation surfaces", () => {
+  for (const e of readGuidelines()) {
+    const v = guidelineView(e, day);
+    const n = e.people.filter(countedInDecision).length;
+    if (e.votingCount !== undefined) {
+      expect(v.decisionAssumption).toContain("The records report " + e.votingCount + " voters");
+      expect(v.decisionAssumption).toContain(n + " listed members are eligible");
+      expect(v.decisionAssumption).toContain("does not identify individual votes");
+    } else if (e.people.length) expect(v.decisionAssumption).toContain(n + " of the " + e.people.length + " listed members are eligible");
+    for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
+      if (v.decisionAssumption) expect(page.split(escapeHtml(v.decisionAssumption)).length, e.slug).toBe(2);
+      expect(page, e.slug).not.toContain("assumed decision group");
+      expect(page, e.slug).not.toContain("without assuming who voted");
+    }
+  }
 });

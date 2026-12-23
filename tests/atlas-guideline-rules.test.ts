@@ -72,7 +72,7 @@ describe("the guideline panel answers and five interests steps", () => {
     const page = renderGuideline(e, day, false);
     expect(page).toContain(escapeHtml("Took part in deciding: Can't tell"));
     expect(page).not.toContain(escapeHtml("Counted in the decision for the scale: Yes"));
-    expect(page).toContain("assumed decision group; this is not a count of votes.");
+    expect(page).toContain("This is a calculation group, not a count of votes.");
     Object.assign(e.people[0]!, { leftDecision: "yes", leftDiscussion: "yes" });
     expect(derive(e, day).step).toBe(4);
   });

@@ -23,7 +23,7 @@ const tieKinds = { personal: "paid to the person (money, travel, meals or gifts)
   ownership: "ownership interest", "earlier stance": "earlier position" };
 const end = (s: string) => /[.!?]$/u.test(s) ? s : s + ".";
 export const EMPTY_SECTION = "AskRigor has no details to list here.";
-export const PEOPLE_NOTE = "AskRigor counts a listed member in the decision unless the record says they did not take part. Being counted does not establish who voted or how. Where no vote is recorded, do not infer one from this count.";
+export const PEOPLE_NOTE = "A listed member is eligible for the scale unless the record says they did not take part in deciding. Being counted does not establish who voted or how. Where no vote is recorded, do not infer one from this count.";
 export const PAYMENT_RECORD_NOTE = "A payment record may represent more than one actual payment, for example a form entry that names several fees or grants. A register and a form can describe the same link.";
 export const TOTALS_NOTE = "The totals include listed payments to people and workplaces, including goods and research support. Only amounts given are added, separately for each currency.";
 export const PAGE_LIST = "Guidelines: how the advice was made and who was paid";
@@ -448,9 +448,9 @@ function stepEvidence(e: GuidelineEntry, step: number) {
     (directPeople.length ? ` Counting each person once gives ${directPeople.length} distinct ${directPeople.length === 1 ? "person" : "people"} with direct links.` : "");
   const ownershipPeople = distinctPeople(directRows.filter(({ tie }) => tie.kind === "ownership"));
   const ownershipCount = ownershipPeople.length ? ` Qualifying ownership interests: ${personCount(ownershipPeople.length)}.` : "";
-  const used = step === 1 ? ` ${directPeople.filter(countedInDecision).length} of those people are counted in the assumed decision group; a leader’s direct link can set step 1 whether or not that leader is in this group.`
-    : step === 2 ? ` ${n} of those people count for this step: they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.`
-    : step === 3 ? ` Indirect links: ${personCount(members.length)}; ${n} ${n === 1 ? "counts" : "count"} for this step because they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.`
+  const used = step === 1 ? ` ${directPeople.filter(countedInDecision).length} of those people are eligible to count toward the decision total; a leader’s direct link can set step 1 whether or not that leader is eligible.`
+    : step === 2 ? ` ${n} of those people count for this step: they are eligible to count toward the decision total or withdrew from the decision without a recorded withdrawal from the discussion.`
+    : step === 3 ? ` Indirect links: ${personCount(members.length)}; ${n} ${n === 1 ? "counts" : "count"} for this step because they are eligible to count toward the decision total or withdrew from the decision without a recorded withdrawal from the discussion.`
     : ` ${personCount(n)} with direct or indirect links count for this step because they sat out both the discussion and the decision.`;
   return { witnesses, headline: line(reason + " " + join + ownershipCount + used, [...witnesses.flatMap(w => w.refs), ...related.flatMap(r => r.tie.refs), ...directRows.flatMap(r => r.tie.refs)]) };
 }
@@ -480,7 +480,6 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
     line(earlierPeople.length + " member" + (earlierPeople.length === 1 ? "" : "s") + " with an established earlier position." + (!e.people.some(p => p.chair) ? " Leader not identified." : leaders.length ? " A leader held one." : " No leader with an established earlier position."), earlier.flatMap(({t}) => t.refs)),
     ...earlier.map(({p,t}) => line(p.name + " — " + t.earlierStance!.kind + ", " + t.earlierStance!.direction + " recommendation. " + participation(e,p) + " " + t.purpose, t.refs)),
     ...(e.issuerEarlierDirection ? [line(e.issuer + " — earlier recommendation, " + e.issuerEarlierDirection + " direction. " + e.issuerPrior.reason, e.issuerPrior.refs)] : []),
-    ...(e.people.some(p => p.decided === "unknown" || p.leftDecision === "unknown") ? [line(e.votingCount !== undefined ? "Who voted is not published; the scale uses the recorded count of " + e.votingCount + " voters without assuming who voted." : "Who voted is not published; listed members are counted unless a withdrawal is established.", e.checks.voting.refs)] : []),
     ...(e.earlierChecks?.checked.length ? e.earlierChecks.checked : [{text:"No earlier-position checks recorded.", refs:[]}]).map(n => line("Checked: " + n.text, n.refs)),
     ...(e.earlierChecks?.notChecked.length ? e.earlierChecks.notChecked : [{text:e.earlierChecks?.checked.length ? "No specific unchecked areas recorded." : "No prior-position search recorded.", refs:[]}]).map(n => line("Not checked: " + n.text, n.refs)),
   ];
@@ -509,7 +508,7 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
     advice: adviceSummary(e), gloss: e.wording && quoteGloss[e.slug], checks: rows,
     summary: countSentence(rows.map(r => r.outcome)), readerEvidence: readerEvidence(e),
     reportingPeriod: line("Reporting years for this recommendation: " + e.period, [...c.money.refs, ...c.threeYears.refs]),
-    decisionAssumption: result.step > 0 ? e.votingCount !== undefined ? `The published decision group contains ${decision.total} voters. The records list ${e.people.length} members; the scale does not assume which of them voted.` : `For the scale calculation only, AskRigor includes ${decision.listed} of the ${e.people.length} listed members in the assumed decision group${decision.missing ? `, plus ${decision.missing} unidentified members` : ""}; this is not a count of votes.` : "",
+    decisionAssumption: e.votingCount !== undefined ? `The records report ${decision.total} voters and list ${e.people.length} members. For the scale, ${decision.listed} listed members are eligible unless nonparticipation or withdrawal from the decision is recorded${decision.missing ? `, with ${decision.missing} additional unidentified members allowed for in the bounds` : ""}. AskRigor uses the published voter total and bounds how many of those eligible members could have voted; this does not identify individual votes.` : e.people.length ? `For the scale, ${decision.listed} of the ${e.people.length} listed members are eligible unless nonparticipation or withdrawal from the decision is recorded${decision.missing ? `, plus ${decision.missing} unidentified members allowed for in the count` : ""}. This is a calculation group, not a count of votes.` : "",
     ...stepEvidence(e, result.step), possibleHigherStep: result.openSteps.length ? line("The gaps leave open worse " + (result.openSteps.length === 1 ? "step " : "steps ") + result.openSteps.join(", ") + ".", (e.recordGaps ?? []).flatMap(g => g.refs)) : undefined, sections,
     moneyCoverage: line(coverageText + (e.slug === "who-meningitis-gram-stain-2025" ? " " + fundingWords(e, c.money.reason) : ""), c.money.refs), hasPayments: e.people.some(p => p.registerYears?.length || p.ties.some(t => payments(t).length)), hasPaymentAmounts: e.people.some(p => p.ties.some(t => payments(t).some(row => row.amount !== null && row.currency !== null))),
     dates: datesInWords(`Checked by AskRigor on ${e.checked}. Next check by ${e.recheckBy}.`),
