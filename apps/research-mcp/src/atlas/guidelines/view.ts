@@ -1,7 +1,7 @@
 import { type CHECKS, type GuidelineEntry, type Member, type Tie } from "./entry.js";
 import { stepLinks, decisionGroup, decisionGroupWords, countedInDecision, countedByDate, countedByVagueness, dateAssumptionApplies, effectivePeriod, derive, isEarlierStance, money, participated, tieLevel, type Scenario } from "./derive.js";
 
-import { checkGaps, gapText,  adviceSummary, countSentence, formCoverage, missingMoney, moneyStatement, OUTCOME, type Outcome, plainContext, plainRole, quoteGloss, readings, STATEMENTS, STUDY } from "./reader-copy.js";
+import { checkGaps, gapSummary,  adviceSummary, countSentence, formCoverage, missingMoney, moneyStatement, OUTCOME, type Outcome, plainContext, plainRole, quoteGloss, readings, STATEMENTS, STUDY } from "./reader-copy.js";
 
 const formatDay = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 export function datesInWords(text: string) {
@@ -253,7 +253,7 @@ type Result = ReturnType<typeof derive>;
 export type Check = Line & { statement: string; outcome: Outcome };
 const checkOutcome = (answer: Result["industry"]): Outcome => answer === "No" ? OUTCOME.met : answer === "Yes" ? OUTCOME.unmet : OUTCOME.unknown;
 function checks(e: GuidelineEntry, result: Result): Check[] {
-  const explainGap = (key:string,reason:string,refs:string[]) => { const gaps=checkGaps(e,key); return gaps.length ? line(reason+" "+gaps.map(g=>gapText(e,g)).join(" "),[...refs,...gaps.flatMap(g=>g.refs)]) : line(reason,refs); };
+  const explainGap = (key:string,reason:string,refs:string[]) => { const gaps=checkGaps(e,key); return gaps.length ? line(reason+" "+gaps.map(g=>gapSummary(e,g)).join("; ")+ ".",[...refs,...gaps.flatMap(g=>g.refs)]) : line(reason,refs); };
   const panelCheck = (statement: string, answer: Result["industry"], reason: string, refs: string[]): Check => ({
     statement, outcome: checkOutcome(answer),
     ...(answer !== "Yes" && answer !== "No" ? explainGap(statement===moneyStatement()?"first":"second",reason,refs) : line(reason,refs)),

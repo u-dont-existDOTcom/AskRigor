@@ -1100,7 +1100,8 @@
         "declaration-window",
         "payer"
       ],
-      "funderIndirect": true
+      "funderIndirect": true,
+      "short": "missing dates and relevance of company work"
     },
     {
       "group": "askrigor",
@@ -1118,7 +1119,8 @@
       "checks": [
         "first",
         "second"
-      ]
+      ],
+      "short": "unobtained forms, ballots and incomplete register, study and funder checks"
     },
     {
       "group": "no public register",
@@ -1131,7 +1133,8 @@
         "declaration-window",
         "payer",
         "evidence"
-      ]
+      ],
+      "short": "members outside US jurisdiction"
     },
     {
       "group": "askrigor",
@@ -1141,7 +1144,8 @@
       ],
       "checks": [
         "search"
-      ]
+      ],
+      "short": "unestablished search end date"
     },
     {
       "group": "maker",
@@ -1151,7 +1155,8 @@
       ],
       "checks": [
         "interests"
-      ]
+      ],
+      "short": "incomplete member-interest records"
     },
     {
       "group": "askrigor",
@@ -1161,7 +1166,8 @@
       ],
       "checks": [
         "voting"
-      ]
+      ],
+      "short": "unestablished voting and withdrawal record"
     },
     {
       "group": "askrigor",
@@ -1171,7 +1177,8 @@
       ],
       "checks": [
         "funding"
-      ]
+      ],
+      "short": "unestablished funder role"
     },
     {
       "group": "askrigor",
@@ -1181,7 +1188,8 @@
       ],
       "checks": [
         "review"
-      ]
+      ],
+      "short": "unestablished outside review or final agreement"
     },
     {
       "group": "askrigor",
@@ -1191,7 +1199,8 @@
       ],
       "checks": [
         "currency"
-      ]
+      ],
+      "short": "unestablished next review"
     }
   ],
   "issuerEarlierDirection": "same",

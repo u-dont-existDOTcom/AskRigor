@@ -11049,7 +11049,8 @@
         "funder",
         "outsidereview"
       ],
-      "funderIndirect": true
+      "funderIndirect": true,
+      "short": "unspecified goods, product or topic"
     },
     {
       "group": "askrigor",
@@ -11069,7 +11070,8 @@
       "checks": [
         "first",
         "second"
-      ]
+      ],
+      "short": "incomplete register, ownership, and study checks"
     },
     {
       "group": "askrigor",
@@ -11079,7 +11081,8 @@
       ],
       "checks": [
         "currency"
-      ]
+      ],
+      "short": "unestablished next review"
     }
   ],
   "issuerEarlierDirection": "same",

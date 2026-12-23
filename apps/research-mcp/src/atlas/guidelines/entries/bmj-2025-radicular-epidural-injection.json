@@ -987,7 +987,8 @@
         "travel",
         "funder"
       ],
-      "funderIndirect": true
+      "funderIndirect": true,
+      "short": "missing payment dates and reporting years"
     },
     {
       "group": "askrigor",
@@ -1006,7 +1007,8 @@
       "checks": [
         "first",
         "second"
-      ]
+      ],
+      "short": "missing attendance and form dates; incomplete register, study and funder checks"
     },
     {
       "group": "askrigor",
@@ -1019,7 +1021,8 @@
       ],
       "checks": [
         "interests"
-      ]
+      ],
+      "short": "incomplete member-interest records"
     },
     {
       "group": "askrigor",
@@ -1030,7 +1033,8 @@
       ],
       "checks": [
         "voting"
-      ]
+      ],
+      "short": "unestablished voting and withdrawal record"
     },
     {
       "group": "maker",
@@ -1040,7 +1044,8 @@
       ],
       "checks": [
         "review"
-      ]
+      ],
+      "short": "unestablished outside review or final agreement"
     },
     {
       "group": "askrigor",
@@ -1051,7 +1056,8 @@
       ],
       "checks": [
         "review"
-      ]
+      ],
+      "short": "unestablished outside review or final agreement"
     },
     {
       "group": "askrigor",
@@ -1062,7 +1068,8 @@
       ],
       "checks": [
         "currency"
-      ]
+      ],
+      "short": "unestablished next review"
     }
   ],
   "earlierChecks": {

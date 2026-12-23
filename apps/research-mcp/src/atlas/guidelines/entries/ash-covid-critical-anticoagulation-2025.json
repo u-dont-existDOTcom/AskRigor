@@ -7076,7 +7076,8 @@
         "original-panel",
         "payer"
       ],
-      "funderIndirect": true
+      "funderIndirect": true,
+      "short": "different decision and form dates"
     },
     {
       "group": "askrigor",
@@ -7102,7 +7103,8 @@
       "checks": [
         "first",
         "second"
-      ]
+      ],
+      "short": "unavailable Dutch and Swiss records; partial other register and study checks"
     },
     {
       "group": "askrigor",
@@ -7115,7 +7117,8 @@
       ],
       "checks": [
         "values"
-      ]
+      ],
+      "short": "unestablished patient preferences"
     }
   ],
   "earlierChecks": {

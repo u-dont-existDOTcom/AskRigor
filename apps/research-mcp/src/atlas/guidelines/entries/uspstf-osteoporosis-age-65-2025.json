@@ -1240,7 +1240,8 @@
         "fund",
         "approval"
       ],
-      "funderIndirect": true
+      "funderIndirect": true,
+      "short": "missing form dates and voter identities"
     },
     {
       "group": "askrigor",
@@ -1268,7 +1269,8 @@
         "first",
         "second",
         "interests"
-      ]
+      ],
+      "short": "unobtained individual forms, incomplete study and ballot checks"
     },
     {
       "group": "askrigor",
@@ -1278,7 +1280,8 @@
       ],
       "checks": [
         "values"
-      ]
+      ],
+      "short": "unestablished patient preferences"
     },
     {
       "group": "maker",
@@ -1289,7 +1292,8 @@
       ],
       "checks": [
         "interests"
-      ]
+      ],
+      "short": "incomplete member-interest records"
     },
     {
       "group": "askrigor",
@@ -1300,7 +1304,8 @@
       ],
       "checks": [
         "voting"
-      ]
+      ],
+      "short": "unestablished voting and withdrawal record"
     },
     {
       "group": "askrigor",
@@ -1311,7 +1316,8 @@
       ],
       "checks": [
         "review"
-      ]
+      ],
+      "short": "unestablished outside review or final agreement"
     },
     {
       "group": "maker",
@@ -1322,7 +1328,8 @@
       ],
       "checks": [
         "currency"
-      ]
+      ],
+      "short": "unestablished next review"
     },
     {
       "group": "no public register",
@@ -1334,7 +1341,8 @@
       ],
       "checks": [
         "first"
-      ]
+      ],
+      "short": "two members outside CMS coverage"
     },
     {
       "group": "askrigor",
@@ -1345,7 +1353,8 @@
       ],
       "checks": [
         "first"
-      ]
+      ],
+      "short": "five listed physicians not searched"
     }
   ],
   "issuerEarlierDirection": "same",

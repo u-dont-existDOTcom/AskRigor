@@ -1,26 +1,258 @@
 # Preventive blood transfusions during pregnancy for people with sickle-cell disease
 
-## What the guideline says
+## In short
 
-The World Health Organization says to consider preventive blood transfusions \[giving donated blood\] for pregnant women with sickle-cell disease \[an inherited condition affecting red blood cells\] who have a history of severe attacks that kept returning or did not respond to other treatment, or who previously benefited from preventive transfusions outside pregnancy.
-
-> For pregnant women with SCD and a history of severe intractable crises (i.e. recurrent painful crises and/or events unresponsive to other treatment modalities) or with lived experience of previous benefit from prophylactic transfusion outside of pregnancy, consider prophylactic blood transfusion.
-
-\[SCD means sickle-cell disease. Prophylactic means preventive.\]
-
-<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-wording">PDF p. 33</a></li></ul></details>
-
-## What did AskRigor check?
-
-<p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A personal ownership stake in a health company also counts for the first check. A missing record does not show that no one was paid.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision, unless a dated record, the statement’s own window, or a mandatory register covering the member and that link throughout the reporting years clears it. A link found only in an outside record needs evidence that it existed during those years; even a dated register payment remains unplaced when the reporting years are unknown. A role that has a date or is known only from outside records needs evidence of that same overlap. A role running or funding a study used as direct evidence is checked separately: it must not begin after the decision.</p><p>Broadcast and social media are not searched.</p><p>Reporting years for this recommendation: WHO’s standard form asks about pay and support for a person’s research group over the past four years, and public statements over the past three. AskRigor could not find signed forms or individual signing dates in what was published.</p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<p>1 of 13 listed panel members had records of roles in studies used as evidence; individual participation was not fully established.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
+<li><a href="#src-trial">PDF p. 35</a></li>
+<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
+<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></p><p>The records are incomplete; gaps concern World Health Organization’s published records, AskRigor’s checking, and public payment-register coverage.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
+<li><a href="#src-chair">PDF p. 59</a></li>
+<li><a href="#src-member-bey">PDF p. 66</a></li>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-member-joseph">PDF p. 66</a></li>
-<li><a href="#src-declaration-window">PDF p. 2</a></li></ul></details>
+<li><a href="#src-declaration-window">PDF p. 2</a></li>
+<li><a href="#src-payer">PDF p. 7</a></li>
+<li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
+<li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
+<li><a href="#src-hrp-department">WHO SRH department overview</a></li>
+<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></p>
 
-## Earlier positions
+## What the guideline says
+
+<p>World Health Organization is the United Nations health agency.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-reader-maker">About WHO, who we are</a></li></ul></details></p><p>The World Health Organization says to consider preventive blood transfusions [giving donated blood] for pregnant women with sickle-cell disease [an inherited condition affecting red blood cells] who have a history of severe attacks that kept returning or did not respond to other treatment, or who previously benefited from preventive transfusions outside pregnancy.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-wording">PDF p. 33</a></li></ul></details></p><p>The maker’s strength term: The group did not grade the strength of these recommendations. The group did not assign a strength grade; the advice says to consider the option.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-strength">PDF p. 27</a></li></ul></details></p><p>The maker’s certainty: Low for maternal sickle-cell crisis, very low for other reported outcomes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-wording">PDF p. 33</a></li></ul></details></p>
+
+## What AskRigor checked
 
 <ul>
+<li>0 of 13 listed individual declarations were read in full.</li>
+<li>The recommendation and its evidence: 1 × extract from a labelled copy and 1 × official index record.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-wording">PDF p. 33</a></li>
+<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li></ul></details></li>
+<li>The panel list and records of members’ reported interests: 15 × extract from a labelled copy and 1 × official index record.<details class="guideline-sources"><summary>Sources (16)</summary><ul>
+<li><a href="#src-chair">PDF p. 59</a></li>
+<li><a href="#src-member-bey">PDF p. 66</a></li>
+<li><a href="#src-member-afolabi">PDF p. 65</a></li>
+<li><a href="#src-member-aldughaishi">PDF p. 65</a></li>
+<li><a href="#src-member-asare">PDF p. 65</a></li>
+<li><a href="#src-member-asnani">PDF p. 65</a></li>
+<li><a href="#src-member-babah">PDF p. 66</a></li>
+<li><a href="#src-member-birungi">PDF p. 66</a></li>
+<li><a href="#src-member-cançado">PDF p. 66</a></li>
+<li><a href="#src-member-ehiri">PDF p. 66</a></li>
+<li><a href="#src-member-joseph">PDF p. 66</a></li>
+<li><a href="#src-member-odame">PDF p. 66</a></li>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
+<li><a href="#src-member-pollock">PDF p. 67</a></li>
+<li><a href="#src-trial">PDF p. 35</a></li>
+<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></li>
+<li>Payment records and other records about members: 1 × extract from an opened source.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-declaration-window">PDF p. 2</a></li></ul></details></li>
+<li>Statements about funding, voting and how the recommendation was made: 8 × extract from a labelled copy, 1 × extract from an opened source, and 1 × official index record.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
+<li><a href="#src-payer">PDF p. 7</a></li>
+<li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
+<li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
+<li><a href="#src-hrp-department">WHO SRH department overview</a></li>
+<li><a href="#src-review-search">PDF p. 1</a></li>
+<li><a href="#src-benefits">PDF p. 34</a></li>
+<li><a href="#src-strength">PDF p. 27</a></li>
+<li><a href="#src-values">PDF p. 24</a></li>
+<li><a href="#src-review">PDF p. 28</a></li>
+<li><a href="#src-update">PDF p. 58</a></li></ul></details></li>
+<li>The maker’s identity and recommendation wording: 1 × extract from an opened source.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-reader-maker">About WHO, who we are</a></li></ul></details></li>
+<li>Other cited material: 1 × extract from an opened source, 4 × extract from a labelled copy, and 4 × official index record.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
+<li><a href="#src-edition">Issuer catalogue, publication date</a></li>
+<li><a href="#src-burden">PDF p. 35</a></li>
+<li><a href="#src-voting">PDF p. 28</a></li>
+<li><a href="#src-dissent">PDF p. 28</a></li>
+<li><a href="#src-older">PDF p. 34</a></li>
+<li><a href="#src-review-fund">PDF p. 1</a></li>
+<li><a href="#src-rev-bias">PDF p. 14</a></li>
+<li><a href="#src-koshy">PubMed 3054555, abstract</a></li>
+<li><a href="#src-koshy-grant">Grant entry for PMID 3054555</a></li></ul></details></li>
+<li>AskRigor did not judge whether the advice is right or whether you should follow it.</li></ul>
+
+## What the records show
+
+<ul>
+<li>The panel had 13 listed members.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-chair">PDF p. 59</a></li>
+<li><a href="#src-member-bey">PDF p. 66</a></li></ul></details></li>
+<li>2 members with personal payments or fees whose relation to this advice was not established in the maker’s declaration records: Payer not named in this summary; the reporting-year overlap is not established by dates. The payer’s status as a health company is not established. The declaration says “received an honorarium to speak at a conference (under 2000 USD)”. The declaration says “Received honorarium fees for consulting activities and travel to conferences”.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-afolabi">PDF p. 65</a></li>
+<li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
+<li>1 member with roles in studies used as evidence in the maker’s declaration records: National Institute for Health and Care Research; study timing as recorded. Chief investigator of TAPS2, the exchange-transfusion feasibility trial weighed by WHO.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
+<li><a href="#src-trial">PDF p. 35</a></li>
+<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
+<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></li>
+<li>In the records reached, no member had an established personal payment from a health company related to this advice.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-member-afolabi">PDF p. 65</a></li>
+<li><a href="#src-member-joseph">PDF p. 66</a></li>
+<li><a href="#src-declaration-window">PDF p. 2</a></li></ul></details></li>
+<li>individual participation not fully established for 13 members.<details class="guideline-sources"><summary>Sources (14)</summary><ul>
+<li><a href="#src-member-afolabi">PDF p. 65</a></li>
+<li><a href="#src-chair">PDF p. 59</a></li>
+<li><a href="#src-member-aldughaishi">PDF p. 65</a></li>
+<li><a href="#src-member-asare">PDF p. 65</a></li>
+<li><a href="#src-member-asnani">PDF p. 65</a></li>
+<li><a href="#src-member-babah">PDF p. 66</a></li>
+<li><a href="#src-member-bey">PDF p. 66</a></li>
+<li><a href="#src-member-birungi">PDF p. 66</a></li>
+<li><a href="#src-member-cançado">PDF p. 66</a></li>
+<li><a href="#src-member-ehiri">PDF p. 66</a></li>
+<li><a href="#src-member-joseph">PDF p. 66</a></li>
+<li><a href="#src-member-odame">PDF p. 66</a></li>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
+<li><a href="#src-member-pollock">PDF p. 67</a></li></ul></details></li>
+<li>Guideline funder: UNDP/UNFPA/UNICEF/WHO/World Bank human reproduction programme. WHO names three funding bodies and states that they did not influence content. The Human Reproduction Programme (HRP), co-sponsored by UNDP, UNFPA, UNICEF, WHO and the World Bank and hosted by WHO, sits in the WHO department that initiated the guideline and managed its development; a member of that department contributed substantially to drafting the final document. The maker-pays-for-its-own-guideline rule therefore applies: this was more than financial or administrative support. It does not show that a funder changed a recommendation.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-payer">PDF p. 7</a></li>
+<li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
+<li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
+<li><a href="#src-hrp-department">WHO SRH department overview</a></li></ul></details></li>
+<li>Guideline funder: WHO Global Noncommunicable Diseases Platform. WHO states that the funding bodies did not influence the content.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-payer">PDF p. 7</a></li></ul></details></li>
+<li>Guideline funder: United States Agency for International Development. WHO states that the funding bodies did not influence the content.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-payer">PDF p. 7</a></li></ul></details></li></ul>
+
+## What could not be checked
+
+<h3>What World Health Organization’s published records leave unresolved</h3><ul>
+<li>World Health Organization’s published records: Published summary omits some payers and dates; the roster does not identify who attended each decision.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
+<li><a href="#src-chair">PDF p. 59</a></li>
+<li><a href="#src-member-bey">PDF p. 66</a></li>
+<li><a href="#src-member-afolabi">PDF p. 65</a></li>
+<li><a href="#src-member-joseph">PDF p. 66</a></li>
+<li><a href="#src-declaration-window">PDF p. 2</a></li>
+<li><a href="#src-payer">PDF p. 7</a></li>
+<li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
+<li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
+<li><a href="#src-hrp-department">WHO SRH department overview</a></li></ul></details></li>
+<li>World Health Organization’s published records: One payer is unnamed and some fees have no dates. That leaves AskRigor unable to classify the ties of every panel member.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li></ul><h3>What AskRigor did not obtain or check</h3><ul>
+<li>AskRigor’s checking: AskRigor could not obtain individual forms or open the evidence-to-decision explanation; it did not match the trial leader to a payment register or verify every other investigator’s links. Coverage by payment registers for members outside US jurisdiction was not established.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
+<li><a href="#src-chair">PDF p. 59</a></li>
+<li><a href="#src-member-bey">PDF p. 66</a></li>
+<li><a href="#src-member-afolabi">PDF p. 65</a></li>
+<li><a href="#src-member-joseph">PDF p. 66</a></li>
+<li><a href="#src-declaration-window">PDF p. 2</a></li>
+<li><a href="#src-payer">PDF p. 7</a></li>
+<li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
+<li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
+<li><a href="#src-hrp-department">WHO SRH department overview</a></li>
+<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li></ul></details></li>
+<li>AskRigor’s checking: The guideline names someone who stepped aside. AskRigor could not tell whether that included the discussion or exactly who attended the decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></li></ul><h3>What the public payment register does not cover</h3><ul>
+<li>public payment-register coverage: The US public payment register does not cover members outside its jurisdiction. This does not establish the absence of a register in another country.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
+<li><a href="#src-chair">PDF p. 59</a></li>
+<li><a href="#src-member-bey">PDF p. 66</a></li>
+<li><a href="#src-member-afolabi">PDF p. 65</a></li>
+<li><a href="#src-member-joseph">PDF p. 66</a></li>
+<li><a href="#src-declaration-window">PDF p. 2</a></li>
+<li><a href="#src-payer">PDF p. 7</a></li>
+<li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
+<li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
+<li><a href="#src-hrp-department">WHO SRH department overview</a></li>
+<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li></ul></details></li></ul>
+
+## What this means
+
+<p>Step 1 is the most concern and step 5 the least. The step is about members’ and funders’ links, not whether the recommendation is correct.</p><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p>A direct link is a personal payment from a health company whose product relates to the advice, a qualifying company founding or ownership link, or a role running or funding a study used as evidence for the advice.</p><p>An indirect link can be a payment from a health company about something else, company funding paid to a member’s workplace, ownership in a different health field, a related society or research role not used as direct evidence, an earlier role or text whose position on this exact advice is not established, or a recorded interest in providing the treatment. An indirect link matters because a person&#39;s other work and funding can shape how they approach the question; it weighs less than a direct link.</p><p>AskRigor counts a listed member as taking part unless the records say otherwise. Leaving a decision alone does not establish withdrawal from the discussion.</p><p>Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A known different health field or a role with no personal stake is indirect.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision, unless a dated record, the statement’s own window, or a mandatory register covering the member and that link throughout the reporting years clears it. A link found only in an outside record needs evidence that it existed during those years; even a dated register payment remains unplaced when the reporting years are unknown. A role that has a date or is known only from outside records needs evidence of that same overlap. A role running or funding a study used as direct evidence is checked separately: it must not begin after the decision.</p><p>Reporting years for this recommendation: WHO’s standard form asks about pay and support for a person’s research group over the past four years, and public statements over the past three. AskRigor could not find signed forms or individual signing dates in what was published.</p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-member-afolabi">PDF p. 65</a></li>
+<li><a href="#src-member-joseph">PDF p. 66</a></li>
+<li><a href="#src-declaration-window">PDF p. 2</a></li></ul></details><p>For the scale, 12 of the 13 listed members could have decided; the others are recorded as not deciding. It does not establish who voted.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor; outside public payment register coverage</p></div><p><strong>From the records AskRigor could read, this recommendation is at step 2: Direct link involving a panel member. The records are incomplete, so this result is not final. Fuller records could move it to step 1, step 3, and step 4.</strong></p><ul>
+<li>Why step 2: 1 of 13 listed panel members had records of roles in studies used as evidence; individual participation was not fully established. One member with a direct link to a study stepped aside from the decision. The record does not show whether the member left the discussion. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 1 distinct person with direct links. 1 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
+<li><a href="#src-trial">PDF p. 35</a></li>
+<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
+<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></li>
+<li>1 member with direct links of this kind: a role running or funding a study used as evidence for this advice (National Institute for Health and Care Research).<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
+<li><a href="#src-trial">PDF p. 35</a></li>
+<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
+<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></li>
+<li>What would move it to step 1: A record establishing a direct link for a panel leader, a funder that stands to gain, or more than half of the members who decided. Records to resolve: 2 members with personal payments or fees whose relation to this advice was not established (Payer not named in this summary). Records missing: World Health Organization’s published records: missing payers, dates and attendance, AskRigor’s checking: unobtained forms and evidence explanation, incomplete register and study checks, and public payment-register coverage: members outside US jurisdiction.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
+<li><a href="#src-member-afolabi">PDF p. 65</a></li>
+<li><a href="#src-chair">PDF p. 59</a></li>
+<li><a href="#src-member-joseph">PDF p. 66</a></li>
+<li><a href="#src-member-bey">PDF p. 66</a></li>
+<li><a href="#src-declaration-window">PDF p. 2</a></li>
+<li><a href="#src-payer">PDF p. 7</a></li>
+<li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
+<li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
+<li><a href="#src-hrp-department">WHO SRH department overview</a></li>
+<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li></ul></details></li>
+<li>What would move it to step 3: Records showing that no direct link remained among those who took part, and establishing at least one indirect link for a participating member or funder. Records to resolve: 3 members with personal payments or fees whose relation to this advice was not established and roles in studies used as evidence (Payer not named in this summary and National Institute for Health and Care Research). Records missing: World Health Organization’s published records: missing payers, dates and attendance, AskRigor’s checking: unobtained forms and evidence explanation, incomplete register and study checks, and public payment-register coverage: members outside US jurisdiction.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
+<li><a href="#src-member-afolabi">PDF p. 65</a></li>
+<li><a href="#src-chair">PDF p. 59</a></li>
+<li><a href="#src-member-joseph">PDF p. 66</a></li>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
+<li><a href="#src-trial">PDF p. 35</a></li>
+<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
+<li><a href="#src-trialfund">PDF p. 9</a></li>
+<li><a href="#src-member-bey">PDF p. 66</a></li>
+<li><a href="#src-declaration-window">PDF p. 2</a></li>
+<li><a href="#src-payer">PDF p. 7</a></li>
+<li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
+<li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
+<li><a href="#src-hrp-department">WHO SRH department overview</a></li></ul></details></li>
+<li>What would move it to step 4: Complete records, no qualifying funder link, and proof that every member with a qualifying link stayed out of both the discussion and the decision; none may be a leader. Records to resolve: 3 members with personal payments or fees whose relation to this advice was not established and roles in studies used as evidence (Payer not named in this summary and National Institute for Health and Care Research). Records missing: World Health Organization’s published records: missing payers, dates and attendance, AskRigor’s checking: unobtained forms and evidence explanation, incomplete register and study checks, and public payment-register coverage: members outside US jurisdiction.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
+<li><a href="#src-member-afolabi">PDF p. 65</a></li>
+<li><a href="#src-chair">PDF p. 59</a></li>
+<li><a href="#src-member-joseph">PDF p. 66</a></li>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
+<li><a href="#src-trial">PDF p. 35</a></li>
+<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
+<li><a href="#src-trialfund">PDF p. 9</a></li>
+<li><a href="#src-member-bey">PDF p. 66</a></li>
+<li><a href="#src-declaration-window">PDF p. 2</a></li>
+<li><a href="#src-payer">PDF p. 7</a></li>
+<li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
+<li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
+<li><a href="#src-hrp-department">WHO SRH department overview</a></li></ul></details></li></ul><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
+
+## The 12 checks
+
+<p>The step describes links to members and funders. The 12 checks are separate: two are about members’ links, and ten are about what the maker did and reported.</p><h3>Not true (2)</h3><ul>
+<li>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation. — One member led a blood transfusion study the panel used. AskRigor did not check every other investigator against the panel list.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
+<li><a href="#src-trial">PDF p. 35</a></li>
+<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
+<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></li>
+<li>It names the funder and shows that the funder did not shape the advice. — Both conditions must be met for this check. WHO names three funding bodies and states that they did not influence content. The Human Reproduction Programme (HRP), co-sponsored by UNDP, UNFPA, UNICEF, WHO and the World Bank and hosted by WHO, sits in the WHO department that initiated the guideline and managed its development; a member of that department contributed substantially to drafting the final document. The maker-pays-for-its-own-guideline rule therefore applies: this was more than financial or administrative support. It does not show that a funder changed a recommendation.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-payer">PDF p. 7</a></li>
+<li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
+<li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
+<li><a href="#src-hrp-department">WHO SRH department overview</a></li></ul></details></li></ul><h3>Can&#39;t tell (3)</h3><ul>
+<li>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. — Some fees have no published payer or date. AskRigor’s checking: unobtained forms and evidence explanation, incomplete register and study checks.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
+<li><a href="#src-member-afolabi">PDF p. 65</a></li>
+<li><a href="#src-member-joseph">PDF p. 66</a></li>
+<li><a href="#src-declaration-window">PDF p. 2</a></li>
+<li><a href="#src-chair">PDF p. 59</a></li>
+<li><a href="#src-member-bey">PDF p. 66</a></li>
+<li><a href="#src-payer">PDF p. 7</a></li>
+<li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
+<li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
+<li><a href="#src-hrp-department">WHO SRH department overview</a></li>
+<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li></ul></details></li>
+<li>It publishes the money links each panel member reported. — One payer is unnamed and some fees have no dates. That leaves AskRigor unable to classify the ties of every panel member. World Health Organization’s published records: incomplete member-interest records.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
+<li>It says who could vote and who stepped aside from this decision. — The guideline names someone who stepped aside. AskRigor could not tell whether that included the discussion or exactly who attended the decision. AskRigor’s checking: unestablished voting and withdrawal record.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></li></ul><h3>True (7)</h3><p>The guideline says who the advice is for and which choices the panel compared. · It explains how and when the panel looked for studies. · It weighs benefits, harms and what the choices demand of patients. · It says how sure the panel is of the evidence and how strongly it advises. · It explains how patients’ priorities shaped the advice. · It shows how people outside the panel reviewed the advice and how disagreements were handled. · It gives a plan for keeping the advice up to date.</p>
+
+<details><summary>More detail</summary>
+<section><h3>What the guideline says</h3><p>The World Health Organization says to consider preventive blood transfusions [giving donated blood] for pregnant women with sickle-cell disease [an inherited condition affecting red blood cells] who have a history of severe attacks that kept returning or did not respond to other treatment, or who previously benefited from preventive transfusions outside pregnancy.</p><blockquote>For pregnant women with SCD and a history of severe intractable crises (i.e. recurrent painful crises and/or events unresponsive to other treatment modalities) or with lived experience of previous benefit from prophylactic transfusion outside of pregnancy, consider prophylactic blood transfusion.</blockquote><p>[SCD means sickle-cell disease. Prophylactic means preventive.]</p><details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-wording">PDF p. 33</a></li></ul></details>
+</section><section><h3>What did AskRigor check?</h3><p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A personal ownership stake in a health company also counts for the first check. A missing record does not show that no one was paid.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision, unless a dated record, the statement’s own window, or a mandatory register covering the member and that link throughout the reporting years clears it. A link found only in an outside record needs evidence that it existed during those years; even a dated register payment remains unplaced when the reporting years are unknown. A role that has a date or is known only from outside records needs evidence of that same overlap. A role running or funding a study used as direct evidence is checked separately: it must not begin after the decision.</p><p>Broadcast and social media are not searched.</p><p>Reporting years for this recommendation: WHO’s standard form asks about pay and support for a person’s research group over the past four years, and public statements over the past three. AskRigor could not find signed forms or individual signing dates in what was published.</p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-member-afolabi">PDF p. 65</a></li>
+<li><a href="#src-member-joseph">PDF p. 66</a></li>
+<li><a href="#src-declaration-window">PDF p. 2</a></li></ul></details></section><section><h3>Earlier positions</h3><ul>
 <li>0 members with an established earlier position. No leader with an established earlier position.</li>
 <li>Checked: WHO cites earlier advice from its African Region supporting a preventive programme. AskRigor could not tell whether it applied to exactly the same group.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-older">PDF p. 34</a></li></ul></details></li>
@@ -28,11 +260,7 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li><a href="#src-member-bey">PDF p. 66</a></li>
 <li><a href="#src-older">PDF p. 34</a></li></ul></details></li>
 <li>Not checked: Earlier issuing-body direction on this exact recommendation was not established.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-older">PDF p. 34</a></li></ul></details></li></ul>
-
-## Links the records show
-
-<ul>
+<li><a href="#src-older">PDF p. 34</a></li></ul></details></li></ul></section><section><h3>Links the records show</h3><ul>
 <li>Study roles related to this advice — one panel member. National Institute for Health and Care Research: Chief investigator of the TAPS2 exchange-transfusion feasibility trial weighed by WHO.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
 <li><a href="#src-trial">PDF p. 35</a></li>
@@ -47,11 +275,7 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li>Guideline funder: WHO Global Noncommunicable Diseases Platform. WHO states that the funding bodies did not influence the content.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-payer">PDF p. 7</a></li></ul></details></li>
 <li>Guideline funder: United States Agency for International Development. WHO states that the funding bodies did not influence the content.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-payer">PDF p. 7</a></li></ul></details></li></ul><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
-
-## What could not be checked
-
-<ul>
+<li><a href="#src-payer">PDF p. 7</a></li></ul></details></li></ul><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p></section><section><h3>What could not be checked</h3><ul>
 <li>Not published by the guideline maker: Published summary omits some payers and dates; the roster does not identify who attended each decision.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
 <li><a href="#src-chair">PDF p. 59</a></li>
 <li><a href="#src-member-bey">PDF p. 66</a></li>
@@ -84,6 +308,10 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
 <li><a href="#src-hrp-department">WHO SRH department overview</a></li>
 <li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li></ul></details></li>
+<li>Not published by the guideline maker: One payer is unnamed and some fees have no dates. That leaves AskRigor unable to classify the ties of every panel member.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
+<li>Not checked by AskRigor or could not be opened: The guideline names someone who stepped aside. AskRigor could not tell whether that included the discussion or exactly who attended the decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></li>
 <li>The records checked do not establish indirect benefit for UNDP/UNFPA/UNICEF/WHO/World Bank human reproduction programme.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-payer">PDF p. 7</a></li>
 <li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
@@ -107,15 +335,11 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li><a href="#src-member-bey">PDF p. 66</a></li>
 <li><a href="#src-older">PDF p. 34</a></li></ul></details></li>
 <li>Decision participation: The guideline names someone who stepped aside. AskRigor could not tell whether that included the discussion or exactly who attended the decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></li></ul>
-
-## Could money or research links have influenced the advice?
-
-<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean a personal payment from a health company related to the advice, a qualifying company founding or ownership link, or helping run or fund a study the panel used as direct evidence. Earlier positions are shown on their own line. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A known different health field or a role with no personal stake is indirect.</p><p>For the scale, 12 of the 13 listed members could have decided; the others are recorded as not deciding. It does not establish who voted.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor; outside public payment register coverage</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>One member with a direct link to a study stepped aside from the decision. The record does not show whether the member left the discussion. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 1 distinct person with direct links. 1 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean a personal payment from a health company related to the advice, a qualifying company founding or ownership link, or helping run or fund a study the panel used as direct evidence. Earlier positions are shown on their own line. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A known different health field or a role with no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor; outside public payment register coverage</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>One member with a direct link to a study stepped aside from the decision. The record does not show whether the member left the discussion. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 1 distinct person with direct links. 1 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
 <li><a href="#src-trial">PDF p. 35</a></li>
 <li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
-<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details><p><strong>The gaps leave open worse step 1.</strong></p><details class="guideline-sources"><summary>Sources (10)</summary><ul>
+<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details><p><strong>The gaps leave open worse step 1.</strong></p><details class="guideline-sources"><summary>Sources (11)</summary><ul>
 <li><a href="#src-chair">PDF p. 59</a></li>
 <li><a href="#src-member-bey">PDF p. 66</a></li>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
@@ -125,26 +349,24 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
 <li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
 <li><a href="#src-hrp-department">WHO SRH department overview</a></li>
-<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li></ul></details>
-
-## Whose links explain this step?
-
-<p>1 panel member.</p><ul>
+<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></section><section><h3>Whose links explain this step?</h3><p>1 panel member.</p><ul>
 <li><strong>Eugene Oteng-Ntim</strong> — Panel member specialising in care during pregnancy and birth. The member led a study of preventive blood transfusions that the panel used. The member declared this link. The member stepped aside from the decision. The record does not say whether the member left the discussion.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
 <li><a href="#src-trial">PDF p. 35</a></li>
 <li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
-<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></li></ul><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
-
-## 12 checks on how the advice was made
-
-<p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 7 are true and 2 are not true. For 3, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</em> Some fees have no published payer or date.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></li></ul><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p></section><section><h3>12 checks on how the advice was made</h3><p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 7 are true and 2 are not true. For 3, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</em> Some fees have no published payer or date. AskRigor’s checking: unobtained forms and evidence explanation, incomplete register and study checks.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-member-joseph">PDF p. 66</a></li>
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
 <li><a href="#src-chair">PDF p. 59</a></li>
-<li><a href="#src-member-bey">PDF p. 66</a></li></ul></details></li>
+<li><a href="#src-member-bey">PDF p. 66</a></li>
+<li><a href="#src-payer">PDF p. 7</a></li>
+<li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
+<li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
+<li><a href="#src-hrp-department">WHO SRH department overview</a></li>
+<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li></ul></details></li>
 <li><strong>Not true</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> One member led a blood transfusion study the panel used. AskRigor did not check every other investigator against the panel list.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
 <li><a href="#src-trial">PDF p. 35</a></li>
@@ -160,9 +382,9 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li><a href="#src-strength">PDF p. 27</a></li></ul></details></li>
 <li><strong>True</strong> — <em>It explains how patients’ priorities shaped the advice.</em> WHO used a qualitative review of how women and care providers described their experiences. The advice lists previous benefit to the woman as one criterion.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-values">PDF p. 24</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It publishes the money links each panel member reported.</em> One payer is unnamed and some fees have no dates. That leaves AskRigor unable to classify the ties of every panel member.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It publishes the money links each panel member reported.</em> One payer is unnamed and some fees have no dates. That leaves AskRigor unable to classify the ties of every panel member. World Health Organization’s published records: incomplete member-interest records.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The guideline names someone who stepped aside. AskRigor could not tell whether that included the discussion or exactly who attended the decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The guideline names someone who stepped aside. AskRigor could not tell whether that included the discussion or exactly who attended the decision. AskRigor’s checking: unestablished voting and withdrawal record.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></li>
 <li><strong>Not true</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> Both conditions must be met for this check. WHO names three funding bodies and states that they did not influence content. The Human Reproduction Programme (HRP), co-sponsored by UNDP, UNFPA, UNICEF, WHO and the World Bank and hosted by WHO, sits in the WHO department that initiated the guideline and managed its development; a member of that department contributed substantially to drafting the final document. The maker-pays-for-its-own-guideline rule therefore applies: this was more than financial or administrative support. It does not show that a funder changed a recommendation.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-payer">PDF p. 7</a></li>
@@ -172,17 +394,8 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li><strong>True</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> Four outside reviewers read the final document; the group recorded no opposition.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-review">PDF p. 28</a></li></ul></details></li>
 <li><strong>True</strong> — <em>It gives a plan for keeping the advice up to date.</em> The technical advisory group decides which updates to do first when important new research appears.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-update">PDF p. 58</a></li></ul></details></li></ol>
-
-## The full record
-
-### About this recommendation
-
-<p>World Health Organization · 2025, recommendation 1e · Published 19 June 2025 · International · English. Last search for studies: 24 November 2023 for the commissioned review. WHO considered TAPS2 later.</p><p>This covers pregnant women with sickle-cell disease who meet either condition in the recommendation. The panel did not grade the strength of its advice. Its confidence was low for the effect on painful attacks in the mother and very low for the other results reported.</p><p>Checked by AskRigor on 16 December 2026. Next check by 12 March 2027. </p><p><a href="https://www.who.int/publications/i/item/9789240109124">Original guideline</a></p>
-
-### Every panel member and their reported links
-
-<p>The published summary does not give the payers or dates for some fees. AskRigor could not read individual signed forms in that summary.</p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-update">PDF p. 58</a></li></ul></details></li></ol></section>
+<section><h3>The full record</h3><section><h4>About this recommendation</h4><p>World Health Organization · 2025, recommendation 1e · Published 19 June 2025 · International · English. Last search for studies: 24 November 2023 for the commissioned review. WHO considered TAPS2 later.</p><p>This covers pregnant women with sickle-cell disease who meet either condition in the recommendation. The panel did not grade the strength of its advice. Its confidence was low for the effect on painful attacks in the mother and very low for the other results reported.</p><p>Checked by AskRigor on 23 December 2026. Next check by 12 March 2027. </p><p><a href="https://www.who.int/publications/i/item/9789240109124">Original guideline</a></p></section><section><h4>Every panel member and their reported links</h4><p>The published summary does not give the payers or dates for some fees. AskRigor could not read individual signed forms in that summary.</p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-member-joseph">PDF p. 66</a></li>
 <li><a href="#src-declaration-window">PDF p. 2</a></li></ul></details>
@@ -230,9 +443,9 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li>Bosede Afolabi — paid to the person (money, travel, meals or gifts). Company, organisation or study: Payer not named in this summary. Dates: Declaration summarized in the 2025 edition; transaction date absent.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-chair">PDF p. 59</a></li></ul></details></li>
-<li>The published list of interests says: “Bosede AFOLABI Content expert and end user (obstetrics) Received funding from the TETFund, Nigeria as co-investigator on the PIPSICKLE trial; received an honorarium to speak at a conference (under 2000 USD) The expert was recused from developing recommendations related to the intervention in the PIPSICKLE trial. This declared conflict of interest was not considered significant enough to pose any risk to the guideline development process or to reduce its credibility”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The member’s form says: “received an honorarium to speak at a conference (under 2000 USD)”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li></ul></details></li>
-<li>Conference speaking honorarium.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>AskRigor’s note: Conference speaking honorarium.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li></ul></details></li>
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li></ul></details></li>
@@ -278,9 +491,9 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
 <li>Laure Joseph — paid to the person (money, travel, meals or gifts). Company, organisation or study: Payer not named in this summary. Dates: Declaration summarized in the 2025 edition; transaction date absent.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
-<li>The published list of interests says: “Laure JOSEPH Content expert and end user (haematology) Received honorarium fees for consulting activities and travel to conferences (The honorarium received were under 2000 USD) This declared conflict of interest was not considered significant enough to pose any risk to the guideline development process or to reduce its credibility”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The member’s form says: “Received honorarium fees for consulting activities and travel to conferences”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
-<li>Consulting honoraria and conference travel.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>AskRigor’s note: Consulting honoraria and conference travel.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
@@ -294,7 +507,7 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li><a href="#src-member-odame">PDF p. 66</a></li></ul></details></li></ul></details><details><summary>Eugene Oteng-Ntim — Obstetrics panel member · declared links to National Institute for Health and Care Research · individual form not read in full · payment records not established as complete</summary><ul>
 <li>The member stepped aside from the decision. The record does not say whether the member left the discussion.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></li>
-<li>WHO records withdrawal from developing the transfusion recommendation. Whether he left the discussion as well is unspecified.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>WHO records withdrawal from developing the transfusion recommendation. Whether the member left the discussion as well is unspecified.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></li>
 <li>declared links to National Institute for Health and Care Research · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
@@ -330,11 +543,7 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-pollock">PDF p. 67</a></li></ul></details></li>
 <li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-pollock">PDF p. 67</a></li></ul></details></li></ul></details>
-
-### Who funded the guideline and what did they control?
-
-<ul>
+<li><a href="#src-member-pollock">PDF p. 67</a></li></ul></details></li></ul></details></section><section><h4>Who funded the guideline and what did they control?</h4><ul>
 <li>UNDP/UNFPA/UNICEF/WHO/World Bank human reproduction programme. WHO names three funding bodies and states that they did not influence content. The Human Reproduction Programme (HRP), co-sponsored by UNDP, UNFPA, UNICEF, WHO and the World Bank and hosted by WHO, sits in the WHO department that initiated the guideline and managed its development; a member of that department contributed substantially to drafting the final document. The maker-pays-for-its-own-guideline rule therefore applies: this was more than financial or administrative support. It does not show that a funder changed a recommendation. Gains directly if the advice is followed: No. Could benefit indirectly if the advice is followed: Can&#39;t tell.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-payer">PDF p. 7</a></li>
 <li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
@@ -343,11 +552,7 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li>WHO Global Noncommunicable Diseases Platform. WHO states that the funding bodies did not influence the content. Gains directly if the advice is followed: No. Could benefit indirectly if the advice is followed: Can&#39;t tell.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-payer">PDF p. 7</a></li></ul></details></li>
 <li>United States Agency for International Development. WHO states that the funding bodies did not influence the content. Gains directly if the advice is followed: No. Could benefit indirectly if the advice is followed: Can&#39;t tell.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-payer">PDF p. 7</a></li></ul></details></li></ul>
-
-### What AskRigor was able to check
-
-<ul>
+<li><a href="#src-payer">PDF p. 7</a></li></ul></details></li></ul></section><section><h4>What AskRigor was able to check</h4><ul>
 <li>Who was on the panel — Named roster identified. Annexes 1 and 3 name the group leader, all the members and the community representative. The list does not say who attended each decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-chair">PDF p. 59</a></li>
 <li><a href="#src-member-bey">PDF p. 66</a></li></ul></details></li>
@@ -360,20 +565,12 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li><a href="#src-payer">PDF p. 7</a></li>
 <li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
 <li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
-<li><a href="#src-hrp-department">WHO SRH department overview</a></li></ul></details></li></ul>
-
-### Earlier advice and other links
-
-<ul>
+<li><a href="#src-hrp-department">WHO SRH department overview</a></li></ul></details></li></ul></section><section><h4>Earlier advice and other links</h4><ul>
 <li>World Health Organization — earlier advice established: Can&#39;t tell. WHO cites earlier advice from its African Region supporting a preventive programme. AskRigor could not tell whether it applied to exactly the same group.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-older">PDF p. 34</a></li></ul></details></li>
 <li>AskRigor could not verify the share of each person’s income from clinical work or find a dated public position on this exact question for everyone. The community role listed in the register does not itself show a financial tie.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-bey">PDF p. 66</a></li>
-<li><a href="#src-older">PDF p. 34</a></li></ul></details></li></ul>
-
-### Studies and research summaries
-
-<ul>
+<li><a href="#src-older">PDF p. 34</a></li></ul></details></li></ul></section><section><h4>Studies and research summaries</h4><ul>
 <li>Fonge et al. searched five databases through 24 November 2023. The randomized comparison supported fewer maternal crises; estimates for other critical outcomes were uncertain. Funding came from the UNDP/UNFPA/UNICEF/WHO/World Bank human reproduction programme and the Queenan award. Read the review methods, results, limitations and funding.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-review-search">PDF p. 1</a></li>
 <li><a href="#src-review-fund">PDF p. 1</a></li>
@@ -385,24 +582,13 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li>Oteng-Ntim et al., TAPS2, 2024. This 34-participant UK trial tested feasibility and was too small to establish clinical benefit. The National Institute for Health and Care Research funded it through Research for Patient Benefit. Read recruitment, results, limitations, funding and contributor statements. WHO considered it after the review search.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-trial">PDF p. 35</a></li>
 <li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
-<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></li></ul>
-
-### Gaps in the record
-
-<ul>
+<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></li></ul></section><section><h4>Gaps in the record</h4><ul>
 <li>AskRigor could not find individual signed forms, some dates or some payers. It could not open WHO’s separate explanation of how the panel used the evidence in its IRIS library.</li>
-<li>AskRigor could not match the named trial leader outside the US to a payment record. A US register cannot cover everyone on this international panel.</li></ul>
-
-### When AskRigor checked this page
-
-<ul>
+<li>AskRigor could not match the named trial leader outside the US to a payment record. A US register cannot cover everyone on this international panel.</li></ul></section><section><h4>When AskRigor checked this page</h4><ul>
 <li>12 December 2026 — AskRigor first checked the public advice and selected supporting records.</li>
 <li>12 December 2026 — AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read.</li>
-<li>16 December 2026 — AskRigor checked one cited source on this date, as recorded in the source list. This was not a new check of every panel member or every source.</li></ul>
-
-### Every source
-
-<ul>
+<li>16 December 2026 — AskRigor checked one cited source on this date, as recorded in the source list. This was not a new check of every panel member or every source.</li>
+<li>23 December 2026 — Checked the maker&#39;s identity and the meaning of its recommendation-strength term; this did not repeat the member, payment or study-link checks.</li></ul></section><section><h4>Every source</h4><ul>
 <li id="src-edition"><a href="https://www.who.int/publications/i/item/9789240109124">Issuer catalogue, publication date</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>19 June 2025</q></details></li>
 <li id="src-declaration-window"><a href="https://cdn.who.int/media/docs/default-source/ethics/doi-en-form-blank.pdf#page=2">PDF p. 2</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Within the past 4 years</q></details></li>
 <li id="src-wording"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=33">PDF p. 33</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>consider prophylactic blood transfusion.</q></details></li>
@@ -440,4 +626,7 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li id="src-member-pollock"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=67">PDF p. 67</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Wendy POLLOCK Content expert and end user (obstetrics) None declared Not applicable</q></details></li>
 <li id="src-maker-role"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=6">PDF p. 6, acknowledgements</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Work on the guideline was initiated by the WHO Department of Sexual and Reproductive Health and Research. … Doris Chou of the WHO Department of Sexual and Reproductive Health and Research managed the guideline development process.</q></details></li>
 <li id="src-maker-draft"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=7">PDF p. 7, acknowledgements</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>drafted the Evidence-to-Decision frameworks and the final guideline document with substantial input from Doris Chou</q></details></li>
-<li id="src-hrp-department"><a href="https://www.who.int/teams/sexual-and-reproductive-health-and-research-%28srh%29/about-us">WHO SRH department overview</a> · AskRigor opened the source · Read part of the text · checked 16 December 2026<details><summary>Read quotation</summary>The source says: <q>Including the Human Reproduction Special Programme (HRP)</q></details></li></ul>
+<li id="src-hrp-department"><a href="https://www.who.int/teams/sexual-and-reproductive-health-and-research-%28srh%29/about-us">WHO SRH department overview</a> · AskRigor opened the source · Read part of the text · checked 16 December 2026<details><summary>Read quotation</summary>The source says: <q>Including the Human Reproduction Special Programme (HRP)</q></details></li>
+<li id="src-reader-maker"><a href="https://www.who.int/about">About WHO, who we are</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>WHO is the United Nations agency that connects nations, partners and people to promote health</q></details></li></ul></section></section>
+<p>AskRigor is operated by Mayan Roots LLC. Its <a href="/support/">public support page</a> invites voluntary payments to support development; those payments go to the operator. It does not identify all operating funds.</p>
+</details>

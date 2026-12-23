@@ -28,7 +28,7 @@ Reporting years for this recommendation: Each form asked about current ties and 
 
 - Company founding, set-up or ownership link (JNJ Inc.); direct link. The company reports an AML-directed treatment trial.
 
-- Personal payments related to this advice · from health companies — one panel leader and 12 panel members. By timing (a person can appear more than once): within the reporting years — one panel leader and 11 panel members; after the decision — one panel leader and 7 panel members; outside the reporting years — 3 panel members; whether within reporting years is unknown — 2 panel members. BMS/Celgene: Advisory Board; the FDA label identifies a Celgene azacitidine maintenance product after intensive induction. Daichii: Consulting for Daichii regarding transplant eligibility for AML patients. Abbvie: Speaker. Servier: Ad board. Stemline: Virtual advisory board for Stemline on BPDCN and AML for $2170. AbbVie: AML Real World Evidence (ARC) Initiative Advisory Board Meeting. Abbvie: Honoraria for talk. AbbVie: Consultancy. BMS: Adboard, honoraria. Jazz Pharmaceuticals Canada: The member reported two presentation tours at academic institutions sponsored by a for-profit health company, with honoraria, travel support and meals. He said the talks were the same as those he had given for teaching at his own institution and that he did not refer to the company’s products. Jazz Pharmaceutical: Consultant/speaker’s bureau.
+- Personal payments related to this advice · from health companies — one panel leader and 12 panel members. By timing (a person can appear more than once): within the reporting years — one panel leader and 11 panel members; after the decision — one panel leader and 7 panel members; outside the reporting years — 3 panel members; whether within reporting years is unknown — 2 panel members. BMS/Celgene: Advisory Board; the FDA label identifies a Celgene azacitidine maintenance product after intensive induction. Daichii: Consulting for Daichii regarding transplant eligibility for AML patients. Abbvie: Speaker. Servier: Ad board. Stemline: Virtual advisory board for Stemline on BPDCN and AML for $2170. AbbVie: AML Real World Evidence (ARC) Initiative Advisory Board Meeting. Abbvie: Honoraria for talk. AbbVie: Consultancy. BMS: Adboard, honoraria. Jazz Pharmaceuticals Canada: The member reported two presentation tours at academic institutions sponsored by a for-profit health company, with honoraria, travel support and meals. The member said the talks were the same as those given for teaching at the member’s institution, without reference to the company’s products. Jazz Pharmaceutical: Consultant/speaker’s bureau.
 
 - Personal payments related to this advice · payer type unknown · within the reporting years — one panel member. Catalyst Medical Education, LLC: Honorarium for AML CME activity.
 
@@ -53,6 +53,8 @@ Reporting years for this recommendation: Each form asked about current ties and 
 - Not published by the guideline maker: Forms sometimes do not specify goods versus cash, product or research topic.
 
 - Not checked by AskRigor or could not be opened: AskRigor read all 21 forms. A German company report refused access; Italian reports, foreign payments, research and ownership records and study roles were only partly checked.
+
+- Not checked by AskRigor or could not be opened: AskRigor found the updated edition and when the study search ended. It did not confirm a scheduled check or a record of monitoring this particular advice for new evidence.
 
 - The records checked do not establish indirect benefit for American Society of Hematology.
 
@@ -122,13 +124,15 @@ Reporting years for this recommendation: The May 2021 forms ask about ties at th
 
 - The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group.
 
-- Guideline funder: American Society of Hematology. ASH is a nonprofit medical specialty society; AskRigor found no direct financial gain if the advice is followed. ASH funded the original guideline and composed its panel. The 2025 summary records final approval of the recommendations by ASH committees. Under the same rule used for self-funded guidelines, panel formation and final approval are more than financial support. This does not show that ASH changed a recommendation.
+- Guideline funder: American Society of Hematology. ASH is a nonprofit medical specialty society; AskRigor found no financial gain from following the advice . ASH funded the original guideline and composed its panel. The 2025 summary records final approval of the recommendations by ASH committees. Under the same rule used for self-funded guidelines, panel formation and final approval are more than financial support. This does not show that ASH changed a recommendation.
 
 **What could not be checked**
 
 - Not published by the guideline maker: The panel forms span several decision and update dates.
 
 - Not checked by AskRigor or could not be opened: The Dutch and Swiss registers no longer supplied records covering the decision period. US research and ownership payment records, early 2025, payments in other countries and trial roles were not all checked.
+
+- Not checked by AskRigor or could not be opened: The panel lists three patient representatives and says each patient’s circumstances matter. AskRigor could not confirm what research it used about patients’ preferences.
 
 - The records checked do not establish indirect benefit for American Society of Hematology.
 
@@ -188,6 +192,18 @@ Reporting years for this recommendation: AskRigor could not read individual BMJ 
 
 - Not checked by AskRigor or could not be opened: AskRigor could not obtain dated forms, corrected review, full CADILLAC trial report or complete named roster. Register matches and study roles were not all established.
 
+- Not checked by AskRigor or could not be opened: The editors describe their assessment and say members filed forms. AskRigor could not find individual forms showing which ties and dates they covered.
+
+- Not published by the guideline maker: The guideline reports 22 votes but the published group sizes add up to 21.
+
+- Not checked by AskRigor or could not be opened: AskRigor could not identify everyone responsible for the decision or who was excluded.
+
+- Not published by the guideline maker: The publisher says Horizon Europe paid for the work and MAGIC helped with research methods. It does not say which decisions the funder controlled.
+
+- Not checked by AskRigor or could not be opened: The guideline reports the vote count: 13 against and 9 for. AskRigor could not confirm whether outside experts reviewed the advice or how the panel handled their comments.
+
+- Not checked by AskRigor or could not be opened: The guideline describes how the makers watch for new evidence. PubMed lists a later correction to the review. AskRigor could not read the details or tell whether the panel checked its advice again.
+
 - The records checked do not establish direct or indirect benefit for European Union, Horizon Europe.
 
 - Incomplete evidence about who was on the panel, payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.
@@ -196,7 +212,7 @@ Reporting years for this recommendation: AskRigor could not read individual BMJ 
 
 **What the records show:** No related link found among 1 identified member | **How complete the records are:** Records incomplete — gaps: the guideline maker; AskRigor
 
-Not published by the guideline maker: The report names 22 votes and accounts for 21 people by role, but does not name all voters. Not checked by AskRigor or could not be opened: AskRigor could not obtain dated forms, corrected review, full CADILLAC trial report or complete named roster. Register matches and study roles were not all established. The records checked do not establish direct or indirect benefit for European Union, Horizon Europe.
+Not published by the guideline maker: The report names 22 votes and accounts for 21 people by role, but does not name all voters. Not checked by AskRigor or could not be opened: AskRigor could not obtain dated forms, corrected review, full CADILLAC trial report or complete named roster. Register matches and study roles were not all established. Not checked by AskRigor or could not be opened: The editors describe their assessment and say members filed forms. AskRigor could not find individual forms showing which ties and dates they covered. Not published by the guideline maker: The guideline reports 22 votes but the published group sizes add up to 21. Not checked by AskRigor or could not be opened: AskRigor could not identify everyone responsible for the decision or who was excluded. Not published by the guideline maker: The publisher says Horizon Europe paid for the work and MAGIC helped with research methods. It does not say which decisions the funder controlled. Not checked by AskRigor or could not be opened: The guideline reports the vote count: 13 against and 9 for. AskRigor could not confirm whether outside experts reviewed the advice or how the panel handled their comments. Not checked by AskRigor or could not be opened: The guideline describes how the makers watch for new evidence. PubMed lists a later correction to the review. AskRigor could not read the details or tell whether the panel checked its advice again. The records checked do not establish direct or indirect benefit for European Union, Horizon Europe.
 
 **Earlier positions**
 
@@ -237,6 +253,16 @@ Reporting years for this recommendation: The archived summaries do not say when 
 - Not published by the guideline maker: The public summaries do not give payment dates or reporting periods for everyone.
 
 - Not checked by AskRigor or could not be opened: AskRigor did not obtain individual participation records or exact form dates, cover every payment register or verify all study roles or funder benefit.
+
+- Not checked by AskRigor or could not be opened: The forms name people and distinguish payments to them from payments to their institutions. AskRigor could not establish the dates and years covered for all 22.
+
+- Not checked by AskRigor or could not be opened: The guideline says how much agreement the panel needed. AskRigor could not find a list of who attended or stepped aside for this decision.
+
+- Not published by the guideline maker: The source for the voting rule does not identify outside reviewers or objections.
+
+- Not checked by AskRigor or could not be opened: The publisher’s responses page was not reached.
+
+- Not checked by AskRigor or could not be opened: AskRigor found when the review ended. It could not confirm a new search or a timetable from the publisher after the first edition.
 
 - The records checked do not establish direct or indirect benefit for Chronic Pain Centre of Excellence for Canadian Veterans.
 
@@ -294,9 +320,7 @@ Reporting years for this recommendation: Members were asked for forms when they 
 
 - Company founding, set-up or ownership link (University spinoff concerning AI in endoscopy); direct link. The declaration identifies the proposed company’s health field. The university research profile lists related colonoscopy AI research, but did not identify the spinoff or its product or establish a personal stake. Counted because the declaration does not rule out an overlap.
 
-- Personal payments related to this advice · from health companies · assumed within the reporting years (dates not published) — 2 panel members. Medtronic, Olympus, Cosmo IMD and Odin Vision: Consultancy fees. Medtronic’s 2021 announcement identifies GI Genius as a computer-aided detection device for colorectal polyps, the subject of this advice. The cited 2024 review was not checked for individual products in an official full-text source. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer. Fujifilm, Pentax, Medtronic and Norgine, among others: Speaker and consultancy fees; research grants are also listed but their recipient is not specified. Medtronic’s 2021 announcement identifies GI Genius as a computer-aided detection device for colorectal polyps, the subject of this advice. The cited 2024 review was not checked for individual products in an official full-text source. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer.
-
-- Personal payments whose relevance to this advice is unknown · from health companies · assumed within the reporting years (dates not published) — one panel member. Olympus and Mayoli: Speaking fees; the same statement identifies consulting through her hospital as a separate relationship.
+- Personal payments related to this advice · from health companies · assumed within the reporting years (dates not published) — 3 panel members. Medtronic, Olympus, Cosmo IMD and Odin Vision: Consultancy fees. Medtronic’s 2021 announcement identifies GI Genius as a computer-aided detection device for colorectal polyps, the subject of this advice. The cited 2024 review was not checked for individual products in an official full-text source. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer. Fujifilm, Pentax, Medtronic and Norgine, among others: Speaker and consultancy fees; research grants are also listed but their recipient is not specified. Medtronic’s 2021 announcement identifies GI Genius as a computer-aided detection device for colorectal polyps, the subject of this advice. The cited 2024 review was not checked for individual products in an official full-text source. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer. Olympus and Mayoli: Speaking fees; the same statement identifies consulting through the member’s hospital as a separate relationship.
 
 - Other reported links related to this advice · whether within reporting years is unknown — one panel member. Research Council of Norway and other funders identified by NordICC: Principal investigator of the NordICC screening trial. It supplied baseline effects for the model used in this recommendation; it did not randomise CADe versus no CADe.
 
@@ -308,9 +332,19 @@ Reporting years for this recommendation: Members were asked for forms when they 
 
 - Not checked by AskRigor or could not be opened: AskRigor did not obtain individual forms, a dated recruitment form or every role in studies used directly. It could not identify a US physician to match against the US payment register.
 
+- Not checked by AskRigor or could not be opened: The statement names all 23 authors as members and identifies several people who received fees. AskRigor could not find their dated forms, the years they were asked about or the name of the person leading the project.
+
+- Not published by the guideline maker: All members discussed the evidence on 17 December. The next day 19 votes were recorded, with 13 for and six against. The three without voting rights and the nonvoter were not identified by name.
+
+- Not published by the guideline maker: The statement says which research was shared and who asked for the panel. It does not say who paid for or controlled the ESGE statement itself.
+
+- Not published by the guideline maker: The statement gives reasons from both sides of the vote. It does not say whether outsiders reviewed it or how the panel handled any objections from them.
+
+- Not published by the guideline maker: This statement replaces the 2022 advice. It promises future advice for other uses. It gives neither a date for checking this screening advice again nor a clear reason that would prompt a check.
+
 - The records do not identify the funder or who led the panel.
 
-- The records list other reported links, personal payments, and other reported funding or payment records for 3 panel members but do not establish whether they relate to this advice.
+- The records list other reported links and other reported funding or payment records for 3 panel members but do not establish whether they relate to this advice.
 
 - Incomplete evidence about payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.
 
@@ -318,7 +352,7 @@ Reporting years for this recommendation: Members were asked for forms when they 
 
 **What the records show:** Step 2 · Direct link involving a panel member | **How complete the records are:** Records incomplete — gaps: the guideline maker; AskRigor
 
-2 members with qualifying personal payments from health companies count for this step. Known related personal payment records from health companies: 2 people; 2 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Counting each person once gives 2 distinct people with direct links. Qualifying company founding, set-up or ownership links: 1 person. 2 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.
+3 members with qualifying personal payments from health companies count for this step. Known related personal payment records from health companies: 3 people; 3 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Counting each person once gives 3 distinct people with direct links. Qualifying company founding, set-up or ownership links: 1 person. 3 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.
 
 **Assumptions for this step**
 
@@ -327,6 +361,8 @@ Reporting years for this recommendation: Members were asked for forms when they 
 - a panel member — Fujifilm, Pentax, Medtronic and Norgine, among others: counted because the dates were not published.
 
 - a panel member — University spinoff concerning AI in endoscopy: counted because the dates were not published; counted because the declaration does not rule out an overlap.
+
+- a panel member — Olympus and Mayoli: counted because the dates were not published.
 
 - Without those links: Link found, not placed, these links would remain recorded but could not set a step on the available evidence: a panel member — Research Council of Norway and other funders identified by NordICC; a panel member — Medtronic, Olympus, Cosmo IMD and Odin Vision; a panel member — Fujifilm, Pentax, Medtronic and Norgine, among others; a panel member — University spinoff concerning AI in endoscopy; a panel member — Olympus and Mayoli; a panel member — Olympus and Fujifilm; a panel member — Olympus, Pentax, Medtronic, Motus GI, ERGO GI and ERBE.
 
@@ -376,6 +412,18 @@ Reporting years for this recommendation: Members reported ties from the 12 month
 
 - Not checked by AskRigor or could not be opened: AskRigor did not read every individual form in full. It searched Disclosure UK but did not cover every payment or study role.
 
+- Not checked by AskRigor or could not be opened: Both conditions must be met for this check. NICE paid for the review. AskRigor could not find a full account of who developed the guideline and who had final approval.
+
+- Not checked by AskRigor or could not be opened: The committee discusses how well the tools separate people at higher and lower risk, the resources they take and how useful they are in care. It could not establish how many injuries use of the tools would change or the burden of putting people in the wrong risk group.
+
+- Not checked by AskRigor or could not be opened: The list includes patients and carers. AskRigor could not tell how their views changed this advice.
+
+- Not published by the guideline maker: NICE required one member to withdraw from the decision. It does not say who else could vote or whether a vote took place.
+
+- Not checked by AskRigor or could not be opened: The guideline describes the consultation. AskRigor could not find who gave final agreement to recommendation 1.1.1 or whether anyone disagreed.
+
+- Not checked by AskRigor or could not be opened: The edition and search dates are public. AskRigor could not find a date for the next review of the research.
+
 - The records checked do not establish direct or indirect benefit for National Institute for Health and Care Excellence.
 
 - Incomplete evidence about payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.
@@ -412,7 +460,7 @@ Reporting years for this recommendation: Members reported ties from the 12 month
 
 - Company founding, set-up or ownership link (Unnamed consultancy specialising in commercialisation and marketing of innovative medical devices); indirect link. The maker’s register states that the consultancy did no work for respiratory-related products or companies from its formation. This is evidence of a different field, so the ownership is an indirect link. The declaration does not mention virtual-ward or home-monitoring technology. NICE classed it as Specific and let the member participate.
 
-- Study roles related to this advice — one panel member. Study sponsors listed in evidence review B: Contributed substantially to the early-discharge trial’s initial study concept and data acquisition. NICE included the study and excluded him from drafting these recommendations.
+- Study roles related to this advice — one panel member. Study sponsors listed in evidence review B: Contributed substantially to the early-discharge trial’s initial study concept and data acquisition. NICE included the study and excluded the member from drafting these recommendations.
 
 - Workplace funding or support unrelated to this advice · within the reporting years — one panel member. Pfizer: University of Bristol research contract on vaccine-preventable lower respiratory illness. The record says Hay received no personal payments.
 
@@ -425,6 +473,14 @@ Reporting years for this recommendation: Members reported ties from the 12 month
 - Not published by the guideline maker: The public interests list summarises the forms; some application dates and participation are not stated.
 
 - Not checked by AskRigor or could not be opened: AskRigor did not read every individual form in full. It searched Disclosure UK but did not cover every payment or study role.
+
+- Not checked by AskRigor or could not be opened: Both conditions must be met for this check. NICE paid for the review. AskRigor could not find a full account of who developed the guideline and who had final approval.
+
+- Not checked by AskRigor or could not be opened: The record says who was excluded from writing the advice. That does not tell us who decided on the final wording or who stepped aside from the discussion.
+
+- Not published by the guideline maker: The committee considered comments from interested groups. The meeting record does not name everyone who made the final decision on this advice or say whether anyone disagreed.
+
+- Not checked by AskRigor or could not be opened: The edition and review date are public. AskRigor could not find a date for repeating the review.
 
 - The records checked do not establish direct or indirect benefit for National Institute for Health and Care Excellence.
 
@@ -478,6 +534,16 @@ Reporting years for this recommendation: The forms asked about the 36 months bef
 
 - Not checked by AskRigor or could not be opened: AskRigor could not open the JAMA article to look for individual journal forms; it reached the Task Force-hosted statement and review. It did not match every member against the people who ran or funded the studies, and did not recover an earlier topic-specific ballot or recusal list. AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all 17 members listed on this page.
 
+- Not checked by AskRigor or could not be opened: The panel considered public comments. AskRigor could not tell who spoke for the people affected by this question or which priorities they were asked about. AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all 17 members listed on this page.
+
+- Not published by the guideline maker: The statement names the panel. It does not give every form date, every person’s interests or how every interest was handled.
+
+- Not checked by AskRigor or could not be opened: The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice. AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all 17 members listed on this page.
+
+- Not checked by AskRigor or could not be opened: The statement explains how public comments changed the draft. AskRigor could not tell who was eligible to decide on this advice or whether anyone disagreed. AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all 17 members listed on this page.
+
+- Not published by the guideline maker: The edition and the date when the evidence was checked for changes are public. The Task Force usually updates its advice every five years. That gives no date for the next review of this edition.
+
 - The records checked do not establish indirect benefit for Agency for Healthcare Research and Quality (AHRQ).
 
 - Incomplete evidence about payments and reporting years, roles in the studies used, and other links to this subject.
@@ -486,7 +552,7 @@ Reporting years for this recommendation: The forms asked about the 36 months bef
 
 **What the records show:** Link found, not placed | **How complete the records are:** Records incomplete — gaps: the guideline maker; AskRigor
 
-Not published by the guideline maker: The Task Force-hosted statement and review do not give all the form dates or identify who voted on this particular decision. Not checked by AskRigor or could not be opened: AskRigor could not open the JAMA article to look for individual journal forms; it reached the Task Force-hosted statement and review. It did not match every member against the people who ran or funded the studies, and did not recover an earlier topic-specific ballot or recusal list. AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all 17 members listed on this page. The records checked do not establish indirect benefit for Agency for Healthcare Research and Quality (AHRQ).
+Not published by the guideline maker: The Task Force-hosted statement and review do not give all the form dates or identify who voted on this particular decision. Not checked by AskRigor or could not be opened: AskRigor could not open the JAMA article to look for individual journal forms; it reached the Task Force-hosted statement and review. It did not match every member against the people who ran or funded the studies, and did not recover an earlier topic-specific ballot or recusal list. AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all 17 members listed on this page. Not checked by AskRigor or could not be opened: The panel considered public comments. AskRigor could not tell who spoke for the people affected by this question or which priorities they were asked about. AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all 17 members listed on this page. Not published by the guideline maker: The statement names the panel. It does not give every form date, every person’s interests or how every interest was handled. Not checked by AskRigor or could not be opened: The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice. AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all 17 members listed on this page. Not checked by AskRigor or could not be opened: The statement explains how public comments changed the draft. AskRigor could not tell who was eligible to decide on this advice or whether anyone disagreed. AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all 17 members listed on this page. Not published by the guideline maker: The edition and the date when the evidence was checked for changes are public. The Task Force usually updates its advice every five years. That gives no date for the next review of this edition. The records checked do not establish indirect benefit for Agency for Healthcare Research and Quality (AHRQ).
 
 - a panel member — Abbott Laboratories: could set step 3 if the missing facts are established.
 
@@ -516,7 +582,7 @@ Reporting years for this recommendation: The forms asked about the 36 months bef
 
 **Links the records show**
 
-- Other reported links related to this advice · assumed within the reporting years (dates not published) — one panel member. Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists: The two disclosed chair offices involved development of practice guidelines related to osteoporosis. These are related society offices, not a personal payment or a study role; PubMed lists him alongside two other named contributors to the 2021 ACOG guideline, but does not expressly identify his writing-team role.
+- Other reported links related to this advice · assumed within the reporting years (dates not published) — one panel member. Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists: The two disclosed chair offices involved development of practice guidelines related to osteoporosis. These are related society offices, not a personal payment or a study role; PubMed lists the member alongside two other named contributors to the 2021 ACOG guideline, but does not expressly identify the member’s writing-team role.
 
 - Personal payments unrelated to this advice · from health companies · whether within reporting years is unknown — 2 panel members. Novo Nordisk Inc: CMS reports food and beverage, $14.82 for Ozempic. The listed product is a diabetes medicine, outside this screening question. Janssen Pharmaceuticals, Inc: CMS reports food and beverage, $18.10 for XARELTO. The listed product is an anticoagulant, outside this screening question.
 
@@ -530,7 +596,21 @@ Reporting years for this recommendation: The forms asked about the 36 months bef
 
 - Not published by the guideline maker: The Task Force-hosted statement and review do not give all the form dates or identify who voted on this particular decision.
 
-- Not checked by AskRigor or could not be opened: AskRigor could not open the JAMA article to look for individual journal forms; it reached the Task Force-hosted statement and review. It did not match every member against the people who ran or funded the studies, and did not recover an earlier topic-specific ballot or recusal list. AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all 18 members listed on this page.
+- Not checked by AskRigor or could not be opened: AskRigor did not obtain the members’ individual journal forms. The earlier check did not open the JAMA article; the error or access barrier was not logged. On 23 December the article, DOI, abstract, minimal-page and PubMed routes returned public article text or index material; the article reports a summary and links to the Task Force disclosure policy, not the individual forms in the text reached. AskRigor still did not obtain individual forms, match every member against the people who ran or funded the studies, or recover an earlier topic-specific ballot or recusal list. AskRigor searched for 11 of 18 members; the register does not cover 2 in their recorded roles; 5 were not searched.
+
+- Not checked by AskRigor or could not be opened: The panel considered public comments. AskRigor could not tell who spoke for the people affected by this question or which priorities they were asked about. AskRigor searched for 11 of 18 members; the register does not cover 2 in their recorded roles; 5 were not searched.
+
+- Not published by the guideline maker: The statement names the panel. It does not give every form date, every person’s interests or how every interest was handled.
+
+- Not checked by AskRigor or could not be opened: The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice. AskRigor searched for 11 of 18 members; the register does not cover 2 in their recorded roles; 5 were not searched.
+
+- Not checked by AskRigor or could not be opened: The statement explains how public comments changed the draft. AskRigor could not tell who was eligible to decide on this advice or whether anyone disagreed. AskRigor searched for 11 of 18 members; the register does not cover 2 in their recorded roles; 5 were not searched.
+
+- Not published by the guideline maker: The edition and the date when the evidence was checked for changes are public. The Task Force usually updates its advice every five years. That gives no date for the next review of this edition.
+
+- Outside public payment register coverage: The CMS register does not cover the two listed members in the recorded roles of clinical psychologist and registered nurse.
+
+- Not checked by AskRigor or could not be opened: The stored search identifiers omit five listed physicians. The search was for 2020–2025 general payments, research and ownership; it cannot establish completeness for any individual reporting window. AskRigor searched for 11 of 18 members; the register does not cover 2 in their recorded roles; 5 were not searched.
 
 - The records checked do not establish indirect benefit for Agency for Healthcare Research and Quality (AHRQ).
 
@@ -538,7 +618,7 @@ Reporting years for this recommendation: The forms asked about the 36 months bef
 
 - Decision participation: The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice.
 
-**What the records show:** Step 3 · Indirect link involving a member or funder | **How complete the records are:** Records incomplete — gaps: the guideline maker; AskRigor
+**What the records show:** Step 3 · Indirect link involving a member or funder | **How complete the records are:** Records incomplete — gaps: the guideline maker; AskRigor; outside public payment register coverage
 
 One panel member has an indirect link. The record does not show whether the member joined the discussion or the decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Indirect links: 1 person; 1 counts for this step because they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.
 
@@ -552,7 +632,7 @@ One panel member has an indirect link. The record does not show whether the memb
 
 - 0 members with an established earlier position; 1 possible earlier guideline role could not be confirmed. No leader with an established earlier position. [Source](<uspstf-osteoporosis-age-65-2025.md#src-chelmow>) [Source](<uspstf-osteoporosis-age-65-2025.md#src-chelmow-acog-2021>) [Source](<uspstf-osteoporosis-age-65-2025.md#src-chelmow-acog-authors>) [Source](<uspstf-osteoporosis-age-65-2025.md#src-acog-screening-2021>)
 
-- a panel member — possible earlier guideline role, not confirmed. PubMed lists a panel member alongside Catherine T Witkop and JoAnn V Pinkerton on the 2021 ACOG guideline. Its summary describes a writing team including two obstetrics and gynecology specialists, but the official record checked does not expressly identify him as a member of the writing team. USPSTF records its screening recommendation at age 65. [Source](<uspstf-osteoporosis-age-65-2025.md#src-chelmow>) [Source](<uspstf-osteoporosis-age-65-2025.md#src-chelmow-acog-2021>) [Source](<uspstf-osteoporosis-age-65-2025.md#src-chelmow-acog-authors>) [Source](<uspstf-osteoporosis-age-65-2025.md#src-acog-screening-2021>)
+- a panel member — possible earlier guideline role, not confirmed. PubMed lists a panel member alongside Catherine T Witkop and JoAnn V Pinkerton on the 2021 ACOG guideline. Its summary describes a writing team including two obstetrics and gynecology specialists, but the official record checked does not expressly identify the member as part of the writing team. USPSTF records its screening recommendation at age 65. [Source](<uspstf-osteoporosis-age-65-2025.md#src-chelmow>) [Source](<uspstf-osteoporosis-age-65-2025.md#src-chelmow-acog-2021>) [Source](<uspstf-osteoporosis-age-65-2025.md#src-chelmow-acog-authors>) [Source](<uspstf-osteoporosis-age-65-2025.md#src-acog-screening-2021>)
 
 - US Preventive Services Task Force — earlier recommendation, same direction. The 2018 statement included this recommendation for the selected population. [Source](<uspstf-osteoporosis-age-65-2025.md#src-prior>)
 
@@ -574,7 +654,7 @@ Reporting years for this recommendation: WHO’s standard form asks about pay an
 
 **Links the records show**
 
-- Workplace funding or support whose relevance to this advice is unknown · assumed within the reporting years (dates not published) — one panel member. Innova, CSL Seqirus, Aviva and DAM Health: Funding to The Pandemic Institute, of which he was unpaid director.
+- Workplace funding or support whose relevance to this advice is unknown · assumed within the reporting years (dates not published) — one panel member. Innova, CSL Seqirus, Aviva and DAM Health: Funding to The Pandemic Institute, of which the member was unpaid director.
 
 - Personal payments unrelated to this advice · from health companies · outside the reporting years — one panel member. GSK: Ebola vaccine programme advice.
 
@@ -591,6 +671,18 @@ Reporting years for this recommendation: WHO’s standard form asks about pay an
 - Not checked by AskRigor or could not be opened: AskRigor could not open WHO IRIS; it read a copy and the NCBI interest list. It did not recover individual forms, ballots, all payment and study links or the funder’s powers. Coverage by payment registers for members outside US jurisdiction was not established.
 
 - Outside public payment register coverage: The US public payment register does not cover members outside its jurisdiction. This does not establish the absence of a register in another country.
+
+- Not checked by AskRigor or could not be opened: The supporting recommendation names the studies. AskRigor did not verify when the search ended.
+
+- Not published by the guideline maker: WHO published a summary. It does not show when every payment was made or how each relates to this test.
+
+- Not checked by AskRigor or could not be opened: Only members of the group that wrote the guideline could vote. AskRigor could not tell who took part in this decision, how they voted or what agreement they reached.
+
+- Not checked by AskRigor or could not be opened: Both conditions must be met for this check. The guideline names one funder. AskRigor could not tell what the funder had the right to decide.
+
+- Not checked by AskRigor or could not be opened: WHO says it sent the advice to outsiders for comments. AskRigor could not verify whether anyone objected to the Gram stain advice or how the panel handled any objections.
+
+- Not checked by AskRigor or could not be opened: The guideline says what would prompt an update. AskRigor could not tell when the search for studies of the test ended.
 
 - The records checked do not establish direct or indirect benefit for French Ministry for Europe and Foreign Affairs.
 
@@ -651,6 +743,10 @@ Reporting years for this recommendation: WHO’s standard form asks about pay an
 - Not checked by AskRigor or could not be opened: AskRigor could not obtain individual forms or open the evidence-to-decision explanation; it did not match the trial leader to a payment register or verify every other investigator’s links. Coverage by payment registers for members outside US jurisdiction was not established.
 
 - Outside public payment register coverage: The US public payment register does not cover members outside its jurisdiction. This does not establish the absence of a register in another country.
+
+- Not published by the guideline maker: One payer is unnamed and some fees have no dates. That leaves AskRigor unable to classify the ties of every panel member.
+
+- Not checked by AskRigor or could not be opened: The guideline names someone who stepped aside. AskRigor could not tell whether that included the discussion or exactly who attended the decision.
 
 - The records checked do not establish indirect benefit for UNDP/UNFPA/UNICEF/WHO/World Bank human reproduction programme.
 

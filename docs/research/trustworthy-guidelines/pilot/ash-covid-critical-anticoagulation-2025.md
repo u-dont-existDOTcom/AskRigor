@@ -1,19 +1,41 @@
 # Blood thinner doses for people critically ill with COVID-19
 
-## What the guideline says
+## In short
 
-The American Society of Hematology suggests a preventive dose of blood thinner over an intermediate dose for people critically ill with COVID-19 who have no suspected or confirmed clot in a vein or other reason to take a blood thinner.
-
-> The ASH guideline panel suggests using prophylactic-intensity over intermediate-intensity anticoagulation for patients with COVID-19–related critical illness who do not have suspected or confirmed VTE or another indication for anticoagulation (conditional recommendation based on very low certainty in the evidence about effects ⊕○○○).
-
-\[Anticoagulation means blood thinning. VTE means a blood clot in a vein. The panel calls its advice conditional and says it has very little confidence in the evidence.\]
-
-<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-wording">PDF p. 6</a></li></ul></details>
-
-## What did AskRigor check?
-
-<p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A personal ownership stake in a health company also counts for the first check. A missing record does not show that no one was paid.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision, unless a dated record, the statement’s own window, or a mandatory register covering the member and that link throughout the reporting years clears it. A link found only in an outside record needs evidence that it existed during those years; even a dated register payment remains unplaced when the reporting years are unknown. A role that has a date or is known only from outside records needs evidence of that same overlap. A role running or funding a study used as direct evidence is checked separately: it must not begin after the decision.</p><p>Broadcast and social media are not searched.</p><p>Reporting years for this recommendation: The May 2021 forms ask about ties at the time of declaration and in the previous 24 months. They also ask for updates while people serve. For recommendation 1a, the cutoff is 7 April 2021.</p><details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<p>4 of 22 listed panel members had records of personal payments or fees about this advice; 3 members took part in discussion; 3 members took part in the decision; individual participation was not fully established.<details class="guideline-sources"><summary>Sources (29)</summary><ul>
+<li><a href="#src-may-roster-6">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-6">Participant form, PDF p. 93</a></li>
+<li><a href="#src-form-16-92-7">ASH participant declaration, PDF p. 92</a></li>
+<li><a href="#src-may-date-6">Participant form, PDF p. 105</a></li>
+<li><a href="#src-register-6-2019">CMS general payments, 2019, David Diuguid (includes payment record numbers)</a></li>
+<li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li>
+<li><a href="#src-archive-2018-549089303">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549089303; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-549450977">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549450977; professional payment fields projected from the row</a></li>
+<li><a href="#src-may-roster-8">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-8">Participant form, PDF p. 122</a></li>
+<li><a href="#src-may-date-8">Participant form, PDF p. 134</a></li>
+<li><a href="#src-acknowledged-panel">Executive summary, PDF p. 11</a></li>
+<li><a href="#src-form-21-126-1">ASH participant declaration, PDF p. 126</a></li>
+<li><a href="#src-form-21-127-1">ASH participant declaration, PDF p. 127</a></li>
+<li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
+<li><a href="#src-form-16-233-7">ASH participant declaration, PDF p. 233</a></li>
+<li><a href="#src-may-date-15">Participant form, PDF p. 241</a></li>
+<li><a href="#src-form-21-231-9">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-form-21-231-10">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-archive-2018-549356217">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549356217; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-610376491">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 610376491; professional payment fields projected from the row</a></li>
+<li><a href="#src-may-roster-17">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-17">Participant form, PDF p. 259</a></li>
+<li><a href="#src-form-16-274-7">ASH participant declaration, PDF p. 274</a></li>
+<li><a href="#src-may-date-17">Participant form, PDF p. 272</a></li>
+<li><a href="#src-dated-siegal">Participant form, PDF p. 252</a></li>
+<li><a href="#src-form-21-264-1">ASH participant declaration, PDF p. 264</a></li>
+<li><a href="#src-form-16-307-6">ASH participant declaration, PDF p. 307</a></li></ul></details></p><p>The records are incomplete; gaps concern American Society of Hematology’s published records and AskRigor’s checking.<details class="guideline-sources"><summary>Sources (19)</summary><ul>
+<li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-roster-16">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-acknowledged-panel">Executive summary, PDF p. 11</a></li>
 <li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
 <li><a href="#src-may-form-8">Participant form, PDF p. 122</a></li>
@@ -21,11 +43,982 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-swiss-retention">Key figures by company and calendar year</a></li>
 <li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li>
-<li><a href="#src-form-16-307-5">ASH participant declaration, PDF p. 307</a></li></ul></details>
+<li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
+<li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
+<li><a href="#src-payer">PDF p. 5</a></li>
+<li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
+<li><a href="#src-trials">PDF p. 6</a></li>
+<li><a href="#src-values">PDF p. 3</a></li>
+<li><a href="#src-may-roster-18">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-roster-20">May 2021 panel roster, PDF p. 1</a></li></ul></details></p>
 
-## Earlier positions
+## What the guideline says
+
+<p>American Society of Hematology is a professional society for clinicians and researchers who work on blood diseases.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-reader-maker">About ASH, Who We Are</a></li></ul></details></p><p>The American Society of Hematology suggests a preventive dose of blood thinner over an intermediate dose for people critically ill with COVID-19 who have no suspected or confirmed clot in a vein or other reason to take a blood thinner.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-wording">PDF p. 6</a></li></ul></details></p><p>The maker’s strength term: Conditional. Different choices may suit different patients, depending on their priorities.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-reader-strength">Interpretation of strong and conditional recommendations, p. 4</a></li></ul></details></p><p>The maker’s certainty: Very low.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-wording">PDF p. 6</a></li></ul></details></p>
+
+## What AskRigor checked
 
 <ul>
+<li>22 of 22 listed individual declarations were read in full.<details class="guideline-sources"><summary>Sources (85)</summary><ul>
+<li><a href="#src-may-roster-0">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-0">Participant form, PDF p. 2</a></li>
+<li><a href="#src-form-16-19-7">ASH participant declaration, PDF p. 19</a></li>
+<li><a href="#src-may-date-0">Participant form, PDF p. 14</a></li>
+<li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-1">Participant form, PDF p. 17</a></li>
+<li><a href="#src-may-date-1">Participant form, PDF p. 29</a></li>
+<li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-2">Participant form, PDF p. 32</a></li>
+<li><a href="#src-form-16-38-7">ASH participant declaration, PDF p. 38</a></li>
+<li><a href="#src-may-date-2">Participant form, PDF p. 44</a></li>
+<li><a href="#src-may-roster-3">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-3">Participant form, PDF p. 47</a></li>
+<li><a href="#src-form-16-58-7">ASH participant declaration, PDF p. 58</a></li>
+<li><a href="#src-may-date-3">Participant form, PDF p. 60</a></li>
+<li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
+<li><a href="#src-may-date-4">Participant form, PDF p. 75</a></li>
+<li><a href="#src-acknowledged-panel">Executive summary, PDF p. 11</a></li>
+<li><a href="#src-may-roster-5">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-5">Participant form, PDF p. 78</a></li>
+<li><a href="#src-form-16-75-7">ASH participant declaration, PDF p. 75</a></li>
+<li><a href="#src-may-date-5">Participant form, PDF p. 90</a></li>
+<li><a href="#src-may-roster-6">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-6">Participant form, PDF p. 93</a></li>
+<li><a href="#src-form-16-92-7">ASH participant declaration, PDF p. 92</a></li>
+<li><a href="#src-may-date-6">Participant form, PDF p. 105</a></li>
+<li><a href="#src-may-roster-7">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-7">Participant form, PDF p. 108</a></li>
+<li><a href="#src-form-16-109-7">ASH participant declaration, PDF p. 109</a></li>
+<li><a href="#src-may-date-7">Participant form, PDF p. 120</a></li>
+<li><a href="#src-may-roster-8">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-8">Participant form, PDF p. 122</a></li>
+<li><a href="#src-may-date-8">Participant form, PDF p. 134</a></li>
+<li><a href="#src-may-roster-9">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-9">Participant form, PDF p. 136</a></li>
+<li><a href="#src-form-16-127-7">ASH participant declaration, PDF p. 127</a></li>
+<li><a href="#src-may-date-9">Participant form, PDF p. 148</a></li>
+<li><a href="#src-may-roster-10">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-10">Participant form, PDF p. 151</a></li>
+<li><a href="#src-form-16-144-7">ASH participant declaration, PDF p. 144</a></li>
+<li><a href="#src-may-date-10">Participant form, PDF p. 163</a></li>
+<li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-11">Participant form, PDF p. 166</a></li>
+<li><a href="#src-form-16-161-7">ASH participant declaration, PDF p. 161</a></li>
+<li><a href="#src-may-date-11">Participant form, PDF p. 178</a></li>
+<li><a href="#src-may-roster-12">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-12">Participant form, PDF p. 181</a></li>
+<li><a href="#src-form-16-179-7">ASH participant declaration, PDF p. 179</a></li>
+<li><a href="#src-may-date-12">Participant form, PDF p. 193</a></li>
+<li><a href="#src-may-roster-13">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-13">Participant form, PDF p. 196</a></li>
+<li><a href="#src-form-16-196-9">ASH participant declaration, PDF p. 196</a></li>
+<li><a href="#src-may-date-13">Participant form, PDF p. 208</a></li>
+<li><a href="#src-may-roster-14">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-14">Participant form, PDF p. 211</a></li>
+<li><a href="#src-form-16-213-7">ASH participant declaration, PDF p. 213</a></li>
+<li><a href="#src-may-date-14">Participant form, PDF p. 223</a></li>
+<li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
+<li><a href="#src-form-16-233-7">ASH participant declaration, PDF p. 233</a></li>
+<li><a href="#src-may-date-15">Participant form, PDF p. 241</a></li>
+<li><a href="#src-may-roster-16">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-16">Participant form, PDF p. 244</a></li>
+<li><a href="#src-form-16-251-7">ASH participant declaration, PDF p. 251</a></li>
+<li><a href="#src-may-date-16">Participant form, PDF p. 256</a></li>
+<li><a href="#src-may-roster-17">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-17">Participant form, PDF p. 259</a></li>
+<li><a href="#src-form-16-274-7">ASH participant declaration, PDF p. 274</a></li>
+<li><a href="#src-may-date-17">Participant form, PDF p. 272</a></li>
+<li><a href="#src-dated-siegal">Participant form, PDF p. 252</a></li>
+<li><a href="#src-may-roster-18">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-18">Participant form, PDF p. 275</a></li>
+<li><a href="#src-may-date-18">Participant form, PDF p. 287</a></li>
+<li><a href="#src-may-roster-19">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-19">Participant form, PDF p. 289</a></li>
+<li><a href="#src-form-16-291-8">ASH participant declaration, PDF p. 291</a></li>
+<li><a href="#src-may-date-19">Participant form, PDF p. 301</a></li>
+<li><a href="#src-may-roster-20">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-20">Participant form, PDF p. 304</a></li>
+<li><a href="#src-may-date-20">Participant form, PDF p. 316</a></li>
+<li><a href="#src-may-roster-21">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-21">Participant form, PDF p. 319</a></li>
+<li><a href="#src-form-16-309-7">ASH participant declaration, PDF p. 309</a></li>
+<li><a href="#src-may-date-21">Participant form, PDF p. 331</a></li></ul></details></li>
+<li>The recommendation and its evidence: 3 × official index record.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-wording">PDF p. 6</a></li>
+<li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
+<li><a href="#src-trials">PDF p. 6</a></li></ul></details></li>
+<li>The panel list and records of members’ reported interests: 174 × official index record.<details class="guideline-sources"><summary>Sources (174)</summary><ul>
+<li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-roster-16">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-acknowledged-panel">Executive summary, PDF p. 11</a></li>
+<li><a href="#src-may-roster-0">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-0">Participant form, PDF p. 2</a></li>
+<li><a href="#src-form-16-19-7">ASH participant declaration, PDF p. 19</a></li>
+<li><a href="#src-may-date-0">Participant form, PDF p. 14</a></li>
+<li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-1">Participant form, PDF p. 17</a></li>
+<li><a href="#src-may-date-1">Participant form, PDF p. 29</a></li>
+<li><a href="#src-may-form-2">Participant form, PDF p. 32</a></li>
+<li><a href="#src-form-16-38-7">ASH participant declaration, PDF p. 38</a></li>
+<li><a href="#src-may-date-2">Participant form, PDF p. 44</a></li>
+<li><a href="#src-may-roster-3">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-3">Participant form, PDF p. 47</a></li>
+<li><a href="#src-form-16-58-7">ASH participant declaration, PDF p. 58</a></li>
+<li><a href="#src-may-date-3">Participant form, PDF p. 60</a></li>
+<li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
+<li><a href="#src-may-date-4">Participant form, PDF p. 75</a></li>
+<li><a href="#src-may-roster-5">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-5">Participant form, PDF p. 78</a></li>
+<li><a href="#src-form-16-75-7">ASH participant declaration, PDF p. 75</a></li>
+<li><a href="#src-may-date-5">Participant form, PDF p. 90</a></li>
+<li><a href="#src-may-roster-6">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-6">Participant form, PDF p. 93</a></li>
+<li><a href="#src-form-16-92-7">ASH participant declaration, PDF p. 92</a></li>
+<li><a href="#src-may-date-6">Participant form, PDF p. 105</a></li>
+<li><a href="#src-may-roster-7">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-7">Participant form, PDF p. 108</a></li>
+<li><a href="#src-form-16-109-7">ASH participant declaration, PDF p. 109</a></li>
+<li><a href="#src-may-date-7">Participant form, PDF p. 120</a></li>
+<li><a href="#src-may-roster-8">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-8">Participant form, PDF p. 122</a></li>
+<li><a href="#src-may-date-8">Participant form, PDF p. 134</a></li>
+<li><a href="#src-may-roster-9">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-9">Participant form, PDF p. 136</a></li>
+<li><a href="#src-form-16-127-7">ASH participant declaration, PDF p. 127</a></li>
+<li><a href="#src-may-date-9">Participant form, PDF p. 148</a></li>
+<li><a href="#src-may-roster-10">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-10">Participant form, PDF p. 151</a></li>
+<li><a href="#src-form-16-144-7">ASH participant declaration, PDF p. 144</a></li>
+<li><a href="#src-may-date-10">Participant form, PDF p. 163</a></li>
+<li><a href="#src-may-form-11">Participant form, PDF p. 166</a></li>
+<li><a href="#src-form-16-161-7">ASH participant declaration, PDF p. 161</a></li>
+<li><a href="#src-may-date-11">Participant form, PDF p. 178</a></li>
+<li><a href="#src-may-roster-12">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-12">Participant form, PDF p. 181</a></li>
+<li><a href="#src-form-16-179-7">ASH participant declaration, PDF p. 179</a></li>
+<li><a href="#src-may-date-12">Participant form, PDF p. 193</a></li>
+<li><a href="#src-may-roster-13">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-13">Participant form, PDF p. 196</a></li>
+<li><a href="#src-form-16-196-9">ASH participant declaration, PDF p. 196</a></li>
+<li><a href="#src-may-date-13">Participant form, PDF p. 208</a></li>
+<li><a href="#src-may-roster-14">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-14">Participant form, PDF p. 211</a></li>
+<li><a href="#src-form-16-213-7">ASH participant declaration, PDF p. 213</a></li>
+<li><a href="#src-may-date-14">Participant form, PDF p. 223</a></li>
+<li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
+<li><a href="#src-form-16-233-7">ASH participant declaration, PDF p. 233</a></li>
+<li><a href="#src-may-date-15">Participant form, PDF p. 241</a></li>
+<li><a href="#src-may-form-16">Participant form, PDF p. 244</a></li>
+<li><a href="#src-form-16-251-7">ASH participant declaration, PDF p. 251</a></li>
+<li><a href="#src-may-date-16">Participant form, PDF p. 256</a></li>
+<li><a href="#src-may-roster-17">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-17">Participant form, PDF p. 259</a></li>
+<li><a href="#src-form-16-274-7">ASH participant declaration, PDF p. 274</a></li>
+<li><a href="#src-may-date-17">Participant form, PDF p. 272</a></li>
+<li><a href="#src-dated-siegal">Participant form, PDF p. 252</a></li>
+<li><a href="#src-may-roster-18">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-18">Participant form, PDF p. 275</a></li>
+<li><a href="#src-may-date-18">Participant form, PDF p. 287</a></li>
+<li><a href="#src-may-roster-19">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-19">Participant form, PDF p. 289</a></li>
+<li><a href="#src-form-16-291-8">ASH participant declaration, PDF p. 291</a></li>
+<li><a href="#src-may-date-19">Participant form, PDF p. 301</a></li>
+<li><a href="#src-may-roster-20">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-20">Participant form, PDF p. 304</a></li>
+<li><a href="#src-may-date-20">Participant form, PDF p. 316</a></li>
+<li><a href="#src-may-roster-21">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-21">Participant form, PDF p. 319</a></li>
+<li><a href="#src-form-16-309-7">ASH participant declaration, PDF p. 309</a></li>
+<li><a href="#src-may-date-21">Participant form, PDF p. 331</a></li>
+<li><a href="#src-form-21-7-1">ASH participant declaration, PDF p. 7</a></li>
+<li><a href="#src-form-21-7-2">ASH participant declaration, PDF p. 7</a></li>
+<li><a href="#src-form-21-37-1">ASH participant declaration, PDF p. 37</a></li>
+<li><a href="#src-form-21-37-2">ASH participant declaration, PDF p. 37</a></li>
+<li><a href="#src-form-21-37-3">ASH participant declaration, PDF p. 37</a></li>
+<li><a href="#src-form-21-37-4">ASH participant declaration, PDF p. 37</a></li>
+<li><a href="#src-form-21-37-5">ASH participant declaration, PDF p. 37</a></li>
+<li><a href="#src-form-21-37-6">ASH participant declaration, PDF p. 37</a></li>
+<li><a href="#src-form-21-41-1">ASH participant declaration, PDF p. 41</a></li>
+<li><a href="#src-form-21-33-2">ASH participant declaration, PDF p. 33</a></li>
+<li><a href="#src-form-16-36-3">ASH participant declaration, PDF p. 36</a></li>
+<li><a href="#src-narrative-42">Participant form, PDF p. 42</a></li>
+<li><a href="#src-form-21-48-2">ASH participant declaration, PDF p. 48</a></li>
+<li><a href="#src-form-21-48-3">ASH participant declaration, PDF p. 48</a></li>
+<li><a href="#src-form-16-54-5">ASH participant declaration, PDF p. 54</a></li>
+<li><a href="#src-form-21-48-4">ASH participant declaration, PDF pp. 48–49</a></li>
+<li><a href="#src-form-16-55-3">ASH participant declaration, PDF p. 55</a></li>
+<li><a href="#src-form-16-55-7">ASH participant declaration, PDF p. 55</a></li>
+<li><a href="#src-form-16-56-2">ASH participant declaration, PDF p. 56</a></li>
+<li><a href="#src-form-21-67-1">ASH participant declaration, PDF p. 67</a></li>
+<li><a href="#src-form-21-67-2">ASH participant declaration, PDF p. 67</a></li>
+<li><a href="#src-form-21-67-3">ASH participant declaration, PDF p. 67</a></li>
+<li><a href="#src-form-21-67-4">ASH participant declaration, PDF p. 67</a></li>
+<li><a href="#src-narrative-73">Participant form, PDF p. 73</a></li>
+<li><a href="#src-form-21-82-1">ASH participant declaration, PDF p. 82</a></li>
+<li><a href="#src-form-21-82-2">ASH participant declaration, PDF p. 82</a></li>
+<li><a href="#src-form-21-82-3">ASH participant declaration, PDF p. 82</a></li>
+<li><a href="#src-form-21-127-1">ASH participant declaration, PDF p. 127</a></li>
+<li><a href="#src-form-16-74-4">ASH participant declaration, PDF p. 74</a></li>
+<li><a href="#src-form-21-98-1">ASH participant declaration, PDF p. 98</a></li>
+<li><a href="#src-form-21-126-1">ASH participant declaration, PDF p. 126</a></li>
+<li><a href="#src-form-21-123-3">ASH participant declaration, PDF p. 123</a></li>
+<li><a href="#src-form-21-137-2">ASH participant declaration, PDF p. 137</a></li>
+<li><a href="#src-form-16-124-2">ASH participant declaration, PDF p. 124</a></li>
+<li><a href="#src-form-16-125-3">ASH participant declaration, PDF p. 125</a></li>
+<li><a href="#src-form-21-160-1">ASH participant declaration, PDF p. 160</a></li>
+<li><a href="#src-form-21-171-1">ASH participant declaration, PDF p. 171</a></li>
+<li><a href="#src-form-21-167-0">ASH participant declaration, PDF p. 167</a></li>
+<li><a href="#src-form-16-160-3">ASH participant declaration, PDF p. 160</a></li>
+<li><a href="#src-form-21-216-1">ASH participant declaration, PDF p. 216</a></li>
+<li><a href="#src-form-21-231-1">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-form-21-231-2">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-form-21-228-4">ASH participant declaration, PDF p. 228</a></li>
+<li><a href="#src-form-21-231-3">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-form-21-231-4">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-form-21-231-5">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-form-21-231-6">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-form-21-231-7">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-form-21-231-8">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-form-21-231-9">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-form-21-231-10">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-form-21-233-1">ASH participant declaration, PDF p. 233</a></li>
+<li><a href="#src-form-21-234-0">ASH participant declaration, PDF p. 234</a></li>
+<li><a href="#src-expert-fee-1">Participant form, PDF p. 232</a></li>
+<li><a href="#src-form-21-227-0">ASH participant declaration, PDF p. 227</a></li>
+<li><a href="#src-expert-fee-2">Participant form, PDF p. 232</a></li>
+<li><a href="#src-form-21-227-1">ASH participant declaration, PDF p. 227</a></li>
+<li><a href="#src-form-21-228-1">ASH participant declaration, PDF p. 228</a></li>
+<li><a href="#src-form-21-228-2">ASH participant declaration, PDF p. 228</a></li>
+<li><a href="#src-form-21-227-9">ASH participant declaration, PDF p. 227</a></li>
+<li><a href="#src-form-16-229-8">ASH participant declaration, PDF p. 229</a></li>
+<li><a href="#src-form-16-230-4">ASH participant declaration, PDF p. 230</a></li>
+<li><a href="#src-form-16-231-2">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-form-21-250-1">ASH participant declaration, PDF p. 250</a></li>
+<li><a href="#src-form-21-264-1">ASH participant declaration, PDF p. 264</a></li>
+<li><a href="#src-form-16-307-6">ASH participant declaration, PDF p. 307</a></li>
+<li><a href="#src-form-21-264-2">ASH participant declaration, PDF p. 264</a></li>
+<li><a href="#src-form-21-264-3">ASH participant declaration, PDF p. 264</a></li>
+<li><a href="#src-form-21-265-1">ASH participant declaration, PDF p. 265</a></li>
+<li><a href="#src-form-21-260-8">ASH participant declaration, PDF p. 260</a></li>
+<li><a href="#src-form-21-261-0">ASH participant declaration, PDF p. 261</a></li>
+<li><a href="#src-form-21-261-1">ASH participant declaration, PDF p. 261</a></li>
+<li><a href="#src-form-16-268-2">ASH participant declaration, PDF pp. 268–269</a></li>
+<li><a href="#src-form-16-269-2">ASH participant declaration, PDF p. 269</a></li>
+<li><a href="#src-form-16-271-3">ASH participant declaration, PDF pp. 271–272</a></li>
+<li><a href="#src-form-16-272-3">ASH participant declaration, PDF p. 272</a></li>
+<li><a href="#src-form-16-272-4">ASH participant declaration, PDF pp. 272–273</a></li>
+<li><a href="#src-form-16-273-2">ASH participant declaration, PDF p. 273</a></li>
+<li><a href="#src-form-16-273-3">ASH participant declaration, PDF p. 273</a></li>
+<li><a href="#src-form-16-273-4">ASH participant declaration, PDF p. 273</a></li>
+<li><a href="#src-form-16-273-5">ASH participant declaration, PDF p. 273</a></li>
+<li><a href="#src-form-21-292-2">ASH participant declaration, PDF p. 292</a></li>
+<li><a href="#src-form-16-289-5">ASH participant declaration, PDF p. 289</a></li>
+<li><a href="#src-form-21-323-1">ASH participant declaration, PDF p. 323</a></li>
+<li><a href="#src-form-16-307-5">ASH participant declaration, PDF p. 307</a></li>
+<li><a href="#src-form-16-306-9">ASH participant declaration, PDF pp. 306–307</a></li>
+<li><a href="#src-form-16-307-2">ASH participant declaration, PDF p. 307</a></li>
+<li><a href="#src-form-16-307-7">ASH participant declaration, PDF p. 307</a></li>
+<li><a href="#src-form-16-307-8">ASH participant declaration, PDF pp. 307–308</a></li></ul></details></li>
+<li>Payment records and other records about members: 69 × extract from an opened source.<details class="guideline-sources"><summary>Sources (69)</summary><ul>
+<li><a href="#src-dutch-retention">Veelgestelde vragen, retention</a></li>
+<li><a href="#src-swiss-retention">Key figures by company and calendar year</a></li>
+<li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li>
+<li><a href="#src-register-2-2019">CMS general payments, 2019, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-label-kcentra">FDA label for Kcentra, indications and usage</a></li>
+<li><a href="#src-register-2-2021">CMS general payments, 2021, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-register-2-2022">CMS general payments, 2022, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-register-2-2023">CMS general payments, 2023, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-register-2-2024">CMS general payments, 2024, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-archive-2018-602495079">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602495079; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-602495083">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602495083; professional payment fields projected from the row</a></li>
+<li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li>
+<li><a href="#src-register-4-2020">CMS general payments, 2020, Jennifer Davila (includes payment record numbers)</a></li>
+<li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li>
+<li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li>
+<li><a href="#src-label-pradaxa">FDA label for Pradaxa, indications and usage</a></li>
+<li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li>
+<li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li>
+<li><a href="#src-archive-2018-583167705">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583167705; professional payment fields projected from the row</a></li>
+<li><a href="#src-register-5-2019">CMS general payments, 2019, Maria DeSancho (includes payment record numbers)</a></li>
+<li><a href="#src-register-5-2020">CMS general payments, 2020, Maria DeSancho (includes payment record numbers)</a></li>
+<li><a href="#src-register-5-2022">CMS general payments, 2022, Maria DeSancho (includes payment record numbers)</a></li>
+<li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li>
+<li><a href="#src-register-5-2024">CMS general payments, 2024, Maria DeSancho (includes payment record numbers)</a></li>
+<li><a href="#src-archive-2018-595356085">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 595356085; professional payment fields projected from the row</a></li>
+<li><a href="#src-register-6-2019">CMS general payments, 2019, David Diuguid (includes payment record numbers)</a></li>
+<li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li>
+<li><a href="#src-register-6-2022">CMS general payments, 2022, David Diuguid (includes payment record numbers)</a></li>
+<li><a href="#src-register-6-2023">CMS general payments, 2023, David Diuguid (includes payment record numbers)</a></li>
+<li><a href="#src-register-6-2024">CMS general payments, 2024, David Diuguid (includes payment record numbers)</a></li>
+<li><a href="#src-archive-2018-549089299">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549089299; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-549089303">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549089303; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-549450977">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549450977; professional payment fields projected from the row</a></li>
+<li><a href="#src-register-7-2019">CMS general payments, 2019, Daniel Griffin (includes payment record numbers)</a></li>
+<li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li>
+<li><a href="#src-register-7-2022">CMS general payments, 2022, Daniel Griffin (includes payment record numbers)</a></li>
+<li><a href="#src-register-7-2023">CMS general payments, 2023, Daniel Griffin (includes payment record numbers)</a></li>
+<li><a href="#src-register-7-2024">CMS general payments, 2024, Daniel Griffin (includes payment record numbers)</a></li>
+<li><a href="#src-archive-2018-569325809">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 569325809; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-602513203">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602513203; professional payment fields projected from the row</a></li>
+<li><a href="#src-register-11-2019">CMS general payments, 2019, Reem Mustafa (includes payment record numbers)</a></li>
+<li><a href="#src-register-13-2021">CMS general payments, 2021, Ashok Pai (includes payment record numbers)</a></li>
+<li><a href="#src-register-13-2023">CMS general payments, 2023, Ashok Pai (includes payment record numbers)</a></li>
+<li><a href="#src-register-15-2019">CMS general payments, 2019, Kristen Sanfilippo (includes payment record numbers)</a></li>
+<li><a href="#src-archive-2018-549356217">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549356217; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-559717355">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 559717355; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560543199">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560543199; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560885840">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885840; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560886710">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560886710; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560885941">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885941; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560885291">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885291; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560887335">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887335; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560885343">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885343; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560887107">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887107; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560887691">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887691; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560888491">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560888491; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560887229">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887229; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560888763">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560888763; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-561168143">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 561168143; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-561325917">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 561325917; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-562223549">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562223549; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-562358767">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562358767; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-562487235">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562487235; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-610376491">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 610376491; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-610380293">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 610380293; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-615394953">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 615394953; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-618245407">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 618245407; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-618245409">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 618245409; professional payment fields projected from the row</a></li></ul></details></li>
+<li>Statements about funding, voting and how the recommendation was made: 8 × official index record.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
+<li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
+<li><a href="#src-payer">PDF p. 5</a></li>
+<li><a href="#src-search">PDF p. 5</a></li>
+<li><a href="#src-outcomes">PDF p. 7</a></li>
+<li><a href="#src-values">PDF p. 3</a></li>
+<li><a href="#src-public">PDF p. 6</a></li>
+<li><a href="#src-currency">PDF p. 2</a></li></ul></details></li>
+<li>The maker’s identity and recommendation wording: 2 × extract from an opened source.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-reader-maker">About ASH, Who We Are</a></li>
+<li><a href="#src-reader-strength">Interpretation of strong and conditional recommendations, p. 4</a></li></ul></details></li>
+<li>Other cited material: 2 × official index record and 1 × indexed extract.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-prior">PDF p. 5</a></li>
+<li><a href="#src-dated-nieuwlaat">Participant form, PDF p. 629</a></li>
+<li><a href="#src-ash-2021-direction">May 2021 update, Recommendation 1a</a></li></ul></details></li>
+<li>AskRigor did not judge whether the advice is right or whether you should follow it.</li></ul>
+
+## What the records show
+
+<ul>
+<li>The panel had 22 listed members.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-roster-16">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-acknowledged-panel">Executive summary, PDF p. 11</a></li></ul></details></li>
+<li>5 members with workplace funding or support about a different subject in the maker’s declaration records: Novo Nordisk, Spark Therapeutics, Alexion, Novartis, Pfizer, Spark, Takeda, GBT Therapeutics, AstraZeneca Pharmaceuticals LP $13,297.13, and Astellas Pharma Global $16,150.00; within the reporting years.<details class="guideline-sources"><summary>Sources (12)</summary><ul>
+<li><a href="#src-form-21-7-1">ASH participant declaration, PDF p. 7</a></li>
+<li><a href="#src-form-21-7-2">ASH participant declaration, PDF p. 7</a></li>
+<li><a href="#src-form-21-37-1">ASH participant declaration, PDF p. 37</a></li>
+<li><a href="#src-form-21-37-2">ASH participant declaration, PDF p. 37</a></li>
+<li><a href="#src-form-21-37-3">ASH participant declaration, PDF p. 37</a></li>
+<li><a href="#src-form-21-37-4">ASH participant declaration, PDF p. 37</a></li>
+<li><a href="#src-form-21-37-5">ASH participant declaration, PDF p. 37</a></li>
+<li><a href="#src-form-21-37-6">ASH participant declaration, PDF p. 37</a></li>
+<li><a href="#src-form-21-98-1">ASH participant declaration, PDF p. 98</a></li>
+<li><a href="#src-form-21-233-1">ASH participant declaration, PDF p. 233</a></li>
+<li><a href="#src-form-21-234-0">ASH participant declaration, PDF p. 234</a></li>
+<li><a href="#src-form-21-265-1">ASH participant declaration, PDF p. 265</a></li></ul></details></li>
+<li>3 members with earlier roles or texts with the direction on this advice not established whose relation to this advice was not established in the maker’s declaration records: Anticoagulation Forum, Yale New Haven Health System, and Washington University in St. Louis; within the reporting years.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-form-21-41-1">ASH participant declaration, PDF p. 41</a></li>
+<li><a href="#src-form-21-33-2">ASH participant declaration, PDF p. 33</a></li>
+<li><a href="#src-form-21-160-1">ASH participant declaration, PDF p. 160</a></li>
+<li><a href="#src-form-21-227-9">ASH participant declaration, PDF p. 227</a></li></ul></details></li>
+<li>2 members with personal payments or fees whose relation to this advice was not established in the maker’s declaration records: MingSight Pharmaceuticals and Pfizer Pharmaceuticals; after the decision. Listed amount: USD 1250. Listed amount: USD 1100. Listed amount: USD 1500.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-16-36-3">ASH participant declaration, PDF p. 36</a></li>
+<li><a href="#src-form-16-307-8">ASH participant declaration, PDF pp. 307–308</a></li></ul></details></li>
+<li>5 members with personal payments or fees about a different subject in a public payment register: PFIZER INC., CSL Behring, Genentech, Inc., Genentech USA, Inc., Octapharma USA, Inc., Celgene Corporation, Alnylam Pharmaceuticals Inc., and Boehringer Ingelheim International GmbH; within the reporting years.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
+<li><a href="#src-register-2-2019">CMS general payments, 2019, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-register-2-2021">CMS general payments, 2021, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li>
+<li><a href="#src-register-5-2019">CMS general payments, 2019, Maria DeSancho (includes payment record numbers)</a></li>
+<li><a href="#src-register-6-2019">CMS general payments, 2019, David Diuguid (includes payment record numbers)</a></li>
+<li><a href="#src-register-11-2019">CMS general payments, 2019, Reem Mustafa (includes payment record numbers)</a></li></ul></details></li>
+<li>7 members with personal payments or fees whose relation to this advice was not established in a public payment register: Novo Nordisk Inc, Novartis Pharmaceuticals Corporation, CSL Behring, Pharmacyclics LLC, An AbbVie Company, Octapharma USA, Inc., Bio Products Laboratory USA, Inc., Shire North American Group Inc, GENZYME CORPORATION, Celgene Corporation, Gilead Sciences, Inc., Alexion Pharmaceuticals, Inc., Philips Electronics North America Corporation, Amgen Inc., AstraZeneca AB, and Bayer HealthCare Pharmaceuticals Inc.; within the reporting years.<details class="guideline-sources"><summary>Sources (32)</summary><ul>
+<li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-label-kcentra">FDA label for Kcentra, indications and usage</a></li>
+<li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li>
+<li><a href="#src-register-4-2020">CMS general payments, 2020, Jennifer Davila (includes payment record numbers)</a></li>
+<li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li>
+<li><a href="#src-register-5-2019">CMS general payments, 2019, Maria DeSancho (includes payment record numbers)</a></li>
+<li><a href="#src-register-5-2020">CMS general payments, 2020, Maria DeSancho (includes payment record numbers)</a></li>
+<li><a href="#src-archive-2018-595356085">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 595356085; professional payment fields projected from the row</a></li>
+<li><a href="#src-register-7-2019">CMS general payments, 2019, Daniel Griffin (includes payment record numbers)</a></li>
+<li><a href="#src-archive-2018-569325809">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 569325809; professional payment fields projected from the row</a></li>
+<li><a href="#src-register-13-2021">CMS general payments, 2021, Ashok Pai (includes payment record numbers)</a></li>
+<li><a href="#src-register-15-2019">CMS general payments, 2019, Kristen Sanfilippo (includes payment record numbers)</a></li>
+<li><a href="#src-archive-2018-559717355">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 559717355; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560543199">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560543199; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560885840">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885840; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560886710">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560886710; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560885941">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885941; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560885291">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885291; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560887335">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887335; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560885343">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885343; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560887107">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887107; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560887691">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887691; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560888491">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560888491; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560887229">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887229; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560888763">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560888763; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-561168143">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 561168143; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-561325917">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 561325917; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-562223549">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562223549; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-562358767">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562358767; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-562487235">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562487235; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-618245407">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 618245407; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-618245409">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 618245409; professional payment fields projected from the row</a></li></ul></details></li>
+<li>6 members with personal payments or fees whose relation to this advice was not established in a public payment register: Novartis Pharmaceuticals Corporation, GENZYME CORPORATION, SOBI, INC, CSL Behring, Bio Products Laboratory USA, Inc., Boehringer Ingelheim Pharmaceuticals, Inc., PFIZER INC., Pharmacosmos Therapeutics Inc., Celgene Corporation, Alexion Pharmaceuticals, Inc., Agios Pharmaceuticals, Inc., GlaxoSmithKline, LLC., Regeneron Pharmaceuticals, Inc., Smith+Nephew, Inc., Sentynl Therapeutics, Inc., Regeneron Healthcare Solutions, Inc., Shionogi Inc, and Philips Electronics North America Corporation; after the decision.<details class="guideline-sources"><summary>Sources (19)</summary><ul>
+<li><a href="#src-register-2-2022">CMS general payments, 2022, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-register-2-2023">CMS general payments, 2023, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-register-2-2024">CMS general payments, 2024, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-label-kcentra">FDA label for Kcentra, indications and usage</a></li>
+<li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li>
+<li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li>
+<li><a href="#src-label-pradaxa">FDA label for Pradaxa, indications and usage</a></li>
+<li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li>
+<li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li>
+<li><a href="#src-register-5-2022">CMS general payments, 2022, Maria DeSancho (includes payment record numbers)</a></li>
+<li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li>
+<li><a href="#src-register-5-2024">CMS general payments, 2024, Maria DeSancho (includes payment record numbers)</a></li>
+<li><a href="#src-register-6-2022">CMS general payments, 2022, David Diuguid (includes payment record numbers)</a></li>
+<li><a href="#src-register-6-2023">CMS general payments, 2023, David Diuguid (includes payment record numbers)</a></li>
+<li><a href="#src-register-6-2024">CMS general payments, 2024, David Diuguid (includes payment record numbers)</a></li>
+<li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li>
+<li><a href="#src-register-7-2022">CMS general payments, 2022, Daniel Griffin (includes payment record numbers)</a></li>
+<li><a href="#src-register-7-2024">CMS general payments, 2024, Daniel Griffin (includes payment record numbers)</a></li>
+<li><a href="#src-register-13-2021">CMS general payments, 2021, Ashok Pai (includes payment record numbers)</a></li></ul></details></li>
+<li>1 member with other work or relationships whose relation to this advice was not established in a public payment register: CSL Behring; after the decision.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-register-2-2022">CMS general payments, 2022, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-label-kcentra">FDA label for Kcentra, indications and usage</a></li>
+<li><a href="#src-register-2-2023">CMS general payments, 2023, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
+<li>5 members with personal payments or fees about a different subject in a public payment register: PFIZER INC., Genentech USA, Inc., Octapharma USA, Inc., Bayer HealthCare Pharmaceuticals Inc., BioMarin Pharmaceutical Inc., GENZYME CORPORATION, AbbVie Inc., Gilead Sciences, Inc., Melinta Therapeutics, LLC, Insmed, Inc., and CSL Behring; after the decision.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
+<li><a href="#src-register-2-2024">CMS general payments, 2024, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li>
+<li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li>
+<li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li>
+<li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li>
+<li><a href="#src-register-5-2022">CMS general payments, 2022, Maria DeSancho (includes payment record numbers)</a></li>
+<li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li>
+<li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li>
+<li><a href="#src-register-7-2023">CMS general payments, 2023, Daniel Griffin (includes payment record numbers)</a></li>
+<li><a href="#src-register-7-2024">CMS general payments, 2024, Daniel Griffin (includes payment record numbers)</a></li>
+<li><a href="#src-register-13-2023">CMS general payments, 2023, Ashok Pai (includes payment record numbers)</a></li></ul></details></li>
+<li>4 members with personal payments or fees whose relation to this advice was not established in a public payment register: GENZYME CORPORATION, Pharmacyclics LLC, An AbbVie Company, Genentech USA, Inc., and CSL Behring; outside the reporting years.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li><a href="#src-archive-2018-602495079">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602495079; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-602495083">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602495083; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-583167705">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583167705; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-602513203">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602513203; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-615394953">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 615394953; professional payment fields projected from the row</a></li></ul></details></li>
+<li>1 member with personal payments or fees about a different subject in the maker’s declaration records: Synergy CRO; within the reporting years.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-narrative-42">Participant form, PDF p. 42</a></li></ul></details></li>
+<li>2 members with other work or relationships about this advice in the maker’s declaration records: Janssen via Society of Hospital Medicine, Expert review; payer unnamed, and Covington &amp; Burling LLP; within the reporting years. Listed amount: currency unknown 4811.25. Listed amount: currency unknown 2718.75. Listed amount: currency unknown 900.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li><a href="#src-form-21-48-2">ASH participant declaration, PDF p. 48</a></li>
+<li><a href="#src-expert-fee-1">Participant form, PDF p. 232</a></li>
+<li><a href="#src-form-21-227-0">ASH participant declaration, PDF p. 227</a></li>
+<li><a href="#src-expert-fee-2">Participant form, PDF p. 232</a></li>
+<li><a href="#src-form-21-227-1">ASH participant declaration, PDF p. 227</a></li>
+<li><a href="#src-form-21-228-2">ASH participant declaration, PDF p. 228</a></li></ul></details></li>
+<li>2 members with other work or relationships about a different subject in the maker’s declaration records: Alexion via Pharmacy Times Continuing Education and Boehringer Ingelheim; within the reporting years.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-form-21-48-3">ASH participant declaration, PDF p. 48</a></li>
+<li><a href="#src-form-21-171-1">ASH participant declaration, PDF p. 171</a></li>
+<li><a href="#src-form-21-167-0">ASH participant declaration, PDF p. 167</a></li>
+<li><a href="#src-form-16-160-3">ASH participant declaration, PDF p. 160</a></li></ul></details></li>
+<li>3 members with other work or relationships whose relation to this advice was not established in the maker’s declaration records: Biomarin via Pharmacy Times Continuing Education, Boston Scientific, and Evidence Prime; within the reporting years. Listed amount: USD 200.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-form-16-54-5">ASH participant declaration, PDF p. 54</a></li>
+<li><a href="#src-form-21-48-3">ASH participant declaration, PDF p. 48</a></li>
+<li><a href="#src-form-16-124-2">ASH participant declaration, PDF p. 124</a></li>
+<li><a href="#src-form-21-250-1">ASH participant declaration, PDF p. 250</a></li></ul></details></li>
+<li>1 member with other work or relationships about this advice in the maker’s declaration records: HOPA; the reporting-year overlap is not established by dates.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-48-4">ASH participant declaration, PDF pp. 48–49</a></li></ul></details></li>
+<li>1 member with other work or relationships about a different subject in the maker’s declaration records: Sanofi Genzyme, via PTCE, Alexion Pharmaceuticals, via PTCE, Bristol Myers Squibb, via PTCE, Apellis Pharmaceuticals, via PTCE, and Vertex Pharmaceuticals, via PTCE; after the decision.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-form-16-55-3">ASH participant declaration, PDF p. 55</a></li>
+<li><a href="#src-form-16-55-7">ASH participant declaration, PDF p. 55</a></li>
+<li><a href="#src-form-16-56-2">ASH participant declaration, PDF p. 56</a></li></ul></details></li>
+<li>4 members with personal payments or fees whose relation to this advice was not established in the maker’s declaration records: Octapharma, Genentech, Apellis Pharmaceutical, Bio Products Laboratory, Amgen Inc, Janssen, Leo Pharma, and Portola; within the reporting years.<details class="guideline-sources"><summary>Sources (12)</summary><ul>
+<li><a href="#src-form-21-67-1">ASH participant declaration, PDF p. 67</a></li>
+<li><a href="#src-form-21-67-3">ASH participant declaration, PDF p. 67</a></li>
+<li><a href="#src-form-21-67-4">ASH participant declaration, PDF p. 67</a></li>
+<li><a href="#src-form-21-82-1">ASH participant declaration, PDF p. 82</a></li>
+<li><a href="#src-form-21-82-2">ASH participant declaration, PDF p. 82</a></li>
+<li><a href="#src-form-21-231-2">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-form-21-228-4">ASH participant declaration, PDF p. 228</a></li>
+<li><a href="#src-form-21-231-3">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-form-21-231-4">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-form-21-231-8">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-form-21-264-2">ASH participant declaration, PDF p. 264</a></li>
+<li><a href="#src-form-21-264-3">ASH participant declaration, PDF p. 264</a></li></ul></details></li>
+<li>1 member with personal payments or fees whose relation to this advice was not established in the maker’s declaration records: Spire Learning; within the reporting years. The payer’s status as a health company is not established.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-67-2">ASH participant declaration, PDF p. 67</a></li></ul></details></li>
+<li>1 member with other work or relationships whose relation to this advice was not established in the maker’s declaration records: ATHN and Takeda; outside the reporting years. The payer’s status as a health company is not established.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-narrative-73">Participant form, PDF p. 73</a></li></ul></details></li>
+<li>4 members with personal payments or fees about this advice in the maker’s declaration records: Sanofi Genzyme, Sanofi, Pfizer, and BMS-Pfizer; within the reporting years.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
+<li><a href="#src-form-21-82-3">ASH participant declaration, PDF p. 82</a></li>
+<li><a href="#src-form-21-127-1">ASH participant declaration, PDF p. 127</a></li>
+<li><a href="#src-form-21-126-1">ASH participant declaration, PDF p. 126</a></li>
+<li><a href="#src-form-21-231-9">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-form-21-231-10">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-form-21-264-1">ASH participant declaration, PDF p. 264</a></li>
+<li><a href="#src-form-16-307-6">ASH participant declaration, PDF p. 307</a></li></ul></details></li>
+<li>1 member with roles in related research about this advice in the maker’s declaration records: IMPACT study; within the reporting years.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
+<li><a href="#src-form-16-75-7">ASH participant declaration, PDF p. 75</a></li>
+<li><a href="#src-trials">PDF p. 6</a></li></ul></details></li>
+<li>3 members with other work or relationships whose relation to this advice was not established in the maker’s declaration records: Pharmacosmos, Quinn Johnston, and Inari Medical; after the decision. Listed amount: USD 1125. Listed amount: USD 1500.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-form-16-74-4">ASH participant declaration, PDF p. 74</a></li>
+<li><a href="#src-form-16-231-2">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-form-16-307-8">ASH participant declaration, PDF pp. 307–308</a></li></ul></details></li>
+<li>2 members with personal payments or fees about this advice in a public payment register: Janssen Pharmaceuticals, Inc, Janssen Scientific Affairs, LLC, and PFIZER INC.; within the reporting years.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
+<li><a href="#src-register-6-2019">CMS general payments, 2019, David Diuguid (includes payment record numbers)</a></li>
+<li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li>
+<li><a href="#src-archive-2018-549089303">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549089303; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-549450977">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549450977; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-549356217">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549356217; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-610376491">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 610376491; professional payment fields projected from the row</a></li>
+<li><a href="#src-form-21-231-9">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
+<li>1 member with personal payments or fees about this advice in a public payment register: Janssen Pharmaceuticals, Inc; outside the reporting years.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-archive-2018-549089299">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549089299; professional payment fields projected from the row</a></li>
+<li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li></ul></details></li>
+<li>1 member with other work or relationships about a different subject in a public payment register: PFIZER INC.; after the decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-7-2022">CMS general payments, 2022, Daniel Griffin (includes payment record numbers)</a></li>
+<li><a href="#src-register-7-2023">CMS general payments, 2023, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
+<li>1 member with workplace funding or support about this advice in the maker’s declaration records: Sanofi and Sanofi Global; within the reporting years.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-21-127-1">ASH participant declaration, PDF p. 127</a></li>
+<li><a href="#src-form-21-123-3">ASH participant declaration, PDF p. 123</a></li></ul></details></li>
+<li>1 member with earlier roles or texts with the direction on this advice not established about this advice in the maker’s declaration records: Dutch internist society; within the reporting years.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-137-2">ASH participant declaration, PDF p. 137</a></li></ul></details></li>
+<li>1 member with other work or relationships about this advice in the maker’s declaration records: BSCI; after the decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-16-125-3">ASH participant declaration, PDF p. 125</a></li></ul></details></li>
+<li>1 member with workplace funding or support whose relation to this advice was not established in the maker’s declaration records: Bayer; within the reporting years.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-216-1">ASH participant declaration, PDF p. 216</a></li></ul></details></li>
+<li>3 members with personal payments or fees about a different subject in the maker’s declaration records: Amgen Inc, AstraZeneca, Bayer HealthCare Pharmaceuticals, Takeda, and Fresenius Pharmaceuticals; within the reporting years.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
+<li><a href="#src-form-21-231-1">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-form-21-231-5">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-form-21-228-4">ASH participant declaration, PDF p. 228</a></li>
+<li><a href="#src-form-21-231-6">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-form-21-231-7">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-form-21-292-2">ASH participant declaration, PDF p. 292</a></li>
+<li><a href="#src-form-21-323-1">ASH participant declaration, PDF p. 323</a></li></ul></details></li>
+<li>1 member with personal payments or fees about this advice in the maker’s declaration records: Health Services Advisory Group; within the reporting years. The payer’s status as a health company is not established. Listed amount: currency unknown 2100.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-228-1">ASH participant declaration, PDF p. 228</a></li></ul></details></li>
+<li>1 member with personal payments or fees about this advice in the maker’s declaration records: Health Services Advisory Group; after the decision. The payer’s status as a health company is not established. Listed amount: USD 1300.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-16-229-8">ASH participant declaration, PDF p. 229</a></li></ul></details></li>
+<li>1 member with workplace funding or support about this advice in the maker’s declaration records: Sanofi; the reporting-year overlap is not established by dates.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-16-230-4">ASH participant declaration, PDF p. 230</a></li></ul></details></li>
+<li>1 member with other work or relationships about this advice in a public payment register: PFIZER INC.; within the reporting years.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-archive-2018-610380293">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 610380293; professional payment fields projected from the row</a></li>
+<li><a href="#src-form-21-231-9">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
+<li>1 member with workplace funding or support about this advice in the maker’s declaration records: Thrombosis Canada; within the reporting years.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-260-8">ASH participant declaration, PDF p. 260</a></li></ul></details></li>
+<li>1 member with workplace funding or support about this advice in the maker’s declaration records: Thrombosis-Canada VECTOR Annual Meeting / Best of Hematology Virtual Conference and Payers not named in the form; within the reporting years. The payer’s status as a health company is not established.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-21-261-0">ASH participant declaration, PDF p. 261</a></li>
+<li><a href="#src-form-16-268-2">ASH participant declaration, PDF pp. 268–269</a></li></ul></details></li>
+<li>1 member with workplace funding or support whose relation to this advice was not established in the maker’s declaration records: Institutions organizing the presentations named in the row; within the reporting years. The payer’s status as a health company is not established. The declaration says “3/21/2021 | Dr. Siegal disclosed that she also gave educational presentations not relevant to the content of the ASH guidelines: 1.My Patient with AF had a Major Bleed on DOAC: What Now? Cardiology Update, McMaster University (Nov 7, 2020) 2.Emergency Reversal of DOAC Therapy: Current Evidence on Best Approaches Thrombosis and Hemostasis Society of North America (Oct 29, 2020) 3.Balancing and Managing: Clinical Pearls for DOAC Use, Northern Ontario Nurse Practitioner Virtual Event (March 5, 2021) 4.NOAC Related Bleeding: A Hematologist’s Perspective, Winter Webinar Series (Nov 25, 2020) 5.Treatment of Cancer Associated Thrombosis: Maximizing Benefit and Minimizing Harm (Feb 11, 2021) All presentations paid honorarium to her institution. | Disclosure only.”.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-261-1">ASH participant declaration, PDF p. 261</a></li></ul></details></li>
+<li>1 member with workplace funding or support about this advice in the maker’s declaration records: Payer not named in the form and Payers of the four presentations; no company specified; after the decision. The payer’s status as a health company is not established.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-16-269-2">ASH participant declaration, PDF p. 269</a></li>
+<li><a href="#src-form-16-271-3">ASH participant declaration, PDF pp. 271–272</a></li></ul></details></li>
+<li>1 member with workplace funding or support whose relation to this advice was not established in the maker’s declaration records: AstraZeneca and Servier; after the decision.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li><a href="#src-form-16-272-3">ASH participant declaration, PDF p. 272</a></li>
+<li><a href="#src-form-16-272-4">ASH participant declaration, PDF pp. 272–273</a></li>
+<li><a href="#src-form-16-273-2">ASH participant declaration, PDF p. 273</a></li>
+<li><a href="#src-form-16-273-3">ASH participant declaration, PDF p. 273</a></li>
+<li><a href="#src-form-16-273-4">ASH participant declaration, PDF p. 273</a></li>
+<li><a href="#src-form-16-273-5">ASH participant declaration, PDF p. 273</a></li></ul></details></li>
+<li>1 member with personal payments or fees about a different subject in the maker’s declaration records: Sanofi; the reporting-year overlap is not established by dates.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-16-289-5">ASH participant declaration, PDF p. 289</a></li></ul></details></li>
+<li>1 member with personal payments or fees about this advice in the maker’s declaration records: Fresenius Kabi and Pfizer Pharmaceuticals; after the decision. Listed amount: CAD 1600. Listed amount: CAD 850.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-form-16-307-5">ASH participant declaration, PDF p. 307</a></li>
+<li><a href="#src-form-16-306-9">ASH participant declaration, PDF pp. 306–307</a></li>
+<li><a href="#src-form-16-307-6">ASH participant declaration, PDF p. 307</a></li>
+<li><a href="#src-form-16-307-2">ASH participant declaration, PDF p. 307</a></li></ul></details></li>
+<li>1 member with personal payments or fees about a different subject in the maker’s declaration records: Pfizer Pharmaceuticals; after the decision. Listed amount: CAD 2000.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-16-307-7">ASH participant declaration, PDF p. 307</a></li></ul></details></li>
+<li>In the records reached, no member was established as having run or funded a study the advice uses as evidence.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
+<li><a href="#src-trials">PDF p. 6</a></li></ul></details></li>
+<li>16 members took part in discussion; 16 members individually recorded as taking part in the decision; 1 member stayed out of both; individual participation not fully established for 5 members.<details class="guideline-sources"><summary>Sources (85)</summary><ul>
+<li><a href="#src-may-roster-0">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-0">Participant form, PDF p. 2</a></li>
+<li><a href="#src-form-16-19-7">ASH participant declaration, PDF p. 19</a></li>
+<li><a href="#src-may-date-0">Participant form, PDF p. 14</a></li>
+<li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-1">Participant form, PDF p. 17</a></li>
+<li><a href="#src-may-date-1">Participant form, PDF p. 29</a></li>
+<li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-2">Participant form, PDF p. 32</a></li>
+<li><a href="#src-form-16-38-7">ASH participant declaration, PDF p. 38</a></li>
+<li><a href="#src-may-date-2">Participant form, PDF p. 44</a></li>
+<li><a href="#src-may-roster-3">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-3">Participant form, PDF p. 47</a></li>
+<li><a href="#src-form-16-58-7">ASH participant declaration, PDF p. 58</a></li>
+<li><a href="#src-may-date-3">Participant form, PDF p. 60</a></li>
+<li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
+<li><a href="#src-may-date-4">Participant form, PDF p. 75</a></li>
+<li><a href="#src-acknowledged-panel">Executive summary, PDF p. 11</a></li>
+<li><a href="#src-may-roster-5">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-5">Participant form, PDF p. 78</a></li>
+<li><a href="#src-form-16-75-7">ASH participant declaration, PDF p. 75</a></li>
+<li><a href="#src-may-date-5">Participant form, PDF p. 90</a></li>
+<li><a href="#src-may-roster-6">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-6">Participant form, PDF p. 93</a></li>
+<li><a href="#src-form-16-92-7">ASH participant declaration, PDF p. 92</a></li>
+<li><a href="#src-may-date-6">Participant form, PDF p. 105</a></li>
+<li><a href="#src-may-roster-7">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-7">Participant form, PDF p. 108</a></li>
+<li><a href="#src-form-16-109-7">ASH participant declaration, PDF p. 109</a></li>
+<li><a href="#src-may-date-7">Participant form, PDF p. 120</a></li>
+<li><a href="#src-may-roster-8">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-8">Participant form, PDF p. 122</a></li>
+<li><a href="#src-may-date-8">Participant form, PDF p. 134</a></li>
+<li><a href="#src-may-roster-9">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-9">Participant form, PDF p. 136</a></li>
+<li><a href="#src-form-16-127-7">ASH participant declaration, PDF p. 127</a></li>
+<li><a href="#src-may-date-9">Participant form, PDF p. 148</a></li>
+<li><a href="#src-may-roster-10">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-10">Participant form, PDF p. 151</a></li>
+<li><a href="#src-form-16-144-7">ASH participant declaration, PDF p. 144</a></li>
+<li><a href="#src-may-date-10">Participant form, PDF p. 163</a></li>
+<li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-11">Participant form, PDF p. 166</a></li>
+<li><a href="#src-form-16-161-7">ASH participant declaration, PDF p. 161</a></li>
+<li><a href="#src-may-date-11">Participant form, PDF p. 178</a></li>
+<li><a href="#src-may-roster-12">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-12">Participant form, PDF p. 181</a></li>
+<li><a href="#src-form-16-179-7">ASH participant declaration, PDF p. 179</a></li>
+<li><a href="#src-may-date-12">Participant form, PDF p. 193</a></li>
+<li><a href="#src-may-roster-13">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-13">Participant form, PDF p. 196</a></li>
+<li><a href="#src-form-16-196-9">ASH participant declaration, PDF p. 196</a></li>
+<li><a href="#src-may-date-13">Participant form, PDF p. 208</a></li>
+<li><a href="#src-may-roster-14">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-14">Participant form, PDF p. 211</a></li>
+<li><a href="#src-form-16-213-7">ASH participant declaration, PDF p. 213</a></li>
+<li><a href="#src-may-date-14">Participant form, PDF p. 223</a></li>
+<li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
+<li><a href="#src-form-16-233-7">ASH participant declaration, PDF p. 233</a></li>
+<li><a href="#src-may-date-15">Participant form, PDF p. 241</a></li>
+<li><a href="#src-may-roster-16">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-16">Participant form, PDF p. 244</a></li>
+<li><a href="#src-form-16-251-7">ASH participant declaration, PDF p. 251</a></li>
+<li><a href="#src-may-date-16">Participant form, PDF p. 256</a></li>
+<li><a href="#src-may-roster-17">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-17">Participant form, PDF p. 259</a></li>
+<li><a href="#src-form-16-274-7">ASH participant declaration, PDF p. 274</a></li>
+<li><a href="#src-may-date-17">Participant form, PDF p. 272</a></li>
+<li><a href="#src-dated-siegal">Participant form, PDF p. 252</a></li>
+<li><a href="#src-may-roster-18">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-18">Participant form, PDF p. 275</a></li>
+<li><a href="#src-may-date-18">Participant form, PDF p. 287</a></li>
+<li><a href="#src-may-roster-19">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-19">Participant form, PDF p. 289</a></li>
+<li><a href="#src-form-16-291-8">ASH participant declaration, PDF p. 291</a></li>
+<li><a href="#src-may-date-19">Participant form, PDF p. 301</a></li>
+<li><a href="#src-may-roster-20">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-20">Participant form, PDF p. 304</a></li>
+<li><a href="#src-may-date-20">Participant form, PDF p. 316</a></li>
+<li><a href="#src-may-roster-21">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-21">Participant form, PDF p. 319</a></li>
+<li><a href="#src-form-16-309-7">ASH participant declaration, PDF p. 309</a></li>
+<li><a href="#src-may-date-21">Participant form, PDF p. 331</a></li></ul></details></li>
+<li>Guideline funder: American Society of Hematology. ASH is a nonprofit medical specialty society; AskRigor found no financial gain from following the advice . ASH funded the original guideline and composed its panel. The 2025 summary records final approval of the recommendations by ASH committees. Under the same rule used for self-funded guidelines, panel formation and final approval are more than financial support. This does not show that ASH changed a recommendation.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
+<li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
+<li><a href="#src-payer">PDF p. 5</a></li></ul></details></li></ul>
+
+## What could not be checked
+
+<h3>What American Society of Hematology’s published records leave unresolved</h3><ul>
+<li>American Society of Hematology’s published records: The panel forms span several decision and update dates.<details class="guideline-sources"><summary>Sources (14)</summary><ul>
+<li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-roster-16">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-acknowledged-panel">Executive summary, PDF p. 11</a></li>
+<li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
+<li><a href="#src-may-form-8">Participant form, PDF p. 122</a></li>
+<li><a href="#src-dutch-retention">Veelgestelde vragen, retention</a></li>
+<li><a href="#src-swiss-retention">Key figures by company and calendar year</a></li>
+<li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li>
+<li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
+<li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
+<li><a href="#src-payer">PDF p. 5</a></li></ul></details></li></ul><h3>What AskRigor did not obtain or check</h3><ul>
+<li>AskRigor’s checking: The Dutch and Swiss registers no longer supplied records covering the decision period. US research and ownership payment records, early 2025, payments in other countries and trial roles were not all checked.<details class="guideline-sources"><summary>Sources (16)</summary><ul>
+<li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-roster-16">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-acknowledged-panel">Executive summary, PDF p. 11</a></li>
+<li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
+<li><a href="#src-may-form-8">Participant form, PDF p. 122</a></li>
+<li><a href="#src-dutch-retention">Veelgestelde vragen, retention</a></li>
+<li><a href="#src-swiss-retention">Key figures by company and calendar year</a></li>
+<li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li>
+<li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
+<li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
+<li><a href="#src-payer">PDF p. 5</a></li>
+<li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
+<li><a href="#src-trials">PDF p. 6</a></li></ul></details></li>
+<li>AskRigor’s checking: The panel lists three patient representatives and says each patient’s circumstances matter. AskRigor could not confirm what research it used about patients’ preferences.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-values">PDF p. 3</a></li>
+<li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-roster-18">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-roster-20">May 2021 panel roster, PDF p. 1</a></li></ul></details></li></ul>
+
+## What this means
+
+<p>Step 1 is the most concern and step 5 the least. The step is about members’ and funders’ links, not whether the recommendation is correct.</p><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p>A direct link is a personal payment from a health company whose product relates to the advice, a qualifying company founding or ownership link, or a role running or funding a study used as evidence for the advice.</p><p>An indirect link can be a payment from a health company about something else, company funding paid to a member’s workplace, ownership in a different health field, a related society or research role not used as direct evidence, an earlier role or text whose position on this exact advice is not established, or a recorded interest in providing the treatment. An indirect link matters because a person&#39;s other work and funding can shape how they approach the question; it weighs less than a direct link.</p><p>AskRigor counts a listed member as taking part unless the records say otherwise. Leaving a decision alone does not establish withdrawal from the discussion.</p><p>Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A known different health field or a role with no personal stake is indirect.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision, unless a dated record, the statement’s own window, or a mandatory register covering the member and that link throughout the reporting years clears it. A link found only in an outside record needs evidence that it existed during those years; even a dated register payment remains unplaced when the reporting years are unknown. A role that has a date or is known only from outside records needs evidence of that same overlap. A role running or funding a study used as direct evidence is checked separately: it must not begin after the decision.</p><p>Reporting years for this recommendation: The May 2021 forms ask about ties at the time of declaration and in the previous 24 months. They also ask for updates while people serve. For recommendation 1a, the cutoff is 7 April 2021.</p><details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
+<li><a href="#src-may-form-8">Participant form, PDF p. 122</a></li>
+<li><a href="#src-dutch-retention">Veelgestelde vragen, retention</a></li>
+<li><a href="#src-swiss-retention">Key figures by company and calendar year</a></li>
+<li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li>
+<li><a href="#src-form-16-307-5">ASH participant declaration, PDF p. 307</a></li></ul></details><p>For the scale, 21 of the 22 listed members could have decided; the others are recorded as not deciding. It does not establish who voted.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><p><strong>From the records AskRigor could read, this recommendation is at step 2: Direct link involving a panel member. The records are incomplete, so this result is not final. Fuller records could move it to step 1.</strong></p><ul>
+<li>Why step 2: 4 of 22 listed panel members had records of personal payments or fees about this advice; 3 members took part in discussion; 3 members took part in the decision; individual participation was not fully established. 4 members with qualifying personal payments from health companies count for this step. The record shows that 3 took part in the decision. Known related personal payment records from health companies: 6 people; 5 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Counting each person once gives 5 distinct people with direct links. 4 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.<details class="guideline-sources"><summary>Sources (34)</summary><ul>
+<li><a href="#src-register-6-2019">CMS general payments, 2019, David Diuguid (includes payment record numbers)</a></li>
+<li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li>
+<li><a href="#src-may-roster-6">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-6">Participant form, PDF p. 93</a></li>
+<li><a href="#src-form-16-92-7">ASH participant declaration, PDF p. 92</a></li>
+<li><a href="#src-may-date-6">Participant form, PDF p. 105</a></li>
+<li><a href="#src-form-21-126-1">ASH participant declaration, PDF p. 126</a></li>
+<li><a href="#src-form-21-127-1">ASH participant declaration, PDF p. 127</a></li>
+<li><a href="#src-may-roster-8">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-8">Participant form, PDF p. 122</a></li>
+<li><a href="#src-may-date-8">Participant form, PDF p. 134</a></li>
+<li><a href="#src-acknowledged-panel">Executive summary, PDF p. 11</a></li>
+<li><a href="#src-form-21-231-9">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
+<li><a href="#src-form-16-233-7">ASH participant declaration, PDF p. 233</a></li>
+<li><a href="#src-may-date-15">Participant form, PDF p. 241</a></li>
+<li><a href="#src-form-21-264-1">ASH participant declaration, PDF p. 264</a></li>
+<li><a href="#src-form-16-307-6">ASH participant declaration, PDF p. 307</a></li>
+<li><a href="#src-may-roster-17">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-17">Participant form, PDF p. 259</a></li>
+<li><a href="#src-form-16-274-7">ASH participant declaration, PDF p. 274</a></li>
+<li><a href="#src-may-date-17">Participant form, PDF p. 272</a></li>
+<li><a href="#src-dated-siegal">Participant form, PDF p. 252</a></li>
+<li><a href="#src-form-21-82-3">ASH participant declaration, PDF p. 82</a></li>
+<li><a href="#src-archive-2018-549089299">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549089299; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-549089303">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549089303; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-549450977">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549450977; professional payment fields projected from the row</a></li>
+<li><a href="#src-form-21-231-10">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-archive-2018-549356217">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549356217; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-610376491">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 610376491; professional payment fields projected from the row</a></li>
+<li><a href="#src-form-16-307-5">ASH participant declaration, PDF p. 307</a></li>
+<li><a href="#src-form-16-306-9">ASH participant declaration, PDF pp. 306–307</a></li>
+<li><a href="#src-form-16-307-2">ASH participant declaration, PDF p. 307</a></li></ul></details></li>
+<li>7 members with indirect links of this kind: company support to a member’s workplace, rather than a personal payment (Novo Nordisk, Spark Therapeutics, Alexion, Novartis, Pfizer, Spark, Takeda, GBT Therapeutics, Sanofi, Sanofi Global, Bayer, AstraZeneca Pharmaceuticals LP $13,297.13, and Astellas Pharma Global $16,150.00).<details class="guideline-sources"><summary>Sources (15)</summary><ul>
+<li><a href="#src-form-21-7-1">ASH participant declaration, PDF p. 7</a></li>
+<li><a href="#src-form-21-7-2">ASH participant declaration, PDF p. 7</a></li>
+<li><a href="#src-form-21-37-1">ASH participant declaration, PDF p. 37</a></li>
+<li><a href="#src-form-21-37-2">ASH participant declaration, PDF p. 37</a></li>
+<li><a href="#src-form-21-37-3">ASH participant declaration, PDF p. 37</a></li>
+<li><a href="#src-form-21-37-4">ASH participant declaration, PDF p. 37</a></li>
+<li><a href="#src-form-21-37-5">ASH participant declaration, PDF p. 37</a></li>
+<li><a href="#src-form-21-37-6">ASH participant declaration, PDF p. 37</a></li>
+<li><a href="#src-form-21-98-1">ASH participant declaration, PDF p. 98</a></li>
+<li><a href="#src-form-21-127-1">ASH participant declaration, PDF p. 127</a></li>
+<li><a href="#src-form-21-123-3">ASH participant declaration, PDF p. 123</a></li>
+<li><a href="#src-form-21-216-1">ASH participant declaration, PDF p. 216</a></li>
+<li><a href="#src-form-21-233-1">ASH participant declaration, PDF p. 233</a></li>
+<li><a href="#src-form-21-234-0">ASH participant declaration, PDF p. 234</a></li>
+<li><a href="#src-form-21-265-1">ASH participant declaration, PDF p. 265</a></li></ul></details></li>
+<li>8 members with indirect links of this kind: personal health-company payments about a different subject (PFIZER INC., CSL Behring, Genentech, Inc., Genentech USA, Inc., Octapharma USA, Inc., Celgene Corporation, Alnylam Pharmaceuticals Inc., Boehringer Ingelheim International GmbH, Amgen Inc, AstraZeneca, Bayer HealthCare Pharmaceuticals, Takeda, and Fresenius Pharmaceuticals).<details class="guideline-sources"><summary>Sources (14)</summary><ul>
+<li><a href="#src-register-2-2019">CMS general payments, 2019, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-register-2-2021">CMS general payments, 2021, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li>
+<li><a href="#src-register-5-2019">CMS general payments, 2019, Maria DeSancho (includes payment record numbers)</a></li>
+<li><a href="#src-register-6-2019">CMS general payments, 2019, David Diuguid (includes payment record numbers)</a></li>
+<li><a href="#src-register-11-2019">CMS general payments, 2019, Reem Mustafa (includes payment record numbers)</a></li>
+<li><a href="#src-form-21-231-1">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-form-21-231-5">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-form-21-228-4">ASH participant declaration, PDF p. 228</a></li>
+<li><a href="#src-form-21-231-6">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-form-21-231-7">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-form-21-292-2">ASH participant declaration, PDF p. 292</a></li>
+<li><a href="#src-form-21-323-1">ASH participant declaration, PDF p. 323</a></li></ul></details></li>
+<li>3 members with indirect links of this kind: a related office, research role or other recorded relationship within the reporting years (Janssen via Society of Hospital Medicine, IMPACT study, Expert review; payer unnamed, Covington &amp; Burling LLP, and PFIZER INC.).<details class="guideline-sources"><summary>Sources (11)</summary><ul>
+<li><a href="#src-form-21-48-2">ASH participant declaration, PDF p. 48</a></li>
+<li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
+<li><a href="#src-form-16-75-7">ASH participant declaration, PDF p. 75</a></li>
+<li><a href="#src-trials">PDF p. 6</a></li>
+<li><a href="#src-expert-fee-1">Participant form, PDF p. 232</a></li>
+<li><a href="#src-form-21-227-0">ASH participant declaration, PDF p. 227</a></li>
+<li><a href="#src-expert-fee-2">Participant form, PDF p. 232</a></li>
+<li><a href="#src-form-21-227-1">ASH participant declaration, PDF p. 227</a></li>
+<li><a href="#src-form-21-228-2">ASH participant declaration, PDF p. 228</a></li>
+<li><a href="#src-archive-2018-610380293">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 610380293; professional payment fields projected from the row</a></li>
+<li><a href="#src-form-21-231-9">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
+<li>5 members with direct links of this kind: personal health-company payments about the advice (Sanofi Genzyme, Janssen Pharmaceuticals, Inc, Sanofi, Pfizer, Janssen Scientific Affairs, LLC, PFIZER INC., and BMS-Pfizer).<details class="guideline-sources"><summary>Sources (13)</summary><ul>
+<li><a href="#src-form-21-82-3">ASH participant declaration, PDF p. 82</a></li>
+<li><a href="#src-form-21-127-1">ASH participant declaration, PDF p. 127</a></li>
+<li><a href="#src-register-6-2019">CMS general payments, 2019, David Diuguid (includes payment record numbers)</a></li>
+<li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li>
+<li><a href="#src-archive-2018-549089303">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549089303; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-549450977">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549450977; professional payment fields projected from the row</a></li>
+<li><a href="#src-form-21-126-1">ASH participant declaration, PDF p. 126</a></li>
+<li><a href="#src-form-21-231-9">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-form-21-231-10">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-archive-2018-549356217">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549356217; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-610376491">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 610376491; professional payment fields projected from the row</a></li>
+<li><a href="#src-form-21-264-1">ASH participant declaration, PDF p. 264</a></li>
+<li><a href="#src-form-16-307-6">ASH participant declaration, PDF p. 307</a></li></ul></details></li>
+<li>1 member with indirect links of this kind: a related office, research role or other recorded relationship within the reporting years (Dutch internist society).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-137-2">ASH participant declaration, PDF p. 137</a></li></ul></details></li>
+<li>What would move it to step 1: A record establishing a direct link for a panel leader, a funder that stands to gain, or more than half of the members who decided. Records to resolve: 7 members with personal payments or fees whose relation to this advice was not established and personal payments or fees about this advice (Novo Nordisk Inc, Novartis Pharmaceuticals Corporation, CSL Behring, Octapharma, Spire Learning, Genentech, Pharmacyclics LLC, An AbbVie Company, Octapharma USA, Inc., Gilead Sciences, Inc., Alexion Pharmaceuticals, Inc., Philips Electronics North America Corporation, Amgen Inc, Janssen, Health Services Advisory Group, Amgen Inc., AstraZeneca AB, Bayer HealthCare Pharmaceuticals Inc., Leo Pharma, and Portola). Records missing: American Society of Hematology’s published records: different decision and form dates and AskRigor’s checking: unavailable Dutch and Swiss records; partial other register and study checks.<details class="guideline-sources"><summary>Sources (81)</summary><ul>
+<li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-2">Participant form, PDF p. 32</a></li>
+<li><a href="#src-form-16-38-7">ASH participant declaration, PDF p. 38</a></li>
+<li><a href="#src-may-date-2">Participant form, PDF p. 44</a></li>
+<li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-label-kcentra">FDA label for Kcentra, indications and usage</a></li>
+<li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
+<li><a href="#src-may-date-4">Participant form, PDF p. 75</a></li>
+<li><a href="#src-acknowledged-panel">Executive summary, PDF p. 11</a></li>
+<li><a href="#src-form-21-67-1">ASH participant declaration, PDF p. 67</a></li>
+<li><a href="#src-form-21-67-2">ASH participant declaration, PDF p. 67</a></li>
+<li><a href="#src-form-21-67-3">ASH participant declaration, PDF p. 67</a></li>
+<li><a href="#src-form-21-67-4">ASH participant declaration, PDF p. 67</a></li>
+<li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li>
+<li><a href="#src-register-4-2020">CMS general payments, 2020, Jennifer Davila (includes payment record numbers)</a></li>
+<li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li>
+<li><a href="#src-may-roster-7">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-7">Participant form, PDF p. 108</a></li>
+<li><a href="#src-form-16-109-7">ASH participant declaration, PDF p. 109</a></li>
+<li><a href="#src-may-date-7">Participant form, PDF p. 120</a></li>
+<li><a href="#src-register-7-2019">CMS general payments, 2019, Daniel Griffin (includes payment record numbers)</a></li>
+<li><a href="#src-may-roster-10">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-10">Participant form, PDF p. 151</a></li>
+<li><a href="#src-form-16-144-7">ASH participant declaration, PDF p. 144</a></li>
+<li><a href="#src-may-date-10">Participant form, PDF p. 163</a></li>
+<li><a href="#src-archive-2018-569325809">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 569325809; professional payment fields projected from the row</a></li>
+<li><a href="#src-may-roster-13">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-13">Participant form, PDF p. 196</a></li>
+<li><a href="#src-form-16-196-9">ASH participant declaration, PDF p. 196</a></li>
+<li><a href="#src-may-date-13">Participant form, PDF p. 208</a></li>
+<li><a href="#src-register-13-2021">CMS general payments, 2021, Ashok Pai (includes payment record numbers)</a></li>
+<li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
+<li><a href="#src-form-16-233-7">ASH participant declaration, PDF p. 233</a></li>
+<li><a href="#src-may-date-15">Participant form, PDF p. 241</a></li>
+<li><a href="#src-form-21-231-2">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-form-21-228-4">ASH participant declaration, PDF p. 228</a></li>
+<li><a href="#src-form-21-231-3">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-form-21-231-4">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-form-21-231-8">ASH participant declaration, PDF p. 231</a></li>
+<li><a href="#src-form-21-228-1">ASH participant declaration, PDF p. 228</a></li>
+<li><a href="#src-register-15-2019">CMS general payments, 2019, Kristen Sanfilippo (includes payment record numbers)</a></li>
+<li><a href="#src-archive-2018-559717355">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 559717355; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560543199">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560543199; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560885840">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885840; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560886710">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560886710; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560885941">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885941; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560885291">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885291; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560887335">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887335; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560885343">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885343; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560887107">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887107; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560887691">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887691; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560888491">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560888491; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560887229">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887229; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560888763">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560888763; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-561168143">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 561168143; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-561325917">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 561325917; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-562223549">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562223549; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-562358767">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562358767; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-562487235">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562487235; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-618245407">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 618245407; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-618245409">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 618245409; professional payment fields projected from the row</a></li>
+<li><a href="#src-may-roster-17">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-17">Participant form, PDF p. 259</a></li>
+<li><a href="#src-form-16-274-7">ASH participant declaration, PDF p. 274</a></li>
+<li><a href="#src-may-date-17">Participant form, PDF p. 272</a></li>
+<li><a href="#src-dated-siegal">Participant form, PDF p. 252</a></li>
+<li><a href="#src-form-21-264-2">ASH participant declaration, PDF p. 264</a></li>
+<li><a href="#src-form-21-264-3">ASH participant declaration, PDF p. 264</a></li>
+<li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-roster-16">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-8">Participant form, PDF p. 122</a></li>
+<li><a href="#src-dutch-retention">Veelgestelde vragen, retention</a></li>
+<li><a href="#src-swiss-retention">Key figures by company and calendar year</a></li>
+<li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
+<li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
+<li><a href="#src-payer">PDF p. 5</a></li>
+<li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
+<li><a href="#src-trials">PDF p. 6</a></li></ul></details></li></ul><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
+
+## The 12 checks
+
+<p>The step describes links to members and funders. The 12 checks are separate: two are about members’ links, and ten are about what the maker did and reported.</p><h3>Not true (2)</h3><ul>
+<li>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. — The records identify at least one personal payment in those years from PFIZER INC.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-2-2019">CMS general payments, 2019, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
+<li>It names the funder and shows that the funder did not shape the advice. — Both conditions must be met for this check. ASH funded the original guideline and composed its panel. The 2025 summary records final approval of the recommendations by ASH committees. Under the same rule used for self-funded guidelines, panel formation and final approval are more than financial support. This does not show that ASH changed a recommendation.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
+<li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
+<li><a href="#src-payer">PDF p. 5</a></li></ul></details></li></ul><h3>Can&#39;t tell (2)</h3><ul>
+<li>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation. — The recorded role leading the IMPACT trial was grounds for stepping aside. AskRigor did not establish whether the review for recommendation 1a included that trial. It did not match all the investigators of the three trials against the panel list. AskRigor’s checking: unavailable Dutch and Swiss records; partial other register and study checks.<details class="guideline-sources"><summary>Sources (16)</summary><ul>
+<li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
+<li><a href="#src-trials">PDF p. 6</a></li>
+<li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-roster-16">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-acknowledged-panel">Executive summary, PDF p. 11</a></li>
+<li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
+<li><a href="#src-may-form-8">Participant form, PDF p. 122</a></li>
+<li><a href="#src-dutch-retention">Veelgestelde vragen, retention</a></li>
+<li><a href="#src-swiss-retention">Key figures by company and calendar year</a></li>
+<li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li>
+<li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
+<li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
+<li><a href="#src-payer">PDF p. 5</a></li></ul></details></li>
+<li>It explains how patients’ priorities shaped the advice. — The panel lists three patient representatives and says each patient’s circumstances matter. AskRigor could not confirm what research it used about patients’ preferences. AskRigor’s checking: unestablished patient preferences.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-values">PDF p. 3</a></li>
+<li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-roster-18">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-roster-20">May 2021 panel roster, PDF p. 1</a></li></ul></details></li></ul><h3>True (8)</h3><p>The guideline says who the advice is for and which choices the panel compared. · It explains how and when the panel looked for studies. · It weighs benefits, harms and what the choices demand of patients. · It says how sure the panel is of the evidence and how strongly it advises. · It publishes the money links each panel member reported. · It says who could vote and who stepped aside from this decision. · It shows how people outside the panel reviewed the advice and how disagreements were handled. · It gives a plan for keeping the advice up to date.</p>
+
+<details><summary>More detail</summary>
+<section><h3>What the guideline says</h3><p>The American Society of Hematology suggests a preventive dose of blood thinner over an intermediate dose for people critically ill with COVID-19 who have no suspected or confirmed clot in a vein or other reason to take a blood thinner.</p><blockquote>The ASH guideline panel suggests using prophylactic-intensity over intermediate-intensity anticoagulation for patients with COVID-19–related critical illness who do not have suspected or confirmed VTE or another indication for anticoagulation (conditional recommendation based on very low certainty in the evidence about effects ⊕○○○).</blockquote><p>[Anticoagulation means blood thinning. VTE means a blood clot in a vein. The panel calls its advice conditional and says it has very little confidence in the evidence.]</p><details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-wording">PDF p. 6</a></li></ul></details>
+</section><section><h3>What did AskRigor check?</h3><p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A personal ownership stake in a health company also counts for the first check. A missing record does not show that no one was paid.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision, unless a dated record, the statement’s own window, or a mandatory register covering the member and that link throughout the reporting years clears it. A link found only in an outside record needs evidence that it existed during those years; even a dated register payment remains unplaced when the reporting years are unknown. A role that has a date or is known only from outside records needs evidence of that same overlap. A role running or funding a study used as direct evidence is checked separately: it must not begin after the decision.</p><p>Broadcast and social media are not searched.</p><p>Reporting years for this recommendation: The May 2021 forms ask about ties at the time of declaration and in the previous 24 months. They also ask for updates while people serve. For recommendation 1a, the cutoff is 7 April 2021.</p><details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
+<li><a href="#src-may-form-8">Participant form, PDF p. 122</a></li>
+<li><a href="#src-dutch-retention">Veelgestelde vragen, retention</a></li>
+<li><a href="#src-swiss-retention">Key figures by company and calendar year</a></li>
+<li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li>
+<li><a href="#src-form-16-307-5">ASH participant declaration, PDF p. 307</a></li></ul></details></section><section><h3>Earlier positions</h3><ul>
 <li>0 members with an established earlier position; 4 members have an earlier role or text on record but its direction on this exact advice was not established. No leader with an established earlier position.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-41-1">ASH participant declaration, PDF p. 41</a></li>
 <li><a href="#src-form-21-33-2">ASH participant declaration, PDF p. 33</a></li>
@@ -50,11 +1043,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-prior">PDF p. 5</a></li>
 <li><a href="#src-trials">PDF p. 6</a></li></ul></details></li>
 <li>Not checked: A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-prior">PDF p. 5</a></li></ul></details></li></ul>
-
-## Links the records show
-
-<ul>
+<li><a href="#src-prior">PDF p. 5</a></li></ul></details></li></ul></section><section><h3>Links the records show</h3><ul>
 <li>Personal payments related to this advice · from health companies — 6 panel members. By timing (a person can appear more than once): within the reporting years — 5 panel members; outside the reporting years — one panel member; after the decision — one panel member. Janssen Pharmaceuticals, Inc: Food and Beverage. Products: XARELTO. The register names no other recipient. Sanofi: Consultancy. Pfizer: Consulting Fee (Understanding patients with cancer associated thrombosis); amount USD 2925.00. BMS-Pfizer: consultant meetings, presentation.<details class="guideline-sources"><summary>Sources (17)</summary><ul>
 <li><a href="#src-form-21-82-3">ASH participant declaration, PDF p. 82</a></li>
 <li><a href="#src-form-21-127-1">ASH participant declaration, PDF p. 127</a></li>
@@ -150,14 +1139,10 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-55-7">ASH participant declaration, PDF p. 55</a></li>
 <li><a href="#src-form-16-56-2">ASH participant declaration, PDF p. 56</a></li></ul></details></li>
 <li>The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group.</li>
-<li>Guideline funder: American Society of Hematology. ASH is a nonprofit medical specialty society; AskRigor found no direct financial gain if the advice is followed. ASH funded the original guideline and composed its panel. The 2025 summary records final approval of the recommendations by ASH committees. Under the same rule used for self-funded guidelines, panel formation and final approval are more than financial support. This does not show that ASH changed a recommendation.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Guideline funder: American Society of Hematology. ASH is a nonprofit medical specialty society; AskRigor found no financial gain from following the advice . ASH funded the original guideline and composed its panel. The 2025 summary records final approval of the recommendations by ASH committees. Under the same rule used for self-funded guidelines, panel formation and final approval are more than financial support. This does not show that ASH changed a recommendation.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
 <li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
-<li><a href="#src-payer">PDF p. 5</a></li></ul></details></li></ul><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
-
-## What could not be checked
-
-<ul>
+<li><a href="#src-payer">PDF p. 5</a></li></ul></details></li></ul><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p></section><section><h3>What could not be checked</h3><ul>
 <li>Not published by the guideline maker: The panel forms span several decision and update dates.<details class="guideline-sources"><summary>Sources (14)</summary><ul>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
@@ -190,6 +1175,11 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-payer">PDF p. 5</a></li>
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
 <li><a href="#src-trials">PDF p. 6</a></li></ul></details></li>
+<li>Not checked by AskRigor or could not be opened: The panel lists three patient representatives and says each patient’s circumstances matter. AskRigor could not confirm what research it used about patients’ preferences.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-values">PDF p. 3</a></li>
+<li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-roster-18">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-roster-20">May 2021 panel roster, PDF p. 1</a></li></ul></details></li>
 <li>The records checked do not establish indirect benefit for American Society of Hematology.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
 <li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
@@ -268,11 +1258,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Decision participation: The April 2021 update lists the panel and records a withdrawal from one decision. Later forms say who took part in recommendation 1a. AskRigor could not find individual votes for everyone on the list.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
 <li><a href="#src-form-16-75-7">ASH participant declaration, PDF p. 75</a></li>
-<li><a href="#src-form-16-38-7">ASH participant declaration, PDF p. 38</a></li></ul></details></li></ul>
-
-## Could money or research links have influenced the advice?
-
-<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean a personal payment from a health company related to the advice, a qualifying company founding or ownership link, or helping run or fund a study the panel used as direct evidence. Earlier positions are shown on their own line. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A known different health field or a role with no personal stake is indirect.</p><p>For the scale, 21 of the 22 listed members could have decided; the others are recorded as not deciding. It does not establish who voted.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>4 members with qualifying personal payments from health companies count for this step. The record shows that 3 took part in the decision. Known related personal payment records from health companies: 6 people; 5 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Counting each person once gives 5 distinct people with direct links. 4 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><details class="guideline-sources"><summary>Sources (34)</summary><ul>
+<li><a href="#src-form-16-38-7">ASH participant declaration, PDF p. 38</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean a personal payment from a health company related to the advice, a qualifying company founding or ownership link, or helping run or fund a study the panel used as direct evidence. Earlier positions are shown on their own line. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A known different health field or a role with no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>4 members with qualifying personal payments from health companies count for this step. The record shows that 3 took part in the decision. Known related personal payment records from health companies: 6 people; 5 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Counting each person once gives 5 distinct people with direct links. 4 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><details class="guideline-sources"><summary>Sources (34)</summary><ul>
 <li><a href="#src-register-6-2019">CMS general payments, 2019, David Diuguid (includes payment record numbers)</a></li>
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li>
 <li><a href="#src-may-roster-6">May 2021 panel roster, PDF p. 1</a></li>
@@ -306,7 +1292,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-archive-2018-610376491">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 610376491; professional payment fields projected from the row</a></li>
 <li><a href="#src-form-16-307-5">ASH participant declaration, PDF p. 307</a></li>
 <li><a href="#src-form-16-306-9">ASH participant declaration, PDF pp. 306–307</a></li>
-<li><a href="#src-form-16-307-2">ASH participant declaration, PDF p. 307</a></li></ul></details><p><strong>The gaps leave open worse step 1.</strong></p><details class="guideline-sources"><summary>Sources (16)</summary><ul>
+<li><a href="#src-form-16-307-2">ASH participant declaration, PDF p. 307</a></li></ul></details><p><strong>The gaps leave open worse step 1.</strong></p><details class="guideline-sources"><summary>Sources (19)</summary><ul>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-16">May 2021 panel roster, PDF p. 1</a></li>
@@ -322,11 +1308,10 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
 <li><a href="#src-payer">PDF p. 5</a></li>
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
-<li><a href="#src-trials">PDF p. 6</a></li></ul></details>
-
-## Whose links explain this step?
-
-<p>4 panel members.</p><ul>
+<li><a href="#src-trials">PDF p. 6</a></li>
+<li><a href="#src-values">PDF p. 3</a></li>
+<li><a href="#src-may-roster-18">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-roster-20">May 2021 panel roster, PDF p. 1</a></li></ul></details></section><section><h3>Whose links explain this step?</h3><p>4 panel members.</p><ul>
 <li><strong>David Diuguid</strong> — Guideline panel member. The payment register lists meals or drinks from Janssen Pharmaceuticals linked to Xarelto [a blood thinner]. The record does not say whether the member declared these payments. The member took part in the decision. The member took part in the discussion.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-6-2019">CMS general payments, 2019, David Diuguid (includes payment record numbers)</a></li>
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li>
@@ -354,16 +1339,26 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-may-form-17">Participant form, PDF p. 259</a></li>
 <li><a href="#src-form-16-274-7">ASH participant declaration, PDF p. 274</a></li>
 <li><a href="#src-may-date-17">Participant form, PDF p. 272</a></li>
-<li><a href="#src-dated-siegal">Participant form, PDF p. 252</a></li></ul></details></li></ul></details><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
-
-## 12 checks on how the advice was made
-
-<p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 8 are true and 2 are not true. For 2, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
+<li><a href="#src-dated-siegal">Participant form, PDF p. 252</a></li></ul></details></li></ul></details><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p></section><section><h3>12 checks on how the advice was made</h3><p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 8 are true and 2 are not true. For 2, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
 <li><strong>Not true</strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</em> The records identify at least one personal payment in those years from PFIZER INC.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2019">CMS general payments, 2019, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> The recorded role leading the IMPACT trial was grounds for stepping aside. AskRigor did not establish whether the review for recommendation 1a included that trial. It did not match all the investigators of the three trials against the panel list.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> The recorded role leading the IMPACT trial was grounds for stepping aside. AskRigor did not establish whether the review for recommendation 1a included that trial. It did not match all the investigators of the three trials against the panel list. AskRigor’s checking: unavailable Dutch and Swiss records; partial other register and study checks.<details class="guideline-sources"><summary>Sources (16)</summary><ul>
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
-<li><a href="#src-trials">PDF p. 6</a></li></ul></details></li>
+<li><a href="#src-trials">PDF p. 6</a></li>
+<li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-roster-16">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-acknowledged-panel">Executive summary, PDF p. 11</a></li>
+<li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
+<li><a href="#src-may-form-8">Participant form, PDF p. 122</a></li>
+<li><a href="#src-dutch-retention">Veelgestelde vragen, retention</a></li>
+<li><a href="#src-swiss-retention">Key figures by company and calendar year</a></li>
+<li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li>
+<li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
+<li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
+<li><a href="#src-payer">PDF p. 5</a></li></ul></details></li>
 <li><strong>True</strong> — <em>The guideline says who the advice is for and which choices the panel compared.</em> The guideline defines critical illness, says who is excluded and compares two levels of blood thinning.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-wording">PDF p. 6</a></li></ul></details></li>
 <li><strong>True</strong> — <em>It explains how and when the panel looked for studies.</em> The guideline links recommendation 1a to a dated search for comparison studies and to the trials it used.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
@@ -372,7 +1367,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-outcomes">PDF p. 7</a></li></ul></details></li>
 <li><strong>True</strong> — <em>It says how sure the panel is of the evidence and how strongly it advises.</em> The panel makes a conditional recommendation with very low certainty.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-wording">PDF p. 6</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It explains how patients’ priorities shaped the advice.</em> The panel lists three patient representatives and says each patient’s circumstances matter. AskRigor could not confirm what research it used about patients’ preferences.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It explains how patients’ priorities shaped the advice.</em> The panel lists three patient representatives and says each patient’s circumstances matter. AskRigor could not confirm what research it used about patients’ preferences. AskRigor’s checking: unestablished patient preferences.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-values">PDF p. 3</a></li>
 <li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-18">May 2021 panel roster, PDF p. 1</a></li>
@@ -392,17 +1387,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><strong>True</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> People with an interest in the advice could comment on the final draft. The guideline says what the panel did with the one response.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-public">PDF p. 6</a></li></ul></details></li>
 <li><strong>True</strong> — <em>It gives a plan for keeping the advice up to date.</em> The panel updated its comparison of the studies through June 2023. Its final summary says the ongoing updates have ended.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-currency">PDF p. 2</a></li></ul></details></li></ol>
-
-## The full record
-
-### About this recommendation
-
-<p>American Society of Hematology · March 2025 final executive summary, recommendation 1a · Published 25 March 2025 · United States · English. Last search for studies: June 2023 for comparative studies. The framework for question 1a was updated in November 2023.</p><p>This covers people critically ill with COVID-19 without a suspected or confirmed blood clot in a vein or another medical reason to take blood thinners. The suggestion is conditional and the panel has very little confidence in the evidence.</p><p>Checked by AskRigor on 23 December 2026. Next check by 12 March 2027. </p><p><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf">Original guideline</a></p>
-
-### Every panel member and their reported links
-
-<p>AskRigor read all 22 forms from that time in full. For US clinicians it could identify, it checked general payments in CMS Open Payments, the US government register of payments from health companies, including the archived 2018 file. The Dutch register of financial ties in health care removes records after three years. The Swiss industry index of company payments shows the last three reporting years. Neither source supplied records for members for this decision. AskRigor found no other accessible register covering a member it could identify during the decision period.</p><details class="guideline-sources"><summary>Sources (7)</summary><ul>
+<li><a href="#src-currency">PDF p. 2</a></li></ul></details></li></ol></section>
+<section><h3>The full record</h3><section><h4>About this recommendation</h4><p>American Society of Hematology · March 2025 final executive summary, recommendation 1a · Published 25 March 2025 · United States · English. Last search for studies: June 2023 for comparative studies. The framework for question 1a was updated in November 2023.</p><p>This covers people critically ill with COVID-19 without a suspected or confirmed blood clot in a vein or another medical reason to take blood thinners. The suggestion is conditional and the panel has very little confidence in the evidence.</p><p>Checked by AskRigor on 23 December 2026. Next check by 12 March 2027. </p><p><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf">Original guideline</a></p></section><section><h4>Every panel member and their reported links</h4><p>AskRigor read all 22 forms from that time in full. For US clinicians it could identify, it checked general payments in CMS Open Payments, the US government register of payments from health companies, including the archived 2018 file. The Dutch register of financial ties in health care removes records after three years. The Swiss industry index of company payments shows the last three reporting years. Neither source supplied records for members for this decision. AskRigor found no other accessible register covering a member it could identify during the decision period.</p><details class="guideline-sources"><summary>Sources (7)</summary><ul>
 <li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
 <li><a href="#src-may-form-8">Participant form, PDF p. 122</a></li>
@@ -4554,7 +5540,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-dated-siegal">Participant form, PDF p. 252</a></li></ul></details></li>
 <li>The form says: “10/30/2020 | On October 13, 2020, Dr. Siegal conducted an educational presentation for Thrombosis Canada (a not-for-profit organization) as part of World Thrombosis Day on Cancer Associated Thrombosis. She has not received an honorarium for this presentation. Thrombosis Canada will be paying an honorarium to her institution – Ottawa Hospital Research Institute. | Disclosure only”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-260-8">ASH participant declaration, PDF p. 260</a></li></ul></details></li>
-<li>AskRigor’s entry: “Thrombosis Canada said it would pay Ottawa Hospital Research Institute for Deborah Siegal’s talk. She reported that she had received no fee for it. She gave the talk on cancer-related blood clots on 13 October 2020 for World Thrombosis Day. Thrombosis Canada is a nonprofit.”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>AskRigor’s entry: “Thrombosis Canada said it would pay Ottawa Hospital Research Institute for Deborah Siegal’s talk. The member reported receiving no fee for the talk. The member gave the talk on cancer-related blood clots on 13 October 2020 for World Thrombosis Day. Thrombosis Canada is a nonprofit.”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-260-8">ASH participant declaration, PDF p. 260</a></li></ul></details></li>
 <li>Dates in AskRigor’s entry: “October 2020”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-260-8">ASH participant declaration, PDF p. 260</a></li></ul></details></li>
@@ -4571,6 +5557,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-dated-siegal">Participant form, PDF p. 252</a></li></ul></details></li>
 <li>The form says: “3/21/2021 | In October 2020 and January 2021, Dr. Siegal gave two educational presentations relevant to the content of the ASH guidelines: (1) Venous Thromboembolism after Hospitalization for COVID-19, Thrombosis-Canada VECTOR Annual Meeting, and (2) COVID-19 and Thrombosis, Best of Hematology Virtual Conference. Both presentations paid honorarium to her institution. | Disclosure only”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-261-0">ASH participant declaration, PDF p. 261</a></li></ul></details></li>
+<li>AskRigor’s entry: “In October 2020 and January 2021, Dr. Siegal gave two educational presentations relevant to the content of the ASH guidelines: (1) Venous Thromboembolism after Hospitalization for COVID-19, Thrombosis-Canada VECTOR Annual Meeting, and (2) COVID-19 and Thrombosis, Best of Hematology Virtual Conference. Both presentations paid honorarium to the member’s institution.”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-261-0">ASH participant declaration, PDF p. 261</a></li></ul></details></li>
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-261-0">ASH participant declaration, PDF p. 261</a></li></ul></details></li>
 <li>Paid by a health company: Can&#39;t tell. About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
@@ -4586,7 +5574,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-dated-siegal">Participant form, PDF p. 252</a></li></ul></details></li>
 <li>The member’s form says: “3/21/2021 | Dr. Siegal disclosed that she also gave educational presentations not relevant to the content of the ASH guidelines: 1.My Patient with AF had a Major Bleed on DOAC: What Now? Cardiology Update, McMaster University (Nov 7, 2020) 2.Emergency Reversal of DOAC Therapy: Current Evidence on Best Approaches Thrombosis and Hemostasis Society of North America (Oct 29, 2020) 3.Balancing and Managing: Clinical Pearls for DOAC Use, Northern Ontario Nurse Practitioner Virtual Event (March 5, 2021) 4.NOAC Related Bleeding: A Hematologist’s Perspective, Winter Webinar Series (Nov 25, 2020) 5.Treatment of Cancer Associated Thrombosis: Maximizing Benefit and Minimizing Harm (Feb 11, 2021) All presentations paid honorarium to her institution. | Disclosure only.”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-261-1">ASH participant declaration, PDF p. 261</a></li></ul></details></li>
-<li>AskRigor’s note: The member reported five educational presentations on anticoagulation, bleeding and cancer-associated thrombosis between October 2020 and March 2021; the disclosure describes them as unrelated to this guideline and says all honoraria were paid to her institution. The presentation titles and dates are in the form quotation.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>AskRigor’s note: The member reported five educational presentations on anticoagulation, bleeding and cancer-associated thrombosis between October 2020 and March 2021; the disclosure describes them as unrelated to this guideline and says all honoraria were paid to the member’s institution. The presentation titles and dates are in the form quotation.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-261-1">ASH participant declaration, PDF p. 261</a></li></ul></details></li>
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-261-1">ASH participant declaration, PDF p. 261</a></li></ul></details></li>
@@ -4967,19 +5955,11 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-307-8">ASH participant declaration, PDF pp. 307–308</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-form-16-307-8">ASH participant declaration, PDF pp. 307–308</a></li></ul></details></li></ul></details>
-
-### Who funded the guideline and what did they control?
-
-<ul>
-<li>American Society of Hematology. ASH is a nonprofit medical specialty society; AskRigor found no direct financial gain if the advice is followed. ASH funded the original guideline and composed its panel. The 2025 summary records final approval of the recommendations by ASH committees. Under the same rule used for self-funded guidelines, panel formation and final approval are more than financial support. This does not show that ASH changed a recommendation. Gains directly if the advice is followed: No. Could benefit indirectly if the advice is followed: Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-form-16-307-8">ASH participant declaration, PDF pp. 307–308</a></li></ul></details></li></ul></details></section><section><h4>Who funded the guideline and what did they control?</h4><ul>
+<li>American Society of Hematology. ASH is a nonprofit medical specialty society; AskRigor found no financial gain from following the advice . ASH funded the original guideline and composed its panel. The 2025 summary records final approval of the recommendations by ASH committees. Under the same rule used for self-funded guidelines, panel formation and final approval are more than financial support. This does not show that ASH changed a recommendation. Gains directly if the advice is followed: No. Could benefit indirectly if the advice is followed: Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
 <li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
-<li><a href="#src-payer">PDF p. 5</a></li></ul></details></li></ul>
-
-### What AskRigor was able to check
-
-<ul>
+<li><a href="#src-payer">PDF p. 5</a></li></ul></details></li></ul></section><section><h4>What AskRigor was able to check</h4><ul>
 <li>Who was on the panel — Named roster identified. The May 2021 supplement lists 22 panel members. The executive summary thanks two former members separately. The chairs shown here are those at the April 2021 decision.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
@@ -4993,11 +5973,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Who funded or controlled the work — Funder and role identified. ASH funded the original guideline and composed its panel. The 2025 summary records final approval of the recommendations by ASH committees. Under the same rule used for self-funded guidelines, panel formation and final approval are more than financial support. This does not show that ASH changed a recommendation.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
 <li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
-<li><a href="#src-payer">PDF p. 5</a></li></ul></details></li></ul>
-
-### Earlier advice and other links
-
-<ul>
+<li><a href="#src-payer">PDF p. 5</a></li></ul></details></li></ul></section><section><h4>Earlier advice and other links</h4><ul>
 <li>American Society of Hematology — earlier recommendation, same direction. ASH’s May 2021 recommendation also preferred prophylactic over intermediate-intensity anticoagulation for critically ill patients without suspected or confirmed VTE. The new evidence update retained that direction.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-ash-2021-direction">May 2021 update, Recommendation 1a</a></li>
 <li><a href="#src-prior">PDF p. 5</a></li>
@@ -5010,24 +5986,13 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>The summary thanks Susan Kahn and Jennifer Davila for taking part in the panel and for earlier work. Their forms from that time are included here.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-acknowledged-panel">Executive summary, PDF p. 11</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
-<li><a href="#src-may-roster-8">May 2021 panel roster, PDF p. 1</a></li></ul></details></li></ul>
-
-### Gaps in the record
-
-<ul>
+<li><a href="#src-may-roster-8">May 2021 panel roster, PDF p. 1</a></li></ul></details></li></ul></section><section><h4>Gaps in the record</h4><ul>
 <li>The summary appeared online on 22 October 2024 and in the 25 March 2025 journal issue; the three years are counted back from the issue date.</li>
-<li>AskRigor checked the April 2021 decision. Later fees are dated separately. It checked US general payments for 2018–24. It did not verify research or ownership records, early 2025 within the comparison period, or individual payments in other countries.</li></ul>
-
-### When AskRigor checked this page
-
-<ul>
+<li>AskRigor checked the April 2021 decision. Later fees are dated separately. It checked US general payments for 2018–24. It did not verify research or ownership records, early 2025 within the comparison period, or individual payments in other countries.</li></ul></section><section><h4>When AskRigor checked this page</h4><ul>
 <li>12 December 2026 — AskRigor first checked the public advice and selected supporting records.</li>
 <li>12 December 2026 — AskRigor read the full May 2021 panel forms, then checked the later updates and the tables showing who took part. AskRigor also checked records across entries and looked up records for different countries.</li>
-<li>23 December 2026 — AskRigor checked one cited source on this date, as recorded in the source list. This was not a new check of every panel member or every source.</li></ul>
-
-### Every source
-
-<ul>
+<li>23 December 2026 — AskRigor checked one cited source on this date, as recorded in the source list. This was not a new check of every panel member or every source.</li>
+<li>23 December 2026 — Checked the maker&#39;s identity and the meaning of its recommendation-strength term; this did not repeat the member, payment or study-link checks.</li></ul></section><section><h4>Every source</h4><ul>
 <li id="src-wording"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=6">PDF p. 6</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>intermediate-intensity anticoagulation</q></details></li>
 <li id="src-search"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=5">PDF p. 5</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>updated until June 2023</q></details></li>
 <li id="src-trials"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=6">PDF p. 6</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Three randomized controlled trials</q></details></li>
@@ -5284,4 +6249,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li id="src-dutch-retention"><a href="https://www.transparantieregister.nl/veelgestelde-vragen/">Veelgestelde vragen, retention</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Na drie jaar worden de gegevens uit het register verwijderd.</q></details></li>
 <li id="src-swiss-retention"><a href="https://www.scienceindustries.ch/en/services/416/disclosure-obligation">Key figures by company and calendar year</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Below, the key figures are listed pertaining to the disclosure of cooperation payments in Switzerland for the individual signatory companies of the PCC over the last three years:</q></details></li>
 <li id="src-original-panel"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC7869684.1/PMC7869684.1.pdf#page=6">Original guideline, PDF p. 6, panel formation</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>composed the guideline panel</q></details></li>
-<li id="src-ash-2021-direction"><a href="https://ashpublications.org/bloodadvances/article/5/20/3951/476770/American-Society-of-Hematology-living-guidelines">May 2021 update, Recommendation 1a</a> · Found in an index · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>suggests using prophylactic-intensity over intermediate-intensity anticoagulation in patients with COVID-19–related critical illness who do not have suspected or confirmed VTE</q></details></li></ul>
+<li id="src-ash-2021-direction"><a href="https://ashpublications.org/bloodadvances/article/5/20/3951/476770/American-Society-of-Hematology-living-guidelines">May 2021 update, Recommendation 1a</a> · Found in an index · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>suggests using prophylactic-intensity over intermediate-intensity anticoagulation in patients with COVID-19–related critical illness who do not have suspected or confirmed VTE</q></details></li>
+<li id="src-reader-maker"><a href="https://www.hematology.org/About?ID=52713">About ASH, Who We Are</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>professional society serving both clinicians and scientists around the world who are working to conquer blood diseases</q></details></li>
+<li id="src-reader-strength"><a href="https://www.hematology.org/-/media/hematology/files/clinicians/guidelines/update-vwd-resources-01_2024/diagnosis-executive-summary/vwd-guidelines_diagnosis-summary_english_sept-2023.pdf#page=4">Interpretation of strong and conditional recommendations, p. 4</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>different choices will be appropriate for individual patients</q></details></li></ul></section></section>
+<p>AskRigor is operated by Mayan Roots LLC. Its <a href="/support/">public support page</a> invites voluntary payments to support development; those payments go to the operator. It does not identify all operating funds.</p>
+</details>

@@ -730,7 +730,8 @@
         "uk",
         "fund"
       ],
-      "funderIndirect": true
+      "funderIndirect": true,
+      "short": "missing application dates and participation"
     },
     {
       "group": "askrigor",
@@ -749,7 +750,8 @@
       "checks": [
         "first",
         "second"
-      ]
+      ],
+      "short": "unread individual forms, incomplete register and study checks"
     },
     {
       "group": "askrigor",
@@ -759,7 +761,8 @@
       ],
       "checks": [
         "funding"
-      ]
+      ],
+      "short": "unestablished funder role"
     },
     {
       "group": "askrigor",
@@ -770,7 +773,8 @@
       ],
       "checks": [
         "outcomes"
-      ]
+      ],
+      "short": "unestablished injury outcomes and burdens"
     },
     {
       "group": "askrigor",
@@ -782,7 +786,8 @@
       ],
       "checks": [
         "values"
-      ]
+      ],
+      "short": "unestablished patient preferences"
     },
     {
       "group": "maker",
@@ -793,7 +798,8 @@
       ],
       "checks": [
         "voting"
-      ]
+      ],
+      "short": "unestablished voting and withdrawal record"
     },
     {
       "group": "askrigor",
@@ -803,7 +809,8 @@
       ],
       "checks": [
         "review"
-      ]
+      ],
+      "short": "unestablished outside review or final agreement"
     },
     {
       "group": "askrigor",
@@ -814,7 +821,8 @@
       ],
       "checks": [
         "currency"
-      ]
+      ],
+      "short": "unestablished next review"
     }
   ],
   "issuerEarlierDirection": "same",

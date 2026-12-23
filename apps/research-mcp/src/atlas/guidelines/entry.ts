@@ -43,6 +43,7 @@ const recordGap = z.object({
   group: z.enum(["maker", "askrigor", "no public register"]),
   text, refs,
   checks: z.array(z.string()).optional(),
+  short: text.optional(),
   // The gap's consequences are recorded as facts, not inferred from its text.
   leader: z.boolean().optional(), funder: z.boolean().optional(),
   funderIndirect: z.boolean().optional(),
@@ -186,6 +187,7 @@ export const guidelineSchema = z.object({
       }
       if (tie.countingNote) verify(tie.countingNote.refs, true, true);
       if (tie.ownership) verify(tie.ownership.publicRecord.refs);
+      for(const product of tie.companyProductChecks??[]) verify(product.refs,true);
       if (tie.declarationTiming?.cleared) verify(tie.declarationTiming.cleared.refs, true, true);
     }
   }

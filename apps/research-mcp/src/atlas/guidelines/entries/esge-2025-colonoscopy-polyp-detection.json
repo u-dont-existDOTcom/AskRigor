@@ -313,7 +313,8 @@
       "date": "2026-12-23",
       "quote": "includes the endoscopy application ENDO-AID CADe (computer-aided detection) for the colon",
       "depth": "extract",
-      "access": "indexed extract"
+      "access": "indexed extract",
+      "memberRecord": "context"
     },
     "cade-fujifilm": {
       "url": "https://synapse-emea.fujifilm.com/fr/article/fujifilm-eluxeo-meets-ai.html",
@@ -321,7 +322,8 @@
       "date": "2026-12-23",
       "quote": "Fujifilm acquires CE mark and launches CAD EYE, a function of colonic polyp detection utilizing AI technology, in Europe",
       "depth": "extract",
-      "access": "indexed extract"
+      "access": "indexed extract",
+      "memberRecord": "context"
     },
     "cade-pentax": {
       "url": "https://jfhod.pentaxmedical.com/_Resources/Persistent/9/b/7/2/9b72f4ab694113472bec81daa40f55ed44392305/Catalogue-Produits-septembre-2020.pdf#page=18",
@@ -329,7 +331,8 @@
       "date": "2026-12-23",
       "quote": "Système d’assistance intelligent SAS-M10",
       "depth": "extract",
-      "access": "indexed extract"
+      "access": "indexed extract",
+      "memberRecord": "context"
     },
     "cade-pentax-purpose": {
       "url": "https://www.pentaxmedical.com/apac/products/discovery-ai",
@@ -337,7 +340,8 @@
       "date": "2026-12-23",
       "quote": "PENTAX Medical Discovery™: Computer Aided Detection",
       "depth": "extract",
-      "access": "indexed extract"
+      "access": "indexed extract",
+      "memberRecord": "context"
     },
     "cade-mayoly": {
       "url": "https://mayoly.com/qui-sommes-nous/",
@@ -345,7 +349,8 @@
       "date": "2026-12-23",
       "quote": "autour de la gastroentérologie et de la dermocosmétique",
       "depth": "extract",
-      "access": "indexed extract"
+      "access": "indexed extract",
+      "memberRecord": "context"
     },
     "cade-motus": {
       "url": "https://www.motusgi.com/site/assets/files/1207/iu00004_-_motus_pure-vu_system_instructions_for_use_rev_d.pdf#page=5",
@@ -353,7 +358,8 @@
       "date": "2026-12-23",
       "quote": "The Pure-Vu System enables colon cleansing during colonoscopy",
       "depth": "extract",
-      "access": "indexed extract"
+      "access": "indexed extract",
+      "memberRecord": "context"
     },
     "cade-erbe": {
       "url": "https://register.erbe-med.com/productfinder/Marketingmaterialien/85160-101_ERBE_EN_VIO_3_APC_3_in_endoscopy__D142875.pdf#page=1",
@@ -361,7 +367,8 @@
       "date": "2026-12-23",
       "quote": "VIO® 3 covers standard applications in endoscopy, for example polypectomy/EMR or sphincterotomy/papillotomy.",
       "depth": "extract",
-      "access": "indexed extract"
+      "access": "indexed extract",
+      "memberRecord": "context"
     }
   },
   "checks": {
@@ -1026,7 +1033,7 @@
           "payer": "Olympus and Fujifilm",
           "purpose": "Consulting through the member’s hospital and material supplied by Fujifilm. Who received any consulting payment was not specified.",
           "dates": "Reported 2025; dates absent.",
-          "inField": "yes",
+          "inField": "unknown",
           "inPeriod": "unknown",
           "inThreeYears": "unknown",
           "checkedAgainst": "The published form",
@@ -1071,7 +1078,7 @@
               ]
             }
           ],
-          "readerDescription": "Olympus announced ENDO-AID for colon lesion detection in October 2020. Fujifilm announced the CAD EYE polyp detection launch in April 2020. The declaration does not identify dates or the particular products involved."
+          "readerDescription": "Olympus announced ENDO-AID for colon lesion detection in October 2020. Fujifilm announced the CAD EYE polyp detection launch in April 2020. The declaration does not identify dates or the particular products involved. The company’s product is established where noted, but the actual subject of the hospital work, material or collaborations is not identified."
         }
       ],
       "declarationRead": "no",
@@ -1255,7 +1262,7 @@
           "payer": "Olympus, Pentax, Medtronic, Motus GI, ERGO GI and ERBE",
           "purpose": "Collaboration disclosed without a description of personal payment.",
           "dates": "Reported 2025; dates absent.",
-          "inField": "yes",
+          "inField": "unknown",
           "inPeriod": "unknown",
           "inThreeYears": "unknown",
           "checkedAgainst": "The published form",
@@ -1331,7 +1338,7 @@
               ]
             }
           ],
-          "readerDescription": "Olympus announced ENDO-AID for colon lesion detection in October 2020. Pentax’s September 2020 catalog lists Discovery; its product page describes computer-aided detection. Medtronic announced GI Genius for detection in April 2021. Read the indexed 2020 Pure-Vu instructions, for bowel cleansing, not computer polyp detection. A separate system was not established. Searched the exact company name with endoscopy and polyp detection, including ergogi.com; results did not identify a company product page. The declaration names the company but not the product. Checked the indexed ERBE endoscopy brochure, which describes electrosurgery and polyp removal. A computer polyp-detection system was not established. The declaration does not identify dates or the particular products involved."
+          "readerDescription": "Olympus announced ENDO-AID for colon lesion detection in October 2020. Pentax’s September 2020 catalog lists Discovery; its product page describes computer-aided detection. Medtronic announced GI Genius for detection in April 2021. Read the indexed 2020 Pure-Vu instructions, for bowel cleansing, not computer polyp detection. A separate system was not established. Searched the exact company name with endoscopy and polyp detection, including ergogi.com; results did not identify a company product page. The declaration names the company but not the product. Checked the indexed ERBE endoscopy brochure, which describes electrosurgery and polyp removal. A computer polyp-detection system was not established. The declaration does not identify dates or the particular products involved. The company’s product is established where noted, but the actual subject of the hospital work, material or collaborations is not identified."
         }
       ],
       "declarationRead": "no",
@@ -1409,7 +1416,7 @@
     },
     {
       "date": "2026-12-23",
-      "text": "Checked company announcements, catalogues and public product extracts for the three formerly unresolved groups of declared relationships; four companies have documented detection products by 2021, others remain unestablished individually. This did not recover declaration dates or personal-payment details."
+      "text": "Checked company announcements, catalogues and public product extracts for the three formerly unresolved groups of declared relationships; four companies have documented detection products by 2021, others remain unestablished individually. This did not recover declaration dates or personal-payment details. The products establish the subject connection of the personal-fee group, not the actual subject of the otherwise unspecified hospital work or collaborations."
     }
   ],
   "wording": "The panel believes that most well-informed patients who have already decided to undergo colonoscopy for screening or surveillance would favor CADe assistance during colonoscopy.",
@@ -1441,7 +1448,8 @@
       "funder": true,
       "checks": [
         "interests"
-      ]
+      ],
+      "short": "unidentified leader, voters, funder and fee dates"
     },
     {
       "group": "askrigor",
@@ -1461,7 +1469,8 @@
       "checks": [
         "first",
         "second"
-      ]
+      ],
+      "short": "unobtained individual forms and incomplete study and payment checks"
     },
     {
       "group": "askrigor",
@@ -1473,7 +1482,8 @@
       ],
       "checks": [
         "interests"
-      ]
+      ],
+      "short": "incomplete member-interest records"
     },
     {
       "group": "maker",
@@ -1485,7 +1495,8 @@
       ],
       "checks": [
         "voting"
-      ]
+      ],
+      "short": "unestablished voting and withdrawal record"
     },
     {
       "group": "maker",
@@ -1496,7 +1507,8 @@
       ],
       "checks": [
         "funding"
-      ]
+      ],
+      "short": "unestablished funder role"
     },
     {
       "group": "maker",
@@ -1507,7 +1519,8 @@
       ],
       "checks": [
         "review"
-      ]
+      ],
+      "short": "unestablished outside review or final agreement"
     },
     {
       "group": "maker",
@@ -1518,7 +1531,8 @@
       ],
       "checks": [
         "currency"
-      ]
+      ],
+      "short": "unestablished next review"
     }
   ],
   "votingCount": 19,

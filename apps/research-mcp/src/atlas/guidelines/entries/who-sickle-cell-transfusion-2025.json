@@ -708,7 +708,7 @@
       "decided": "no",
       "leftDiscussion": "unknown",
       "leftDecision": "yes",
-      "recusal": "WHO records withdrawal from developing the transfusion recommendation. Whether he left the discussion as well is unspecified.",
+      "recusal": "WHO records withdrawal from developing the transfusion recommendation. Whether the member left the discussion as well is unspecified.",
       "refs": [
         "member-oteng-ntim"
       ],
@@ -878,7 +878,8 @@
         "maker-draft",
         "hrp-department"
       ],
-      "funderIndirect": true
+      "funderIndirect": true,
+      "short": "missing payers, dates and attendance"
     },
     {
       "group": "askrigor",
@@ -898,7 +899,8 @@
       "checks": [
         "first",
         "second"
-      ]
+      ],
+      "short": "unobtained forms and evidence explanation, incomplete register and study checks"
     },
     {
       "group": "no public register",
@@ -914,7 +916,8 @@
         "maker-draft",
         "hrp-department",
         "trialrole"
-      ]
+      ],
+      "short": "members outside US jurisdiction"
     },
     {
       "group": "maker",
@@ -924,7 +927,8 @@
       ],
       "checks": [
         "interests"
-      ]
+      ],
+      "short": "incomplete member-interest records"
     },
     {
       "group": "askrigor",
@@ -934,7 +938,8 @@
       ],
       "checks": [
         "voting"
-      ]
+      ],
+      "short": "unestablished voting and withdrawal record"
     }
   ],
   "earlierChecks": {

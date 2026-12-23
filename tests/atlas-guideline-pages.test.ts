@@ -416,7 +416,7 @@ describe("the words and payment lists readers see", () => {
         expect(offsets.every(h => page.includes(h))).toBe(true);
         const evidence = page.slice(page.indexOf(known), page.indexOf(missing,page.indexOf(known)));
         if (e === esge) {
-          expect(evidence).toContain("2 panel members");
+          expect(evidence).toContain("3 panel members");
           expect(evidence).toContain("Personal payments related to this advice");
           expect(evidence).toContain("announcement identifies GI Genius as a computer-aided detection device for colorectal polyps");
           expect(evidence).toContain("within the reporting years");
@@ -439,7 +439,7 @@ describe("the words and payment lists readers see", () => {
         expect(offsets[0]).toBeGreaterThan(-1);
         expect(offsets).toEqual([...new Set(offsets)].sort((a,b) => a-b));
         expect(page.indexOf("<summary>More detail</summary>")).toBeGreaterThan(offsets[6]!);
-        const area = page.slice(page.indexOf("12 checks on how the advice was made",page.indexOf("<summary>More detail</summary>")), page.indexOf("The full record",page.indexOf("<summary>More detail</summary>")));
+        const area = page.slice(page.indexOf("12 checks on how the advice was made",page.indexOf("<summary>More detail</summary>")), page.indexOf("<h3>The full record</h3>",page.indexOf("<summary>More detail</summary>")));
         const rows = [...area.matchAll(/<li><strong>([^<]+)<\/strong> — <em>([^<]+)<\/em> ([^<]+)/gu)];
         expect(rows).toHaveLength(12);
         expect(new Set(rows.map(row => row[2])).size).toBe(12);
@@ -482,9 +482,9 @@ describe("the words and payment lists readers see", () => {
     const v = guidelineView(before, day);
     expect(v.step).toBe(0);
     expect(v.headline.text).toContain("do not give all the form dates");
-    expect(v.headline.text).toContain("could not open the JAMA article");
-    expect(v.headline.text).toContain("13 clinicians in total across this and another Task Force statement");
-    expect(v.headline.text).toContain("did not cover all 18 members listed on this page");
+    expect(v.headline.text).toContain("earlier check did not open the JAMA article");
+    expect(v.headline.text).toContain("searched for 11 of 18");
+    expect(v.headline.text).toContain("5 were not searched");
     const esge = guidelineView(entries.find(e => e.slug.startsWith("esge-"))!, day);
     expect(esge.readerEvidence.gaps.find(l => l.text.startsWith("Not published by the guideline maker:"))?.text).toContain("not the leader");
     expect(v.readerEvidence.gaps.some(l => l.text.includes("indirect benefit") && l.text.includes("AHRQ"))).toBe(true);
@@ -1318,7 +1318,7 @@ it("keeps scale assumptions and first-check assumptions in their own lists acros
   }
   const e = readGuidelines().find(e => e.slug.startsWith("esge-"))!;
   const v = guidelineView(e, day);
-  expect(v.stepCounted.some(a => a.person === e.people[14]!.name)).toBe(false);
+  expect(v.stepCounted.some(a => a.person === e.people[14]!.name)).toBe(true);
   expect(v.industryCounted.some(a => a.person === e.people[14]!.name)).toBe(true);
 });
 
@@ -1642,9 +1642,9 @@ it("states unresolved earlier roles and directions beside the established count 
 it("does not infer member gender in AskRigor's own entry text", () => {
   const gendered = /\b(?:he|his|him|himself|she|her|hers|herself)\b/iu;
   for (const e of readGuidelines()) for (const p of e.people) {
-    const own = [...p.ties.flatMap(t => [t.purpose, t.countingNote?.text ?? ""]),
+    const own = [...p.ties.flatMap(t => [t.purpose, t.readerDescription ?? "", t.countingNote?.text ?? ""]),
       ...(p.notes ?? []).map(n => n.text), ...(p.memberMatches ?? []).map(n => n.text),
-      p.possibleEarlierRole?.text ?? ""];
+      p.possibleEarlierRole?.text ?? "",p.recusal,p.declarationStatement?.text??""];
     for (const text of own) expect(text, e.slug + " " + e.people.indexOf(p)).not.toMatch(gendered);
   }
 });
@@ -1755,7 +1755,8 @@ it("carries the same recorded owner of each check gap onto every entry's result"
       expect(tagged.length,e.slug+" "+keys[i]).toBeGreaterThan(0);
       for(const g of tagged) {
         const row=readerGaps(e).find(group=>group.group===g.group)!.lines.find(l=>l.text.endsWith(": "+g.text))!;
-        expect(v.checks[i]!.text).toContain(row.text);
+        expect(row.text).toContain(g.text);
+        expect(v.checks[i]!.text).toContain(g.short??g.text);
       }
     }
   }
@@ -1820,7 +1821,7 @@ it("records company product evidence separately from unresolved disclosed fee da
   for(const [i,j] of [[14,0],[14,1],[22,0]]) {
     const tie=e.people[i!]!.ties[j!]!;
     expect(tie.companyProductChecks?.length).toBeGreaterThan(1);
-    expect(tie.inField).toBe("yes");
+    expect(tie.inField).toBe(i===14&&j===0?"yes":"unknown");
     expect(tie.inPeriod).toBe("unknown");
     for(const c of tie.companyProductChecks!) expect(c.refs.every(id=>tie.refs.includes(id))).toBe(true);
   }

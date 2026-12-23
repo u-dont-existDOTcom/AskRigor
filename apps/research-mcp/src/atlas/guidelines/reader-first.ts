@@ -1,7 +1,7 @@
 import type { GuidelineEntry, Member, Tie } from "./entry.js";
 import { derive, isEarlierStance, tieLevel, stepLinks, possibleLevels, dateAssumptionApplies, effectivePeriod, countedByDate, countedByVagueness, money, decisionGroup, participated } from "./derive.js";
 import { guidelineView, type Line } from "./view.js";
-import { SCALE, SCALE_INTRO, LINK_NOTE, OUTCOME, timingRuleCopy, ownershipRuleCopy, REPORTING_YEARS, methodNote, gapOwner, gapText, checkGaps } from "./reader-copy.js";
+import { SCALE, SCALE_INTRO, LINK_NOTE, OUTCOME, timingRuleCopy, ownershipRuleCopy, REPORTING_YEARS, methodNote, gapOwner, gapText, gapSummary, checkGaps } from "./reader-copy.js";
 
 // Reader-facing facts are assembled from entry fields; the long record remains available in full.
 const line = (text: string, refs: string[] = []): Line => ({ text, refs: [...new Set(refs)] });
@@ -45,7 +45,7 @@ export function readerSummary(e: GuidelineEntry, v: ReaderView): [Line, Line] {
   const ps = members(rows);
   const unresolved = links(e).filter(({t}) => possibleLevels(t).length);
   const scope = count(e.people.length, e.coverage.roster.complete ? "listed panel member" : "identified member");
-  const first = ps.length ? `${ps.length} of ${scope} had records of ${titlesFor(rows)}; ${participationSummary(ps)}${setting.payers.length ? "; " + count(setting.payers.length,"funder") + " had a recorded potential benefit" : ""}.` :
+  const first = ps.length ? `${v.step===3&&!links(e).some(({t})=>t.kind==="personal"&&t.inField==="yes")?"The available records establish no personal health-company payment relating to this advice; ":""}${ps.length} of ${scope} had records of ${titlesFor(rows)}; ${participationSummary(ps)}${setting.payers.length ? "; " + count(setting.payers.length,"funder") + " had a recorded potential benefit" : ""}.` :
     setting.payers.length ? count(setting.payers.length,"funder") + " had a recorded potential benefit if the advice is followed." :
     unresolved.length ? `${members(unresolved).length} of ${scope} had records of ${titlesFor(unresolved)}; dates, the company’s connection to this advice or the payer remain uncertain.` :
     e.people.length ? `Among ${scope}, the available records did not establish a related company payment, company role or study role.` : "AskRigor could not identify any panel member.";
@@ -141,7 +141,7 @@ export function readerFacts(e: GuidelineEntry): ReaderFact[] {
         !e.people.some(p=>quote.includes(p.name)) && !/\b(?:direct|indirect|step|counted|placed)\b/iu.test(quote);
       const description = t.readerDescription ? anonymousText(e,t.readerDescription) : "";
       const amounts = group.length <= 4 ? (t.payments ?? []).filter(p=>p.amount!==null).map(p=>(p.currency ?? "currency unknown")+" "+p.amount) : [];
-      return [description, quoted ? "The declaration says “"+quote+"”." : "",amounts.length ? "Listed amount"+(amounts.length===1?"":"s")+": "+list(amounts)+"." : ""].filter(Boolean);
+      return [description, quoted ? "The declaration says “"+quote+"”"+(/[.!?]$/u.test(quote)?"":".") : "",amounts.length ? "Listed amount"+(amounts.length===1?"":"s")+": "+list(amounts)+"." : ""].filter(Boolean);
     }))].map(sentence).join(" ");
     facts.push(fact(count(ps.length,"member")+" with "+linkKind(t)+linkSubject(t)+" "+basisLabel(t)+": "+payers+"; "+timeLabel(t)+"."+payerCheck+ownershipCheck+(details ? " "+details : ""), group.flatMap(({t})=>[...t.refs,...(t.declarationQuote?.refs??[])]),group));
   }
@@ -240,7 +240,7 @@ export function readerMoves(e: GuidelineEntry,v:ReaderView): ReaderMove[] {
     const blocked = step===4 ? rows.filter(r=>uncertainRow(r) && v.step===3 && !canSet(r,"direct") && canSet(r,"indirect")) : [];
     const block = blocked.length ? " The "+count(blocked.length,"unresolved link")+" ("+list(blocked.map(r=>r.t.payer))+") cannot change the present step 3 by resolving "+(blocked.length===1?"it":"them")+" alone, but would block step 4 if "+(blocked.length===1?"it qualifies and its member":"they qualify and their members")+" did not stay out of both the discussion and the decision." : "";
     const relevant = gaps.filter(g=>!g.checks?.length || g.checks.some(k=>k==="first"||k==="second") || g.leader&&step===1 || g.funder&&step===1 || g.funderIndirect&&step===3);
-    const owners = relevant.length ? " Records missing: "+relevant.map(g=>gapText(e,g)).join(" ") : "";
+    const owners = relevant.length ? " Records missing: "+list(relevant.map(g=>gapSummary(e,g)))+"." : "";
     return {step,rows,...line("What would move it to step "+step+": "+what+evidence+block+owners,[...rows.flatMap(({p,t})=>[...p.refs,...t.refs]),...relevant.flatMap(g=>g.refs)])};
   });
 }

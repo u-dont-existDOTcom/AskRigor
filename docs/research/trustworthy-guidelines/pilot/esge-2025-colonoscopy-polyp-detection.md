@@ -1,29 +1,402 @@
 # Using a computer to help find polyps during screening and follow-up checks
 
-## What the guideline says
+## In short
 
-The European Society of Gastrointestinal Endoscopy believes most well-informed patients who have already chosen a colonoscopy \[a camera examination of the large bowel\] for screening \[checking for signs of disease\] or follow-up checks would favour computer help to spot polyps \[small growths\].
-
-> The panel believes that most well-informed patients who have already decided to undergo colonoscopy for screening or surveillance would favor CADe assistance during colonoscopy.
-
-\[CADe means computer-aided detection.\]
-
-<details class="guideline-sources"><summary>Sources (3)</summary><ul>
-<li><a href="#src-rec">p. 6, final Recommendation</a></li>
-<li><a href="#src-evidence">p. 5, Table 3, people needing follow-up post index colonoscopy</a></li>
-<li><a href="#src-scope">p. 3, Methods, PICO</a></li></ul></details>
-
-## What did AskRigor check?
-
-<p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A personal ownership stake in a health company also counts for the first check. A missing record does not show that no one was paid.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision, unless a dated record, the statement’s own window, or a mandatory register covering the member and that link throughout the reporting years clears it. A link found only in an outside record needs evidence that it existed during those years; even a dated register payment remains unplaced when the reporting years are unknown. A role that has a date or is known only from outside records needs evidence of that same overlap. A role running or funding a study used as direct evidence is checked separately: it must not begin after the decision.</p><p>Broadcast and social media are not searched.</p><p>Reporting years for this recommendation: Members were asked for forms when they were recruited in November 2024. The statement does not include individual forms, payment dates or the question about which years to report. The 2020 ESGE Publications Policy says who should assess interests. AskRigor could not find a dated copy of the form used in November 2024.</p><details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<p>3 of 23 listed panel members had records of personal payments or fees about this advice and company founding, ownership or rights whose relation to this advice was not established; 3 members took part in discussion; individual participation was not fully established.<details class="guideline-sources"><summary>Sources (12)</summary><ul>
+<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
+<li><a href="#src-names">p. 1, authors and affiliations</a></li>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
+<li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
+<li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
+<li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
+<li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li>
+<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-mayoly">Mayoly company description</a></li></ul></details></p><p>The records are incomplete; gaps concern European Society of Gastrointestinal Endoscopy’s published records and AskRigor’s checking.<details class="guideline-sources"><summary>Sources (15)</summary><ul>
+<li><a href="#src-names">p. 1, authors and affiliations</a></li>
+<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
+<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
-<li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li></ul></details>
+<li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li>
+<li><a href="#src-search">p. 3, Methods</a></li>
+<li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
+<li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
+<li><a href="#src-rec">p. 6, final Recommendation</a></li>
+<li><a href="#src-prior">p. 3, replacement of 2022 statement</a></li>
+<li><a href="#src-currency">p. 6, Discussion, future indications</a></li></ul></details></p>
 
-## Earlier positions
+## What the guideline says
+
+<p>European Society of Gastrointestinal Endoscopy is a society representing national endoscopy societies.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-reader-maker">ESGE Society Membership</a></li></ul></details></p><p>The European Society of Gastrointestinal Endoscopy believes most well-informed patients who have already chosen a colonoscopy [a camera examination of the large bowel] for screening [checking for signs of disease] or follow-up checks would favour computer help to spot polyps [small growths].<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-rec">p. 6, final Recommendation</a></li>
+<li><a href="#src-evidence">p. 5, Table 3, people needing follow-up post index colonoscopy</a></li>
+<li><a href="#src-scope">p. 3, Methods, PICO</a></li></ul></details></p><p>The maker’s strength term: Weak in favour. The choice depends on what patients and clinicians value about benefits, harms and burden.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-reader-strength">Discussion, weak recommendation</a></li></ul></details></p><p>The maker’s certainty: The evidence is limited and uncertain. The panel had low confidence in estimates from a model for outcomes that matter to patients. Tables 1–3 rate each outcome separately.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-rec">p. 6, final Recommendation</a></li>
+<li><a href="#src-evidence">p. 5, Table 3, people needing follow-up post index colonoscopy</a></li>
+<li><a href="#src-scope">p. 3, Methods, PICO</a></li></ul></details></p>
+
+## What AskRigor checked
 
 <ul>
+<li>0 of 23 listed individual declarations were read in full.</li>
+<li>The recommendation and its evidence: 4 × full text opened and 1 × extract from an opened source.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li><a href="#src-rec">p. 6, final Recommendation</a></li>
+<li><a href="#src-evidence">p. 5, Table 3, people needing follow-up post index colonoscopy</a></li>
+<li><a href="#src-scope">p. 3, Methods, PICO</a></li>
+<li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
+<li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li></ul></details></li>
+<li>The panel list and records of members’ reported interests: 9 × full text opened, 8 × indexed extract, and 2 × extract from an opened source.<details class="guideline-sources"><summary>Sources (19)</summary><ul>
+<li><a href="#src-names">p. 1, authors and affiliations</a></li>
+<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
+<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
+<li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
+<li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
+<li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
+<li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li>
+<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-mayoly">Mayoly company description</a></li>
+<li><a href="#src-cade-fujifilm">Fujifilm announcement 29 April 2020</a></li>
+<li><a href="#src-gralnek">p. 7, Conflict of Interest, I. Gralnek</a></li>
+<li><a href="#src-cade-pentax">Pentax September 2020 product catalogue, p. 18</a></li>
+<li><a href="#src-cade-pentax-purpose">Pentax Discovery product page</a></li>
+<li><a href="#src-cade-motus">Motus GI Pure-Vu instructions, 2020 p. 5</a></li>
+<li><a href="#src-cade-erbe">ERBE VIO 3/APC 3 endoscopy brochure</a></li></ul></details></li>
+<li>Payment records and other records about members: 1 × full text opened, 1 × extract from an opened source, and 1 × official index record.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
+<li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li>
+<li><a href="#src-nordicc-study">PubMed 36214590, trial abstract, Conclusions</a></li></ul></details></li>
+<li>Statements about funding, voting and how the recommendation was made: 4 × full text opened and 1 × official index record.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li><a href="#src-search">p. 3, Methods</a></li>
+<li><a href="#src-review">PubMed 39531400, abstract, data sources</a></li>
+<li><a href="#src-values">p. 3, Methods</a></li>
+<li><a href="#src-prior">p. 3, replacement of 2022 statement</a></li>
+<li><a href="#src-currency">p. 6, Discussion, future indications</a></li></ul></details></li>
+<li>The maker’s identity and recommendation wording: 2 × extract from an opened source.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-reader-maker">ESGE Society Membership</a></li>
+<li><a href="#src-reader-strength">Discussion, weak recommendation</a></li></ul></details></li>
+<li>Other cited material: 3 × extract from an opened source, 1 × official index record, 1 × extract from a labelled copy, and 2 × indexed extract.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
+<li><a href="#src-prior-detail">2022 ESGE Position Statement, PDF p. 15, expected value</a></li>
+<li><a href="#src-aga">AGA guideline landing page, publication date</a></li>
+<li><a href="#src-es-date">PubMed 40148135, electronic ArticleDate (year, month, day)</a></li>
+<li><a href="#src-aga-collaboration">AGA published manuscript p. 4, guideline development process</a></li>
+<li><a href="#src-bretthauer-affiliation">ESGE position statement, p. 1, corresponding author</a></li>
+<li><a href="#src-bisschops-affiliation">ESGE position statement, p. 1, affiliation 7</a></li>
+<li><a href="#src-reader-vote-tally">Voting results and final recommendation</a></li></ul></details></li>
+<li>AskRigor did not judge whether the advice is right or whether you should follow it.</li></ul>
+
+## What the records show
+
+<ul>
+<li>The panel had 23 listed members.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-names">p. 1, authors and affiliations</a></li>
+<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
+<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li></ul></details></li>
+<li>19 members — declared no relevant conflicts of interest in the maker’s statement.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li></ul></details></li>
+<li>1 member — declared consultancy fees in the maker’s statement.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li></ul></details></li>
+<li>1 member — declared speaker and consultancy fees, research grants and involvement in a spinoff in the maker’s statement.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li></ul></details></li>
+<li>1 member — declared speaker fees, hospital consultancy and materials in the maker’s statement.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li></ul></details></li>
+<li>1 member — declared company collaborations in the maker’s statement.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-gralnek">p. 7, Conflict of Interest, I. Gralnek</a></li></ul></details></li>
+<li>1 member with research roles in studies not testing the intervention about this advice in other public records: Research Council of Norway and other funders identified by NordICC; the reporting-year overlap is not established by dates. Research role in the NordICC screening trial; its figures supplied starting rates for the model, but the trial did not test computer help.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li>
+<li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
+<li><a href="#src-nordicc-study">PubMed 36214590, trial abstract, Conclusions</a></li></ul></details></li>
+<li>3 members with personal payments or fees about this advice in the maker’s declaration records: Medtronic, Olympus, Cosmo IMD and Odin Vision, Fujifilm, Pentax, Medtronic and Norgine, among others, and Olympus and Mayoli; the reporting-year overlap is not established by dates. Consultancy fees from several companies; Medtronic’s GI Genius spots colorectal polyps. Speaking and consultancy fees; grants were also reported, but the recipient of the grants is not specified. Medtronic sells GI Genius. Olympus announced ENDO-AID for colon lesion detection in October 2020. Searched Mayoly’s company site; its description concerns pharmaceuticals, gastroenterology and dermocosmetics. No dated computer polyp-detection system was established. The declaration does not identify dates or the particular products involved.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
+<li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
+<li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
+<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-mayoly">Mayoly company description</a></li></ul></details></li>
+<li>1 member with company founding, ownership or rights whose relation to this advice was not established in the maker’s declaration records: University spinoff concerning AI in endoscopy; the reporting-year overlap is not established by dates. The record does not establish a personal ownership stake. The declaration says “involved in the set-up of a spinoff from his university regarding AI in endoscopy.”.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
+<li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li></ul></details></li>
+<li>2 members with other work or relationships whose relation to this advice was not established in the maker’s declaration records: Olympus and Fujifilm and Olympus, Pentax, Medtronic, Motus GI, ERGO GI and ERBE; the reporting-year overlap is not established by dates. Olympus announced ENDO-AID for colon lesion detection in October 2020. Fujifilm announced the CAD EYE polyp detection launch in April 2020. The declaration does not identify dates or the particular products involved. The company’s product is established where noted, but the actual subject of the hospital work, material or collaborations is not identified. The declaration says “consulted Olympus through her hospital and received material from Fujifilm.”. Olympus announced ENDO-AID for colon lesion detection in October 2020. Pentax’s September 2020 catalog lists Discovery; its product page describes computer-aided detection. Medtronic announced GI Genius for detection in April 2021. Read the indexed 2020 Pure-Vu instructions, for bowel cleansing, not computer polyp detection. A separate system was not established. Searched the exact company name with endoscopy and polyp detection, including ergogi.com; results did not identify a company product page. The declaration names the company but not the product. Checked the indexed ERBE endoscopy brochure, which describes electrosurgery and polyp removal. A computer polyp-detection system was not established. The declaration does not identify dates or the particular products involved. The company’s product is established where noted, but the actual subject of the hospital work, material or collaborations is not identified. The declaration says “collaboration with Olympus, Pentax, Medtronic, Motus GI, ERGO GI, and ERBE.”.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
+<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-fujifilm">Fujifilm announcement 29 April 2020</a></li>
+<li><a href="#src-gralnek">p. 7, Conflict of Interest, I. Gralnek</a></li>
+<li><a href="#src-cade-pentax">Pentax September 2020 product catalogue, p. 18</a></li>
+<li><a href="#src-cade-pentax-purpose">Pentax Discovery product page</a></li>
+<li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
+<li><a href="#src-cade-motus">Motus GI Pure-Vu instructions, 2020 p. 5</a></li>
+<li><a href="#src-cade-erbe">ERBE VIO 3/APC 3 endoscopy brochure</a></li></ul></details></li>
+<li>In the records reached, no member was established as having run or funded a study the advice uses as evidence.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
+<li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li></ul></details></li>
+<li>23 members took part in discussion; individual participation not fully established for 23 members; 19 votes reported without establishing each individual voter; 13 for the advice and 6 against.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
+<li><a href="#src-names">p. 1, authors and affiliations</a></li>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
+<li><a href="#src-reader-vote-tally">Voting results and final recommendation</a></li></ul></details></li>
+<li>The maker allowed only members without financial interests in entities associated with computer-aided detection (CADe) products to vote. Three members lacked voting rights and one did not vote; the report does not identify them.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
+<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul>
+
+## What could not be checked
+
+<h3>What European Society of Gastrointestinal Endoscopy’s published records leave unresolved</h3><ul>
+<li>European Society of Gastrointestinal Endoscopy’s published records: The maker names all 23 members but not the leader, identities of 19 voters, dates of fees, reporting years or funder.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><a href="#src-names">p. 1, authors and affiliations</a></li>
+<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
+<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
+<li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
+<li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
+<li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li>
+<li><a href="#src-search">p. 3, Methods</a></li></ul></details></li>
+<li>European Society of Gastrointestinal Endoscopy’s published records: All members discussed the evidence on 17 December. The next day 19 votes were recorded, with 13 for and six against. The three without voting rights and the nonvoter were not identified by name.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
+<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li></ul></details></li>
+<li>European Society of Gastrointestinal Endoscopy’s published records: The statement says which research was shared and who asked for the panel. It does not say who paid for or controlled the ESGE statement itself.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-search">p. 3, Methods</a></li>
+<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li></ul></details></li>
+<li>European Society of Gastrointestinal Endoscopy’s published records: The statement gives reasons from both sides of the vote. It does not say whether outsiders reviewed it or how the panel handled any objections from them.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
+<li><a href="#src-rec">p. 6, final Recommendation</a></li></ul></details></li>
+<li>European Society of Gastrointestinal Endoscopy’s published records: This statement replaces the 2022 advice. It promises future advice for other uses. It gives neither a date for checking this screening advice again nor a clear reason that would prompt a check.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-prior">p. 3, replacement of 2022 statement</a></li>
+<li><a href="#src-currency">p. 6, Discussion, future indications</a></li></ul></details></li></ul><h3>What AskRigor did not obtain or check</h3><ul>
+<li>AskRigor’s checking: AskRigor did not obtain individual forms, a dated recruitment form or every role in studies used directly. It could not identify a US physician to match against the US payment register.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
+<li><a href="#src-names">p. 1, authors and affiliations</a></li>
+<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
+<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
+<li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
+<li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
+<li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li>
+<li><a href="#src-search">p. 3, Methods</a></li>
+<li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
+<li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li></ul></details></li>
+<li>AskRigor’s checking: The statement names all 23 authors as members and identifies several people who received fees. AskRigor could not find their dated forms, the years they were asked about or the name of the person leading the project.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
+<li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li></ul></details></li></ul>
+
+## What this means
+
+<p>Step 1 is the most concern and step 5 the least. The step is about members’ and funders’ links, not whether the recommendation is correct.</p><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p>A direct link is a personal payment from a health company whose product relates to the advice, a qualifying company founding or ownership link, or a role running or funding a study used as evidence for the advice.</p><p>An indirect link can be a payment from a health company about something else, company funding paid to a member’s workplace, ownership in a different health field, a related society or research role not used as direct evidence, an earlier role or text whose position on this exact advice is not established, or a recorded interest in providing the treatment. An indirect link matters because a person&#39;s other work and funding can shape how they approach the question; it weighs less than a direct link.</p><p>AskRigor counts a listed member as taking part unless the records say otherwise. Leaving a decision alone does not establish withdrawal from the discussion.</p><p>Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A known different health field or a role with no personal stake is indirect.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision, unless a dated record, the statement’s own window, or a mandatory register covering the member and that link throughout the reporting years clears it. A link found only in an outside record needs evidence that it existed during those years; even a dated register payment remains unplaced when the reporting years are unknown. A role that has a date or is known only from outside records needs evidence of that same overlap. A role running or funding a study used as direct evidence is checked separately: it must not begin after the decision.</p><p>Reporting years for this recommendation: Members were asked for forms when they were recruited in November 2024. The statement does not include individual forms, payment dates or the question about which years to report. The 2020 ESGE Publications Policy says who should assess interests. AskRigor could not find a dated copy of the form used in November 2024.</p><details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
+<li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
+<li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li></ul></details><p>For the scale, every listed member is treated as someone who could have decided. The report gives 19 voters; the scale uses that number to work out whether a majority had links. It does not establish who voted.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><p><strong>From the records AskRigor could read, this recommendation is at step 2: Direct link involving a panel member. The records are incomplete, so this result is not final. Fuller records could move it to step 1, step 3, and step 5.</strong></p><ul>
+<li>Why step 2: 3 of 23 listed panel members had records of personal payments or fees about this advice and company founding, ownership or rights whose relation to this advice was not established; 3 members took part in discussion; individual participation was not fully established. 3 members with qualifying personal payments from health companies count for this step. Known related personal payment records from health companies: 3 people; 3 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Counting each person once gives 3 distinct people with direct links. Qualifying company founding, set-up or ownership links: 1 person. 3 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
+<li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
+<li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
+<li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li>
+<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
+<li><a href="#src-names">p. 1, authors and affiliations</a></li>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
+<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
+<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-mayoly">Mayoly company description</a></li>
+<li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li></ul></details></li>
+<li>3 members with direct links of this kind: personal health-company payments about the advice (Medtronic, Olympus, Cosmo IMD and Odin Vision, Fujifilm, Pentax, Medtronic and Norgine, among others, and Olympus and Mayoli).<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
+<li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
+<li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
+<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-mayoly">Mayoly company description</a></li></ul></details></li>
+<li>1 member with direct links of this kind: a company founding, set-up or ownership link involving a product about the advice, including the declared overlap rule explained above (University spinoff concerning AI in endoscopy).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
+<li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li></ul></details></li>
+<li>What would move it to step 1: A record establishing a direct link for a panel leader, a funder that stands to gain, or more than half of the members who decided. Records to resolve: 3 members with personal payments or fees about this advice and company founding, ownership or rights whose relation to this advice was not established (Medtronic, Olympus, Cosmo IMD and Odin Vision, Fujifilm, Pentax, Medtronic and Norgine, among others, University spinoff concerning AI in endoscopy, and Olympus and Mayoli). Records missing: European Society of Gastrointestinal Endoscopy’s published records: unidentified leader, voters, funder and fee dates and AskRigor’s checking: unobtained individual forms and incomplete study and payment checks.<details class="guideline-sources"><summary>Sources (18)</summary><ul>
+<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
+<li><a href="#src-names">p. 1, authors and affiliations</a></li>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
+<li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
+<li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
+<li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
+<li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li>
+<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-mayoly">Mayoly company description</a></li>
+<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
+<li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
+<li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li>
+<li><a href="#src-search">p. 3, Methods</a></li>
+<li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
+<li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li></ul></details></li>
+<li>What would move it to step 3: Records showing that no direct link remained among those who took part, and establishing at least one indirect link for a participating member or funder. Records to resolve: 5 members with research roles in studies not testing the intervention about this advice, personal payments or fees about this advice, company founding, ownership or rights whose relation to this advice was not established, and other work or relationships whose relation to this advice was not established (Research Council of Norway and other funders identified by NordICC, Medtronic, Olympus, Cosmo IMD and Odin Vision, Fujifilm, Pentax, Medtronic and Norgine, among others, University spinoff concerning AI in endoscopy, Olympus and Mayoli, Olympus and Fujifilm, and Olympus, Pentax, Medtronic, Motus GI, ERGO GI and ERBE). Records missing: AskRigor’s checking: unobtained individual forms and incomplete study and payment checks.<details class="guideline-sources"><summary>Sources (25)</summary><ul>
+<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
+<li><a href="#src-names">p. 1, authors and affiliations</a></li>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
+<li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li>
+<li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
+<li><a href="#src-nordicc-study">PubMed 36214590, trial abstract, Conclusions</a></li>
+<li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
+<li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
+<li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
+<li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li>
+<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-mayoly">Mayoly company description</a></li>
+<li><a href="#src-cade-fujifilm">Fujifilm announcement 29 April 2020</a></li>
+<li><a href="#src-gralnek">p. 7, Conflict of Interest, I. Gralnek</a></li>
+<li><a href="#src-cade-pentax">Pentax September 2020 product catalogue, p. 18</a></li>
+<li><a href="#src-cade-pentax-purpose">Pentax Discovery product page</a></li>
+<li><a href="#src-cade-motus">Motus GI Pure-Vu instructions, 2020 p. 5</a></li>
+<li><a href="#src-cade-erbe">ERBE VIO 3/APC 3 endoscopy brochure</a></li>
+<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
+<li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
+<li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li>
+<li><a href="#src-search">p. 3, Methods</a></li></ul></details></li>
+<li>What would move it to step 5: Complete records establishing that no member or funder had a qualifying link. Records to resolve: 5 members with research roles in studies not testing the intervention about this advice, personal payments or fees about this advice, company founding, ownership or rights whose relation to this advice was not established, and other work or relationships whose relation to this advice was not established (Research Council of Norway and other funders identified by NordICC, Medtronic, Olympus, Cosmo IMD and Odin Vision, Fujifilm, Pentax, Medtronic and Norgine, among others, University spinoff concerning AI in endoscopy, Olympus and Mayoli, Olympus and Fujifilm, and Olympus, Pentax, Medtronic, Motus GI, ERGO GI and ERBE). Records missing: AskRigor’s checking: unobtained individual forms and incomplete study and payment checks.<details class="guideline-sources"><summary>Sources (25)</summary><ul>
+<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
+<li><a href="#src-names">p. 1, authors and affiliations</a></li>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
+<li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li>
+<li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
+<li><a href="#src-nordicc-study">PubMed 36214590, trial abstract, Conclusions</a></li>
+<li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
+<li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
+<li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
+<li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li>
+<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-mayoly">Mayoly company description</a></li>
+<li><a href="#src-cade-fujifilm">Fujifilm announcement 29 April 2020</a></li>
+<li><a href="#src-gralnek">p. 7, Conflict of Interest, I. Gralnek</a></li>
+<li><a href="#src-cade-pentax">Pentax September 2020 product catalogue, p. 18</a></li>
+<li><a href="#src-cade-pentax-purpose">Pentax Discovery product page</a></li>
+<li><a href="#src-cade-motus">Motus GI Pure-Vu instructions, 2020 p. 5</a></li>
+<li><a href="#src-cade-erbe">ERBE VIO 3/APC 3 endoscopy brochure</a></li>
+<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
+<li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
+<li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li>
+<li><a href="#src-search">p. 3, Methods</a></li></ul></details></li>
+<li>The result uses the following assumptions: a panel member — Medtronic, Olympus, Cosmo IMD and Odin Vision: counted because the dates were not published. a panel member — Fujifilm, Pentax, Medtronic and Norgine, among others: counted because the dates were not published. a panel member — University spinoff concerning AI in endoscopy: counted because the dates were not published; counted because the declaration does not rule out an overlap. a panel member — Olympus and Mayoli: counted because the dates were not published. Without those links: Link found, not placed, these links would remain recorded but could not set a step on the available evidence: a panel member — Research Council of Norway and other funders identified by NordICC; a panel member — Medtronic, Olympus, Cosmo IMD and Odin Vision; a panel member — Fujifilm, Pentax, Medtronic and Norgine, among others; a panel member — University spinoff concerning AI in endoscopy; a panel member — Olympus and Mayoli; a panel member — Olympus and Fujifilm; a panel member — Olympus, Pentax, Medtronic, Motus GI, ERGO GI and ERBE.<details class="guideline-sources"><summary>Sources (18)</summary><ul>
+<li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
+<li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
+<li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
+<li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li>
+<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-mayoly">Mayoly company description</a></li>
+<li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li>
+<li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
+<li><a href="#src-nordicc-study">PubMed 36214590, trial abstract, Conclusions</a></li>
+<li><a href="#src-cade-fujifilm">Fujifilm announcement 29 April 2020</a></li>
+<li><a href="#src-gralnek">p. 7, Conflict of Interest, I. Gralnek</a></li>
+<li><a href="#src-cade-pentax">Pentax September 2020 product catalogue, p. 18</a></li>
+<li><a href="#src-cade-pentax-purpose">Pentax Discovery product page</a></li>
+<li><a href="#src-cade-motus">Motus GI Pure-Vu instructions, 2020 p. 5</a></li>
+<li><a href="#src-cade-erbe">ERBE VIO 3/APC 3 endoscopy brochure</a></li></ul></details></li></ul><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
+
+## The 12 checks
+
+<p>The step describes links to members and funders. The 12 checks are separate: two are about members’ links, and ten are about what the maker did and reported.</p><h3>Not true (1)</h3><ul>
+<li>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. — The records identify at least one personal payment from Medtronic, Olympus, Cosmo IMD and Odin Vision. Its dates were not published; it is assumed to fall within the reporting years.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
+<li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
+<li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
+<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-mayoly">Mayoly company description</a></li></ul></details></li><p>Assumptions for the first check</p><ul>
+<li>Giulio Antonelli — Medtronic, Olympus, Cosmo IMD and Odin Vision: counted because the dates were not published.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
+<li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
+<li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li></ul></details></li>
+<li>Raf Bisschops — Fujifilm, Pentax, Medtronic and Norgine, among others: counted because the dates were not published.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
+<li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
+<li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li></ul></details></li>
+<li>Maria Pellisé — Olympus and Mayoli: counted because the dates were not published.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-mayoly">Mayoly company description</a></li></ul></details></li>
+<li>Without those links, the first check would answer Can&#39;t tell from the records checked: the remaining records do not establish whether the whole panel was free of such payments or stakes during the reporting years.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
+<li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
+<li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
+<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-mayoly">Mayoly company description</a></li></ul></details></li></ul></ul><h3>Can&#39;t tell (6)</h3><ul>
+<li>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation. — The screening trial supplied starting rates for the model. Its lead investigator was on the panel. That trial did not test computer assistance. AskRigor could not verify everyone’s role in all the studies used directly. AskRigor’s checking: unobtained individual forms and incomplete study and payment checks.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
+<li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
+<li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li>
+<li><a href="#src-names">p. 1, authors and affiliations</a></li>
+<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
+<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
+<li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
+<li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
+<li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li>
+<li><a href="#src-search">p. 3, Methods</a></li></ul></details></li>
+<li>It publishes the money links each panel member reported. — The statement names all 23 authors as members and identifies several people who received fees. AskRigor could not find their dated forms, the years they were asked about or the name of the person leading the project. European Society of Gastrointestinal Endoscopy’s published records: unidentified leader, voters, funder and fee dates; AskRigor’s checking: incomplete member-interest records.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
+<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
+<li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
+<li><a href="#src-names">p. 1, authors and affiliations</a></li>
+<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
+<li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
+<li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li>
+<li><a href="#src-search">p. 3, Methods</a></li></ul></details></li>
+<li>It says who could vote and who stepped aside from this decision. — All members discussed the evidence on 17 December. The next day 19 votes were recorded, with 13 for and six against. The three without voting rights and the nonvoter were not identified by name. European Society of Gastrointestinal Endoscopy’s published records: unestablished voting and withdrawal record.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
+<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li></ul></details></li>
+<li>It names the funder and shows that the funder did not shape the advice. — Both conditions must be met for this check. The statement says which research was shared and who asked for the panel. It does not say who paid for or controlled the ESGE statement itself. European Society of Gastrointestinal Endoscopy’s published records: unestablished funder role.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-search">p. 3, Methods</a></li>
+<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li></ul></details></li>
+<li>It shows how people outside the panel reviewed the advice and how disagreements were handled. — The statement gives reasons from both sides of the vote. It does not say whether outsiders reviewed it or how the panel handled any objections from them. European Society of Gastrointestinal Endoscopy’s published records: unestablished outside review or final agreement.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
+<li><a href="#src-rec">p. 6, final Recommendation</a></li></ul></details></li>
+<li>It gives a plan for keeping the advice up to date. — This statement replaces the 2022 advice. It promises future advice for other uses. It gives neither a date for checking this screening advice again nor a clear reason that would prompt a check. European Society of Gastrointestinal Endoscopy’s published records: unestablished next review.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-prior">p. 3, replacement of 2022 statement</a></li>
+<li><a href="#src-currency">p. 6, Discussion, future indications</a></li></ul></details></li></ul><h3>True (5)</h3><p>The guideline says who the advice is for and which choices the panel compared. · It explains how and when the panel looked for studies. · It weighs benefits, harms and what the choices demand of patients. · It says how sure the panel is of the evidence and how strongly it advises. · It explains how patients’ priorities shaped the advice.</p>
+
+<details><summary>More detail</summary>
+<section><h3>What the guideline says</h3><p>The European Society of Gastrointestinal Endoscopy believes most well-informed patients who have already chosen a colonoscopy [a camera examination of the large bowel] for screening [checking for signs of disease] or follow-up checks would favour computer help to spot polyps [small growths].</p><blockquote>The panel believes that most well-informed patients who have already decided to undergo colonoscopy for screening or surveillance would favor CADe assistance during colonoscopy.</blockquote><p>[CADe means computer-aided detection.]</p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-rec">p. 6, final Recommendation</a></li>
+<li><a href="#src-evidence">p. 5, Table 3, people needing follow-up post index colonoscopy</a></li>
+<li><a href="#src-scope">p. 3, Methods, PICO</a></li></ul></details>
+</section><section><h3>What did AskRigor check?</h3><p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A personal ownership stake in a health company also counts for the first check. A missing record does not show that no one was paid.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision, unless a dated record, the statement’s own window, or a mandatory register covering the member and that link throughout the reporting years clears it. A link found only in an outside record needs evidence that it existed during those years; even a dated register payment remains unplaced when the reporting years are unknown. A role that has a date or is known only from outside records needs evidence of that same overlap. A role running or funding a study used as direct evidence is checked separately: it must not begin after the decision.</p><p>Broadcast and social media are not searched.</p><p>Reporting years for this recommendation: Members were asked for forms when they were recruited in November 2024. The statement does not include individual forms, payment dates or the question about which years to report. The 2020 ESGE Publications Policy says who should assess interests. AskRigor could not find a dated copy of the form used in November 2024.</p><details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
+<li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
+<li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li></ul></details></section><section><h3>Earlier positions</h3><ul>
 <li>0 members with an established earlier position. Leader not identified.</li>
 <li>Checked: ESGE names the 2022 statement it replaced. That statement set a performance target. AskRigor could not establish whether it also favoured computer help for screening and follow-up checks.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-prior">p. 3, replacement of 2022 statement</a></li>
@@ -33,31 +406,24 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-prior">p. 3, replacement of 2022 statement</a></li></ul></details></li>
 <li>Not checked: Earlier issuing-body direction on this exact recommendation was not established.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-prior">p. 3, replacement of 2022 statement</a></li>
-<li><a href="#src-prior-detail">2022 ESGE Position Statement, PDF p. 15, expected value</a></li></ul></details></li></ul>
-
-## Links the records show
-
-<ul>
+<li><a href="#src-prior-detail">2022 ESGE Position Statement, PDF p. 15, expected value</a></li></ul></details></li></ul></section><section><h3>Links the records show</h3><ul>
 <li>Company founding, set-up or ownership link (University spinoff concerning AI in endoscopy); direct link. The declaration identifies the proposed company’s health field. The university research profile lists related colonoscopy AI research, but did not identify the spinoff or its product or establish a personal stake. Counted because the declaration does not rule out an overlap.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li></ul></details></li>
-<li>Personal payments related to this advice · from health companies · assumed within the reporting years (dates not published) — 2 panel members. Medtronic, Olympus, Cosmo IMD and Odin Vision: Consultancy fees. Medtronic’s 2021 announcement identifies GI Genius as a computer-aided detection device for colorectal polyps, the subject of this advice. The cited 2024 review was not checked for individual products in an official full-text source. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer. Fujifilm, Pentax, Medtronic and Norgine, among others: Speaker and consultancy fees; research grants are also listed but their recipient is not specified. Medtronic’s 2021 announcement identifies GI Genius as a computer-aided detection device for colorectal polyps, the subject of this advice. The cited 2024 review was not checked for individual products in an official full-text source. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Personal payments related to this advice · from health companies · assumed within the reporting years (dates not published) — 3 panel members. Medtronic, Olympus, Cosmo IMD and Odin Vision: Consultancy fees. Medtronic’s 2021 announcement identifies GI Genius as a computer-aided detection device for colorectal polyps, the subject of this advice. The cited 2024 review was not checked for individual products in an official full-text source. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer. Fujifilm, Pentax, Medtronic and Norgine, among others: Speaker and consultancy fees; research grants are also listed but their recipient is not specified. Medtronic’s 2021 announcement identifies GI Genius as a computer-aided detection device for colorectal polyps, the subject of this advice. The cited 2024 review was not checked for individual products in an official full-text source. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer. Olympus and Mayoli: Speaking fees; the same statement identifies consulting through the member’s hospital as a separate relationship.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
 <li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li>
-<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li></ul></details></li>
-<li>Personal payments whose relevance to this advice is unknown · from health companies · assumed within the reporting years (dates not published) — one panel member. Olympus and Mayoli: Speaking fees; the same statement identifies consulting through her hospital as a separate relationship.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li></ul></details></li>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
+<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-mayoly">Mayoly company description</a></li></ul></details></li>
 <li>Other reported links related to this advice · whether within reporting years is unknown — one panel member. Research Council of Norway and other funders identified by NordICC: Principal investigator of the NordICC screening trial. It supplied baseline effects for the model used in this recommendation; it did not randomise CADe versus no CADe.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li>
 <li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
 <li><a href="#src-nordicc-study">PubMed 36214590, trial abstract, Conclusions</a></li></ul></details></li>
-<li>The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group.</li></ul><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
-
-## What could not be checked
-
-<ul>
+<li>The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group.</li></ul><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p></section><section><h3>What could not be checked</h3><ul>
 <li>Not published by the guideline maker: The maker names all 23 members but not the leader, identities of 19 voters, dates of fees, reporting years or funder.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
@@ -78,16 +444,40 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-search">p. 3, Methods</a></li>
 <li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
 <li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li></ul></details></li>
+<li>Not checked by AskRigor or could not be opened: The statement names all 23 authors as members and identifies several people who received fees. AskRigor could not find their dated forms, the years they were asked about or the name of the person leading the project.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
+<li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li></ul></details></li>
+<li>Not published by the guideline maker: All members discussed the evidence on 17 December. The next day 19 votes were recorded, with 13 for and six against. The three without voting rights and the nonvoter were not identified by name.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
+<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li></ul></details></li>
+<li>Not published by the guideline maker: The statement says which research was shared and who asked for the panel. It does not say who paid for or controlled the ESGE statement itself.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-search">p. 3, Methods</a></li>
+<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li></ul></details></li>
+<li>Not published by the guideline maker: The statement gives reasons from both sides of the vote. It does not say whether outsiders reviewed it or how the panel handled any objections from them.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
+<li><a href="#src-rec">p. 6, final Recommendation</a></li></ul></details></li>
+<li>Not published by the guideline maker: This statement replaces the 2022 advice. It promises future advice for other uses. It gives neither a date for checking this screening advice again nor a clear reason that would prompt a check.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-prior">p. 3, replacement of 2022 statement</a></li>
+<li><a href="#src-currency">p. 6, Discussion, future indications</a></li></ul></details></li>
 <li>The records do not identify the funder or who led the panel.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-search">p. 3, Methods</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li></ul></details></li>
-<li>The records list other reported links, personal payments, and other reported funding or payment records for 3 panel members but do not establish whether they relate to this advice.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>The records list other reported links and other reported funding or payment records for 3 panel members but do not establish whether they relate to this advice.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li>
 <li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
-<li><a href="#src-gralnek">p. 7, Conflict of Interest, I. Gralnek</a></li></ul></details></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-fujifilm">Fujifilm announcement 29 April 2020</a></li>
+<li><a href="#src-gralnek">p. 7, Conflict of Interest, I. Gralnek</a></li>
+<li><a href="#src-cade-pentax">Pentax September 2020 product catalogue, p. 18</a></li>
+<li><a href="#src-cade-pentax-purpose">Pentax Discovery product page</a></li>
+<li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
+<li><a href="#src-cade-motus">Motus GI Pure-Vu instructions, 2020 p. 5</a></li>
+<li><a href="#src-cade-erbe">ERBE VIO 3/APC 3 endoscopy brochure</a></li></ul></details></li>
 <li>Incomplete evidence about payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
@@ -101,11 +491,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li>Decision participation: All members discussed the evidence on 17 December. The next day 19 votes were recorded, with 13 for and six against. The three without voting rights and the nonvoter were not identified by name.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
 <li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
-<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li></ul></details></li></ul>
-
-## Could money or research links have influenced the advice?
-
-<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean a personal payment from a health company related to the advice, a qualifying company founding or ownership link, or helping run or fund a study the panel used as direct evidence. Earlier positions are shown on their own line. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A known different health field or a role with no personal stake is indirect.</p><p>For the scale, every listed member is treated as someone who could have decided. The report gives 19 voters; the scale uses that number to work out whether a majority had links. It does not establish who voted.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>2 members with qualifying personal payments from health companies count for this step. Known related personal payment records from health companies: 2 people; 2 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Counting each person once gives 2 distinct people with direct links. Qualifying company founding, set-up or ownership links: 1 person. 2 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><p><strong>Assumptions for this step</strong></p><ul>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean a personal payment from a health company related to the advice, a qualifying company founding or ownership link, or helping run or fund a study the panel used as direct evidence. Earlier positions are shown on their own line. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A known different health field or a role with no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>3 members with qualifying personal payments from health companies count for this step. Known related personal payment records from health companies: 3 people; 3 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Counting each person once gives 3 distinct people with direct links. Qualifying company founding, set-up or ownership links: 1 person. 3 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><p><strong>Assumptions for this step</strong></p><ul>
 <li>Giulio Antonelli — Medtronic, Olympus, Cosmo IMD and Odin Vision: counted because the dates were not published.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
@@ -119,18 +505,29 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li>Raf Bisschops — University spinoff concerning AI in endoscopy: counted because the dates were not published; counted because the declaration does not rule out an overlap.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li></ul></details></li>
-<li>Without those links: Link found, not placed, these links would remain recorded but could not set a step on the available evidence: Michael Bretthauer — Research Council of Norway and other funders identified by NordICC; Giulio Antonelli — Medtronic, Olympus, Cosmo IMD and Odin Vision; Raf Bisschops — Fujifilm, Pentax, Medtronic and Norgine, among others; Raf Bisschops — University spinoff concerning AI in endoscopy; Maria Pellisé — Olympus and Mayoli; Maria Pellisé — Olympus and Fujifilm; Ian Mark Gralnek — Olympus, Pentax, Medtronic, Motus GI, ERGO GI and ERBE.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
+<li>Maria Pellisé — Olympus and Mayoli: counted because the dates were not published.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-mayoly">Mayoly company description</a></li></ul></details></li>
+<li>Without those links: Link found, not placed, these links would remain recorded but could not set a step on the available evidence: Michael Bretthauer — Research Council of Norway and other funders identified by NordICC; Giulio Antonelli — Medtronic, Olympus, Cosmo IMD and Odin Vision; Raf Bisschops — Fujifilm, Pentax, Medtronic and Norgine, among others; Raf Bisschops — University spinoff concerning AI in endoscopy; Maria Pellisé — Olympus and Mayoli; Maria Pellisé — Olympus and Fujifilm; Ian Mark Gralnek — Olympus, Pentax, Medtronic, Motus GI, ERGO GI and ERBE.<details class="guideline-sources"><summary>Sources (18)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
 <li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li>
+<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-mayoly">Mayoly company description</a></li>
 <li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li>
 <li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
 <li><a href="#src-nordicc-study">PubMed 36214590, trial abstract, Conclusions</a></li>
-<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
-<li><a href="#src-gralnek">p. 7, Conflict of Interest, I. Gralnek</a></li></ul></details></li></ul><details class="guideline-sources"><summary>Sources (10)</summary><ul>
+<li><a href="#src-cade-fujifilm">Fujifilm announcement 29 April 2020</a></li>
+<li><a href="#src-gralnek">p. 7, Conflict of Interest, I. Gralnek</a></li>
+<li><a href="#src-cade-pentax">Pentax September 2020 product catalogue, p. 18</a></li>
+<li><a href="#src-cade-pentax-purpose">Pentax Discovery product page</a></li>
+<li><a href="#src-cade-motus">Motus GI Pure-Vu instructions, 2020 p. 5</a></li>
+<li><a href="#src-cade-erbe">ERBE VIO 3/APC 3 endoscopy brochure</a></li></ul></details></li></ul><details class="guideline-sources"><summary>Sources (13)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
@@ -140,7 +537,10 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
 <li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
-<li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li></ul></details><p><strong>The gaps leave open worse step 1.</strong></p><details class="guideline-sources"><summary>Sources (10)</summary><ul>
+<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-mayoly">Mayoly company description</a></li>
+<li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li></ul></details><p><strong>The gaps leave open worse step 1.</strong></p><details class="guideline-sources"><summary>Sources (15)</summary><ul>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
@@ -150,12 +550,13 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li>
 <li><a href="#src-search">p. 3, Methods</a></li>
 <li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
-<li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li></ul></details>
-
-## Whose links explain this step?
-
-<p>2 panel members.</p><ul>
-<li><strong>Giulio Antonelli</strong> — ESGE expert panel member. The record lists a link to Medtronic, Olympus, Cosmo IMD and Odin Vision: Consultancy fees. Medtronic’s 2021 announcement identifies GI Genius as a computer-aided detection device for colorectal polyps, the subject of this advice. The cited 2024 review was not checked for individual products in an official full-text source. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer. The member declared this link. The maker allowed only members without financial interests in entities associated with CADe products to vote. Three members lacked voting rights and one did not vote; the report does not identify them. The unnamed three may include this member. The member joined the discussion; the step counts a qualifying link because the member took part in the discussion, not because an individual vote was established.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
+<li><a href="#src-rec">p. 6, final Recommendation</a></li>
+<li><a href="#src-prior">p. 3, replacement of 2022 statement</a></li>
+<li><a href="#src-currency">p. 6, Discussion, future indications</a></li></ul></details></section><section><h3>Whose links explain this step?</h3><p>3 panel members.</p><ul>
+<li><strong>Giulio Antonelli</strong> — ESGE expert panel member. The record lists a link to Medtronic, Olympus, Cosmo IMD and Odin Vision: Consultancy fees. Medtronic’s 2021 announcement identifies GI Genius as a computer-aided detection device for colorectal polyps, the subject of this advice. The cited 2024 review was not checked for individual products in an official full-text source. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer. The member declared this link. The maker allowed only members without financial interests in entities associated with computer-aided detection (CADe) products to vote. Three members lacked voting rights and one did not vote; the report does not identify them. The unnamed three may include this member. The member joined the discussion. A qualifying link can affect the step through discussion without an established individual vote.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
@@ -164,7 +565,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
 <li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li></ul></details></li>
-<li><strong>Raf Bisschops</strong> — ESGE expert panel member. The record lists a link to Fujifilm, Pentax, Medtronic and Norgine, among others: Speaker and consultancy fees; research grants are also listed but their recipient is not specified. Medtronic’s 2021 announcement identifies GI Genius as a computer-aided detection device for colorectal polyps, the subject of this advice. The cited 2024 review was not checked for individual products in an official full-text source. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer. The member declared this link. The maker allowed only members without financial interests in entities associated with CADe products to vote. Three members lacked voting rights and one did not vote; the report does not identify them. The unnamed three may include this member. The member joined the discussion; the step counts a qualifying link because the member took part in the discussion, not because an individual vote was established.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><strong>Raf Bisschops</strong> — ESGE expert panel member. The record lists a link to Fujifilm, Pentax, Medtronic and Norgine, among others: Speaker and consultancy fees; research grants are also listed but their recipient is not specified. Medtronic’s 2021 announcement identifies GI Genius as a computer-aided detection device for colorectal polyps, the subject of this advice. The cited 2024 review was not checked for individual products in an official full-text source. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer. The member declared this link. The maker allowed only members without financial interests in entities associated with computer-aided detection (CADe) products to vote. Three members lacked voting rights and one did not vote; the report does not identify them. The unnamed three may include this member. The member joined the discussion. A qualifying link can affect the step through discussion without an established individual vote.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
@@ -172,18 +573,25 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
-<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li></ul></details></li></ul><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
-
-## 12 checks on how the advice was made
-
-<p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 5 are true and 1 is not true. For 6, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
-<li><strong>Not true</strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</em> The records identify at least one personal payment from Medtronic, Olympus, Cosmo IMD and Odin Vision. Its dates were not published; it is assumed to fall within the reporting years.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li></ul></details></li>
+<li><strong>Maria Pellisé</strong> — ESGE expert panel member. The record lists a link to Olympus and Mayoli: Speaking fees; the same statement identifies consulting through the member’s hospital as a separate relationship. The member declared this link. The maker allowed only members without financial interests in entities associated with computer-aided detection (CADe) products to vote. Three members lacked voting rights and one did not vote; the report does not identify them. The unnamed three may include this member. The member joined the discussion. A qualifying link can affect the step through discussion without an established individual vote.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-mayoly">Mayoly company description</a></li>
+<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
+<li><a href="#src-names">p. 1, authors and affiliations</a></li>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
+<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li></ul></details></li></ul><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p></section><section><h3>12 checks on how the advice was made</h3><p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 5 are true and 1 is not true. For 6, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
+<li><strong>Not true</strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</em> The records identify at least one personal payment from Medtronic, Olympus, Cosmo IMD and Odin Vision. Its dates were not published; it is assumed to fall within the reporting years.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
 <li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
-<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li></ul></details><p><strong>Assumptions for the first check</strong></p><ul>
+<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-mayoly">Mayoly company description</a></li></ul></details><p><strong>Assumptions for the first check</strong></p><ul>
 <li>Giulio Antonelli — Medtronic, Olympus, Cosmo IMD and Odin Vision: counted because the dates were not published.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
@@ -194,18 +602,30 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
 <li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li></ul></details></li>
-<li>Maria Pellisé — Olympus and Mayoli: counted because the dates were not published.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li></ul></details></li>
-<li>Without those links, the first check would answer Can&#39;t tell from the records checked: the remaining records do not establish whether the whole panel was free of such payments or stakes during the reporting years.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>Maria Pellisé — Olympus and Mayoli: counted because the dates were not published.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-mayoly">Mayoly company description</a></li></ul></details></li>
+<li>Without those links, the first check would answer Can&#39;t tell from the records checked: the remaining records do not establish whether the whole panel was free of such payments or stakes during the reporting years.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
 <li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
-<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li></ul></details></li></ul></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> The screening trial supplied starting rates for the model. Its lead investigator was on the panel. That trial did not test computer assistance. AskRigor could not verify everyone’s role in all the studies used directly.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-mayoly">Mayoly company description</a></li></ul></details></li></ul></li>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> The screening trial supplied starting rates for the model. Its lead investigator was on the panel. That trial did not test computer assistance. AskRigor could not verify everyone’s role in all the studies used directly. AskRigor’s checking: unobtained individual forms and incomplete study and payment checks.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
 <li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
-<li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li></ul></details></li>
+<li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li>
+<li><a href="#src-names">p. 1, authors and affiliations</a></li>
+<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
+<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
+<li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
+<li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
+<li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li>
+<li><a href="#src-search">p. 3, Methods</a></li></ul></details></li>
 <li><strong>True</strong> — <em>The guideline says who the advice is for and which choices the panel compared.</em> The advice covers only screening and follow-up checks. It compares using a detection aid during colonoscopy with usual colonoscopy.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-rec">p. 6, final Recommendation</a></li>
 <li><a href="#src-scope">p. 3, Methods, PICO</a></li></ul></details></li>
@@ -221,38 +641,35 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-evidence">p. 5, Table 3, people needing follow-up post index colonoscopy</a></li></ul></details></li>
 <li><strong>True</strong> — <em>It explains how patients’ priorities shaped the advice.</em> ESGE says that where direct studies were missing, it used the BMJ panel’s judgments about what patients preferred. ESGE had no new measurements of those preferences.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-values">p. 3, Methods</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It publishes the money links each panel member reported.</em> The statement names all 23 authors as members and identifies several people who received fees. AskRigor could not find their dated forms, the years they were asked about or the name of the person leading the project.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It publishes the money links each panel member reported.</em> The statement names all 23 authors as members and identifies several people who received fees. AskRigor could not find their dated forms, the years they were asked about or the name of the person leading the project. European Society of Gastrointestinal Endoscopy’s published records: unidentified leader, voters, funder and fee dates; AskRigor’s checking: incomplete member-interest records.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
-<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It says who could vote and who stepped aside from this decision.</em> All members discussed the evidence on 17 December. The next day 19 votes were recorded, with 13 for and six against. The three without voting rights and the nonvoter were not identified by name.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
+<li><a href="#src-names">p. 1, authors and affiliations</a></li>
+<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
+<li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
+<li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li>
+<li><a href="#src-search">p. 3, Methods</a></li></ul></details></li>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It says who could vote and who stepped aside from this decision.</em> All members discussed the evidence on 17 December. The next day 19 votes were recorded, with 13 for and six against. The three without voting rights and the nonvoter were not identified by name. European Society of Gastrointestinal Endoscopy’s published records: unestablished voting and withdrawal record.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
 <li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> Both conditions must be met for this check. The statement says which research was shared and who asked for the panel. It does not say who paid for or controlled the ESGE statement itself.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> Both conditions must be met for this check. The statement says which research was shared and who asked for the panel. It does not say who paid for or controlled the ESGE statement itself. European Society of Gastrointestinal Endoscopy’s published records: unestablished funder role.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-search">p. 3, Methods</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> The statement gives reasons from both sides of the vote. It does not say whether outsiders reviewed it or how the panel handled any objections from them.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> The statement gives reasons from both sides of the vote. It does not say whether outsiders reviewed it or how the panel handled any objections from them. European Society of Gastrointestinal Endoscopy’s published records: unestablished outside review or final agreement.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
 <li><a href="#src-rec">p. 6, final Recommendation</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It gives a plan for keeping the advice up to date.</em> This statement replaces the 2022 advice. It promises future advice for other uses. It gives neither a date for checking this screening advice again nor a clear reason that would prompt a check.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It gives a plan for keeping the advice up to date.</em> This statement replaces the 2022 advice. It promises future advice for other uses. It gives neither a date for checking this screening advice again nor a clear reason that would prompt a check. European Society of Gastrointestinal Endoscopy’s published records: unestablished next review.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-prior">p. 3, replacement of 2022 statement</a></li>
-<li><a href="#src-currency">p. 6, Discussion, future indications</a></li></ul></details></li></ol>
-
-## The full record
-
-### About this recommendation
-
-<p>European Society of Gastrointestinal Endoscopy · Endoscopy 2025, ESGE Position Statement · Published 27 March 2025 · Europe (multinational) · English. Last search for studies: The shared review searched for trials through February 2024. AskRigor found no report of a later, separate ESGE search.</p><p>This covers adults who have chosen a bowel check for cancer, a bowel camera examination after a stool test detected blood, or follow-up checks for bowel growths. The panel leans in favour of computer help. It had little confidence in the calculated estimates for results that matter to patients. Its tables 1–3 rate each result separately.</p><p>Checked by AskRigor on 23 December 2026. Next check by 12 March 2027. </p><p><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf">Original guideline</a></p>
-
-### Every panel member and their reported links
-
-<p>The report names people who received consulting fees. It does not say when they were paid or which years the forms asked about.</p><details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-currency">p. 6, Discussion, future indications</a></li></ul></details></li></ol></section>
+<section><h3>The full record</h3><section><h4>About this recommendation</h4><p>European Society of Gastrointestinal Endoscopy · Endoscopy 2025, ESGE Position Statement · Published 27 March 2025 · Europe (multinational) · English. Last search for studies: The shared review searched for trials through February 2024. AskRigor found no report of a later, separate ESGE search.</p><p>This covers adults who have chosen a bowel check for cancer, a bowel camera examination after a stool test detected blood, or follow-up checks for bowel growths. The panel leans in favour of computer help. It had little confidence in the calculated estimates for results that matter to patients. Its tables 1–3 rate each result separately.</p><p>Checked by AskRigor on 23 December 2026. Next check by 12 March 2027. </p><p><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf">Original guideline</a></p></section><section><h4>Every panel member and their reported links</h4><p>The report names people who received consulting fees. It does not say when they were paid or which years the forms asked about.</p><details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
 <li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li></ul></details>
-<p>A declaration entry can list several fees, grants or companies; it is not a count of actual payments.</p><p><strong>21 listed members share this participation record: Michael Bretthauer, Jabed Ahmed, Hanneke Beaumont, Sabina Beg, Ariel Benson, Elena De Cristofaro, Eimear Gibbons, Michael Häfner, David Karsenti, Arthur Laquière, Jean-Philippe Loly, Susanne M. O’Reilly, Maria Pellisé, Katja Grubelic Ravic, Konstantinos Triantafyllou, Georgios Tziatzios, Roberto Valente, Benjamin M. Walter, Malina Wiesand, Vicente Lorenzo-Zúñiga, Ian Mark Gralnek.</strong></p>
+<p>A declaration entry can list several fees, grants or companies; it is not a count of actual payments.</p><p><strong>19 listed members share this participation record: Michael Bretthauer, Jabed Ahmed, Hanneke Beaumont, Sabina Beg, Ariel Benson, Elena De Cristofaro, Eimear Gibbons, Michael Häfner, David Karsenti, Arthur Laquière, Jean-Philippe Loly, Susanne M. O’Reilly, Katja Grubelic Ravic, Konstantinos Triantafyllou, Georgios Tziatzios, Roberto Valente, Benjamin M. Walter, Malina Wiesand, Vicente Lorenzo-Zúñiga.</strong></p>
 <ul>
 <li>The record does not say whether the member took part in the final decision. The member took part in the discussion.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
@@ -303,7 +720,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Giulio Antonelli — ESGE expert panel member · declared consultancy fees · individual form not read in full · payment records not established as complete · 1 declaration entry listed · 1 record with amount unknown</summary><ul>
-<li>The maker allowed only members without financial interests in entities associated with CADe products to vote. Three members lacked voting rights and one did not vote; the report does not identify them. The unnamed three may include this member. The member joined the discussion; the step counts a qualifying link because the member took part in the discussion, not because an individual vote was established.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>The maker allowed only members without financial interests in entities associated with computer-aided detection (CADe) products to vote. Three members lacked voting rights and one did not vote; the report does not identify them. The unnamed three may include this member. The member joined the discussion. A qualifying link can affect the step through discussion without an established individual vote.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
@@ -384,7 +801,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Raf Bisschops — ESGE expert panel member · declared speaker and consultancy fees, research grants and involvement in a spinoff · individual form not read in full · payment records not established as complete · 1 declaration entry listed · 1 record with amount unknown</summary><ul>
-<li>The maker allowed only members without financial interests in entities associated with CADe products to vote. Three members lacked voting rights and one did not vote; the report does not identify them. The unnamed three may include this member. The member joined the discussion; the step counts a qualifying link because the member took part in the discussion, not because an individual vote was established.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>The maker allowed only members without financial interests in entities associated with computer-aided detection (CADe) products to vote. Three members lacked voting rights and one did not vote; the report does not identify them. The unnamed three may include this member. The member joined the discussion. A qualifying link can affect the step through discussion without an established individual vote.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
@@ -448,9 +865,9 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
-<li>The published statement of interests says: “R. Bisschops has received speaker’s and consultancy fees and research grants from Fujifilm, Pentax, Medtronic, and Norgine; consultancy fees from GI supply, CDX diagnostics, Boston Scientific, and Cook; and speaker’s fees from Ipsen and Medivators; he is involved in the set-up of a spinoff from his university regarding AI in endoscopy.”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The member’s form says: “involved in the set-up of a spinoff from his university regarding AI in endoscopy.”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li></ul></details></li>
-<li>The member reports involvement in setting up a university spinoff concerning AI in endoscopy. The disclosure does not specify an ownership stake, payment or link to the particular computer-assisted detection products or studies used for this advice.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>AskRigor’s note: The member reports involvement in setting up a university spinoff concerning AI in endoscopy. The disclosure does not specify an ownership stake, payment or link to the particular computer-assisted detection products or studies used for this advice.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li></ul></details></li>
 <li>Within the reporting period: Assumed yes (dates not published). AskRigor checked: The published form.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
@@ -531,7 +948,13 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Maria Pellisé — ESGE expert panel member · declared speaker fees, hospital consultancy and materials · individual form not read in full · payment records not established as complete · 2 declaration entries listed · 2 records with amount unknown</summary><ul>
-<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>The maker allowed only members without financial interests in entities associated with computer-aided detection (CADe) products to vote. Three members lacked voting rights and one did not vote; the report does not identify them. The unnamed three may include this member. The member joined the discussion. A qualifying link can affect the step through discussion without an established individual vote.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
+<li><a href="#src-names">p. 1, authors and affiliations</a></li>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
+<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li></ul></details></li>
+<li>All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
@@ -540,38 +963,60 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
-<li>Maria Pellisé — paid to the person (money, travel, meals or gifts). Company, organisation or study: Olympus and Mayoli. Dates: Reported 2025; dates absent.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Maria Pellisé — paid to the person (money, travel, meals or gifts). Company, organisation or study: Olympus and Mayoli. Dates: Reported 2025; dates absent.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-mayoly">Mayoly company description</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
-<li>The published statement of interests says: “M. Pellise has received speaker fees from Olympus and Mayoli, consulted Olympus through her hospital and received material from Fujifilm.”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The member’s form says: “speaker fees from Olympus and Mayoli”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li></ul></details></li>
-<li>Speaking fees; the same statement identifies consulting through her hospital as a separate relationship.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li></ul></details></li>
-<li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li></ul></details></li>
-<li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Assumed yes (dates not published). AskRigor checked: The published form.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li></ul></details></li>
-<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li></ul></details></li>
-<li>Counted because the dates were not published.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li></ul></details></li>
-<li>Maria Pellisé — other reported funding or payment record. Company, organisation or study: Olympus and Fujifilm. Dates: Reported 2025; dates absent.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>AskRigor’s note: Speaking fees; the same statement identifies consulting through the member’s hospital as a separate relationship.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-mayoly">Mayoly company description</a></li></ul></details></li>
+<li>Amount unknown<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-mayoly">Mayoly company description</a></li></ul></details></li>
+<li>About the same illness or treatment: Yes. Within the reporting period: Assumed yes (dates not published). AskRigor checked: The published form.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-mayoly">Mayoly company description</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-mayoly">Mayoly company description</a></li></ul></details></li>
+<li>Counted because the dates were not published.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-mayoly">Mayoly company description</a></li></ul></details></li>
+<li>Maria Pellisé — other reported funding or payment record. Company, organisation or study: Olympus and Fujifilm. Dates: Reported 2025; dates absent.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-fujifilm">Fujifilm announcement 29 April 2020</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
-<li>The published statement of interests says: “M. Pellise has received speaker fees from Olympus and Mayoli, consulted Olympus through her hospital and received material from Fujifilm.”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The member’s form says: “consulted Olympus through her hospital and received material from Fujifilm.”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li></ul></details></li>
-<li>Consulting through her hospital and material supplied by Fujifilm. Who received any consulting payment was not specified.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li></ul></details></li>
-<li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li></ul></details></li>
-<li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Assumed yes (dates not published). AskRigor checked: The published form.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li></ul></details></li>
-<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li></ul></details></li></ul></details><details><summary>Katja Grubelic Ravic — ESGE expert panel member · declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete</summary><ul>
+<li>AskRigor’s note: Consulting through the member’s hospital and material supplied by Fujifilm. Who received any consulting payment was not specified.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-fujifilm">Fujifilm announcement 29 April 2020</a></li></ul></details></li>
+<li>Amount unknown<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-fujifilm">Fujifilm announcement 29 April 2020</a></li></ul></details></li>
+<li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Assumed yes (dates not published). AskRigor checked: The published form.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-fujifilm">Fujifilm announcement 29 April 2020</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-fujifilm">Fujifilm announcement 29 April 2020</a></li></ul></details></li></ul></details><details><summary>Katja Grubelic Ravic — ESGE expert panel member · declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
@@ -635,7 +1080,13 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Ian Mark Gralnek — ESGE expert panel member · declared company collaborations · individual form not read in full · payment records not established as complete</summary><ul>
-<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>The maker allowed only members without financial interests in entities associated with computer-aided detection (CADe) products to vote. Three members lacked voting rights and one did not vote; the report does not identify them. The unnamed three may include this member. The member joined the discussion. A qualifying link can affect the step through discussion without an established individual vote.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
+<li><a href="#src-names">p. 1, authors and affiliations</a></li>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
+<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li></ul></details></li>
+<li>All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
@@ -644,23 +1095,43 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
-<li>Ian Mark Gralnek — other link to the subject. Company, organisation or study: Olympus, Pentax, Medtronic, Motus GI, ERGO GI and ERBE. Dates: Reported 2025; dates absent.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Ian Mark Gralnek — other link to the subject. Company, organisation or study: Olympus, Pentax, Medtronic, Motus GI, ERGO GI and ERBE. Dates: Reported 2025; dates absent.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
 <li><a href="#src-gralnek">p. 7, Conflict of Interest, I. Gralnek</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-pentax">Pentax September 2020 product catalogue, p. 18</a></li>
+<li><a href="#src-cade-pentax-purpose">Pentax Discovery product page</a></li>
+<li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
+<li><a href="#src-cade-motus">Motus GI Pure-Vu instructions, 2020 p. 5</a></li>
+<li><a href="#src-cade-erbe">ERBE VIO 3/APC 3 endoscopy brochure</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
-<li>The published statement of interests says: “I. Gralnek declares collaboration with Olympus, Pentax, Medtronic, Motus GI, ERGO GI, and ERBE.”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The member’s form says: “collaboration with Olympus, Pentax, Medtronic, Motus GI, ERGO GI, and ERBE.”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-gralnek">p. 7, Conflict of Interest, I. Gralnek</a></li></ul></details></li>
-<li>Collaboration disclosed without a description of personal payment.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-gralnek">p. 7, Conflict of Interest, I. Gralnek</a></li></ul></details></li>
-<li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Assumed yes (dates not published). AskRigor checked: The published form.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-gralnek">p. 7, Conflict of Interest, I. Gralnek</a></li></ul></details></li>
-<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-gralnek">p. 7, Conflict of Interest, I. Gralnek</a></li></ul></details></li></ul></details>
-
-### What AskRigor was able to check
-
-<ul>
+<li>AskRigor’s note: Collaboration disclosed without a description of personal payment.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
+<li><a href="#src-gralnek">p. 7, Conflict of Interest, I. Gralnek</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-pentax">Pentax September 2020 product catalogue, p. 18</a></li>
+<li><a href="#src-cade-pentax-purpose">Pentax Discovery product page</a></li>
+<li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
+<li><a href="#src-cade-motus">Motus GI Pure-Vu instructions, 2020 p. 5</a></li>
+<li><a href="#src-cade-erbe">ERBE VIO 3/APC 3 endoscopy brochure</a></li></ul></details></li>
+<li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Assumed yes (dates not published). AskRigor checked: The published form.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
+<li><a href="#src-gralnek">p. 7, Conflict of Interest, I. Gralnek</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-pentax">Pentax September 2020 product catalogue, p. 18</a></li>
+<li><a href="#src-cade-pentax-purpose">Pentax Discovery product page</a></li>
+<li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
+<li><a href="#src-cade-motus">Motus GI Pure-Vu instructions, 2020 p. 5</a></li>
+<li><a href="#src-cade-erbe">ERBE VIO 3/APC 3 endoscopy brochure</a></li></ul></details></li>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
+<li><a href="#src-gralnek">p. 7, Conflict of Interest, I. Gralnek</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-pentax">Pentax September 2020 product catalogue, p. 18</a></li>
+<li><a href="#src-cade-pentax-purpose">Pentax Discovery product page</a></li>
+<li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
+<li><a href="#src-cade-motus">Motus GI Pure-Vu instructions, 2020 p. 5</a></li>
+<li><a href="#src-cade-erbe">ERBE VIO 3/APC 3 endoscopy brochure</a></li></ul></details></li></ul></details></section><section><h4>What AskRigor was able to check</h4><ul>
 <li>Who was on the panel — Named roster identified. All 23 authors are named as panel members. The list does not say who led the group or which 19 people voted.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
@@ -673,22 +1144,14 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-prior">p. 3, replacement of 2022 statement</a></li></ul></details></li>
 <li>Who funded or controlled the work — Evidence incomplete. Who paid for the ESGE statement itself was not identified.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
-<li><a href="#src-search">p. 3, Methods</a></li></ul></details></li></ul>
-
-### Earlier advice and other links
-
-<ul>
+<li><a href="#src-search">p. 3, Methods</a></li></ul></details></li></ul></section><section><h4>Earlier advice and other links</h4><ul>
 <li>European Society of Gastrointestinal Endoscopy — earlier advice established: Can&#39;t tell. ESGE names the 2022 statement it replaced. That statement set a performance target. AskRigor could not establish whether it also favoured computer help for screening and follow-up checks.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-prior">p. 3, replacement of 2022 statement</a></li>
 <li><a href="#src-prior-detail">2022 ESGE Position Statement, PDF p. 15, expected value</a></li></ul></details></li>
 <li>The meetings and published interests do not show how much members earned from clinical work, what each member had previously said or written in public on this exact question, or who chaired this recommendation. The older ESGE position sets a performance target.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
-<li><a href="#src-prior-detail">2022 ESGE Position Statement, PDF p. 15, expected value</a></li></ul></details></li></ul>
-
-### Studies and research summaries
-
-<ul>
+<li><a href="#src-prior-detail">2022 ESGE Position Statement, PDF p. 15, expected value</a></li></ul></details></li></ul></section><section><h4>Studies and research summaries</h4><ul>
 <li>The ESGE statement identifies the BMJ evidence package and describes which data it reused. ESGE’s statement appeared on 27 March, after the AGA guidance on 20 March. The BMJ comparison section listing the panels was not reached.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-search">p. 3, Methods</a></li>
 <li><a href="#src-aga">AGA guideline landing page, publication date</a></li>
@@ -698,25 +1161,15 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li>The NordICC trial of screening supplied baseline effects for the shared modelling study. It did not test the effectiveness of computer assistance. NordICC names Michael Bretthauer as principal investigator.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li>
 <li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
-<li><a href="#src-nordicc-study">PubMed 36214590, trial abstract, Conclusions</a></li></ul></details></li></ul>
-
-### Gaps in the record
-
-<ul>
+<li><a href="#src-nordicc-study">PubMed 36214590, trial abstract, Conclusions</a></li></ul></details></li></ul></section><section><h4>Gaps in the record</h4><ul>
 <li>AskRigor could not find payment dates, individual forms, who led the group or who was barred from voting. All 23 members discussed the research, including people who could not vote.</li>
 <li>Members’ listed workplaces are in Europe and Israel. AskRigor could not identify a US physician to match against CMS Open Payments, the US government register of payments from health companies.</li>
-<li>AskRigor could not tell how much members earned from the procedure or who paid for this ESGE advice.</li></ul>
-
-### When AskRigor checked this page
-
-<ul>
+<li>AskRigor could not tell how much members earned from the procedure or who paid for this ESGE advice.</li></ul></section><section><h4>When AskRigor checked this page</h4><ul>
 <li>12 December 2026 — AskRigor first reviewed this edition and scheduled the next check.</li>
 <li>12 December 2026 — AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read.</li>
-<li>23 December 2026 — AskRigor checked 6 cited sources on this date, as recorded in the source list. This was not a new check of every panel member or every source.</li></ul>
-
-### Every source
-
-<ul>
+<li>23 December 2026 — AskRigor checked 6 cited sources on this date, as recorded in the source list. This was not a new check of every panel member or every source.</li>
+<li>23 December 2026 — Checked the maker&#39;s identity and the meaning of its recommendation-strength term; this did not repeat the member, payment or study-link checks.</li>
+<li>23 December 2026 — Checked company announcements, catalogues and public product extracts for the three formerly unresolved groups of declared relationships; four companies have documented detection products by 2021, others remain unestablished individually. This did not recover declaration dates or personal-payment details. The products establish the subject connection of the personal-fee group, not the actual subject of the otherwise unspecified hospital work or collaborations.</li></ul></section><section><h4>Every source</h4><ul>
 <li id="src-rec"><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=6">p. 6, final Recommendation</a> · AskRigor opened the source · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>would favor CADe assistance during colonoscopy.</q></details></li>
 <li id="src-scope"><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=3">p. 3, Methods, PICO</a> · AskRigor opened the source · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Intervention: Colonoscopy with CADe;</q></details></li>
 <li id="src-evidence"><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=5">p. 5, Table 3, people needing follow-up post index colonoscopy</a> · AskRigor opened the source · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>635 more per 10 000</q></details></li>
@@ -748,4 +1201,16 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li id="src-cade-medtronic-device"><a href="https://news.medtronic.com/2021-04-12-U-S-FDA-Grants-De-Novo-Clearance-for-First-and-Only-Artificial-Intelligence-System-for-Colonoscopy-Medtronic-Launches-GI-Genius-TM-Intelligent-Endoscopy-Module">Medtronic, 12 April 2021 product announcement title</a> · Found in an index · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>commercially available computer-aided detection (CADe) system using artificial intelligence (AI) to identify colorectal polyps.</q></details></li>
 <li id="src-cade-esge-review-ref"><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=7">ESGE position statement, reference 6</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Soleymanjahi S, Huebner J, Elmansy L et al. Artificial intelligence-assisted colonoscopy for polyp detection: a systematic review and meta-analysis.</q></details></li>
 <li id="src-bretthauer-affiliation"><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=1">ESGE position statement, p. 1, corresponding author</a> · Found in an index · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Michael Bretthauer, MD PhD, Clinical Effectiveness Research Group, University of Oslo</q></details></li>
-<li id="src-bisschops-affiliation"><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=1">ESGE position statement, p. 1, affiliation 7</a> · Found in an index · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Department of Gastroenterology and Hepatology, University Hospital Leuven, Leuven, Belgium</q></details></li></ul>
+<li id="src-bisschops-affiliation"><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=1">ESGE position statement, p. 1, affiliation 7</a> · Found in an index · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Department of Gastroenterology and Hepatology, University Hospital Leuven, Leuven, Belgium</q></details></li>
+<li id="src-reader-maker"><a href="https://www.esge.com/membership/society-membership-directory">ESGE Society Membership</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>The ESGE represents national societies of endoscopy in Europe, the Mediterranean Rim and North Africa.</q></details></li>
+<li id="src-reader-strength"><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=6">Discussion, weak recommendation</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>depending on their values and preferences for benefits, harms, and burden</q></details></li>
+<li id="src-reader-vote-tally"><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=6">Voting results and final recommendation</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Six panel members (31.6%) voted against recommending CADe for colonoscopy, while 13 (68.4%) voted for recommending CADe</q></details></li>
+<li id="src-cade-olympus"><a href="https://www.olympus-global.com/news/2020/nr01857.html">Olympus announcement 9 October 2020</a> · Found in an index · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>includes the endoscopy application ENDO-AID CADe (computer-aided detection) for the colon</q></details></li>
+<li id="src-cade-fujifilm"><a href="https://synapse-emea.fujifilm.com/fr/article/fujifilm-eluxeo-meets-ai.html">Fujifilm announcement 29 April 2020</a> · Found in an index · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Fujifilm acquires CE mark and launches CAD EYE, a function of colonic polyp detection utilizing AI technology, in Europe</q></details></li>
+<li id="src-cade-pentax"><a href="https://jfhod.pentaxmedical.com/_Resources/Persistent/9/b/7/2/9b72f4ab694113472bec81daa40f55ed44392305/Catalogue-Produits-septembre-2020.pdf#page=18">Pentax September 2020 product catalogue, p. 18</a> · Found in an index · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Système d’assistance intelligent SAS-M10</q></details></li>
+<li id="src-cade-pentax-purpose"><a href="https://www.pentaxmedical.com/apac/products/discovery-ai">Pentax Discovery product page</a> · Found in an index · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>PENTAX Medical Discovery™: Computer Aided Detection</q></details></li>
+<li id="src-cade-mayoly"><a href="https://mayoly.com/qui-sommes-nous/">Mayoly company description</a> · Found in an index · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>autour de la gastroentérologie et de la dermocosmétique</q></details></li>
+<li id="src-cade-motus"><a href="https://www.motusgi.com/site/assets/files/1207/iu00004_-_motus_pure-vu_system_instructions_for_use_rev_d.pdf#page=5">Motus GI Pure-Vu instructions, 2020 p. 5</a> · Found in an index · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>The Pure-Vu System enables colon cleansing during colonoscopy</q></details></li>
+<li id="src-cade-erbe"><a href="https://register.erbe-med.com/productfinder/Marketingmaterialien/85160-101_ERBE_EN_VIO_3_APC_3_in_endoscopy__D142875.pdf#page=1">ERBE VIO 3/APC 3 endoscopy brochure</a> · Found in an index · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>VIO® 3 covers standard applications in endoscopy, for example polypectomy/EMR or sphincterotomy/papillotomy.</q></details></li></ul></section></section>
+<p>AskRigor is operated by Mayan Roots LLC. Its <a href="/support/">public support page</a> invites voluntary payments to support development; those payments go to the operator. It does not identify all operating funds.</p>
+</details>

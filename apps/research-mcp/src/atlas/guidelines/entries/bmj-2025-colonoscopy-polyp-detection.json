@@ -512,7 +512,8 @@
         "funder"
       ],
       "unidentifiedMembers": 21,
-      "funderIndirect": true
+      "funderIndirect": true,
+      "short": "unidentified voters"
     },
     {
       "group": "askrigor",
@@ -529,7 +530,8 @@
       "checks": [
         "first",
         "second"
-      ]
+      ],
+      "short": "missing dated forms, roster, review and trial; incomplete register checks"
     },
     {
       "group": "askrigor",
@@ -540,7 +542,8 @@
       ],
       "checks": [
         "interests"
-      ]
+      ],
+      "short": "incomplete member-interest records"
     },
     {
       "group": "maker",
@@ -551,7 +554,8 @@
       ],
       "checks": [
         "voting"
-      ]
+      ],
+      "short": "unestablished voting and withdrawal record"
     },
     {
       "group": "askrigor",
@@ -562,7 +566,8 @@
       ],
       "checks": [
         "voting"
-      ]
+      ],
+      "short": "unestablished voting and withdrawal record"
     },
     {
       "group": "maker",
@@ -572,7 +577,8 @@
       ],
       "checks": [
         "funding"
-      ]
+      ],
+      "short": "unestablished funder role"
     },
     {
       "group": "askrigor",
@@ -582,7 +588,8 @@
       ],
       "checks": [
         "review"
-      ]
+      ],
+      "short": "unestablished outside review or final agreement"
     },
     {
       "group": "askrigor",
@@ -593,7 +600,8 @@
       ],
       "checks": [
         "currency"
-      ]
+      ],
+      "short": "unestablished next review"
     }
   ],
   "votingCount": 22,

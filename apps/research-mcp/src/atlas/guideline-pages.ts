@@ -146,14 +146,14 @@ export function readerFirstSections(e: GuidelineEntry, v: View) {
     { title: "What the records show", body: html`<ul>${readerFacts(e).map(l=>item(e,l))}</ul>` },
     { title: "What could not be checked", body: html`${readerGaps(e).map(g=>html`<h3>${g.heading}</h3><ul>${g.lines.map(l=>item(e,l))}</ul>`)}` },
     { title: "What this means", body: html`<p>${readerScaleIntro}</p>${scale(v.step||undefined)}${readerDefinitions.map(t=>html`<p>${t}</p>`)}<p>${v.reportingPeriod.text}</p>${guidelineSources(e,v.reportingPeriod.refs)}${v.decisionAssumption?html`<p>${v.decisionAssumption}</p>`:""}${twoResults(v)}<p><strong>${meaning.status}</strong></p><ul>${item(e,meaning.why)}${readerLinkReasons(e).map(l=>item(e,l))}${meaning.moves.map(l=>item(e,l))}${meaning.assumptions.map(l=>item(e,l))}</ul><p>${LINK_NOTE}</p>${mark(v)}` },
-    { title: "The 12 checks", body: html`<p>${READER_CHECKS_INTRO}</p>${checked.map(g=>html`<h3>${g.label} (${g.checks.length})</h3>${g.outcome==="True"?html`<p>${g.checks.map(c=>c.statement).join(" · ")}</p>`:html`<ul>${g.checks.map(c=>html`${item(e,{text:c.statement+" — "+c.text,refs:c.refs})}${c===v.checks[0]&&v.checkAssumptionLines.length?html`<ul>${v.checkAssumptionLines.map(l=>item(e,l))}</ul>`:""}`)}</ul>`}`)}` },
+    { title: "The 12 checks", body: html`<p>${READER_CHECKS_INTRO}</p>${checked.map(g=>html`<h3>${g.label} (${g.checks.length})</h3>${g.outcome==="True"?html`<p>${g.checks.map(c=>c.statement).join(" · ")}</p>`:html`<ul>${g.checks.map(c=>html`${item(e,{text:c.statement+" — "+c.text,refs:c.refs})}${c===v.checks[0]&&v.checkAssumptionLines.length?html`<p>Assumptions for the first check</p><ul>${v.checkAssumptionLines.map(l=>item(e,l))}</ul>`:""}`)}</ul>`}`)}` },
   ];
 }
 export function moreDetail(e: GuidelineEntry,v: View) {
   return html`<details><summary>More detail</summary>
 ${readerSections(e,v).map(s=>html`<section><h3>${s.title}</h3>${s.body}</section>`)}
 <section><h3>The full record</h3>${recordSections(e,v).map(s=>html`<section><h4>${s.title}</h4>${s.body}</section>`)}</section>
-<p>AskRigor is operated by Mayan Roots LLC. See <a href="/terms/">the terms</a> and <a href="/support/">support information</a>. These guideline records do not establish how AskRigor is funded.</p>
+<p>AskRigor is operated by Mayan Roots LLC. Its <a href="/support/">public support page</a> invites voluntary payments to support development; those payments go to the operator. It does not identify all operating funds.</p>
 </details>`;
 }
 export function renderGuidelineList(entries: readonly GuidelineEntry[], query: URLSearchParams, day: string,
