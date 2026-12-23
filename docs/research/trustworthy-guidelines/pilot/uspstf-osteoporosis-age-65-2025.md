@@ -11,7 +11,7 @@ The US Preventive Services Task Force recommends checking women aged 65 or older
 
 ## What did AskRigor check?
 
-<p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A personal ownership stake in a health company also counts for the first check. A missing record does not show that no one was paid.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication.</p><p>The scale does not count a clinician’s income from providing the care a guideline recommends, unless the entry records it as a practice link. Broadcast and social media are not searched.</p><p>Reporting years for this recommendation: The forms asked about the 36 months before each person filled them in. There was no time limit for papers about the topic. For research grants, the 36 months ran from the end of the grant. Members updated forms for each meeting. The statement does not give all the dates.</p><details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A personal ownership stake in a health company also counts for the first check. A missing record does not show that no one was paid.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision, unless a dated record, the statement’s own window, or a mandatory register covering the member and that link throughout the reporting years clears it. A link found only in an outside record needs evidence that it existed during those years; even a dated register payment remains unplaced when the reporting years are unknown. A role that has a date or is known only from outside records needs evidence of that same overlap. A role running or funding a study used as direct evidence is checked separately: it must not begin after the decision.</p><p>Broadcast and social media are not searched.</p><p>Reporting years for this recommendation: The forms asked about the 36 months before each person filled them in. There was no time limit for papers about the topic. For research grants, the 36 months ran from the end of the grant. Members updated forms for each meeting. The statement does not give all the dates.</p><details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
 <li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
@@ -22,27 +22,28 @@ The US Preventive Services Task Force recommends checking women aged 65 or older
 ## Earlier positions
 
 <ul>
-<li>0 members with an established earlier position. No leader with an established earlier position.</li>
-<li>US Preventive Services Task Force — earlier recommendation, same direction. The 2018 statement included this recommendation for the selected population.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-prior">Clinician summary, p. E4</a></li></ul></details></li>
-<li>Checked: The 2018 statement included this recommendation for the selected population.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-prior">Clinician summary, p. E4</a></li></ul></details></li>
-<li>Checked: PubMed lists David Chelmow alongside Catherine T Witkop and JoAnn V Pinkerton on the 2021 ACOG guideline. Its summary describes a writing team including two obstetrics and gynecology specialists, but the official record checked does not expressly identify him as a member of the writing team. USPSTF records its screening recommendation at age 65.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>0 members with an established earlier position; 1 possible earlier guideline role could not be confirmed. No leader with an established earlier position.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
 <li><a href="#src-chelmow-acog-authors">PubMed 34412075, author list</a></li>
 <li><a href="#src-acog-screening-2021">USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline</a></li></ul></details></li>
+<li>David Chelmow — possible earlier guideline role, not confirmed. PubMed lists David Chelmow alongside Catherine T Witkop and JoAnn V Pinkerton on the 2021 ACOG guideline. Its summary describes a writing team including two obstetrics and gynecology specialists, but the official record checked does not expressly identify him as a member of the writing team. USPSTF records its screening recommendation at age 65.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
+<li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
+<li><a href="#src-chelmow-acog-authors">PubMed 34412075, author list</a></li>
+<li><a href="#src-acog-screening-2021">USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline</a></li></ul></details></li>
+<li>US Preventive Services Task Force — earlier recommendation, same direction. The 2018 statement included this recommendation for the selected population.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-prior">Clinician summary, p. E4</a></li></ul></details></li>
+<li>Checked: The 2018 statement included this recommendation for the selected population.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-prior">Clinician summary, p. E4</a></li></ul></details></li>
 <li>Not checked: A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-prior">Clinician summary, p. E4</a></li>
-<li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li></ul></details></li>
-<li>Not checked: His specific participation on another guideline writing team was not established; the disclosed chair offices are recorded separately.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
-<li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
-<li><a href="#src-chelmow-acog-authors">PubMed 34412075, author list</a></li></ul></details></li></ul>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li></ul></details></li></ul>
 
 ## Links the records show
 
 <ul>
-<li>Other reported links related to this advice — one panel member. Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists: The two disclosed chair offices involved development of practice guidelines related to osteoporosis. These are related society offices, not a personal payment or a study role; PubMed lists him alongside two other named contributors to the 2021 ACOG guideline, but does not expressly identify his writing-team role.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Other reported links related to this advice · assumed within the reporting years (dates not published) — one panel member. Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists: The two disclosed chair offices involved development of practice guidelines related to osteoporosis. These are related society offices, not a personal payment or a study role; PubMed lists him alongside two other named contributors to the 2021 ACOG guideline, but does not expressly identify his writing-team role.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
 <li><a href="#src-chelmow-acog-authors">PubMed 34412075, author list</a></li>
@@ -53,7 +54,7 @@ The US Preventive Services Task Force recommends checking women aged 65 or older
 <li><a href="#src-bio-li">USPSTF appointment announcement, 12 January 2021</a></li>
 <li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
 <li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></li>
-<li>Other reported funding or payment records unrelated to this advice — one panel member. US National Institute on Aging: Two US federal research grants reported outside the submitted work: the current (2026) indexed NIH award title describes mentoring research to individualise hospital care (K24AG066998); the indexed NIH award record describes prognosis of hospitalised older adults with or without dementia (R01AG079982). Neither award is for osteoporosis screening. The disclosure does not establish that the funds were paid personally.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Other reported funding or payment records unrelated to this advice · assumed within the reporting years (dates not published) — one panel member. US National Institute on Aging: Two US federal research grants reported outside the submitted work: the current (2026) indexed NIH award title describes mentoring research to individualise hospital care (K24AG066998); the indexed NIH award record describes prognosis of hospitalised older adults with or without dementia (R01AG079982). Neither award is for osteoporosis screening. The disclosure does not establish that the funds were paid personally.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-lee">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-lee-nia-k24">NIH RePORTER indexed current award title, K24AG066998 (checked December 2026; not the full award record)</a></li>
 <li><a href="#src-lee-nia-r01">NIH RePORTER indexed award title, R01AG079982 (not the full award record)</a></li>
@@ -107,7 +108,22 @@ The US Preventive Services Task Force recommends checking women aged 65 or older
 
 ## Could money or research links have influenced the advice?
 
-<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment or having an ownership interest related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part. Earlier positions are shown on their own line.</p><p>For the scale, 18 of the 18 listed members are eligible unless nonparticipation or withdrawal from the decision is recorded. This is a calculation group, not a count of votes.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-3">Step 3 · Indirect link involving a member or funder</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion.</li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment. <strong class="step-3">This recommendation’s step</strong></li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>One panel member has an indirect link. The record does not show whether the member joined the discussion or the decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Indirect links: 1 person; 1 counts for this step because they are eligible to count toward the decision total or withdrew from the decision without a recorded withdrawal from the discussion.</strong></p><details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean a personal payment from a health company related to the advice, a qualifying company founding or ownership link, or helping run or fund a study the panel used as direct evidence. Earlier positions are shown on their own line. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A known different health field or a role with no personal stake is indirect.</p><p>For the scale, every listed member is treated as someone who could have decided. It does not establish who voted.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-3">Step 3 · Indirect link involving a member or funder</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion.</li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment. <strong class="step-3">This recommendation’s step</strong></li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>One panel member has an indirect link. The record does not show whether the member joined the discussion or the decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Indirect links: 1 person; 1 counts for this step because they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><p><strong>Assumptions for this step</strong></p><ul>
+<li>David Chelmow — Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists: counted because the dates were not published.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
+<li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
+<li><a href="#src-chelmow-acog-authors">PubMed 34412075, author list</a></li>
+<li><a href="#src-acog-screening-2021">USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline</a></li></ul></details></li>
+<li>Without those links: Link found, not placed, these links would remain recorded but could not set a step on the available evidence: David Chelmow — Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists; Li Li — Novo Nordisk Inc; Goutham Rao — Janssen Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
+<li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
+<li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
+<li><a href="#src-chelmow-acog-authors">PubMed 34412075, author list</a></li>
+<li><a href="#src-acog-screening-2021">USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline</a></li>
+<li><a href="#src-cms-1188340607">General payments, reporting year 2025, record 1188340607</a></li>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
+<li><a href="#src-bio-li">USPSTF appointment announcement, 12 January 2021</a></li>
+<li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
+<li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></li></ul><details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
 <li><a href="#src-chelmow-acog-authors">PubMed 34412075, author list</a></li>
@@ -128,7 +144,7 @@ The US Preventive Services Task Force recommends checking women aged 65 or older
 ## Whose links explain this step?
 
 <p>1 panel member.</p><ul>
-<li><strong>David Chelmow</strong> — Named Task Force member. The record lists a link to Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists: The two disclosed chair offices involved development of practice guidelines related to osteoporosis. These are related society offices, not a personal payment or a study role; PubMed lists him alongside two other named contributors to the 2021 ACOG guideline, but does not expressly identify his writing-team role. The member declared this link. The record does not say whether the member took part in the final decision. The record does not say whether the member left the discussion.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li><strong>David Chelmow</strong> — Named Task Force member. The record lists a link to Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists: The two disclosed chair offices involved development of practice guidelines related to osteoporosis. These are related society offices, not a personal payment or a study role; PubMed lists him alongside two other named contributors to the 2021 ACOG guideline, but does not expressly identify his writing-team role. The member declared this link. The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
 <li><a href="#src-chelmow-acog-authors">PubMed 34412075, author list</a></li>
@@ -194,22 +210,35 @@ The US Preventive Services Task Force recommends checking women aged 65 or older
 <li><a href="#src-cms-1188340607">General payments, reporting year 2025, record 1188340607</a></li>
 <li><a href="#src-cms-965334923">General payments, reporting year 2022, record 965334923</a></li>
 <li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li></ul></details>
-<p>A listed member is eligible for the scale unless the record says they did not take part in deciding. Being counted does not establish who voted or how. Where no vote is recorded, do not infer one from this count.</p><p>A payment record may represent more than one actual payment, for example a form entry that names several fees or grants. A register and a form can describe the same link.</p><p>The totals include listed payments to people and workplaces, including goods and research support. Only amounts given are added, separately for each currency.</p><p><strong>All 18 listed members share this participation record.</strong></p>
+<p>A declaration entry can list several fees, grants or companies; it is not a count of actual payments. A register and a form can describe the same link.</p><p><strong>Every listed member shares this participation record.</strong></p>
 <ul>
 <li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
 <li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
-<li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></li></ul><details><summary>Wanda K. Nicholson — Task Force chair at publication · company payments: not fully checked</summary><ul>
+<li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></li></ul><details><summary>Wanda K. Nicholson — Task Force chair at publication · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
-<li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></li></ul></details><details><summary>Michael Silverstein — Named Task Force member · company payments: not fully checked</summary><ul>
+<li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
+<li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></li></ul></details><details><summary>Michael Silverstein — Named Task Force member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>John B. Wong — Named Task Force member · company payments: not fully checked</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>John B. Wong — Named Task Force member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>David Chelmow — Named Task Force member · company payments: not fully checked</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>David Chelmow — Named Task Force member · declared links to Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
+<li>declared links to Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
+<li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
+<li><a href="#src-chelmow-acog-authors">PubMed 34412075, author list</a></li>
+<li><a href="#src-acog-screening-2021">USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline</a></li>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
 <li>Identity match: The USPSTF disclosure names ACOG guideline work on osteoporosis, and the ACOG publication identifies David Chelmow with that same work; this does not establish a writing-team role.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
@@ -227,7 +256,7 @@ The US Preventive Services Task Force recommends checking women aged 65 or older
 <li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
 <li><a href="#src-chelmow-acog-authors">PubMed 34412075, author list</a></li>
 <li><a href="#src-acog-screening-2021">USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline</a></li></ul></details></li>
-<li>About the same illness or treatment: Yes. Within the reporting period: Can&#39;t tell. AskRigor checked: The published statement of interests.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>About the same illness or treatment: Yes. Within the reporting period: Assumed yes (dates not published). AskRigor checked: The published statement of interests.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
 <li><a href="#src-chelmow-acog-authors">PubMed 34412075, author list</a></li>
@@ -237,17 +266,36 @@ The US Preventive Services Task Force recommends checking women aged 65 or older
 <li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
 <li><a href="#src-chelmow-acog-authors">PubMed 34412075, author list</a></li>
 <li><a href="#src-acog-screening-2021">USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline</a></li></ul></details></li>
+<li>Counted because the dates were not published.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
+<li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
+<li><a href="#src-chelmow-acog-authors">PubMed 34412075, author list</a></li>
+<li><a href="#src-acog-screening-2021">USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline</a></li></ul></details></li>
 <li>AskRigor&#39;s note: An office in a society that writes guidelines on the same subject is an indirect link. No individual vote, industry payment or direct-evidence study role is established.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li></ul></details></li></ul></details><details><summary>Tumaini Rucker Coker — Named Task Force member · company payments: not fully checked</summary><ul>
+<li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li></ul></details></li></ul></details><details><summary>Tumaini Rucker Coker — Named Task Force member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Esa M. Davis — Named Task Force member · company payments: not fully checked</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Esa M. Davis — Named Task Force member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Carlos Roberto Jaén — Named Task Force member · company payments: not fully checked</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Carlos Roberto Jaén — Named Task Force member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Marie Krousel-Wood — Named Task Force member · company payments: not fully checked</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Marie Krousel-Wood — Named Task Force member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Sei Lee — Named Task Force member · 1 payment record listed · 1 record with amount unknown</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Sei Lee — Named Task Force member · declared links to US National Institute on Aging · individual form not read in full · payment records not established as complete · 1 declaration entry listed · 1 record with amount unknown</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
+<li>declared links to US National Institute on Aging · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li><a href="#src-lee">Conflict of interest disclosures, p. E9</a></li>
+<li><a href="#src-lee-nia-k24">NIH RePORTER indexed current award title, K24AG066998 (checked December 2026; not the full award record)</a></li>
+<li><a href="#src-lee-nia-r01">NIH RePORTER indexed award title, R01AG079982 (not the full award record)</a></li>
+<li><a href="#src-lee-nia-k24-profile">UCSF researcher profile, NIH K24AG066998</a></li>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
 <li>Identity match: The two exact NIH award numbers appear in the member’s published disclosure and the grant records, not only a matching name.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
@@ -280,8 +328,10 @@ The US Preventive Services Task Force recommends checking women aged 65 or older
 <li><a href="#src-lee">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-lee-nia-k24">NIH RePORTER indexed current award title, K24AG066998 (checked December 2026; not the full award record)</a></li>
 <li><a href="#src-lee-nia-r01">NIH RePORTER indexed award title, R01AG079982 (not the full award record)</a></li>
-<li><a href="#src-lee-nia-k24-profile">UCSF researcher profile, NIH K24AG066998</a></li></ul></details></li></ul></details><details><summary>Li Li — Named Task Force member · 1 payment record listed · USD 14.82 (US Dollar)</summary><ul>
+<li><a href="#src-lee-nia-k24-profile">UCSF researcher profile, NIH K24AG066998</a></li></ul></details></li></ul></details><details><summary>Li Li — Named Task Force member · no declared link recorded here · individual form not read in full · payment records not established as complete · 1 register payment record listed · USD 14.82 (US Dollar)</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
 <li>Identity match: The appointment announcement establishes family medicine at the University of Virginia; the CMS record lists family medicine and Charlottesville, Virginia.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
@@ -309,12 +359,18 @@ The US Preventive Services Task Force recommends checking women aged 65 or older
 <li>Record origin: register.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-cms-1188340607">General payments, reporting year 2025, record 1188340607</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
-<li><a href="#src-bio-li">USPSTF appointment announcement, 12 January 2021</a></li></ul></details></li></ul></details><details><summary>Carol M. Mangione — Named Task Force member · company payments: not fully checked</summary><ul>
+<li><a href="#src-bio-li">USPSTF appointment announcement, 12 January 2021</a></li></ul></details></li></ul></details><details><summary>Carol M. Mangione — Named Task Force member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Gbenga Ogedegbe — Named Task Force member · company payments: not fully checked</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Gbenga Ogedegbe — Named Task Force member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Goutham Rao — Named Task Force member · 1 payment record listed · USD 18.10 (US Dollar)</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Goutham Rao — Named Task Force member · no declared link recorded here · individual form not read in full · payment records not established as complete · 1 register payment record listed · USD 18.10 (US Dollar)</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
 <li>Identity match: The Task Force biography names family medicine at Case Western Reserve; the CMS record lists family medicine and Cleveland, Ohio.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
@@ -342,16 +398,26 @@ The US Preventive Services Task Force recommends checking women aged 65 or older
 <li>Record origin: register.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
-<li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></li></ul></details><details><summary>John M. Ruiz — Named Task Force member · company payments: not fully checked</summary><ul>
+<li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></li></ul></details><details><summary>John M. Ruiz — Named Task Force member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>James Stevermer — Named Task Force member · company payments: not fully checked</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>James Stevermer — Named Task Force member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Joel Tsevat — Named Task Force member · company payments: not fully checked</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Joel Tsevat — Named Task Force member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Sandra Millon Underwood — Named Task Force member · company payments: not fully checked</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Sandra Millon Underwood — Named Task Force member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Sarah Wiehe — Named Task Force member · company payments: not fully checked</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Sarah Wiehe — Named Task Force member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details>
 
 ### Who funded the guideline and what did they control?
@@ -375,9 +441,7 @@ The US Preventive Services Task Force recommends checking women aged 65 or older
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li></ul></details></li>
 <li>Who funded or controlled the work — Funder and role identified. The statement names the federal agency, describes its work on the guideline and explains the limits of its say over the final decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-fund">Role of the funder/sponsor, p. E9</a></li>
-<li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li></ul></details></li>
-<li>Payments in the three years before publication — Evidence incomplete. AskRigor could not find every date on which members filled in the forms for this topic. The three years before publication cover a different period.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li></ul></details></li></ul>
+<li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li></ul></details></li></ul>
 
 ### Earlier advice and other links
 

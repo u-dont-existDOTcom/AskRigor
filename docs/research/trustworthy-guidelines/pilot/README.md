@@ -1,18 +1,18 @@
 # Guidelines: how the advice was made and who was paid
 
-Each page looks at one recommendation. AskRigor checks how it was made, without judging the advice or telling you whether to follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A personal ownership stake in a health company also counts for the first check. A missing record does not show that no one was paid.
+AskRigor checks how each recommendation on this list was made, without judging the advice or telling you whether to follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A personal ownership stake in a health company also counts for the first check. A missing record does not show that no one was paid.
 
-The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication.
+The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision, unless a dated record, the statement’s own window, or a mandatory register covering the member and that link throughout the reporting years clears it. A link found only in an outside record needs evidence that it existed during those years; even a dated register payment remains unplaced when the reporting years are unknown. A role that has a date or is known only from outside records needs evidence of that same overlap. A role running or funding a study used as direct evidence is checked separately: it must not begin after the decision.
 
 The first two statements say the panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report, and free of members with a role running or funding a study the panel used as direct evidence. True means the records support the statement. Not true means the records contradict it. Can't tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links. The other checks cover who the advice is for, the search for studies, benefits and harms, confidence in the evidence, patients’ priorities, reported payments, voting, funding, outside review and plans to update the advice.
 
-The scale does not count a clinician’s income from providing the care a guideline recommends, unless the entry records it as a practice link. Broadcast and social media are not searched.
+Broadcast and social media are not searched.
 
-A process and disclosure mark may appear on a recommendation. It means the recommendation passed AskRigor’s checks on how it was made and what was disclosed. It requires all 12 checks to be true, the original advice to be available to read and an assigned step of 3, 4 or 5. A page is at step 2 only when a member has a direct link, so one of the first two checks cannot be true. Step 1 and no assigned step also rule out the mark. Other personal interests and the publisher’s earlier advice are recorded on each page but do not by themselves withhold the mark. None of the recommendations on this list currently displays the mark.
+None of the recommendations on this list currently displays the mark.
 
 ## Could money or research links have influenced the advice?
 
-Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment or having an ownership interest related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part. Earlier positions are shown on their own line.
+Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean a personal payment from a health company related to the advice, a qualifying company founding or ownership link, or helping run or fund a study the panel used as direct evidence. Earlier positions are shown on their own line. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A known different health field or a role with no personal stake is indirect.
 
 <ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion.</li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol>
 
@@ -20,7 +20,7 @@ Step 1 means the most concern and step 5 the least. The step depends on who had 
 
 The American Society of Hematology suggests that older adults whose acute myeloid leukemia \[a blood cancer\] responded to treatment based on a hypomethylating drug or low-dose cytarabine \[types of cancer medicine\], both initially and after remission \[when signs of cancer have decreased\], continue it until the cancer gets worse or side effects become unacceptable, instead of stopping after a fixed number of rounds.
 
-Reporting years for this recommendation: Each form asked about current ties and the previous 24 months. AskRigor included additions dated up to the November 2024 decision on recommendation 6. Later updates are shown separately and may describe earlier payments. The separate three-year check runs from 24 March 2023 to publication on 24 March 2026.
+Reporting years for this recommendation: Each form asked about current ties and the previous 24 months. AskRigor included additions dated up to the November 2024 decision on recommendation 6. Later updates are shown separately and may describe earlier payments.
 
 **Links the records show**
 
@@ -28,7 +28,7 @@ Reporting years for this recommendation: Each form asked about current ties and 
 
 - Company founding, set-up or ownership link (JNJ Inc.); direct link. The company reports an AML-directed treatment trial.
 
-- Personal payments related to this advice · from health companies — one panel leader and 12 panel members. By timing (a person can appear more than once): within the reporting years — one panel leader and 11 panel members; after the decision — one panel leader and 7 panel members; outside the reporting years — 3 panel members; whether within reporting years is unknown — 2 panel members. BMS/Celgene: Advisory Board; the FDA label identifies a Celgene azacitidine maintenance product after intensive induction. Daichii: Consulting for Daichii regarding transplant eligibility for AML patients. Abbvie: Speaker. Servier: Ad board. Stemline: Virtual advisory board for Stemline on BPDCN and AML for $2170. AbbVie: AML Real World Evidence (ARC) Initiative Advisory Board Meeting. Abbvie: Honoraria for talk. AbbVie: Consultancy. BMS: Adboard, honoraria. Jazz Pharmaceuticals Canada: Two separate in-person tours for presentations at different academic institutions. These tours were totally sponsored by the for- profit healthcare company. I received honoraria, travel support and meals. Nonetheless, the talks given during these tours were exactly the talks I have given at my own academic institution for the purpose of teaching. I did not mention or refer to any of the company products during these talks. Jazz Pharmaceutical: Consultant/speaker’s bureau.
+- Personal payments related to this advice · from health companies — one panel leader and 12 panel members. By timing (a person can appear more than once): within the reporting years — one panel leader and 11 panel members; after the decision — one panel leader and 7 panel members; outside the reporting years — 3 panel members; whether within reporting years is unknown — 2 panel members. BMS/Celgene: Advisory Board; the FDA label identifies a Celgene azacitidine maintenance product after intensive induction. Daichii: Consulting for Daichii regarding transplant eligibility for AML patients. Abbvie: Speaker. Servier: Ad board. Stemline: Virtual advisory board for Stemline on BPDCN and AML for $2170. AbbVie: AML Real World Evidence (ARC) Initiative Advisory Board Meeting. Abbvie: Honoraria for talk. AbbVie: Consultancy. BMS: Adboard, honoraria. Jazz Pharmaceuticals Canada: The member reported two presentation tours at academic institutions sponsored by a for-profit health company, with honoraria, travel support and meals. He said the talks were the same as those he had given for teaching at his own institution and that he did not refer to the company’s products. Jazz Pharmaceutical: Consultant/speaker’s bureau.
 
 - Personal payments related to this advice · payer type unknown · within the reporting years — one panel member. Catalyst Medical Education, LLC: Honorarium for AML CME activity.
 
@@ -36,7 +36,7 @@ Reporting years for this recommendation: Each form asked about current ties and 
 
 - Workplace funding or support related to this advice · within the reporting years — 5 panel members.
 
-- Other reported links related to this advice — 2 panel members.
+- Other reported links related to this advice — 2 panel members. By timing (a person can appear more than once): within the reporting years — 2 panel members; after the decision — one panel member.
 
 - Personal payments unrelated to this advice · from health companies — 5 panel members. By timing (a person can appear more than once): within the reporting years — 4 panel members; after the decision — 3 panel members.
 
@@ -68,7 +68,7 @@ Reporting years for this recommendation: Each form asked about current ties and 
 
 **What the records show:** Step 1 · Direct link involving a leader, a funder or a majority | **How complete the records are:** Records incomplete — gaps: the guideline maker; AskRigor
 
-One panel leader received a personal payment from a health company linked to this advice. 12 of 20 members counted in the decision had a direct link to a company or study. Known related personal payment records from health companies: 13 people; 12 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 13 distinct people with direct links. Qualifying company founding, set-up or ownership links: 1 person. 12 of those people are eligible to count toward the decision total; a leader’s direct link can set step 1 whether or not that leader is eligible.
+One panel leader received a personal payment from a health company linked to this advice. 12 of 20 members counted in the decision had a direct link to a company or study. Known related personal payment records from health companies: 13 people; 12 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 13 distinct people with direct links. Qualifying company founding, set-up or ownership links: 1 person. 12 of those people could have decided; a leader’s direct link can set step 1 whether or not that leader decided.
 
 **Assumptions for this step**
 
@@ -90,7 +90,7 @@ One panel leader received a personal payment from a health company linked to thi
 
 - Not checked: A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done. [Source](<ash-aml-treatment-duration-2026.md#src-clinic>)
 
-For the scale, 20 of the 21 listed members are eligible unless nonparticipation or withdrawal from the decision is recorded. This is a calculation group, not a count of votes.
+For the scale, 20 of the 21 listed members could have decided; the others are recorded as not deciding. It does not establish who voted.
 
 Of the 12 checks, the records checked show that 8 are true and 3 are not true. For 1, AskRigor can't tell from the records checked. This count describes how the advice was made.
 
@@ -98,7 +98,7 @@ Of the 12 checks, the records checked show that 8 are true and 3 are not true. F
 
 The American Society of Hematology suggests a preventive dose of blood thinner over an intermediate dose for people critically ill with COVID-19 who have no suspected or confirmed clot in a vein or other reason to take a blood thinner.
 
-Reporting years for this recommendation: The May 2021 forms ask about ties at the time of declaration and in the previous 24 months. They also ask for updates while people serve. For recommendation 1a, the cutoff is 7 April 2021. The separate three-year check covers 25 March 2022 to 25 March 2025.
+Reporting years for this recommendation: The May 2021 forms ask about ties at the time of declaration and in the previous 24 months. They also ask for updates while people serve. For recommendation 1a, the cutoff is 7 April 2021.
 
 **Links the records show**
 
@@ -106,11 +106,11 @@ Reporting years for this recommendation: The May 2021 forms ask about ties at th
 
 - Personal payments related to this advice · payer type unknown — one panel member. By timing (a person can appear more than once): within the reporting years — one panel member; after the decision — one panel member. Health Services Advisory Group: Dr. Sanfilippo received direct payments of $2,100 from Health Services Advisory Group for serving as Research Consultant on Risk factors for anticoagulant associated bleeding. Health Services Advisory Group: Direct payment of USD 1,300 for research consulting on anticoagulant-associated bleeding.
 
-- Other reported links related to this advice — 4 panel members.
+- Other reported links related to this advice — 4 panel members. By timing (a person can appear more than once): within the reporting years — 4 panel members; whether within reporting years is unknown — one panel member.
 
 - Workplace funding or support related to this advice — 3 panel members. By timing (a person can appear more than once): within the reporting years — 2 panel members; whether within reporting years is unknown — one panel member; after the decision — one panel member.
 
-- Other reported funding or payment records related to this advice — 2 panel members.
+- Other reported funding or payment records related to this advice — 2 panel members. By timing (a person can appear more than once): after the decision — one panel member; within the reporting years — one panel member.
 
 - Personal payments unrelated to this advice · from health companies — 2 panel leaders and 8 panel members. By timing (a person can appear more than once): within the reporting years — 2 panel leaders and 6 panel members; after the decision — one panel leader and 5 panel members; whether within reporting years is unknown — one panel member.
 
@@ -118,7 +118,7 @@ Reporting years for this recommendation: The May 2021 forms ask about ties at th
 
 - Workplace funding or support unrelated to this advice · within the reporting years — one panel leader and 4 panel members.
 
-- Other reported funding or payment records unrelated to this advice — one panel member.
+- Other reported funding or payment records unrelated to this advice — one panel member. By timing (a person can appear more than once): within the reporting years — one panel member; after the decision — one panel member.
 
 - The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group.
 
@@ -144,27 +144,27 @@ Reporting years for this recommendation: The May 2021 forms ask about ties at th
 
 **What the records show:** Step 2 · Direct link involving a panel member | **How complete the records are:** Records incomplete — gaps: the guideline maker; AskRigor
 
-4 members with qualifying personal payments from health companies count for this step. The record shows that 3 took part in the decision. Known related personal payment records from health companies: 6 people; 5 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Counting each person once gives 5 distinct people with direct links. 4 of those people count for this step: they are eligible to count toward the decision total or withdrew from the decision without a recorded withdrawal from the discussion.
+4 members with qualifying personal payments from health companies count for this step. The record shows that 3 took part in the decision. Known related personal payment records from health companies: 6 people; 5 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Counting each person once gives 5 distinct people with direct links. 4 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.
 
 **Earlier positions**
 
-- 0 members with an established earlier position. No leader with an established earlier position.
+- 0 members with an established earlier position; 4 members have an earlier role or text on record but its direction on this exact advice was not established. No leader with an established earlier position. [Source](<ash-covid-critical-anticoagulation-2025.md#src-form-21-41-1>) [Source](<ash-covid-critical-anticoagulation-2025.md#src-form-21-33-2>) [Source](<ash-covid-critical-anticoagulation-2025.md#src-form-21-137-2>) [Source](<ash-covid-critical-anticoagulation-2025.md#src-form-21-160-1>) [Source](<ash-covid-critical-anticoagulation-2025.md#src-form-21-227-9>)
+
+- a panel member — prior role or text recorded, direction on this exact advice not established. Co-authored COVID-19 anticoagulation guidance. The row does not specify a prior position on intermediate dosing. [Source](<ash-covid-critical-anticoagulation-2025.md#src-form-21-41-1>) [Source](<ash-covid-critical-anticoagulation-2025.md#src-form-21-33-2>)
+
+- a panel member — prior role or text recorded, direction on this exact advice not established. Was an author of a guidance document by the Dutch internist society on management of COVID-19 coagulopathy (published April 2020), which states that thrombosis prophylaxis should be offered to all patients admitted to the hospital with or because of COVID-19 and that high-intensity prophylaxis may be considered in patients admitted to an ICU because of or with COVID-19. The declaration describes higher-intensity prophylaxis, but does not identify whether its regimen corresponds to ASH’s intermediate-intensity comparison or the population without another indication for anticoagulation. Direction on this exact recommendation is not established. [Source](<ash-covid-critical-anticoagulation-2025.md#src-form-21-137-2>)
+
+- a panel member — prior role or text recorded, direction on this exact advice not established. Working group member for institutional anticoagulation dosing guidance in COVID-19; this row does not specify the direction on 1a. [Source](<ash-covid-critical-anticoagulation-2025.md#src-form-21-160-1>)
+
+- a panel member — prior role or text recorded, direction on this exact advice not established. Co-wrote institutional guidelines for COVID coagulopathy at WUSTL. [Source](<ash-covid-critical-anticoagulation-2025.md#src-form-21-227-9>)
 
 - American Society of Hematology — earlier recommendation, same direction. ASH’s May 2021 recommendation also preferred prophylactic over intermediate-intensity anticoagulation for critically ill patients without suspected or confirmed VTE. The new evidence update retained that direction. [Source](<ash-covid-critical-anticoagulation-2025.md#src-ash-2021-direction>) [Source](<ash-covid-critical-anticoagulation-2025.md#src-prior>) [Source](<ash-covid-critical-anticoagulation-2025.md#src-trials>)
 
 - Checked: ASH’s May 2021 recommendation also preferred prophylactic over intermediate-intensity anticoagulation for critically ill patients without suspected or confirmed VTE. The new evidence update retained that direction. [Source](<ash-covid-critical-anticoagulation-2025.md#src-ash-2021-direction>) [Source](<ash-covid-critical-anticoagulation-2025.md#src-prior>) [Source](<ash-covid-critical-anticoagulation-2025.md#src-trials>)
 
-- Checked: Prior role or text was recorded, but direction on the exact recommendation was not established: Co-authored COVID-19 anticoagulation guidance. The row does not specify a prior position on intermediate dosing. [Source](<ash-covid-critical-anticoagulation-2025.md#src-form-21-41-1>) [Source](<ash-covid-critical-anticoagulation-2025.md#src-form-21-33-2>)
-
-- Checked: Prior role or text was recorded, but direction on the exact recommendation was not established: Was an author of a guidance document by the Dutch internist society on management of COVID-19 coagulopathy (published April 2020), which states that thrombosis prophylaxis should be offered to all patients admitted to the hospital with or because of COVID-19 and that high-intensity prophylaxis may be considered in patients admitted to an ICU because of or with COVID-19. The declaration describes higher-intensity prophylaxis, but does not identify whether its regimen corresponds to ASH’s intermediate-intensity comparison or the population without another indication for anticoagulation. Direction on this exact recommendation is not established. [Source](<ash-covid-critical-anticoagulation-2025.md#src-form-21-137-2>)
-
-- Checked: Prior role or text was recorded, but direction on the exact recommendation was not established: Working group member for institutional anticoagulation dosing guidance in COVID-19; this row does not specify the direction on 1a. [Source](<ash-covid-critical-anticoagulation-2025.md#src-form-21-160-1>)
-
-- Checked: Prior role or text was recorded, but direction on the exact recommendation was not established: Co-wrote institutional guidelines for COVID coagulopathy at WUSTL. [Source](<ash-covid-critical-anticoagulation-2025.md#src-form-21-227-9>)
-
 - Not checked: A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done. [Source](<ash-covid-critical-anticoagulation-2025.md#src-prior>)
 
-For the scale, 21 of the 22 listed members are eligible unless nonparticipation or withdrawal from the decision is recorded. This is a calculation group, not a count of votes.
+For the scale, 21 of the 22 listed members could have decided; the others are recorded as not deciding. It does not establish who voted.
 
 The gaps leave open worse step 1.
 
@@ -208,7 +208,7 @@ Not published by the guideline maker: The report names 22 votes and accounts for
 
 - Not checked: Earlier issuing-body direction on this exact recommendation was not established.
 
-The records report 22 voters and list 1 members. For the scale, 1 listed members are eligible unless nonparticipation or withdrawal from the decision is recorded, with 21 additional unidentified members allowed for in the bounds. AskRigor uses the published voter total and bounds how many of those eligible members could have voted; this does not identify individual votes.
+For the scale, every listed member is treated as someone who could have decided. The report gives 22 voters; the scale uses that number to work out whether a majority had links. It does not establish who voted. The records also leave 21 unidentified members possible.
 
 The gaps leave open worse steps 1, 2, 3.
 
@@ -222,7 +222,7 @@ Reporting years for this recommendation: The archived summaries do not say when 
 
 **Links the records show**
 
-- Other reported links related to this advice — one panel member. AHRQ funded the trial: Reported coauthor of a trial of epidural steroid injections for spinal stenosis. Leadership and operational responsibility for the trial could not be confirmed.
+- Other reported links related to this advice · outside the reporting years — one panel member. AHRQ funded the trial: Reported coauthor of a trial of epidural steroid injections for spinal stenosis. Leadership and operational responsibility for the trial could not be confirmed.
 
 - Personal payments unrelated to this advice · from health companies · assumed within the reporting years (dates not published) — one panel member. Grünenthal: Conference travel, hotel costs and registration. The declaration reports sponsorship and describes the patch as unrelated to the article.
 
@@ -248,7 +248,7 @@ Reporting years for this recommendation: The archived summaries do not say when 
 
 **What the records show:** Step 3 · Indirect link involving a member or funder | **How complete the records are:** Records incomplete — gaps: the guideline maker; AskRigor
 
-4 panel members have an indirect link. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Indirect links: 4 people; 4 count for this step because they are eligible to count toward the decision total or withdrew from the decision without a recorded withdrawal from the discussion.
+3 panel members have an indirect link. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Indirect links: 3 people; 3 count for this step because they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.
 
 **Assumptions for this step**
 
@@ -258,23 +258,27 @@ Reporting years for this recommendation: The archived summaries do not say when 
 
 - a panel member — Grünenthal: counted because the dates were not published.
 
+- Without those links: Link found, not placed, these links would remain recorded but could not set a step on the available evidence: a panel member — PIPRA AG and CADTH; a panel member — Pfizer Global Medical Grants; a panel member — MML US, Inc.; a panel member — Grünenthal.
+
 **Assumptions for the first check**
 
 - a panel member — Grünenthal: counted because the dates were not published.
 
-- Without those links, the first check would answer Can't tell from the records checked.
+- Without those links, the first check would answer Can't tell from the records checked: the remaining records do not establish whether the whole panel was free of such payments or stakes during the reporting years.
 
 **Earlier positions**
 
-- 0 members with an established earlier position. No leader with an established earlier position.
+- 0 members with an established earlier position; 1 member has an earlier role or text on record but its direction on this exact advice was not established. No leader with an established earlier position. [Source](<bmj-2025-radicular-epidural-injection.md#src-position>)
 
-- Checked: Prior role or text was recorded, but direction on the exact recommendation was not established: The disclosure lists a 2010 article about indications and risks of lumbar epidural steroid injections under previously published opinions. Its population alignment with this exact recommendation was not verified. [Source](<bmj-2025-radicular-epidural-injection.md#src-position>)
+- a panel member — prior role or text recorded, direction on this exact advice not established. The disclosure lists a 2010 article about indications and risks of lumbar epidural steroid injections under previously published opinions. Its population alignment with this exact recommendation was not verified. [Source](<bmj-2025-radicular-epidural-injection.md#src-position>)
+
+- Checked: No earlier-position checks recorded.
 
 - Not checked: A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done. [Source](<bmj-2025-radicular-epidural-injection.md#src-expert>) [Source](<bmj-2025-radicular-epidural-injection.md#src-position>)
 
 - Not checked: Earlier issuing-body direction on this exact recommendation was not established.
 
-For the scale, 22 of the 22 listed members are eligible unless nonparticipation or withdrawal from the decision is recorded. This is a calculation group, not a count of votes.
+For the scale, every listed member is treated as someone who could have decided. It does not establish who voted.
 
 The gaps leave open worse steps 1, 2.
 
@@ -294,7 +298,7 @@ Reporting years for this recommendation: Members were asked for forms when they 
 
 - Personal payments whose relevance to this advice is unknown · from health companies · assumed within the reporting years (dates not published) — one panel member. Olympus and Mayoli: Speaking fees; the same statement identifies consulting through her hospital as a separate relationship.
 
-- Other reported links related to this advice — one panel member. Research Council of Norway and other funders identified by NordICC: Principal investigator of the NordICC screening trial. It supplied baseline effects for the model used in this recommendation; it did not randomise CADe versus no CADe.
+- Other reported links related to this advice · whether within reporting years is unknown — one panel member. Research Council of Norway and other funders identified by NordICC: Principal investigator of the NordICC screening trial. It supplied baseline effects for the model used in this recommendation; it did not randomise CADe versus no CADe.
 
 - The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group.
 
@@ -314,7 +318,7 @@ Reporting years for this recommendation: Members were asked for forms when they 
 
 **What the records show:** Step 2 · Direct link involving a panel member | **How complete the records are:** Records incomplete — gaps: the guideline maker; AskRigor
 
-2 members with qualifying personal payments from health companies count for this step. Known related personal payment records from health companies: 2 people; 2 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Counting each person once gives 2 distinct people with direct links. Qualifying company founding, set-up or ownership links: 1 person. 2 of those people count for this step: they are eligible to count toward the decision total or withdrew from the decision without a recorded withdrawal from the discussion.
+2 members with qualifying personal payments from health companies count for this step. Known related personal payment records from health companies: 2 people; 2 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Counting each person once gives 2 distinct people with direct links. Qualifying company founding, set-up or ownership links: 1 person. 2 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.
 
 **Assumptions for this step**
 
@@ -324,7 +328,7 @@ Reporting years for this recommendation: Members were asked for forms when they 
 
 - a panel member — University spinoff concerning AI in endoscopy: counted because the dates were not published; counted because the declaration does not rule out an overlap.
 
-- Without those links: step 3.
+- Without those links: Link found, not placed, these links would remain recorded but could not set a step on the available evidence: a panel member — Research Council of Norway and other funders identified by NordICC; a panel member — Medtronic, Olympus, Cosmo IMD and Odin Vision; a panel member — Fujifilm, Pentax, Medtronic and Norgine, among others; a panel member — University spinoff concerning AI in endoscopy; a panel member — Olympus and Mayoli; a panel member — Olympus and Fujifilm; a panel member — Olympus, Pentax, Medtronic, Motus GI, ERGO GI and ERBE.
 
 **Assumptions for the first check**
 
@@ -334,7 +338,7 @@ Reporting years for this recommendation: Members were asked for forms when they 
 
 - a panel member — Olympus and Mayoli: counted because the dates were not published.
 
-- Without those links, the first check would answer Can't tell from the records checked.
+- Without those links, the first check would answer Can't tell from the records checked: the remaining records do not establish whether the whole panel was free of such payments or stakes during the reporting years.
 
 **Earlier positions**
 
@@ -346,7 +350,7 @@ Reporting years for this recommendation: Members were asked for forms when they 
 
 - Not checked: Earlier issuing-body direction on this exact recommendation was not established. [Source](<esge-2025-colonoscopy-polyp-detection.md#src-prior>) [Source](<esge-2025-colonoscopy-polyp-detection.md#src-prior-detail>)
 
-The records report 19 voters and list 23 members. For the scale, 23 listed members are eligible unless nonparticipation or withdrawal from the decision is recorded. AskRigor uses the published voter total and bounds how many of those eligible members could have voted; this does not identify individual votes.
+For the scale, every listed member is treated as someone who could have decided. The report gives 19 voters; the scale uses that number to work out whether a majority had links. It does not establish who voted.
 
 The gaps leave open worse step 1.
 
@@ -380,7 +384,7 @@ Reporting years for this recommendation: Members reported ties from the 12 month
 
 **What the records show:** Step 2 · Direct link involving a panel member | **How complete the records are:** Records incomplete — gaps: the guideline maker; AskRigor
 
-NICE required one member with a direct link to a study to withdraw from the decision. The record does not show whether the member left the discussion. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 1 distinct person with direct links. 1 of those people count for this step: they are eligible to count toward the decision total or withdrew from the decision without a recorded withdrawal from the discussion.
+NICE required one member with a direct link to a study to withdraw from the decision. The record does not show whether the member left the discussion. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 1 distinct person with direct links. 1 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.
 
 **Earlier positions**
 
@@ -392,7 +396,7 @@ NICE required one member with a direct link to a study to withdraw from the deci
 
 - Not checked: A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done. [Source](<nice-falls-risk-prediction-2025.md#src-register>)
 
-For the scale, 14 of the 15 listed members are eligible unless nonparticipation or withdrawal from the decision is recorded. This is a calculation group, not a count of votes.
+For the scale, 14 of the 15 listed members could have decided; the others are recorded as not deciding. It does not establish who voted.
 
 The gaps leave open worse step 1.
 
@@ -432,7 +436,7 @@ Reporting years for this recommendation: Members reported ties from the 12 month
 
 **What the records show:** Step 2 · Direct link involving a panel member | **How complete the records are:** Records incomplete — gaps: the guideline maker; AskRigor
 
-One member has a direct link to a study the panel used. The record does not show whether the member stepped aside from the final decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 1 distinct person with direct links. 1 of those people count for this step: they are eligible to count toward the decision total or withdrew from the decision without a recorded withdrawal from the discussion.
+One member has a direct link to a study the panel used. The record does not show whether the member stepped aside from the final decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 1 distinct person with direct links. 1 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.
 
 **Earlier positions**
 
@@ -444,7 +448,7 @@ One member has a direct link to a study the panel used. The record does not show
 
 - Not checked: Earlier issuing-body direction on this exact recommendation was not established. [Source](<nice-pneumonia-early-discharge-2025.md#src-rec>)
 
-For the scale, 21 of the 21 listed members are eligible unless nonparticipation or withdrawal from the decision is recorded. This is a calculation group, not a count of votes.
+For the scale, every listed member is treated as someone who could have decided. It does not establish who voted.
 
 The gaps leave open worse step 1.
 
@@ -462,7 +466,7 @@ Reporting years for this recommendation: The forms asked about the 36 months bef
 
 - Personal payments unrelated to this advice · from health companies · whether within reporting years is unknown — 2 panel members. Abbott Laboratories: CMS reports food and beverage, $92.60 for FREESTYLE LIBRE 3. The listed product is a glucose sensor, outside this screening question. Janssen Pharmaceuticals, Inc: CMS reports food and beverage, $18.10 for XARELTO. The listed product is an anticoagulant, outside this screening question.
 
-- Other reported funding or payment records unrelated to this advice — one panel member. US National Institute on Aging: Public research grants reported outside the submitted work.
+- Other reported funding or payment records unrelated to this advice · assumed within the reporting years (dates not published) — one panel member. US National Institute on Aging: Public research grants reported outside the submitted work.
 
 - The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group.
 
@@ -498,7 +502,7 @@ Not published by the guideline maker: The Task Force-hosted statement and review
 
 - Not checked: A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done. [Source](<uspstf-intimate-partner-violence-screening-2025.md#src-prior>) [Source](<uspstf-intimate-partner-violence-screening-2025.md#src-disclosures>)
 
-For the scale, 17 of the 17 listed members are eligible unless nonparticipation or withdrawal from the decision is recorded. This is a calculation group, not a count of votes.
+For the scale, every listed member is treated as someone who could have decided. It does not establish who voted.
 
 The gaps leave open worse steps 1, 2, 3.
 
@@ -512,11 +516,11 @@ Reporting years for this recommendation: The forms asked about the 36 months bef
 
 **Links the records show**
 
-- Other reported links related to this advice — one panel member. Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists: The two disclosed chair offices involved development of practice guidelines related to osteoporosis. These are related society offices, not a personal payment or a study role; PubMed lists him alongside two other named contributors to the 2021 ACOG guideline, but does not expressly identify his writing-team role.
+- Other reported links related to this advice · assumed within the reporting years (dates not published) — one panel member. Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists: The two disclosed chair offices involved development of practice guidelines related to osteoporosis. These are related society offices, not a personal payment or a study role; PubMed lists him alongside two other named contributors to the 2021 ACOG guideline, but does not expressly identify his writing-team role.
 
 - Personal payments unrelated to this advice · from health companies · whether within reporting years is unknown — 2 panel members. Novo Nordisk Inc: CMS reports food and beverage, $14.82 for Ozempic. The listed product is a diabetes medicine, outside this screening question. Janssen Pharmaceuticals, Inc: CMS reports food and beverage, $18.10 for XARELTO. The listed product is an anticoagulant, outside this screening question.
 
-- Other reported funding or payment records unrelated to this advice — one panel member. US National Institute on Aging: Two US federal research grants reported outside the submitted work: the current (2026) indexed NIH award title describes mentoring research to individualise hospital care (K24AG066998); the indexed NIH award record describes prognosis of hospitalised older adults with or without dementia (R01AG079982). Neither award is for osteoporosis screening. The disclosure does not establish that the funds were paid personally.
+- Other reported funding or payment records unrelated to this advice · assumed within the reporting years (dates not published) — one panel member. US National Institute on Aging: Two US federal research grants reported outside the submitted work: the current (2026) indexed NIH award title describes mentoring research to individualise hospital care (K24AG066998); the indexed NIH award record describes prognosis of hospitalised older adults with or without dementia (R01AG079982). Neither award is for osteoporosis screening. The disclosure does not establish that the funds were paid personally.
 
 - The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group.
 
@@ -536,23 +540,27 @@ Reporting years for this recommendation: The forms asked about the 36 months bef
 
 **What the records show:** Step 3 · Indirect link involving a member or funder | **How complete the records are:** Records incomplete — gaps: the guideline maker; AskRigor
 
-One panel member has an indirect link. The record does not show whether the member joined the discussion or the decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Indirect links: 1 person; 1 counts for this step because they are eligible to count toward the decision total or withdrew from the decision without a recorded withdrawal from the discussion.
+One panel member has an indirect link. The record does not show whether the member joined the discussion or the decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Indirect links: 1 person; 1 counts for this step because they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.
+
+**Assumptions for this step**
+
+- a panel member — Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists: counted because the dates were not published.
+
+- Without those links: Link found, not placed, these links would remain recorded but could not set a step on the available evidence: a panel member — Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists; a panel member — Novo Nordisk Inc; a panel member — Janssen Pharmaceuticals, Inc.
 
 **Earlier positions**
 
-- 0 members with an established earlier position. No leader with an established earlier position.
+- 0 members with an established earlier position; 1 possible earlier guideline role could not be confirmed. No leader with an established earlier position. [Source](<uspstf-osteoporosis-age-65-2025.md#src-chelmow>) [Source](<uspstf-osteoporosis-age-65-2025.md#src-chelmow-acog-2021>) [Source](<uspstf-osteoporosis-age-65-2025.md#src-chelmow-acog-authors>) [Source](<uspstf-osteoporosis-age-65-2025.md#src-acog-screening-2021>)
+
+- a panel member — possible earlier guideline role, not confirmed. PubMed lists a panel member alongside Catherine T Witkop and JoAnn V Pinkerton on the 2021 ACOG guideline. Its summary describes a writing team including two obstetrics and gynecology specialists, but the official record checked does not expressly identify him as a member of the writing team. USPSTF records its screening recommendation at age 65. [Source](<uspstf-osteoporosis-age-65-2025.md#src-chelmow>) [Source](<uspstf-osteoporosis-age-65-2025.md#src-chelmow-acog-2021>) [Source](<uspstf-osteoporosis-age-65-2025.md#src-chelmow-acog-authors>) [Source](<uspstf-osteoporosis-age-65-2025.md#src-acog-screening-2021>)
 
 - US Preventive Services Task Force — earlier recommendation, same direction. The 2018 statement included this recommendation for the selected population. [Source](<uspstf-osteoporosis-age-65-2025.md#src-prior>)
 
 - Checked: The 2018 statement included this recommendation for the selected population. [Source](<uspstf-osteoporosis-age-65-2025.md#src-prior>)
 
-- Checked: PubMed lists a panel member alongside Catherine T Witkop and JoAnn V Pinkerton on the 2021 ACOG guideline. Its summary describes a writing team including two obstetrics and gynecology specialists, but the official record checked does not expressly identify him as a member of the writing team. USPSTF records its screening recommendation at age 65. [Source](<uspstf-osteoporosis-age-65-2025.md#src-chelmow>) [Source](<uspstf-osteoporosis-age-65-2025.md#src-chelmow-acog-2021>) [Source](<uspstf-osteoporosis-age-65-2025.md#src-chelmow-acog-authors>) [Source](<uspstf-osteoporosis-age-65-2025.md#src-acog-screening-2021>)
-
 - Not checked: A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done. [Source](<uspstf-osteoporosis-age-65-2025.md#src-prior>) [Source](<uspstf-osteoporosis-age-65-2025.md#src-disclosures>)
 
-- Not checked: His specific participation on another guideline writing team was not established; the disclosed chair offices are recorded separately. [Source](<uspstf-osteoporosis-age-65-2025.md#src-chelmow>) [Source](<uspstf-osteoporosis-age-65-2025.md#src-chelmow-acog-authors>)
-
-For the scale, 18 of the 18 listed members are eligible unless nonparticipation or withdrawal from the decision is recorded. This is a calculation group, not a count of votes.
+For the scale, every listed member is treated as someone who could have decided. It does not establish who voted.
 
 The gaps leave open worse steps 1, 2.
 
@@ -570,7 +578,7 @@ Reporting years for this recommendation: WHO’s standard form asks about pay an
 
 - Personal payments unrelated to this advice · from health companies · outside the reporting years — one panel member. GSK: Ebola vaccine programme advice.
 
-- Other reported funding or payment records unrelated to this advice — one panel member. Community Care Network of Kansas: Training talk on immunization for a nonprofit.
+- Other reported funding or payment records unrelated to this advice · within the reporting years — one panel member. Community Care Network of Kansas: Training talk on immunization for a nonprofit.
 
 - The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group.
 
@@ -594,13 +602,13 @@ Reporting years for this recommendation: WHO’s standard form asks about pay an
 
 **What the records show:** Step 3 · Indirect link involving a member or funder | **How complete the records are:** Records incomplete — gaps: the guideline maker; AskRigor; outside public payment register coverage
 
-One panel member has an indirect link. The record does not show whether the member joined the discussion or the decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Indirect links: 1 person; 1 counts for this step because they are eligible to count toward the decision total or withdrew from the decision without a recorded withdrawal from the discussion.
+One panel member has an indirect link. The record does not show whether the member joined the discussion or the decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Indirect links: 1 person; 1 counts for this step because they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.
 
 **Assumptions for this step**
 
 - a panel member — Innova, CSL Seqirus, Aviva and DAM Health: counted because the dates were not published.
 
-- Without those links: Link found, not placed.
+- Without those links: Link found, not placed, these links would remain recorded but could not set a step on the available evidence: a panel member — Siemens; a panel member — Innova, CSL Seqirus, Aviva and DAM Health.
 
 **Earlier positions**
 
@@ -612,7 +620,7 @@ One panel member has an indirect link. The record does not show whether the memb
 
 - Not checked: A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done. [Source](<who-meningitis-gram-stain-2025.md#src-earlier>)
 
-For the scale, 26 of the 26 listed members are eligible unless nonparticipation or withdrawal from the decision is recorded. This is a calculation group, not a count of votes.
+For the scale, every listed member is treated as someone who could have decided. It does not establish who voted.
 
 The gaps leave open worse steps 1, 2.
 
@@ -660,7 +668,7 @@ Reporting years for this recommendation: WHO’s standard form asks about pay an
 
 **What the records show:** Step 2 · Direct link involving a panel member | **How complete the records are:** Records incomplete — gaps: the guideline maker; AskRigor; outside public payment register coverage
 
-One member with a direct link to a study stepped aside from the decision. The record does not show whether the member left the discussion. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 1 distinct person with direct links. 1 of those people count for this step: they are eligible to count toward the decision total or withdrew from the decision without a recorded withdrawal from the discussion.
+One member with a direct link to a study stepped aside from the decision. The record does not show whether the member left the discussion. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 1 distinct person with direct links. 1 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.
 
 **Earlier positions**
 
@@ -672,7 +680,7 @@ One member with a direct link to a study stepped aside from the decision. The re
 
 - Not checked: Earlier issuing-body direction on this exact recommendation was not established. [Source](<who-sickle-cell-transfusion-2025.md#src-older>)
 
-For the scale, 12 of the 13 listed members are eligible unless nonparticipation or withdrawal from the decision is recorded. This is a calculation group, not a count of votes.
+For the scale, 12 of the 13 listed members could have decided; the others are recorded as not deciding. It does not establish who voted.
 
 The gaps leave open worse step 1.
 
@@ -684,6 +692,6 @@ This comparison asks what would change if one calculation rule changed, not whic
 
 | Rule changed | Mark changes | Step changes | Mark, step or both change | Unresolved step or link evidence under either rule |
 | --- | ---: | ---: | ---: | ---: |
-| Use the three years before publication for payments | 0 | 3 | 3 | 9 |
+| Use the three years before publication for payments | 0 | 4 | 4 | 9 |
 | Treat payments to a workplace as payments to the person | 0 | 1 | 1 | 9 |
 | Also withhold the mark for other personal interests | 0 | 0 | 0 | 11 |

@@ -11,7 +11,7 @@ The World Health Organization advises a Gram stain \[a dye test for bacteria\] o
 
 ## What did AskRigor check?
 
-<p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A personal ownership stake in a health company also counts for the first check. A missing record does not show that no one was paid.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication.</p><p>The scale does not count a clinician’s income from providing the care a guideline recommends, unless the entry records it as a practice link. Broadcast and social media are not searched.</p><p>Reporting years for this recommendation: WHO’s standard form asks about pay and support for a person’s research group over the past four years, and public statements over the past three. AskRigor could not find signed forms or individual signing dates in what was published.</p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A personal ownership stake in a health company also counts for the first check. A missing record does not show that no one was paid.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision, unless a dated record, the statement’s own window, or a mandatory register covering the member and that link throughout the reporting years clears it. A link found only in an outside record needs evidence that it existed during those years; even a dated register payment remains unplaced when the reporting years are unknown. A role that has a date or is known only from outside records needs evidence of that same overlap. A role running or funding a study used as direct evidence is checked separately: it must not begin after the decision.</p><p>Broadcast and social media are not searched.</p><p>Reporting years for this recommendation: WHO’s standard form asks about pay and support for a person’s research group over the past four years, and public statements over the past three. AskRigor could not find signed forms or individual signing dates in what was published.</p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-declaration-window">PDF p. 2</a></li></ul></details>
@@ -34,7 +34,7 @@ The World Health Organization advises a Gram stain \[a dye test for bacteria\] o
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
 <li>Personal payments unrelated to this advice · from health companies · outside the reporting years — one panel member. GSK: Ebola vaccine programme advice.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-vaccine-advice">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
-<li>Other reported funding or payment records unrelated to this advice — one panel member. Community Care Network of Kansas: Training talk on immunization for a nonprofit.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Other reported funding or payment records unrelated to this advice · within the reporting years — one panel member. Community Care Network of Kansas: Training talk on immunization for a nonprofit.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-nonprofit">Annex 2, development group, row Andy Marso</a></li></ul></details></li>
 <li>The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group.</li>
 <li>Guideline funder: French Ministry for Europe and Foreign Affairs. Financed guideline development. Its role in choosing or approving the recommendation was not specified.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
@@ -83,11 +83,12 @@ The World Health Organization advises a Gram stain \[a dye test for bacteria\] o
 
 ## Could money or research links have influenced the advice?
 
-<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment or having an ownership interest related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part. Earlier positions are shown on their own line.</p><p>For the scale, 26 of the 26 listed members are eligible unless nonparticipation or withdrawal from the decision is recorded. This is a calculation group, not a count of votes.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-3">Step 3 · Indirect link involving a member or funder</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor; outside public payment register coverage</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion.</li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment. <strong class="step-3">This recommendation’s step</strong></li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>One panel member has an indirect link. The record does not show whether the member joined the discussion or the decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Indirect links: 1 person; 1 counts for this step because they are eligible to count toward the decision total or withdrew from the decision without a recorded withdrawal from the discussion.</strong></p><p><strong>Assumptions for this step</strong></p><ul>
+<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean a personal payment from a health company related to the advice, a qualifying company founding or ownership link, or helping run or fund a study the panel used as direct evidence. Earlier positions are shown on their own line. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A known different health field or a role with no personal stake is indirect.</p><p>For the scale, every listed member is treated as someone who could have decided. It does not establish who voted.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-3">Step 3 · Indirect link involving a member or funder</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor; outside public payment register coverage</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion.</li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment. <strong class="step-3">This recommendation’s step</strong></li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>One panel member has an indirect link. The record does not show whether the member joined the discussion or the decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Indirect links: 1 person; 1 counts for this step because they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><p><strong>Assumptions for this step</strong></p><ul>
 <li>Tom Solomon — Innova, CSL Seqirus, Aviva and DAM Health: counted because the dates were not published.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
-<li>Without those links: Link found, not placed.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li></ul></details></li></ul><details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Without those links: Link found, not placed, these links would remain recorded but could not set a step on the available evidence: Tom Solomon — Siemens; Tom Solomon — Innova, CSL Seqirus, Aviva and DAM Health.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></li></ul><details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li></ul></details><p><strong>The gaps leave open worse steps 1, 2.</strong></p><details class="guideline-sources"><summary>Sources (7)</summary><ul>
@@ -102,7 +103,7 @@ The World Health Organization advises a Gram stain \[a dye test for bacteria\] o
 ## Whose links explain this step?
 
 <p>1 panel member.</p><ul>
-<li><strong>Tom Solomon</strong> — Development group member. The record lists a link to Innova, CSL Seqirus, Aviva and DAM Health: Funding to The Pandemic Institute, of which he was unpaid director. The member declared this link. The record does not say whether the member took part in the final decision. The record does not say whether the member left the discussion.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><strong>Tom Solomon</strong> — Development group member. The record lists a link to Innova, CSL Seqirus, Aviva and DAM Health: Funding to The Pandemic Institute, of which he was unpaid director. The member declared this link. The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
@@ -151,7 +152,7 @@ The World Health Organization advises a Gram stain \[a dye test for bacteria\] o
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-declaration-window">PDF p. 2</a></li></ul></details>
-<p>A listed member is eligible for the scale unless the record says they did not take part in deciding. Being counted does not establish who voted or how. Where no vote is recorded, do not infer one from this count.</p><p>A payment record may represent more than one actual payment, for example a form entry that names several fees or grants. A register and a form can describe the same link.</p><p>The totals include listed payments to people and workplaces, including goods and research support. Only amounts given are added, separately for each currency.</p><p><strong>25 listed members share this participation record: Taoufik Alsaadi, Action Amos, Matthijs Brouwer, Chahnez Charfi Triki, Adam Cohen, Matthew Coldiron, Isabel Elicer, Nora Groce, Mariam Hassan, Robert Heyderman, Angelina Kakooza Mwesige, Hanan Khalil, Andy Marso, Kate MacKinnon Milner, Charles Newton, Njideka Okubadejo, Pierre Ongolo Zogo, Armel Poda, Kameshwar Prasad, Paula Reges, James Sejvar, Pratibha Singhi, Tom Solomon, Kevin Tan, Mekonnen Teferi.</strong></p>
+<p>A declaration entry can list several fees, grants or companies; it is not a count of actual payments.</p><p><strong>25 listed members share this participation record: Taoufik Alsaadi, Action Amos, Matthijs Brouwer, Chahnez Charfi Triki, Adam Cohen, Matthew Coldiron, Isabel Elicer, Nora Groce, Mariam Hassan, Robert Heyderman, Angelina Kakooza Mwesige, Hanan Khalil, Andy Marso, Kate MacKinnon Milner, Charles Newton, Njideka Okubadejo, Pierre Ongolo Zogo, Armel Poda, Kameshwar Prasad, Paula Reges, James Sejvar, Pratibha Singhi, Tom Solomon, Kevin Tan, Mekonnen Teferi.</strong></p>
 <ul>
 <li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (28)</summary><ul>
 <li><a href="#src-member-alsaadi">Annex 2, development group, row Taoufik Alsaadi</a></li>
@@ -210,14 +211,21 @@ The World Health Organization advises a Gram stain \[a dye test for bacteria\] o
 <li><a href="#src-member-singhi">Annex 2, development group, row Pratibha Singhi</a></li>
 <li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-member-tan">Annex 2, development group, row Kevin Tan</a></li>
-<li><a href="#src-member-teferi">Annex 2, development group, row Mekonnen Teferi</a></li></ul></details></li></ul><details><summary>Taoufik Alsaadi — Development group member · company payments: not fully checked</summary><ul>
+<li><a href="#src-member-teferi">Annex 2, development group, row Mekonnen Teferi</a></li></ul></details></li></ul><details><summary>Taoufik Alsaadi — Development group member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-alsaadi">Annex 2, development group, row Taoufik Alsaadi</a></li>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Action Amos — Development group member with lived experience · company payments: not fully checked</summary><ul>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-alsaadi">Annex 2, development group, row Taoufik Alsaadi</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Action Amos — Development group member with lived experience · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-member-amos">Annex 2, development group, row Action Amos</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li>
-<li><a href="#src-lived-1">PDF p. 114</a></li></ul></details></li></ul></details><details><summary>Satinder Aneja — Development group co-chair · company payments: not fully checked</summary><ul>
+<li><a href="#src-lived-1">PDF p. 114</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-member-amos">Annex 2, development group, row Action Amos</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li>
+<li><a href="#src-lived-1">PDF p. 114</a></li></ul></details></li></ul></details><details><summary>Satinder Aneja — Development group co-chair · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-aneja">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li>
@@ -227,38 +235,78 @@ The World Health Organization advises a Gram stain \[a dye test for bacteria\] o
 <li><a href="#src-member-aneja">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li>
 <li><a href="#src-chair">PDF p. 114</a></li>
-<li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li></ul></details></li></ul></details><details><summary>Matthijs Brouwer — Development group member · company payments: not fully checked</summary><ul>
+<li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-member-aneja">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li>
+<li><a href="#src-chair">PDF p. 114</a></li>
+<li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li></ul></details></li></ul></details><details><summary>Matthijs Brouwer — Development group member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-brouwer">Annex 2, development group, row Matthijs Brouwer</a></li>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Chahnez Charfi Triki — Development group member · company payments: not fully checked</summary><ul>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-brouwer">Annex 2, development group, row Matthijs Brouwer</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Chahnez Charfi Triki — Development group member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-triki">Annex 2, development group, row Chahnez Charfi Triki</a></li>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Adam Cohen — Development group member · company payments: not fully checked</summary><ul>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-triki">Annex 2, development group, row Chahnez Charfi Triki</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Adam Cohen — Development group member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-cohen">Annex 2, development group, row Adam Cohen</a></li>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Matthew Coldiron — Development group co-chair · company payments: not fully checked</summary><ul>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-cohen">Annex 2, development group, row Adam Cohen</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Matthew Coldiron — Development group co-chair · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-coldiron">Annex 2, development group, row Matthew Coldiron</a></li>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Isabel Elicer — Development group member · company payments: not fully checked</summary><ul>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-coldiron">Annex 2, development group, row Matthew Coldiron</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Isabel Elicer — Development group member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-elicer">Annex 2, development group, row Isabel Elicer</a></li>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Nora Groce — Development group member · company payments: not fully checked</summary><ul>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-elicer">Annex 2, development group, row Isabel Elicer</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Nora Groce — Development group member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-groce">Annex 2, development group, row Nora Groce</a></li>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Mariam Hassan — Development group member · company payments: not fully checked</summary><ul>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-groce">Annex 2, development group, row Nora Groce</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Mariam Hassan — Development group member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-hassan">Annex 2, development group, row Mariam Hassan</a></li>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Robert Heyderman — Development group member · company payments: not fully checked</summary><ul>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-hassan">Annex 2, development group, row Mariam Hassan</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Robert Heyderman — Development group member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-heyderman">Annex 2, development group, row Robert Heyderman</a></li>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Angelina Kakooza Mwesige — Development group member · company payments: not fully checked</summary><ul>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-heyderman">Annex 2, development group, row Robert Heyderman</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Angelina Kakooza Mwesige — Development group member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-mwesige">Annex 2, development group, row Angelina Kakooza Mwesige</a></li>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Hanan Khalil — Development group member · company payments: not fully checked</summary><ul>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-mwesige">Annex 2, development group, row Angelina Kakooza Mwesige</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Hanan Khalil — Development group member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-khalil">Annex 2, development group, row Hanan Khalil</a></li>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Andy Marso — Development group member with lived experience · 1 payment record listed · USD 500.00 (US Dollar)</summary><ul>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-khalil">Annex 2, development group, row Hanan Khalil</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Andy Marso — Development group member with lived experience · declared links to Community Care Network of Kansas · individual form not read in full · payment records not established as complete · 1 declaration entry listed · USD 500.00 (US Dollar)</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-member-marso">Annex 2, development group, row Andy Marso</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li>
+<li><a href="#src-lived-13">PDF p. 115</a></li></ul></details></li>
+<li>declared links to Community Care Network of Kansas · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-nonprofit">Annex 2, development group, row Andy Marso</a></li>
 <li><a href="#src-member-marso">Annex 2, development group, row Andy Marso</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li>
 <li><a href="#src-lived-13">PDF p. 115</a></li></ul></details></li>
@@ -276,35 +324,68 @@ The World Health Organization advises a Gram stain \[a dye test for bacteria\] o
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The publisher’s record of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-nonprofit">Annex 2, development group, row Andy Marso</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-nonprofit">Annex 2, development group, row Andy Marso</a></li></ul></details></li></ul></details><details><summary>Kate MacKinnon Milner — Development group member · company payments: not fully checked</summary><ul>
+<li><a href="#src-nonprofit">Annex 2, development group, row Andy Marso</a></li></ul></details></li></ul></details><details><summary>Kate MacKinnon Milner — Development group member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-milner">Annex 2, development group, row Kate MacKinnon Milner</a></li>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Charles Newton — Development group member · company payments: not fully checked</summary><ul>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-milner">Annex 2, development group, row Kate MacKinnon Milner</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Charles Newton — Development group member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-newton">Annex 2, development group, row Charles Newton</a></li>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Njideka Okubadejo — Development group member · company payments: not fully checked</summary><ul>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-newton">Annex 2, development group, row Charles Newton</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Njideka Okubadejo — Development group member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-okubadejo">Annex 2, development group, row Njideka Okubadejo</a></li>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Pierre Ongolo Zogo — Development group member · company payments: not fully checked</summary><ul>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-okubadejo">Annex 2, development group, row Njideka Okubadejo</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Pierre Ongolo Zogo — Development group member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-zogo">Annex 2, development group, row Pierre Ongolo Zogo</a></li>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Armel Poda — Development group member · company payments: not fully checked</summary><ul>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-zogo">Annex 2, development group, row Pierre Ongolo Zogo</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Armel Poda — Development group member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-poda">Annex 2, development group, row Armel Poda</a></li>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Kameshwar Prasad — Development group member · company payments: not fully checked</summary><ul>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-poda">Annex 2, development group, row Armel Poda</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Kameshwar Prasad — Development group member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-prasad">Annex 2, development group, row Kameshwar Prasad</a></li>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Paula Reges — Development group member · company payments: not fully checked</summary><ul>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-prasad">Annex 2, development group, row Kameshwar Prasad</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Paula Reges — Development group member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-reges">Annex 2, development group, row Paula Reges</a></li>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>James Sejvar — Development group member · company payments: not fully checked</summary><ul>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-reges">Annex 2, development group, row Paula Reges</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>James Sejvar — Development group member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-sejvar">Annex 2, development group, row James Sejvar</a></li>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Pratibha Singhi — Development group member · company payments: not fully checked</summary><ul>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-sejvar">Annex 2, development group, row James Sejvar</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Pratibha Singhi — Development group member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-singhi">Annex 2, development group, row Pratibha Singhi</a></li>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Tom Solomon — Development group member · 3 payment records listed · 3 records with amount unknown</summary><ul>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-singhi">Annex 2, development group, row Pratibha Singhi</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Tom Solomon — Development group member · declared links to Siemens; Innova, CSL Seqirus, Aviva and DAM Health; GSK · individual form not read in full · payment records not established as complete · 3 declaration entries listed · 3 records with amount unknown</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>declared links to Siemens; Innova, CSL Seqirus, Aviva and DAM Health; GSK · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-vaccine-advice">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
 <li>Tom Solomon — paid to the person (money, travel, meals or gifts). Company, organisation or study: Siemens. Dates: 2018 and 2019; months absent.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
@@ -350,11 +431,17 @@ The World Health Organization advises a Gram stain \[a dye test for bacteria\] o
 <li>About the same illness or treatment: No. Within the reporting period: No. AskRigor checked: The publisher’s record of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-vaccine-advice">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-vaccine-advice">Annex 2, development group, row Tom Solomon</a></li></ul></details></li></ul></details><details><summary>Kevin Tan — Development group member · company payments: not fully checked</summary><ul>
+<li><a href="#src-vaccine-advice">Annex 2, development group, row Tom Solomon</a></li></ul></details></li></ul></details><details><summary>Kevin Tan — Development group member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-tan">Annex 2, development group, row Kevin Tan</a></li>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Mekonnen Teferi — Development group member · company payments: not fully checked</summary><ul>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-tan">Annex 2, development group, row Kevin Tan</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Mekonnen Teferi — Development group member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-teferi">Annex 2, development group, row Mekonnen Teferi</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-teferi">Annex 2, development group, row Mekonnen Teferi</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details>
 
@@ -375,10 +462,7 @@ The World Health Organization advises a Gram stain \[a dye test for bacteria\] o
 <li>Members’ other links to the subject — Evidence incomplete. The publisher had given advice on this before. AskRigor could not find complete information about each member’s earlier views and earnings.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-earlier">p. 2, CSF investigations comparison</a></li></ul></details></li>
 <li>Who funded or controlled the work — Evidence incomplete. The guideline names the ministry. AskRigor could not find a statement saying what it had the right to decide.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-payer">PDF p. 8</a></li></ul></details></li>
-<li>Payments in the three years before publication — Evidence incomplete. The older Siemens and GSK roles fall outside April 2022–April 2025. AskRigor could not find the dates of funding to the institute or check all payments for each person.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
-<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
-<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li></ul></details></li></ul>
+<li><a href="#src-payer">PDF p. 8</a></li></ul></details></li></ul>
 
 ### Earlier advice and other links
 

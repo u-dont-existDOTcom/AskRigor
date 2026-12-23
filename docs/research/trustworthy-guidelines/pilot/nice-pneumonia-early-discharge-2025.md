@@ -12,7 +12,7 @@ The National Institute for Health and Care Excellence says to consider letting a
 
 ## What did AskRigor check?
 
-<p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A personal ownership stake in a health company also counts for the first check. A missing record does not show that no one was paid.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication.</p><p>The scale does not count a clinician’s income from providing the care a guideline recommends, unless the entry records it as a practice link. Broadcast and social media are not searched.</p><p>Reporting years for this recommendation: Members reported ties from the 12 months before their first form when they applied. They updated the forms before and at meetings. Some application dates are missing from the published record.</p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A personal ownership stake in a health company also counts for the first check. A missing record does not show that no one was paid.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision, unless a dated record, the statement’s own window, or a mandatory register covering the member and that link throughout the reporting years clears it. A link found only in an outside record needs evidence that it existed during those years; even a dated register payment remains unplaced when the reporting years are unknown. A role that has a date or is known only from outside records needs evidence of that same overlap. A role running or funding a study used as direct evidence is checked separately: it must not begin after the decision.</p><p>Broadcast and social media are not searched.</p><p>Reporting years for this recommendation: Members reported ties from the 12 months before their first form when they applied. They updated the forms before and at meetings. Some application dates are missing from the published record.</p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-register">Public interests register, p. 1</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li></ul></details>
@@ -82,7 +82,7 @@ The National Institute for Health and Care Excellence says to consider letting a
 
 ## Could money or research links have influenced the advice?
 
-<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment or having an ownership interest related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part. Earlier positions are shown on their own line.</p><p>For the scale, 21 of the 21 listed members are eligible unless nonparticipation or withdrawal from the decision is recorded. This is a calculation group, not a count of votes.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>One member has a direct link to a study the panel used. The record does not show whether the member stepped aside from the final decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 1 distinct person with direct links. 1 of those people count for this step: they are eligible to count toward the decision total or withdrew from the decision without a recorded withdrawal from the discussion.</strong></p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean a personal payment from a health company related to the advice, a qualifying company founding or ownership link, or helping run or fund a study the panel used as direct evidence. Earlier positions are shown on their own line. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A known different health field or a role with no personal stake is indirect.</p><p>For the scale, every listed member is treated as someone who could have decided. It does not establish who voted.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>One member has a direct link to a study the panel used. The record does not show whether the member stepped aside from the final decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 1 distinct person with direct links. 1 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
 <li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li>
 <li><a href="#src-member-wootton">Committee member list, p. 4</a></li></ul></details><p><strong>The gaps leave open worse step 1.</strong></p><details class="guideline-sources"><summary>Sources (8)</summary><ul>
@@ -98,7 +98,7 @@ The National Institute for Health and Care Excellence says to consider letting a
 ## Whose links explain this step?
 
 <p>1 panel member.</p><ul>
-<li><strong>Dan Wootton</strong> — Panel member and specialist in lung care. The member helped design a study of leaving hospital early and collected data for it. He declared the link and was excluded from drafting this advice. The record does not say whether the member took part in the final decision. The record does not say whether the member left the discussion.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><strong>Dan Wootton</strong> — Panel member and specialist in lung care. The member helped design a study of leaving hospital early and collected data for it. He declared the link and was excluded from drafting this advice. The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
 <li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li>
 <li><a href="#src-member-wootton">Committee member list, p. 4</a></li></ul></details></li></ul><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
@@ -153,7 +153,7 @@ The National Institute for Health and Care Excellence says to consider letting a
 <li><a href="#src-register">Public interests register, p. 1</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li></ul></details>
-<p>A listed member is eligible for the scale unless the record says they did not take part in deciding. Being counted does not establish who voted or how. Where no vote is recorded, do not infer one from this count.</p><p>A payment record may represent more than one actual payment, for example a form entry that names several fees or grants. A register and a form can describe the same link.</p><p>The totals include listed payments to people and workplaces, including goods and research support. Only amounts given are added, separately for each currency.</p><p><strong>20 listed members share this participation record: Tessa Lewis, Sumiah Al-Azeib, Srini Bandi, Tom Bewick, Daniel Furmedge, Alastair Hay, Jennifer Head, Daniel Horner, Philip Howard, Marisa Lanzman, Paddy McMaster, Joy Okafor, Mitul Patel, Carole Pitkeathley, Kathryn Thomas, Alan Thomas, Avril Tucker, Caroline Ward, Martin Williams, Saira Hague.</strong></p>
+<p>A declaration entry can list several fees, grants or companies; it is not a count of actual payments. A register and a form can describe the same link.</p><p><strong>20 listed members share this participation record: Tessa Lewis, Sumiah Al-Azeib, Srini Bandi, Tom Bewick, Daniel Furmedge, Alastair Hay, Jennifer Head, Daniel Horner, Philip Howard, Marisa Lanzman, Paddy McMaster, Joy Okafor, Mitul Patel, Carole Pitkeathley, Kathryn Thomas, Alan Thomas, Avril Tucker, Caroline Ward, Martin Williams, Saira Hague.</strong></p>
 <ul>
 <li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (25)</summary><ul>
 <li><a href="#src-member-lewis">Committee member list, p. 2</a></li>
@@ -206,11 +206,16 @@ The National Institute for Health and Care Excellence says to consider letting a
 <li><a href="#src-member-tucker">Committee member list, p. 3</a></li>
 <li><a href="#src-member-ward">Committee member list, p. 4</a></li>
 <li><a href="#src-member-williams">Committee member list, p. 4</a></li>
-<li><a href="#src-member-hague">Committee member list, p. 4</a></li></ul></details></li></ul><details><summary>Tessa Lewis — Chair · company payments: not fully checked</summary><ul>
+<li><a href="#src-member-hague">Committee member list, p. 4</a></li></ul></details></li></ul><details><summary>Tessa Lewis — Chair · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-lewis">Committee member list, p. 2</a></li>
-<li><a href="#src-lewis">Tessa Lewis, declared November 2024, p. 3</a></li></ul></details></li></ul></details><details><summary>Sumiah Al-Azeib — Paediatric pharmacist · 1 payment record listed · GBP 62.50 (British Pound)</summary><ul>
+<li><a href="#src-lewis">Tessa Lewis, declared November 2024, p. 3</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-lewis">Committee member list, p. 2</a></li>
+<li><a href="#src-lewis">Tessa Lewis, declared November 2024, p. 3</a></li></ul></details></li></ul></details><details><summary>Sumiah Al-Azeib — Paediatric pharmacist · no declared link recorded here · individual form not read in full · payment records not established as complete · 1 register payment record listed · GBP 62.50 (British Pound)</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li></ul></details></li>
 <li>Identity match: AskRigor’s recorded Disclosure UK identity check matched the pharmacist role and NHS employer as well as the name; the payment extract itself does not show the employer.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li>
@@ -231,14 +236,23 @@ The National Institute for Health and Care Excellence says to consider letting a
 <li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-uk-5752817">HCP search: Sumiah Al-Azeib, 2025, reference 5752817</a></li>
-<li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li></ul></details></li></ul></details><details><summary>Srini Bandi — Consultant paediatrician · company payments: not fully checked</summary><ul>
+<li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li></ul></details></li></ul></details><details><summary>Srini Bandi — Consultant paediatrician · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-bandi">Committee member list, p. 2</a></li></ul></details></li></ul></details><details><summary>Tom Bewick — Consultant respiratory physician · company payments: not fully checked</summary><ul>
+<li><a href="#src-member-bandi">Committee member list, p. 2</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-bandi">Committee member list, p. 2</a></li></ul></details></li></ul></details><details><summary>Tom Bewick — Consultant respiratory physician · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-bewick">Committee member list, p. 2</a></li></ul></details></li></ul></details><details><summary>Daniel Furmedge — Consultant geriatrician · company payments: not fully checked</summary><ul>
+<li><a href="#src-member-bewick">Committee member list, p. 2</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-bewick">Committee member list, p. 2</a></li></ul></details></li></ul></details><details><summary>Daniel Furmedge — Consultant geriatrician · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-furmedge">Committee member list, p. 2</a></li></ul></details></li></ul></details><details><summary>Alastair Hay — General practitioner · 1 payment record listed · 1 record with amount unknown</summary><ul>
+<li><a href="#src-member-furmedge">Committee member list, p. 2</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-furmedge">Committee member list, p. 2</a></li></ul></details></li></ul></details><details><summary>Alastair Hay — General practitioner · declared links to Pfizer · individual form not read in full · payment records not established as complete · 1 declaration entry listed · 1 record with amount unknown</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-hay">Committee member list, p. 2</a></li></ul></details></li>
+<li>declared links to Pfizer · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-hay">Alastair Hay, declared September 2022, p. 10</a></li>
 <li><a href="#src-member-hay">Committee member list, p. 2</a></li></ul></details></li>
 <li>Alastair Hay — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Pfizer. Dates: January 2022; declared September 2022.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-hay">Alastair Hay, declared September 2022, p. 10</a></li>
@@ -250,11 +264,15 @@ The National Institute for Health and Care Excellence says to consider letting a
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The person’s form in NICE’s public register.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-hay">Alastair Hay, declared September 2022, p. 10</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-hay">Alastair Hay, declared September 2022, p. 10</a></li></ul></details></li></ul></details><details><summary>Jennifer Head — Lay member (member representing the public) · company payments: not fully checked</summary><ul>
+<li><a href="#src-hay">Alastair Hay, declared September 2022, p. 10</a></li></ul></details></li></ul></details><details><summary>Jennifer Head — Lay member (member representing the public) · declared links to Unnamed consultancy specialising in commercialisation and marketing of innovative medical devices · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-member-head">Committee member list, p. 2</a></li>
 <li><a href="#src-head">Public register p. 22, continuation of Jennifer Head&#39;s row</a></li>
 <li><a href="#src-head-start">Public register pp. 21–22, Jennifer Head, full row joined across the page break</a></li></ul></details></li>
+<li>declared links to Unnamed consultancy specialising in commercialisation and marketing of innovative medical devices · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-head-start">Public register pp. 21–22, Jennifer Head, full row joined across the page break</a></li>
+<li><a href="#src-head">Public register p. 22, continuation of Jennifer Head&#39;s row</a></li>
+<li><a href="#src-member-head">Committee member list, p. 2</a></li></ul></details></li>
 <li>Jennifer Head — company founding, set-up or ownership link. Company, organisation or study: Unnamed consultancy specialising in commercialisation and marketing of innovative medical devices. Dates: Interest arose November 2019; register reviewed November 2022.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-head-start">Public register pp. 21–22, Jennifer Head, full row joined across the page break</a></li>
 <li><a href="#src-head">Public register p. 22, continuation of Jennifer Head&#39;s row</a></li>
@@ -270,28 +288,50 @@ The National Institute for Health and Care Excellence says to consider letting a
 <li><a href="#src-head">Public register p. 22, continuation of Jennifer Head&#39;s row</a></li></ul></details></li>
 <li>Ownership: different; personal stake: Yes. The maker’s register states that the consultancy did no work for respiratory-related products or companies from its formation. This is evidence of a different field, so the ownership is an indirect link. The declaration does not mention virtual-ward or home-monitoring technology. NICE classed it as Specific and let the member participate.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-head-start">Public register pp. 21–22, Jennifer Head, full row joined across the page break</a></li>
-<li><a href="#src-head">Public register p. 22, continuation of Jennifer Head&#39;s row</a></li></ul></details></li></ul></details><details><summary>Daniel Horner — Emergency and intensive care consultant · company payments: not fully checked</summary><ul>
+<li><a href="#src-head">Public register p. 22, continuation of Jennifer Head&#39;s row</a></li></ul></details></li></ul></details><details><summary>Daniel Horner — Emergency and intensive care consultant · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-horner">Committee member list, p. 2</a></li></ul></details></li></ul></details><details><summary>Philip Howard — Pharmacist · company payments: not fully checked</summary><ul>
+<li><a href="#src-member-horner">Committee member list, p. 2</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-horner">Committee member list, p. 2</a></li></ul></details></li></ul></details><details><summary>Philip Howard — Pharmacist · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-howard">Committee member list, p. 3</a></li></ul></details></li></ul></details><details><summary>Marisa Lanzman — Pharmacist with ITU experience (experience in an intensive care unit) · company payments: not fully checked</summary><ul>
+<li><a href="#src-member-howard">Committee member list, p. 3</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-howard">Committee member list, p. 3</a></li></ul></details></li></ul></details><details><summary>Marisa Lanzman — Pharmacist with ITU experience (experience in an intensive care unit) · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-lanzman">Committee member list, p. 3</a></li></ul></details></li></ul></details><details><summary>Paddy McMaster — Consultant in paediatric infectious diseases · company payments: not fully checked</summary><ul>
+<li><a href="#src-member-lanzman">Committee member list, p. 3</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-lanzman">Committee member list, p. 3</a></li></ul></details></li></ul></details><details><summary>Paddy McMaster — Consultant in paediatric infectious diseases · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-mcmaster">Committee member list, p. 3</a></li></ul></details></li></ul></details><details><summary>Joy Okafor — Advanced clinical practitioner · company payments: not fully checked</summary><ul>
+<li><a href="#src-member-mcmaster">Committee member list, p. 3</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-mcmaster">Committee member list, p. 3</a></li></ul></details></li></ul></details><details><summary>Joy Okafor — Advanced clinical practitioner · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-okafor">Committee member list, p. 3</a></li></ul></details></li></ul></details><details><summary>Mitul Patel — Consultant microbiologist · company payments: not fully checked</summary><ul>
+<li><a href="#src-member-okafor">Committee member list, p. 3</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-okafor">Committee member list, p. 3</a></li></ul></details></li></ul></details><details><summary>Mitul Patel — Consultant microbiologist · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-patel">Committee member list, p. 3</a></li></ul></details></li></ul></details><details><summary>Carole Pitkeathley — Lay member (member representing the public) · company payments: not fully checked</summary><ul>
+<li><a href="#src-member-patel">Committee member list, p. 3</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-patel">Committee member list, p. 3</a></li></ul></details></li></ul></details><details><summary>Carole Pitkeathley — Lay member (member representing the public) · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-pitkeathley">Committee member list, p. 3</a></li>
-<li><a href="#src-carole">Carole Pitkeathley, June 2023 declaration, p. 36</a></li></ul></details></li></ul></details><details><summary>Kathryn Thomas — Advanced nurse practitioner · company payments: not fully checked</summary><ul>
+<li><a href="#src-carole">Carole Pitkeathley, June 2023 declaration, p. 36</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-pitkeathley">Committee member list, p. 3</a></li>
+<li><a href="#src-carole">Carole Pitkeathley, June 2023 declaration, p. 36</a></li></ul></details></li></ul></details><details><summary>Kathryn Thomas — Advanced nurse practitioner · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-thomas">Committee member list, p. 3</a></li></ul></details></li></ul></details><details><summary>Alan Thomas — Lay member until November 2024 (member representing the public) · company payments: not fully checked</summary><ul>
+<li><a href="#src-member-thomas">Committee member list, p. 3</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-thomas">Committee member list, p. 3</a></li></ul></details></li></ul></details><details><summary>Alan Thomas — Lay member until November 2024 (member representing the public) · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-thomas-alan">Committee member list, p. 3</a></li>
-<li><a href="#src-alan">Alan Thomas, May 2023 declaration, p. 40</a></li></ul></details></li></ul></details><details><summary>Avril Tucker — Primary care antimicrobial pharmacist · 1 payment record listed · GBP 480.70 (British Pound)</summary><ul>
+<li><a href="#src-alan">Alan Thomas, May 2023 declaration, p. 40</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-thomas-alan">Committee member list, p. 3</a></li>
+<li><a href="#src-alan">Alan Thomas, May 2023 declaration, p. 40</a></li></ul></details></li></ul></details><details><summary>Avril Tucker — Primary care antimicrobial pharmacist · no declared link recorded here · individual form not read in full · payment records not established as complete · 1 register payment record listed · GBP 480.70 (British Pound)</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-tucker">Committee member list, p. 3</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-tucker">Committee member list, p. 3</a></li></ul></details></li>
 <li>Identity match: AskRigor’s recorded Disclosure UK identity check matched the pharmacist role and NHS employer as well as the name; the payment extract itself does not show the employer.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-tucker">Committee member list, p. 3</a></li>
@@ -312,17 +352,25 @@ The National Institute for Health and Care Excellence says to consider letting a
 <li><a href="#src-member-tucker">Committee member list, p. 3</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-uk-4073935">HCP search: Avril Tucker, 2023, reference 4073935</a></li>
-<li><a href="#src-member-tucker">Committee member list, p. 3</a></li></ul></details></li></ul></details><details><summary>Caroline Ward — General practitioner · company payments: not fully checked</summary><ul>
+<li><a href="#src-member-tucker">Committee member list, p. 3</a></li></ul></details></li></ul></details><details><summary>Caroline Ward — General practitioner · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-ward">Committee member list, p. 4</a></li></ul></details></li></ul></details><details><summary>Martin Williams — Microbiologist · company payments: not fully checked</summary><ul>
+<li><a href="#src-member-ward">Committee member list, p. 4</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-ward">Committee member list, p. 4</a></li></ul></details></li></ul></details><details><summary>Martin Williams — Microbiologist · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-williams">Committee member list, p. 4</a></li></ul></details></li></ul></details><details><summary>Dan Wootton — Consultant respiratory physician · company payments: not fully checked</summary><ul>
+<li><a href="#src-member-williams">Committee member list, p. 4</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-williams">Committee member list, p. 4</a></li></ul></details></li></ul></details><details><summary>Dan Wootton — Consultant respiratory physician · declared links to Study sponsors listed in evidence review B · individual form not read in full · payment records not established as complete</summary><ul>
 <li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-wootton">Committee member list, p. 4</a></li>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li></ul></details></li>
 <li>Excluded from drafting the home-care recommendations. Leaving the discussion and final decision is not documented.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-wootton">Committee member list, p. 4</a></li>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li></ul></details></li>
+<li>declared links to Study sponsors listed in evidence review B · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
+<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li>
+<li><a href="#src-member-wootton">Committee member list, p. 4</a></li></ul></details></li>
 <li>Identity match: NICE’s register identifies DW and the early-discharge study and the trial’s contributor record identifies Daniel G Wootton (DW) for that study.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-member-wootton">Committee member list, p. 4</a></li>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
@@ -341,8 +389,10 @@ The National Institute for Health and Care Excellence says to consider letting a
 <li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
-<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></li></ul></details><details><summary>Saira Hague — Co-opted clinical radiologist (brought in as an additional panel member) · company payments: not fully checked</summary><ul>
+<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></li></ul></details><details><summary>Saira Hague — Co-opted clinical radiologist (brought in as an additional panel member) · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-hague">Committee member list, p. 4</a></li></ul></details></li>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-hague">Committee member list, p. 4</a></li></ul></details></li></ul></details>
 
 ### Who funded the guideline and what did they control?
@@ -363,9 +413,7 @@ The National Institute for Health and Care Excellence says to consider letting a
 <li>Members’ other links to the subject — Evidence incomplete. The records do not show what share of each person’s income came from clinical work or what position each person had taken in public before.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register">Public interests register, p. 1</a></li></ul></details></li>
 <li>Who funded or controlled the work — Evidence incomplete. The review names its funder. AskRigor could not tell who controlled the guideline as a whole.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li></ul></details></li>
-<li>Payments in the three years before publication — Evidence incomplete. The forms use each person’s application date. They do not cover the same three years before publication for everyone.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li></ul></details></li></ul>
+<li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li></ul></details></li></ul>
 
 ### Earlier advice and other links
 
@@ -399,7 +447,8 @@ The National Institute for Health and Care Excellence says to consider letting a
 
 <ul>
 <li>12 December 2026 — AskRigor first checked this advice and its public sources.</li>
-<li>12 December 2026 — AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read.</li></ul>
+<li>12 December 2026 — AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read.</li>
+<li>23 December 2026 — AskRigor checked 2 cited sources on this date, as recorded in the source list. This was not a new check of every panel member or every source.</li></ul>
 
 ### Every source
 
