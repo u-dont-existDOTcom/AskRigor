@@ -375,6 +375,11 @@ describe("covering the source plan in the final check", () => {
       chance: { state: "unknown", quote: chance } };
     const result = checkEvidence({ answer_draft: `${input().answer_draft}\n\n${statement}` }, { evidence_match: [evidence] });
     expect(advisoryNotes(result).filter((note) => note.startsWith("evidence_match"))).toEqual([]);
+    const separated = checkEvidence({ answer_draft: `${input().answer_draft}\n\n${[claim, scope, difference, chance].join(" ")}\n\n${human}` },
+      { evidence_match: [evidence] });
+    expect(advisoryNotes(separated).filter((note) => note.startsWith("evidence_match"))).toEqual([
+      "evidence_match[0] should say what is known in people within the same prose block as the result.",
+    ]);
     const absent = checkEvidence({ answer_draft: `${input().answer_draft}\n\n${[scope, difference, human, chance].join(" ")}` },
       { evidence_match: [evidence] });
     expect(advisoryNotes(absent).filter((note) => note.startsWith("evidence_match"))).toEqual([

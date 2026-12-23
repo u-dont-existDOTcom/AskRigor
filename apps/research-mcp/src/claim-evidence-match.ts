@@ -51,7 +51,7 @@ export function evidenceMatchNotes(entries: z.output<typeof evidenceMatchSchema>
     }
     if ((entry.layer === "animal" || entry.layer === "laboratory") &&
         (entry.human_quote === undefined || !besideClaim(entry.human_quote))) {
-      notes.push(`${row} should say separately what is known in people.`);
+      notes.push(`${row} should say what is known in people within the same prose block as the result.`);
     }
     if (entry.source_ids?.some((id) => !context.keySource(id))) {
       notes.push(`${row} cites a source outside key_sources. Give this result's key source identifiers.`);
