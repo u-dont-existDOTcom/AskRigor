@@ -14,7 +14,7 @@
 
 ## The result
 
-<div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. A member with a direct link could have taken part in discussion or decision.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in National Institute for Health and Care Excellence’s published records and AskRigor’s checking.</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p><p>This could be step 1 (worse), because the funder&#39;s potential direct gain is not fully established; the leader&#39;s declarations or possible direct links are incomplete; the missing member or link records leave a direct-link majority possible.<details class="guideline-sources"><summary>Source references (15)</summary><ul>
+<div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. A member with a direct link could have taken part in discussion or decision.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in National Institute for Health and Care Excellence’s published records and AskRigor’s checking.</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p><p>This could be step 1 (worse), because the funder&#39;s potential direct gain is not fully established; the leader’s declarations or possible direct links are incomplete; members with unread declarations could form a direct-link majority with direct or not-placed links.<details class="guideline-sources"><summary>Source references (15)</summary><ul>
 <li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li>
 <li><a href="#src-register">Public interests register, cover, January 2025</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
@@ -108,7 +108,7 @@
 <li><a href="#src-member-simper">Committee member list, p. 2</a></li>
 <li><a href="#src-member-tomlinson">Committee member list, p. 2</a></li>
 <li><a href="#src-member-smith">Committee member list, p. 2</a></li>
-<li><a href="#src-member-blake">Committee member list, p. 2</a></li></ul></details></p><p>No other links are recorded.</p><p>A member who left the decision is still counted unless the record also shows withdrawal from discussion.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-member-blake">Committee member list, p. 2</a></li></ul></details></p><p>No other links are recorded.</p><p>A member who left the decision still counts toward the step, because the record shows no withdrawal from the discussion; this member is not counted among those who decided.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li></ul></details></p><p>1 member setting the step has unconfirmed participation. Without counting that member, the result would be Link found, not placed.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-member-clegg">Committee member list, p. 2</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
@@ -306,7 +306,7 @@
 ## What would change the result
 
 <ul>
-<li>Step 1: A record establishing a direct link for a panel leader, a funder that stands to gain directly, or more than half the members counted for the decision.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<li>Step 1: A direct link for a leader, a funder that stands to gain directly, or a direct-link decision majority.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li>
 <li><a href="#src-register">Public interests register, cover, January 2025</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
@@ -315,7 +315,7 @@
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
 <li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></li>
-<li>Step 3: An indirect link for a member counted in discussion or decision or an indirect benefit for a funder, with neither step 1 nor 2 established.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
+<li>Step 3: An indirect link for a member counted in discussion or decision or a funder, with neither step 1 nor 2 established.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
 <li><a href="#src-member-clegg">Committee member list, p. 2</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
@@ -325,7 +325,7 @@
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
 <li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li></ul></details></li>
-<li>Step 4: Complete records, no direct or indirect funder link, and proof that every member with a direct or indirect link stayed out of both the discussion and the decision; none may be a leader.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
+<li>Step 4: Complete records showing every member with a direct or indirect link stayed out of discussion and decision; none led and no direct or indirect funder link counts.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
 <li><a href="#src-member-clegg">Committee member list, p. 2</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>

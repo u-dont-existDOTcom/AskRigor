@@ -20,7 +20,7 @@
 
 ## The result
 
-<div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. A member with a direct link took part in discussion or decision.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in European Society of Gastrointestinal Endoscopy’s published records and AskRigor’s checking.</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p><p>This could be step 1 (worse), because the leader is not identified; the funder is not identified; the missing member or link records leave a direct-link majority possible.<details class="guideline-sources"><summary>Source references (16)</summary><ul>
+<div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. A member with a direct link took part in discussion or decision.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in European Society of Gastrointestinal Endoscopy’s published records and AskRigor’s checking.</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p><p>This could be step 1 (worse), because the leader is not identified; the funder is not identified; members with unread declarations could form a direct-link majority with direct or not-placed links.<details class="guideline-sources"><summary>Source references (16)</summary><ul>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
@@ -93,7 +93,7 @@
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
 <li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
-<li><a href="#src-cade-mayoly">Mayoly company description</a></li></ul></details></p><p>1 member, ESGE expert panel member: university company set-up in endoscopy AI (artificial intelligence) (organisation unnamed). Dates: Reported in 2025; dates not given. Source: Published summary of interests.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-cade-mayoly">Mayoly company description</a></li></ul></details></p><p>1 member: university company set-up in endoscopy AI (artificial intelligence) (organisation unnamed). Dates: Reported in 2025; dates not given. Source: Published summary of interests.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
@@ -125,13 +125,13 @@
 <li><a href="#src-reader-vote-tally">Voting results and final recommendation</a></li></ul></details></p><p>18 members have no link in the records checked.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
-<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></p><p>Some other links involve the result-setting members.</p><p>Other recorded links: 1 member: research roles in studies that did not test computer help (Research Council of Norway; additional organisations unnamed). Research role in the NordICC screening trial; its figures supplied starting rates for the model, but the trial did not test computer help. Dates: Trial report 2022; evidence considered December 2024. Source: Other public record. Not placed: the reporting years are missing, preventing comparison with this record. If confirmed, could contribute to step 3.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></p><p>Some other links involve the result-setting members.</p><p>Other recorded links: 1 member: research roles (Research Council of Norway; additional organisations unnamed). The NordICC screening trial supplied starting rates for the model but did not test computer help. Dates: Trial report 2022; evidence considered December 2024. Source: Other public record. Not placed: the reporting years are missing, preventing comparison with this record. A related role within reporting years could contribute to step 3.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
 <li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li>
 <li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
-<li><a href="#src-nordicc-study">PubMed 36214590, trial abstract, Conclusions</a></li></ul></details></p><p>2 members: hospital consulting and supplied material (Olympus, Fujifilm, Pentax, Medtronic, Motus GI, ERGO GI, and ERBE). Dates: Reported 2025; dates absent. Source: Published summary of interests. Not placed: whether a personal payment occurred is not established. If confirmed, could contribute to step 3.<details class="guideline-sources"><summary>Source references (12)</summary><ul>
+<li><a href="#src-nordicc-study">PubMed 36214590, trial abstract, Conclusions</a></li></ul></details></p><p>2 members: hospital consulting and supplied material (Olympus, Fujifilm, Pentax, Medtronic, Motus GI, ERGO GI, and ERBE). Dates: Reported 2025; dates absent. Source: Published summary of interests. Not placed: whether a personal payment occurred is not established. A related role within reporting years could contribute to step 3.<details class="guideline-sources"><summary>Source references (12)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
@@ -143,7 +143,8 @@
 <li><a href="#src-cade-pentax-purpose">Pentax Discovery product page</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
 <li><a href="#src-cade-motus">Motus GI Pure-Vu instructions, 2020 p. 5</a></li>
-<li><a href="#src-cade-erbe">ERBE VIO 3/APC 3 endoscopy brochure</a></li></ul></details></p><p>AskRigor counts a link declared without dates within the years members had to report unless the records rule that out. Dated outside records need evidence of overlap with those years.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
+<li><a href="#src-cade-erbe">ERBE VIO 3/APC 3 endoscopy brochure</a></li></ul></details></p><p>Collaboration declared; recipient unknown. Personal payment from a related-product company would be direct (step 2 possible). Workplace or research-only funding would be indirect (could set step 3 if steps 1–2 do not apply). A declaration or payment record naming the recipient would settle this.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-gralnek">p. 7, Conflict of Interest, I. Gralnek</a></li></ul></details></p><p>AskRigor counts a link declared without dates within the years members had to report unless the records rule that out. Dated links need evidence of overlap with those years.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
@@ -152,7 +153,7 @@
 <li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li>
 <li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
 <li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
-<li><a href="#src-cade-mayoly">Mayoly company description</a></li></ul></details></p><p>The years members had to report: Members were asked for forms when they were recruited in November 2024. The statement does not include individual forms, payment dates or the question about which years to report. The 2020 ESGE Publications Policy says who should assess interests. AskRigor could not find a dated copy of the form used in November 2024.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-cade-mayoly">Mayoly company description</a></li></ul></details></p><p>The years members had to report: Forms were requested at recruitment in November 2024. The statement omits individual forms, payment dates and the reporting-years question. ESGE’s 2020 Publications Policy names who assesses interests; AskRigor could not find a dated copy of the November 2024 form.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
@@ -175,12 +176,12 @@
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
 <li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li>
 <li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
-<li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li></ul></details></li></ul><p>The reporting years are the period European Society of Gastrointestinal Endoscopy asked members to disclose, not necessarily the three years before publication.</p><p>Reporting years for this recommendation: Members were asked for forms when they were recruited in November 2024. The statement does not include individual forms, payment dates or the question about which years to report. The 2020 ESGE Publications Policy says who should assess interests. AskRigor could not find a dated copy of the form used in November 2024.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li></ul></details></li></ul><p>The reporting years are the period European Society of Gastrointestinal Endoscopy asked members to disclose, not necessarily the three years before publication.</p><p>Reporting years for this recommendation: Forms were requested at recruitment in November 2024. The statement omits individual forms, payment dates and the reporting-years question. ESGE’s 2020 Publications Policy names who assesses interests; AskRigor could not find a dated copy of the November 2024 form.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
 <li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li></ul></details></p>
-<p>Direct links include personal payments from companies selling related health products, health-company founding or ownership where related business and a personal stake are not ruled out (including vague declarations), and running or funding a study the panel used as direct evidence.</p><p>Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment.</p><p> Payment rows report personal payments.</p><table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Companies and organizations</th><th scope="col">Outcome</th></tr></thead><tbody><tr id="link-A"><th scope="row">A</th><td>1</td><td>research roles in studies that did not test computer help</td><td>Other record<ul><li>Trial report 2022; evidence considered December 2024.</li></ul></td><td>1 non-company organization; additional payers unnamed</td><td>Not placed: the reporting years are missing, preventing comparison with this record.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<p>Direct links include personal payments from companies selling related health products, health-company founding or ownership where related business and a personal stake are not ruled out (including vague declarations), and running or funding a study the panel used as direct evidence.</p><p>Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment.</p><p> Payment rows report personal payments.</p><table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Companies and organizations</th><th scope="col">Outcome</th></tr></thead><tbody><tr id="link-A"><th scope="row">A</th><td>1</td><td>research roles</td><td>Other record<ul><li>Trial report 2022; evidence considered December 2024.</li></ul></td><td>1 non-company organization; additional payers unnamed</td><td>Not placed: the reporting years are missing, preventing comparison with this record.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li>
 <li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
 <li><a href="#src-nordicc-study">PubMed 36214590, trial abstract, Conclusions</a></li></ul></details></td></tr><tr id="link-B"><th scope="row">B</th><td>3</td><td>payments</td><td>Published summary<ul><li>Disclosed in 2025 report; payment dates not supplied.</li><li>Reported 2025; payment dates absent.</li><li>Reported 2025; dates absent.</li></ul></td><td>Medtronic; Olympus; 6 payers, product unknown; additional payers unnamed</td><td>Direct: the member received a related-product company fee; AskRigor counts this undated link within reporting years; it sets the step.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
@@ -215,7 +216,8 @@
 <li><a href="#src-cade-pentax-purpose">Pentax Discovery product page</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
 <li><a href="#src-cade-motus">Motus GI Pure-Vu instructions, 2020 p. 5</a></li>
-<li><a href="#src-cade-erbe">ERBE VIO 3/APC 3 endoscopy brochure</a></li></ul></details></td></tr></tbody></table><p>Members may appear in several rows; the tally counts each once.</p>
+<li><a href="#src-cade-erbe">ERBE VIO 3/APC 3 endoscopy brochure</a></li></ul></details><p>Collaboration declared; recipient unknown. Personal payment from a related-product company would be direct (step 2 possible). Workplace or research-only funding would be indirect (could set step 3 if steps 1–2 do not apply). A declaration or payment record naming the recipient would settle this.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-gralnek">p. 7, Conflict of Interest, I. Gralnek</a></li></ul></details></p></td></tr></tbody></table><p>Members may appear in several rows; the tally counts each once.</p>
 </details>
 
 ## Earlier positions
@@ -390,7 +392,7 @@
 ## What would change the result
 
 <ul>
-<li>Step 1: A record establishing a direct link for a panel leader, a funder that stands to gain directly, or more than half the members counted for the decision.<details class="guideline-sources"><summary>Source references (19)</summary><ul>
+<li>Step 1: A direct link for a leader, a funder that stands to gain directly, or a direct-link decision majority.<details class="guideline-sources"><summary>Source references (24)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
@@ -403,6 +405,11 @@
 <li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
 <li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
 <li><a href="#src-cade-mayoly">Mayoly company description</a></li>
+<li><a href="#src-gralnek">p. 7, Conflict of Interest, I. Gralnek</a></li>
+<li><a href="#src-cade-pentax">Pentax September 2020 product catalogue, p. 18</a></li>
+<li><a href="#src-cade-pentax-purpose">Pentax Discovery product page</a></li>
+<li><a href="#src-cade-motus">Motus GI Pure-Vu instructions, 2020 p. 5</a></li>
+<li><a href="#src-cade-erbe">ERBE VIO 3/APC 3 endoscopy brochure</a></li>
 <li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
 <li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li>
@@ -410,7 +417,7 @@
 <li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
 <li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li>
 <li><a href="#src-us-register-coverage">CMS 2026 Open Payments covered recipient definition</a></li></ul></details></li>
-<li>Step 3: An indirect link for a member counted in discussion or decision or an indirect benefit for a funder, with neither step 1 nor 2 established.<details class="guideline-sources"><summary>Source references (26)</summary><ul>
+<li>Step 3: An indirect link for a member counted in discussion or decision or a funder, with neither step 1 nor 2 established.<details class="guideline-sources"><summary>Source references (26)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
@@ -437,7 +444,7 @@
 <li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li>
 <li><a href="#src-search">p. 3, Methods</a></li>
 <li><a href="#src-us-register-coverage">CMS 2026 Open Payments covered recipient definition</a></li></ul></details></li>
-<li>Step 5: Complete records establishing that no member or funder had a direct or indirect link.<details class="guideline-sources"><summary>Source references (26)</summary><ul>
+<li>Step 5: Complete records showing no direct or indirect member or funder link.<details class="guideline-sources"><summary>Source references (26)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
@@ -464,7 +471,7 @@
 <li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li>
 <li><a href="#src-search">p. 3, Methods</a></li>
 <li><a href="#src-us-register-coverage">CMS 2026 Open Payments covered recipient definition</a></li></ul></details></li>
-<li>For step 1, unresolved: personal payments and university company set-up in endoscopy AI (personal stake unknown).<details class="guideline-sources"><summary>Source references (19)</summary><ul>
+<li>For step 1, unresolved: personal payments, university company set-up in endoscopy AI (personal stake unknown), and reported collaboration.<details class="guideline-sources"><summary>Source references (24)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
@@ -477,6 +484,11 @@
 <li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
 <li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
 <li><a href="#src-cade-mayoly">Mayoly company description</a></li>
+<li><a href="#src-gralnek">p. 7, Conflict of Interest, I. Gralnek</a></li>
+<li><a href="#src-cade-pentax">Pentax September 2020 product catalogue, p. 18</a></li>
+<li><a href="#src-cade-pentax-purpose">Pentax Discovery product page</a></li>
+<li><a href="#src-cade-motus">Motus GI Pure-Vu instructions, 2020 p. 5</a></li>
+<li><a href="#src-cade-erbe">ERBE VIO 3/APC 3 endoscopy brochure</a></li>
 <li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
 <li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li>
@@ -484,7 +496,7 @@
 <li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
 <li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li>
 <li><a href="#src-us-register-coverage">CMS 2026 Open Payments covered recipient definition</a></li></ul></details></li>
-<li>For steps 3 and 5, unresolved: research roles in studies that did not test computer help, personal payments, university company set-up in endoscopy AI (personal stake unknown), hospital consulting and supplied material, and reported collaboration.<details class="guideline-sources"><summary>Source references (26)</summary><ul>
+<li>For steps 3 and 5, unresolved: research roles, personal payments, university company set-up in endoscopy AI (personal stake unknown), hospital consulting and supplied material, and reported collaboration.<details class="guideline-sources"><summary>Source references (26)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
@@ -524,6 +536,11 @@
 <li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
 <li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
 <li><a href="#src-cade-mayoly">Mayoly company description</a></li>
+<li><a href="#src-gralnek">p. 7, Conflict of Interest, I. Gralnek</a></li>
+<li><a href="#src-cade-pentax">Pentax September 2020 product catalogue, p. 18</a></li>
+<li><a href="#src-cade-pentax-purpose">Pentax Discovery product page</a></li>
+<li><a href="#src-cade-motus">Motus GI Pure-Vu instructions, 2020 p. 5</a></li>
+<li><a href="#src-cade-erbe">ERBE VIO 3/APC 3 endoscopy brochure</a></li>
 <li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
 <li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li>
@@ -532,12 +549,7 @@
 <li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li>
 <li><a href="#src-us-register-coverage">CMS 2026 Open Payments covered recipient definition</a></li>
 <li><a href="#src-nordicc-study">PubMed 36214590, trial abstract, Conclusions</a></li>
-<li><a href="#src-cade-fujifilm">Fujifilm announcement 29 April 2020</a></li>
-<li><a href="#src-gralnek">p. 7, Conflict of Interest, I. Gralnek</a></li>
-<li><a href="#src-cade-pentax">Pentax September 2020 product catalogue, p. 18</a></li>
-<li><a href="#src-cade-pentax-purpose">Pentax Discovery product page</a></li>
-<li><a href="#src-cade-motus">Motus GI Pure-Vu instructions, 2020 p. 5</a></li>
-<li><a href="#src-cade-erbe">ERBE VIO 3/APC 3 endoscopy brochure</a></li></ul></details></li>
+<li><a href="#src-cade-fujifilm">Fujifilm announcement 29 April 2020</a></li></ul></details></li>
 <li>Step 4 is ruled out: the record says all 23 listed members took part in discussion.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
@@ -617,7 +629,7 @@
 <li><a href="#src-rec">p. 6, final Recommendation</a></li>
 <li><a href="#src-evidence">p. 5, Table 3, people needing follow-up post index colonoscopy</a></li>
 <li><a href="#src-scope">p. 3, Methods, PICO</a></li></ul></details>
-</section><section><h3>What did AskRigor check?</h3><p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A personal ownership stake in a health company also counts for the first check. A missing record does not show that no one was paid.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision. That assumption does not apply if a dated record or the declaration’s own stated period rules it out, or a mandatory register covering that member and link throughout the reporting years rules it out. An outside record needs evidence that the link existed during reporting years. Even a dated register payment cannot be placed if those years are unknown. Dated roles need the same evidence. Check roles running or funding studies used as direct evidence separately: they must not begin after the decision.</p><p>Broadcast and social media are not searched.</p><p>Reporting years for this recommendation: Members were asked for forms when they were recruited in November 2024. The statement does not include individual forms, payment dates or the question about which years to report. The 2020 ESGE Publications Policy says who should assess interests. AskRigor could not find a dated copy of the form used in November 2024.</p><details class="guideline-sources"><summary>Source references (4)</summary><ul>
+</section><section><h3>What did AskRigor check?</h3><p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A personal ownership stake in a health company also counts for the first check. A missing record does not show that no one was paid.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision. That assumption does not apply if a dated record or the declaration’s own stated period rules it out, or a mandatory register covering that member and link throughout the reporting years rules it out. An outside record needs evidence that the link existed during reporting years. Even a dated register payment cannot be placed if those years are unknown. Dated roles need the same evidence. Check roles running or funding studies used as direct evidence separately: they must not begin after the decision.</p><p>Broadcast and social media are not searched.</p><p>Reporting years for this recommendation: Forms were requested at recruitment in November 2024. The statement omits individual forms, payment dates and the reporting-years question. ESGE’s 2020 Publications Policy names who assesses interests; AskRigor could not find a dated copy of the November 2024 form.</p><details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>

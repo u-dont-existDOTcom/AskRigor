@@ -122,7 +122,7 @@ import { firstListFact, participationAssumption, firstDocumentCount, firstMoves 
 import { readerShortGaps, readerDeclarationRead } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
 import { renderMarkdown } from "../scripts/render-guideline-entries.mts";
 import { escapeHtml } from "../apps/research-mcp/src/atlas/pages.js";
-import { atStep, fixture, day } from "./fixtures/atlas-guideline.js";
+import { atStep, fixture, day, payment } from "./fixtures/atlas-guideline.js";
 const headings=["What the guideline says","What this page is","The result","The scale","Who the result rests on","Earlier positions","What AskRigor checked","What could not be checked","What would change the result","The 12 checks"];
 function closed(markup:string) {
   let depth=0, summary=false, result="";
@@ -286,7 +286,7 @@ it("Rule 2B: unknown-member conditions appear for every reachable worse step, no
       const unknown=conditions.find(c=>c.includes("unidentified members")||c.includes("members with unread declarations"));
       const expected=worse&&(n===1?(unidentified||unknownDecision)&&group.maximum>group.total/2:unidentified||unknownDiscussion);
       expect(!!unknown,e.slug+" "+n).toBe(expected);
-      if(expected)expect(unknown).toContain(n===3?"indirect links":"direct links");
+      if(expected)expect(unknown).toContain(n===1?"direct-link majority":n===3?"indirect links":"direct links");
     }
   }
 });
@@ -331,7 +331,7 @@ it("Each possible-kind sentence identifies the fact and the possible step, never
   expect(unresolvedKindLevels(t)).toEqual(expect.arrayContaining(["direct","indirect"]));
   const note=readerLinkNotes(e,v,[{p,t}]).map(l=>l.text).join(" ");
   expect(note).toContain("Personal payment from a related-product company would be direct (step 2 possible).");
-  expect(note).toContain("Workplace or research-only funding would be indirect (step 3 possible).");
+  expect(note).toContain("Workplace or research-only funding would be indirect (could set step 3 if steps 1–2 do not apply).");
   for(const entry of readGuidelines()){
     const view=guidelineView(entry,entry.checked);
     expect(firstWho(entry,view).map(l=>l.text).join(" ")).not.toMatch(/if confirmed/iu);
@@ -349,4 +349,33 @@ it("Withdrawal from a decision does not imply withdrawal from discussion or memb
     }
     expect(renderMarkdown(e)).not.toMatch(/member who left the decision is still counted/iu);
   }
+});
+
+it("Rule 2A counts an uncertain kind toward a possible direct-linked leader or decision majority without assigning step 1",()=>{
+  const field={fact:"study leadership" as const,readRefs:["record"],settlingRecord:{text:"Trial protocol.",refs:["record"]}};
+  const leader=atStep(3);
+  leader.people[0]!.chair=true;
+  leader.people[0]!.ties[0]!.kind="other";
+  leader.coverage.study.complete=false;
+  const before=derive(leader,day);
+  expect(before.step).toBe(3);
+  expect(before.openSteps).not.toContain(1);
+  leader.people[0]!.ties[0]!.kindUnestablished=field;
+  expect(derive(leader,day).step).toBe(before.step);
+  expect(derive(leader,day).openSteps).toContain(1);
+  delete leader.people[0]!.ties[0]!.kindUnestablished;
+  expect(derive(leader,day).openSteps).toEqual(before.openSteps);
+
+  const majority=atStep(2);
+  majority.coverage.study.complete=false;
+  majority.people.push({...majority.people[0]!,name:"Invented third member",ties:[{...payment,kind:"other"}]});
+  const t=majority.people[2]!.ties[0]!;
+  const original=derive(majority,day);
+  expect(original.step).toBe(2);
+  expect(original.openSteps).not.toContain(1);
+  t.kindUnestablished=field;
+  expect(derive(majority,day).step).toBe(original.step);
+  expect(derive(majority,day).openSteps).toContain(1);
+  delete t.kindUnestablished;
+  expect(derive(majority,day).openSteps).toEqual(original.openSteps);
 });

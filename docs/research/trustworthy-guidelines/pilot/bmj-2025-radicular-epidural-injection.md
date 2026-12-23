@@ -20,7 +20,7 @@
 
 ## The result
 
-<div class="guideline-results"><p><strong>What the records show:</strong> Step 3 of 5. A member with an indirect link could have taken part in discussion or decision, and no direct link sets a worse step.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in BMJ Rapid Recommendations’s published records and AskRigor’s checking.</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p><p>This could be step 1 (worse), because the funder&#39;s potential direct gain is not fully established; the leader&#39;s declarations or possible direct links are incomplete; the missing member or link records leave a direct-link majority possible.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
+<div class="guideline-results"><p><strong>What the records show:</strong> Step 3 of 5. A member with an indirect link could have taken part in discussion or decision, and no direct link sets a worse step.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in BMJ Rapid Recommendations’s published records and AskRigor’s checking.</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p><p>This could be step 1 (worse), because the funder&#39;s potential direct gain is not fully established; the leader’s declarations or possible direct links are incomplete; members with unread declarations could form a direct-link majority with direct or not-placed links.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
@@ -33,7 +33,7 @@
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li>
 <li><a href="#src-responses">Publisher rapid responses; plain fetch refused</a></li>
 <li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li>
-<li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li></ul></details></p><p>This could be step 2 (worse), because declarations or possible direct links of members who took part or could have taken part are incomplete.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
+<li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li></ul></details></p><p>This could be step 2 (worse), because members with unread declarations could have direct links and have taken part; a participating member has a possible direct link.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
@@ -92,16 +92,20 @@
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-methods-chair">MAGIC v1.0, p. 26, guideline team</a></li>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li>
-<li><a href="#src-trainee">Archival PDF p. 8, Arnav Agarwal (COI summary continues on p. 9)</a></li></ul></details></p><p>Other recorded links: 1 member: study authorship (AHRQ). Coauthor of a trial of epidural steroid injections for spinal stenosis; leadership of that trial was not established. Dates: Trial report 3 July 2014. Source: Published summary of interests. Not placed: the reporting years are missing, preventing comparison with this record. Step 4 also needs complete records and withdrawal from discussion and decision.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-trainee">Archival PDF p. 8, Arnav Agarwal (COI summary continues on p. 9)</a></li></ul></details></p><p>Other recorded links: 1 member: study authorship (AHRQ). Dates: Trial report 3 July 2014. Source: Published summary of interests. Not placed: the reporting years are missing, preventing comparison with this record.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less-author">PubMed 24988555, author list</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
-<li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li></ul></details></p><p>1 member: other recorded work or relationships (organisation unnamed). Dates: 2010. Source: Published summary of interests. Not placed: the reporting years are missing, preventing comparison with this record. Step 4 also needs complete records and withdrawal from discussion and decision.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li></ul></details></p><p>1 member: other recorded work or relationships (organisation unnamed). Dates: 2010. Source: Published summary of interests. Not placed: the reporting years are missing, preventing comparison with this record. Step 4 needs complete records and withdrawal from discussion and decision.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
-<li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li></ul></details></p><p>1 member: personal payments (MML US, Inc.). Dates: 19 April 2022 to 13 October 2022. Source: Open Payments. Not placed: the form date is missing, so this record cannot be matched to reporting years. If confirmed, could contribute to step 1 if a leader or majority has direct links and step 2. Step 4 also needs complete records and withdrawal from discussion and decision.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li></ul></details></p><p>1 member: personal payments (MML US, Inc.). Dates: 19 April 2022 to 13 October 2022. Source: Open Payments. Not placed: the form date is missing, so this record cannot be matched to reporting years. A related-company personal payment within reporting years could contribute to step 1 with a direct-linked leader or majority and step 2. Step 4 needs complete records and withdrawal from discussion and decision.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
-<li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li></ul></details></p><p>AskRigor counts a link declared without dates within the years members had to report unless the records rule that out. Dated outside records need evidence of overlap with those years.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li></ul></details></p><p>Coauthorship is recorded; who led or ran the trial is not established. Coauthorship alone would be indirect within reporting years. Leading or running it would be direct. The trial protocol, which AskRigor could not reach, could establish who led or ran it.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
+<li><a href="#src-less-author">PubMed 24988555, author list</a></li>
+<li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
+<li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li></ul></details></p><p>AskRigor counts a link declared without dates within the years members had to report unless the records rule that out. Dated links need evidence of overlap with those years.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></p><p>A listed member with decision participation unknown counts as able to decide, not as known to have voted.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
@@ -140,7 +144,11 @@
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less-author">PubMed 24988555, author list</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
-<li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li></ul></details></td></tr><tr id="link-C"><th scope="row">C</th><td>1</td><td>earlier role, view on advice unknown</td><td>Published summary<ul><li>2010</li></ul></td><td>1 record, organization unnamed</td><td>Not placed: the reporting years are missing, preventing comparison with this record.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li></ul></details><p>Coauthorship is recorded; who led or ran the trial is not established. Coauthorship alone would be indirect within reporting years. Leading or running it would be direct. The trial protocol, which AskRigor could not reach, could establish who led or ran it.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
+<li><a href="#src-less-author">PubMed 24988555, author list</a></li>
+<li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
+<li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li></ul></details></p></td></tr><tr id="link-C"><th scope="row">C</th><td>1</td><td>earlier role, view on advice unknown</td><td>Published summary<ul><li>2010</li></ul></td><td>1 record, organization unnamed</td><td>Not placed: the reporting years are missing, preventing comparison with this record.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li></ul></details></td></tr><tr id="link-D"><th scope="row">D</th><td>1</td><td>payments</td><td>Open Payments<ul><li>19 April and 13 October 2022</li></ul></td><td>1 payer, product unknown</td><td>Not placed: the form date is missing, so this record cannot be matched to reporting years.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></td></tr><tr id="link-E"><th scope="row">E</th><td>1</td><td>payments</td><td>Published summary<ul><li>Reported in 2025 edition; dates absent.</li></ul></td><td>1 company, unrelated products</td><td>Indirect: the health-company payment concerns another subject; AskRigor counts this undated link within reporting years; it sets the step.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
@@ -272,27 +280,31 @@
 ## What would change the result
 
 <ul>
-<li>Step 1: A record establishing a direct link for a panel leader, a funder that stands to gain directly, or more than half the members counted for the decision.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
+<li>Step 1: A direct link for a leader, a funder that stands to gain directly, or a direct-link decision majority.<details class="guideline-sources"><summary>Source references (11)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
+<li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
+<li><a href="#src-less-author">PubMed 24988555, author list</a></li>
+<li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
+<li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
 <li><a href="#src-funder">p. 8, Funding</a></li>
-<li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
-<li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li></ul></details></li>
-<li>Step 2: A direct link for a member counted in discussion or decision, with no established step 1 condition.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
+<li>Step 2: A direct link for a member counted in discussion or decision, with no established step 1 condition.<details class="guideline-sources"><summary>Source references (11)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
+<li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
+<li><a href="#src-less-author">PubMed 24988555, author list</a></li>
+<li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
+<li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
 <li><a href="#src-funder">p. 8, Funding</a></li>
-<li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
-<li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li></ul></details></li>
-<li>Step 4: Complete records, no direct or indirect funder link, and proof that every member with a direct or indirect link stayed out of both the discussion and the decision; none may be a leader. Clarifying study authorship and earlier roles alone cannot change step 3: these could count only as indirect links and would prevent step 4 if the members took part.<details class="guideline-sources"><summary>Source references (14)</summary><ul>
+<li>Step 4: Complete records showing every member with a direct or indirect link stayed out of discussion and decision; none led and no direct or indirect funder link counts. Clarifying earlier roles alone cannot change step 3: these could count only as indirect links and would prevent step 4 if the members took part.<details class="guideline-sources"><summary>Source references (14)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li>
 <li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li>
@@ -307,7 +319,7 @@
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-funder">p. 8, Funding</a></li>
 <li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li></ul></details></li>
-<li>Step 5: Complete records establishing that no member or funder had a direct or indirect link.<details class="guideline-sources"><summary>Source references (14)</summary><ul>
+<li>Step 5: Complete records showing no direct or indirect member or funder link.<details class="guideline-sources"><summary>Source references (14)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li>
 <li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li>
@@ -322,15 +334,17 @@
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-funder">p. 8, Funding</a></li>
 <li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li></ul></details></li>
-<li>For steps 1 and 2, unresolved: personal payments (MML US, Inc.).<details class="guideline-sources"><summary>Source references (9)</summary><ul>
+<li>For steps 1 and 2, unresolved: study authorship and personal payments.<details class="guideline-sources"><summary>Source references (11)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
+<li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
+<li><a href="#src-less-author">PubMed 24988555, author list</a></li>
+<li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
+<li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
 <li><a href="#src-funder">p. 8, Funding</a></li>
-<li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
-<li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li></ul></details></li>
 <li>For steps 4 and 5, unresolved: workplace funding, study authorship, earlier roles, and personal payments.<details class="guideline-sources"><summary>Source references (14)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
@@ -349,18 +363,18 @@
 <li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li></ul></details></li>
 <li>Other recorded gaps may also affect these moves.<details class="guideline-sources"><summary>Source references (14)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
+<li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
+<li><a href="#src-less-author">PubMed 24988555, author list</a></li>
+<li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
+<li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
 <li><a href="#src-funder">p. 8, Funding</a></li>
-<li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
-<li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li>
 <li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li>
-<li><a href="#src-less-author">PubMed 24988555, author list</a></li>
-<li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li>
 <li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li></ul></details></li></ul><details><summary>Detailed timing and company-role rules</summary><p>Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out business related to the advice. AskRigor marks this assumption even if personal ownership is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision. That assumption does not apply if a dated record or the declaration’s own stated period rules it out, or a mandatory register covering that member and link throughout the reporting years rules it out. An outside record needs evidence that the link existed during reporting years. Even a dated register payment cannot be placed if those years are unknown. Dated roles need the same evidence. Check roles running or funding studies used as direct evidence separately: they must not begin after the decision.</p></details>
 
 ## The 12 checks

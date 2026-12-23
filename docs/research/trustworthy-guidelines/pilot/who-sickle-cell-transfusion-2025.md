@@ -14,7 +14,7 @@
 
 ## The result
 
-<div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. A member with a direct link could have taken part in discussion or decision.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in World Health Organization’s published records and AskRigor’s checking. The US payment register does not cover some of the members; see the separate register-coverage gap below.</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p><p>This could be step 1 (worse), because the leader&#39;s declarations or possible direct links are incomplete; the missing member or link records leave a direct-link majority possible.<details class="guideline-sources"><summary>Source references (11)</summary><ul>
+<div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. A member with a direct link could have taken part in discussion or decision.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in World Health Organization’s published records and AskRigor’s checking. The US payment register does not cover some of the members; see the separate register-coverage gap below.</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p><p>This could be step 1 (worse), because the leader’s declarations or possible direct links are incomplete; members with unread declarations could form a direct-link majority with direct or not-placed links.<details class="guideline-sources"><summary>Source references (11)</summary><ul>
 <li><a href="#src-chair">PDF p. 59</a></li>
 <li><a href="#src-member-bey">PDF p. 66</a></li>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
@@ -81,10 +81,10 @@
 <li><a href="#src-member-cançado">PDF p. 66</a></li>
 <li><a href="#src-member-ehiri">PDF p. 66</a></li>
 <li><a href="#src-member-odame">PDF p. 66</a></li>
-<li><a href="#src-member-pollock">PDF p. 67</a></li></ul></details></p><p>Other recorded links: 2 members: personal payments (2 records with unnamed organisations). Dates: Declaration summarized in the 2025 edition; transaction date absent. Source: Published summary of interests. Not placed: the payer’s health-company status is unknown. If confirmed, could contribute to step 1 if a leader or majority has direct links and step 3. Step 4 also needs complete records and withdrawal from discussion and decision.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-member-pollock">PDF p. 67</a></li></ul></details></p><p>Other recorded links: 2 members: personal payments (2 records with unnamed organisations). Dates: Declaration summarized in the 2025 edition; transaction date absent. Source: Published summary of interests. Not placed: the payer’s health-company status is unknown. A related-company personal payment within reporting years could contribute to step 1 with a direct-linked leader or majority. An other-health-product payment within reporting years could contribute to step 3. Step 4 needs complete records and withdrawal from discussion and decision.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-chair">PDF p. 59</a></li>
-<li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></p><p>A member who left the decision is still counted unless the record also shows withdrawal from discussion.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></p><p>A member who left the decision still counts toward the step, because the record shows no withdrawal from the discussion; this member is not counted among those who decided.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-chair">PDF p. 59</a></li>
 <li><a href="#src-member-bey">PDF p. 66</a></li></ul></details></p><p>1 member setting the step has unconfirmed participation. Without counting that member, the result would be Link found, not placed.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></p><p>The years members had to report: WHO’s standard form asks about pay and support for a person’s research group over the past four years, and public statements over the past three. AskRigor could not find signed forms or individual signing dates in what was published.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
@@ -285,7 +285,7 @@
 ## What would change the result
 
 <ul>
-<li>Step 1: A record establishing a direct link for a panel leader, a funder that stands to gain directly, or more than half the members counted for the decision.<details class="guideline-sources"><summary>Source references (10)</summary><ul>
+<li>Step 1: A direct link for a leader, a funder that stands to gain directly, or a direct-link decision majority.<details class="guideline-sources"><summary>Source references (10)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-chair">PDF p. 59</a></li>
 <li><a href="#src-member-joseph">PDF p. 66</a></li>
@@ -296,7 +296,7 @@
 <li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
 <li><a href="#src-hrp-department">WHO SRH department overview</a></li>
 <li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li></ul></details></li>
-<li>Step 3: An indirect link for a member counted in discussion or decision or an indirect benefit for a funder, with neither step 1 nor 2 established.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
+<li>Step 3: An indirect link for a member counted in discussion or decision or a funder, with neither step 1 nor 2 established.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-chair">PDF p. 59</a></li>
 <li><a href="#src-member-joseph">PDF p. 66</a></li>
@@ -310,7 +310,7 @@
 <li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
 <li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
 <li><a href="#src-hrp-department">WHO SRH department overview</a></li></ul></details></li>
-<li>Step 4: Complete records, no direct or indirect funder link, and proof that every member with a direct or indirect link stayed out of both the discussion and the decision; none may be a leader.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
+<li>Step 4: Complete records showing every member with a direct or indirect link stayed out of discussion and decision; none led and no direct or indirect funder link counts.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-chair">PDF p. 59</a></li>
 <li><a href="#src-member-joseph">PDF p. 66</a></li>

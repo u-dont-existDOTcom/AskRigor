@@ -14,7 +14,7 @@
 
 ## The result
 
-<div class="guideline-results"><p><strong>What the records show:</strong> Link found, not placed. This is not a step.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in US Preventive Services Task Force’s published records and AskRigor’s checking.</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p><p>This could be step 1, because the leader&#39;s declarations or possible direct links are incomplete; the missing member or link records leave a direct-link majority possible.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
+<div class="guideline-results"><p><strong>What the records show:</strong> Link found, not placed. This is not a step.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in US Preventive Services Task Force’s published records and AskRigor’s checking.</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p><p>This could be step 1, because the leader’s declarations or possible direct links are incomplete; members with unread declarations could form a direct-link majority with direct or not-placed links.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
@@ -27,7 +27,7 @@
 <li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li>
 <li><a href="#src-search">Evidence report, Methods, p. E3</a></li>
 <li><a href="#src-comments">Response to public comments, p. E7</a></li>
-<li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li></ul></details></p><p>This could be step 2, because declarations or possible direct links of members who took part or could have taken part are incomplete.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
+<li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li></ul></details></p><p>This could be step 2, because members with unread declarations could have direct links and have taken part.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
@@ -40,7 +40,7 @@
 <li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li>
 <li><a href="#src-search">Evidence report, Methods, p. E3</a></li>
 <li><a href="#src-comments">Response to public comments, p. E7</a></li>
-<li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li></ul></details></p><p>This could be step 3, because the funder&#39;s possible indirect benefit is unresolved; a member who took part or could have taken part has a possible indirect link.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
+<li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li></ul></details></p><p>This could be step 3, because members with unread declarations could have indirect links and have taken part; the funder&#39;s possible indirect benefit is unresolved; a member who took part or could have taken part has a possible indirect link.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
@@ -67,7 +67,7 @@
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
 <li><a href="#src-bio-gibson">USPSTF appointment announcement, 16 January 2025</a></li>
 <li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
-<li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></p><p>2 members: personal payments (Abbott Laboratories and Janssen Pharmaceuticals, Inc). Recorded products unrelated to this advice. Dates: 8 November 2024; 16 January 2024. Source: Open Payments. Not placed: the form date is missing, so this record cannot be matched to reporting years. If confirmed, could contribute to step 3. Step 4 also needs complete records and withdrawal from discussion and decision.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></p><p>2 members: personal payments (Abbott Laboratories and Janssen Pharmaceuticals, Inc). Recorded products unrelated to this advice. Dates: 8 November 2024; 16 January 2024. Source: Open Payments. Not placed: the form date is missing, so this record cannot be matched to reporting years. An other-health-product payment within reporting years could contribute to step 3. Step 4 needs complete records and withdrawal from discussion and decision.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
 <li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
@@ -243,7 +243,7 @@
 ## What would change the result
 
 <ul>
-<li>Step 1: A record establishing a direct link for a panel leader, a funder that stands to gain directly, or more than half the members counted for the decision.<details class="guideline-sources"><summary>Source references (11)</summary><ul>
+<li>Step 1: A direct link for a leader, a funder that stands to gain directly, or a direct-link decision majority.<details class="guideline-sources"><summary>Source references (11)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
@@ -267,7 +267,7 @@
 <li><a href="#src-fund">Role of the funder/sponsor, pp. E8–E9</a></li>
 <li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li>
 <li><a href="#src-search">Evidence report, Methods, p. E3</a></li></ul></details></li>
-<li>Step 3: An indirect link for a member counted in discussion or decision or an indirect benefit for a funder, with neither step 1 nor 2 established.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
+<li>Step 3: An indirect link for a member counted in discussion or decision or a funder, with neither step 1 nor 2 established.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
 <li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
@@ -281,7 +281,7 @@
 <li><a href="#src-fund">Role of the funder/sponsor, pp. E8–E9</a></li>
 <li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li>
 <li><a href="#src-search">Evidence report, Methods, p. E3</a></li></ul></details></li>
-<li>Step 4: Complete records, no direct or indirect funder link, and proof that every member with a direct or indirect link stayed out of both the discussion and the decision; none may be a leader.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
+<li>Step 4: Complete records showing every member with a direct or indirect link stayed out of discussion and decision; none led and no direct or indirect funder link counts.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
 <li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
@@ -295,7 +295,7 @@
 <li><a href="#src-fund">Role of the funder/sponsor, pp. E8–E9</a></li>
 <li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li>
 <li><a href="#src-search">Evidence report, Methods, p. E3</a></li></ul></details></li>
-<li>Step 5: Complete records establishing that no member or funder had a direct or indirect link.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
+<li>Step 5: Complete records showing no direct or indirect member or funder link.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
 <li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
@@ -351,7 +351,7 @@
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-fund">Role of the funder/sponsor, pp. E8–E9</a></li>
 <li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li>
-<li><a href="#src-search">Evidence report, Methods, p. E3</a></li></ul></details></li><li><strong>Can&#39;t tell from the records checked</strong> — The panel was free of members with a role running or funding a study used as direct evidence for this recommendation. <details><summary>Read the reason</summary><p>AskRigor could not match every panel member against the people who ran or paid for the studies. AskRigor’s checking: individual journal forms or all study roles.<details class="guideline-sources"><summary>Source references (11)</summary><ul>
+<li><a href="#src-search">Evidence report, Methods, p. E3</a></li></ul></details></li><li><strong>Can&#39;t tell from the records checked</strong> — The panel was free of members with a role running or funding a study used as direct evidence for this recommendation. AskRigor could not match every panel member against the people who ran or paid for the studies. AskRigor’s checking: individual journal forms or all study roles.<details class="guideline-sources"><summary>Source references (11)</summary><ul>
 <li><a href="#src-search">Evidence report, Methods, p. E3</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
@@ -362,15 +362,15 @@
 <li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li>
 <li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
 <li><a href="#src-fund">Role of the funder/sponsor, pp. E8–E9</a></li>
-<li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li></ul></details></p></details></li><li><strong>True</strong> — The guideline says who the advice is for and which choices the panel compared. <details><summary>Read the reason</summary><p>The statement describes the screening, what it was compared with and who it was for. This page covers only the group named above.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li></ul></details></li><li><strong>True</strong> — The guideline says who the advice is for and which choices the panel compared. The statement describes the screening, what it was compared with and who it was for. This page covers only the group named above.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-rec">Final statement, Recommendation, p. E1</a></li>
-<li><a href="#src-search">Evidence report, Methods, p. E3</a></li></ul></details></p></details></li><li><strong>True</strong> — It explains how and when the panel looked for studies. <details><summary>Read the reason</summary><p>The review explains which studies qualified, how the reviewers searched and when they last checked for new studies.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-search">Evidence report, Methods, p. E3</a></li></ul></details></p></details></li><li><strong>True</strong> — It weighs benefits, harms and what the choices demand of patients. <details><summary>Read the reason</summary><p>The statement distinguishes screening from follow-up support with several parts. It says where evidence about harms is missing.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-search">Evidence report, Methods, p. E3</a></li></ul></details></li><li><strong>True</strong> — It explains how and when the panel looked for studies. The review explains which studies qualified, how the reviewers searched and when they last checked for new studies.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-search">Evidence report, Methods, p. E3</a></li></ul></details></li><li><strong>True</strong> — It weighs benefits, harms and what the choices demand of patients. The statement distinguishes screening from follow-up support with several parts. It says where evidence about harms is missing.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-outcomes">Table 1, harms of early detection and intervention, p. E3</a></li>
-<li><a href="#src-search">Evidence report, Methods, p. E3</a></li></ul></details></p></details></li><li><strong>True</strong> — It says how sure the panel is of the evidence and how strongly it advises. <details><summary>Read the reason</summary><p>The panel gives a grade and says how sure it is about the balance of benefits and harms.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-search">Evidence report, Methods, p. E3</a></li></ul></details></li><li><strong>True</strong> — It says how sure the panel is of the evidence and how strongly it advises. The panel gives a grade and says how sure it is about the balance of benefits and harms.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-rec">Final statement, Recommendation, p. E1</a></li>
-<li><a href="#src-certainty">Final statement, Assessment of magnitude of net benefit, p. E2</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It explains how patients’ priorities shaped the advice. <details><summary>Read the reason</summary><p>The panel considered public comments. AskRigor could not tell who spoke for the people affected by this question or which priorities they were asked about. AskRigor’s checking: whose priorities were sought among affected patients.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-comments">Response to public comments, p. E7</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It publishes the money links each panel member reported. <details><summary>Read the reason</summary><p>The statement names the panel. It does not give every form date, every person’s interests or how every interest was handled. AskRigor’s checking: individual journal forms or all study roles; US Preventive Services Task Force’s published records: every form date, every interest or how each was handled.<details class="guideline-sources"><summary>Source references (11)</summary><ul>
+<li><a href="#src-certainty">Final statement, Assessment of magnitude of net benefit, p. E2</a></li></ul></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It explains how patients’ priorities shaped the advice. The panel considered public comments. AskRigor could not tell who spoke for the people affected by this question or which priorities they were asked about. AskRigor’s checking: whose priorities were sought among affected patients.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-comments">Response to public comments, p. E7</a></li></ul></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It publishes the money links each panel member reported. The statement names the panel. It does not give every form date, every person’s interests or how every interest was handled. AskRigor’s checking: individual journal forms or all study roles; US Preventive Services Task Force’s published records: every form date, every interest or how each was handled.<details class="guideline-sources"><summary>Source references (11)</summary><ul>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
 <li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
@@ -381,14 +381,14 @@
 <li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
 <li><a href="#src-fund">Role of the funder/sponsor, pp. E8–E9</a></li>
 <li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li>
-<li><a href="#src-search">Evidence report, Methods, p. E3</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It says who could vote and who stepped aside from this decision. <details><summary>Read the reason</summary><p>The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice. AskRigor’s checking: the final voter and withdrawal list.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-search">Evidence report, Methods, p. E3</a></li></ul></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It says who could vote and who stepped aside from this decision. The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice. AskRigor’s checking: the final voter and withdrawal list.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
-<li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li></ul></details></p></details></li><li><strong>Not true</strong> — It names the funder and shows that the funder did not shape the advice. <details><summary>Read the reason</summary><p>The first condition is met: AHRQ (Agency for Healthcare Research and Quality), a US federal agency, is named as the funder. The second is not met. AHRQ supported operations and commissioned the evidence review. It helped develop and write the statement but had no role in final approval. Its drafting role goes beyond financial support. This result concerns its role in drafting, not a finding of commercial influence.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li></ul></details></li><li><strong>Not true</strong> — It names the funder and shows that the funder did not shape the advice. The first condition is met: AHRQ (Agency for Healthcare Research and Quality), a US federal agency, is named as the funder. The second is not met. AHRQ supported operations and commissioned the evidence review. It helped develop and write the statement but had no role in final approval. Its drafting role goes beyond financial support. This result concerns its role in drafting, not a finding of commercial influence.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-fund">Role of the funder/sponsor, pp. E8–E9</a></li>
-<li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It shows how people outside the panel reviewed the advice and how disagreements were handled. <details><summary>Read the reason</summary><p>The statement reports comments from the public. AskRigor could not establish how outside reviewers’ disagreements were handled. AskRigor’s checking: how outside reviewers’ disagreements were handled.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-comments">Response to public comments, p. E7</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It gives a plan for keeping the advice up to date. <details><summary>Read the reason</summary><p>The edition and the date when the evidence was checked for changes are public. The Task Force usually updates its advice every five years. That gives no date for the next review of this edition. US Preventive Services Task Force’s published records: the next review date for this edition.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li></ul></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It shows how people outside the panel reviewed the advice and how disagreements were handled. The statement reports comments from the public. AskRigor could not establish how outside reviewers’ disagreements were handled. AskRigor’s checking: how outside reviewers’ disagreements were handled.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-comments">Response to public comments, p. E7</a></li></ul></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It gives a plan for keeping the advice up to date. The edition and the date when the evidence was checked for changes are public. The Task Force usually updates its advice every five years. That gives no date for the next review of this edition. US Preventive Services Task Force’s published records: the next review date for this edition.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-search">Evidence report, Methods, p. E3</a></li>
-<li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li></ul></details></p></details></li></ol>
+<li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li></ul></details></li></ol>
 
 <details><summary>More detail</summary>
 <section><h3>What the guideline says</h3><p>US Preventive Services Task Force describes itself as an independent volunteer panel of experts in preventive medicine.</p><p>The US Preventive Services Task Force recommends that health professionals check for violence by a partner in women of reproductive age [the years when pregnancy is possible], including during pregnancy and after giving birth.</p><p>US Preventive Services Task Force’s recommendation strength: B recommendation — The Task Force recommends offering the service; it expects a moderate or greater net benefit with at least moderate certainty.</p><blockquote>The USPSTF recommends that clinicians screen for IPV in women of reproductive age, including those who are pregnant and postpartum.</blockquote><p>[IPV means intimate partner violence. Postpartum means after giving birth.]</p><details class="guideline-sources"><summary>Source references (1)</summary><ul>

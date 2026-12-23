@@ -505,7 +505,7 @@ it("closed-fold reader follow-up: assumed timing is not reported as known, and p
         expect(row.companyText).not.toMatch(/non-company payer|\bpayers?, product unknown/u);
     }
     if(m.rules.some(l=>l.text.includes("treats undated declarations"))&&readerTable(e,v.step).some(r=>r.outcome.reason.startsWith("date")&&!r.outcome.assumedDate))
-      expect(page).toContain("Dated outside records need evidence of overlap with those years.");
+      expect(page).toContain("Dated links need evidence of overlap with those years.");
     if(v.step===v.withoutStep&&v.result===v.withoutResult&&v.stepCounted.length&&v.withoutStepBasis.length)
       expect(m.basis?.text).toContain("suffice without link assumptions");
   }

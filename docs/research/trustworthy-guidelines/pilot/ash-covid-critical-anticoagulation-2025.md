@@ -14,7 +14,7 @@
 
 ## The result
 
-<div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. A member with a direct link took part in discussion or decision.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in American Society of Hematology’s published records and AskRigor’s checking.</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p><p>This could be step 1 (worse), because the leader&#39;s declarations or possible direct links are incomplete.<details class="guideline-sources"><summary>Source references (19)</summary><ul>
+<div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. A member with a direct link took part in discussion or decision.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in American Society of Hematology’s published records and AskRigor’s checking.</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p><p>This could be step 1 (worse), because the leader’s declarations or possible direct links are incomplete.<details class="guideline-sources"><summary>Source references (19)</summary><ul>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-16">May 2021 panel roster, PDF p. 1</a></li>
@@ -316,7 +316,7 @@
 <li><a href="#src-may-date-18">Participant form, PDF p. 287</a></li>
 <li><a href="#src-may-roster-20">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-20">Participant form, PDF p. 304</a></li>
-<li><a href="#src-may-date-20">Participant form, PDF p. 316</a></li></ul></details></p><p>Some other links involve the result-setting members.</p><p>Other recorded links: 1 link (1 member) direct but not setting this step; 39 links (14 members) indirect but not setting this step; 62 links (12 members) not placed. If confirmed, could contribute to step 1 if a leader or majority has direct links; 115 links (13 members) not counted.<details class="guideline-sources"><summary>Source references (223)</summary><ul>
+<li><a href="#src-may-date-20">Participant form, PDF p. 316</a></li></ul></details></p><p>Some other links involve the result-setting members.</p><p>Other recorded links: 1 link (1 member) direct but not setting this step; 39 links (14 members) indirect but not setting this step; 62 links (12 members) not placed. A related-company personal payment within reporting years could contribute to step 1 with a direct-linked leader or majority; 115 links (13 members) not counted.<details class="guideline-sources"><summary>Source references (223)</summary><ul>
 <li><a href="#src-may-roster-0">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-0">Participant form, PDF p. 2</a></li>
 <li><a href="#src-form-16-19-7">ASH participant declaration, PDF p. 19</a></li>
@@ -1569,7 +1569,7 @@
 ## What would change the result
 
 <ul>
-<li>Step 1: A record establishing a direct link for a panel leader, a funder that stands to gain directly, or more than half the members counted for the decision.<details class="guideline-sources"><summary>Source references (81)</summary><ul>
+<li>Step 1: A direct link for a leader, a funder that stands to gain directly, or a direct-link decision majority.<details class="guideline-sources"><summary>Source references (81)</summary><ul>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-2">Participant form, PDF p. 32</a></li>
 <li><a href="#src-form-16-38-7">ASH participant declaration, PDF p. 38</a></li>

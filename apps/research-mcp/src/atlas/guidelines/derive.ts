@@ -348,9 +348,9 @@ function resultDetails(e: GuidelineEntry, scenario: Scenario, step: number) {
       [!e.people.some(p=>p.chair),"the leader is not identified"],
       [!e.payers.length,"the funder is not identified"],
       [e.payers.some(p=>p.direct==="unknown"),"a funder's potential direct gain is unknown"],
-      [e.people.some(p=>p.chair&&(p.declarationRead!=="yes"||p.ties.some(t=>possibleOpenLevels(t,scenario).includes("direct")))),"the leader’s declarations or direct links are incomplete"],
+      [e.people.some(p=>p.chair&&(p.declarationRead!=="yes"||p.ties.some(t=>possibleOpenLevels(t,scenario).includes("direct")))),"the leader’s declarations or possible direct links are incomplete"],
       [linkedGroup.maximum>linkedGroup.total/2,"recorded or not-placed links leave a direct-link majority possible"],
-      [majorityPossible&&!!unknownDecision,unknownDecision+" could have direct links making a decision majority possible"],
+      [majorityPossible&&!!unknownDecision,unknownDecision+" could form a direct-link majority with direct or not-placed links"],
     ]);
     record(2,[
       [!!unknownParticipation,unknownParticipation+" could have direct links and have taken part"],

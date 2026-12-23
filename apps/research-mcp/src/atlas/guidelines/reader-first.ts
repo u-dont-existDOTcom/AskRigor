@@ -452,7 +452,8 @@ const options = (x: Tie["inField"]) => x === "unknown" ? ["yes","no"] as const :
 // These are hypothetical completions of recorded missing facts, not new actual link judgments.
 export function futureLevels(t: Tie): FutureLevel[] {
   const now = tieLevel(t);
-  if (now === "none" || isEarlierStance(t)) return ["none"];
+  if (isEarlierStance(t)) return ["none"];
+  if (now === "none") return ["none",...unresolvedKindLevels(t)];
   if (now !== "unknown" && !countedByDate(t) && !countedByVagueness(t)) return [...new Set([now as FutureLevel,...unresolvedKindLevels(t)])];
   const period = dateAssumptionApplies(t) ? "unknown" : effectivePeriod(t);
   const found = new Set<FutureLevel>();

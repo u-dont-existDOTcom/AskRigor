@@ -14,7 +14,7 @@
 
 ## The result
 
-<div class="guideline-results"><p><strong>What the records show:</strong> No related link found, among the 1 panel member AskRigor could identify. This is not a step.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in BMJ Rapid Recommendations’s published records and AskRigor’s checking.</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p><p>This could be step 1, because the funder&#39;s potential direct gain is not fully established; the leader&#39;s declarations or possible direct links are incomplete; the missing member or link records leave a direct-link majority possible.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<div class="guideline-results"><p><strong>What the records show:</strong> No related link found, among the 1 panel member AskRigor could identify. This is not a step.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in BMJ Rapid Recommendations’s published records and AskRigor’s checking.</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p><p>This could be step 1, because the funder&#39;s potential direct gain is not fully established; the leader’s declarations or possible direct links are incomplete; unidentified members or members with unread declarations could form a direct-link majority with direct or not-placed links.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
@@ -22,7 +22,7 @@
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
 <li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li>
 <li><a href="#src-updating">MAGIC v1.0, p. 9, implementation</a></li>
-<li><a href="#src-corr">PubMed 40228302, correction notice title</a></li></ul></details></p><p>This could be step 2, because not all panel members are identified; declarations or possible direct links of members who took part or could have taken part are incomplete.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<li><a href="#src-corr">PubMed 40228302, correction notice title</a></li></ul></details></p><p>This could be step 2, because unidentified members or members with unread declarations could have direct links and have taken part.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
@@ -30,7 +30,7 @@
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
 <li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li>
 <li><a href="#src-updating">MAGIC v1.0, p. 9, implementation</a></li>
-<li><a href="#src-corr">PubMed 40228302, correction notice title</a></li></ul></details></p><p>This could be step 3, because the funder&#39;s possible indirect benefit is unresolved.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<li><a href="#src-corr">PubMed 40228302, correction notice title</a></li></ul></details></p><p>This could be step 3, because unidentified members or members with unread declarations could have indirect links and have taken part; the funder&#39;s possible indirect benefit is unresolved.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
@@ -161,7 +161,7 @@
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li></ul></details></li>
-<li>which additional member accounts for 22 votes with 21 identified by role<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li>22 votes were reported; the groups described total 21; the record does not say why<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li></ul></details></li>
 <li>which decisions the funder controlled<details class="guideline-sources"><summary>Source references (1)</summary><ul>
@@ -188,7 +188,7 @@
 ## What would change the result
 
 <ul>
-<li>Step 1: A record establishing a direct link for a panel leader, a funder that stands to gain directly, or more than half the members counted for the decision.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Step 1: A direct link for a leader, a funder that stands to gain directly, or a direct-link decision majority.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
@@ -202,21 +202,21 @@
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
 <li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li></ul></details></li>
-<li>Step 3: An indirect link for a member counted in discussion or decision or an indirect benefit for a funder, with neither step 1 nor 2 established.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Step 3: An indirect link for a member counted in discussion or decision or a funder, with neither step 1 nor 2 established.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
 <li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li></ul></details></li>
-<li>Step 4: Complete records, no direct or indirect funder link, and proof that every member with a direct or indirect link stayed out of both the discussion and the decision; none may be a leader.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Step 4: Complete records showing every member with a direct or indirect link stayed out of discussion and decision; none led and no direct or indirect funder link counts.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
 <li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li></ul></details></li>
-<li>Step 5: Complete records establishing that no member or funder had a direct or indirect link.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Step 5: Complete records showing no direct or indirect member or funder link.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
@@ -252,7 +252,7 @@
 <li><a href="#src-patient">MAGIC v1.0, p. 21, values and preferences</a></li>
 <li><a href="#src-outcomes">MAGIC v1.0, p. 21, values and preferences</a></li></ul></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It publishes the money links each panel member reported. The editors describe their assessment and say members filed forms. AskRigor could not find individual forms showing which ties and dates they covered. AskRigor’s checking: individual forms showing interests and dates.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
-<li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li></ul></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It says who could vote and who stepped aside from this decision. The published group sizes add up to 21, but the guideline reports 22 votes. AskRigor could not identify everyone responsible for the decision or who was excluded. BMJ Rapid Recommendations’s published records: which additional member accounts for 22 votes with 21 identified by role; AskRigor’s checking: every decision-maker’s identity or who was excluded.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li></ul></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It says who could vote and who stepped aside from this decision. The published group sizes add up to 21, but the guideline reports 22 votes. AskRigor could not identify everyone responsible for the decision or who was excluded. BMJ Rapid Recommendations’s published records: 22 votes were reported; the groups described total 21; the record does not say why; AskRigor’s checking: every decision-maker’s identity or who was excluded.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li></ul></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It names the funder and shows that the funder did not shape the advice. Both conditions must be met for this check. The publisher says Horizon Europe paid for the work and MAGIC (nonprofit research programme) helped with research methods. It does not say which decisions the funder controlled. BMJ Rapid Recommendations’s published records: which decisions the funder controlled.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li></ul></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It shows how people outside the panel reviewed the advice and how disagreements were handled. The guideline reports the vote count: 13 against and 9 for. AskRigor could not confirm whether outside experts reviewed the advice or how the panel handled their comments. AskRigor’s checking: whether outside experts reviewed the advice or how their comments were handled.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
@@ -366,7 +366,7 @@
 <li><strong>Can&#39;t tell from the records checked</strong> — <em>It publishes the money links each panel member reported.</em> The editors describe their assessment and say members filed forms. AskRigor could not find individual forms showing which ties and dates they covered. AskRigor’s checking: individual forms showing interests and dates.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The published group sizes add up to 21, but the guideline reports 22 votes. AskRigor could not identify everyone responsible for the decision or who was excluded. BMJ Rapid Recommendations’s published records: which additional member accounts for 22 votes with 21 identified by role; AskRigor’s checking: every decision-maker’s identity or who was excluded.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The published group sizes add up to 21, but the guideline reports 22 votes. AskRigor could not identify everyone responsible for the decision or who was excluded. BMJ Rapid Recommendations’s published records: 22 votes were reported; the groups described total 21; the record does not say why; AskRigor’s checking: every decision-maker’s identity or who was excluded.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li></ul></details></li>
 <li><strong>Can&#39;t tell from the records checked</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> Both conditions must be met for this check. The publisher says Horizon Europe paid for the work and MAGIC helped with research methods. It does not say which decisions the funder controlled. BMJ Rapid Recommendations’s published records: which decisions the funder controlled.<details class="guideline-sources"><summary>Source references (1)</summary><ul>

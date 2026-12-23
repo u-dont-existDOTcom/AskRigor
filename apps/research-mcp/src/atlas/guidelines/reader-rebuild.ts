@@ -174,7 +174,7 @@ function kindUncertainty(t:Tie):Line[] {
   const kinds=unresolvedKindLevels(t);
   const branches=fact.fact==="study leadership"?
     [kinds.includes("indirect")?"Coauthorship alone would be indirect within reporting years.":"",kinds.includes("direct")?"Leading or running it would be direct.":""]:
-    [kinds.includes("direct")?"Personal payment from a related-product company would be direct (step 2 possible).":"",kinds.includes("indirect")?"Workplace or research-only funding would be indirect (step 3 possible).":""];
+    [kinds.includes("direct")?"Personal payment from a related-product company would be direct (step 2 possible).":"",kinds.includes("indirect")?"Workplace or research-only funding would be indirect (could set step 3 if steps 1–2 do not apply).":""];
   return [readerLine((fact.fact==="study leadership"?"Coauthorship is recorded; who led or ran the trial is not established.":"Collaboration declared; recipient unknown.")+" "+branches.filter(Boolean).join(" ")+" "+fact.settlingRecord.text,[...fact.readRefs,...fact.settlingRecord.refs])];
 }
 export function readerLinkNotes(e:GuidelineEntry,v:ReaderView,rows:EvidenceRow[]):Line[] {
