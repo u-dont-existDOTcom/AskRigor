@@ -2,17 +2,17 @@
 
 ## In short
 
-<p>3 of 22 listed panel members have indirect links (workplace funding and payments about other products); under assumptions (undated declarations).<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<p>3 of 22 listed panel members have indirect links (workplace funding and payments about other products); under assumptions (undated declarations; decision participation also assumed).<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li>
 <li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
-<li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></p><p>AskRigor’s result: step 3 of 5; step 1 is the most concern and step 5 the least.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></p><p>AskRigor’s result: step 3 of 5; step 1 is the most concern and step 5 the least.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li>
-<li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></p><p>The result is not final because of gaps in BMJ (medical journal) Rapid Recommendations’s published records and AskRigor’s checking.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
+<li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></p><p>The result is not final because of gaps in BMJ (medical journal) Rapid Recommendations’s published records and AskRigor’s checking.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
@@ -29,41 +29,43 @@
 
 ## Why this result
 
-<p>An indirect link for a member who took part or is assumed to have taken part, or for a funder, sets step 3 if no direct link sets a stronger step.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<p>An indirect link for a member counted for discussion or decision, or for a funder, sets step 3 if no direct link sets a stronger step.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li>
-<li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></p><p>Links setting the step: rows A and E.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></p><p>Links setting the step: rows A and E.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></p>
-<p>Where individual decision participation is unknown, AskRigor assumes each listed member could decide unless the record says otherwise.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></p><p>AskRigor treats undated declarations as within the reporting years unless contrary evidence rules them out (rows A and E).<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<p>Where individual decision participation is unknown, AskRigor assumes each listed member could decide unless the record says otherwise.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></p><p>AskRigor treats undated declarations as within the reporting years unless contrary evidence rules them out (rows A and E).<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
-<li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></p><p>Without those links counted under the assumptions (rows A and E), the result would be Link found, not placed: no step would be assigned; the assumed links would remain recorded but unplaced; other unresolved links: row D; step 5 requires complete records showing no qualifying link.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></p><p>Dated records need evidence of overlap with reporting years.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></p><p>Without those links counted under the assumptions (rows A and E), the result would be Link found, not placed: no step would be assigned; the assumed links would remain recorded but unplaced; other unresolved links: row D; step 5 requires complete records showing no qualifying link.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></p><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></p><p>A recorded link is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
 
 ## What the guideline says
 
-<p>BMJ Rapid Recommendations is a guideline collaboration between a medical journal and the nonprofit research programme MAGIC.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-reader-maker">BMJ Rapid Recommendations</a></li></ul></details></p><p>BMJ Rapid Recommendations advises against epidural injections [injections into the space around the spinal nerves] of a local anaesthetic [numbing medicine], a steroid [medicine that reduces inflammation], or both together.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<p>BMJ Rapid Recommendations is a guideline collaboration between a medical journal and the nonprofit research programme MAGIC.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-reader-maker">BMJ Rapid Recommendations</a></li></ul></details></p><p>BMJ Rapid Recommendations advises against epidural injections [injections into the space around the spinal nerves] of a local anaesthetic [numbing medicine], a steroid [medicine that reduces inflammation], or both together.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li>
 <li><a href="#src-population">p. 3, scope and population</a></li>
-<li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li></ul></details></p><p>BMJ Rapid Recommendations’s recommendation strength: Strong against — The panel expects almost all informed patients to choose against these injections.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-reader-strength">BMJ Best Practice, GRADE recommendations</a></li></ul></details></p><p>BMJ Rapid Recommendations’s certainty: For pain relief compared with a simulated injection, the panel rated the evidence moderate for a local anaesthetic plus a steroid, and low for either one alone.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li></ul></details></p><p>BMJ Rapid Recommendations’s recommendation strength: Strong against — The panel expects almost all informed patients to choose against these injections.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-reader-strength">BMJ Best Practice, GRADE recommendations</a></li></ul></details></p><p>BMJ Rapid Recommendations’s certainty: For pain relief compared with a simulated injection, the panel rated the evidence moderate for a local anaesthetic plus a steroid, and low for either one alone.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li>
 <li><a href="#src-population">p. 3, scope and population</a></li>
 <li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li></ul></details></p>
 
 ## What AskRigor checked
 
-<p>Checked 23 December 2026.</p><p>BMJ Rapid Recommendations published a summary of interests that AskRigor read. AskRigor read none of the 22 members’ own forms in full.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<p>Checked 23 December 2026.</p><p>BMJ Rapid Recommendations published a summary of interests that AskRigor read. AskRigor read none of the 22 members’ own forms in full.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
@@ -72,7 +74,7 @@
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li>
 <li><a href="#src-trainee">Archival PDF p. 8, Arnav Agarwal (COI summary continues on p. 9)</a></li>
 <li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li></ul></details></p><p>Document counts group sources, not individual forms.</p><ul>
-<li>Advice and evidence: 4 documents read in part and 1 document read as a study summary; to identify advice and evidence.<details class="guideline-sources"><summary>Sources (23)</summary><ul>
+<li>Advice and evidence: 4 documents read in part and 1 document read as a study summary; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (23)</summary><ul>
 <li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li>
 <li><a href="#src-methods-chair">MAGIC v1.0, p. 26, guideline team</a></li>
 <li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li>
@@ -96,20 +98,20 @@
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-patient">Archive PDF p. 8, Gunderson</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li></ul></details></li>
-<li>Panel and interests: 1 document read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Panel and interests: 1 document read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-less-author">PubMed 24988555, author list</a></li></ul></details></li>
-<li>Outside member records: 1 document read in part; to check outside links.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Outside member records: 1 document read in part; to check outside links.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li></ul></details></li>
-<li>Process and funding: 1 document read in part; to check process and funding.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Process and funding: 1 document read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-preferences">Europe PMC full text, Acknowledgments</a></li></ul></details></li>
-<li>Maker and wording: 2 documents read in part; to explain maker and wording.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Maker and wording: 2 documents read in part; to explain maker and wording.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-reader-maker">BMJ Rapid Recommendations</a></li>
 <li><a href="#src-reader-strength">BMJ Best Practice, GRADE recommendations</a></li></ul></details></li></ul><details><summary>Documents read and why (10)</summary><ul>
-<li>MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li>
 <li><a href="#src-methods-chair">MAGIC v1.0, p. 26, guideline team</a></li>
 <li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li></ul></details></li>
-<li>p. 3, scope and population — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li>p. 3, scope and population — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-population">p. 3, scope and population</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li>
@@ -118,11 +120,11 @@
 <li><a href="#src-value">p. 4, Patient and public involvement</a></li>
 <li><a href="#src-pref-used">p. 5, Patient values and preferences, reference 47</a></li>
 <li><a href="#src-expert">p. 4, How the recommendations were created</a></li></ul></details></li>
-<li>BMJ e079971 p. 1 (archive PDF p. 2), abstract — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>BMJ e079971 p. 1 (archive PDF p. 2), abstract — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li>
 <li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li>
 <li><a href="#src-nma-fund">BMJ e079971, p. 13, Funding</a></li></ul></details></li>
-<li>Archive PDF p. 7, Standaert, previously published opinions — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li>Archive PDF p. 7, Standaert, previously published opinions — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-trainee">Archival PDF p. 8, Arnav Agarwal (COI summary continues on p. 9)</a></li>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li>
@@ -131,65 +133,65 @@
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-patient">Archive PDF p. 8, Gunderson</a></li></ul></details></li>
-<li>PubMed 24988555, abstract, Conclusions — read as study summaries; to identify advice and evidence.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>PubMed 24988555, abstract, Conclusions — read as study summaries; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li></ul></details></li>
-<li>PubMed 24988555, author list — read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>PubMed 24988555, author list — read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-less-author">PubMed 24988555, author list</a></li></ul></details></li>
-<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check outside links.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check outside links.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li></ul></details></li>
-<li>Europe PMC full text, Acknowledgments — read in part; to check process and funding.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Europe PMC full text, Acknowledgments — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-preferences">Europe PMC full text, Acknowledgments</a></li></ul></details></li>
-<li>BMJ Rapid Recommendations — read in part; to explain maker and wording.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>BMJ Rapid Recommendations — read in part; to explain maker and wording.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-reader-maker">BMJ Rapid Recommendations</a></li></ul></details></li>
-<li>BMJ Best Practice, GRADE recommendations — read in part; to explain maker and wording.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>BMJ Best Practice, GRADE recommendations — read in part; to explain maker and wording.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-reader-strength">BMJ Best Practice, GRADE recommendations</a></li></ul></details></li></ul></details>
 
 ## What the records show
 
 <ul>
-<li>5 members with reported links in the published summary.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>5 members with reported links in the published summary.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li></ul></details></li>
 <li>0 members with links only in outside records.</li>
-<li>17 members without a link in the records read.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>17 members without a link in the records read.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-methods-chair">MAGIC v1.0, p. 26, guideline team</a></li>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li>
 <li><a href="#src-trainee">Archival PDF p. 8, Arnav Agarwal (COI summary continues on p. 9)</a></li></ul></details></li>
-<li>Finding no link for a member does not mean every record was checked.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>Finding no link for a member does not mean every record was checked.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
-<li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li></ul></details></li></ul><p>The reporting years are the period BMJ Rapid Recommendations asked members to disclose, not necessarily the three years before publication.</p><p>Reporting years for this recommendation: The archived summaries do not say when people completed their forms or which years they covered. A rule from another edition cannot establish those dates.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li></ul></details></li></ul><p>The reporting years are the period BMJ Rapid Recommendations asked members to disclose, not necessarily the three years before publication.</p><p>Reporting years for this recommendation: The archived summaries do not say when people completed their forms or which years they covered. A rule from another edition cannot establish those dates.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li></ul></details></p>
-<p>Direct links include personal fees from related-product companies, qualifying company founding or ownership roles, and roles running or funding evidence studies.</p><p>Indirect links include health-company fees about other products, workplace funding, unrelated company roles or roles without stakes, and related work such as society or research roles.</p><p>Form means individual interest form; payments are personal; counts describe recorded relationships.</p><table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Related companies and other payer counts</th><th scope="col">Outcome</th></tr></thead><tbody><tr id="link-A"><th scope="row">A</th><td>2</td><td>workplace funding</td><td>Published summary</td><td>2 companies, unrelated links</td><td>Indirect: the funding went to the workplace; AskRigor counts this undated declaration within reporting years; this link sets the step.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<p>Direct links include personal fees from related-product companies, qualifying company founding or ownership roles, and roles running or funding evidence studies.</p><p>Indirect links include health-company fees about other products, workplace funding, unrelated company roles or roles without stakes, and related work such as society or research roles.</p><p>Form means individual interest form; payments are personal; counts describe recorded relationships.</p><table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Companies and organizations</th><th scope="col">Outcome</th></tr></thead><tbody><tr id="link-A"><th scope="row">A</th><td>2</td><td>workplace funding</td><td>Published summary</td><td>2 companies, unrelated links</td><td>Indirect: the funding went to the workplace; AskRigor counts this undated declaration within reporting years; this link sets the step.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li>
-<li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li></ul></details></td></tr><tr id="link-B"><th scope="row">B</th><td>1</td><td>study authorship</td><td>Published summary</td><td>1 non-company payer</td><td>Not counted: this link falls outside the reporting years.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li></ul></details></td></tr><tr id="link-B"><th scope="row">B</th><td>1</td><td>study authorship</td><td>Published summary</td><td>1 non-company organization</td><td>Not counted: this link falls outside the reporting years.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less-author">PubMed 24988555, author list</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
-<li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li></ul></details></td></tr><tr id="link-C"><th scope="row">C</th><td>1</td><td>earlier role, direction unestablished</td><td>Published summary</td><td>1 record, payer unnamed</td><td>Not counted: this link falls outside the reporting years.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li></ul></details></td></tr><tr id="link-D"><th scope="row">D</th><td>1</td><td>payments</td><td>Register</td><td>1 payer, product unknown</td><td>Not placed: the form date is missing, obscuring its reporting period.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li></ul></details></td></tr><tr id="link-C"><th scope="row">C</th><td>1</td><td>earlier role, direction unestablished</td><td>Published summary</td><td>1 record, organization unnamed</td><td>Not counted: this link falls outside the reporting years.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li></ul></details></td></tr><tr id="link-D"><th scope="row">D</th><td>1</td><td>payments</td><td>Register</td><td>1 payer, product unknown</td><td>Not placed: the form date is missing, so this record cannot be matched to reporting years.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></td></tr><tr id="link-E"><th scope="row">E</th><td>1</td><td>payments</td><td>Published summary</td><td>1 company, unrelated products</td><td>Indirect: the health-company payment concerns another subject; AskRigor counts this undated declaration within reporting years; this link sets the step.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></td></tr><tr id="link-E"><th scope="row">E</th><td>1</td><td>payments</td><td>Published summary</td><td>1 company, unrelated products</td><td>Indirect: the health-company payment concerns another subject; AskRigor counts this undated declaration within reporting years; this link sets the step.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></td></tr></tbody></table><p>A member can appear in several rows; the tally counts each once.</p>
 
 
 ## Panel discussion and decision
 
 <ul>
-<li>Discussion (22 listed members): 22 with participation unknown.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Discussion (22 listed members): 22 with participation unknown.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-methods-chair">MAGIC v1.0, p. 26, guideline team</a></li>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li>
 <li><a href="#src-trainee">Archival PDF p. 8, Arnav Agarwal (COI summary continues on p. 9)</a></li>
 <li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li></ul></details></li>
-<li>Decision (22 listed members): 22 with decision participation unknown.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Decision (22 listed members): 22 with decision participation unknown.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-methods-chair">MAGIC v1.0, p. 26, guideline team</a></li>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li>
@@ -199,15 +201,15 @@
 ## What could not be checked
 
 <p><strong>BMJ Rapid Recommendations’s published records do not say:</strong></p><ul>
-<li>every payment date or reporting period<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>every payment date or reporting period<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
 <li><a href="#src-funder">p. 8, Funding</a></li></ul></details></li>
-<li>who reviewed the advice from outside or what objections they raised<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>who reviewed the advice from outside or what objections they raised<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li></ul></details></li></ul><p><strong>AskRigor did not obtain or check:</strong></p><ul>
-<li>individual attendance records, exact form dates, all register records, study roles or funder benefit<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li>individual attendance records, exact form dates, all register records, study roles or funder benefit<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
@@ -216,25 +218,25 @@
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li></ul></details></li>
-<li>dates and reporting years for all 22 members’ forms<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>dates and reporting years for all 22 members’ forms<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-patient">Archive PDF p. 8, Gunderson</a></li></ul></details></li>
-<li>who attended or stepped aside for this decision<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>who attended or stepped aside for this decision<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>the publisher’s responses page<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>the publisher’s responses page<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-responses">Publisher rapid responses; plain fetch refused</a></li>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li></ul></details></li>
-<li>a new search or timetable after the first edition<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>a new search or timetable after the first edition<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li>
 <li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li></ul></details></li></ul>
 
 ## What would change the result
 
 <ul>
-<li>What would move it to step 1: A record establishing a direct link for a panel leader, a funder that stands to gain, or more than half of the members who decided. See row D. Unresolved gaps may also matter.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
+<li>What would move it to step 1: A record establishing a direct link for a panel leader, a funder that stands to gain, or more than half of the members who decided. See row D. Unresolved gaps may also matter.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
@@ -244,7 +246,7 @@
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li></ul></details></li>
-<li>What would move it to step 2: Records establishing a direct link for a member who joined the discussion or decision. See row D. Unresolved gaps may also matter.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
+<li>What would move it to step 2: Records establishing a direct link for a member who joined the discussion or decision. See row D. Unresolved gaps may also matter.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
@@ -254,13 +256,13 @@
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li></ul></details></li>
-<li>Step 3: present result.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Step 3: present result.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></li>
-<li>What would move it to step 4: Complete records, no qualifying funder link, and proof that every member with a qualifying link stayed out of both the discussion and the decision; none may be a leader. See rows A, D, and E. Unresolved gaps may also matter.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
+<li>What would move it to step 4: Complete records, no qualifying funder link, and proof that every member with a qualifying link stayed out of both the discussion and the decision; none may be a leader. See rows A, D, and E. Unresolved gaps may also matter.<details class="guideline-sources"><summary>Source references (11)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li>
 <li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li>
@@ -272,7 +274,7 @@
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li></ul></details></li>
-<li>What would move it to step 5: Complete records establishing that no member or funder had a qualifying link. See rows A, D, and E. Unresolved gaps may also matter.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
+<li>What would move it to step 5: Complete records establishing that no member or funder had a qualifying link. See rows A, D, and E. Unresolved gaps may also matter.<details class="guideline-sources"><summary>Source references (11)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li>
 <li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li>
@@ -287,8 +289,8 @@
 
 ## The 12 checks
 
-<p>The 12 checks do not determine the step: two concern member links, ten the making and reporting of advice.</p><ol class="guideline-checks"><li><strong>Not true</strong> — The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. A personal payment from a health company counts under the undated-declaration rule: row E.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — The panel was free of members with a role running or funding a study used as direct evidence for this recommendation. The form and the published study listing show that a member helped write the study. AskRigor could not verify that a panel member directed or ran the trial. It could not check every other study for links to the panel.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<p>The 12 checks do not determine the step: two concern member links, ten the making and reporting of advice.</p><ol class="guideline-checks"><li><strong>Not true</strong> — The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. A personal payment from a health company counts under the undated-declaration rule: row E.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — The panel was free of members with a role running or funding a study used as direct evidence for this recommendation. The form and the published study listing show that a member helped write the study. AskRigor could not verify that a panel member directed or ran the trial. It could not check every other study for links to the panel.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li>
@@ -296,70 +298,70 @@
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
-<li><a href="#src-funder">p. 8, Funding</a></li></ul></details></li><li><strong>True</strong> — The guideline says who the advice is for and which choices the panel compared. The edition names chronic radicular pain (long-lasting pain from a spinal nerve root) and the specific epidural procedure. The […] in the quotation marks where a separate procedure on the dorsal nerve root was left out.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-funder">p. 8, Funding</a></li></ul></details></li><li><strong>True</strong> — The guideline says who the advice is for and which choices the panel compared. The edition names chronic radicular pain (long-lasting pain from a spinal nerve root) and the specific epidural procedure. The […] in the quotation marks where a separate procedure on the dorsal nerve root was left out.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li>
-<li><a href="#src-population">p. 3, scope and population</a></li></ul></details></li><li><strong>True</strong> — It explains how and when the panel looked for studies. The reviewers searched five databases, stated which trials they could include and had the review done twice. They analysed pain centred in the spine separately from pain coming from a spinal nerve.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li></ul></details></li><li><strong>True</strong> — It weighs benefits, harms and what the choices demand of patients. The panel discusses pain relief, harms, uncertainty, travel and repeat procedures.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-population">p. 3, scope and population</a></li></ul></details></li><li><strong>True</strong> — It explains how and when the panel looked for studies. The reviewers searched five databases, stated which trials they could include and had the review done twice. They analysed pain centred in the spine separately from pain coming from a spinal nerve.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li></ul></details></li><li><strong>True</strong> — It weighs benefits, harms and what the choices demand of patients. The panel discusses pain relief, harms, uncertainty, travel and repeat procedures.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-balance">p. 6, Understanding the recommendations</a></li>
-<li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li></ul></details></li><li><strong>True</strong> — It says how sure the panel is of the evidence and how strongly it advises. The panel reports the strength of its advice separately from how sure it is of the evidence. It explains how the burdens patients face repeatedly affected its strong advice despite the limited evidence.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li></ul></details></li><li><strong>True</strong> — It says how sure the panel is of the evidence and how strongly it advises. The panel reports the strength of its advice separately from how sure it is of the evidence. It explains how the burdens patients face repeatedly affected its strong advice despite the limited evidence.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li>
 <li><a href="#src-balance">p. 6, Understanding the recommendations</a></li>
-<li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li></ul></details></li><li><strong>True</strong> — It explains how patients’ priorities shaped the advice. Four patient partners helped choose outcomes. The panel also considered a patient preference study that included corticosteroid injections.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li></ul></details></li><li><strong>True</strong> — It explains how patients’ priorities shaped the advice. Four patient partners helped choose outcomes. The panel also considered a patient preference study that included corticosteroid injections.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-value">p. 4, Patient and public involvement</a></li>
 <li><a href="#src-pref-used">p. 5, Patient values and preferences, reference 47</a></li>
-<li><a href="#src-preferences">Europe PMC full text, Acknowledgments</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — It publishes the money links each panel member reported. The forms name people and distinguish payments to them from payments to their institutions. AskRigor could not establish the dates and years covered for all 22.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-preferences">Europe PMC full text, Acknowledgments</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — It publishes the money links each panel member reported. The forms name people and distinguish payments to them from payments to their institutions. AskRigor could not establish the dates and years covered for all 22.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
-<li><a href="#src-patient">Archive PDF p. 8, Gunderson</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — It says who could vote and who stepped aside from this decision. The guideline says how much agreement the panel needed. AskRigor could not find a list of who attended or stepped aside for this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-patient">Archive PDF p. 8, Gunderson</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — It says who could vote and who stepped aside from this decision. The guideline says how much agreement the panel needed. AskRigor could not find a list of who attended or stepped aside for this decision.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li><li><strong>True</strong> — It names the funder and shows that the funder did not shape the advice. Both conditions must be met for this check. The project names its sponsor and says it had no role in running the study, analysing the results, reviewing the paper or deciding to publish.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li><li><strong>True</strong> — It names the funder and shows that the funder did not shape the advice. Both conditions must be met for this check. The project names its sponsor and says it had no role in running the study, analysing the results, reviewing the paper or deciding to publish.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-funder">p. 8, Funding</a></li>
-<li><a href="#src-nma-fund">BMJ e079971, p. 13, Funding</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — It shows how people outside the panel reviewed the advice and how disagreements were handled. The publisher’s responses page was not reached. The source for the voting rule does not identify outside reviewers or objections.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-nma-fund">BMJ e079971, p. 13, Funding</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — It shows how people outside the panel reviewed the advice and how disagreements were handled. The publisher’s responses page was not reached. The source for the voting rule does not identify outside reviewers or objections.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-responses">Publisher rapid responses; plain fetch refused</a></li>
-<li><a href="#src-vote">p. 4, How the recommendations were created</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — It gives a plan for keeping the advice up to date. AskRigor found when the review ended. It could not confirm a new search or a timetable from the publisher after the first edition.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-vote">p. 4, How the recommendations were created</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — It gives a plan for keeping the advice up to date. AskRigor found when the review ended. It could not confirm a new search or a timetable from the publisher after the first edition.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li>
 <li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li></ul></details></li></ol>
 
 <details><summary>More detail</summary>
-<section><h3>What the guideline says</h3><p>BMJ Rapid Recommendations advises against epidural injections [injections into the space around the spinal nerves] of a local anaesthetic [numbing medicine], a steroid [medicine that reduces inflammation], or both together.</p><blockquote>We recommend against: […] epidural injection of local anaesthetic, steroids, or their combination.</blockquote><details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<section><h3>What the guideline says</h3><p>BMJ Rapid Recommendations advises against epidural injections [injections into the space around the spinal nerves] of a local anaesthetic [numbing medicine], a steroid [medicine that reduces inflammation], or both together.</p><blockquote>We recommend against: […] epidural injection of local anaesthetic, steroids, or their combination.</blockquote><details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li>
 <li><a href="#src-population">p. 3, scope and population</a></li>
 <li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li></ul></details>
-</section><section><h3>What did AskRigor check?</h3><p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A personal ownership stake in a health company also counts for the first check. A missing record does not show that no one was paid.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision, unless a dated record, the statement’s own window, or a mandatory register covering the member and that link throughout the reporting years clears it. A link found only in an outside record needs evidence that it existed during those years; even a dated register payment remains unplaced when the reporting years are unknown. A role that has a date or is known only from outside records needs evidence of that same overlap. A role running or funding a study used as direct evidence is checked separately: it must not begin after the decision.</p><p>Broadcast and social media are not searched.</p><p>Reporting years for this recommendation: The archived summaries do not say when people completed their forms or which years they covered. A rule from another edition cannot establish those dates.</p><details class="guideline-sources"><summary>Sources (4)</summary><ul>
+</section><section><h3>What did AskRigor check?</h3><p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A personal ownership stake in a health company also counts for the first check. A missing record does not show that no one was paid.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision, unless a dated record, the statement’s own window, or a mandatory register covering the member and that link throughout the reporting years clears it. A link found only in an outside record needs evidence that it existed during those years; even a dated register payment remains unplaced when the reporting years are unknown. A role that has a date or is known only from outside records needs evidence of that same overlap. A role running or funding a study used as direct evidence is checked separately: it must not begin after the decision.</p><p>Broadcast and social media are not searched.</p><p>Reporting years for this recommendation: The archived summaries do not say when people completed their forms or which years they covered. A rule from another edition cannot establish those dates.</p><details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li></ul></details></section><section><h3>Earlier positions</h3><ul>
-<li>0 members with an established earlier position; 1 member has an earlier role or text on record but its direction on this exact advice was not established. No leader with an established earlier position.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>0 members with an established earlier position; 1 member has an earlier role or text on record but its direction on this exact advice was not established. No leader with an established earlier position.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li></ul></details></li>
-<li>Jason Friedrich — prior role or text recorded, direction on this exact advice not established. The disclosure lists a 2010 article about indications and risks of lumbar epidural steroid injections under previously published opinions. Its population alignment with this exact recommendation was not verified.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Jason Friedrich — prior role or text recorded, direction on this exact advice not established. The disclosure lists a 2010 article about indications and risks of lumbar epidural steroid injections under previously published opinions. Its population alignment with this exact recommendation was not verified.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li></ul></details></li>
 <li>Checked: No earlier-position checks recorded.</li>
-<li>Not checked: A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Not checked: A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-expert">p. 4, How the recommendations were created</a></li>
 <li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li></ul></details></li>
 <li>Not checked: Earlier issuing-body direction on this exact recommendation was not established.</li></ul></section><section><h3>Links the records show</h3><ul>
-<li>Other reported links related to this advice · outside the reporting years — one panel member. AHRQ funded the trial: Reported coauthor of a trial of epidural steroid injections for spinal stenosis. Leadership and operational responsibility for the trial could not be confirmed.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Other reported links related to this advice · outside the reporting years — one panel member. AHRQ funded the trial: Reported coauthor of a trial of epidural steroid injections for spinal stenosis. Leadership and operational responsibility for the trial could not be confirmed.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less-author">PubMed 24988555, author list</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li></ul></details></li>
-<li>Personal payments unrelated to this advice · from health companies · assumed within the reporting years (dates not published) — one panel member. Grünenthal: Conference travel, hotel costs and registration. The declaration reports sponsorship and describes the patch as unrelated to the article.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Personal payments unrelated to this advice · from health companies · assumed within the reporting years (dates not published) — one panel member. Grünenthal: Conference travel, hotel costs and registration. The declaration reports sponsorship and describes the patch as unrelated to the article.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></li>
-<li>Workplace funding or support unrelated to this advice · assumed within the reporting years (dates not published) — one panel leader and one panel member. PIPRA AG and CADTH: The disclosure identifies institutional contract research and specifically describes PIPRA’s postoperative delirium model. Pfizer Global Medical Grants: Unrestricted support for basic research, attributed to the institution. The form reports no personal payment and describes the research as unrelated to the article.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Workplace funding or support unrelated to this advice · assumed within the reporting years (dates not published) — one panel leader and one panel member. PIPRA AG and CADTH: The disclosure identifies institutional contract research and specifically describes PIPRA’s postoperative delirium model. Pfizer Global Medical Grants: Unrestricted support for basic research, attributed to the institution. The form reports no personal payment and describes the research as unrelated to the article.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li></ul></details></li>
 <li>The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group.</li>
-<li>Guideline funder: Chronic Pain Centre of Excellence for Canadian Veterans. The statement excludes sponsor control over conduct, analysis, writing, review and submission. Commercial interest in the procedure was not established.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-funder">p. 8, Funding</a></li></ul></details></li></ul><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p></section><section><h3>What could not be checked</h3><ul>
-<li>Not published by the guideline maker: The public summaries do not give payment dates or reporting periods for everyone.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Guideline funder: Chronic Pain Centre of Excellence for Canadian Veterans. The statement excludes sponsor control over conduct, analysis, writing, review and submission. Commercial interest in the procedure was not established.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-funder">p. 8, Funding</a></li></ul></details></li></ul><p>A recorded link is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p></section><section><h3>What could not be checked</h3><ul>
+<li>Not published by the guideline maker: The public summaries do not give payment dates or reporting periods for everyone.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
 <li><a href="#src-funder">p. 8, Funding</a></li></ul></details></li>
-<li>Not checked by AskRigor or could not be opened: AskRigor did not obtain individual participation records or exact form dates, cover every payment register or verify all study roles or funder benefit.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li>Not checked by AskRigor or could not be opened: AskRigor did not obtain individual participation records or exact form dates, cover every payment register or verify all study roles or funder benefit.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
@@ -368,29 +370,29 @@
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li></ul></details></li>
-<li>Not checked by AskRigor or could not be opened: The forms name people and distinguish payments to them from payments to their institutions. AskRigor could not establish the dates and years covered for all 22.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Not checked by AskRigor or could not be opened: The forms name people and distinguish payments to them from payments to their institutions. AskRigor could not establish the dates and years covered for all 22.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-patient">Archive PDF p. 8, Gunderson</a></li></ul></details></li>
-<li>Not checked by AskRigor or could not be opened: The guideline says how much agreement the panel needed. AskRigor could not find a list of who attended or stepped aside for this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Not checked by AskRigor or could not be opened: The guideline says how much agreement the panel needed. AskRigor could not find a list of who attended or stepped aside for this decision.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>Not published by the guideline maker: The source for the voting rule does not identify outside reviewers or objections.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Not published by the guideline maker: The source for the voting rule does not identify outside reviewers or objections.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li></ul></details></li>
-<li>Not checked by AskRigor or could not be opened: The publisher’s responses page was not reached.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Not checked by AskRigor or could not be opened: The publisher’s responses page was not reached.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-responses">Publisher rapid responses; plain fetch refused</a></li>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li></ul></details></li>
-<li>Not checked by AskRigor or could not be opened: AskRigor found when the review ended. It could not confirm a new search or a timetable from the publisher after the first edition.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Not checked by AskRigor or could not be opened: AskRigor found when the review ended. It could not confirm a new search or a timetable from the publisher after the first edition.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li>
 <li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li></ul></details></li>
-<li>The records checked do not establish direct or indirect benefit for Chronic Pain Centre of Excellence for Canadian Veterans.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The records checked do not establish direct or indirect benefit for Chronic Pain Centre of Excellence for Canadian Veterans.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-funder">p. 8, Funding</a></li></ul></details></li>
-<li>The records list other reported links and personal payments for one panel member but do not establish whether they relate to this advice.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>The records list other reported links and personal payments for one panel member but do not establish whether they relate to this advice.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>Incomplete evidence about payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
+<li>Incomplete evidence about payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
@@ -400,26 +402,26 @@
 <li><a href="#src-expert">p. 4, How the recommendations were created</a></li>
 <li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li>
 <li><a href="#src-funder">p. 8, Funding</a></li></ul></details></li>
-<li>Decision participation: The guideline says how much agreement the panel needed. AskRigor could not find a list of who attended or stepped aside for this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Decision participation: The guideline says how much agreement the panel needed. AskRigor could not find a list of who attended or stepped aside for this decision.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean a personal payment from a health company related to the advice, a qualifying company founding or ownership link, or helping run or fund a study the panel used as direct evidence. Earlier positions are shown on their own line. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-3">Step 3 · Indirect link involving a member or funder</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote.</li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment. <strong class="step-3">This recommendation’s step</strong></li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>3 panel members have an indirect link. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Indirect links: 3 people; 3 count for this step because they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><p><strong>Assumptions for this step</strong></p><ul>
-<li>Behnam Sadeghirad — PIPRA AG and CADTH: counted because the dates were not published.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Behnam Sadeghirad — PIPRA AG and CADTH: counted because the dates were not published.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li></ul></details></li>
-<li>Stéphane Genevay — Pfizer Global Medical Grants: counted because the dates were not published.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Stéphane Genevay — Pfizer Global Medical Grants: counted because the dates were not published.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li></ul></details></li>
-<li>Hilde Verbeke — Grünenthal: counted because the dates were not published.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Hilde Verbeke — Grünenthal: counted because the dates were not published.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></li>
-<li>Without those links: Link found, not placed, these links would remain recorded but could not set a step on the available evidence: Behnam Sadeghirad — PIPRA AG and CADTH; Stéphane Genevay — Pfizer Global Medical Grants; Jason Friedrich — MML US, Inc.; Hilde Verbeke — Grünenthal.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Without those links: Link found, not placed, these links would remain recorded but could not set a step on the available evidence: Behnam Sadeghirad — PIPRA AG and CADTH; Stéphane Genevay — Pfizer Global Medical Grants; Jason Friedrich — MML US, Inc.; Hilde Verbeke — Grünenthal.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul><details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul><details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li>
-<li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details><p><strong>The gaps leave open worse steps 1, 2.</strong></p><details class="guideline-sources"><summary>Sources (13)</summary><ul>
+<li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details><p><strong>The gaps leave open worse steps 1, 2.</strong></p><details class="guideline-sources"><summary>Source references (13)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
@@ -433,23 +435,23 @@
 <li><a href="#src-responses">Publisher rapid responses; plain fetch refused</a></li>
 <li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li>
 <li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li></ul></details></section><section><h3>Whose links explain this step?</h3><p>3 panel members.</p><ul>
-<li><strong>Behnam Sadeghirad</strong> — Methodologist (research methods expert). The record lists a link to PIPRA AG and CADTH: The disclosure identifies institutional contract research and specifically describes PIPRA’s postoperative delirium model. The member declared this link. The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Behnam Sadeghirad</strong> — Methodologist (research methods expert). The record lists a link to PIPRA AG and CADTH: The disclosure identifies institutional contract research and specifically describes PIPRA’s postoperative delirium model. The member declared this link. The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li><strong>Stéphane Genevay</strong> — Clinical expert, clinical co-chair. The record lists a link to Pfizer Global Medical Grants: Unrestricted support for basic research, attributed to the institution. The form reports no personal payment and describes the research as unrelated to the article. The member declared this link. The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><strong>Stéphane Genevay</strong> — Clinical expert, clinical co-chair. The record lists a link to Pfizer Global Medical Grants: Unrestricted support for basic research, attributed to the institution. The form reports no personal payment and describes the research as unrelated to the article. The member declared this link. The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li></ul></details></li>
-<li><strong>Hilde Verbeke</strong> — Panel member with experience treating patients. The record lists a link to Grünenthal: Conference travel, hotel costs and registration. The declaration reports sponsorship and describes the patch as unrelated to the article. The member declared this link. The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Hilde Verbeke</strong> — Panel member with experience treating patients. The record lists a link to Grünenthal: Conference travel, hotel costs and registration. The declaration reports sponsorship and describes the patch as unrelated to the article. The member declared this link. The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p></section><section><h3>12 checks on how the advice was made</h3><p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 6 are true and 1 is not true. For 5, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
-<li><strong>Not true</strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</em> The records identify at least one personal payment from Grünenthal. Its dates were not published; it is assumed to fall within the reporting years.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul><p>A recorded link is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p></section><section><h3>12 checks on how the advice was made</h3><p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 6 are true and 1 is not true. For 5, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
+<li><strong>Not true</strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</em> The records identify at least one personal payment from Grünenthal. Its dates were not published; it is assumed to fall within the reporting years.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details><p><strong>Assumptions for the first check</strong></p><ul>
-<li>Hilde Verbeke — Grünenthal: counted because the dates were not published.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Hilde Verbeke — Grünenthal: counted because the dates were not published.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></li>
-<li>Without those links, the first check would answer Can&#39;t tell from the records checked: the remaining records do not establish whether the whole panel was free of such payments or stakes during the reporting years.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Without those links, the first check would answer Can&#39;t tell from the records checked: the remaining records do not establish whether the whole panel was free of such payments or stakes during the reporting years.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></li></ul></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> The form and the published study listing show that a member helped write the study. AskRigor could not verify that a panel member directed or ran the trial. It could not check every other study for links to the panel. AskRigor’s checking: individual attendance records, exact form dates, all register records, study roles or funder benefit.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> The form and the published study listing show that a member helped write the study. AskRigor could not verify that a panel member directed or ran the trial. It could not check every other study for links to the panel. AskRigor’s checking: individual attendance records, exact form dates, all register records, study roles or funder benefit.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li>
@@ -458,297 +460,297 @@
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
 <li><a href="#src-funder">p. 8, Funding</a></li></ul></details></li>
-<li><strong>True</strong> — <em>The guideline says who the advice is for and which choices the panel compared.</em> The edition names chronic radicular pain (long-lasting pain from a spinal nerve root) and the specific epidural procedure. The […] in the quotation marks where a separate procedure on the dorsal nerve root was left out.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>True</strong> — <em>The guideline says who the advice is for and which choices the panel compared.</em> The edition names chronic radicular pain (long-lasting pain from a spinal nerve root) and the specific epidural procedure. The […] in the quotation marks where a separate procedure on the dorsal nerve root was left out.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li>
 <li><a href="#src-population">p. 3, scope and population</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It explains how and when the panel looked for studies.</em> The reviewers searched five databases, stated which trials they could include and had the review done twice. They analysed pain centred in the spine separately from pain coming from a spinal nerve.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>True</strong> — <em>It explains how and when the panel looked for studies.</em> The reviewers searched five databases, stated which trials they could include and had the review done twice. They analysed pain centred in the spine separately from pain coming from a spinal nerve.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It weighs benefits, harms and what the choices demand of patients.</em> The panel discusses pain relief, harms, uncertainty, travel and repeat procedures.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>True</strong> — <em>It weighs benefits, harms and what the choices demand of patients.</em> The panel discusses pain relief, harms, uncertainty, travel and repeat procedures.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-balance">p. 6, Understanding the recommendations</a></li>
 <li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It says how sure the panel is of the evidence and how strongly it advises.</em> The panel reports the strength of its advice separately from how sure it is of the evidence. It explains how the burdens patients face repeatedly affected its strong advice despite the limited evidence.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><strong>True</strong> — <em>It says how sure the panel is of the evidence and how strongly it advises.</em> The panel reports the strength of its advice separately from how sure it is of the evidence. It explains how the burdens patients face repeatedly affected its strong advice despite the limited evidence.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li>
 <li><a href="#src-balance">p. 6, Understanding the recommendations</a></li>
 <li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It explains how patients’ priorities shaped the advice.</em> Four patient partners helped choose outcomes. The panel also considered a patient preference study that included corticosteroid injections.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><strong>True</strong> — <em>It explains how patients’ priorities shaped the advice.</em> Four patient partners helped choose outcomes. The panel also considered a patient preference study that included corticosteroid injections.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-value">p. 4, Patient and public involvement</a></li>
 <li><a href="#src-pref-used">p. 5, Patient values and preferences, reference 47</a></li>
 <li><a href="#src-preferences">Europe PMC full text, Acknowledgments</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It publishes the money links each panel member reported.</em> The forms name people and distinguish payments to them from payments to their institutions. AskRigor could not establish the dates and years covered for all 22. AskRigor’s checking: dates and reporting years for all 22 members’ forms.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It publishes the money links each panel member reported.</em> The forms name people and distinguish payments to them from payments to their institutions. AskRigor could not establish the dates and years covered for all 22. AskRigor’s checking: dates and reporting years for all 22 members’ forms.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-patient">Archive PDF p. 8, Gunderson</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The guideline says how much agreement the panel needed. AskRigor could not find a list of who attended or stepped aside for this decision. AskRigor’s checking: who attended or stepped aside for this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The guideline says how much agreement the panel needed. AskRigor could not find a list of who attended or stepped aside for this decision. AskRigor’s checking: who attended or stepped aside for this decision.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> Both conditions must be met for this check. The project names its sponsor and says it had no role in running the study, analysing the results, reviewing the paper or deciding to publish.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>True</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> Both conditions must be met for this check. The project names its sponsor and says it had no role in running the study, analysing the results, reviewing the paper or deciding to publish.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-funder">p. 8, Funding</a></li>
 <li><a href="#src-nma-fund">BMJ e079971, p. 13, Funding</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> The publisher’s responses page was not reached. The source for the voting rule does not identify outside reviewers or objections. BMJ Rapid Recommendations’s published records: who reviewed the advice from outside or what objections they raised; AskRigor’s checking: the publisher’s responses page.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> The publisher’s responses page was not reached. The source for the voting rule does not identify outside reviewers or objections. BMJ Rapid Recommendations’s published records: who reviewed the advice from outside or what objections they raised; AskRigor’s checking: the publisher’s responses page.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-responses">Publisher rapid responses; plain fetch refused</a></li>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It gives a plan for keeping the advice up to date.</em> AskRigor found when the review ended. It could not confirm a new search or a timetable from the publisher after the first edition. AskRigor’s checking: a new search or timetable after the first edition.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It gives a plan for keeping the advice up to date.</em> AskRigor found when the review ended. It could not confirm a new search or a timetable from the publisher after the first edition. AskRigor’s checking: a new search or timetable after the first edition.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li>
 <li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li></ul></details></li></ol></section>
-<section><h3>The full record</h3><section><h4>About this recommendation</h4><p>BMJ Rapid Recommendations · BMJ 388:e079970, MAGIC v1.0 · Published 19 February 2025 · International · English. Last search for studies: 24 January 2023 (systematic review of trials).</p><p>This covers adults with pain from spinal nerves lasting at least three months. It excludes cancer, infection and inflammatory joint disease [conditions that cause swollen or painful joints]. The panel advises strongly against the injections. Compared with a simulated injection, its confidence in the evidence for pain relief was moderate for a numbing medicine and a steroid together, and low for either alone.</p><p>Checked by AskRigor on 23 December 2026. Next check by 12 March 2027. </p><p><a href="https://s3.amazonaws.com/files.magicapp.org/guideline/eb7af789-0b9f-4bd2-89cc-d615b47d5d75/published_guideline_9722-1_0.pdf">Original guideline</a></p></section><section><h4>Every panel member and their reported links</h4><p>The public summaries do not give payment dates or a reporting period for everyone on the panel.</p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<section><h3>The full record</h3><section><h4>About this recommendation</h4><p>BMJ Rapid Recommendations · BMJ 388:e079970, MAGIC v1.0 · Published 19 February 2025 · International · English. Last search for studies: 24 January 2023 (systematic review of trials).</p><p>This covers adults with pain from spinal nerves lasting at least three months. It excludes cancer, infection and inflammatory joint disease [conditions that cause swollen or painful joints]. The panel advises strongly against the injections. Compared with a simulated injection, its confidence in the evidence for pain relief was moderate for a numbing medicine and a steroid together, and low for either alone.</p><p>Checked by AskRigor on 23 December 2026. Next check by 12 March 2027. </p><p><a href="https://s3.amazonaws.com/files.magicapp.org/guideline/eb7af789-0b9f-4bd2-89cc-d615b47d5d75/published_guideline_9722-1_0.pdf">Original guideline</a></p></section><section><h4>Every panel member and their reported links</h4><p>The public summaries do not give payment dates or a reporting period for everyone on the panel.</p><details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details>
 <p>A declaration entry can list several fees, grants or companies; it is not a count of actual payments. A register and a form can describe the same link.</p><p>The totals include listed payments to people and workplaces, including goods and research support. Only amounts given are added, separately for each currency.</p><p><strong>21 listed members share this participation record: Jasmeer Singh Virdee, Janet Gunderson, Gary Foster, Conrad Heegsma, Jason W Busse, Thomas Agoritsas, Gordon H Guyatt, Xiaoqin Wang, Behnam Sadeghirad, Per O Vandvik, Reed A C Siemieniuk, Stéphane Genevay, Christopher J Standaert, Kevin Carneiro, Jason Friedrich, Manuela Ferreira, Hilde Verbeke, Jens Ivar Brox, Hong Xiao, Matteo Coen, Caroline Samer.</strong></p>
 <ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-methods-chair">MAGIC v1.0, p. 26, guideline team</a></li>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li>
 <li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li></ul></details></li>
-<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-methods-chair">MAGIC v1.0, p. 26, guideline team</a></li>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li>
 <li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li></ul></details></li></ul><details><summary>Jasmeer Singh Virdee — Patient partner · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
-<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Janet Gunderson — Patient partner · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
-<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Gary Foster — Patient partner · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
-<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Conrad Heegsma — Patient partner · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
-<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Jason W Busse — Methodologist, methods co-chair, oversaw consensus (a research methods expert who helped lead that work and oversaw how the group reached agreement) · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
-<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-methods-chair">MAGIC v1.0, p. 26, guideline team</a></li>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li></ul></details></li>
-<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-methods-chair">MAGIC v1.0, p. 26, guideline team</a></li>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li></ul></details></li></ul></details><details><summary>Arnav Agarwal — Methodologist; methods trainee co-chair (a research methods expert who shared the lead while in training) · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-trainee">Archival PDF p. 8, Arnav Agarwal (COI summary continues on p. 9)</a></li></ul></details></li>
-<li>The appendix gives the trainee co-chair role. Recommendation-specific authority, attendance and withdrawal are not stated.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>The appendix gives the trainee co-chair role. Recommendation-specific authority, attendance and withdrawal are not stated.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-trainee">Archival PDF p. 8, Arnav Agarwal (COI summary continues on p. 9)</a></li></ul></details></li>
-<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-trainee">Archival PDF p. 8, Arnav Agarwal (COI summary continues on p. 9)</a></li></ul></details></li></ul></details><details><summary>Thomas Agoritsas — Methodologist, oversaw consensus (a research methods expert who oversaw how the group reached agreement) · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
-<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li></ul></details></li>
-<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li></ul></details></li></ul></details><details><summary>Gordon H Guyatt — Methodologist (research methods expert) · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
-<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Xiaoqin Wang — Methodologist (research methods expert) · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
-<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Behnam Sadeghirad — Methodologist (research methods expert) · declared links to PIPRA AG and CADTH · individual form not read in full · payment records not established as complete · 1 declaration entry listed · 1 record with amount unknown</summary><ul>
-<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>declared links to PIPRA AG and CADTH · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>declared links to PIPRA AG and CADTH · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>Behnam Sadeghirad — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: PIPRA AG and CADTH. Dates: Reported in 2025 edition; dates absent.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Behnam Sadeghirad — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: PIPRA AG and CADTH. Dates: Reported in 2025 edition; dates absent.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>The form says: “Contractual research: PIPRA AG and CADTH (PIPRA AG produce prediction model/app for post-operative delirium; PIPRA AG role: study design; data collection, access. CADTH: Canadian Agency For Drugs And Technologies In Health. no role.; no relation; yes to agreement to disseminate; no to author payments, yes to institutional payments).”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The form says: “Contractual research: PIPRA AG and CADTH (PIPRA AG produce prediction model/app for post-operative delirium; PIPRA AG role: study design; data collection, access. CADTH: Canadian Agency For Drugs And Technologies In Health. no role.; no relation; yes to agreement to disseminate; no to author payments, yes to institutional payments).”<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li></ul></details></li>
-<li>The disclosure identifies institutional contract research and specifically describes PIPRA’s postoperative delirium model.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The disclosure identifies institutional contract research and specifically describes PIPRA’s postoperative delirium model.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li></ul></details></li>
-<li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Amount unknown<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li></ul></details></li>
-<li>About the same illness or treatment: No. Within the reporting period: Assumed yes (dates not published). AskRigor checked: The published form.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>About the same illness or treatment: No. Within the reporting period: Assumed yes (dates not published). AskRigor checked: The published form.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li></ul></details></li>
-<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li></ul></details></li>
-<li>Counted because the dates were not published.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Counted because the dates were not published.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li></ul></details></li></ul></details><details><summary>Per O Vandvik — Methodologist (research methods expert) · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
-<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Reed A C Siemieniuk — Methodologist (research methods expert) · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
-<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Stéphane Genevay — Clinical expert, clinical co-chair · declared links to Pfizer Global Medical Grants · individual form not read in full · payment records not established as complete · 1 declaration entry listed · 1 record with amount unknown</summary><ul>
-<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li></ul></details></li>
-<li>declared links to Pfizer Global Medical Grants · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>declared links to Pfizer Global Medical Grants · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li></ul></details></li>
-<li>Stéphane Genevay — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Pfizer Global Medical Grants. Dates: Reported in 2025 edition; payment dates not supplied.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Stéphane Genevay — paid to the person&#39;s workplace or research organisation (for example for a study the person runs). Company, organisation or study: Pfizer Global Medical Grants. Dates: Reported in 2025 edition; payment dates not supplied.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li></ul></details></li>
-<li>The form says: “Grants: Pfizer Global Medical Grants (Unrestricted funding for scientific research. The organization has no role in study design, data collection, access, analysis or interpretation, writing of the report or decision to publish; relation to article - There is no link. In addition The grant is for a basic science research, not related to any drug; no agreement to disseminate; no author payments; YES to institutional payments)”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The form says: “Grants: Pfizer Global Medical Grants (Unrestricted funding for scientific research. The organization has no role in study design, data collection, access, analysis or interpretation, writing of the report or decision to publish; relation to article - There is no link. In addition The grant is for a basic science research, not related to any drug; no agreement to disseminate; no author payments; YES to institutional payments)”<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li></ul></details></li>
-<li>Unrestricted support for basic research, attributed to the institution. The form reports no personal payment and describes the research as unrelated to the article.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Unrestricted support for basic research, attributed to the institution. The form reports no personal payment and describes the research as unrelated to the article.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li></ul></details></li>
-<li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Amount unknown<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li></ul></details></li>
-<li>About the same illness or treatment: No. Within the reporting period: Assumed yes (dates not published). AskRigor checked: The published form.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>About the same illness or treatment: No. Within the reporting period: Assumed yes (dates not published). AskRigor checked: The published form.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li></ul></details></li>
-<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li></ul></details></li>
-<li>Counted because the dates were not published.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Counted because the dates were not published.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li></ul></details></li></ul></details><details><summary>Christopher J Standaert — Clinical expert · declared links to AHRQ funded the trial · individual form not read in full · payment records not established as complete</summary><ul>
-<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>declared links to AHRQ funded the trial · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>declared links to AHRQ funded the trial · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less-author">PubMed 24988555, author list</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>Identity match: The member’s own form describes coauthoring the randomized epidural steroid injection trial for spinal stenosis; the trial’s PubMed author list names Christopher Standaert.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Identity match: The member’s own form describes coauthoring the randomized epidural steroid injection trial for spinal stenosis; the trial’s PubMed author list names Christopher Standaert.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-less-author">PubMed 24988555, author list</a></li></ul></details></li>
-<li>Christopher J Standaert — other link to the subject. Company, organisation or study: AHRQ funded the trial. Dates: Trial report 3 July 2014.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Christopher J Standaert — other link to the subject. Company, organisation or study: AHRQ funded the trial. Dates: Trial report 3 July 2014.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less-author">PubMed 24988555, author list</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>The form says: “i was a co-author on a randomized controlled trial on the use of epidural steroid injections for spinal stenosis and have several publications related to the study.”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The form says: “i was a co-author on a randomized controlled trial on the use of epidural steroid injections for spinal stenosis and have several publications related to the study.”<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li></ul></details></li>
-<li>Reported coauthor of a trial of epidural steroid injections for spinal stenosis. Leadership and operational responsibility for the trial could not be confirmed.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Reported coauthor of a trial of epidural steroid injections for spinal stenosis. Leadership and operational responsibility for the trial could not be confirmed.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less-author">PubMed 24988555, author list</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li></ul></details></li>
-<li>About the same illness or treatment: Yes. Within the reporting period: No. AskRigor checked: The published form and the study summary listed in an index.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>About the same illness or treatment: Yes. Within the reporting period: No. AskRigor checked: The published form and the study summary listed in an index.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less-author">PubMed 24988555, author list</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li></ul></details></li>
-<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less-author">PubMed 24988555, author list</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li></ul></details></li></ul></details><details><summary>Kevin Carneiro — Clinical expert · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
-<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Jason Friedrich — Clinical expert · declared links to No payer identified for the cited article · individual form not read in full · payment records not established as complete · 2 register payment records listed · USD 291.23 (US Dollar) total of 2 records</summary><ul>
-<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>declared links to No payer identified for the cited article · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>declared links to No payer identified for the cited article · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>Identity match: The panel lists this member as a physiatrist; CMS lists physical medicine and rehabilitation (sports medicine).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Identity match: The panel lists this member as a physiatrist; CMS lists physical medicine and rehabilitation (sports medicine).<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li></ul></details></li>
-<li>Jason Friedrich — had already spoken or written about this in public. Company, organisation or study: No payer identified for the cited article. Dates: 2010.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Jason Friedrich — had already spoken or written about this in public. Company, organisation or study: No payer identified for the cited article. Dates: 2010.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>The form says: “Lumbar Epidural Steroid Injections: Indications, Contraindications, Risks, and Benefits. Current Sports Medicine Reports. 2010; 9(1):43-9. PMID: 20071921”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The form says: “Lumbar Epidural Steroid Injections: Indications, Contraindications, Risks, and Benefits. Current Sports Medicine Reports. 2010; 9(1):43-9. PMID: 20071921”<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li></ul></details></li>
-<li>The disclosure lists a 2010 article about indications and risks of lumbar epidural steroid injections under previously published opinions. Its population alignment with this exact recommendation was not verified.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The disclosure lists a 2010 article about indications and risks of lumbar epidural steroid injections under previously published opinions. Its population alignment with this exact recommendation was not verified.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li></ul></details></li>
-<li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. AskRigor checked: The published form.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. AskRigor checked: The published form.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li></ul></details></li>
-<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li></ul></details></li></ul><p>MML US, Inc. — year not stated: 2 register payment records listed · USD 291.23 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li></ul></details></li></ul><p>MML US, Inc. — year not stated: 2 register payment records listed · USD 291.23 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Jason Friedrich — paid to the person (money, travel, meals or gifts). Company, organisation or study: MML US, Inc.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Jason Friedrich — paid to the person (money, travel, meals or gifts). Company, organisation or study: MML US, Inc.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>AskRigor’s entry: “CMS Open Payments (the US government register of payments from health companies) lists two food-and-beverage transfers for ReActiv8 ($113.77 and $177.46). The register names the rehabilitation specialty and Aurora. Its pain-management category alone does not establish relevance to this radicular intervention.”<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>AskRigor’s entry: “CMS Open Payments (the US government register of payments from health companies) lists two food-and-beverage transfers for ReActiv8 ($113.77 and $177.46). The register names the rehabilitation specialty and Aurora. Its pain-management category alone does not establish relevance to this radicular intervention.”<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>19 April 2022 · USD 113.77<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>19 April 2022 · USD 113.77<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>13 October 2022 · USD 177.46<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>13 October 2022 · USD 177.46<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Can&#39;t tell. AskRigor checked: CMS Open Payments and the author’s public form.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Can&#39;t tell. AskRigor checked: CMS Open Payments and the author’s public form.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Record origin: register.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details></details><details><summary>Manuela Ferreira — Clinical expert · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
-<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Hilde Verbeke — Clinical expert · declared links to Grünenthal · individual form not read in full · payment records not established as complete · 1 declaration entry listed · 1 record with amount unknown</summary><ul>
-<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>declared links to Grünenthal · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>declared links to Grünenthal · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>Hilde Verbeke — paid to the person (money, travel, meals or gifts). Company, organisation or study: Grünenthal. Dates: Reported in 2025 edition; dates absent.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Hilde Verbeke — paid to the person (money, travel, meals or gifts). Company, organisation or study: Grünenthal. Dates: Reported in 2025 edition; dates absent.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>The form says: “Travel/accommodations/meeting expenses: Sponsored travel (EFIC) / hotel costs (EFIC) / payment for registration (ESRA) - Grünenthal (produce patch to relief pain; no relation to article; no agreement to disseminate; no author or institutional payments)”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The form says: “Travel/accommodations/meeting expenses: Sponsored travel (EFIC) / hotel costs (EFIC) / payment for registration (ESRA) - Grünenthal (produce patch to relief pain; no relation to article; no agreement to disseminate; no author or institutional payments)”<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></li>
-<li>Conference travel, hotel costs and registration. The declaration reports sponsorship and describes the patch as unrelated to the article.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Conference travel, hotel costs and registration. The declaration reports sponsorship and describes the patch as unrelated to the article.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></li>
-<li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Amount unknown<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></li>
-<li>About the same illness or treatment: No. Within the reporting period: Assumed yes (dates not published). AskRigor checked: The published form.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>About the same illness or treatment: No. Within the reporting period: Assumed yes (dates not published). AskRigor checked: The published form.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></li>
-<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></li>
-<li>Counted because the dates were not published.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Counted because the dates were not published.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></li></ul></details><details><summary>Jens Ivar Brox — Clinical expert · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
-<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Hong Xiao — Clinical expert · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
-<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Matteo Coen — Clinical expert · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
-<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Caroline Samer — Clinical expert · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
-<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details></section><section><h4>Who funded the guideline and what did they control?</h4><ul>
-<li>Chronic Pain Centre of Excellence for Canadian Veterans. The statement excludes sponsor control over conduct, analysis, writing, review and submission. Commercial interest in the procedure was not established. Gains directly if the advice is followed: Can&#39;t tell. Could benefit indirectly if the advice is followed: Can&#39;t tell.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Chronic Pain Centre of Excellence for Canadian Veterans. The statement excludes sponsor control over conduct, analysis, writing, review and submission. Commercial interest in the procedure was not established. Gains directly if the advice is followed: Can&#39;t tell. Could benefit indirectly if the advice is followed: Can&#39;t tell.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-funder">p. 8, Funding</a></li></ul></details></li></ul></section><section><h4>What AskRigor was able to check</h4><ul>
-<li>Who was on the panel — Named roster identified. The acknowledgements name the 22 panel members and their groups.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Who was on the panel — Named roster identified. The acknowledgements name the 22 panel members and their groups.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>Members’ roles in studies — Evidence incomplete. The form and the published study listing show that a member helped write the study. AskRigor could not verify that a panel member directed or ran the trial. It could not check every other study for links to the panel.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Members’ roles in studies — Evidence incomplete. The form and the published study listing show that a member helped write the study. AskRigor could not verify that a panel member directed or ran the trial. It could not check every other study for links to the panel.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li></ul></details></li>
-<li>Members’ other links to the subject — Evidence incomplete. The records do not show how much members earned from clinical work or give a complete history of their positions on this exact question.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Members’ other links to the subject — Evidence incomplete. The records do not show how much members earned from clinical work or give a complete history of their positions on this exact question.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-expert">p. 4, How the recommendations were created</a></li>
 <li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li></ul></details></li>
-<li>Who funded or controlled the work — Evidence incomplete. The source names the funder and explains its role. AskRigor could not independently establish whether the funder stood to gain from this advice.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Who funded or controlled the work — Evidence incomplete. The source names the funder and explains its role. AskRigor could not independently establish whether the funder stood to gain from this advice.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-funder">p. 8, Funding</a></li></ul></details></li></ul></section><section><h4>Earlier advice and other links</h4><ul>
 <li>BMJ Rapid Recommendations — earlier advice established: Can&#39;t tell. AskRigor could not tell whether the publisher had given the same advice before.</li>
-<li>Six clinical experts had performed procedures for long-lasting spine pain. AskRigor could not tell how much of their income came from this particular procedure. A patient member reported advising on a WHO guideline as an outsider. Neither fact shows what anyone thought about this specific question beforehand.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Six clinical experts had performed procedures for long-lasting spine pain. AskRigor could not tell how much of their income came from this particular procedure. A patient member reported advising on a WHO guideline as an outsider. Neither fact shows what anyone thought about this specific question beforehand.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-expert">p. 4, How the recommendations were created</a></li>
 <li><a href="#src-patient">Archive PDF p. 8, Gunderson</a></li></ul></details></li></ul></section><section><h4>Studies and research summaries</h4><ul>
-<li>Wang and colleagues searched through 24 January 2023 and compared procedures with simulated procedures. The Chronic Pain Centre of Excellence for Canadian Veterans funded the review. AskRigor did not check payment records for each trial.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Wang and colleagues searched through 24 January 2023 and compared procedures with simulated procedures. The Chronic Pain Centre of Excellence for Canadian Veterans funded the review. AskRigor did not check payment records for each trial.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li>
 <li><a href="#src-nma-fund">BMJ e079971, p. 13, Funding</a></li></ul></details></li>
-<li>The LESS abstract reports a randomized comparison of glucocorticoid plus lidocaine with lidocaine alone in 400 adults with lumbar spinal stenosis and AHRQ funding. The review used hospitalisation and surgery data. The site-investigator protocol was not reached.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>The LESS abstract reports a randomized comparison of glucocorticoid plus lidocaine with lidocaine alone in 400 adults with lumbar spinal stenosis and AHRQ funding. The review used hospitalisation and surgery data. The site-investigator protocol was not reached.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li>
 <li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li></ul></details></li>
-<li>Morillon et al. studied preferences of 424 people in Quebec, including preferences about corticosteroid injections. The study reports support from CIUSSS de l’Estrie–CHUS. The guideline considered these preferences after its panel meeting.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Morillon et al. studied preferences of 424 people in Quebec, including preferences about corticosteroid injections. The study reports support from CIUSSS de l’Estrie–CHUS. The guideline considered these preferences after its panel meeting.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-preferences">Europe PMC full text, Acknowledgments</a></li>
 <li><a href="#src-pref-used">p. 5, Patient values and preferences, reference 47</a></li></ul></details></li></ul></section><section><h4>Gaps in the record</h4><ul>
 <li>AskRigor could not find a record of who took part in this epidural decision or the exact dates of the payment forms.</li>

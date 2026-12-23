@@ -17,7 +17,7 @@ const sourceLabel = (s: string) => s.replace("CMS Open Payments API queries", "s
   .replace("DW (Daniel G Wootton)", "Daniel G Wootton (DW)");
 export function guidelineSources(e: GuidelineEntry, ids: string[]) {
   const unique = [...new Set(ids)];
-  return unique.length ? html`<details class="guideline-sources"><summary>Sources (${unique.length})</summary><ul>${unique.map(id =>
+  return unique.length ? html`<details class="guideline-sources"><summary>Source references (${unique.length})</summary><ul>${unique.map(id =>
     html`
 <li><a href="#src-${id}">${sourceLabel(e.sources[id]!.page)}</a></li>`)}</ul></details>` : html``;
 }
@@ -140,7 +140,7 @@ const visibleItem = (e: GuidelineEntry, l: Line) => item(e,{...l,text:anonymousT
 function visibleFacts(e: GuidelineEntry, v: View, words:(text:string)=>string) {
   const table=readerTable(e,v.step), tally=readerTally(e);
   return html`<ul>${tally.lines.map(l=>visibleItem(e,{...l,text:words(l.text)}))}</ul><p>${words(REPORTING_YEARS.replace("the guideline maker",e.issuer))}</p><p>${words(v.reportingPeriod.text)}${guidelineSources(e,v.reportingPeriod.refs)}</p>
-${table.length?html`${readerLinkDefinitions.map(t=>html`<p>${t}</p>`)}<p>Form means individual interest form; payments are personal; counts describe recorded relationships.</p><table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Related companies and other payer counts</th><th scope="col">Outcome</th></tr></thead><tbody>${table.map(r=>html`<tr id="link-${r.letter}"><th scope="row">${r.letter}</th><td>${r.members}</td><td>${words(r.kind)}</td><td>${r.source}${r.timing?"; "+r.timing:""}</td><td>${words(anonymousText(e,r.companyText))}</td><td>${words(r.outcome.sentence)}${guidelineSources(e,r.refs)}</td></tr>`)}</tbody></table><p>A member can appear in several rows; the tally counts each once.</p>`:html`<p>No recorded member links to group.</p>`}
+${table.length?html`${readerLinkDefinitions.map(t=>html`<p>${t}</p>`)}<p>Form means individual interest form; payments are personal; counts describe recorded relationships.</p><table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Companies and organizations</th><th scope="col">Outcome</th></tr></thead><tbody>${table.map(r=>html`<tr id="link-${r.letter}"><th scope="row">${r.letter}</th><td>${r.members}</td><td>${words(r.kind)}</td><td>${r.source}${r.timing?"; "+r.timing:""}</td><td>${words(anonymousText(e,r.companyText))}</td><td>${words(r.outcome.sentence)}${guidelineSources(e,r.refs)}</td></tr>`)}</tbody></table><p>A member can appear in several rows; the tally counts each once.</p>`:html`<p>No recorded member links to group.</p>`}
 `;
 }
 export function readerFirstSections(e: GuidelineEntry, v: View) {
@@ -169,7 +169,7 @@ ${readerSections(e,v).map(s=>html`<section><h3>${s.title}</h3>${s.body}</section
 </details>`;
 }
 export function readerListIntro() {
-  return html`${READER_LIST_INTRO.map(t=>html`<p>${t}</p>`)}<h2>How to read the result</h2><p>${READER_LIST_LINK_TERM}</p><ul>${READER_LIST_SCALE.map(t=>html`<li>${t}</li>`)}</ul><p>Assumptions used by the scale:</p><ul>${READER_LIST_ASSUMPTIONS.map(t=>html`<li>${t}</li>`)}</ul>`;
+  return html`${READER_LIST_INTRO.map(t=>html`<p>${t}</p>`)}<h2>How to read the result</h2><p>${READER_LIST_LINK_TERM}</p><ul>${READER_LIST_SCALE.map(t=>html`<li>${t}</li>`)}</ul><p>Assumptions used by the scale. “Under assumptions” marks a changed result when date and company-role assumptions are removed; the decision rule remains.</p><ul>${READER_LIST_ASSUMPTIONS.map(t=>html`<li>${t}</li>`)}</ul>`;
 }
 export function readerListArticle(e:GuidelineEntry,v:View,href:string) {
   const row=readerListRow(e,v), words=readerWords(e);

@@ -603,14 +603,14 @@
     },
     "currency": {
       "status": "Unclear",
-      "reason": "The edition and the date when the evidence was checked for changes are public. The Task Force usually updates its advice every five years. That gives no date for the next review of this edition.",
+      "reason": "The edition and evidence surveillance date are public. The Task Force aims to update topics every five years, but AskRigor found no plan specific to reviewing this edition.",
       "refs": [
         "search",
         "updates"
       ]
     }
   },
-  "period": "The forms asked about the 36 months before each person filled them in. There was no time limit for papers about the topic. For research grants, the 36 months ran from the end of the grant. Members updated forms for each meeting. The statement does not give all the dates.",
+  "period": "The forms asked about the 36 months before each person filled them in. There was no time limit for papers about the topic. Research grants remained reportable for 36 months after they ended. Members updated forms for each meeting. The statement does not give all the dates.",
   "coverage": {
     "roster": {
       "complete": true,
@@ -1661,7 +1661,7 @@
         "second",
         "interests"
       ],
-      "short": "individual forms, all study links or decision and withdrawal records"
+      "short": "individual forms or all study links"
     },
     {
       "group": "askrigor",
@@ -1684,7 +1684,7 @@
       "checks": [
         "interests"
       ],
-      "short": "every form date, every interest or how each was handled"
+      "short": "every interest or how each was handled"
     },
     {
       "group": "askrigor",
@@ -1711,7 +1711,7 @@
     },
     {
       "group": "maker",
-      "text": "The edition and the date when the evidence was checked for changes are public. The Task Force usually updates its advice every five years. That gives no date for the next review of this edition.",
+      "text": "The edition and evidence surveillance date are public. The Task Force aims to update topics every five years, but AskRigor found no plan specific to reviewing this edition.",
       "refs": [
         "search",
         "updates"

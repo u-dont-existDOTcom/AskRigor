@@ -3269,7 +3269,7 @@
     },
     "review": {
       "status": "Documented",
-      "reason": "The guideline describes how the public could comment and how the panel reviewed the final text.",
+      "reason": "Stakeholders reviewed the draft; ASH revised the document to address comments without changing recommendations.",
       "refs": [
         "outsidereview"
       ]
@@ -3306,7 +3306,7 @@
     },
     "study": {
       "complete": false,
-      "reason": "A record names someone who helped design one of the cohort studies used here. AskRigor did not check every investigator and funder against the panel list.",
+      "reason": "A member co-designed an included cohort study and assembled and analysed its data. AskRigor did not check every investigator or funder.",
       "refs": [
         "chua-role",
         "chua-study"
@@ -11483,7 +11483,7 @@
       ]
     },
     "advice": {
-      "text": "The American Society of Hematology suggests that older adults whose acute myeloid leukemia [a blood cancer] responded to treatment based on a hypomethylating drug or low-dose cytarabine [types of cancer medicine], both initially and after remission [when signs of cancer have decreased], continue it until the cancer gets worse or side effects become unacceptable, instead of stopping after a fixed number of rounds.",
+      "text": "The American Society of Hematology suggests that older adults whose acute myeloid leukemia [a blood cancer] responded after initial and post-remission treatment [after signs of cancer decreased] with a hypomethylating drug or low-dose cytarabine [types of cancer medicine] continue treatment until the cancer gets worse or side effects become unacceptable, rather than stopping after a fixed number of rounds.",
       "refs": [
         "wording"
       ]

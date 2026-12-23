@@ -272,7 +272,8 @@ it("small 7: forms read are plain words with the correct member denominator",()=
   for(const e of readGuidelines()){
     const forms=e.people.filter(p=>p.declarationRead==="yes").length;
     const text=readerDeclarationRead(e).text;
-    if(!forms)expect(text).toContain("AskRigor read none of the "+e.people.length+" members’ own forms");
+    if(!forms&&e.people.length===1)expect(text).toContain("AskRigor did not read the identified member’s own form in full.");
+    else if(!forms)expect(text).toContain("AskRigor read none of the "+e.people.length+" members’ own forms");
     else if(forms===e.people.length)expect(text).toContain("AskRigor read all "+forms+" members’ own forms");
     else expect(text).toContain("AskRigor read "+forms+" of the "+e.people.length+" members’ own forms");
     expect(text).not.toMatch(/\b0 of \d+ listed individual/gu);
@@ -488,4 +489,23 @@ it("review 8: distinguish forms from source documents, explain abbreviations onc
     }
   }
   expect(visibleText(renderPreviews(readGuidelines()).get("README.md")!)).toContain(READER_LIST_LINK_TERM);
+});
+
+it("closed-fold reader follow-up: assumed timing is not reported as known, and possible participation is not reported as actual",()=>{
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked), m=readerMeaning(e,v), page=visibleText(renderMarkdown(e));
+    expect(m.why.text).not.toContain("assumed to have taken part");
+    for(const row of readerTable(e,v.step)){
+      if(row.outcome.reason==="roleRelated"&&row.outcome.assumedDate){
+        expect(row.outcome.sentence).not.toContain("falls within reporting years");
+        expect(row.outcome.sentence).toContain("AskRigor counts this undated declaration within reporting years");
+      }
+      if(row.rows.every(({t})=>t.kind!=="personal"&&t.kind!=="employer"))
+        expect(row.companyText).not.toMatch(/non-company payer|\bpayers?, product unknown/u);
+    }
+    if(m.rules.some(l=>l.text.includes("treats undated declarations"))&&readerTable(e,v.step).some(r=>r.outcome.reason.startsWith("date")&&!r.outcome.assumedDate))
+      expect(page).toContain("Dated records need evidence of overlap with reporting years.");
+    if(v.step===v.withoutStep&&v.result===v.withoutResult&&v.stepCounted.length&&v.withoutStepBasis.length)
+      expect(m.basis?.text).toContain("suffice without link assumptions");
+  }
 });

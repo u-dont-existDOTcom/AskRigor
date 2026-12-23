@@ -2,9 +2,9 @@
 
 ## In short
 
-<p>No qualifying link is established among 1 identified member (full panel size unknown).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<p>No qualifying link is established among 1 identified member (full panel size unknown).<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
-<li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li></ul></details></p><p>AskRigor’s result: No related link found among 1 identified member; no step is assigned.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li></ul></details></p><p>AskRigor’s result: No related link found among 1 identified member; no step is assigned.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
@@ -12,7 +12,7 @@
 <li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li>
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li>
 <li><a href="#src-updating">MAGIC v1.0, p. 9, implementation</a></li>
-<li><a href="#src-corr">PubMed 40228302, correction notice title</a></li></ul></details></p><p>The result is not final because of gaps in BMJ (medical journal) Rapid Recommendations’s published records and AskRigor’s checking.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><a href="#src-corr">PubMed 40228302, correction notice title</a></li></ul></details></p><p>The result is not final because of gaps in BMJ (medical journal) Rapid Recommendations’s published records and AskRigor’s checking.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
@@ -24,7 +24,7 @@
 
 ## Why this result
 
-<p>The available records cannot establish a step; step 5 would require complete records.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<p>The available records cannot establish a step; step 5 would require complete records.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
@@ -33,23 +33,23 @@
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li>
 <li><a href="#src-updating">MAGIC v1.0, p. 9, implementation</a></li>
 <li><a href="#src-corr">PubMed 40228302, correction notice title</a></li></ul></details></p>
-<p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
+<p>A recorded link is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
 
 ## What the guideline says
 
-<p>BMJ Rapid Recommendations is a guideline collaboration between a medical journal and the nonprofit research programme MAGIC.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-reader-maker">BMJ Rapid Recommendations</a></li></ul></details></p><p>For adults who have agreed to a colonoscopy [a camera examination of the large bowel], BMJ Rapid Recommendations leans against routinely using a computer to help spot polyps [small growths].<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-rec">PubMed 40147837, abstract, recommendation</a></li></ul></details></p><p>BMJ Rapid Recommendations’s recommendation strength: Weak against routine use — The right choice may differ among well-informed patients.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-reader-strength">BMJ Best Practice, GRADE recommendations</a></li></ul></details></p><p>BMJ Rapid Recommendations’s certainty: Low for many outcomes. The panel says it is very uncertain whether this reduces the number of people who develop colorectal cancer.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<p>BMJ Rapid Recommendations is a guideline collaboration between a medical journal and the nonprofit research programme MAGIC.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-reader-maker">BMJ Rapid Recommendations</a></li></ul></details></p><p>For adults who have agreed to a colonoscopy [a camera examination of the large bowel], BMJ Rapid Recommendations leans against routinely using a computer to help spot polyps [small growths].<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-rec">PubMed 40147837, abstract, recommendation</a></li></ul></details></p><p>BMJ Rapid Recommendations’s recommendation strength: Weak against routine use — The right choice may differ among well-informed patients.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-reader-strength">BMJ Best Practice, GRADE recommendations</a></li></ul></details></p><p>BMJ Rapid Recommendations’s certainty: Low for many outcomes. The panel says it is very uncertain whether this reduces the number of people who develop colorectal cancer.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-rec">PubMed 40147837, abstract, recommendation</a></li></ul></details></p>
 
 ## What AskRigor checked
 
-<p>Checked 23 December 2026.</p><p>AskRigor read none of the 1 members’ own forms in full.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<p>Checked 23 December 2026.</p><p>AskRigor did not read the identified member’s own form in full.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-cochair">AGA published manuscript p. 4, guideline development process</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li></ul></details></p><p>Document counts group sources, not individual forms.</p><ul>
-<li>Advice and evidence: 1 document read as a study summary and 1 document read in full; to identify advice and evidence.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
+<li>Advice and evidence: 1 document read as a study summary and 1 document read in full; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
 <li><a href="#src-rec">PubMed 40147837, abstract, recommendation</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
@@ -59,7 +59,7 @@
 <li><a href="#src-registry-byline">PubMed 40147837, author and affiliations, Anderson</a></li>
 <li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li>
 <li><a href="#src-model-method">p. 1, abstract, Design</a></li></ul></details></li>
-<li>Panel and interests: 2 documents read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li>Panel and interests: 2 documents read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li>
@@ -68,22 +68,22 @@
 <li><a href="#src-patient">MAGIC v1.0, p. 21, values and preferences</a></li>
 <li><a href="#src-updating">MAGIC v1.0, p. 9, implementation</a></li>
 <li><a href="#src-cochair">AGA published manuscript p. 4, guideline development process</a></li></ul></details></li>
-<li>Process and funding: 1 document read as a study summary and 1 document read in part; to check process and funding.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Process and funding: 1 document read as a study summary and 1 document read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-review">PubMed 39531400, abstract, data sources</a></li>
 <li><a href="#src-review-funding">PubMed 39531400, abstract, primary funding source</a></li>
 <li><a href="#src-review-count">PubMed 39531400, indexed abstract, Data synthesis</a></li>
 <li><a href="#src-corr">PubMed 40228302, correction notice title</a></li></ul></details></li>
-<li>Maker and wording: 2 documents read in part; to explain maker and wording.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Maker and wording: 2 documents read in part; to explain maker and wording.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-reader-maker">BMJ Rapid Recommendations</a></li>
 <li><a href="#src-reader-strength">BMJ Best Practice, GRADE recommendations</a></li></ul></details></li>
-<li>Other material: 1 document read as a study summary, 2 documents read in part, and 1 document read in full; to check other cited facts.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>Other material: 1 document read as a study summary, 2 documents read in part, and 1 document read in full; to check other cited facts.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-trial">PubMed 37639723, abstract, Primary Funding Source</a></li>
 <li><a href="#src-trial-result">PubMed 37639723, abstract, conclusion</a></li>
 <li><a href="#src-cms2023">General payments, recipient profile 982796; records 1023316605, 1023316607</a></li>
 <li><a href="#src-cms2024">General payments, recipient profile 982796; record 1125110937</a></li>
 <li><a href="#src-wang">Gut 2019, pp. 1813–1819, Contributors and Disclaimer</a></li>
 <li><a href="#src-wang-role">Pu Wang — Contributors, PW and XL</a></li></ul></details></li></ul><details><summary>Documents read and why (12)</summary><ul>
-<li>PubMed 40147837, abstract, recommendation — read as study summaries; to identify advice and evidence.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
+<li>PubMed 40147837, abstract, recommendation — read as study summaries; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
 <li><a href="#src-rec">PubMed 40147837, abstract, recommendation</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
@@ -91,10 +91,10 @@
 <li><a href="#src-auth">PubMed 40147837, author and affiliations, Anderson</a></li>
 <li><a href="#src-wang-byline">PubMed 40147837, author and affiliations, Wang</a></li>
 <li><a href="#src-registry-byline">PubMed 40147837, author and affiliations, Anderson</a></li></ul></details></li>
-<li>Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10) — read in full; to identify advice and evidence.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10) — read in full; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li>
 <li><a href="#src-model-method">p. 1, abstract, Design</a></li></ul></details></li>
-<li>MAGIC v1.0, p. 7, How This Guideline Was Created — read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
+<li>MAGIC v1.0, p. 7, How This Guideline Was Created — read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li>
@@ -102,26 +102,26 @@
 <li><a href="#src-outcomes">MAGIC v1.0, p. 21, values and preferences</a></li>
 <li><a href="#src-patient">MAGIC v1.0, p. 21, values and preferences</a></li>
 <li><a href="#src-updating">MAGIC v1.0, p. 9, implementation</a></li></ul></details></li>
-<li>AGA published manuscript p. 4, guideline development process — read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>AGA published manuscript p. 4, guideline development process — read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-cochair">AGA published manuscript p. 4, guideline development process</a></li></ul></details></li>
-<li>PubMed 39531400, abstract, data sources — read as study summaries; to check process and funding.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>PubMed 39531400, abstract, data sources — read as study summaries; to check process and funding.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-review">PubMed 39531400, abstract, data sources</a></li>
 <li><a href="#src-review-funding">PubMed 39531400, abstract, primary funding source</a></li>
 <li><a href="#src-review-count">PubMed 39531400, indexed abstract, Data synthesis</a></li></ul></details></li>
-<li>PubMed 40228302, correction notice title — read in part; to check process and funding.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>PubMed 40228302, correction notice title — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-corr">PubMed 40228302, correction notice title</a></li></ul></details></li>
-<li>BMJ Rapid Recommendations — read in part; to explain maker and wording.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>BMJ Rapid Recommendations — read in part; to explain maker and wording.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-reader-maker">BMJ Rapid Recommendations</a></li></ul></details></li>
-<li>BMJ Best Practice, GRADE recommendations — read in part; to explain maker and wording.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>BMJ Best Practice, GRADE recommendations — read in part; to explain maker and wording.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-reader-strength">BMJ Best Practice, GRADE recommendations</a></li></ul></details></li>
-<li>PubMed 37639723, abstract, Primary Funding Source — read as study summaries; to check other cited facts.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>PubMed 37639723, abstract, Primary Funding Source — read as study summaries; to check other cited facts.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-trial">PubMed 37639723, abstract, Primary Funding Source</a></li>
 <li><a href="#src-trial-result">PubMed 37639723, abstract, conclusion</a></li></ul></details></li>
-<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check other cited facts.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check other cited facts.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-cms2023">General payments, recipient profile 982796; records 1023316605, 1023316607</a></li></ul></details></li>
-<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check other cited facts.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check other cited facts.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-cms2024">General payments, recipient profile 982796; record 1125110937</a></li></ul></details></li>
-<li>Gut 2019, pp. 1813–1819, Contributors and Disclaimer — read in full; to check other cited facts.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Gut 2019, pp. 1813–1819, Contributors and Disclaimer — read in full; to check other cited facts.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-wang">Gut 2019, pp. 1813–1819, Contributors and Disclaimer</a></li>
 <li><a href="#src-wang-role">Pu Wang — Contributors, PW and XL</a></li></ul></details></li></ul></details>
 
@@ -130,13 +130,13 @@
 <ul>
 <li>0 members with reported links in interest records.</li>
 <li>0 members with links only in outside records.</li>
-<li>1 member without a link in the records read.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>1 member without a link in the records read.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-cochair">AGA published manuscript p. 4, guideline development process</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li></ul></details></li>
-<li>Finding no link for a member does not mean every record was checked.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Finding no link for a member does not mean every record was checked.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
-<li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li></ul></details></li></ul><p>The reporting years are the period BMJ Rapid Recommendations asked members to disclose, not necessarily the three years before publication.</p><p>Reporting years for this recommendation: AskRigor could not read individual BMJ Rapid Recommendations forms or their dates for this edition. A general three-year rule does not show which years each person was asked about.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li></ul></details></li></ul><p>The reporting years are the period BMJ Rapid Recommendations asked members to disclose, not necessarily the three years before publication.</p><p>Reporting years for this recommendation: AskRigor could not read individual BMJ Rapid Recommendations forms or their dates for this edition. A general three-year rule does not show which years each person was asked about.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-cms2023">General payments, recipient profile 982796; records 1023316605, 1023316607</a></li>
 <li><a href="#src-cms2024">General payments, recipient profile 982796; record 1125110937</a></li></ul></details></p>
@@ -146,80 +146,80 @@
 ## Panel discussion and decision
 
 <ul>
-<li>Discussion (1 listed members): 1 with participation unknown.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Discussion (1 listed members): 1 with participation unknown.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-cochair">AGA published manuscript p. 4, guideline development process</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li></ul></details></li>
-<li>Decision (1 listed members): 1 with decision participation unknown.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Decision (1 listed members): 1 with decision participation unknown.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-cochair">AGA published manuscript p. 4, guideline development process</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li></ul></details></li>
-<li>22 votes reported.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>22 votes reported.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li></ul></details></li></ul>
 
 ## What could not be checked
 
 <p><strong>BMJ Rapid Recommendations’s published records do not say:</strong></p><ul>
-<li>the names of all 22 voters<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>the names of all 22 voters<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li></ul></details></li>
-<li>which additional member accounts for 22 votes with 21 identified by role<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>which additional member accounts for 22 votes with 21 identified by role<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li></ul></details></li>
-<li>which decisions the funder controlled<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>which decisions the funder controlled<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li></ul></details></li></ul><p><strong>AskRigor did not obtain or check:</strong></p><ul>
-<li>dated forms, complete named roster, corrected review, full trial report on computer-aided detection, all register or study matches<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>dated forms, complete named roster, corrected review, full trial report on computer-aided detection, all register or study matches<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
 <li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li></ul></details></li>
-<li>individual forms showing interests and dates<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>individual forms showing interests and dates<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li></ul></details></li>
-<li>every decision-maker’s identity or who was excluded<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>every decision-maker’s identity or who was excluded<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li></ul></details></li>
-<li>whether outside experts reviewed the advice or how their comments were handled<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>whether outside experts reviewed the advice or how their comments were handled<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li></ul></details></li>
-<li>the corrected review or evidence the panel checked its advice again<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>the corrected review or evidence the panel checked its advice again<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-updating">MAGIC v1.0, p. 9, implementation</a></li>
 <li><a href="#src-corr">PubMed 40228302, correction notice title</a></li></ul></details></li></ul>
 
 ## What would change the result
 
 <ul>
-<li>What would move it to step 1: A record establishing a direct link for a panel leader, a funder that stands to gain, or more than half of the members who decided.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>What would move it to step 1: A record establishing a direct link for a panel leader, a funder that stands to gain, or more than half of the members who decided.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
 <li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li></ul></details></li>
-<li>What would move it to step 2: Records ruling out a direct link at the top or a direct-link majority, while establishing at least one participating member with a direct link.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>What would move it to step 2: Records ruling out a direct link at the top or a direct-link majority, while establishing at least one participating member with a direct link.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
 <li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li></ul></details></li>
-<li>What would move it to step 3: Records showing that no direct link remained among those who took part, and establishing at least one indirect link for a participating member or funder.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>What would move it to step 3: Records showing that no direct link remained among those who took part, and establishing at least one indirect link for a participating member or funder.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
 <li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li></ul></details></li>
-<li>What would move it to step 4: Complete records, no qualifying funder link, and proof that every member with a qualifying link stayed out of both the discussion and the decision; none may be a leader.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>What would move it to step 4: Complete records, no qualifying funder link, and proof that every member with a qualifying link stayed out of both the discussion and the decision; none may be a leader.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
 <li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li></ul></details></li>
-<li>What would move it to step 5: Complete records establishing that no member or funder had a qualifying link.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>What would move it to step 5: Complete records establishing that no member or funder had a qualifying link.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
@@ -229,96 +229,96 @@
 
 ## The 12 checks
 
-<p>The 12 checks do not determine the step: two concern member links, ten the making and reporting of advice.</p><ol class="guideline-checks"><li><strong>Can&#39;t tell</strong> — The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. The article says the publisher checked members’ interests. AskRigor did not obtain individual disclosure forms or ballots and could not identify the whole panel.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<p>The 12 checks do not determine the step: two concern member links, ten the making and reporting of advice.</p><ol class="guideline-checks"><li><strong>Can&#39;t tell</strong> — The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. The article says the publisher checked members’ interests. AskRigor did not obtain individual disclosure forms or ballots and could not identify the whole panel.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
-<li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — The panel was free of members with a role running or funding a study used as direct evidence for this recommendation. Both the model and the review list people who also wrote the article. AskRigor did not finish matching panel members against trial leaders.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — The panel was free of members with a role running or funding a study used as direct evidence for this recommendation. Both the model and the review list people who also wrote the article. AskRigor did not finish matching panel members against trial leaders.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
 <li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
-<li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li></ul></details></li><li><strong>True</strong> — The guideline says who the advice is for and which choices the panel compared. It says which adults the advice covers and compares routine colonoscopy with and without computer help.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li></ul></details></li><li><strong>True</strong> — The guideline says who the advice is for and which choices the panel compared. It says which adults the advice covers and compares routine colonoscopy with and without computer help.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-rec">PubMed 40147837, abstract, recommendation</a></li>
-<li><a href="#src-question">PubMed 40147837, abstract, clinical question</a></li></ul></details></li><li><strong>True</strong> — It explains how and when the panel looked for studies. The review names seven databases, the month the search ended and the types of study it could include. The guideline explains how those trials relate to the estimates it commissioned.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-question">PubMed 40147837, abstract, clinical question</a></li></ul></details></li><li><strong>True</strong> — It explains how and when the panel looked for studies. The review names seven databases, the month the search ended and the types of study it could include. The guideline explains how those trials relate to the estimates it commissioned.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-review">PubMed 39531400, abstract, data sources</a></li>
 <li><a href="#src-trigger">MAGIC v1.0, p. 8, rationale for guideline</a></li>
-<li><a href="#src-model-method">p. 1, abstract, Design</a></li></ul></details></li><li><strong>True</strong> — It weighs benefits, harms and what the choices demand of patients. The studies measured how many polyps were found. The estimates for cancer came from a model. The panel discusses follow-up tests and finding conditions that would never have caused harm.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-model-method">p. 1, abstract, Design</a></li></ul></details></li><li><strong>True</strong> — It weighs benefits, harms and what the choices demand of patients. The studies measured how many polyps were found. The estimates for cancer came from a model. The panel discusses follow-up tests and finding conditions that would never have caused harm.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-outcomes">MAGIC v1.0, p. 21, values and preferences</a></li>
 <li><a href="#src-review">PubMed 39531400, abstract, data sources</a></li>
-<li><a href="#src-model-method">p. 1, abstract, Design</a></li></ul></details></li><li><strong>True</strong> — It says how sure the panel is of the evidence and how strongly it advises. The panel says its advice is weak because the benefits are uncertain and follow-up checks can be a burden.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-model-method">p. 1, abstract, Design</a></li></ul></details></li><li><strong>True</strong> — It says how sure the panel is of the evidence and how strongly it advises. The panel says its advice is weak because the benefits are uncertain and follow-up checks can be a burden.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-rec">PubMed 40147837, abstract, recommendation</a></li>
-<li><a href="#src-outcomes">MAGIC v1.0, p. 21, values and preferences</a></li></ul></details></li><li><strong>True</strong> — It explains how patients’ priorities shaped the advice. The panel says few studies asked patients directly what they preferred. It explains how patient partners shaped its judgments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-outcomes">MAGIC v1.0, p. 21, values and preferences</a></li></ul></details></li><li><strong>True</strong> — It explains how patients’ priorities shaped the advice. The panel says few studies asked patients directly what they preferred. It explains how patient partners shaped its judgments.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-patient">MAGIC v1.0, p. 21, values and preferences</a></li>
-<li><a href="#src-outcomes">MAGIC v1.0, p. 21, values and preferences</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — It publishes the money links each panel member reported. The editors describe their assessment and say members filed forms. AskRigor could not find individual forms showing which ties and dates they covered.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-outcomes">MAGIC v1.0, p. 21, values and preferences</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — It publishes the money links each panel member reported. The editors describe their assessment and say members filed forms. AskRigor could not find individual forms showing which ties and dates they covered.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
-<li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — It says who could vote and who stepped aside from this decision. The published group sizes add up to 21, but the guideline reports 22 votes. AskRigor could not identify everyone responsible for the decision or who was excluded.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — It says who could vote and who stepped aside from this decision. The published group sizes add up to 21, but the guideline reports 22 votes. AskRigor could not identify everyone responsible for the decision or who was excluded.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
-<li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — It names the funder and shows that the funder did not shape the advice. Both conditions must be met for this check. The publisher says Horizon Europe paid for the work and MAGIC helped with research methods. It does not say which decisions the funder controlled.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — It shows how people outside the panel reviewed the advice and how disagreements were handled. The guideline reports the vote count: 13 against and 9 for. AskRigor could not confirm whether outside experts reviewed the advice or how the panel handled their comments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — It gives a plan for keeping the advice up to date. The guideline describes how the makers watch for new evidence. PubMed lists a later correction to the review. AskRigor could not read the details or tell whether the panel checked its advice again.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — It names the funder and shows that the funder did not shape the advice. Both conditions must be met for this check. The publisher says Horizon Europe paid for the work and MAGIC helped with research methods. It does not say which decisions the funder controlled.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — It shows how people outside the panel reviewed the advice and how disagreements were handled. The guideline reports the vote count: 13 against and 9 for. AskRigor could not confirm whether outside experts reviewed the advice or how the panel handled their comments.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — It gives a plan for keeping the advice up to date. The guideline describes how the makers watch for new evidence. PubMed lists a later correction to the review. AskRigor could not read the details or tell whether the panel checked its advice again.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-updating">MAGIC v1.0, p. 9, implementation</a></li>
 <li><a href="#src-corr">PubMed 40228302, correction notice title</a></li></ul></details></li></ol>
 
 <details><summary>More detail</summary>
-<section><h3>What the guideline says</h3><p>For adults who have agreed to a colonoscopy [a camera examination of the large bowel], BMJ Rapid Recommendations leans against routinely using a computer to help spot polyps [small growths].</p><blockquote>For adults who have agreed to undergo colonoscopy, we suggest against the routine use of CADe (weak recommendation).</blockquote><p>[CADe means computer-aided detection. A weak recommendation means the panel leans against routine use.]</p><details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<section><h3>What the guideline says</h3><p>For adults who have agreed to a colonoscopy [a camera examination of the large bowel], BMJ Rapid Recommendations leans against routinely using a computer to help spot polyps [small growths].</p><blockquote>For adults who have agreed to undergo colonoscopy, we suggest against the routine use of CADe (weak recommendation).</blockquote><p>[CADe means computer-aided detection. A weak recommendation means the panel leans against routine use.]</p><details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-rec">PubMed 40147837, abstract, recommendation</a></li></ul></details>
-</section><section><h3>What did AskRigor check?</h3><p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A personal ownership stake in a health company also counts for the first check. A missing record does not show that no one was paid.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision, unless a dated record, the statement’s own window, or a mandatory register covering the member and that link throughout the reporting years clears it. A link found only in an outside record needs evidence that it existed during those years; even a dated register payment remains unplaced when the reporting years are unknown. A role that has a date or is known only from outside records needs evidence of that same overlap. A role running or funding a study used as direct evidence is checked separately: it must not begin after the decision.</p><p>Broadcast and social media are not searched.</p><p>Reporting years for this recommendation: AskRigor could not read individual BMJ Rapid Recommendations forms or their dates for this edition. A general three-year rule does not show which years each person was asked about.</p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
+</section><section><h3>What did AskRigor check?</h3><p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A personal ownership stake in a health company also counts for the first check. A missing record does not show that no one was paid.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision, unless a dated record, the statement’s own window, or a mandatory register covering the member and that link throughout the reporting years clears it. A link found only in an outside record needs evidence that it existed during those years; even a dated register payment remains unplaced when the reporting years are unknown. A role that has a date or is known only from outside records needs evidence of that same overlap. A role running or funding a study used as direct evidence is checked separately: it must not begin after the decision.</p><p>Broadcast and social media are not searched.</p><p>Reporting years for this recommendation: AskRigor could not read individual BMJ Rapid Recommendations forms or their dates for this edition. A general three-year rule does not show which years each person was asked about.</p><details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-cms2023">General payments, recipient profile 982796; records 1023316605, 1023316607</a></li>
 <li><a href="#src-cms2024">General payments, recipient profile 982796; record 1125110937</a></li></ul></details></section><section><h3>Earlier positions</h3><ul>
 <li>0 members with an established earlier position. No leader with an established earlier position.</li>
 <li>Checked: No earlier-position checks recorded.</li>
-<li>Not checked: A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Not checked: A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li></ul></details></li>
 <li>Not checked: Earlier issuing-body direction on this exact recommendation was not established.</li></ul></section><section><h3>Links the records show</h3><ul>
-<li>No reported member link was established as relating to this advice in the records checked. This does not establish that there were no such links.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>No reported member link was established as relating to this advice in the records checked. This does not establish that there were no such links.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li></ul></details></li>
-<li>Guideline funder: European Union, Horizon Europe. Grant 101057099. The public statement does not specify a role in choosing or approving the recommendation.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li></ul></details></li></ul><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p></section><section><h3>What could not be checked</h3><ul>
-<li>Not published by the guideline maker: The report names 22 votes and accounts for 21 people by role, but does not name all voters.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Guideline funder: European Union, Horizon Europe. Grant 101057099. The public statement does not specify a role in choosing or approving the recommendation.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li></ul></details></li></ul><p>A recorded link is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p></section><section><h3>What could not be checked</h3><ul>
+<li>Not published by the guideline maker: The report names 22 votes and accounts for 21 people by role, but does not name all voters.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li></ul></details></li>
-<li>Not checked by AskRigor or could not be opened: AskRigor could not obtain dated forms, corrected review, full trial report on computer-aided detection or complete named roster. Register matches and study roles were not all established.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>Not checked by AskRigor or could not be opened: AskRigor could not obtain dated forms, corrected review, full trial report on computer-aided detection or complete named roster. Register matches and study roles were not all established.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
 <li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li></ul></details></li>
-<li>Not checked by AskRigor or could not be opened: The editors describe their assessment and say members filed forms. AskRigor could not find individual forms showing which ties and dates they covered.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Not checked by AskRigor or could not be opened: The editors describe their assessment and say members filed forms. AskRigor could not find individual forms showing which ties and dates they covered.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li></ul></details></li>
-<li>Not published by the guideline maker: The guideline reports 22 votes but the published group sizes add up to 21.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Not published by the guideline maker: The guideline reports 22 votes but the published group sizes add up to 21.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li></ul></details></li>
-<li>Not checked by AskRigor or could not be opened: AskRigor could not identify everyone responsible for the decision or who was excluded.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Not checked by AskRigor or could not be opened: AskRigor could not identify everyone responsible for the decision or who was excluded.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li></ul></details></li>
-<li>Not published by the guideline maker: The publisher says Horizon Europe paid for the work and MAGIC helped with research methods. It does not say which decisions the funder controlled.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Not published by the guideline maker: The publisher says Horizon Europe paid for the work and MAGIC helped with research methods. It does not say which decisions the funder controlled.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li></ul></details></li>
-<li>Not checked by AskRigor or could not be opened: The guideline reports the vote count: 13 against and 9 for. AskRigor could not confirm whether outside experts reviewed the advice or how the panel handled their comments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Not checked by AskRigor or could not be opened: The guideline reports the vote count: 13 against and 9 for. AskRigor could not confirm whether outside experts reviewed the advice or how the panel handled their comments.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li></ul></details></li>
-<li>Not checked by AskRigor or could not be opened: The guideline describes how the makers watch for new evidence. PubMed lists a later correction to the review. AskRigor could not read the details or tell whether the panel checked its advice again.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Not checked by AskRigor or could not be opened: The guideline describes how the makers watch for new evidence. PubMed lists a later correction to the review. AskRigor could not read the details or tell whether the panel checked its advice again.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-updating">MAGIC v1.0, p. 9, implementation</a></li>
 <li><a href="#src-corr">PubMed 40228302, correction notice title</a></li></ul></details></li>
-<li>The records checked do not establish direct or indirect benefit for European Union, Horizon Europe.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The records checked do not establish direct or indirect benefit for European Union, Horizon Europe.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li></ul></details></li>
-<li>Incomplete evidence about who was on the panel, payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>Incomplete evidence about who was on the panel, payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
 <li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li>
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li></ul></details></li>
-<li>Decision participation: The published group sizes add up to 21, but the guideline reports 22 votes. AskRigor could not identify everyone responsible for the decision or who was excluded.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Decision participation: The published group sizes add up to 21, but the guideline reports 22 votes. AskRigor could not identify everyone responsible for the decision or who was excluded.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
-<li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean a personal payment from a health company related to the advice, a qualifying company founding or ownership link, or helping run or fund a study the panel used as direct evidence. Earlier positions are shown on their own line. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-0">No related link found among 1 identified member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote.</li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>Not published by the guideline maker: The report names 22 votes and accounts for 21 people by role, but does not name all voters. Not checked by AskRigor or could not be opened: AskRigor could not obtain dated forms, corrected review, full trial report on computer-aided detection or complete named roster. Register matches and study roles were not all established. Not checked by AskRigor or could not be opened: The editors describe their assessment and say members filed forms. AskRigor could not find individual forms showing which ties and dates they covered. Not published by the guideline maker: The guideline reports 22 votes but the published group sizes add up to 21. Not checked by AskRigor or could not be opened: AskRigor could not identify everyone responsible for the decision or who was excluded. Not published by the guideline maker: The publisher says Horizon Europe paid for the work and MAGIC helped with research methods. It does not say which decisions the funder controlled. Not checked by AskRigor or could not be opened: The guideline reports the vote count: 13 against and 9 for. AskRigor could not confirm whether outside experts reviewed the advice or how the panel handled their comments. Not checked by AskRigor or could not be opened: The guideline describes how the makers watch for new evidence. PubMed lists a later correction to the review. AskRigor could not read the details or tell whether the panel checked its advice again. The records checked do not establish direct or indirect benefit for European Union, Horizon Europe.</strong></p><details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean a personal payment from a health company related to the advice, a qualifying company founding or ownership link, or helping run or fund a study the panel used as direct evidence. Earlier positions are shown on their own line. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-0">No related link found among 1 identified member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote.</li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>Not published by the guideline maker: The report names 22 votes and accounts for 21 people by role, but does not name all voters. Not checked by AskRigor or could not be opened: AskRigor could not obtain dated forms, corrected review, full trial report on computer-aided detection or complete named roster. Register matches and study roles were not all established. Not checked by AskRigor or could not be opened: The editors describe their assessment and say members filed forms. AskRigor could not find individual forms showing which ties and dates they covered. Not published by the guideline maker: The guideline reports 22 votes but the published group sizes add up to 21. Not checked by AskRigor or could not be opened: AskRigor could not identify everyone responsible for the decision or who was excluded. Not published by the guideline maker: The publisher says Horizon Europe paid for the work and MAGIC helped with research methods. It does not say which decisions the funder controlled. Not checked by AskRigor or could not be opened: The guideline reports the vote count: 13 against and 9 for. AskRigor could not confirm whether outside experts reviewed the advice or how the panel handled their comments. Not checked by AskRigor or could not be opened: The guideline describes how the makers watch for new evidence. PubMed lists a later correction to the review. AskRigor could not read the details or tell whether the panel checked its advice again. The records checked do not establish direct or indirect benefit for European Union, Horizon Europe.</strong></p><details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
@@ -326,7 +326,7 @@
 <li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li>
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li>
 <li><a href="#src-updating">MAGIC v1.0, p. 9, implementation</a></li>
-<li><a href="#src-corr">PubMed 40228302, correction notice title</a></li></ul></details><p><strong>The gaps leave open worse steps 1, 2, 3.</strong></p><details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><a href="#src-corr">PubMed 40228302, correction notice title</a></li></ul></details><p><strong>The gaps leave open worse steps 1, 2, 3.</strong></p><details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
@@ -334,97 +334,97 @@
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
 <li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li>
 <li><a href="#src-updating">MAGIC v1.0, p. 9, implementation</a></li>
-<li><a href="#src-corr">PubMed 40228302, correction notice title</a></li></ul></details></section><section><h3>Why the records leave the step uncertain</h3><p>AskRigor could not place this recommendation on the scale. The full record below shows what could be checked.</p><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p></section><section><h3>12 checks on how the advice was made</h3><p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 5 are true. For 7, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</em> The article says the publisher checked members’ interests. AskRigor did not obtain individual disclosure forms or ballots and could not identify the whole panel. AskRigor’s checking: dated forms, complete named roster, corrected review, full trial report on computer-aided detection, all register or study matches.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li><a href="#src-corr">PubMed 40228302, correction notice title</a></li></ul></details></section><section><h3>Why the records leave the step uncertain</h3><p>AskRigor could not place this recommendation on the scale. The full record below shows what could be checked.</p><p>A recorded link is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p></section><section><h3>12 checks on how the advice was made</h3><p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 5 are true. For 7, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</em> The article says the publisher checked members’ interests. AskRigor did not obtain individual disclosure forms or ballots and could not identify the whole panel. AskRigor’s checking: dated forms, complete named roster, corrected review, full trial report on computer-aided detection, all register or study matches.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
 <li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> Both the model and the review list people who also wrote the article. AskRigor did not finish matching panel members against trial leaders. AskRigor’s checking: dated forms, complete named roster, corrected review, full trial report on computer-aided detection, all register or study matches.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> Both the model and the review list people who also wrote the article. AskRigor did not finish matching panel members against trial leaders. AskRigor’s checking: dated forms, complete named roster, corrected review, full trial report on computer-aided detection, all register or study matches.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
 <li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li></ul></details></li>
-<li><strong>True</strong> — <em>The guideline says who the advice is for and which choices the panel compared.</em> It says which adults the advice covers and compares routine colonoscopy with and without computer help.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>True</strong> — <em>The guideline says who the advice is for and which choices the panel compared.</em> It says which adults the advice covers and compares routine colonoscopy with and without computer help.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-rec">PubMed 40147837, abstract, recommendation</a></li>
 <li><a href="#src-question">PubMed 40147837, abstract, clinical question</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It explains how and when the panel looked for studies.</em> The review names seven databases, the month the search ended and the types of study it could include. The guideline explains how those trials relate to the estimates it commissioned.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><strong>True</strong> — <em>It explains how and when the panel looked for studies.</em> The review names seven databases, the month the search ended and the types of study it could include. The guideline explains how those trials relate to the estimates it commissioned.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-review">PubMed 39531400, abstract, data sources</a></li>
 <li><a href="#src-trigger">MAGIC v1.0, p. 8, rationale for guideline</a></li>
 <li><a href="#src-model-method">p. 1, abstract, Design</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It weighs benefits, harms and what the choices demand of patients.</em> The studies measured how many polyps were found. The estimates for cancer came from a model. The panel discusses follow-up tests and finding conditions that would never have caused harm.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><strong>True</strong> — <em>It weighs benefits, harms and what the choices demand of patients.</em> The studies measured how many polyps were found. The estimates for cancer came from a model. The panel discusses follow-up tests and finding conditions that would never have caused harm.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-outcomes">MAGIC v1.0, p. 21, values and preferences</a></li>
 <li><a href="#src-review">PubMed 39531400, abstract, data sources</a></li>
 <li><a href="#src-model-method">p. 1, abstract, Design</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It says how sure the panel is of the evidence and how strongly it advises.</em> The panel says its advice is weak because the benefits are uncertain and follow-up checks can be a burden.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>True</strong> — <em>It says how sure the panel is of the evidence and how strongly it advises.</em> The panel says its advice is weak because the benefits are uncertain and follow-up checks can be a burden.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-rec">PubMed 40147837, abstract, recommendation</a></li>
 <li><a href="#src-outcomes">MAGIC v1.0, p. 21, values and preferences</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It explains how patients’ priorities shaped the advice.</em> The panel says few studies asked patients directly what they preferred. It explains how patient partners shaped its judgments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>True</strong> — <em>It explains how patients’ priorities shaped the advice.</em> The panel says few studies asked patients directly what they preferred. It explains how patient partners shaped its judgments.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-patient">MAGIC v1.0, p. 21, values and preferences</a></li>
 <li><a href="#src-outcomes">MAGIC v1.0, p. 21, values and preferences</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It publishes the money links each panel member reported.</em> The editors describe their assessment and say members filed forms. AskRigor could not find individual forms showing which ties and dates they covered. AskRigor’s checking: individual forms showing interests and dates.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It publishes the money links each panel member reported.</em> The editors describe their assessment and say members filed forms. AskRigor could not find individual forms showing which ties and dates they covered. AskRigor’s checking: individual forms showing interests and dates.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The published group sizes add up to 21, but the guideline reports 22 votes. AskRigor could not identify everyone responsible for the decision or who was excluded. BMJ Rapid Recommendations’s published records: which additional member accounts for 22 votes with 21 identified by role; AskRigor’s checking: every decision-maker’s identity or who was excluded.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The published group sizes add up to 21, but the guideline reports 22 votes. AskRigor could not identify everyone responsible for the decision or who was excluded. BMJ Rapid Recommendations’s published records: which additional member accounts for 22 votes with 21 identified by role; AskRigor’s checking: every decision-maker’s identity or who was excluded.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> Both conditions must be met for this check. The publisher says Horizon Europe paid for the work and MAGIC helped with research methods. It does not say which decisions the funder controlled. BMJ Rapid Recommendations’s published records: which decisions the funder controlled.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> Both conditions must be met for this check. The publisher says Horizon Europe paid for the work and MAGIC helped with research methods. It does not say which decisions the funder controlled. BMJ Rapid Recommendations’s published records: which decisions the funder controlled.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> The guideline reports the vote count: 13 against and 9 for. AskRigor could not confirm whether outside experts reviewed the advice or how the panel handled their comments. AskRigor’s checking: whether outside experts reviewed the advice or how their comments were handled.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> The guideline reports the vote count: 13 against and 9 for. AskRigor could not confirm whether outside experts reviewed the advice or how the panel handled their comments. AskRigor’s checking: whether outside experts reviewed the advice or how their comments were handled.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It gives a plan for keeping the advice up to date.</em> The guideline describes how the makers watch for new evidence. PubMed lists a later correction to the review. AskRigor could not read the details or tell whether the panel checked its advice again. AskRigor’s checking: the corrected review or evidence the panel checked its advice again.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It gives a plan for keeping the advice up to date.</em> The guideline describes how the makers watch for new evidence. PubMed lists a later correction to the review. AskRigor could not read the details or tell whether the panel checked its advice again. AskRigor’s checking: the corrected review or evidence the panel checked its advice again.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-updating">MAGIC v1.0, p. 9, implementation</a></li>
 <li><a href="#src-corr">PubMed 40228302, correction notice title</a></li></ul></details></li></ol></section>
-<section><h3>The full record</h3><section><h4>About this recommendation</h4><p>BMJ Rapid Recommendations · BMJ 388:e082656, MAGIC v1.0 · Published 27 March 2025 · International · English. Last search for studies: The review summary gives February 2024. The correction notice does not give a new search date.</p><p>This covers adults who agree to a bowel camera examination for screening, a repeat check, follow-up after an abnormal stool test or bowel symptoms. The guideline’s summary chart leaves out people with inflammatory bowel disease [ongoing bowel inflammation], abnormal scan results or a procedure to treat a problem. The panel leans against routine computer help. It has low confidence in the evidence for many results and is very uncertain whether the computer reduces the number of people who develop bowel cancer.</p><p>Checked by AskRigor on 23 December 2026. Next check by 12 March 2027. </p><p><a href="https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf">Original guideline</a></p></section><section><h4>Panel members AskRigor could identify, and their reported links</h4><p>The publisher describes how it checked interests. AskRigor could not read any individual form or identify everyone on the panel.</p><details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<section><h3>The full record</h3><section><h4>About this recommendation</h4><p>BMJ Rapid Recommendations · BMJ 388:e082656, MAGIC v1.0 · Published 27 March 2025 · International · English. Last search for studies: The review summary gives February 2024. The correction notice does not give a new search date.</p><p>This covers adults who agree to a bowel camera examination for screening, a repeat check, follow-up after an abnormal stool test or bowel symptoms. The guideline’s summary chart leaves out people with inflammatory bowel disease [ongoing bowel inflammation], abnormal scan results or a procedure to treat a problem. The panel leans against routine computer help. It has low confidence in the evidence for many results and is very uncertain whether the computer reduces the number of people who develop bowel cancer.</p><p>Checked by AskRigor on 23 December 2026. Next check by 12 March 2027. </p><p><a href="https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf">Original guideline</a></p></section><section><h4>Panel members AskRigor could identify, and their reported links</h4><p>The publisher describes how it checked interests. AskRigor could not read any individual form or identify everyone on the panel.</p><details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li></ul></details>
 <details><summary>Farid Foroutan — BMJ co-chair (the collaborating guideline gives the initials F.F.); listed first in the journal article · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-cochair">AGA published manuscript p. 4, guideline development process</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li></ul></details></li>
-<li>The collaborating AGA guideline says the BMJ guideline’s co-chair, with the initials F.F., served on its panel. This person is listed first among the journal article’s authors. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>The collaborating AGA guideline says the BMJ guideline’s co-chair, with the initials F.F., served on its panel. This person is listed first among the journal article’s authors. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-cochair">AGA published manuscript p. 4, guideline development process</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li></ul></details></li>
-<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-cochair">AGA published manuscript p. 4, guideline development process</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li></ul></details></li></ul></details></section><section><h4>Who funded the guideline and what did they control?</h4><ul>
-<li>European Union, Horizon Europe. Grant 101057099. The public statement does not specify a role in choosing or approving the recommendation. Gains directly if the advice is followed: Can&#39;t tell. Could benefit indirectly if the advice is followed: Can&#39;t tell.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>European Union, Horizon Europe. Grant 101057099. The public statement does not specify a role in choosing or approving the recommendation. Gains directly if the advice is followed: Can&#39;t tell. Could benefit indirectly if the advice is followed: Can&#39;t tell.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li></ul></details></li></ul></section><section><h4>What AskRigor was able to check</h4><ul>
-<li>Who was on the panel — Evidence incomplete. The report lists 21 people by role and 22 votes. A name on the article does not establish that the person was on the panel.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Who was on the panel — Evidence incomplete. The report lists 21 people by role and 22 votes. A name on the article does not establish that the person was on the panel.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li></ul></details></li>
-<li>Members’ roles in studies — Evidence incomplete. Both the model and the review list people who also wrote the article. AskRigor did not finish matching panel members against trial leaders.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Members’ roles in studies — Evidence incomplete. Both the model and the review list people who also wrote the article. AskRigor did not finish matching panel members against trial leaders.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
 <li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li></ul></details></li>
-<li>Members’ other links to the subject — Evidence incomplete. AskRigor could not tell how much members earned from this procedure or what they had said about it before.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Members’ other links to the subject — Evidence incomplete. AskRigor could not tell how much members earned from this procedure or what they had said about it before.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li></ul></details></li>
-<li>Who funded or controlled the work — Evidence incomplete. The grant and help with research methods are known. The records leave open who controlled the work and who might gain from this advice.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Who funded or controlled the work — Evidence incomplete. The grant and help with research methods are known. The records leave open who controlled the work and who might gain from this advice.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li></ul></details></li></ul></section><section><h4>Earlier advice and other links</h4><ul>
 <li>BMJ Rapid Recommendations — earlier advice established: Can&#39;t tell. AskRigor could not tell whether the publisher had given the same advice before.</li>
-<li>The publisher says it checked interests. That does not establish whether anyone earned substantial income from the procedure, what position anyone had previously taken in public on this exact question, or whether the publisher had issued an earlier recommendation.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The publisher says it checked interests. That does not establish whether anyone earned substantial income from the procedure, what position anyone had previously taken in public on this exact question, or whether the publisher had issued an earlier recommendation.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li></ul></details></li>
-<li>Joseph C Anderson helped write the guideline article, which lists this coauthor’s workplaces as White River Junction VAMC and the University of Connecticut. CMS Open Payments (the US government register of payments from health companies) has food and drink entries for a gastroenterologist named Joseph Anderson, recorded in Windsor, Vermont, and Farmington, Connecticut. The entries name Lenvima and VIO3 APC3. AskRigor did not establish that the entries are this coauthor’s, and the documents do not establish that this author was on the decision panel, so these entries do not set the step.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Joseph C Anderson helped write the guideline article, which lists this coauthor’s workplaces as White River Junction VAMC and the University of Connecticut. CMS Open Payments (the US government register of payments from health companies) has food and drink entries for a gastroenterologist named Joseph Anderson, recorded in Windsor, Vermont, and Farmington, Connecticut. The entries name Lenvima and VIO3 APC3. AskRigor did not establish that the entries are this coauthor’s, and the documents do not establish that this author was on the decision panel, so these entries do not set the step.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-auth">PubMed 40147837, author and affiliations, Anderson</a></li>
 <li><a href="#src-cms2023">General payments, recipient profile 982796; records 1023316605, 1023316607</a></li>
 <li><a href="#src-cms2024">General payments, recipient profile 982796; record 1125110937</a></li>
 <li><a href="#src-registry-byline">PubMed 40147837, author and affiliations, Anderson</a></li></ul></details></li></ul></section><section><h4>Studies and research summaries</h4><ul>
-<li>The PubMed summary reports 44 trials, 36,201 cases and no primary funding. PubMed also lists a later correction. Its notice does not say what changed, and AskRigor could not read the full corrected review.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>The PubMed summary reports 44 trials, 36,201 cases and no primary funding. PubMed also lists a later correction. Its notice does not say what changed, and AskRigor could not read the full corrected review.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-review">PubMed 39531400, abstract, data sources</a></li>
 <li><a href="#src-review-count">PubMed 39531400, indexed abstract, Data synthesis</a></li>
 <li><a href="#src-review-funding">PubMed 39531400, abstract, primary funding source</a></li>
 <li><a href="#src-corr">PubMed 40228302, correction notice title</a></li></ul></details></li>
-<li>The guideline identifies the CADILLAC trial as one reason for this review. Its indexed abstract reports 3,213 participants, similar advanced-neoplasia detection and Medtronic funding. Whether the sponsor supplied equipment or took part in the trial cannot be established from this abstract.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>The guideline identifies the CADILLAC trial as one reason for this review. Its indexed abstract reports 3,213 participants, similar advanced-neoplasia detection and Medtronic funding. Whether the sponsor supplied equipment or took part in the trial cannot be established from this abstract.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-trigger">MAGIC v1.0, p. 8, rationale for guideline</a></li>
 <li><a href="#src-trial">PubMed 37639723, abstract, Primary Funding Source</a></li>
 <li><a href="#src-trial-role">CADILLAC full paper, reported funding-role section; repository requires sign-in</a></li>
 <li><a href="#src-trial-result">PubMed 37639723, abstract, conclusion</a></li></ul></details></li>
-<li>Halvorsen and colleagues used a computer model to estimate longer-term cancer outcomes the trials did not measure. Horizon Europe grant 101057099 funded the model. The authors say the funder had no role in designing, analysing, writing or submitting the study. Helping write a study does not establish that someone took part in the panel’s decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Halvorsen and colleagues used a computer model to estimate longer-term cancer outcomes the trials did not measure. Horizon Europe grant 101057099 funded the model. The authors say the funder had no role in designing, analysing, writing or submitting the study. Helping write a study does not establish that someone took part in the panel’s decision.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li>
 <li><a href="#src-model-method">p. 1, abstract, Design</a></li></ul></details></li>
-<li>Wang and colleagues’ trial reports that Shanghai Wision AI provided the device free of charge. Guideline coauthor Pu Wang helped design that study and worked on its data and analysis. Inclusion of this individual trial in the corrected review and membership of the decision panel could not be confirmed.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Wang and colleagues’ trial reports that Shanghai Wision AI provided the device free of charge. Guideline coauthor Pu Wang helped design that study and worked on its data and analysis. Inclusion of this individual trial in the corrected review and membership of the decision panel could not be confirmed.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-wang">Gut 2019, pp. 1813–1819, Contributors and Disclaimer</a></li>
 <li><a href="#src-wang-role">Pu Wang — Contributors, PW and XL</a></li>
 <li><a href="#src-wang-byline">PubMed 40147837, author and affiliations, Wang</a></li>

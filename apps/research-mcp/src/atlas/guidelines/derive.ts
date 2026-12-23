@@ -101,7 +101,7 @@ const LINK_REASONS = {
   notHealth: ["none", "Not counted: the payer is not a health company."],
   dateOutside: ["unknown", "Not placed: this outside record’s timing is not established."],
   dateDeclared: ["unknown", "Not placed: this link’s timing within reporting years is not established."],
-  dateForm: ["unknown", "Not placed: the form date is missing, obscuring its reporting period."],
+  dateForm: ["unknown", "Not placed: the form date is missing, so this record cannot be matched to reporting years."],
   dateDecision: ["unknown", "Not placed: the day of the decision is not published, so AskRigor cannot tell whether this record came before or after it."],
   dateReporting: ["unknown", "Not placed: the reporting years are missing, preventing comparison with this record."],
   dateLink: ["unknown", "Not placed: the link date is missing, so reporting-year coverage is unknown."],
@@ -165,9 +165,10 @@ export function tieLevel(t: Tie, scenario: Scenario = "record") {
 // Every equal code has identical reader copy, even across different entries.
 export function linkOutcome(e: GuidelineEntry, p: Member, t: Tie, step: number) {
   const reason = linkReason(t);
-  const [level, base] = LINK_REASONS[reason];
+  const [level, fixedCopy] = LINK_REASONS[reason];
   const selected = stepLinks(e,step).counted.some(m=>m.p===p&&m.ties.includes(t));
   const assumedDate = countedByDate(t);
+  const base=reason==="roleRelated"&&assumedDate?"Indirect: this role relates to the advice.":fixedCopy;
   const timing = assumedDate ? "declared-undated" : t.provenance === "guideline declaration" ? "declared" : "outside-record";
   const use = selected ? "used" : level === "unknown" ? "not-placed" : level === "none" ? "not-counted"
     : !step ? "no-step" : step===1 && level==="direct" && !p.chair && !countedInDecision(p) ? "outside-decision" : !participated(p) && !p.chair ? "not-participating" : "other-link";

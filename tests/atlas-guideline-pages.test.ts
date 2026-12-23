@@ -504,7 +504,7 @@ describe("the words and payment lists readers see", () => {
         const scale = page.slice(page.indexOf(SCALE_TITLE), page.indexOf(stepHeading(step), page.indexOf(SCALE_TITLE)));
         expect(page.slice(0,page.indexOf("<summary>More detail</summary>"))).toContain(escapeHtml(readerSummary(e,guidelineView(e,day))[1]!.text));
         const why = page.slice(page.indexOf(stepHeading(step), page.indexOf(SCALE_TITLE)), page.indexOf("12 checks on how the advice was made"));
-        expect(why).toContain("A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.");
+        expect(why).toContain("A recorded link is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.");
         if (step === 0) {
           expect(why).toContain("AskRigor could not place this recommendation on the scale. The full record below shows what could be checked.");
           expect(why).not.toContain("AskRigor checked the panel members and funders listed below.");
@@ -934,7 +934,7 @@ describe("the words and payment lists readers see", () => {
       expect(page).toContain("checked 12 December 2026");
       expect(render(covid)).toContain("The payment register says: “Food and Beverage”");
       const anchors = [...page.matchAll(/<a href="#src-/gu)];
-      const folded = [...page.matchAll(/<details class="guideline-sources"><summary>Sources \((\d+)\)<\/summary><ul>([\s\S]*?)<\/ul><\/details>/gu)];
+      const folded = [...page.matchAll(/<details class="guideline-sources"><summary>Source references \((\d+)\)<\/summary><ul>([\s\S]*?)<\/ul><\/details>/gu)];
       const counts = folded.map(m => {
         const links = [...m[2]!.matchAll(/<a href="#src-/gu)].length;
         expect(links).toBe(Number(m[1]));
