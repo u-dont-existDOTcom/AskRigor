@@ -263,7 +263,9 @@ export const readerPayerKey=(name:string)=>name.toLowerCase().replace(/[^\p{L}\p
 export const readerPayerName=(e:GuidelineEntry,name:string)=>
   e.readerPayerNames?.find(g=>g.name===name||g.aliases.includes(name))?.name??name;
 export function readerRowCompanies(e:GuidelineEntry,rows:LinkRow[]) {
-  type Status="related"|"unrelated"|"unknown"|"nonCompany";
+  // Local presentation categories, never final-check report codes.
+  const rank={unknown:0,unrelated:1,related:2,nonCompany:3} as const;
+  type Status=keyof typeof rank;
   const names=new Map<string,{name:string;status:Status}>();
   let unnamed=0,additional=false;
   for(const {t} of rows){
@@ -278,7 +280,6 @@ export function readerRowCompanies(e:GuidelineEntry,rows:LinkRow[]) {
         !t.relatedProductCompanies&&!t.companyProductChecks&&t.kind==="personal"&&t.inField==="yes"&&(t.industryPayer??"yes")==="yes";
       const status:Status=e.readerNonCompanyPayers?.includes(n)||e.readerNonCompanyPayers?.includes(name)?"nonCompany":
         related?"related":check==="no"||t.ownership?.relationship==="different"||t.inField==="no"&&t.industryPayer!=="unknown"?"unrelated":"unknown";
-      const rank:Record<Status,number>={unknown:0,unrelated:1,related:2,nonCompany:3};
       const prev=names.get(key);if(!prev||rank[status]>rank[prev.status])names.set(key,{name,status});
     }
   }
