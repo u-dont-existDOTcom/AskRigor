@@ -14,7 +14,6 @@ export const pathOf = (entry: GuidelineEntry) => "/atlas/guidelines/" + entry.sl
 export type Line = { text: string; refs: string[] };
 const line = (text: string, refs: string[] = []): Line => ({ text, refs: [...new Set(refs)] });
 const words = { yes: "Yes", no: "No", unknown: "Can't tell" };
-const tookPart = { yes: "No", no: "Yes", unknown: "Can't tell" };
 const otherFunding = (t: Tie) => t.kind === "other" && !!t.payments?.length;
 const tieKinds = { personal: "paid to the person (money, travel, meals or gifts)",
   employer: "paid to the person's workplace or research organisation (for example for a study the person runs)",
@@ -23,7 +22,6 @@ const tieKinds = { personal: "paid to the person (money, travel, meals or gifts)
   ownership: "company founding, set-up or ownership link", "earlier stance": "earlier position" };
 const end = (s: string) => /[.!?]$/u.test(s) ? s : s + ".";
 export const EMPTY_SECTION = "AskRigor has no details to list here.";
-export const PEOPLE_NOTE = "A listed member is eligible for the scale unless the record says they did not take part in deciding. Being counted does not establish who voted or how. Where no vote is recorded, do not infer one from this count.";
 export const PAYMENT_RECORD_NOTE = "A payment record may represent more than one actual payment, for example a form entry that names several fees or grants. A register and a form can describe the same link.";
 export const TOTALS_NOTE = "The totals include listed payments to people and workplaces, including goods and research support. Only amounts given are added, separately for each currency.";
 export const PAGE_LIST = "Guidelines: how the advice was made and who was paid";
@@ -199,30 +197,35 @@ function withdrawalInstruction(e: GuidelineEntry, p: Member) {
   return e.slug === "nice-falls-risk-prediction-2025" && p.leftDecision === "yes" && p.refs.includes("withdraw");
 }
 const requiredWithdrawal = "NICE required this member to withdraw from the decision.";
+// Use the same declaration status in the member header and the source-backed line.
+function declaredLink(e: GuidelineEntry, t: Tie) {
+  const id = t.refs[0]!;
+  return t.provenance === "guideline declaration" || (t.provenance === "register" && e.sources[id]?.memberRecord === "maker") ||
+    sourceLead(e, id) === "The form says" || t.checkedAgainst === "Person’s form";
+}
+export function memberDeclaration(e: GuidelineEntry, p: Member): Line {
+  const declared = p.ties.filter(t => declaredLink(e, t));
+  const record = p.declarationStatement ?? line(declared.length
+    ? "declared links to " + [...new Set(declared.map(t => t.payer))].join("; ")
+    : "no declared link recorded here", declared.length ? declared.flatMap(t => t.refs) : p.refs);
+  const form = p.declarationRead === "yes" ? "individual form read in full" : p.declarationRead === "none published" ? "individual form not published in the records reached" : "individual form not read in full";
+  const coverage = e.coverage.money.complete ? "payment records cover the reporting years" : "payment records not established as complete";
+  return line(record.text + " · " + form + " · " + coverage, [...record.refs, ...p.refs]);
+}
 export function memberView(e: GuidelineEntry, p: Member, step = derive(e, e.checked).step) {
-  const decision = p.decided === "no" || p.leftDecision === "yes" ? "No"
-    : p.leftDecision === "unknown" ? words.unknown : words[p.decided];
   const entries = p.ties.flatMap(t => payments(t).map(payment => ({ payment, refs: t.refs })));
   const register = (p.registerYears ?? []).map(year => {
     const rows = entries.filter(({ payment }) => payment.record && payment.date?.startsWith(year + "-"));
     return line(`CMS Open Payments (the US government register of payments from health companies), general payments in ${year}: ${paymentSummary(rows.map(r => r.payment))}.`,
       rows.flatMap(r => r.refs));
   });
-  const paymentCount = entries.length ? paymentSummary(entries.map(r => r.payment))
-    : p.declarationRead === "yes" ? "company payments: none on the form AskRigor read" : "company payments: not fully checked";
-  const declared = p.declarationStatement;
-  const disclosure = declared ? `${declared.text} · ${p.declarationRead === "yes" ? "individual form read" : "individual forms and payment records not fully checked"}` : "";
+  const paymentCount = entries.length ? paymentSummary(entries.map(r => r.payment)) : "";
+  const disclosure = memberDeclaration(e, p);
   const name = p.name === "F.A. “Eric” Klok" ? "Frederikus A. Klok (listed as F.A. “Eric” Klok)" : p.name;
-  const allUnknown = decision === words.unknown && tookPart[p.leftDiscussion] === words.unknown;
-  const participation = withdrawalInstruction(e, p)
-    ? requiredWithdrawal + " The register does not show whether a vote took place."
-    : allUnknown
-    ? "The record does not say whether this member joined the discussion or decision."
-    : `Took part in deciding: ${decision}. Took part in the discussion: ${tookPart[p.leftDiscussion]}.`;
   const unknown = p.chair ? unknownDirectTies(p) : [];
   const unresolved = unknown.length && step > 1
     ? [line(`${unknownFacts(unknown, true).replace(/^./u, c => c.toUpperCase())}; AskRigor has not counted an unconfirmed link as direct when setting the step.`, unknown.flatMap(t => t.refs))] : [];
-  return { summary: [`${name} — ${p.role}`, disclosure, !declared || entries.length || p.declarationRead === "yes" ? paymentCount : ""].filter(Boolean).join(" · "), lines: [line(participation, p.refs), line(p.recusal, p.refs), ...(declared ? [line("Published declaration: " + end(declared.text), declared.refs)] : []), ...(p.notes ?? []).map(n => line(n.text, n.refs)),
+  return { summary: [`${name} — ${p.role}`, disclosure.text, paymentCount].filter(Boolean).join(" · "), lines: [line(participation(e, p), p.refs), line(p.recusal, p.refs), disclosure, ...(p.notes ?? []).map(n => line(n.text, n.refs)),
     ...(p.memberMatches ?? []).map(n => line("Identity match: " + n.text, n.refs)),
     ...(register.length ? [line("The yearly totals include payments for any product. Some may fall outside the reporting period.")] : []),
     ...register, ...unresolved, ...p.ties.flatMap(t => tieLines(e, p, t))] };
@@ -271,7 +274,8 @@ function checks(e: GuidelineEntry, result: Result): Check[] {
 type Witness = Line & { name: string; role: string; action: string };
 const howMany = (n: number, singular: string, plural = singular + "s") => n === 1 ? "One " + singular : n + " " + plural;
 function participation(e: GuidelineEntry, p: Member) {
-  const decision = withdrawalInstruction(e, p) ? requiredWithdrawal
+  if (!withdrawalInstruction(e, p) && p.decided !== "no" && p.leftDecision === "unknown" && p.leftDiscussion === "unknown") return "The record does not say whether this member joined the discussion or decision.";
+  const decision = withdrawalInstruction(e, p) ? requiredWithdrawal + " The register does not show whether a vote took place."
     : p.leftDecision === "yes" ? "The member stepped aside from the decision."
     : p.leftDecision === "no" && p.decided === "yes" ? "The member took part in the decision."
     : p.decided === "no" ? "The member did not take part in the decision." : "The record does not say whether the member took part in the final decision.";
@@ -314,7 +318,7 @@ function readerEvidence(e: GuidelineEntry, result: Result) {
   const groups = new Map<string, MemberTie[]>();
   // Every link named below a result must also be visible in the overview, even
   // when its relationship is unknown or the group has many rows.
-  const named = [...result.stepCounted, ...result.industryCounted, ...(result.result === "Link found, not placed" ? result.unplaced : [])];
+  const named = [...result.stepCounted, ...result.industryCounted, ...(result.step !== result.withoutStep ? result.withoutStepBasis : []), ...(result.result === "Link found, not placed" ? result.unplaced : [])];
   const witnessTies = new Set(stepLinks(e, result.step).counted.map(m => m.ties[0]));
   const namedUnderResult = ({ member, tie }: MemberTie) => witnessTies.has(tie) || named.some(a => a.person === member.name && a.payer === tie.payer && a.purpose === tie.purpose);
   // The subject is separate from the reporting period and payment recipient.
@@ -400,7 +404,7 @@ function stepEvidence(e: GuidelineEntry, step: number) {
     const t = ties[0]!;
     const key = t.refs[0]!;
     const reading = readings[e.slug]?.[key];
-    const declaration = reading?.declaration ?? (t.provenance === "guideline declaration" || (t.provenance === "register" && e.sources[key]?.memberRecord === "maker") || sourceLead(e, key) === "The form says" || t.checkedAgainst === "Person’s form"
+    const declaration = reading?.declaration ?? (declaredLink(e, t)
       ? "The member declared this link." : "The record does not say whether the member declared this link.");
     witnesses.push({ name: p.name, role: plainRole[p.role] ?? p.role,
       ...line(reading?.link ?? `The record lists a link to ${t.payer}: ${end(t.purpose)}`, [...t.refs, ...p.refs]),
@@ -476,13 +480,20 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
     [t.undated && "counted because the dates were not published", t.vague && "counted because the declaration does not rule out an overlap"].filter(Boolean).join("; ") + ".", t.refs);
   const assumptionLines = result.stepCounted.map(assumptionLine);
   const checkAssumptionLines = result.industryCounted.map(assumptionLine);
-  if (result.step !== result.withoutStep || result.result !== result.withoutResult) assumptionLines.push(line("Without those links: " + (result.withoutStep ? "step " + result.withoutStep : result.withoutResult) + ".", result.stepCounted.flatMap(t => t.refs)));
-  if (result.industry !== result.withoutIndustry) checkAssumptionLines.push(line("Without those links, the first check would answer " + checkOutcome(result.withoutIndustry) + ".", result.industryCounted.flatMap(t => t.refs)));
+  if (result.step !== result.withoutStep || result.result !== result.withoutResult) {
+    const basis = result.withoutStep ? result.withoutStepBasis : result.withoutUnplaced;
+    const names = [...new Set(basis.map(t => (t.person ? t.person + " — " : "") + t.payer))].join("; ");
+    const reason = result.withoutStep ? names ? "based on " + names : "no qualifying link in the complete records" :
+      names ? "the remaining links could not set a step on the available evidence: " + names : "no remaining link could set a step in the records checked";
+    assumptionLines.push(line("Without those links: " + (result.withoutStep ? "step " + result.withoutStep : result.withoutResult) + ", " + reason + ".", [...result.stepCounted.flatMap(t => t.refs), ...basis.flatMap(t => t.refs)]));
+  }
+  if (result.industry !== result.withoutIndustry) checkAssumptionLines.push(line("Without those links, the first check would answer " + checkOutcome(result.withoutIndustry) + (result.withoutIndustry === "Can\u0027t tell" ? ": the remaining records do not establish whether the whole panel was free of such payments or stakes during the reporting years." : result.withoutIndustry === "No" ? ": the remaining records establish no such payment or stake." : ": a qualifying payment or stake remains."), result.industryCounted.flatMap(t => t.refs)));
   const earlier = e.people.flatMap(p => p.ties.filter(t => isEarlierStance(t)).map(t => ({ p, t })));
   const earlierPeople = [...new Set(earlier.map(({p}) => p))];
   const leaders = earlierPeople.filter(p => p.chair);
   const earlierGroup = decisionGroup(e, p => earlierPeople.includes(p));
   const decision = decisionGroup(e, () => true);
+  const decisionAssumption = e.people.length ? (decision.listed === e.people.length ? "For the scale, every listed member is treated as someone who could have decided." : `For the scale, ${decision.listed} of the ${e.people.length} listed ${e.people.length === 1 ? "member" : "members"} could have decided; the others are recorded as not deciding.`) + (e.votingCount !== undefined ? ` The report gives ${decision.total} ${decision.total === 1 ? "voter" : "voters"}; the scale uses that number to work out whether a majority had links. It does not establish who voted.` : " It does not establish who voted.") + (decision.missing ? ` The records also leave ${decision.missing} unidentified ${decision.missing === 1 ? "member" : "members"} possible.` : "") : "";
   const earlierLines = [
     ...(leaders.length || (earlierGroup.total && earlierGroup.minimum > earlierGroup.total / 2) ? [line((leaders.length ? "Leader: " + leaders.map(p => p.name).join(", ") + ". " : "") + decisionGroupWords(earlierGroup) + " held earlier positions (" + [...new Set(earlier.map(({t}) => t.earlierStance!.kind))].join(", ") + ").", earlier.flatMap(({ t }) => t.refs))] : []),
     line(earlierPeople.length + " member" + (earlierPeople.length === 1 ? "" : "s") + " with an established earlier position." + (!e.people.some(p => p.chair) ? " Leader not identified." : leaders.length ? " A leader held one." : " No leader with an established earlier position."), earlier.flatMap(({t}) => t.refs)),
@@ -516,7 +527,7 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
     advice: adviceSummary(e), gloss: e.wording && quoteGloss[e.slug], checks: rows,
     summary: countSentence(rows.map(r => r.outcome)), readerEvidence: readerEvidence(e, result),
     reportingPeriod: line("Reporting years for this recommendation: " + e.period, [...c.money.refs, ...c.threeYears.refs]),
-    decisionAssumption: e.votingCount !== undefined ? `The records report ${decision.total} voters and list ${e.people.length} members. For the scale, ${decision.listed} listed members are eligible unless nonparticipation or withdrawal from the decision is recorded${decision.missing ? `, with ${decision.missing} additional unidentified members allowed for in the bounds` : ""}. AskRigor uses the published voter total and bounds how many of those eligible members could have voted; this does not identify individual votes.` : e.people.length ? `For the scale, ${decision.listed} of the ${e.people.length} listed members are eligible unless nonparticipation or withdrawal from the decision is recorded${decision.missing ? `, plus ${decision.missing} unidentified members allowed for in the count` : ""}. This is a calculation group, not a count of votes.` : "",
+    decisionAssumption,
     ...stepEvidence(e, result.step), possibleHigherStep: result.openSteps.length ? line("The gaps leave open worse " + (result.openSteps.length === 1 ? "step " : "steps ") + result.openSteps.join(", ") + ".", (e.recordGaps ?? []).flatMap(g => g.refs)) : undefined, sections,
     moneyCoverage: line(coverageText + (e.slug === "who-meningitis-gram-stain-2025" ? " " + fundingWords(e, c.money.reason) : ""), c.money.refs), hasPayments: e.people.some(p => p.registerYears?.length || p.ties.some(t => payments(t).length)), hasPaymentAmounts: e.people.some(p => p.ties.some(t => payments(t).some(row => row.amount !== null && row.currency !== null))),
     dates: datesInWords(`Checked by AskRigor on ${e.checked}. Next check by ${e.recheckBy}.`),

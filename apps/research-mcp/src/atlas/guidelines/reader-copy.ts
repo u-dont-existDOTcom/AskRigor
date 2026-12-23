@@ -33,7 +33,7 @@ export const SCALE = [
   "Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.",
   "No relevant link found in the records checked — the records cover the panel and its funders.",
 ] as const;
-export const SCALE_INTRO = "Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment or having an ownership interest related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part. Earlier positions are shown on their own line.";
+export const SCALE_INTRO = "Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment or having an ownership interest related to the advice or helping run or fund a study the panel used as direct evidence. Earlier positions are shown on their own line.";
 export const METHOD_NOTE = "The scale does not count a clinician’s income from providing the care a guideline recommends, unless the entry records it as a practice link. Broadcast and social media are not searched.";
 export const STATEMENTS: Record<keyof typeof CHECKS, string> = {
   scope: "The guideline says who the advice is for and which choices the panel compared.",

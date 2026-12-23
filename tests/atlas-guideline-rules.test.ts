@@ -70,9 +70,9 @@ describe("the guideline panel answers and five interests steps", () => {
     e.people[0]!.decided = "unknown";
     expect(derive(e, day).step).toBe(2);
     const page = renderGuideline(e, day, false);
-    expect(page).toContain(escapeHtml("Took part in deciding: Can't tell"));
+    expect(page).toContain("The record does not say whether the member took part in the final decision.");
     expect(page).not.toContain(escapeHtml("Counted in the decision for the scale: Yes"));
-    expect(page).toContain("This is a calculation group, not a count of votes.");
+    expect(page).toContain("It does not establish who voted.");
     Object.assign(e.people[0]!, { leftDecision: "yes", leftDiscussion: "yes" });
     expect(derive(e, day).step).toBe(4);
   });
@@ -330,7 +330,8 @@ describe("positive participation labels", () => {
     const e = fixture();
     Object.assign(e.people[0]!, { leftDiscussion: discussion, leftDecision: decision, decided: decision === "yes" ? "no" : "yes" });
     const page = renderGuideline(e, day, false);
-    expect(page).toContain(escapeHtml(`Took part in deciding: ${voted}. Took part in the discussion: ${spoke}.`));
+    expect(page).toContain(voted === "Yes" ? "The member took part in the decision." : "The member stepped aside from the decision.");
+    expect(page).toContain(spoke === "Yes" ? "The member took part in the discussion." : spoke === "No" ? "The member left the discussion." : "The record does not say whether the member left the discussion.");
     expect(page).not.toContain("Counted in the decision for the scale:");
   });
 });

@@ -299,9 +299,14 @@ export function derive(e: GuidelineEntry, asOf: string, scenario: Scenario = "re
     return countedByVagueness(t, scenario) ? withoutVagueness(noDate) : noDate;
   }) })) };
   const withoutStep = interests(withoutStepLinks, scenario).step;
-  const withoutResult = resultDetails(withoutStepLinks, scenario, withoutStep).result;
+  const withoutDetails = resultDetails(withoutStepLinks, scenario, withoutStep);
+  const withoutResult = withoutDetails.result;
+  const remaining = stepLinks(withoutStepLinks, withoutStep, scenario);
+  const withoutStepBasis = step === withoutStep ? [] : [...remaining.counted.flatMap(({p, ties}) => ties.map(t => ({person: p.name, payer: t.payer, purpose: t.purpose, refs: t.refs}))),
+    ...remaining.payers.map(p => ({person: "", payer: p.name, purpose: withoutStep === 1 ? "funder gains directly" : "funder could benefit indirectly", refs: p.refs}))];
+  const withoutUnplaced = withoutDetails.unplaced;
   const withoutIndustry = panelAnswer(ties.map(t => money(dateForFirstCheck(t, scenario) ? withoutDate(t) : t, scenario)),
     c.roster.complete && (scenario === "threeYears" ? c.threeYears.complete : c.money.complete) && (scenario !== "employer" || c.wider.complete));
-  return { industry, ranStudy, step, label, ...details, stepCounted, industryCounted, withoutStep, withoutResult, withoutIndustry, mark: !unmet.length && !otherReasons.length,
+  return { industry, ranStudy, step, label, ...details, stepCounted, industryCounted, withoutStep, withoutResult, withoutStepBasis, withoutUnplaced, withoutIndustry, mark: !unmet.length && !otherReasons.length,
     unmet, otherReasons, overdue: e.recheckBy < asOf };
 }

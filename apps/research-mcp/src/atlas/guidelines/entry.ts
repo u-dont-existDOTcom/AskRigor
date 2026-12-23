@@ -169,6 +169,7 @@ export const guidelineSchema = z.object({
   for (const payer of entry.payers) verify(payer.refs, true, true);
   for (const n of [...entry.widerNotes, ...entry.studies]) verify(n.refs, true, true);
   if (Object.values(entry.sources).some(source => source.date > entry.checked)) problem("Entry checked date precedes a source check");
+  if (entry.history.at(-1)?.date !== entry.checked || entry.history.some((h, i) => i > 0 && h.date < entry.history[i - 1]!.date)) problem("Check history must be ordered and end on the entry check date");
   if (entry.recheckBy < entry.checked) problem("Recheck date precedes check");
 });
 export type GuidelineEntry = z.infer<typeof guidelineSchema>;
