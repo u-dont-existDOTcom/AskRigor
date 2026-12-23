@@ -46,7 +46,7 @@ function witnessList(e: GuidelineEntry, v: View) {
 }
 export function recordSections(e: GuidelineEntry, v: View) {
   const money = v.moneyCoverage;
-  const members = e.people.map(p => memberView(e, p));
+  const members = e.people.map(p => memberView(e, p, v.step));
   return [
     { title: "About this recommendation", body: html`<p>${v.details}</p><p>${v.applicability}</p><p>${v.dates} ${v.overdue ? OVERDUE : ""}</p><p><a href="${e.url}">Original guideline</a></p>` },
     { title: e.coverage.roster.complete ? "Every panel member and their reported links" : "Panel members AskRigor could identify, and their reported links", body: html`<p>${money.text}</p>${guidelineSources(e, money.refs)}
@@ -93,14 +93,15 @@ ${readerSections(e, v).map(s => html`<section><h2>${s.title}</h2>${s.body}</sect
 }
 
 export function guidelineSubjects(e: GuidelineEntry) {
+  const view = guidelineView(e, e.checked);
   const subjects = e.people.flatMap(p => {
-    const member = memberView(e, p);
+    const member = memberView(e, p, view.step);
     return [member.summary, ...member.lines.map(l => l.text)].map(text => ({
       text: text.startsWith(p.name + " — ") ? text : `${p.name} — ${text}`,
       names: [p.name.normalize("NFKC").toLowerCase()],
     }));
   });
-  for (const w of guidelineView(e, e.checked).witnesses) {
+  for (const w of view.witnesses) {
     subjects.push({ text: w.name + " — " + w.text + " " + w.action, names: [w.name.normalize("NFKC").toLowerCase()] });
   }
   for (const note of e.widerNotes) {

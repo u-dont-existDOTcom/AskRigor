@@ -87,7 +87,7 @@ For adults who have agreed to a colonoscopy \[a camera examination of the large 
 <p>The publisher describes how it checked interests. AskRigor could not read any individual form or identify everyone on the panel.</p><details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li></ul></details>
 <p>AskRigor counts a listed member in the decision unless the record says they did not take part. Being counted does not establish who voted or how. Where no vote is recorded, do not infer one from this count.</p><details><summary>Farid Foroutan — BMJ co-chair (the collaborating guideline gives the initials F.F.); listed first in the journal article · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-cochair">AGA published manuscript p. 4, guideline development process</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li></ul></details></li>
 <li>The collaborating AGA guideline says the BMJ guideline’s co-chair, with the initials F.F., served on its panel. This person is listed first among the journal article’s authors. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>

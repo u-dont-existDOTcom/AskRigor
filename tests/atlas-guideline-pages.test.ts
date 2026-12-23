@@ -584,6 +584,24 @@ describe("the words and payment lists readers see", () => {
     expect(renderPreviews(entries).get("README.md")).toContain(sentence);
   });
 
+  it("does not imply individual scale counts when the recommendation has no assigned step", () => {
+    const entries = readGuidelines().filter(e => derive(e, day).step === 0);
+    expect(entries).toHaveLength(4);
+    for (const e of [...entries, atStep(0)]) {
+      expect(derive(e, day).step).toBe(0);
+      for (const member of e.people) {
+        const lines = memberView(e, member).lines;
+        expect(lines[0]!.text).not.toContain("Counted in the decision for the scale:");
+        expect(lines[0]!.text).toMatch(/Took part|record does not say|required this member/u);
+      }
+      for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
+        expect(page).not.toContain("Counted in the decision for the scale:");
+      }
+    }
+    const assigned = atStep(3);
+    expect(memberView(assigned, assigned.people[0]!).lines[0]!.text).toContain("Counted in the decision for the scale: Yes.");
+  });
+
   it("keeps the listing anonymous and shows one scale for every recommendation", () => {
     const entries = readGuidelines();
     for (const page of [renderGuidelineList(entries, new URLSearchParams(), day, new Set()), renderPreviews(entries).get("README.md")!]) {

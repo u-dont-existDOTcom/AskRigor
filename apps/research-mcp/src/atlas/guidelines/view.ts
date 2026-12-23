@@ -234,7 +234,7 @@ function withdrawalInstruction(e: GuidelineEntry, p: Member) {
   return e.slug === "nice-falls-risk-prediction-2025" && p.leftDecision === "yes" && p.refs.includes("withdraw");
 }
 const requiredWithdrawal = "NICE required this member to withdraw from the decision.";
-export function memberView(e: GuidelineEntry, p: Member) {
+export function memberView(e: GuidelineEntry, p: Member, step = derive(e, e.checked).step) {
   const decision = p.decided === "no" || p.leftDecision === "yes" ? "No"
     : p.leftDecision === "unknown" ? words.unknown : words[p.decided];
   const counted = countedInDecision(p) ? "Yes" : "No";
@@ -254,9 +254,9 @@ export function memberView(e: GuidelineEntry, p: Member) {
     ? "The record does not say whether this member joined the discussion or decision."
     : `Took part in deciding: ${decision}. Took part in the discussion: ${tookPart[p.leftDiscussion]}.`;
   const unknown = p.chair ? unknownDirectTies(p) : [];
-  const unresolved = unknown.length && derive(e, e.checked).step > 1
+  const unresolved = unknown.length && step > 1
     ? [line(`${unknownFacts(unknown, true).replace(/^./u, c => c.toUpperCase())}; AskRigor has not counted an unconfirmed link as direct when setting the step.`, unknown.flatMap(t => t.refs))] : [];
-  return { summary: `${name} — ${p.role} · ${paymentCount}`, lines: [line(participation + ` Counted in the decision for the scale: ${counted}.`, p.refs), line(p.recusal, p.refs), ...(p.notes ?? []).map(n => line(n.text, n.refs)),
+  return { summary: `${name} — ${p.role} · ${paymentCount}`, lines: [line(participation + (step > 0 ? ` Counted in the decision for the scale: ${counted}.` : ""), p.refs), line(p.recusal, p.refs), ...(p.notes ?? []).map(n => line(n.text, n.refs)),
     ...(register.length ? [line("The yearly totals include payments for any product. Some may fall outside the reporting period.")] : []),
     ...register, ...unresolved, ...p.ties.flatMap(t => tieLines(e, p, t))] };
 }
