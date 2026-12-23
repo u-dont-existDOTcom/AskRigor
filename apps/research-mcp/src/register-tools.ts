@@ -3698,7 +3698,7 @@ function defineResearchOperations(
           // Codex's second pass: whether comments were read is the final check's own decision, never a receipt's kind;
           // the card's findings are what its receipt's held places refer to.
           commentsRead,
-          ...(checkedInput.findings_card === undefined ? {} : { cardFindings: checkedInput.findings_card.findings.length }),
+          cardFindings: checkedInput.findings_card?.findings.length ?? 0,
           ...(privacyReading === undefined ? {} : { privacyReading }),
           // AskRigor#477 stage 2: where the research ran, and the public copy, only while public dossiers are on.
           ...(options.mcpSurface === undefined ? {} : { surface: options.mcpSurface }),

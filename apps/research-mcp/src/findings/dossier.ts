@@ -245,8 +245,9 @@ export const RESEARCH_DOSSIER_SHAPE = "later_inputs.research_dossier: {scope: pu
   "no_difference, mixed, not_known, correction, overlooked_option or tested_vs_sold), applies_to, form, rests_on " +
   "(study, result or search ids, or community), what_would_change_it, importance (decision_changing, important or " +
   "context), draws_on_youtube_comments (required once this research read YouTube comments; true refuses the dossier), " +
-  "card_finding (required when this check held card findings apart: the place on the card, 1 for the first, of the card " +
-  "finding this conclusion is, or none; a held one refuses the dossier)}]; " +
+  "card_finding (the place on the card, 1 for the first, of the card finding this conclusion is, or none; " +
+  "declare it for each decision-changing finding when also sending a card; required for every finding when this " +
+  "check held card findings apart; a held one refuses the dossier)}]; " +
   "coverage: {benefits, harms, null_results, conflicts, mainstream_options, people_reports: each {status: entries, " +
   "none_found with search, or not_researched with reason}}; community: {threads, the forum threads read here with " +
   "read_forum_thread, by their links; people: {better, no_change, worse, mixed}, report_quality: {detailed, measured, " +
@@ -694,11 +695,13 @@ export function checkResearchDossier(
     } else if (finding.draws_on_youtube_comments === true) {
       problem(`${at}.draws_on_youtube_comments`, "youtube_comment_material");
     }
-    if (heldPlaces.size > 0) {
-      const place = finding.card_finding;
-      if (place === undefined) problem(`${at}.card_finding`, "card_finding_undeclared");
-      else if (place !== "none" && heldPlaces.has(place)) problem(`${at}.card_finding`, "held_card_finding");
-      else if (place !== "none" && context.cardFindings !== undefined && place > context.cardFindings) {
+    const place = finding.card_finding;
+    if (heldPlaces.size > 0 && place === undefined) {
+      problem(`${at}.card_finding`, "card_finding_undeclared");
+    } else if (typeof place === "number") {
+      if (heldPlaces.has(place)) problem(`${at}.card_finding`, "held_card_finding");
+      // A reference that was actually declared must resolve even without any YouTube hold.
+      else if (context.cardFindings !== undefined && place > context.cardFindings) {
         problem(`${at}.card_finding`, "unknown_reference");
       }
     }
@@ -942,6 +945,9 @@ const PRIVACY_RECHECK = "Never disguise or resubmit personal details. For a veri
 /** What follows the shape wherever the shape is given (the same red team, item 1). */
 export const RESEARCH_DOSSIER_GUARDS = "Include all approved parts supplied by the AI; let AskRigor add its stamp. " +
   "Preserve material benefits, harms, measured null results, conflicts and limits; describe missing work honestly. " +
+  "Compare the decision-changing findings with the checked answer and any card before sending: keep the primary " +
+  "result as well as distinct secondary results, including uncertain adverse or unintended effects, at the " +
+  "certainty and reading depth actually supported. The limited card is not the whole dossier. " +
   "Include no person's details, even reworded in the third person. Describe the ordinary-answer baseline afresh; never " +
   "copy the registered plain answer or the person's answer. Include nothing drawn from YouTube comments, and no video " +
   `IDs or links. Declare origin truthfully. ${YOUTUBE_REFUSAL} ${PRIVACY_RECHECK}`;
@@ -1178,6 +1184,19 @@ export async function saveResearchDossier(
     at: savedAt,
   });
   const publicationNote = publication === undefined ? undefined : dossierPublicationNote(publication);
+  // AskRigor#546: this is a review of explicit declarations, not a semantic comparison. A card is limited to five,
+  // and a dossier can qualify without a card. Never infer missing findings from overlapping words or block an answer.
+  const unmapped = request.cardId === undefined || request.cardFindings === undefined ? [] :
+    checked.input.findings.flatMap((finding, index) =>
+      finding.importance === "decision_changing" && typeof finding.card_finding !== "number"
+        ? [`findings[${index}].card_finding`] : []);
+  const coverageNote = unmapped.length === 0 ? undefined :
+    "Card coverage not established: the dossier declares decision-changing findings with no card place at " +
+    `${unmapped.join(", ")}. Compare these with the checked answer and card, taking account of the card's five-finding ` +
+    "limit and eligibility; record what is not represented rather than claiming complete coverage. " +
+    "A place is only a declaration, not evidence that the claims mean the same thing. " +
+    "Do not call the final check again solely for this note.";
+  const note = [coverageNote, publicationNote].filter((value) => value !== undefined).join(" ");
   return {
     disposition: {
       status: appended.outcome === "inserted" ? "saved" : "duplicate",
@@ -1188,7 +1207,7 @@ export async function saveResearchDossier(
       ...(appended.writtenAlongside ? { written_alongside: true } : {}),
       ...(publication === undefined ? {} : { publication }),
     },
-    ...(publicationNote === undefined ? {} : { note: publicationNote }),
+    ...(note === "" ? {} : { note }),
   };
 }
 

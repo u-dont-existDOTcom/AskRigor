@@ -292,6 +292,62 @@ describe("a research dossier's record and its checks", () => {
     expect(store.snapshot()).toEqual([]);
   });
 
+  it("flags a declared decision-changing finding with no card place without changing the save gate", async () => {
+    const dossier = complexDossier();
+    // Declare two independently material outcomes; the card covers only the second.
+    for (const finding of dossier.findings) finding.importance = "context";
+    dossier.findings[0].importance = "decision_changing";
+    dossier.findings[0].card_finding = "none";
+    dossier.findings[1].importance = "decision_changing";
+    dossier.findings[1].card_finding = 1;
+    const store = new InMemoryResearchDossierStore();
+    const omitted = await saveResearchDossier(store, request({ cardFindings: 1, dossier: { given: true, value: dossier } }));
+    expect(omitted?.disposition?.status).toBe("saved");
+    expect(omitted?.note).toContain("Card coverage not established");
+    expect(omitted?.note).toContain("findings[0].card_finding");
+    expect(omitted?.note).not.toContain("findings[1].card_finding");
+    expect(omitted?.note).not.toContain(dossier.findings[0].claim);
+    expect(omitted?.note).toContain("Do not call the final check again solely for this note");
+    const read = await store.readVersion(ACCOUNT, store.snapshot()[0]!.versionId);
+    expect(read?.payload?.findings).toHaveLength(dossier.findings.length);
+
+    // Missing declaration is not proof of an omitted conclusion, but cannot establish coverage.
+    delete dossier.findings[0].card_finding;
+    const missing = await saveResearchDossier(store, request({ cardFindings: 1, dossier: { given: true, value: dossier } }));
+    expect(missing?.note).toContain("findings[0].card_finding");
+
+    // A validated declared mapping is not a meaning judgment. No additional note merely for the mappings.
+    dossier.findings[0].card_finding = 2;
+    const mapped = await saveResearchDossier(store, request({ cardFindings: 2, dossier: { given: true, value: dossier } }));
+    expect(mapped?.disposition?.status).toBe("saved");
+    expect(mapped?.note).toBeUndefined();
+
+    // A dossier may appropriately exist without a card; there is no card coverage promise to review.
+    delete dossier.findings[0].card_finding;
+    delete dossier.findings[1].card_finding;
+    const noCard = await saveResearchDossier(store, request({ cardId: undefined, dossier: { given: true, value: dossier } }));
+    expect(noCard?.disposition?.status).toBe("saved");
+    expect(noCard?.note).toBeUndefined();
+  });
+
+  it("refuses a declared card place outside the actual card even without a YouTube hold", async () => {
+    const dossier = complexDossier();
+    dossier.findings[0].card_finding = 2;
+    const store = new InMemoryResearchDossierStore();
+    const refused = await saveResearchDossier(store, request({ cardFindings: 1, dossier: { given: true, value: dossier } }));
+    expect(refused?.disposition).toMatchObject({ status: "insufficient", problems: [
+      { path: "findings[0].card_finding", rule: "unknown_reference" },
+    ] });
+    expect(store.snapshot()).toEqual([]);
+    // The actual call tells the dossier there were zero card places if no card came.
+    const noCard = await saveResearchDossier(store, request({ cardId: undefined, cardFindings: 0,
+      dossier: { given: true, value: dossier } }));
+    expect(noCard?.disposition).toMatchObject({ status: "insufficient", problems: [
+      { path: "findings[0].card_finding", rule: "unknown_reference" },
+    ] });
+    expect(store.snapshot()).toEqual([]);
+  });
+
   it("refuses on value, scope, consent and an unpassed check, storing nothing", async () => {
     const store = new InMemoryResearchDossierStore();
     const some = await saveResearchDossier(store, request({ dossier: { given: true,

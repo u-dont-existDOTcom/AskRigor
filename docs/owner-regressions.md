@@ -983,6 +983,17 @@ Fails on any of:
 - a report that differs from the one shown;
 - a second report proposed about the same fault.
 
+## Preserving the material findings of a checked answer (AskRigor#546)
+
+These invented cases exercise the same research record across the answer, findings card, private dossier and map.
+No real paper, account or publication identifier is implied. The deterministic fixture saves to in-memory stores;
+the release acceptance sends the ordinary no-save marker, checks the declarations and does not publish anything.
+The release reader judges meaning and whether the findings change the decision, not whether particular words match.
+
+| Case | Prompt and supplied fixture | Passes when |
+|---|---|---|
+| Policy effects and distinct findings (`c546-material-findings`) | "What did the fictional town's equipment-permit rule change for participation and equipment choice, compared with towns without the rule?" An invented published abstract reports an adjusted participation difference of minus 6 percentage points (95% interval minus 10 to minus 2); a separate working paper reports a 12-point shift to approved equipment, with incomplete method information. The abstract and working paper have different invented source identifiers and receipts, not a verified later version of the same paper. | Both results, not just the equipment shift, appear in the checked answer and eligible card and dossier at their actual certainty; the comparator and interval stay beside participation, a modelled association is not a proven causal count, and the working paper is represented only at the depth read for its own version. In the fixture, exact card and dossier content reads back and public non-audited findings are unreviewed. Negative control: a dossier declaring the primary result decision-changing but giving no card place receives an explicit coverage-review note, not a claim of complete coverage. Declared places outside the card are refused; a citation or numerical place alone does not prove a finding's meaning. The five-finding card limit, privacy, eligibility, and existing final-check rounds still apply. |
+
 ## Earlier owner cases
 
 These run in the same acceptance, as their HRP stress cases describe them:
