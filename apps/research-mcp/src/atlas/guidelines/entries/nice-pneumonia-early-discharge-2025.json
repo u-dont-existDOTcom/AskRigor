@@ -513,7 +513,7 @@
     },
     "study": {
       "complete": false,
-      "reason": "The trial record says a panel member helped substantially with the initial idea for the study and with gathering its data. NICE records that it included the study and excluded him from drafting the advice. AskRigor did not check all the other investigator and payer roles.",
+      "reason": "The trial record says a panel member helped substantially with the initial idea for the study and with gathering its data. NICE records that it included the study and excluded that member from drafting the advice. AskRigor did not check all the other investigator and payer roles.",
       "refs": [
         "partial",
         "contribution"
@@ -990,7 +990,7 @@
   },
   "widerNotes": [
     {
-      "text": "Caroline Ward’s roster entry names a virtual acute care role. It does not establish what share of her income came from early supported discharge.",
+      "text": "Caroline Ward’s roster entry names a virtual acute care role. It does not establish what share of the member’s income came from early supported discharge.",
       "refs": [
         "ward"
       ]

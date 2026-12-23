@@ -2002,3 +2002,14 @@ it("small 1: the COVID funder wording does not imply that all possible gains wer
   expect(funder.control).toContain("Other possible financial gains were not established.");
   expect(funder.control).not.toContain("advice .");
 });
+
+it("small 2: all own-text strings in all eleven entries avoid gendered pronouns for members",()=>{
+  function walk(value:unknown,path:string[],slug:string):void {
+    if(typeof value==="string"){
+      const key=path.at(-1);
+      const quote=key==="quote"||key==="wording"||key==="text"&&(path.at(-2)==="declarationQuote"||path.at(-2)==="translation");
+      if(!quote) expect(value,slug+" "+path.join(".")).not.toMatch(/\b(?:he|she|his|her|him|hers|himself|herself)\b/iu);
+    }else if(value&&typeof value==="object") for(const [key,child] of Object.entries(value)) walk(child,[...path,key],slug);
+  }
+  for(const e of readGuidelines()) walk(e,[],e.slug);
+});
