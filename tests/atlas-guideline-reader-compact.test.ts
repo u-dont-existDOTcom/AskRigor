@@ -205,3 +205,15 @@ it("small 2: dated unresolved links state the missing date rather than applying 
     if(t.provenance!=="guideline declaration"&&t.inPeriod==="unknown"&&o.level==="unknown"&&o.reason.startsWith("date"))expect(t.missingDate).toBeDefined();
   }
 });
+
+it("small 3: the participation assumption is stated under the result, or the actual maker voting rule is scoped there",()=>{
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked), m=readerMeaning(e,v), visible=visibleText(renderMarkdown(e));
+    const selected=stepLinks(e,v.step).counted;
+    const needs=selected.some(({p})=>p.leftDiscussion!=="no"&&!(p.decided==="yes"&&p.leftDecision==="no")&&p.decided!=="no"&&p.leftDecision!=="yes");
+    if(needs&&!e.votingRule)expect(m.rules.some(l=>l.text.includes("AskRigor assumes each could"))).toBe(true);
+    if(e.votingRule)expect(m.rules.every(l=>!l.text.includes("AskRigor assumes each could"))).toBe(true);
+    for(const l of m.rules)expect(visible.indexOf(l.text)).toBeLessThan(visible.indexOf("What the guideline says"));
+    expect(visible).not.toContain("a member eligible to count in the decision");
+  }
+});

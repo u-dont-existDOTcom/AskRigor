@@ -460,7 +460,7 @@ export function readerMeaning(e: GuidelineEntry,v:ReaderView) {
   const basis=blocks?line("Links setting the step: "+blocks+".",setting.counted.flatMap(m=>m.ties.flatMap(t=>t.refs))):undefined;
   const selecting=setting.counted.flatMap(m=>m.ties);
   const rules=[
-    ...(participationAssumed&&!e.votingRule?[line("Where actual participation is unrecorded, AskRigor counts listed members who could have decided unless the record shows withdrawal.",e.coverage.roster.refs)]:[]),
+    ...(participationAssumed&&!e.votingRule?[line("The record does not say who could decide for every listed member; AskRigor assumes each could, unless the record says otherwise.",e.coverage.roster.refs)]:[]),
     ...(e.votingRule&&selectedRows.length?[line("The scale counts discussion even where a member’s vote is not identified; the published voting rule is shown below.",e.votingRule.refs)]:[]),
     ...(timingAssumed?[line("Undated guideline declarations count within the reporting years unless contrary evidence rules them out ("+rowWords(tableLetters(table,selectedRows.filter(({t})=>countedByDate(t))))+").",selecting.filter(t=>countedByDate(t)).flatMap(t=>t.refs))]:[]),
     ...(overlapAssumed?[line("A reported health-company founding or set-up role counts as direct if overlap with the advice cannot be ruled out ("+rowWords(tableLetters(table,selectedRows.filter(({t})=>countedByVagueness(t))))+").",selecting.filter(t=>countedByVagueness(t)).flatMap(t=>t.refs))]:[]),
