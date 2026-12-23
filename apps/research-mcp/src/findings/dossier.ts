@@ -1241,16 +1241,23 @@ export async function saveResearchDossier(
   const publicationNote = publication === undefined ? undefined : dossierPublicationNote(publication);
   // AskRigor#546: this is a review of explicit declarations, not a semantic comparison. A card is limited to five,
   // and a dossier can qualify without a card. Never infer missing findings from overlapping words or block an answer.
-  const unmapped = request.cardId === undefined || request.cardFindings === undefined ? [] :
-    checked.input.findings.flatMap((finding, index) =>
-      finding.importance === "decision_changing" && typeof finding.card_finding !== "number"
-        ? [`findings[${index}].card_finding`] : []);
-  const coverageNote = unmapped.length === 0 ? undefined :
-    "Card coverage not established: the dossier declares decision-changing findings with no card place at " +
-    `${unmapped.join(", ")}. Compare these with the checked answer and card, taking account of the card's five-finding ` +
-    "limit and eligibility; record what is not represented rather than claiming complete coverage. " +
-    "A place is only a declaration, not evidence that the claims mean the same thing. " +
-    "Do not call the final check again solely for this note.";
+  const declaredAbsent: string[] = [];
+  const undeclared: string[] = [];
+  if (request.cardId !== undefined && request.cardFindings !== undefined) {
+    for (const [index, finding] of checked.input.findings.entries()) {
+      if (finding.importance !== "decision_changing") continue;
+      const path = `findings[${index}].card_finding`;
+      if (finding.card_finding === "none") declaredAbsent.push(path);
+      else if (finding.card_finding === undefined) undeclared.push(path);
+    }
+  }
+  const coverageNote = declaredAbsent.length === 0 && undeclared.length === 0 ? undefined : [
+    "Card coverage not established: the saved dossier includes these decision-changing findings.",
+    ...(declaredAbsent.length === 0 ? [] : [`Declared not on the saved card: ${declaredAbsent.join(", ")}.`]),
+    ...(undeclared.length === 0 ? [] : [`No card place declared, so coverage is unknown: ${undeclared.join(", ")}.`]),
+    "A declared card place does not establish that the claims mean the same thing. This note reports the declarations; " +
+      "it does not change the checked answer or saved card, or authorize another check.",
+  ].join(" ");
   // Undefined means the checked card did not come through (including a dropped card).
   // Keep that distinct from its signed hold-place bound above; do not truncate held places to zero.
   const unresolved = checked.input.findings.flatMap((finding, index) =>

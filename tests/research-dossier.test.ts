@@ -308,14 +308,17 @@ describe("a research dossier's record and its checks", () => {
     expect(omitted?.note).toContain("findings[0].card_finding");
     expect(omitted?.note).not.toContain("findings[1].card_finding");
     expect(omitted?.note).not.toContain(dossier.findings[0].claim);
-    expect(omitted?.note).toContain("Do not call the final check again solely for this note");
+    expect(omitted?.note).toContain("Declared not on the saved card: findings[0].card_finding");
+    expect(omitted?.note).toContain("This note reports the declarations; it does not change the checked answer or saved card, or authorize another check.");
+    expect(omitted?.note).not.toContain("record what is not represented");
     const read = await store.readVersion(ACCOUNT, store.snapshot()[0]!.versionId);
     expect(read?.payload?.findings).toHaveLength(dossier.findings.length);
 
     // Missing declaration is not proof of an omitted conclusion, but cannot establish coverage.
     delete dossier.findings[0].card_finding;
     const missing = await saveResearchDossier(store, request({ cardFindings: 1, dossier: { given: true, value: dossier } }));
-    expect(missing?.note).toContain("findings[0].card_finding");
+    expect(missing?.note).toContain("No card place declared, so coverage is unknown: findings[0].card_finding");
+    expect(missing?.note).not.toContain("Declared not on the saved card:");
 
     // A validated declared mapping is not a meaning judgment. No additional note merely for the mappings.
     dossier.findings[0].card_finding = 2;
@@ -1067,8 +1070,9 @@ describe("finalize_research saves the dossier of a free contributor's research",
     expect(passed.findings_card).toMatchObject({ status: "checked", saved: { status: "saved" } });
     expect(passed.research_dossier).toMatchObject({ status: "saved", visibility: "private_review" });
     const note = passed.notes.find((n: string) => n.startsWith("Card coverage not established"));
-    expect(note).toContain("findings[0].card_finding");
+    expect(note).toContain("Declared not on the saved card: findings[0].card_finding");
     expect(note).not.toContain("findings[1].card_finding");
+    expect(note).toContain("does not change the checked answer or saved card, or authorize another check.");
     expect(passed.next_steps).toEqual([]);
     expect(passed.findings_card.problems.join(" ")).not.toContain("call finalize_research once more");
     expect(github.issues).toHaveLength(1);
