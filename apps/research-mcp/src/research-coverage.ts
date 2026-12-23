@@ -100,10 +100,10 @@ Say why the community matters and keep other exposures separate. Leave coverage 
 export const RESEARCH_COVERAGE_RESULT_GUIDE =
   "Pass researchMenu.coverage_receipt unchanged with your other receipts in finalize_research. " +
   "Carry researchMenu.coverage_plan unchanged as later_inputs.research_coverage.plan. Give " +
-  "research_coverage.results with the task number, source, state searched, limited or pending, and the actual query " +
-  "and answer_quote for searched work. An external search gives its source link. For incomplete work give the " +
-  "specific reason. Use historical_terms, primary_books, citation_chains and specialist_studies for a historical " +
-  "route, and local_names, maker, studies, trial_registrations and official_records for a regional product. Use " +
+  "research_coverage.results with task (the task number), source, state searched, limited or pending, and the actual query " +
+  "and answer_quote for searched work. For an external search give link (the AI's declared source, not verified by AskRigor); " +
+  "trial_registrations requires a matching ClinicalTrials.gov receipt even with a link. For incomplete work give reason. " +
+  "Use historical_terms, primary_books, citation_chains and specialist_studies for a historical route, and local_names, maker, studies, trial_registrations and official_records for a regional product. Use " +
   "community for the principal specialist community and give matching_reports and the same query in community_searches. " +
   "Say what the sources establish and bound missing reports to the searches and material reached.";
 
@@ -116,8 +116,9 @@ function searchRecorded(row: CoverageResult, scope: ResearchCoverageTask,
     return forums.some((search) => communityKey(search.community, search.platform) === communityKey(scope.target, search.platform) &&
       search.queries.includes(query) && (search.read > 0 || (search.empty && row.matching_reports === 0)));
   }
-  return row.link !== undefined || receipts.some(({ kind, claims }) => kind === "literature_search" &&
-    claims.q === discoveryQueryDigest([query]) && (row.source !== "trial_registrations" || claims.src === "ctgov"));
+  return (row.source !== "trial_registrations" && row.link !== undefined) ||
+    receipts.some(({ kind, claims }) => kind === "literature_search" && claims.q === discoveryQueryDigest([query]) &&
+      (row.source !== "trial_registrations" || claims.src === "ctgov"));
 }
 
 export function reviewResearchCoverage(input: CoverageDeclaration, context: {

@@ -447,6 +447,39 @@ a limit ("AskRigor recorded no open discovery search of people's reports for thi
 how to search them; the families the reports discuss go in `community_leads`, whose leads not searched in studies are
 the limit described above. The mark itself goes to no provider. No HRP rule's words changed for this.
 
+### Planned search coverage, written-review targets and claim matching (draft, owner answer 449)
+
+These three later inputs add advisory notes, reporting and reader-facing limits only; none adds a blocking rule,
+and none establishes the truth of a claim.
+
+- `research_coverage`: pass the unchanged signed `researchMenu.coverage_plan` in `plan` and its
+  `coverage_receipt` among the research receipts. The proof binds the account, exact research question and plan rows.
+  Any valid issued plan for that question and account is accepted: the final check does not compare its rows with a
+  newer coverage receipt or require the latest plan. A matching coverage receipt without a declaration prompts a note.
+  For each planned source, give a `results` entry with `task`, `source` and `state` (searched, limited or pending).
+  A searched entry needs its actual `query` and `answer_quote` found in the displayed draft. A historical-route task
+  covers older terms, primary books, citation trails and specialist studies; a regional-product task covers local
+  names, makers, studies, trial registrations and official records. A matching signed literature search or a
+  declared external `link` can support these searches, except trial registrations, which need a matching
+  ClinicalTrials.gov search receipt even if a link is given. An external link is the AI's declaration, not verified
+  retrieval or evidence of the search's completeness. A principal-community task requires the same community and
+  query in `community_searches`, a thread read or a declared empty search with zero matching reports, and
+  `matching_reports`. For limited or pending work, give the specific `reason`. An absent entry gets an open-source
+  limit, not a separate declaration note; malformed, mismatched or incomplete entries can also prompt notes.
+- `review_reading_targets`: when rare experiences matter, give one `community`, exact `product`, positive
+  written-review `target` and `shortfall` reason if applicable. The check compares the target with the matching
+  declared written reviews read in `community_searches.review_corpora` (not star ratings). A shortfall or unconfirmed
+  count is a limit; a missing explanation or multiple matching counts gives a note. A reached target is reported,
+  not treated as verified coverage or as a frequency estimate.
+- `evidence_match` (development account and enabled experiment or active trial window only): one declaration per
+  material result, containing `claim_quote`, `scope_quote`, cited `source_ids` when applicable, `fit`
+  (direct, indirect or unknown) with `fit_quote` for limited fit, and evidence `layer` (human, animal, laboratory
+  or community). For animal and laboratory results give `human_quote`; for an explanation by chance give
+  `chance` with state matched or unknown, a draft quote and source ids when matched. The check verifies the
+  presence of the declared passages in the same displayed prose block as the result, and membership of cited ids
+  in `key_sources`. It does not assess scientific meaning or applicability. Missing or mismatched passages and ids
+  produce advisory notes. Outside the experiment, this input is not offered or processed.
+
 How each study was read, said beside it (the owner, 5 November 2026: "make sure askrigor is enforcing that the AI tells
 people what it actually read, like 'In this study (abstract read/full text read/full text and images analyzed)' that will
 make it much easier to understand the evidentiary basis"; released 6 November 2026) adds one later input and no blocking rule:

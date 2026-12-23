@@ -160,6 +160,22 @@ describe("covering the source plan in the final check", () => {
     expect(result.next_steps).toEqual([]);
   });
 
+  it("requires a matching trial registry search even with a declared external link", () => {
+    const plan = planResearchCoverage([{ coverage: { kind: "regional_product", target: "Synthetic product" } }],
+      TARGET, "", SECRET)!;
+    const query = "synthetic product trial";
+    const answer_quote = "The synthetic records do not establish an outcome.";
+    const report = (receipts: string[], link?: string) => check({
+      answer_draft: `${input().answer_draft}\n\n${answer_quote}`, receipts: [...input().receipts, ...receipts],
+    }, { research_coverage: { plan, results: [{ task: 1, source: "trial_registrations", state: "searched",
+      query, answer_quote, ...(link === undefined ? {} : { link }) }] } });
+    const limit = "The plan still leaves trial registrations open for Synthetic product.";
+    expect(report([], "https://example.org/trials").limits).toContain(limit);
+    expect(report([searched(query)], "https://example.org/trials").limits).toContain(limit);
+    expect(report([searched("different query", "ctgov")]).limits).toContain(limit);
+    expect(report([searched(query, "ctgov")]).limits).not.toContain(limit);
+  });
+
   it("keeps a general forum from closing the declared specialist forum or changing its exposure scope", () => {
     const coverage = { kind: "principal_community", target: "近接法の会", why: "専門の掲示板", exposure: "窓への配置",
       route: "間接", duration: "三か月", outcome: "継続使用" } as const;
