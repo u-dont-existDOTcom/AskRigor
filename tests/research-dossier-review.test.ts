@@ -521,6 +521,23 @@ describe("rechecking a verified false positive", () => {
     expect(JSON.stringify(payloads)).not.toContain("contact@example.org");
     expect(JSON.stringify(payloads)).not.toContain("privacy_reading_referrals");
   });
+  it.each([
+    [["one"], []],
+    [[], ["one"]],
+    [["one"], ["two", "one"]],
+    [["one", "two"], ["two"]],
+  ])("keeps the thread's mark when registrations change from %j to %j", async (before, after) => {
+    const store = new InMemoryResearchDossierStore();
+    const withRegistrations = (ids: string[]) => request({ receipts: [...BASE_RECEIPTS, ...ids.map(id =>
+      receipt("plain_answer", { target: TARGET_DIGEST, acct: plainAnswerAccountBinding(SECRET, ACCOUNT), claims: [id] }))] });
+    const refused = await saveResearchDossier(store, { ...withRegistrations(before),
+      dossier: { given: true, value: edited(d => { d.open_trails = ["contact@example.org"]; }) } });
+    expect(refused?.disposition?.status).toBe("insufficient");
+    expect((await saveResearchDossier(store, withRegistrations(after)))?.disposition?.status).toBe("saved");
+    const stamp = store.versionPayload(store.snapshot()[0]!.versionId)!.stamp as any;
+    expect(stamp.prior_privacy_refusals).toEqual([{ rule: "direct_identifier", path: "open_trails[0]" }]);
+    expect(JSON.stringify(stamp)).not.toContain("contact@example.org");
+  });
   it("separates registrations for the same target and keeps only a known reader path", async () => {
     const store = new InMemoryResearchDossierStore();
     const run = (id: string) => [...BASE_RECEIPTS, receipt("plain_answer", {
@@ -570,9 +587,10 @@ describe("rechecking a verified false positive", () => {
       { rule: "direct_identifier", path: "open_trails[1]" },
       { rule: "youtube_reference", path: "open_trails[0]" },
     ];
-    const history = { accountKey: ACCOUNT, threadKey: "b".repeat(64), runKey: "c".repeat(64), at: new Date(0) };
+    const history = { accountKey: ACCOUNT, threadKey: "b".repeat(64), runKeys: ["c".repeat(64)], at: new Date(0) };
     expect(await store.privacyHistory({ ...history, marks: [...marks].reverse() })).toEqual(marks);
-    expect(await store.privacyHistory({ ...history, marks: [] })).toEqual(marks);
+    expect(await store.privacyHistory({ ...history, marks: [], at: new Date(86_399_999) })).toEqual(marks);
+    expect(await store.privacyHistory({ ...history, marks: [], at: new Date(86_400_000) })).toEqual([]);
   });
   it("records final declarations of comment material and held findings by rule and path alone", async () => {
     const store = new InMemoryResearchDossierStore();

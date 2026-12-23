@@ -1766,12 +1766,16 @@ async function verifyResearchDossiers(context: {
       expectedPreviousVersionId: expected, versionId: deterministicUuid(`dossier-acceptance:version:${version++}`), at,
     };
   };
-  const history = { accountKey, threadKey: hex("refusal"), runKey: hex("run"), at, marks: [] };
+  const history = { accountKey, threadKey: hex("refusal"), runKeys: [hex("run")], at, marks: [] };
   const mark = { rule: "personal_relation", path: "studies[0].design" };
-  await store.privacyHistory({ ...history, marks: [mark, mark] });
+  const both = { ...history, runKeys: [hex("run"), hex("thread-wide")] };
+  await store.privacyHistory({ ...both, marks: [mark, mark] });
+  assert(stableJson(await store.privacyHistory(both)) === stableJson([mark]), "DOSSIER_MARK_DUPLICATED");
+  assert(stableJson(await store.privacyHistory({ ...history, runKeys: [hex("thread-wide")] })) ===
+    stableJson([mark]), "DOSSIER_THREAD_MARK_MISSING");
   assert(stableJson(await new PostgresResearchDossierStore(restricted, SCHEMA).privacyHistory(history)) ===
     stableJson([mark]), "DOSSIER_PRIVATE_MARK_SURVIVES_RECONNECT");
-  assert(!(await store.privacyHistory({ ...history, runKey: hex("other run") })).length, "DOSSIER_MARK_ISOLATED");
+  assert(!(await store.privacyHistory({ ...history, runKeys: [hex("other run")] })).length, "DOSSIER_MARK_ISOLATED");
   await expectCode(() => store.privacyHistory({ ...history, marks: [{ ...mark, path: "a refused sentence" }] }), "23514");
   const finalReasons = [
     { rule: "held_card_finding", path: "findings[1].card_finding" },
@@ -1779,12 +1783,12 @@ async function verifyResearchDossiers(context: {
     { rule: "youtube_reference", path: "open_trails[0]" },
     { rule: "youtube_reference", path: "open_trails[1]" },
   ];
-  const marked = await store.privacyHistory({ ...history, runKey: hex("final reasons"), marks: [...finalReasons].reverse() });
+  const marked = await store.privacyHistory({ ...history, runKeys: [hex("final reasons")], marks: [...finalReasons].reverse() });
   assert(stableJson(marked) === stableJson(finalReasons), "DOSSIER_FINAL_YOUTUBE_REASONS_MISSING");
   const forget = new PostgresResearchDossierEraser({ connectionString: context.reviewUrl, schema: SCHEMA });
   try {
     await forget.eraseThread(history);
-    assert(!(await store.privacyHistory(history)).length, "DOSSIER_PRIVATE_MARK_ERASED");
+    assert(!(await store.privacyHistory(both)).length, "DOSSIER_PRIVATE_MARK_ERASED");
   } finally { await forget.close(); }
   const dossierOne = hex("dossier:one");
   const threadOne = hex("thread:one");

@@ -1085,12 +1085,20 @@ export async function saveResearchDossier(
     ...(privacyReading === undefined ? {} : { privacyReading }),
     ...(request.cardFindings === undefined ? {} : { cardFindings: request.cardFindings }),
   });
-  // Bind to this account and target, and to the signed registration when one was supplied.
-  // The corrected question, answer and finalization token can all differ on a fresh check.
-  const runKey = createHmac("sha256", request.secret).update(stableJson(["dossier-recheck-v1", threadKey,
-    [...registrations].sort()])).digest("hex");
-  const history = (marks: DossierProblem[]) =>
-    store.privacyHistory({ accountKey: account.accountKey, threadKey, runKey, at: now(), marks });
+  // A refusal without a registration applies to every run on the thread. A save without
+  // one cannot distinguish runs, so it reads all refusals. Otherwise require a shared
+  // signed registration. Index all applicable keys atomically with the same 24-hour expiry.
+  const runKey = (tokens: string[] | null) => createHmac("sha256", request.secret!)
+    .update(stableJson(["dossier-recheck-v1", threadKey, tokens])).digest("hex");
+  const registered = [...registrations].map(token => runKey([token]));
+  const unregistered = runKey([]);
+  const all = runKey(null);
+  const writeKeys = registered.length ? [all, ...registered] : [all, unregistered];
+  const readKeys = registered.length ? [unregistered, ...registered] : [all];
+  const history = (marks: DossierProblem[]) => {
+    const runKeys = marks.length ? writeKeys : readKeys;
+    return store.privacyHistory({ accountKey: account.accountKey, threadKey, runKeys, at: now(), marks });
+  };
   const recordRefusal = async (marks: DossierProblem[], result: ResearchDossierSaveOutcome) => {
     if (marks.length === 0) return result;
     try {

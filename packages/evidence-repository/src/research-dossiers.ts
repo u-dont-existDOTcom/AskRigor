@@ -60,14 +60,14 @@ export interface ResearchDossierVersionRead {
 type PrivacyMark = { rule: string; path: string };
 interface PrivacyHistory {
   threadKey: string;
-  runKey: string;
+  runKeys: string[];
   accountKey: string;
   at: Date;
   marks: PrivacyMark[];
 }
 
 export interface ResearchDossierStore {
-  /** Add only fixed diagnostics, or pass an empty list to read them for this run. */
+  /** Write the same fixed diagnostics under each key atomically, or read their union with no expiry extension. */
   privacyHistory(input: PrivacyHistory): Promise<PrivacyMark[]>;
   latestVersion(accountKey: string, dossierKey: string): Promise<{ versionId: string; versionNumber: number } | null>;
   append(input: ResearchDossierAppendInput): Promise<ResearchDossierAppendResult>;
@@ -120,9 +120,11 @@ export class PostgresResearchDossierStore implements ResearchDossierStore {
 
   async privacyHistory(input: PrivacyHistory): Promise<PrivacyMark[]> {
     const { rows } = await this.pool.query<PrivacyMark>(
-      `SELECT rule, path FROM ${this.schema}.dossier_privacy_history($1, $2, $3, $4::jsonb)
-        ORDER BY rule COLLATE "C", path COLLATE "C"`,
-      [input.accountKey, input.threadKey, input.runKey, JSON.stringify(input.marks.map(({ rule, path }) => ({ rule, path })))],
+      `SELECT DISTINCT m.rule COLLATE "C" AS rule, m.path COLLATE "C" AS path
+         FROM unnest($3::text[]) AS k(run_key)
+         CROSS JOIN LATERAL ${this.schema}.dossier_privacy_history($1, $2, k.run_key, $4::jsonb) AS m
+        ORDER BY rule, path`,
+      [input.accountKey, input.threadKey, input.runKeys, JSON.stringify(input.marks.map(({ rule, path }) => ({ rule, path })))],
     );
     return rows;
   }
@@ -268,15 +270,21 @@ export class InMemoryResearchDossierStore implements ResearchDossierStore, Resea
   private nextNumber = 1;
   private readonly refusals = new Map<string, PrivacyMark & { threadKey: string; runKey: string; expires: number }>();
 
-  async privacyHistory({ accountKey, threadKey, runKey, at, marks }: PrivacyHistory): Promise<PrivacyMark[]> {
+  async privacyHistory({ accountKey, threadKey, runKeys, at, marks }: PrivacyHistory): Promise<PrivacyMark[]> {
     if (!(await (this.options.eligible?.(accountKey) ?? true))) throw new Error("RESEARCH_DOSSIER_ACCOUNT_REFUSED");
     for (const [key, mark] of this.refusals) if (mark.expires <= at.getTime()) this.refusals.delete(key);
-    for (const { rule, path } of marks) {
+    for (const runKey of runKeys) for (const { rule, path } of marks) {
       this.refusals.set(JSON.stringify([threadKey, runKey, rule, path]),
         { threadKey, runKey, rule, path, expires: at.getTime() + 86_400_000 });
     }
-    return [...this.refusals.values()].filter((mark) => mark.threadKey === threadKey && mark.runKey === runKey)
-      .map(({ rule, path }) => ({ rule, path }))
+    const matches = new Map<string, PrivacyMark>();
+    for (const mark of this.refusals.values()) {
+      if (mark.threadKey === threadKey && runKeys.includes(mark.runKey)) {
+        const { rule, path } = mark;
+        matches.set(JSON.stringify([rule, path]), { rule, path });
+      }
+    }
+    return [...matches.values()]
       // Rules and paths are ASCII. Match the database's C collation regardless of the process locale.
       .sort((a, b) => a.rule !== b.rule ? (a.rule < b.rule ? -1 : 1) : a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
   }
