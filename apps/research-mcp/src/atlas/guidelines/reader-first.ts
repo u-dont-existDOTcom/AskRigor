@@ -39,8 +39,8 @@ export function memberCount(name:string, population:readonly Member[], matches:(
   return {name,group,members,numerator:members.length,denominator:group.length};
 }
 const members = (rows: LinkRow[]) => memberCount("members represented by these rows",rows.map(r=>r.p)).members;
-export function readerMemberCounts(e:GuidelineEntry,step:number) {
-  const outcomes=e.people.flatMap(p=>p.ties.filter(t=>!isEarlierStance(t)).map(t=>({p,outcome:linkOutcome(e,p,t,step)})));
+export function readerMemberCounts(e:GuidelineEntry,step:number,setting=stepLinks(e,step)) {
+  const outcomes=e.people.flatMap(p=>p.ties.filter(t=>!isEarlierStance(t)).map(t=>({p,outcome:linkOutcome(e,p,t,step,setting)})));
   const sets={
     listed: {name:e.coverage.roster.complete?"listed panel members":"identified members (full panel size unknown)",people:e.people},
     decision:{name:"listed members counted for the decision",people:e.people.filter(countedInDecision)},
@@ -90,7 +90,7 @@ export function readerDecidingFact(e:GuidelineEntry,v:ReaderView):Line {
   return assumptions.length?line(fact.text.replace(/\.$/u,"")+"; under assumptions ("+list(assumptions)+(unknownParticipation?"; decision participation also assumed":"")+").",fact.refs):fact;
 }
 function readerDecidingFactBase(e: GuidelineEntry,v:ReaderView): Line {
-  const setting=stepLinks(e,v.step), counts=readerMemberCounts(e,v.step);
+  const setting=stepLinks(e,v.step), counts=readerMemberCounts(e,v.step,setting);
   const selected=setting.counted.flatMap(({p,ties})=>ties.map(t=>({p,t})));
   const all=links(e), ps=members(selected);
   const panel=e.coverage.roster.complete ? count(counts.direct.listed.denominator,"listed panel member") :
@@ -287,9 +287,11 @@ export function readerRowCompanies(e:GuidelineEntry,rows:LinkRow[]) {
   return {related:of("related"),unrelated:of("unrelated"),unknown:of("unknown"),nonCompany:of("nonCompany"),unnamed,additional};
 }
 export function readerTable(e:GuidelineEntry,step:number):ReaderTableRow[] {
+  // The step setting is constant for this table, not recomputed per link.
+  const setting=stepLinks(e,step);
   const groups=new Map<string, {rows:LinkRow[];outcome:ReturnType<typeof linkOutcome>;source:string}>();
   for(const r of links(e)){
-    const {p,t}=r, outcome=linkOutcome(e,p,t,step), source=basisLabel(p,t);
+    const {p,t}=r, outcome=linkOutcome(e,p,t,step,setting), source=basisLabel(p,t);
     const key=JSON.stringify([outcome.code,t.kind,source]);
     const group=groups.get(key);
     if(group) group.rows.push(r); else groups.set(key,{rows:[r],outcome,source});
@@ -356,13 +358,13 @@ export function readerMemberScope(e: GuidelineEntry, ps: Member[]) {
 export function memberBlockNumber(e: GuidelineEntry,p: Member) {
   return e.people.filter(p=>p.ties.some(t=>!isEarlierStance(t))).indexOf(p)+1;
 }
-export function readerUse(e: GuidelineEntry,p:Member,t:Tie,step:number) {
-  return linkOutcome(e,p,t,step).sentence;
+export function readerUse(e: GuidelineEntry,p:Member,t:Tie,step:number,setting=stepLinks(e,step)) {
+  return linkOutcome(e,p,t,step,setting).sentence;
 }
 export function readerFacts(e: GuidelineEntry): ReaderFact[] {
   const fact = (text: string, refs: string[] = [], rows: LinkRow[] = []): ReaderFact => ({...line(text,refs),rows});
   const facts: ReaderFact[]=[];
-  const step=derive(e,e.checked).step;
+  const step=derive(e,e.checked).step, setting=stepLinks(e,step);
   for (const {p,t} of links(e)) {
     const fields=[
       line("Record: "+basisLabel(p,t)+".",t.refs),
@@ -370,7 +372,7 @@ export function readerFacts(e: GuidelineEntry): ReaderFact[] {
       ...(t.kind==="personal"&&t.inField==="yes"&&(t.industryPayer??"yes")==="yes"?[line(t.payer.includes(",")||t.payer.includes(" and ")?"At least one listed payer is a company that sells a product this advice is about.":"The payment comes from a company that sells a product this advice is about.",t.refs)]:[]),
       ...(t.companyProductChecks??[]).map(c=>line("Product check: "+sentence(c.company+": "+c.text),c.refs)),
       line("Timing: "+sentence(t.kind==="employer"?t.dates.replace("dates of payments absent","dates of funding absent"):t.dates),t.refs),
-      line(readerUse(e,p,t,step),t.refs),
+      line(readerUse(e,p,t,step,setting),t.refs),
       ...(t.payments??[]).map(payment=>line("Listed amount: "+(payment.amount===null?"not stated":(payment.currency??"currency unknown")+" "+payment.amount)+".",t.refs)),
     ];
     const quote=t.declarationQuote;
@@ -464,6 +466,7 @@ export function readerMoves(e: GuidelineEntry,v:ReaderView): ReaderMove[] {
   if (better(5) && !funderLink && !known.length) nums.add(5);
   if (v.withoutStep && v.withoutStep!==v.step) nums.add(v.withoutStep);
   const gaps = e.recordGaps??[];
+  const table=readerTable(e,v.step);
   nums.delete(v.step);
   return [...nums].sort((a,b)=>a-b).map(step=>{
     const isBetter = better(step);
@@ -477,9 +480,9 @@ export function readerMoves(e: GuidelineEntry,v:ReaderView): ReaderMove[] {
       step===4 ? "Complete records, no qualifying funder link, and proof that every member with a qualifying link stayed out of both the discussion and the decision; none may be a leader." :
       "Complete records establishing that no member or funder had a qualifying link.";
     // The same link rows and gap owners are used in the facts and in all affected move bullets.
-    const evidence = rows.length ? " See "+rowWords(tableLetters(readerTable(e,v.step),rows))+"." : "";
+    const evidence = rows.length ? " See "+rowWords(tableLetters(table,rows))+"." : "";
     const blocked = step===4 ? rows.filter(r=>tieLevel(r.t)==="unknown" && v.step===3 && !canSet(r,"direct") && canSet(r,"indirect")) : [];
-    const block = blocked.length ? " Clarifying "+rowWords(tableLetters(readerTable(e,v.step),blocked))+" alone cannot change step 3: those payments concern other products, so even if in-period they are indirect. They could prevent step 4 if the members took part." : "";
+    const block = blocked.length ? " Clarifying "+rowWords(tableLetters(table,blocked))+" alone cannot change step 3: those payments concern other products, so even if in-period they are indirect. They could prevent step 4 if the members took part." : "";
     const relevant = gaps.filter(g=>!g.checks?.length || g.checks.some(k=>k==="first"||k==="second") || g.leader&&step===1 || g.funder&&step===1 || g.funderIndirect&&step===3);
     const owners = rows.length&&relevant.length ? " Unresolved gaps may also matter." : "";
     return {step,rows,...line("What would move it to step "+step+": "+what+evidence+block+owners,[...rows.flatMap(({p,t})=>[...p.refs,...t.refs]),...relevant.flatMap(g=>g.refs)])};

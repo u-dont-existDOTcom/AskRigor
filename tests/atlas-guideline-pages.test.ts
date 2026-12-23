@@ -1404,6 +1404,7 @@ it("states the AML affiliation against a city in a cited transaction, not a disc
   const e = readGuidelines().find(e => e.slug.startsWith("ash-aml-"))!;
   const matched = e.people.filter(p => p.memberMatches?.length);
   expect(matched).toHaveLength(12);
+  const pages=[renderGuideline(e,day,false),renderMarkdown(e)];
   for (const p of matched) {
     const m = p.memberMatches![0]!;
     const id = m.refs.find(r => r.startsWith("article-affiliation-"))!;
@@ -1430,7 +1431,7 @@ it("states the AML affiliation against a city in a cited transaction, not a disc
       expect(m.text, p.name).toContain("CMS payment rows cited for this member list " + city);
       for (const other of cities) if (other !== city.toLowerCase()) expect(m.text.toLowerCase(), p.name).toContain(other);
     }
-    for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) expect(page).toContain(escapeHtml(m.text));
+    for (const page of pages) expect(page).toContain(escapeHtml(m.text));
   }
 });
 
@@ -1769,9 +1770,10 @@ it("prints the reason and source for every classified link kind, for every entry
     const rows=readerLinkReasons(e), v=guidelineView(e,e.checked);
     const levelKinds=new Set(e.people.flatMap(p=>p.ties.filter(t=>["direct","indirect"].includes(tieLevel(t))).map(t=>t.kind+":"+tieLevel(t))));
     expect(rows.map(r=>r.key).sort()).toEqual([...levelKinds].sort());
-    for(const row of rows) for(const page of [renderGuideline(e,e.checked,false),renderMarkdown(e)]) {
+    const pages=[renderGuideline(e,e.checked,false),renderMarkdown(e)], table=readerTable(e,v.step);
+    for(const row of rows) for(const page of pages) {
       const area=page.slice(page.indexOf("What the records show"),page.indexOf("Panel discussion and decision"));
-      for(const letter of tableLetters(readerTable(e,v.step),row.rows))expect(area,e.slug).toContain('id="link-'+letter+'"');
+      for(const letter of tableLetters(table,row.rows))expect(area,e.slug).toContain('id="link-'+letter+'"');
     }
   }
 });

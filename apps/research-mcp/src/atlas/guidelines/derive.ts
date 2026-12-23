@@ -163,10 +163,10 @@ export function tieLevel(t: Tie, scenario: Scenario = "record") {
 
 // Codes include the actual use, the deciding branch and the reporting-year rule.
 // Every equal code has identical reader copy, even across different entries.
-export function linkOutcome(e: GuidelineEntry, p: Member, t: Tie, step: number) {
+export function linkOutcome(e: GuidelineEntry, p: Member, t: Tie, step: number, setting=stepLinks(e,step)) {
   const reason = linkReason(t);
   const [level, fixedCopy] = LINK_REASONS[reason];
-  const selected = stepLinks(e,step).counted.some(m=>m.p===p&&m.ties.includes(t));
+  const selected = setting.counted.some(m=>m.p===p&&m.ties.includes(t));
   const assumedDate = countedByDate(t);
   const base=reason==="roleRelated"&&assumedDate?"Indirect: this role relates to the advice.":fixedCopy;
   const timing = assumedDate ? "declared-undated" : t.provenance === "guideline declaration" ? "declared" : "outside-record";
