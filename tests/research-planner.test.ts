@@ -1061,7 +1061,7 @@ describe("AskRigor's own planning call: the day's spending across a restart", ()
     const files = memoryFiles(fileText({ utc_day: "2026-11-12", spent_usd: 2.95,
       account_calls: { [digest("account-a")]: 10 } }));
     let at = Date.parse("2026-11-13T23:59:00Z");
-    const made = onFiles(files, { now: () => at });
+    const made = onFiles(files, { now: () => at, env: { ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD: "0.15" } });
     expect(made.logs).toEqual([]);
     // Nothing is written until the day or spending changes: the file is still yesterday's.
     expect(files.writes).toHaveLength(0);
@@ -1074,6 +1074,8 @@ describe("AskRigor's own planning call: the day's spending across a restart", ()
       .toBe("planned");
     expect(JSON.parse(files.writes[written]!.text)).toEqual(fileState(0, "2026-11-14"));
     expect(files.state()).toEqual(fileState(expect.closeTo(CALL_USD, 10), "2026-11-14"));
+    expect((await made.planner.plan({ ...SOURCE, asked: "another question today" }, "account-c")).planning)
+      .toEqual({ status: "skipped", reason: "daily_budget" });
   });
 
   it("leaves the new day's file at zero when a call's reply comes after midnight", async () => {
@@ -1105,6 +1107,7 @@ describe("AskRigor's own planning call: the day's spending across a restart", ()
       ["a list", "[]"],
       ["another version", fileText({ ...used, schema_version: 2 })],
       ["a part more", fileText({ ...used, question: "never kept" })],
+      ["missing spend", JSON.stringify({ schema_version: 1, utc_day: "2026-11-13", ...used })],
       ["a day that is no date", fileText({ ...used, utc_day: "today" })],
       ["a day still to come", fileText({ ...spent, ...used, utc_day: "2026-11-14" })],
       ["a negative spend", fileText({ ...used, spent_usd: -0.5 })],
@@ -1196,6 +1199,13 @@ describe("AskRigor's own planning call: the day's spending across a restart", ()
     expect(files.state().spent_usd).toBeCloseTo(4 * CALL_USD, 10);
     expect(files.state()).toHaveProperty("account_calls", {});
     expect(made.logs).toEqual(["state_write_failed"]);
+    // A permanently unwritable file cannot let the in-memory shared cap be spent twice.
+    const unwritable = onFiles(memoryFiles(), { env: { ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD: "0.15" },
+      writeFile: () => { throw new Error("synthetic write failure"); } });
+    expect((await unwritable.planner.plan(SOURCE, "account-a")).planning.status).toBe("planned");
+    expect((await unwritable.planner.plan({ ...SOURCE, asked: "another question" }, "account-b")).planning)
+      .toEqual({ status: "skipped", reason: "daily_budget" });
+    expect(unwritable.bodies).toHaveLength(1);
   });
 
   it("holds a timed-out call's share in the file, so a restart does not give it back", async () => {
@@ -1323,7 +1333,8 @@ describe("AskRigor's own planning call: the day's spending across a restart", ()
       const stateFile = join(directory, "state.json");
       writeFileSync(join(directory, "key"), `${KEY}\n`, { mode: 0o600 });
       const env = { ASKRIGOR_RESEARCH_PLANNER_KEY_FILE: join(directory, "key"),
-        ASKRIGOR_RESEARCH_PLANNER_STATE_FILE: stateFile, ASKRIGOR_RESEARCH_PLANNER_ACCOUNT_DAILY_CALLS: "1" };
+        ASKRIGOR_RESEARCH_PLANNER_STATE_FILE: stateFile, ASKRIGOR_RESEARCH_PLANNER_ACCOUNT_DAILY_CALLS: "1",
+        ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD: "0.25" };
       const before = planner({ env, now: () => TODAY, ownFiles: true });
       expect((await before.planner.plan(SOURCE, "account-a")).planning.status).toBe("planned");
       const earlier = readFileSync(stateFile, "utf8");
@@ -1342,10 +1353,11 @@ describe("AskRigor's own planning call: the day's spending across a restart", ()
       expect(before.logs).toEqual([]);
       // The restart reads it back.
       const after = planner({ env, now: () => TODAY + 60_000, ownFiles: true });
-      expect((await after.planner.plan({ ...SOURCE, asked: "another question" }, "account-a")).planning.status)
-        .toBe("planned");
+      expect((await after.planner.plan({ ...SOURCE, asked: "another question" }, "account-a")).planning)
+        .toEqual({ status: "skipped", reason: "daily_budget" });
+      expect(after.bodies).toHaveLength(0);
       expect(after.logs).toEqual([]);
-      expect(JSON.parse(readFileSync(stateFile, "utf8"))).toHaveProperty("account_calls", {});
+      expect(JSON.parse(readFileSync(stateFile, "utf8"))).toEqual(fileState(expect.closeTo(2 * CALL_USD, 10)));
       // A file that cannot be replaced, here because a directory is in its place: the plan is made, the log says so
       // once, and the temporary file is removed.
       const blocked = join(directory, "blocked");
@@ -3281,6 +3293,19 @@ describe("the development trial for planning in the caller", () => {
       });
       expect(result.content[0]).toEqual({ type: "text", text: OWN_AI_REGISTER_DEV });
       expect(String(result.structuredContent?.next_step).startsWith(OWN_AI_REGISTER_DEV)).toBe(true);
+      // K26: literal closing instruction, not merely the imported production constant.
+      const closing = "Use own_ai_planner to make the plan. Then call manage_research_access with action " +
+        "register_plain_answer again, keeping the original arguments and adding the requested later_inputs.own_ai_plan. " +
+        "Wait for the plan check before deep research.";
+      expect(words(result)).toContain(closing);
+      expect(String(result.structuredContent?.next_step)).toContain(closing);
+      const instruction = (result.structuredContent?.own_ai_planner as { instruction: string }).instruction;
+      expect(instruction).toContain(closing);
+      expect(instruction.match(/authenticated local Claude\/Codex\/Gemini CLI/gu)).toHaveLength(1);
+      expect(instruction).toContain("Do not invoke a paid model API or fall back to one.");
+      expect(instruction).toContain("Keep the final check. A lookup can use the light lane for a named source. " +
+        "If you cannot use your own web search or produce a checked plan, submit only status unavailable " +
+        "and the same receipt in own_ai_plan.");
       expect(result.structuredContent).not.toHaveProperty("research_plan");
       const accepted = await call(submit(from(result)));
       expect(accepted.structuredContent).toMatchObject({ ok: true,
@@ -3304,6 +3329,43 @@ describe("the development trial for planning in the caller", () => {
       expect(words(other)).toContain("planning by your own AI is on, by this server's own setting (dev)");
       expect(seen).toHaveLength(0);
     });
+
+  it("K13: an ordinary account's ask never names learn mode when caller-owned planning is in dev", async () => {
+    const { call, service } = await fixture("dev", ["auth0|dev"]);
+    const later_inputs = { researchMenu: { research_target: PLAIN.researchTarget,
+      tasks: [{ task: "Read the comparison in full", kind: "full_text", could_change: "conclusion" }] } };
+    for (const subject of ["auth0|dev", "auth0|person"]) {
+      await service.setResearchSteering(subject, { style: "guided" });
+    }
+    const dev = await call({ action: "plan_research", later_inputs });
+    const ordinary = await call({ action: "plan_research", later_inputs }, "auth0|person");
+    expect(dev.structuredContent).toMatchObject({ ok: true, researchMenu: { next: "ask" } });
+    expect(ordinary.structuredContent).toMatchObject({ ok: true, researchMenu: { next: "ask" } });
+    expect(words(dev)).toContain("learn mode on");
+    expect(words(ordinary)).not.toMatch(/learn mode|learnMenuChoices/iu);
+    expect(String(ordinary.structuredContent?.next_step)).not.toMatch(/learn mode|learnMenuChoices/iu);
+  });
+
+  it("K18: dev learn mode can start and keep choices with the paid planner switched off", async () => {
+    const paidPlan = vi.fn<ResearchPlanner["plan"]>().mockRejectedValue(new Error("paid planning must not run"));
+    const { call, service } = await fixture("dev", ["auth0|dev"], { researchPlanner: { enabled: false, plan: paidPlan } });
+    const enabled = await call({ action: "set_research_steering",
+      later_inputs: { researchSteering: { learnMenuChoices: true } } });
+    expect(enabled.structuredContent).toMatchObject({ ok: true, steering: { learnMenuChoices: true } });
+    const first = await call(registration);
+    const accepted = await call(submit(from(first)));
+    const menu = structuredClone(accepted.structuredContent?.planned_later_inputs as Record<string, unknown>);
+    Object.assign(menu.researchMenu as Record<string, unknown>, {
+      allocation: [{ task: 1, minutes: 4 }], person_answered: true, person_reason: "Prefer this first",
+    });
+    expect((await call({ action: "plan_research", later_inputs: menu })).isError).not.toBe(true);
+    await waitForPendingMenuChoices(service);
+    expect(await service.menuChoices(service.accountKeyForSubject("auth0|dev"))).toHaveLength(1);
+    const withHistory = await call(registration);
+    expect((withHistory.structuredContent?.own_ai_planner as { instruction: string }).instruction)
+      .toContain('"reason":"Prefer this first"');
+    expect(paidPlan).not.toHaveBeenCalled();
+  });
 
   it("with the switch dev, checks the signed account, original registration and expiry without charging a fallback",
     async () => {
@@ -3385,15 +3447,30 @@ describe("the development trial for planning in the caller", () => {
       expect(words(off)).toContain("only AskRigor's stored copy");
       expect(words(off)).toContain("chat or provider");
       expect(await service.menuChoices(accountKey)).toEqual([]);
-      expect(instructionOf(await call(registration))).toContain("menu_history: null");
+      const readHistory = vi.spyOn(service, "menuChoices").mockResolvedValue([{
+        chosenAt: new Date().toISOString(), lane: "research", youDecide: false, reason: "Stale history fixture",
+        tasks: [{ kind: "full_text", could_change: "conclusion", recommended: true, minutes: 5 }],
+      }]);
+      const noHistory = instructionOf(await call(registration));
+      expect(noHistory).toContain("menu_history: null");
+      expect(noHistory).not.toContain("Stale history fixture");
+      expect(readHistory).not.toHaveBeenCalled();
+      readHistory.mockRestore();
       expect(seen).toHaveLength(0);
     });
 
   it("in the trial's own_ai arm, keeps the comparison's request as designed: no learn-mode history in it", async () => {
-    const { call } = await fixture("trial");
+    const { call, service } = await fixture("trial");
+    const accountKey = service.accountKeyForSubject("auth0|dev");
+    expect((await call({ action: "set_research_steering",
+      later_inputs: { researchSteering: { learnMenuChoices: true } } })).isError).not.toBe(true);
+    await service.recordMenuChoice(accountKey, { lane: "research", youDecide: false, reason: "Trial history fixture",
+      tasks: [{ kind: "full_text", could_change: "conclusion", recommended: true, minutes: 5 }] });
+    expect(await service.menuChoices(accountKey)).toHaveLength(1);
     await call(openWindow(true));
     const challenged = await call(registration);
     const instruction = (challenged.structuredContent?.own_ai_planner as { instruction: string }).instruction;
+    expect(instruction).not.toContain("Trial history fixture");
     expect(instruction).toContain("menu_history null");
     expect(instruction).not.toContain("menu_history: ");
     expect(challenged.content[0]).toEqual({ type: "text", text: OWN_AI_REGISTER });

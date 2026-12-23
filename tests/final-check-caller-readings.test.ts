@@ -276,6 +276,12 @@ describe("a dev account's final check with the switch ASKRIGOR_OWN_AI_PLANNER de
       expect(dev.structuredContent).toMatchObject({ status: "ready_with_limits",
         second_reading: { status: "skipped", reason: SECOND_READING_LEFT_TO_CALLER }, ai_readings: { by: "caller" } });
       expect(notesOf(dev)).toContain(CALLER_READINGS_DEV_NOTE);
+      // K27: the user-visible disclosure must remain true, independent of the production constant.
+      const disclosure = notesOf(dev).find((note) => note.startsWith("On this dev account the server's setting"))!;
+      expect(disclosure).toContain("AskRigor's server made none of them, and its rule checks ran as always.");
+      expect(disclosure).toContain("If the readings change the checked claims or declarations, submit the revised draft");
+      expect(disclosure).toContain("its findings' Atlas pages says that AskRigor's server checked the sources and " +
+        "the app that ran the research made the AI readings.");
       expect(notesOf(dev)).not.toContain(CALLER_READINGS_NOTE);
       expect(calls).toEqual({ review: 0, second: 0 });
       // Another value than "caller" does not bring AskRigor's own readings back, and no note says it would.

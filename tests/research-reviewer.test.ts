@@ -588,12 +588,15 @@ describe("AskRigor's own review of a draft: the day's counts in its state file",
 
   it("starts from zero on another day's file, and rejects other malformed state", async () => {
     const yesterday = memoryFiles(`${JSON.stringify(fileState(2.95, { [digest("account-a")]: 10 }, "2026-11-12"))}\n`);
-    const made = reviewer(options(yesterday));
+    const made = reviewer(options(yesterday, () => TODAY, { ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD: "0.55" }));
     expect(made.logs).toEqual([]);
     expect(yesterday.writes).toHaveLength(0);
     expect((await made.reviewer.review(SOURCE, "account-a")).reviewing.status).toBe("reviewed");
     expect(yesterday.state()).toEqual(fileState(expect.closeTo(CALL_USD, 10), { [digest("account-a")]: 1 }));
-    for (const text of ["not json", "", JSON.stringify({ ...fileState(2.95, {}), question: "never kept" }),
+    expect((await made.reviewer.review({ ...SOURCE, asked: "another question today" }, "account-b")).reviewing)
+      .toEqual({ status: "skipped", reason: "daily_budget" });
+    for (const text of ["not json", "", JSON.stringify({ schema_version: 1, utc_day: "2026-11-13", account_calls: {} }),
+      JSON.stringify({ ...fileState(2.95, {}), question: "never kept" }),
       JSON.stringify(fileState(2.95, {}, "2026-11-14"))]) {
       const files = memoryFiles(text);
       const odd = reviewer(options(files));
@@ -605,7 +608,8 @@ describe("AskRigor's own review of a draft: the day's counts in its state file",
   it("goes on in memory when the file cannot be written, and says so once", async () => {
     const files = memoryFiles();
     let attempts = 0;
-    const made = reviewer({ ...options(files, () => TODAY, { ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS: "1" }),
+    const made = reviewer({ ...options(files, () => TODAY, { ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS: "1",
+      ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD: "0.6" }),
       writeFile: (path) => { attempts += 1; throw new Error(`EACCES: permission denied, open '${path}'`); } });
     expect((await made.reviewer.review(SOURCE, "account-a")).reviewing.status).toBe("reviewed");
     // The day's turn, the hold, and settlement: three tries, one line, a class.
@@ -614,6 +618,9 @@ describe("AskRigor's own review of a draft: the day's counts in its state file",
     expect(files.files.has(STATE_FILE)).toBe(false);
     expect((await made.reviewer.review({ ...SOURCE, asked: "another question" }, "account-a")).reviewing.status)
       .toBe("reviewed");
+    expect((await made.reviewer.review({ ...SOURCE, asked: "over shared cap" }, "account-b")).reviewing)
+      .toEqual({ status: "skipped", reason: "daily_budget" });
+    expect(made.bodies).toHaveLength(2);
     expect(made.logs).toEqual(["state_write_failed"]);
   });
 
