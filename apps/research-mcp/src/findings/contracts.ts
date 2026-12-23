@@ -64,6 +64,8 @@ export const FINDINGS_SAVE_STATUSES = [
   // The free Claude test of 5 Nov 2026: the finalize_research call that checked the card was marked findings_save
   // "off", as a test run is, and its receipt signs that, so its card is never saved (the review of 5 Nov 2026).
   "call_saving_off",
+  // The receipt authorizes only the save paired with the research dossier.
+  "paired_receipt",
   "queue_unavailable"
 ] as const;
 

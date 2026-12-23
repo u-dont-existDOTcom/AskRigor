@@ -317,7 +317,7 @@ export class FindingsSaveService {
       if (receipt.claims.fs === "off") return result({ status: "call_saving_off", retryable: false });
       // A dossier-bound receipt can only enter the queue through the same protected publication path.
       if (receipt.claims.da === "paired" && !context.deferToDossier) {
-        return result({ status: "call_saving_off", retryable: false });
+        return result({ status: "paired_receipt", retryable: false });
       }
       const signed = receipt.claims.findings;
       if (typeof signed !== "string" || signed === "") return notChecked("card_not_in_receipt");

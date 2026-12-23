@@ -4153,9 +4153,9 @@ function registerFindingsSave(
       // account, before any save is tried (the review of 5 Nov 2026). The save itself refuses it too.
       const secret = researchReceiptSecretFromEnv();
       const checked = secret === undefined ? undefined : verifyResearchReceipt(input.finalization_receipt, { secret });
-      if (checked?.ok === true && checked.kind === "finalization" &&
-          (checked.claims.fs === "off" || checked.claims.da === "paired")) {
-        return reply({ status: "call_saving_off", retryable: false });
+      if (checked?.ok === true && checked.kind === "finalization") {
+        if (checked.claims.fs === "off") return reply({ status: "call_saving_off", retryable: false });
+        if (checked.claims.da === "paired") return reply({ status: "paired_receipt", retryable: false });
       }
       return reply(await (options.findingsSave ?? saveResearchFindings)({
         findings_card: input.findings_card,
@@ -4397,7 +4397,7 @@ function auditedHandles(raw: unknown, secret: string | undefined): Set<string> {
 /** What finalize_research reports of a findings save: its public id, or that it was not saved. */
 // The saves' own refusals of what is meant to stay out of the library: nothing about them is a technicality.
 const NOT_FOR_THE_LIBRARY: ReadonlySet<string> = new Set(["personal_only", "dev_account_saving_off", "call_saving_off",
-  "youtube_findings_only"]);
+  "paired_receipt", "youtube_findings_only"]);
 
 /** Why a free contributor's card wasn't saved, or undefined when it was, may yet be, or there was none to save. */
 function unsavedCardWhy(check: FinalizeResearchOutput["findings_card"], dropped: boolean): UnsavedCardWhy | undefined {

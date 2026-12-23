@@ -94,7 +94,7 @@ describe("a findings card bound to a research dossier", () => {
   it("will not save a paired receipt through the standalone service", async () => {
     const github = new FakeGitHub();
     expect(await submit(github, first, { standalone: true })).toMatchObject({
-      status: "call_saving_off", retryable: false,
+      status: "paired_receipt", retryable: false,
     });
     expect(github.issues).toHaveLength(0);
   });

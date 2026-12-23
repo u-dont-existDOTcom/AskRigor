@@ -1802,7 +1802,11 @@ describe("finalize_research, save_research_findings and the findings library", (
         expect(afterSave).not.toHaveBeenCalled();
       }
       const paired = await save({ ...input, finalization_receipt: finalization({ da: "paired" }, now) }, "auth0|free");
-      expect(paired.structuredContent).toEqual({ status: "call_saving_off", retryable: false });
+      expect(paired.isError).toBe(true);
+      expect(builtContent(paired)).toEqual([{ type: "text", text: "This receipt pairs the card with its research " +
+        "dossier, so it cannot be used to save the card separately." }]);
+      expect(paired.structuredContent).toEqual({ status: "paired_receipt", retryable: false });
+      expect(publicationConsent).toHaveBeenCalledOnce();
       expect(github.issues).toHaveLength(1);
     });
 

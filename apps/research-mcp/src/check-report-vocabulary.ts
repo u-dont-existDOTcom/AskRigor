@@ -2217,6 +2217,7 @@ export const REPORT_CODE_NAMES: ReadonlySet<string> = new Set([
   "paid_private_does_not_contribute",
   "paid_private_entitlement_required",
   "pair_already_linked",
+  "paired_receipt",
   "paper_doesnt_say",
   "paragraph",
   "parked",
