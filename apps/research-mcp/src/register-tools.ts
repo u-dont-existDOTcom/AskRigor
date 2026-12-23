@@ -3835,22 +3835,19 @@ function defineResearchOperations(
       }
       // #472: report the caller's optional declaration only after settling the ordinary result.
       // Nothing from it enters a stopping check, round, receipt, saved finding or findings ledger.
-      let effectReviewGuidance = "";
       if (checkedInput?.answer_draft !== undefined) {
         const effectNotes = effectMagnitudeNotes(checkedInput.effect_review, checkedInput.answer_draft, checkedInput.key_sources,
           result.source_reading ?? []);
         const advisory = effectNotes.map(note =>
           note + " Declaration feedback only, for later answers; no change to this checked draft or additional check.");
-        // Missing optional input is guidance in the result text, not a new finding/panel note on every sourced answer.
-        if (checkedInput.effect_review === undefined) effectReviewGuidance = advisory.length ? "\n" + advisory.join("\n") : "";
-        else if (advisory.length > 0) result.notes = [...(result.notes ?? []), ...advisory];
+        if (advisory.length > 0) result.notes = [...(result.notes ?? []), ...advisory];
       }
       const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit));
       const summary = `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
           `${result.limits.length} limit(s) to state; ${result.receipts_verified} receipt(s) verified.` +
           `\n${FINAL_CHECK_RUNTIME_DESCRIPTION}` +
           (plainGuidance ? `\n${OTHER_PROVIDERS_RULE}` : "") +
-          senseText + effectReviewGuidance +
+          senseText +
           (result.check_delta === undefined ? "" : `\n${result.check_delta.summary}`) +
           "\nFor a later answer, use later_inputs.material_identity for relevant results, with entries " +
           "{quote, species_or_product, variety_or_isolate, batch, sample, assay, below_detection, detection_limit, " +

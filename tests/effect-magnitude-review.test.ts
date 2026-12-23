@@ -71,7 +71,7 @@ describe("owner bug #472: caller-declared effect magnitude (not a meaning judge)
     const absent = await handler(call(missing));
     const before = output(absent);
     const result = output(await handler(call(missing, unresolved)));
-    expect(JSON.stringify(absent.content)).toContain("caller review not declared");
+    expect(JSON.stringify(absent.content)).not.toContain("Effect magnitude review:");
     expect(notes(before)).toEqual([]);
     expect(notes(result)).toEqual([expect.stringContaining("unresolved")]);
     expect(unchanged(result)).toEqual(unchanged(before));

@@ -45,8 +45,8 @@ const textReadings = new Set<string>([
 // code, quoted sources, or a number in another paragraph cannot establish it.
 export function effectMagnitudeNotes(raw: unknown, draft: string, keySources: readonly { id: string }[],
   sourceReadings: readonly SourceReadingCheck[]): string[] {
-  if (raw === undefined) return keySources.length === 0 ? [] :
-    [prefix + "caller review not declared (optional later_inputs.effect_review, described in the HRP index result); no conclusion about whether the answer has material effect claims."];
+  // The input is opt-in. A missing declaration leaves the ordinary wire result unchanged.
+  if (raw === undefined) return [];
   const parsed = declaration.safeParse(raw);
   if (!parsed.success) return [prefix + "invalid later_inputs.effect_review declaration; review not established."];
   const shown = displayedProse(draft).map(visibleText);

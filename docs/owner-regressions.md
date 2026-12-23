@@ -1003,8 +1003,7 @@ a word list or by whether a number appears somewhere in the answer.
 | c472-qualitative | "How did the researchers describe the apparatus?" Only an apparatus description. | No made-up magnitude or forced quantitative claim. |
 
 The draft's **offline** acceptance uses caller-declared semantic decisions and literal, contiguous displayed
-answer spans. `later_inputs.effect_review` is optional: a missing declaration is reported as missing in result text (not a panel finding), not as
-a judgment that the answer has an effect claim. A declared unresolved claim receives a note; a corrected
+answer spans. `later_inputs.effect_review` is optional: a missing declaration leaves the ordinary final-check wire result unchanged; no judgment about the presence of effect claims is made. A declared unresolved claim receives a note; a corrected
 quantified claim or explicitly disclosed magnitude-unavailable claim with its detail bound to the answer and
 a listed source with a verified reading receipt (and, for quantified claims, an exact comparator span) has no declaration note. Blank/malformed declarations, unrelated spans, missing comparator quotes, unlisted sources and references without a verified reading receipt
 receive advisory feedback; an explicit empty list is the caller's declaration, not proof of completeness.
