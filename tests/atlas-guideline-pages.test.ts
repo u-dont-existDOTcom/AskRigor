@@ -2116,3 +2116,11 @@ it("does not imply an ownership stake in the short summary for company roles who
         expect(readerSummary(e,v)[0]!.text).toContain(t.readerKind??"company roles with a personal stake not established");
   }
 });
+
+
+it("the shared step 2 description says an identified vote is not required, including for a recorded voting rule",()=>{
+  for(const e of readGuidelines()) for(const page of [renderGuideline(e,e.checked,false),renderMarkdown(e)]){
+    const meaning=page.slice(page.indexOf("What this means"),page.indexOf("The 12 checks"));
+    expect(meaning).toContain("The scale can count a member who joined the discussion even when the record does not identify the member");
+  }
+});
