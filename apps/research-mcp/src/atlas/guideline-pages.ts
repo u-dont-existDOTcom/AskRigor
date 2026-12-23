@@ -149,10 +149,11 @@ export function readerFirstSections(e: GuidelineEntry, v: View) {
   const displayItem=(l:Line)=>visibleItem(e,{...l,text:words(l.text)});
   const paragraph=(l:Line)=>html`<p>${words(anonymousText(e,l.text))}${guidelineSources(e,l.refs)}</p>`;
   return [
+    { title:"What the guideline says", body:html`<p>${e.issuer}, ${e.publicationDate.slice(0,4)}.</p>${readerRecommendation(e,v).map(paragraph)}${e.wording?html`<blockquote>${e.wording}</blockquote>${v.gloss?html`<p>${v.gloss}</p>`:""}${guidelineSources(e,e.recommendationRefs)}`:html`<p>${MISSING_WORDING}</p>`}${e.translation?html`<p>Translation by ${e.translation.by}: ${e.translation.text}</p>`:""}` },
     { title:"In short", body:html`${readerSummary(e,v).map(paragraph)}<p>The step concerns links, not medical evidence quality.</p>` },
     { title:"Why this result", body:html`${paragraph(meaning.why)}${meaning.basis?paragraph(meaning.basis):""}
 ${meaning.rules.map(paragraph)}${meaning.assumptions.filter(l=>l.text.startsWith("Without those links")).map(paragraph)}<p>${LINK_NOTE}</p>` },
-    { title:"What the guideline says", body:html`${readerRecommendation(e,v).map(paragraph)}` },
+
     { title:"What AskRigor checked", body:html`<p>Checked ${datesInWords(e.checked)}.</p>${paragraph(readerDeclarationRead(e))}<p>One document may contain several forms.</p><ul>${readerChecked(e).map(displayItem)}</ul><details><summary>Documents read and why (${readerDocumentRows(e).length})</summary><ul>${readerDocumentRows(e).map(l=>visibleItem(e,l))}${readerRegisterCoverage(e).map(l=>visibleItem(e,l))}</ul></details>` },
     { title:"What the records show", body:visibleFacts(e,v,words) },
     { title:"Panel discussion and decision", body:html`<ul>${readerPanelFacts(e,v.step).map(displayItem)}</ul>` },
