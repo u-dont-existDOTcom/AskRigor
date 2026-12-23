@@ -95,7 +95,27 @@ export function containsPlannerLink(text: string): boolean {
 export function redactPersonLinks(text: string | undefined): string | undefined {
   // A readable non-ASCII path cannot be distinguished from adjoining unspaced prose.
   // Consume the ASCII URL (including percent escapes), not the person's next words or closing quote.
-  return text?.replace(new RegExp(PLANNER_LINK_START + PLANNER_LINK_BODY, "gi"), "[supplied link]");
+  return text?.replace(new RegExp(`(${PLANNER_LINK_START})(${PLANNER_LINK_BODY})`, "gi"), (_match, _marker: string, body: string) => {
+    // Preserve sentence punctuation and unmatched closing brackets at the end,
+    // but keep balanced brackets (including IPv6 hosts and parenthesized paths) in the link.
+    const open = new Map<string, number>();
+    const closing: Record<string, string> = { ")": "(", "]": "[", "}": "{" };
+    const unmatched = new Set<number>();
+    for (let i = 0; i < body.length; i++) {
+      const char = body[i]!;
+      if (char === "(" || char === "[" || char === "{") {
+        open.set(char, (open.get(char) ?? 0) + 1);
+      } else if (Object.hasOwn(closing, char)) {
+        const pair = closing[char]!;
+        const count = open.get(pair) ?? 0;
+        if (count > 0) open.set(pair, count - 1);
+        else unmatched.add(i);
+      }
+    }
+    let end = body.length;
+    while (end > 0 && (/[.,;:!?]/.test(body[end - 1]!) || unmatched.has(end - 1))) end--;
+    return "[supplied link]" + body.slice(end);
+  });
 }
 
 export function prerequisite(declared: SourceFirst | undefined, asked: string | undefined, target: string,

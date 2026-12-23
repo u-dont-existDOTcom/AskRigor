@@ -3268,6 +3268,16 @@ it("adds one exact task line in both planners and gives each combination its own
 describe("source-first planner transport link boundaries", () => {
   it.each([
     ["Is https://example.org/v right? Please go on.", "Is [supplied link] right? Please go on."],
+    ["Is it true (https://example.org/v)? Go on.", "Is it true ([supplied link])? Go on."],
+    ["Try https://example.org/v. Next.", "Try [supplied link]. Next."],
+    ["Try https://example.org/v, next.", "Try [supplied link], next."],
+    ["Try https://example.org/v; next.", "Try [supplied link]; next."],
+    ["Try https://example.org/v: next.", "Try [supplied link]: next."],
+    ["Try https://example.org/v! Next.", "Try [supplied link]! Next."],
+    ["Try [https://example.org/v] next.", "Try [[supplied link]] next."],
+    ["Try {https://example.org/v} next.", "Try {[supplied link]} next."],
+    ["Try (https://example.org/v(foo))! Next.", "Try ([supplied link])! Next."],
+    ["Try https://[::1]/v? Next.", "Try [supplied link]? Next."],
     ["https://example.org/v这个视频说的对吗？请直接开始研究", "[supplied link]这个视频说的对吗？请直接开始研究"],
     ["「https://example.org/v」について教えてください。続けてください", "「[supplied link]」について教えてください。続けてください"],
     ["https://example.org/vวิดีโอนี้ถูกต้องไหม ทำต่อได้เลย", "[supplied link]วิดีโอนี้ถูกต้องไหม ทำต่อได้เลย"],
