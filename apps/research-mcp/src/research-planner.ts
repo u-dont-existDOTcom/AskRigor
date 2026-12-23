@@ -1,4 +1,4 @@
-import { modelListEnabled, selectModelChain } from "./paid-model-policy.js";
+import { KNOWN_TOKEN_PRICE_FLOORS, SEARCH_USD, modelListEnabled, selectModelChain } from "./paid-model-policy.js";
 import { modelListLoader, type ModelSnapshot } from "./paid-model-settings.js";
 import { providerFiles, resolveProviderFiles, readProviderAuth } from "./paid-model-auth.js";
 import { reserveExistingSpend, chainReservation } from "./paid-model-chain.js";
@@ -832,16 +832,12 @@ export interface ResearchPlannerClient {
 interface Prices { input: number; output: number; cacheWrite: number; cacheRead: number }
 // Claude API list prices (Claude API reference, 3 November 2026). Shared with AskRigor's own review of a draft answer
 // (research-reviewer.ts, owner answer 301a), whose models are the same.
-export const PRICES: Readonly<Record<string, Prices>> = {
-  "claude-opus-5-5": { input: 4, output: 20, cacheWrite: 5, cacheRead: 0.2 },
-  "claude-sonnet-5-5": { input: 2, output: 10, cacheWrite: 2.5, cacheRead: 0.1 },
-  "claude-haiku-5-5": { input: 0.1, output: 0.5, cacheWrite: 0.125, cacheRead: 0.01 },
-};
+export const PRICES: Readonly<Record<string, Prices>> = KNOWN_TOKEN_PRICE_FLOORS;
 // A refusal's fallback may be answered by a model not listed above: counted at the highest list price of a current
 // model, so the day's cap is never undercounted.
 const CEILING_PRICES: Prices = { input: 10, output: 50, cacheWrite: 12.5, cacheRead: 1 };
 /** USD per web search (USD 10 per 1,000). */
-export const SEARCH_USD = 0.01;
+export { SEARCH_USD };
 /** The tokens of one reply, or of one sampling iteration of it. */
 export interface ReplyTokens { input: number; output: number; cacheWrite: number; cacheRead: number }
 

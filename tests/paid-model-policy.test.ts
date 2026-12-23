@@ -126,3 +126,18 @@ it("a previously valid list expires in memory without a restart, even when the f
   expect(loader.read()).toBeDefined();
   expect(loader.health()).toBe("ready");
 });
+
+it("rejects too-low units, cache/search prices, known-model aliases, and implausible input limits", () => {
+  const valid = fixtureList();
+  const reject = (model: Record<string, unknown>) => expect(parseModelList(JSON.stringify({
+    ...valid, models: [{ ...valid.models[0], ...model }, ...valid.models.slice(1)],
+  }))).toBeUndefined();
+  for (const field of Object.keys(prices)) reject({ prices: { ...prices, [field]: 0 } });
+  reject({ prices: { ...prices, input: 0.004, output: 0.02 } });
+  reject({ maxInputTokens: 1 });
+  reject({ names: ["claude-opus-5-5"], prices: { ...prices, input: 2, output: 10 } });
+  reject({ names: ["claude-opus-5-5"], prices: { ...prices, cacheRead: 0.1 } });
+  expect(parseModelList(JSON.stringify({ ...valid, models: [
+    { ...valid.models[0], names: ["claude-opus-5-5"] }, ...valid.models.slice(1),
+  ] }))).toBeDefined();
+});
