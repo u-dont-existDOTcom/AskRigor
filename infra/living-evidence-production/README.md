@@ -1615,6 +1615,13 @@ evidence and the widened constraints. Use a reviewed image that understands
 the new basis for recovery, or fix forward. Migration 0072 alone adds no
 basis to historical rows.
 
+The previous image also leaves private refusal marks behind. Its `forget_card`
+does not erase marks written by this version, and it never clears expired
+marks. The 24-hour window limits which marks a history lookup returns.
+Cleanup runs on a history lookup by a compatible image. Use a recovery image
+that erases marks on forget and clears expired marks. If the previous image
+handled any forget requests, reconcile those threads before resuming saves.
+
 ## Failure and rollback
 
 - Reader timeout, database unavailability, corrupt record, stale freshness,
