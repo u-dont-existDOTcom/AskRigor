@@ -283,6 +283,20 @@ export function possibleLevels(t: Tie, scenario: Scenario = "record"): ("direct"
       }
   return [...levels];
 }
+// Hypothetical kinds for open steps only. The original classifier and its
+// unplaced result continue to use the mildest kind actually established.
+export function unresolvedKindLevels(t:Tie, scenario:Scenario="record"): ("direct"|"indirect")[] {
+  if (!t.kindUnestablished) return [];
+  const kinds = t.kindUnestablished.fact === "study leadership" ? ["study","other"] as const : ["personal","employer"] as const;
+  return [...new Set(kinds.flatMap(kind=>{
+    const candidate: Tie = {...t,kind};
+    const level=tieLevel(candidate,scenario);
+    return level==="direct"||level==="indirect"?[level]:possibleLevels(candidate,scenario);
+  }))];
+}
+export function possibleOpenLevels(t:Tie, scenario:Scenario="record"): ("direct"|"indirect")[] {
+  return [...new Set([...possibleLevels(t,scenario),...unresolvedKindLevels(t,scenario)])];
+}
 function resultDetails(e: GuidelineEntry, scenario: Scenario, step: number) {
   const complete = recordsComplete(e, scenario);
   const unplaced = e.people.flatMap(person => person.ties.flatMap(tie => {
@@ -303,7 +317,7 @@ function resultDetails(e: GuidelineEntry, scenario: Scenario, step: number) {
     unplaced.length && METHOD_EXTENSIONS.showUnplacedResult ? "Link found, not placed" :
     unplaced.some(t => t.reason) ? "No step" : "No related link found";
   const gaps = e.recordGaps ?? [];
-  const candidateDirect = (person: Member) => person.ties.some(t => tieLevel(t, scenario) === "direct" || possibleLevels(t, scenario).includes("direct"));
+  const candidateDirect = (person: Member) => person.ties.some(t => tieLevel(t, scenario) === "direct" || possibleOpenLevels(t, scenario).includes("direct"));
   const group = decisionGroup(e, p => candidateDirect(p) || p.declarationRead !== "yes", true);
   const missingMembers = group.missing;
   // Keep the original predicates and expose their activating conditions to the
@@ -314,23 +328,24 @@ function resultDetails(e: GuidelineEntry, scenario: Scenario, step: number) {
     const active=conditions.filter(([applies])=>applies).map(([,reason])=>reason);
     if(worse(n)&&active.length)openStepReasons.push({step:n,conditions:active});
   };
-  if (!complete && step !== 1) {
+  const unresolvedKind = e.people.some(p=>p.ties.some(t=>unresolvedKindLevels(t,scenario).length));
+  if ((!complete || unresolvedKind) && step !== 1) {
     record(1,[
       [gaps.some(g=>!!g.leader),"leader's links are not fully established"],
       [gaps.some(g=>!!g.funder),"the funder's potential direct gain is not fully established"],
       [!e.people.some(p=>p.chair),"the leader is not identified"],
       [!e.payers.length,"the funder is not identified"],
       [e.payers.some(p=>p.direct==="unknown"),"a funder's potential direct gain is unknown"],
-      [e.people.some(p=>p.chair&&(p.declarationRead!=="yes"||p.ties.some(t=>possibleLevels(t,scenario).includes("direct")))),"the leader's declarations or possible direct links are incomplete"],
+      [e.people.some(p=>p.chair&&(p.declarationRead!=="yes"||p.ties.some(t=>possibleOpenLevels(t,scenario).includes("direct")))),"the leader's declarations or possible direct links are incomplete"],
       [group.maximum>group.total/2,"the missing member or link records leave a direct-link majority possible"],
     ]);
     record(2,[
       [missingMembers>0||!e.coverage.roster.complete,"not all panel members are identified"],
-      [e.people.some(p=>participated(p)&&(p.declarationRead!=="yes"||p.ties.some(t=>possibleLevels(t,scenario).includes("direct")))),"declarations or possible direct links of members who took part or could have taken part are incomplete"],
+      [e.people.some(p=>participated(p)&&(p.declarationRead!=="yes"||p.ties.some(t=>possibleOpenLevels(t,scenario).includes("direct")))),"declarations or possible direct links of members who took part or could have taken part are incomplete"],
     ]);
     record(3,[
       [gaps.some(g=>!!g.funderIndirect)||e.payers.some(p=>p.indirect==="unknown"),"the funder's possible indirect benefit is unresolved"],
-      [e.people.some(p=>participated(p)&&p.ties.some(t=>possibleLevels(t,scenario).includes("indirect"))),"a member who took part or could have taken part has a possible indirect link"],
+      [e.people.some(p=>participated(p)&&p.ties.some(t=>possibleOpenLevels(t,scenario).includes("indirect"))),"a member who took part or could have taken part has a possible indirect link"],
     ]);
   }
   const open=openStepReasons.map(r=>r.step);

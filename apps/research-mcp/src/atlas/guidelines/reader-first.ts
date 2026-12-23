@@ -1,5 +1,5 @@
 import type { GuidelineEntry, Member, Tie } from "./entry.js";
-import { derive, isEarlierStance, tieLevel, stepLinks, possibleLevels, dateAssumptionApplies, effectivePeriod, countedByDate, countedByVagueness, money, decisionGroup, countedInDecision, participated, linkOutcome } from "./derive.js";
+import { derive, isEarlierStance, tieLevel, stepLinks, possibleLevels, unresolvedKindLevels, dateAssumptionApplies, effectivePeriod, countedByDate, countedByVagueness, money, decisionGroup, countedInDecision, participated, linkOutcome } from "./derive.js";
 import { guidelineView, votingRuleApplies, datesInWords, type Line } from "./view.js";
 import { SCALE, SCALE_INTRO, DIRECT_LINK_DEFINITION, INDIRECT_LINK_DEFINITION, LINK_NOTE, OUTCOME, timingRuleCopy, ownershipRuleCopy, REPORTING_YEARS, STATEMENTS, methodNote, gapOwner, gapText, gapSummary, checkGaps } from "./reader-copy.js";
 
@@ -453,7 +453,7 @@ const options = (x: Tie["inField"]) => x === "unknown" ? ["yes","no"] as const :
 export function futureLevels(t: Tie): FutureLevel[] {
   const now = tieLevel(t);
   if (now === "none" || isEarlierStance(t)) return ["none"];
-  if (now !== "unknown" && !countedByDate(t) && !countedByVagueness(t)) return [now as FutureLevel];
+  if (now !== "unknown" && !countedByDate(t) && !countedByVagueness(t)) return [...new Set([now as FutureLevel,...unresolvedKindLevels(t)])];
   const period = dateAssumptionApplies(t) ? "unknown" : effectivePeriod(t);
   const found = new Set<FutureLevel>();
   for (const inField of options(t.inField)) for (const industryPayer of options(t.industryPayer ?? "yes")) for (const inPeriod of options(period)) {
@@ -467,17 +467,17 @@ export function futureLevels(t: Tie): FutureLevel[] {
     }
   }
   if (now !== "unknown") found.add(now as FutureLevel);
-  return [...found];
+  return [...new Set([...found,...unresolvedKindLevels(t)])];
 }
 const fixedLink = (r: LinkRow) => !futureLevels(r.t).includes("none") && futureLevels(r.t).length > 0;
 const fixedDirect = (r: LinkRow) => futureLevels(r.t).length === 1 && futureLevels(r.t)[0] === "direct";
 const canSitOut = (p: Member) => p.leftDiscussion !== "no" && p.leftDecision !== "no";
 const mayTakePart = (p: Member) => participated(p) || (p.leftDiscussion === "unknown" && p.leftDecision === "unknown");
 const canSet = (r: LinkRow, level: FutureLevel) => futureLevels(r.t).includes(level);
-const uncertainRow = (r: LinkRow) => !isEarlierStance(r.t) && (r.t.inPeriod==="unknown" || r.t.inField==="unknown" || r.t.industryPayer==="unknown" || tieLevel(r.t)==="unknown" || countedByDate(r.t) || countedByVagueness(r.t));
+const uncertainRow = (r: LinkRow) => !isEarlierStance(r.t) && (!!r.t.kindUnestablished || r.t.inPeriod==="unknown" || r.t.inField==="unknown" || r.t.industryPayer==="unknown" || tieLevel(r.t)==="unknown" || countedByDate(r.t) || countedByVagueness(r.t));
 export type ReaderMove = Line & { step: number; rows: LinkRow[]; rule: string; blockedRows: LinkRow[] };
 export function readerMoves(e: GuidelineEntry,v:ReaderView): ReaderMove[] {
-  if (v.recordsComplete && (!v.withoutStep || v.withoutStep===v.step)) return [];
+  if (v.recordsComplete && !v.openSteps.length && (!v.withoutStep || v.withoutStep===v.step)) return [];
   const all = links(e);
   const known = all.filter(fixedLink);
   const direct = all.filter(fixedDirect);
@@ -514,7 +514,7 @@ export function readerMoves(e: GuidelineEntry,v:ReaderView): ReaderMove[] {
       "Complete records establishing that no member or funder had a qualifying link.";
     // The same link rows and gap owners are used in the facts and in all affected move bullets.
     const evidence = rows.length ? " See "+rowWords(tableLetters(table,rows))+"." : "";
-    const blocked = step===4 ? rows.filter(r=>tieLevel(r.t)==="unknown" && v.step===3 && !canSet(r,"direct") && canSet(r,"indirect")) : [];
+    const blocked = step===4 ? rows.filter(r=>!r.t.kindUnestablished && tieLevel(r.t)==="unknown" && v.step===3 && !canSet(r,"direct") && canSet(r,"indirect")) : [];
     const block = blocked.length ? " Clarifying "+rowWords(tableLetters(table,blocked))+" alone cannot change step 3: these links could count as indirect, not direct. They could prevent step 4 if the members took part." : "";
     const relevant = gaps.filter(g=>!g.checks?.length || g.checks.some(k=>k==="first"||k==="second") || g.leader&&step===1 || g.funder&&step===1 || g.funderIndirect&&step===3);
     const owners = rows.length&&relevant.length ? " Unresolved gaps may also matter." : "";

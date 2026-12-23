@@ -59,6 +59,12 @@ const interest = z.object({
   relatedResearchRole: z.boolean().optional(),
   // For otherwise unclassified declarations, record whether a financial interest is established or remains possible.
   financialInterest: answer.optional(),
+  // Unresolved kind, separate from the mildest kind established for the assigned result.
+  kindUnestablished: z.object({
+    fact: z.enum(["study leadership", "personal payment"]),
+    readRefs: cited,
+    settlingRecord: z.object({text, refs}),
+  }).optional(),
   payer: text, purpose: text,
   // Short plain description of a link for the reader overview, supported by its existing refs.
   readerDescription: text.optional(), readerKind: text.optional(),
@@ -80,6 +86,7 @@ const interest = z.object({
   industryPayer: answer.optional(), afterDecision: z.boolean().optional(), checkedAgainst: text, refs: cited,
 }).superRefine((tie, ctx) => {
   const issue = (message: string) => ctx.addIssue({ code: "custom", message });
+  if (tie.kindUnestablished && tie.kind !== "other") issue("Unestablished kind belongs to a recorded other link");
   if (tie.declarationQuote && tie.provenance !== "guideline declaration") issue("A declaration quotation requires guideline declaration provenance");
   if (tie.declarationTiming && tie.provenance !== "guideline declaration") issue("Declaration timing requires guideline declaration provenance");
   if ((tie.kind === "ownership") !== !!tie.ownership) issue("Ownership details belong to an ownership link");
@@ -212,6 +219,10 @@ export const guidelineSchema = z.object({
         const kind = entry.sources[id]?.memberRecord;
         if (!kind) problem("Member link source needs a record classification: " + id);
         if (kind === "outside" && !matched.has(id)) problem("External member record needs a cited identity match beyond the name: " + id);
+      }
+      if (tie.kindUnestablished) {
+        verify(tie.kindUnestablished.readRefs, true, true);
+        verify(tie.kindUnestablished.settlingRecord.refs);
       }
       if (tie.countingNote) verify(tie.countingNote.refs, true, true);
       if (tie.ownership) verify(tie.ownership.publicRecord.refs);

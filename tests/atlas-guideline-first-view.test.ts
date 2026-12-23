@@ -240,3 +240,29 @@ it("WHO meningitis nonprofit payment is shown as a non-company organization",()=
   expect(companies.nonCompany).toEqual([t.payer]);
   expect(companies.unrelated).toEqual([]);
 });
+
+import { derive, possibleOpenLevels, unresolvedKindLevels } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
+import { readerMoves } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
+it("Rule 2A: unknown kind broadens only the future steps, with a source-bound settling record",()=>{
+  const e=atStep(3);
+  const t=e.people[0]!.ties[0]!;
+  t.kind="other";
+  e.coverage.study.complete=false;
+  const before=derive(e,day);
+  expect(before.step).toBe(3);
+  expect(before.openSteps).not.toContain(2);
+  t.kindUnestablished={fact:"study leadership",readRefs:["record"],settlingRecord:{text:"The protocol would establish the trial leader.",refs:["record"]}};
+  expect(possibleOpenLevels(t)).toContain("direct");
+  expect(derive(e,day).step).toBe(before.step);
+  expect(derive(e,day).openSteps).toContain(2);
+  delete t.kindUnestablished;
+  expect(derive(e,day).openSteps).toEqual(before.openSteps);
+  for(const entry of readGuidelines()){
+    const v=guidelineView(entry,entry.checked);
+    for(const p of entry.people)for(const tie of p.ties)if(tie.kindUnestablished){
+      expect(unresolvedKindLevels(tie)).toContain("direct");
+      expect(readerLinkNotes(entry,v,[{p,t:tie}]).map(l=>l.text).join(" ")).toContain(tie.kindUnestablished.settlingRecord.text);
+      for(const move of readerMoves(entry,v))expect(move.blockedRows.some(r=>r.t===tie)).toBe(false);
+    }
+  }
+});

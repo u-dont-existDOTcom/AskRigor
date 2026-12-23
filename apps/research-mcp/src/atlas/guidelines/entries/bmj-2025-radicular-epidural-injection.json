@@ -681,9 +681,17 @@
             "window": "unknown"
           },
           "relatedResearchRole": true,
-          "readerDescription": "Coauthor of a trial of epidural steroid injections for spinal stenosis; leadership of that trial was not established.",
+          "readerDescription": "Coauthor of a trial of epidural steroid injections for spinal stenosis.",
           "readerKind": "study authorship",
-          "missingDate": "reporting years"
+          "missingDate": "reporting years",
+          "kindUnestablished": {
+            "fact": "study leadership",
+            "readRefs": ["self-trial", "less-author", "less"],
+            "settlingRecord": {
+              "text": "The trial protocol, which AskRigor could not reach, could establish who led or ran it.",
+              "refs": ["protocol"]
+            }
+          }
         }
       ],
       "declarationRead": "no",
