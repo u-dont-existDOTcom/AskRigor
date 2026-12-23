@@ -104,7 +104,7 @@ const LINK_REASONS = {
   dateForm: ["unknown", "Not placed: the form date is missing, so this record cannot be matched to reporting years."],
   dateDecision: ["unknown", "Not placed: the day of the decision is not published, so AskRigor cannot tell whether this record came before or after it."],
   dateReporting: ["unknown", "Not placed: the reporting years are missing, preventing comparison with this record."],
-  dateLink: ["unknown", "Not placed: the link date is missing, so reporting-year coverage is unknown."],
+  dateLink: ["unknown", "Not placed: a date is reported, but the link date within reporting years is not established."],
   healthUnknown: ["unknown", "Not placed: the payer’s health-company status is not established."],
   noStake: ["indirect", "Indirect: the health-company role carries no personal stake."],
   otherHealthField: ["indirect", "Indirect: the company works in another health field."],

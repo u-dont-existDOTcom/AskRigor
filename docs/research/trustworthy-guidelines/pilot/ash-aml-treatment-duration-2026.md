@@ -373,7 +373,7 @@
 <li><a href="#src-form-1-407-7">ASH participant declaration, PDF p. 407</a></li>
 <li><a href="#src-chua-study">PDF p. 47</a></li>
 <li><a href="#src-chua-role">PDF p. 4</a></li>
-<li><a href="#src-chua-recuse">ASH participant declaration, PDF p. 168</a></li></ul></details></p><p>The step is fixed, but records remain incomplete: American Society of Hematology’s published records and AskRigor’s checking.<details class="guideline-sources"><summary>Source references (11)</summary><ul>
+<li><a href="#src-chua-recuse">ASH participant declaration, PDF p. 168</a></li></ul></details></p><p>The checked links fix the step; records remain incomplete: American Society of Hematology’s published records and AskRigor’s checking.<details class="guideline-sources"><summary>Source references (11)</summary><ul>
 <li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-fsa">2024 FSA company disclosure list</a></li>
@@ -1889,7 +1889,7 @@
 <li><a href="#src-form-1-201-2">ASH participant declaration, PDF p. 201</a></li></ul></details></td></tr><tr id="link-P"><th scope="row">P</th><td>2</td><td>other relationships</td><td>Form</td><td>3 companies, unrelated links</td><td>Not counted: this work concerns another subject.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-form-1-217-1">ASH participant declaration, PDF p. 217</a></li>
 <li><a href="#src-form-1-335-1">ASH participant declaration, PDF p. 335</a></li>
-<li><a href="#src-form-1-335-2">ASH participant declaration, PDF p. 335</a></li></ul></details></td></tr><tr id="link-Q"><th scope="row">Q</th><td>2</td><td>payments</td><td>Form</td><td>AbbVie; Bristol Myers Squibb; Novartis</td><td>Not placed: the link date is missing, so reporting-year coverage is unknown.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<li><a href="#src-form-1-335-2">ASH participant declaration, PDF p. 335</a></li></ul></details></td></tr><tr id="link-Q"><th scope="row">Q</th><td>2</td><td>payments</td><td>Form</td><td>AbbVie; Bristol Myers Squibb; Novartis</td><td>Not placed: a date is reported, but the link date within reporting years is not established.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-form-1-217-3">ASH participant declaration, PDF p. 217</a></li>
 <li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li>
 <li><a href="#src-form-1-217-4">ASH participant declaration, PDF p. 217</a></li>

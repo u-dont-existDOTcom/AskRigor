@@ -68,11 +68,12 @@ export function participationFacts(ps: Member[], group: string): Line[] {
   const withdrawn=memberCount(group,ps,p=>p.leftDiscussion==="yes").numerator;
   const decided=memberCount(group,ps,p=>p.decided==="yes"&&p.leftDecision==="no").numerator;
   const excluded=memberCount(group,ps,p=>p.leftDecision==="yes").numerator;
-  const scope=ps.length+" listed members";
+  const total=memberCount(group,ps).denominator;
+  const scope=total+" listed members";
   const refs=ps.flatMap(p=>p.refs);
   return [
-    line("Discussion ("+scope+"): "+[discussed?discussed+" participated":"",withdrawn?withdrawn+" stayed out":"",discussed+withdrawn<ps.length?(ps.length-discussed-withdrawn)+" with participation unknown":""].filter(Boolean).join("; ")+".",refs),
-    line("Decision ("+scope+"): "+[decided?decided+" individually recorded as deciding":"",excluded?excluded+" stayed out":"",decided+excluded<ps.length?(ps.length-decided-excluded)+" with decision participation unknown":""].filter(Boolean).join("; ")+".",refs),
+    line("Discussion ("+scope+"): "+[discussed?discussed+" participated":"",withdrawn?withdrawn+" stayed out":"",discussed+withdrawn<total?(total-discussed-withdrawn)+" with participation unknown":""].filter(Boolean).join("; ")+".",refs),
+    line("Decision ("+scope+"): "+[decided?decided+" individually recorded as deciding":"",excluded?excluded+" stayed out":"",decided+excluded<total?(total-decided-excluded)+" with decision participation unknown":""].filter(Boolean).join("; ")+".",refs),
   ];
 }
 export { gapOwner };
@@ -92,8 +93,8 @@ function readerDecidingFactBase(e: GuidelineEntry,v:ReaderView): Line {
   const setting=stepLinks(e,v.step), counts=readerMemberCounts(e,v.step);
   const selected=setting.counted.flatMap(({p,ties})=>ties.map(t=>({p,t})));
   const all=links(e), ps=members(selected);
-  const panel=e.coverage.roster.complete ? count(e.people.length,"listed panel member") :
-    count(e.people.length,"identified member")+" (full panel size unknown)";
+  const panel=e.coverage.roster.complete ? count(counts.direct.listed.denominator,"listed panel member") :
+    count(counts.direct.listed.denominator,"identified member")+" (full panel size unknown)";
   if(v.step===1&&setting.payers.length) return line("A funder stands to gain directly from the advice.",setting.payers.flatMap(p=>p.refs));
   if(v.step===1&&setting.majority){
     const c=counts.direct;
@@ -128,7 +129,7 @@ export function readerSummary(e: GuidelineEntry,v:ReaderView):Line[] {
   const gaps=e.recordGaps??[];
   const owners=list(gaps.map(g=>gapOwner(e,g.group)));
   return [readerDecidingFact(e,v),line(readerResultSentence(v),v.headline.refs),
-    line(v.recordsComplete?"The records meet AskRigor’s requirements for completeness.":(readerMoves(e,v).length?"The result is not final because of gaps in ":"The step is fixed, but records remain incomplete: ")+(owners||"the available records")+".",gaps.flatMap(g=>g.refs))];
+    line(v.recordsComplete?"The records meet AskRigor’s requirements for completeness.":(readerMoves(e,v).length?"The result is not final because of gaps in ":"The checked links fix the step; records remain incomplete: ")+(owners||"the available records")+".",gaps.flatMap(g=>g.refs))];
 }
 // The list reports the same forms sentence and counts stored gap records by owner.
 export function readerListGaps(e:GuidelineEntry) {
@@ -143,7 +144,7 @@ export const READER_LIST_INTRO=[
   "Different guideline makers may reach different recommendations. The result concerns their links, not whether the advice is right or whether you should follow it.",
 ];
 export const READER_LIST_SCALE=[
-  "Step 1 (most concern): a leader or majority counted for the decision has a direct link, or a funder stands to gain. Direct links include personal fees from companies selling related products, qualifying company roles or roles running or funding studies used as evidence.",
+  "Step 1 (most concern): a leader has a direct link, a majority counted for the decision have direct links, or a funder stands to gain. Direct links include personal fees from companies selling related products, qualifying company roles or roles running or funding studies used as evidence.",
   "Step 2: a member with a direct link counts for the decision or discussion; an individual vote need not be established.",
   "Step 3: an indirect link involving a participating or potentially participating member or funder, such as fees about other products, workplace funding or a related professional role.",
   "Step 4: complete records, no qualifying funder link; all members with qualifying links stayed out of discussion and decision, and none led the panel.",
@@ -151,7 +152,7 @@ export const READER_LIST_SCALE=[
   "Link found, not placed: a link is recorded but the missing facts prevent assigning a step.",
   "No related link found: the records checked show no qualifying link; incomplete records cannot establish step 5.",
 ];
-export const READER_LIST_LINK_TERM="A qualifying link is a direct or indirect link that counts on this scale.";
+export const READER_LIST_LINK_TERM="A qualifying link meets the rules below for a direct or indirect link.";
 export const READER_LIST_ASSUMPTIONS=[
   "AskRigor counts links declared without dates within reporting years unless evidence rules them out; dated records need evidence of overlap.",
   "AskRigor counts listed members as able to decide unless the record says otherwise.",
@@ -236,7 +237,9 @@ export function readerChecked(e: GuidelineEntry): Line[] {
 }
 export function readerRegisterCoverage(e:GuidelineEntry):Line[] {
   const register=e.people.filter(p=>p.registerSearch);
-  return register.length?[line("US payment register: searched for "+register.filter(p=>p.registerSearch?.status==="searched").length+" of "+e.people.length+" listed members; "+register.filter(p=>p.registerSearch?.status==="not covered").length+" not covered in their recorded roles; "+register.filter(p=>p.registerSearch?.status==="not searched").length+" not searched.",register.flatMap(p=>p.registerSearch!.refs))]:[];
+  const status=(s:NonNullable<Member["registerSearch"]>["status"])=>memberCount("listed members",e.people,p=>p.registerSearch?.status===s);
+  const searched=status("searched");
+  return register.length?[line("US payment register: searched for "+searched.numerator+" of "+searched.denominator+" listed members; "+status("not covered").numerator+" not covered in their recorded roles; "+status("not searched").numerator+" not searched.",register.flatMap(p=>p.registerSearch!.refs))]:[];
 }
 
 export function readerFormsRead(e:GuidelineEntry):Line {
@@ -324,26 +327,29 @@ export function anonymousText(e: GuidelineEntry,text:string,replacement="the mem
 }
 
 export function readerTally(e: GuidelineEntry) {
-  const declared = e.people.filter(p=>p.ties.some(t=>!isEarlierStance(t)&&t.provenance==="guideline declaration"));
-  const outside = e.people.filter(p=>!declared.includes(p)&&p.ties.some(t=>!isEarlierStance(t)));
-  const none = e.people.filter(p=>!declared.includes(p)&&!outside.includes(p));
-  const register=none.filter(p=>p.registerSearch);
+  const declaredCount=memberCount("listed members",e.people,p=>p.ties.some(t=>!isEarlierStance(t)&&t.provenance==="guideline declaration"));
+  const declared=declaredCount.members;
+  const outsideCount=memberCount("listed members",e.people,p=>!declared.includes(p)&&p.ties.some(t=>!isEarlierStance(t)));
+  const outside=outsideCount.members;
+  const noneCount=memberCount("listed members",e.people,p=>!declared.includes(p)&&!outside.includes(p)), none=noneCount.members;
+  const registerCount=memberCount("members without a link in the records read",none,p=>!!p.registerSearch), register=registerCount.members;
   const registerStatus=(status:NonNullable<Member["registerSearch"]>["status"])=>memberCount("members without a link in the records read",none,p=>p.registerSearch?.status===status).numerator;
   return {declared,outside,none,lines:[
-    line(count(declared.length,"member")+" with reported links in "+(declared.length===0?"interest records":declared.every(p=>p.declarationRead==="yes")?"individual forms":"the published summary")+".",declared.flatMap(p=>p.refs)),
-    line(count(outside.length,"member")+" with links only in outside records.",outside.flatMap(p=>p.refs)),
-    line(count(none.length,"member")+" without a link in the records read.",none.flatMap(p=>p.refs)),
-    ...(e.people.some(p=>p.registerSearch)&&none.length?[line("Of these "+none.length+" members, the US register was searched for "+registerStatus("searched")+"; "+registerStatus("not covered")+" not covered; "+registerStatus("not searched")+" not searched"+(register.length!==none.length?"; "+(none.length-register.length)+" with status unrecorded":"")+".",register.flatMap(p=>p.registerSearch!.refs))]:[]),
-    ...(none.length&&(!e.coverage.money.complete||!e.coverage.study.complete)?[line("Finding no link for a member does not mean every record was checked.",[...e.coverage.money.refs,...e.coverage.study.refs])]:[]),
+    line(count(declaredCount.numerator,"member")+" with reported links in "+(declaredCount.numerator===0?"interest records":declared.every(p=>p.declarationRead==="yes")?"individual forms":"the published summary")+".",declared.flatMap(p=>p.refs)),
+    line(count(outsideCount.numerator,"member")+" with links only in outside records.",outside.flatMap(p=>p.refs)),
+    line(count(noneCount.numerator,"member")+" without a link in the records read.",none.flatMap(p=>p.refs)),
+    ...(e.people.some(p=>p.registerSearch)&&noneCount.numerator?[line("Of these "+noneCount.numerator+" members, the US register was searched for "+registerStatus("searched")+"; "+registerStatus("not covered")+" not covered; "+registerStatus("not searched")+" not searched"+(registerCount.numerator!==registerCount.denominator?"; "+(registerCount.denominator-registerCount.numerator)+" with status unrecorded":"")+".",register.flatMap(p=>p.registerSearch!.refs))]:[]),
+    ...(noneCount.numerator&&(!e.coverage.money.complete||!e.coverage.study.complete)?[line("Finding no link for a member does not mean every record was checked.",[...e.coverage.money.refs,...e.coverage.study.refs])]:[]),
   ]};
 }
 export function readerMemberScope(e: GuidelineEntry, ps: Member[]) {
   const tally=readerTally(e);
+  const declared=memberCount("members with reported links",tally.declared,p=>ps.includes(p));
+  const outside=memberCount("members with outside-record-only links",tally.outside,p=>ps.includes(p));
+  const total=memberCount("members represented by these rows",ps).denominator;
   return {
-    declared: tally.declared.filter(p=>ps.includes(p)).length,
-    outside: tally.outside.filter(p=>ps.includes(p)).length,
-    total:ps.length,
-    text:ps.length+" members: "+tally.declared.filter(p=>ps.includes(p)).length+" of the "+tally.declared.length+" with reported links, "+tally.outside.filter(p=>ps.includes(p)).length+" of the "+tally.outside.length+" with outside-record-only links",
+    declared:declared.numerator,outside:outside.numerator,total,
+    text:total+" members: "+declared.numerator+" of the "+declared.denominator+" with reported links, "+outside.numerator+" of the "+outside.denominator+" with outside-record-only links",
   };
 }
 export function memberBlockNumber(e: GuidelineEntry,p: Member) {
@@ -378,7 +384,7 @@ export function readerFacts(e: GuidelineEntry): ReaderFact[] {
 
 export function readerPanelFacts(e:GuidelineEntry,step:number):Line[] {
   const facts=participationFacts(e.people,"listed member");
-  if(e.votingRule?.tally) facts.splice(1,1,line("Decision ("+e.people.length+" listed members): "+(e.votingRule.tally.for+e.votingRule.tally.against)+" votes recorded — "+e.votingRule.tally.for+" votes for the advice and "+e.votingRule.tally.against+" against; individual voters not named.",e.votingRule.tally.refs));
+  if(e.votingRule?.tally) facts.splice(1,1,line("Decision ("+memberCount("listed members",e.people).denominator+" listed members): "+(e.votingRule.tally.for+e.votingRule.tally.against)+" votes recorded — "+e.votingRule.tally.for+" votes for the advice and "+e.votingRule.tally.against+" against; individual voters not named.",e.votingRule.tally.refs));
   else if(e.votingCount!==undefined) facts.push(line(count(e.votingCount,"vote")+" reported.",e.votingRule?.refs??e.coverage.roster.refs));
   if(e.votingRule){
     facts.push(line(e.votingRule.text,e.votingRule.refs));
@@ -499,7 +505,7 @@ export function readerStepLines(e: GuidelineEntry,v:ReaderView,moves=readerMoves
       ...(funder?.direct==="yes"?["a funder’s potential gain remains"]:[]),
     ]:[];
     const reason=stepOneReasons.length?list(stepOneReasons):
-      step===4&&e.people.length&&e.people.every(p=>p.leftDiscussion==="no") ? "the record says all "+e.people.length+" listed members took part in discussion" :
+      step===4&&e.people.length&&e.people.every(p=>p.leftDiscussion==="no") ? "the record says all "+memberCount("listed members",e.people).denominator+" listed members took part in discussion" :
       funder?.direct==="yes" ? "the records establish a funder's potential gain from a product" :
       step===4&&funder ? "a qualifying funder link remains" :
       step===5&&fixed.length ? "a qualifying member link remains ("+rowWords(tableLetters(table,fixed))+")" :
@@ -539,7 +545,7 @@ export function readerMeaning(e: GuidelineEntry,v:ReaderView) {
   const basis=blocks?line("Links setting the step: "+blocks+(selectedMultiplicity>selectedUnique?"; "+selectedUnique+" distinct members across these rows":"")+(stableAssumed&&fixedRows.length?"; "+rowWords(fixedRows)+" suffice without link assumptions":"")+".",setting.counted.flatMap(m=>m.ties.flatMap(t=>t.refs))):undefined;
   const selecting=setting.counted.flatMap(m=>m.ties);
   const rules=[
-    ...(v.step===1&&setting.majority&&setting.linkedGroup.total!==e.people.filter(p=>p.decided==="yes"&&p.leftDecision==="no").length?[line("The decision count includes eligible members whose votes are unknown.",e.coverage.roster.refs)]:[]),
+    ...(v.step===1&&setting.majority&&setting.linkedGroup.total!==memberCount("listed members",e.people,p=>p.decided==="yes"&&p.leftDecision==="no").numerator?[line("The decision count includes eligible members whose votes are unknown.",e.coverage.roster.refs)]:[]),
     ...(participationAssumed&&!e.votingRule&&unconfirmedParticipants.some(({p})=>p.leftDecision!=="yes")?[line("Where individual decision participation is unknown, AskRigor assumes each listed member could decide unless the record says otherwise.",e.coverage.roster.refs)]:[]),
     ...(unconfirmedParticipants.some(({p})=>p.leftDecision==="yes")?[line("Withdrawal from the decision alone does not establish withdrawal from discussion; AskRigor counts such a member unless both withdrawals are recorded.",e.coverage.roster.refs)]:[]),
     ...(e.votingRule&&selectedRows.length?[line("The scale counts discussion even where a member’s vote is not identified; the published voting rule is shown below.",e.votingRule.refs)]:[]),

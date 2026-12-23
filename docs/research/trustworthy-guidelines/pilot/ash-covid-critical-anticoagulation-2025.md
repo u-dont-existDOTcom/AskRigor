@@ -1012,7 +1012,7 @@
 <li><a href="#src-form-16-54-5">ASH participant declaration, PDF p. 54</a></li>
 <li><a href="#src-form-21-48-3">ASH participant declaration, PDF p. 48</a></li>
 <li><a href="#src-form-16-124-2">ASH participant declaration, PDF p. 124</a></li>
-<li><a href="#src-form-21-250-1">ASH participant declaration, PDF p. 250</a></li></ul></details></td></tr><tr id="link-M"><th scope="row">M</th><td>1</td><td>other relationships</td><td>Form</td><td>1 non-company organization</td><td>Not placed: the link date is missing, so reporting-year coverage is unknown.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-form-21-250-1">ASH participant declaration, PDF p. 250</a></li></ul></details></td></tr><tr id="link-M"><th scope="row">M</th><td>1</td><td>other relationships</td><td>Form</td><td>1 non-company organization</td><td>Not placed: a date is reported, but the link date within reporting years is not established.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-form-21-48-4">ASH participant declaration, PDF pp. 48–49</a></li></ul></details></td></tr><tr id="link-N"><th scope="row">N</th><td>5</td><td>other relationships</td><td>Form</td><td>5 companies, unrelated links; 4 organizations, product unknown</td><td>Not counted: this link came after the decision.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
 <li><a href="#src-form-16-55-3">ASH participant declaration, PDF p. 55</a></li>
 <li><a href="#src-form-16-55-7">ASH participant declaration, PDF p. 55</a></li>
@@ -1062,7 +1062,7 @@
 <li><a href="#src-form-21-231-6">ASH participant declaration, PDF p. 231</a></li>
 <li><a href="#src-form-21-231-7">ASH participant declaration, PDF p. 231</a></li>
 <li><a href="#src-form-21-292-2">ASH participant declaration, PDF p. 292</a></li>
-<li><a href="#src-form-21-323-1">ASH participant declaration, PDF p. 323</a></li></ul></details></td></tr><tr id="link-Y"><th scope="row">Y</th><td>1</td><td>workplace funding</td><td>Form</td><td>1 payer, product unknown</td><td>Not placed: the link date is missing, so reporting-year coverage is unknown.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-form-21-323-1">ASH participant declaration, PDF p. 323</a></li></ul></details></td></tr><tr id="link-Y"><th scope="row">Y</th><td>1</td><td>workplace funding</td><td>Form</td><td>1 payer, product unknown</td><td>Not placed: a date is reported, but the link date within reporting years is not established.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-form-16-230-4">ASH participant declaration, PDF p. 230</a></li></ul></details></td></tr><tr id="link-Z"><th scope="row">Z</th><td>1</td><td>other relationships</td><td>Register</td><td>1 organization, product unknown</td><td>Indirect: this related role falls within reporting years; it does not set the step.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-archive-2018-610380293">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 610380293; professional payment fields projected from the row</a></li>
 <li><a href="#src-form-21-231-9">ASH participant declaration, PDF p. 231</a></li></ul></details></td></tr><tr id="link-AA"><th scope="row">AA</th><td>1</td><td>workplace funding</td><td>Form</td><td>1 non-company payer</td><td>Not counted: the payer is not a health company.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
@@ -1077,7 +1077,7 @@
 <li><a href="#src-form-16-273-2">ASH participant declaration, PDF p. 273</a></li>
 <li><a href="#src-form-16-273-3">ASH participant declaration, PDF p. 273</a></li>
 <li><a href="#src-form-16-273-4">ASH participant declaration, PDF p. 273</a></li>
-<li><a href="#src-form-16-273-5">ASH participant declaration, PDF p. 273</a></li></ul></details></td></tr><tr id="link-AD"><th scope="row">AD</th><td>1</td><td>payments</td><td>Form</td><td>1 company, unrelated products</td><td>Not placed: the link date is missing, so reporting-year coverage is unknown.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-form-16-273-5">ASH participant declaration, PDF p. 273</a></li></ul></details></td></tr><tr id="link-AD"><th scope="row">AD</th><td>1</td><td>payments</td><td>Form</td><td>1 company, unrelated products</td><td>Not placed: a date is reported, but the link date within reporting years is not established.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-form-16-289-5">ASH participant declaration, PDF p. 289</a></li></ul></details></td></tr></tbody></table><p>A member can appear in several rows; the tally counts each once.</p>
 
 

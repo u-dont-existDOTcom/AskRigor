@@ -1656,7 +1656,7 @@ it("only lists reached documents as checked and distinguishes their actual acces
     const groups = readerReadGroups(e), rows = readerChecked(e);
     const actual = groups.flatMap(g=>g.refs).sort();
     expect(actual).toEqual(Object.keys(e.sources).filter(id=>e.sources[id]!.access!=="not reached").sort());
-    expect(readerDeclarationRead(e).text).toContain(String(e.people.length));
+    expect(readerDeclarationRead(e).text).toContain(e.people.length===1?"identified member":String(e.people.length));
     expect(rows.flatMap(r=>r.refs).sort()).toEqual(actual);
   }
 });
@@ -1853,7 +1853,7 @@ it("B3: names stay inside closed details, including first-check assumptions, on 
 it("B4: individual forms and summaries are distinguished throughout every entry",()=>{
   for(const e of readGuidelines()){
     const read=readerDeclarationRead(e);
-    expect(read.text).toContain(e.people.length+" members’ own forms");
+    expect(read.text).toContain(e.people.length===1?"identified member’s own form":e.people.length+" members’ own forms");
     for(const f of readerFacts(e).filter(f=>f.rows.length)){
       const {p,t}=f.rows[0]!;
       if(t.provenance==="guideline declaration") {

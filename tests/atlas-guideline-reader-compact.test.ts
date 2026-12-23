@@ -397,7 +397,10 @@ it("review 3: companies have named categories and canonical display names across
     }
     for(const group of e.readerPayerNames??[])for(const alias of group.aliases)expect(readerPayerName(e,alias)).toBe(group.name);
     if(e.slug==="ash-aml-treatment-duration-2026")expect(table.find(r=>r.rows.some(({p,t})=>p===e.people[19]&&t===p.ties[1]))?.companyText).toContain("Johnson & Johnson");
-    if(e.slug==="uspstf-osteoporosis-age-65-2025")expect(table.find(r=>r.letter==="C")?.companyText).toBe("2 companies, unrelated products");
+    if(e.slug==="uspstf-osteoporosis-age-65-2025"){
+      expect(table.find(r=>r.letter==="C")?.companyText).toBe("2 companies, unrelated products");
+      expect(table.find(r=>r.letter==="A")?.companyText).toBe("2 non-company organizations");
+    }
   }
 });
 
@@ -496,6 +499,7 @@ it("closed-fold reader follow-up: assumed timing is not reported as known, and p
     const v=guidelineView(e,e.checked), m=readerMeaning(e,v), page=visibleText(renderMarkdown(e));
     expect(m.why.text).not.toContain("assumed to have taken part");
     for(const row of readerTable(e,v.step)){
+      if(row.outcome.reason==="dateLink")expect(row.outcome.sentence).toContain("a date is reported, but the link date");
       if(row.outcome.reason==="roleRelated"&&row.outcome.assumedDate){
         expect(row.outcome.sentence).not.toContain("falls within reporting years");
         expect(row.outcome.sentence).toContain("AskRigor counts this undated declaration within reporting years");
