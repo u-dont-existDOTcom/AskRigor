@@ -344,3 +344,25 @@ it("preserves the exact pre-round judgments, open moves, gap ownership and count
     return {slug:e.slug,step:d.step,result:d.result,complete:d.recordsComplete,open:d.openSteps,moves:readerMeaning(e,v).moves.map(m=>m.step),without:[d.withoutStep,d.withoutResult,d.withoutIndustry],mark:d.mark,checks:v.checks.map(c=>c.outcome),counted:stepLinks(e,d.step).counted.map(m=>e.people.indexOf(m.p)),gaps:e.recordGaps?.map(g=>[g.group,g.checks??null])};
   })).toEqual(preCompactResults);
 });
+
+import { readerMemberCounts } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
+it("review 1: each named member scope counts distinct outcomes, with identical summary on the list",()=>{
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked), c=readerMemberCounts(e,v.step);
+    const direct=e.people.filter(p=>p.ties.some(t=>linkOutcome(e,p,t,v.step).level==="direct"));
+    const decision=e.people.filter(countedInDecision);
+    expect(c.direct.listed.members).toEqual(direct);
+    expect(c.direct.listed.denominator).toBe(e.people.length);
+    expect(c.direct.decision.members).toEqual(decision.filter(p=>direct.includes(p)));
+    expect(c.direct.decision.denominator).toBe(decision.length);
+    expect(c.direct.discussion.members).toEqual(direct.filter(p=>p.leftDiscussion==="no"));
+    const summary=readerSummary(e,v)[0]!.text;
+    expect(readerListRow(e,v).summary[0]!.text).toBe(summary);
+    if(v.step===1||v.step===2){
+      expect(summary).toContain(direct.length+" of "+e.people.length);
+      if(stepLinks(e,v.step).majority&&e.votingCount===undefined)expect(summary).toContain(c.direct.decision.numerator+" of "+decision.length+" listed members counted for the decision");
+    }
+  }
+  const aml=readGuidelines().find(e=>e.slug.startsWith("ash-aml"))!;
+  expect(readerSummary(aml,guidelineView(aml,aml.checked))[0]!.text).toContain("13 of 21 listed panel members");
+});

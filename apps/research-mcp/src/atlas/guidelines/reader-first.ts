@@ -1,5 +1,5 @@
 import type { GuidelineEntry, Member, Tie } from "./entry.js";
-import { derive, isEarlierStance, tieLevel, stepLinks, possibleLevels, dateAssumptionApplies, effectivePeriod, countedByDate, countedByVagueness, money, decisionGroup, participated, linkOutcome } from "./derive.js";
+import { derive, isEarlierStance, tieLevel, stepLinks, possibleLevels, dateAssumptionApplies, effectivePeriod, countedByDate, countedByVagueness, money, decisionGroup, countedInDecision, participated, linkOutcome } from "./derive.js";
 import { guidelineView, votingRuleApplies, datesInWords, type Line } from "./view.js";
 import { SCALE, SCALE_INTRO, LINK_NOTE, OUTCOME, timingRuleCopy, ownershipRuleCopy, REPORTING_YEARS, STATEMENTS, methodNote, gapOwner, gapText, gapSummary, checkGaps } from "./reader-copy.js";
 
@@ -28,7 +28,25 @@ export const readerTitle = (e: GuidelineEntry) => readerWords(e)(e.title);
 type ReaderView = ReturnType<typeof guidelineView>;
 type LinkRow = { p: Member; t: Tie };
 const links = (e: GuidelineEntry): LinkRow[] => e.people.flatMap(p => p.ties.filter(t => !isEarlierStance(t)).map(t => ({p,t})));
-const members = (rows: LinkRow[]) => [...new Set(rows.map(r => r.p))];
+// Every visible member count carries its denominator's population explicitly.
+// A link row never counts a member twice, and the numerator is always a subset.
+export function memberCount(name:string, population:readonly Member[], matches:(p:Member)=>boolean=()=>true) {
+  const group=[...new Set(population)], members=group.filter(matches);
+  return {name,group,members,numerator:members.length,denominator:group.length};
+}
+const members = (rows: LinkRow[]) => memberCount("members represented by these rows",rows.map(r=>r.p)).members;
+export function readerMemberCounts(e:GuidelineEntry,step:number) {
+  const outcomes=e.people.flatMap(p=>p.ties.filter(t=>!isEarlierStance(t)).map(t=>({p,outcome:linkOutcome(e,p,t,step)})));
+  const sets={
+    listed: {name:e.coverage.roster.complete?"listed panel members":"identified members (full panel size unknown)",people:e.people},
+    decision:{name:"listed members counted for the decision",people:e.people.filter(countedInDecision)},
+    discussion:{name:"members recorded as taking part in discussion",people:e.people.filter(p=>p.leftDiscussion==="no")},
+  };
+  const counts=(level:"direct"|"indirect"|"qualifying"|"recorded")=>
+    Object.fromEntries(Object.entries(sets).map(([key,set])=>[key,memberCount(set.name,set.people,p=>outcomes.some(r=>r.p===p&&(level==="recorded"?r.outcome.level!=="none":level==="qualifying"?["direct","indirect"].includes(r.outcome.level):r.outcome.level===level)))])) as Record<keyof typeof sets,ReturnType<typeof memberCount>>;
+  return {direct:counts("direct"),indirect:counts("indirect"),qualifying:counts("qualifying"),recorded:counts("recorded")};
+}
+const countScope=(c:ReturnType<typeof memberCount>)=>c.numerator+" of "+c.denominator+" "+c.name;
 const linkKind = (t: Tie) => t.readerKind ?? (t.kind === "personal" ? "personal payments or fees"
   : t.kind === "employer" ? "workplace funding or support"
   : t.kind === "study" ? t.inField === "yes" ? "roles in studies used as evidence" : t.inField === "no" ? "roles in studies not used as evidence" : "study roles whose use as evidence was not established"
@@ -42,10 +60,10 @@ const linkSubject = (t: Tie) => t.kind === "study" ? "" : t.inField === "yes" ? 
 const titlesFor = (rows: LinkRow[]) => list(rows.map(({t}) => linkKind(t) + linkSubject(t)));
 export function participationFacts(ps: Member[], group: string): Line[] {
   if (!ps.length) return [];
-  const discussed=ps.filter(p=>p.leftDiscussion==="no").length;
-  const withdrawn=ps.filter(p=>p.leftDiscussion==="yes").length;
-  const decided=ps.filter(p=>p.decided==="yes"&&p.leftDecision==="no").length;
-  const excluded=ps.filter(p=>p.leftDecision==="yes").length;
+  const discussed=memberCount(group,ps,p=>p.leftDiscussion==="no").numerator;
+  const withdrawn=memberCount(group,ps,p=>p.leftDiscussion==="yes").numerator;
+  const decided=memberCount(group,ps,p=>p.decided==="yes"&&p.leftDecision==="no").numerator;
+  const excluded=memberCount(group,ps,p=>p.leftDecision==="yes").numerator;
   const scope=ps.length+" listed members";
   const refs=ps.flatMap(p=>p.refs);
   return [
@@ -55,27 +73,34 @@ export function participationFacts(ps: Member[], group: string): Line[] {
 }
 export { gapOwner };
 export function readerDecidingFact(e: GuidelineEntry,v:ReaderView): Line {
-  const setting=stepLinks(e,v.step);
-  const rows=setting.counted.flatMap(({p,ties})=>ties.map(t=>({p,t})));
-  const pending=links(e).filter(({t})=>tieLevel(t)!=="none");
-  const ps=members(rows);
+  const setting=stepLinks(e,v.step), counts=readerMemberCounts(e,v.step);
+  const selected=setting.counted.flatMap(({p,ties})=>ties.map(t=>({p,t})));
+  const all=links(e), ps=members(selected);
   const panel=e.coverage.roster.complete ? count(e.people.length,"listed panel member") :
     count(e.people.length,"identified member")+" (full panel size unknown)";
-  const scope=ps.length+" of "+panel;
-  const refs=rows.flatMap(r=>[...r.p.refs,...r.t.refs]);
   if(v.step===1&&setting.payers.length) return line("A funder stands to gain directly from the advice.",setting.payers.flatMap(p=>p.refs));
-  if(v.step===1&&setting.majority) return line(scope+" have direct links"+(setting.leaders.length?", including a panel leader":"")+"; "+setting.linkedGroup.minimum+" of "+setting.linkedGroup.total+" counted for the decision have direct links.",refs);
-  if(v.step===1&&setting.leaders.length) return line(count(setting.leaders.length,"panel leader")+" with a direct link among "+panel+".",refs);
+  if(v.step===1&&setting.majority){
+    const c=counts.direct;
+    // Anonymous ballots can constrain the decision size without identifying
+    // individual voters. Name the eligible listed set rather than invent votes.
+    const decision=setting.linkedGroup.total===c.decision.denominator?countScope(c.decision):
+      (setting.linkedGroup.minimum===setting.linkedGroup.maximum?String(setting.linkedGroup.minimum):"Between "+setting.linkedGroup.minimum+" and "+setting.linkedGroup.maximum)+" of "+setting.linkedGroup.total+" members counted for the decision";
+    return line(countScope(c.listed)+" have direct links"+(setting.leaders.length?", including a panel leader":"")+"; "+decision+" have direct links.",all.filter(r=>c.listed.members.includes(r.p)).flatMap(r=>r.t.refs));
+  }
+  if(v.step===1&&setting.leaders.length) return line(countScope(counts.direct.listed)+" have direct links, including "+count(memberCount("listed leaders",e.people,p=>p.chair&&counts.direct.listed.members.includes(p)).numerator,"panel leader")+".",selected.flatMap(r=>r.t.refs));
   if(ps.length){
-    const direct=v.step===2, indirect=v.step===3;
+    const level=v.step===2?"direct":v.step===3?"indirect":"qualifying";
+    const c=counts[level].listed;
+    const rows=all.filter(r=>c.members.includes(r.p)&&(level==="qualifying"?["direct","indirect"].includes(tieLevel(r.t)):tieLevel(r.t)===level));
     const kinds=list(rows.map(({t})=>t.kind==="personal"?(t.inField==="no"?"payments about other products":"company payments"):t.kind==="ownership"?(t.ownership?.personalStake==="unknown"?"company set-up role, stake unknown":"company founding or ownership"):t.kind==="study"?"study roles":t.kind==="employer"?"workplace funding":t.kind==="other"?(t.readerKind??"related roles"):t.kind==="practice"?"treatment income":"related roles"));
-    const knownDiscussion=ps.filter(p=>p.leftDiscussion==="no").length;
+    const knownDiscussion=memberCount("listed members with these links",c.members,p=>p.leftDiscussion==="no").numerator;
     const assumed=rows.some(({t})=>countedByDate(t)||countedByVagueness(t));
-    const clause=v.step===4?"; all stayed out of discussion and decision":knownDiscussion===ps.length?"; all joined the discussion":"";
-    return line(scope+(ps.length===1?" has ":" have ")+(assumed?"links counted as ":"")+(direct?"direct":indirect?"indirect":"qualifying")+(assumed?" under assumptions":" links")+" ("+kinds+")"+clause+".",refs);
+    const selectedCount=memberCount("listed members with these links",c.members,p=>ps.includes(p)).numerator;
+    const clause=selectedCount!==c.numerator?"; "+selectedCount+" count for this step":v.step===4?"; all stayed out of discussion and decision":knownDiscussion===c.numerator?"; all joined the discussion":"";
+    return line(countScope(c)+(c.numerator===1?" has ":" have ")+(assumed?"links counted as ":"")+level+(assumed?" under assumptions":" links")+" ("+kinds+")"+clause+".",rows.flatMap(r=>[...r.p.refs,...r.t.refs]));
   }
   if(setting.payers.length) return line("A funder has a recorded indirect link.",setting.payers.flatMap(p=>p.refs));
-  if(v.result==="Link found, not placed") return line(members(pending).length+" of "+panel+(members(pending).length===1?" has a recorded link":" have recorded links")+" that cannot yet set a step.",pending.flatMap(r=>r.t.refs));
+  if(v.result==="Link found, not placed") return line(countScope(counts.recorded.listed)+(counts.recorded.listed.numerator===1?" has a recorded link":" have recorded links")+" that cannot yet set a step.",all.filter(r=>tieLevel(r.t)!=="none").flatMap(r=>r.t.refs));
   if(!e.people.length) return line("AskRigor could not identify the panel.",e.coverage.roster.refs);
   return line((v.step===5?"No qualifying link was found among ":"No qualifying link is established among ")+panel+".",e.coverage.roster.refs);
 }
@@ -236,7 +261,7 @@ export function readerRegisterCoverage(e:GuidelineEntry):Line[] {
 }
 
 export function readerDeclarationRead(e: GuidelineEntry): Line {
-  const forms=e.people.filter(p=>p.declarationRead==="yes").length;
+  const forms=memberCount("listed members",e.people,p=>p.declarationRead==="yes").numerator;
   const summary=e.people.some(p=>p.declarationStatement||p.ties.some(t=>t.provenance==="guideline declaration"&&p.declarationRead!=="yes"));
   return line((summary?e.issuer+" published a summary of interests that AskRigor read. ":"")+
     "AskRigor read "+(forms===0?"none of the "+e.people.length:forms===e.people.length?"all "+forms:forms+" of the "+e.people.length)+" members’ own forms in full.",[...e.coverage.money.refs,...e.people.flatMap(p=>p.refs)]);
@@ -484,7 +509,7 @@ export function readerMeaning(e: GuidelineEntry,v:ReaderView) {
     "The available records cannot establish a step; step 5 would require complete records.";
   const why=line(rule,v.headline.refs);
   const selectedMultiplicity=table.filter(g=>g.outcome.selected).reduce((n,g)=>n+g.members,0);
-  const selectedUnique=members(selectedRows).length;
+  const selectedUnique=memberCount("members represented by the step rows",selectedRows.map(r=>r.p)).numerator;
   const basis=blocks?line("Links setting the step: "+blocks+(selectedMultiplicity>selectedUnique?"; "+selectedUnique+" distinct members across these rows":"")+".",setting.counted.flatMap(m=>m.ties.flatMap(t=>t.refs))):undefined;
   const selecting=setting.counted.flatMap(m=>m.ties);
   const rules=[
