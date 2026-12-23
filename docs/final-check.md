@@ -835,7 +835,7 @@ checking them (`apps/research-mcp/src/absence-searches.ts`):
   `ai_readings` (`by` `caller`, and `declared`, the count of what the call declared for the rule checks, since a pass
   tests the answer's safety statements, harms and figures only as far as they are declared; `declared` is left out
   when the call could not be read), `second_reading` `skipped` with reason
-  `left_to_caller` on a pass, one note, and a check line that ends "Its rule checks ran on AskRigor's server; the app
+  `left_to_caller` on a pass, one note, and a check line that ends "The rule checks ran on AskRigor's server; the app
   that ran this research made the check's AI readings." The finalization receipt signs the mark (`ar` `caller`). Its
   findings card is asked for, checked, saved, kept for review when it doesn't read, and offered to a paid account as
   any call's is (owner answer 311a, 15 November 2026). The save reads the receipt's signed `ar` into the saved card's
