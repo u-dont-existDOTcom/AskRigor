@@ -13,6 +13,44 @@ The World Health Organization advises a Gram stain \[a dye test for bacteria\] o
 
 <p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. A missing record does not show that no one was paid.</p>
 
+## Links the records show
+
+<ul>
+<li>No reported member link was established as relating to this advice in the records checked. This does not establish that there were no such links.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-earlier">p. 2, CSF investigations comparison</a></li></ul></details></li>
+<li>Personal payments unrelated to this advice · from health companies · outside the reporting years — one panel member. GSK: Ebola vaccine programme advice.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-vaccine-advice">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
+<li>Guideline funder: French Ministry for Europe and Foreign Affairs. Financed guideline development. Its role in choosing or approving the recommendation was not specified.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-payer">PDF p. 8</a></li></ul></details></li></ul><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
+
+## What could not be checked
+
+<ul>
+<li>The records list personal payments and workplace funding or support for one panel member but do not establish whether they relate to this advice.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
+<li>Incomplete evidence about payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-declaration-window">PDF p. 2</a></li>
+<li><a href="#src-evidence">PDF p. 45</a></li>
+<li><a href="#src-earlier">p. 2, CSF investigations comparison</a></li>
+<li><a href="#src-payer">PDF p. 8</a></li></ul></details></li></ul>
+
+## Could money or research links have influenced the advice?
+
+<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part.</p><ol class="guideline-scale"><li>Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion.</li><li>Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace.</li><li>Members with links sat out both the discussion and the decision — none of them led the panel.</li><li>No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong class="step-0">Can&#39;t tell from what was published. No step assigned.</strong></p><p><strong>The record gives years for paid company work but does not establish whether it fell within the reporting period or concerned this test. Other links to the studies and the funder’s role are also uncertain.</strong></p><details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-declaration-window">PDF p. 2</a></li>
+<li><a href="#src-evidence">PDF p. 45</a></li>
+<li><a href="#src-earlier">p. 2, CSF investigations comparison</a></li>
+<li><a href="#src-payer">PDF p. 8</a></li></ul></details>
+
+## Why the records leave the step uncertain
+
+<p>AskRigor could not place this recommendation on the scale. The full record below shows what could be checked.</p><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
+
 ## 12 checks on how the advice was made
 
 <p>Of the 12 checks, the published record shows that 4 are true. For 8, AskRigor can&#39;t tell from what was published. This count describes how the advice was made.</p><ol class="guideline-checks">
@@ -44,20 +82,6 @@ The World Health Organization advises a Gram stain \[a dye test for bacteria\] o
 <li><a href="#src-outside">PDF p. 41</a></li></ul></details></li>
 <li><strong>Can&#39;t tell from what was published</strong> — <em>It gives a plan for keeping the advice up to date.</em> The guideline says what would prompt an update. AskRigor could not tell when the search for studies of the test ended.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-update">PDF p. 94</a></li></ul></details></li></ol>
-
-## Could money or research links have influenced the advice?
-
-<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part.</p><ol class="guideline-scale"><li>Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion.</li><li>Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace.</li><li>Members with links sat out both the discussion and the decision — none of them led the panel.</li><li>No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong class="step-0">Can&#39;t tell from what was published. No step assigned.</strong></p><p><strong>The record gives years for paid company work but does not establish whether it fell within the reporting period or concerned this test. Other links to the studies and the funder’s role are also uncertain.</strong></p><details class="guideline-sources"><summary>Sources (6)</summary><ul>
-<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
-<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
-<li><a href="#src-declaration-window">PDF p. 2</a></li>
-<li><a href="#src-evidence">PDF p. 45</a></li>
-<li><a href="#src-earlier">p. 2, CSF investigations comparison</a></li>
-<li><a href="#src-payer">PDF p. 8</a></li></ul></details>
-
-## Why the records leave the step uncertain
-
-<p>AskRigor could not place this recommendation on the scale. The full record below shows what could be checked.</p><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
 
 ## The full record
 

@@ -354,17 +354,51 @@ describe("the words and payment lists readers see", () => {
     }
   });
 
-  it("puts the reader’s six questions in order and matches every count to its twelve lines", () => {
-    const headings = (n: number) => ["What the guideline says", "What did AskRigor check?", "12 checks on how the advice was made",
-      SCALE_TITLE, stepHeading(n), "The full record"];
+  it("shows known links, then missing evidence, then step and process checks on each reader surface", () => {
+    const entries = readGuidelines();
+    const esge = entries.find(e => e.slug.startsWith("esge-"))!;
+    const us = entries.find(e => e.slug.startsWith("uspstf-osteoporosis"))!;
+    const list = renderGuidelineList(entries, new URLSearchParams(), day, new Set());
+    const index = renderPreviews(entries).get("README.md")!;
+    const known = "Links the records show";
+    const missing = "What could not be checked";
+    for (const e of [esge, us]) {
+      const title = escapeHtml(e.title);
+      const liveRow = list.slice(list.indexOf(title), list.indexOf("</article>", list.indexOf(title)));
+      const start = index.indexOf(e.slug + ".md");
+      const next = index.indexOf("\n## ", start);
+      const indexRow = index.slice(start, next < 0 ? undefined : next);
+      for (const page of [renderGuideline(e, day, false), renderMarkdown(e), liveRow, indexRow]) {
+        const offsets = [known, missing, page.includes(SCALE_TITLE) ? SCALE_TITLE : "Step " + derive(e, day).step, "Of the 12 checks"];
+        if (!derive(e, day).step && !page.includes(SCALE_TITLE)) offsets[2] = "No step assigned";
+        expect(offsets.map(h => page.indexOf(h))).toEqual([...offsets.map(h => page.indexOf(h))].sort((a,b) => a-b));
+        expect(offsets.every(h => page.includes(h))).toBe(true);
+        const evidence = page.slice(page.indexOf(known), page.indexOf(missing));
+        if (e === esge) {
+          expect(evidence).toContain("2 panel members");
+          expect(evidence).toContain("Personal payments related to this advice");
+          expect(evidence).toContain("Medtronic supplied CADe devices");
+          expect(evidence).toContain("whether within reporting years is unknown");
+        } else {
+          expect(evidence).toContain("Personal payments unrelated to this advice");
+          expect(evidence).toContain("2 panel members");
+          expect(evidence).toContain("outside this screening question");
+        }
+      }
+    }
+  });
+
+  it("puts the reader’s questions in order and matches every count to its twelve lines", () => {
+    const headings = (n: number) => ["What the guideline says", "What did AskRigor check?", "Links the records show", "What could not be checked",
+      SCALE_TITLE, stepHeading(n), "12 checks on how the advice was made", "The full record"];
     const exception = fixture();
     exception.checks.currency = { status: "Does not apply", reason: "Explained exception.", refs: ["record"] };
     for (const e of [...readGuidelines(), exception]) {
       for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
-        const offsets = headings(derive(e, day).step).map(h => page.indexOf(h));
+        const offsets = headings(derive(e, day).step).map(h => page.indexOf(page.includes("<html") ? `<h2>${h}</h2>` : `## ${h}\n`));
         expect(offsets[0]).toBeGreaterThan(-1);
         expect(offsets).toEqual([...new Set(offsets)].sort((a,b) => a-b));
-        const area = page.slice(offsets[2], offsets[3]);
+        const area = page.slice(offsets[6], offsets[7]);
         const rows = [...area.matchAll(/<li><strong>([^<]+)<\/strong> — <em>([^<]+)<\/em> ([^<]+)/gu)];
         expect(rows).toHaveLength(12);
         expect(new Set(rows.map(row => row[2])).size).toBe(12);
@@ -406,7 +440,7 @@ describe("the words and payment lists readers see", () => {
       for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
         const scale = page.slice(page.indexOf(SCALE_TITLE), page.indexOf(stepHeading(step)));
         expect(scale).toContain("AskRigor counts a listed member in the decision unless the record says they did not take part.");
-        const why = page.slice(page.indexOf(stepHeading(step)), page.lastIndexOf("The full record"));
+        const why = page.slice(page.indexOf(stepHeading(step)), page.indexOf("12 checks on how the advice was made"));
         expect(why).toContain("A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.");
         if (step === 0) {
           expect(why).toContain("AskRigor could not place this recommendation on the scale. The full record below shows what could be checked.");

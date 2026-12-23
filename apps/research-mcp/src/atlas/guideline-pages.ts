@@ -10,6 +10,7 @@ import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, dat
 const frame = (title: string, body: ReturnType<typeof html>) => page({ title: title + " | AskRigor Atlas",
   description: "How the guideline advice was made and who was paid.", path: null, noindex: true, noReferrer: true, body: html`<div class="guideline-preview">${body}</div>` });
 const sourceLabel = (s: string) => s.replace("CMS Open Payments API queries", "searches of CMS Open Payments (the US government register of payments from health companies)")
+  .replace("Medicines Australia, healthcare professional payments", "Medicines Australia (payments from drug companies to health professionals)")
   .replace("UK Disclosure, health professional search", "Disclosure UK (a public list of payments reported by drug companies), health professional search")
   .replace("Contributors, PW and XL", "Pu Wang — Contributors, PW and XL")
   .replace("DW (Daniel G Wootton)", "Daniel G Wootton (DW)");
@@ -62,11 +63,13 @@ export function readerSections(e: GuidelineEntry, v: View) {
     { title: "What the guideline says", body: html`<p>${v.advice}</p>${e.wording ? html`<blockquote>${e.wording}</blockquote>${v.gloss ? html`<p>${v.gloss}</p>` : ""}${guidelineSources(e, e.recommendationRefs)}` : html`<p>${MISSING_WORDING}</p>`}
 ${e.translation && html`<p>Translation by ${e.translation.by}: ${e.translation.text}</p>`}` },
     { title: "What did AskRigor check?", body: html`<p>${ABOUT}</p>` },
+    { title: "Links the records show", body: html`<ul>${v.readerEvidence.known.map(l => item(e, l))}</ul><p>${LINK_NOTE}</p>` },
+    { title: "What could not be checked", body: html`<ul>${v.readerEvidence.gaps.map(l => item(e, l))}</ul>` },
+    { title: SCALE_TITLE, body: html`<p>${SCALE_INTRO}</p>${scale(v.step)}<p><strong>${v.headline.text}</strong></p>${guidelineSources(e, v.headline.refs)}${v.possibleHigherStep ? html`<p><strong>${v.possibleHigherStep.text}</strong></p>${guidelineSources(e, v.possibleHigherStep.refs)}` : ""}` },
+    { title: v.step === 0 ? "Why the records leave the step uncertain" : v.step === 5 ? "Whose records were checked?" : "Whose links explain this step?", body: html`${witnessList(e, v)}${mark(v)}` },
     { title: "12 checks on how the advice was made", body: html`<p>${v.summary}</p><ol class="guideline-checks">${v.checks.map(c =>
       html`
 <li><strong>${c.outcome}</strong> — <em>${c.statement}</em> ${c.text}${guidelineSources(e, c.refs)}</li>`)}</ol>` },
-    { title: SCALE_TITLE, body: html`<p>${SCALE_INTRO}</p>${scale(v.step)}<p><strong>${v.headline.text}</strong></p>${guidelineSources(e, v.headline.refs)}${v.possibleHigherStep ? html`<p><strong>${v.possibleHigherStep.text}</strong></p>${guidelineSources(e, v.possibleHigherStep.refs)}` : ""}` },
-    { title: v.step === 0 ? "Why the records leave the step uncertain" : v.step === 5 ? "Whose records were checked?" : "Whose links explain this step?", body: html`${witnessList(e, v)}${mark(v)}` },
   ];
 }
 export function renderGuidelineList(entries: readonly GuidelineEntry[], query: URLSearchParams, day: string,
@@ -78,7 +81,9 @@ export function renderGuidelineList(entries: readonly GuidelineEntry[], query: U
     html`<option value="${val}"${query.get(k) === val ? html` selected` : ""}>${val}</option>`)}</select></label> `)}
 <button type="submit">Filter</button></form><p>${filtered.length} recommendation${filtered.length === 1 ? "" : "s"}</p>
 ${filtered.map(e => { const v = guidelineView(e, day, reopened?.has(e.slug) ?? "unavailable"); return html`<article><h2><a href="${pathOf(e)}">${e.title}</a></h2>
-<p>${v.advice}</p><p>${v.summary}</p><p><strong>${stepTitle(v.step)}</strong></p>${v.possibleHigherStep ? html`<p>${v.possibleHigherStep.text}</p>` : ""}${mark(v)}</article>`; })}
+<p>${v.advice}</p><p><strong>Links the records show</strong></p><ul>${v.readerEvidence.known.map(l => html`<li>${l.text}</li>`)}</ul>
+<p><strong>What could not be checked</strong></p><ul>${v.readerEvidence.gaps.map(l => html`<li>${l.text}</li>`)}</ul>
+<p><strong>${stepTitle(v.step)}</strong></p><p>${v.headline.text}</p>${v.possibleHigherStep ? html`<p>${v.possibleHigherStep.text}</p>` : ""}<p>${v.summary}</p>${mark(v)}</article>`; })}
 <h2>${COMPARISON_TITLE}</h2><p>${COMPARISON_NOTE}</p>
 <table><thead><tr>${COMPARISON_COLUMNS.map(h => html`<th scope="col">${h}</th>`)}</tr></thead><tbody>
 ${comparisons(filtered).map(([title, ...counts]) => html`<tr><th scope="row">${title}</th>${counts.map(n => html`<td>${n}</td>`)}</tr>`)}

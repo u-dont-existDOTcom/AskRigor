@@ -315,6 +315,71 @@ function participation(e: GuidelineEntry, p: Member) {
     unknown: "The record does not say whether the member left the discussion." };
   return decision + " " + discussion[p.leftDiscussion];
 }
+// Reader overview: records of links and gaps are different kinds of evidence.
+type MemberTie = { member: Member; tie: Tie };
+function roles(rows: MemberTie[]) {
+  const members = [...new Set(rows.map(r => r.member))];
+  const leaders = members.filter(p => p.chair).length;
+  return [leaders && howMany(leaders, "panel leader"), members.length > leaders && howMany(members.length - leaders, "panel member")]
+    .filter(Boolean).join(" and ").replace(/^One /u, "one ");
+}
+function readerEvidence(e: GuidelineEntry) {
+  const rows = e.people.flatMap(member => member.ties.map(tie => ({ member, tie })));
+  const known: Line[] = [];
+  const gaps: Line[] = [];
+  const groups = new Map<string, MemberTie[]>();
+  // The subject is separate from the reporting period and payment recipient.
+  // A record of related fees with unknown dates is still a known fact, not a proved direct link.
+  const kindLabel = (t: Tie) => t.kind === "personal" ? "Personal payments"
+    : t.kind === "employer" ? "Workplace funding or support"
+    : t.kind === "study" ? "Study roles" : "Other reported links";
+  const timing = (t: Tie) => t.kind === "personal" || t.kind === "employer"
+    ? t.afterDecision ? "after the decision" : t.inPeriod === "yes" ? "within the reporting years"
+      : t.inPeriod === "no" ? "outside the reporting years" : "whether within reporting years is unknown" : "";
+  for (const r of rows) {
+    const t = r.tie;
+    if (t.inField === "unknown") continue;
+    if (t.inField === "no" && t.kind !== "personal" && t.kind !== "employer") continue;
+    const payer = t.kind === "personal" ? (t.industryPayer === "unknown" ? "payer type unknown"
+      : t.industryPayer === "no" ? "not from a health company" : "from health companies") : "";
+    const label = kindLabel(t) + (t.inField === "yes" ? " related to this advice" : " unrelated to this advice");
+    const key = [label, payer].filter(Boolean).join(" · ");
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key)!.push(r);
+  }
+  // Related payments first; place unrelated money after the records about the advice.
+  const ordered = [...groups.entries()].sort(([a], [b]) => Number(a.includes(" unrelated")) - Number(b.includes(" unrelated")) ||
+    Number(!a.startsWith("Personal payments")) - Number(!b.startsWith("Personal payments")));
+  for (const [label, group] of ordered) {
+    const periods = [...new Set(group.map(r => timing(r.tie)).filter(Boolean))];
+    const when = periods.length === 1 ? " · " + periods[0]
+      : "";
+    const breakdown = periods.length > 1 ? " By timing (a person can appear more than once): " + periods.map(period =>
+      `${period} — ${roles(group.filter(r => timing(r.tie) === period))}`).join("; ") + "." : "";
+    const evidence = group.length <= 3 ? " " + group.map(({ tie }) => `${tie.payer}: ${end(tie.purpose)}`).join(" ") : "";
+    known.push(line(`${label}${when} — ${roles(group)}.${breakdown}${evidence}`, group.flatMap(r => r.tie.refs)));
+  }
+  if (!rows.some(r => r.tie.inField === "yes"))
+    known.unshift(line("No reported member link was established as relating to this advice in the records checked. This does not establish that there were no such links.", e.coverage.wider.refs));
+  for (const payer of e.payers) known.push(line(`Guideline funder: ${payer.name}. ${end(payer.control)}`, payer.refs));
+  const unlinked = rows.filter(r => r.tie.inField === "unknown" && !r.tie.afterDecision);
+  if (unlinked.length) {
+    const kinds = new Intl.ListFormat("en").format([...new Set(unlinked.map(r => kindLabel(r.tie).toLowerCase()))]);
+    gaps.push(line(`The records list ${kinds} for ${roles(unlinked)} but do not establish whether they relate to this advice.`, unlinked.flatMap(r => r.tie.refs)));
+  }
+  const dated = rows.filter(r => (r.tie.kind === "personal" || r.tie.kind === "employer") && r.tie.inField === "yes" && r.tie.inPeriod === "unknown" && !r.tie.afterDecision);
+  if (dated.length) gaps.push(line(`The records do not establish whether related payments or workplace support fell within the reporting years for ${roles(dated)}. These records have not established a direct link within the reporting years.`, dated.flatMap(r => r.tie.refs)));
+  const payerUnknown = rows.filter(r => r.tie.kind === "personal" && r.tie.industryPayer === "unknown" && !r.tie.afterDecision && r.tie.inField !== "no" && r.tie.inPeriod !== "no");
+  if (payerUnknown.length) gaps.push(line(`The records do not establish whether the payer was a health company for payment records for ${roles(payerUnknown)}.`, payerUnknown.flatMap(r => r.tie.refs)));
+  const missing = Object.entries(e.coverage).filter(([key, coverage]) => key !== "threeYears" && !coverage.complete);
+  const names = { roster: "who was on the panel", money: "payments and reporting years", study: "roles in the studies used", wider: "other links to this subject", funders: "the funder’s role or benefit", threeYears: "three-year payment history" };
+  if (missing.length) {
+    gaps.push(line("Incomplete evidence about " + new Intl.ListFormat("en").format(missing.map(([key]) => names[key as keyof typeof names])) + ".", missing.flatMap(([, coverage]) => coverage.refs)));
+  }
+  if (!gaps.length) gaps.push(line("The coverage records do not identify a missing area in these checks. This does not rule out undisclosed links."));
+  return { known, gaps };
+}
+
 function stepEvidence(e: GuidelineEntry, step: number) {
   const witnesses: Witness[] = [];
   const incomplete = Object.entries(e.coverage).filter(([key,c]) => key !== "threeYears" && !c.complete);
@@ -410,7 +475,7 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
   return { ...result, mark: result.mark && !reopened, hold: reopened === "unavailable" ? "AskRigor could not check right now whether an error has been reported on this page, so the mark is on hold."
     : reopened ? "Someone reported an error on this page. AskRigor is checking it again, so the mark is on hold." : "",
     advice: adviceSummary(e), gloss: e.wording && quoteGloss[e.slug], checks: rows,
-    summary: countSentence(rows.map(r => r.outcome)),
+    summary: countSentence(rows.map(r => r.outcome)), readerEvidence: readerEvidence(e),
     ...stepEvidence(e, result.step), possibleHigherStep: possibleHigherStep(e, day, result.step), sections,
     moneyCoverage: line(coverageText + (e.slug === "who-meningitis-gram-stain-2025" ? " " + fundingWords(e, c.money.reason) : ""), c.money.refs), hasPayments: e.people.some(p => p.registerYears?.length || p.ties.some(t => payments(t).length)),
     dates: datesInWords(`Checked by AskRigor on ${e.checked}. Next check by ${e.recheckBy}.`),

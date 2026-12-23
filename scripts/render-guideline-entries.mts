@@ -41,8 +41,10 @@ export function renderPreviews(entries: GuidelineEntry[]): Map<string, string> {
   const index = ["# " + PAGE_LIST, LIST_ABOUT, LIST_TWELVE, "## " + SCALE_TITLE, SCALE_INTRO, scale().value,
     ...entries.flatMap(e => {
       const v = guidelineView(e, e.checked);
-      return ["## " + link(e.title, e.slug + ".md"), md(v.advice), v.summary, "**" + stepTitle(v.step) + "**",
-        ...(v.possibleHigherStep ? [md(v.possibleHigherStep.text)] : []), ...(v.mark ? [MARK, MARK_NOTE] : [])];
+      return ["## " + link(e.title, e.slug + ".md"), md(v.advice), "**Links the records show**", ...v.readerEvidence.known.map(l => "- " + md(l.text)),
+        "**What could not be checked**", ...v.readerEvidence.gaps.map(l => "- " + md(l.text)),
+        "**" + stepTitle(v.step) + "**", md(v.headline.text),
+        ...(v.possibleHigherStep ? [md(v.possibleHigherStep.text)] : []), v.summary, ...(v.mark ? [MARK, MARK_NOTE] : [])];
     }),
     "## " + COMPARISON_TITLE, COMPARISON_NOTE,
     [COMPARISON_COLUMNS, ["---", "---:", "---:", "---:", "---:"], ...comparisons(entries)]

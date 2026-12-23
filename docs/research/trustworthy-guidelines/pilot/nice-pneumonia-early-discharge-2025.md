@@ -14,6 +14,49 @@ The National Institute for Health and Care Excellence says to consider letting a
 
 <p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. A missing record does not show that no one was paid.</p>
 
+## Links the records show
+
+<ul>
+<li>Study roles related to this advice — one panel member. Study sponsors listed in evidence review B: Contributed substantially to the early-discharge trial’s initial study concept and data acquisition. NICE included the study and excluded him from drafting these recommendations.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
+<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></li>
+<li>Workplace funding or support unrelated to this advice · within the reporting years — one panel member. Pfizer: University of Bristol research contract on vaccine-preventable lower respiratory illness. The record says Hay received no personal payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-hay">Alastair Hay, declared September 2022, p. 10</a></li></ul></details></li>
+<li>Guideline funder: National Institute for Health and Care Excellence. Funds the evidence review. The complete division of control over development was not established.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li></ul></details></li></ul><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
+
+## What could not be checked
+
+<ul>
+<li>The records list personal payments for 2 panel members but do not establish whether they relate to this advice.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-uk-5752817">HCP search: Sumiah Al-Azeib, 2025, reference 5752817</a></li>
+<li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li>
+<li><a href="#src-uk-4073935">HCP search: Avril Tucker, 2023, reference 4073935</a></li>
+<li><a href="#src-member-tucker">Committee member list, p. 3</a></li></ul></details></li>
+<li>Incomplete evidence about payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li><a href="#src-register">Public interests register, p. 1</a></li>
+<li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
+<li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
+<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
+<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li>
+<li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li></ul></details></li></ul>
+
+## Could money or research links have influenced the advice?
+
+<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part.</p><ol class="guideline-scale"><li>Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. <strong class="step-2">This recommendation’s step</strong></li><li>Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace.</li><li>Members with links sat out both the discussion and the decision — none of them led the panel.</li><li>No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>One member has a direct link to a study the panel used. The record does not show whether the member stepped aside from the final decision.</strong></p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
+<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li>
+<li><a href="#src-member-wootton">Committee member list, p. 4</a></li></ul></details><p><strong>This could be step 1 if the funder were found to benefit directly (the records do not establish this).</strong></p><details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li></ul></details>
+
+## Whose links explain this step?
+
+<p>1 panel member.</p><ul>
+<li><strong>Dan Wootton</strong> — Panel member and specialist in lung care. The member helped design a study of leaving hospital early and collected data for it. He declared the link and was excluded from drafting this advice. The record does not say whether the member took part in the final decision. The record does not say whether the member left the discussion.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
+<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li>
+<li><a href="#src-member-wootton">Committee member list, p. 4</a></li></ul></details></li></ul><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
+
 ## 12 checks on how the advice was made
 
 <p>Of the 12 checks, the published record shows that 6 are true and 2 are not true. For 4, AskRigor can&#39;t tell from what was published. This count describes how the advice was made.</p><ol class="guideline-checks">
@@ -51,22 +94,6 @@ The National Institute for Health and Care Excellence says to consider letting a
 <li><strong>Can&#39;t tell from what was published</strong> — <em>It gives a plan for keeping the advice up to date.</em> The edition and review date are public. AskRigor could not find a date for repeating the review.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-rec">Recommendation 1.2.10, September 2025</a></li>
 <li><a href="#src-search">Final review B, search methods, p. 6</a></li></ul></details></li></ol>
-
-## Could money or research links have influenced the advice?
-
-<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part.</p><ol class="guideline-scale"><li>Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. <strong class="step-2">This recommendation’s step</strong></li><li>Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace.</li><li>Members with links sat out both the discussion and the decision — none of them led the panel.</li><li>No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>One member has a direct link to a study the panel used. The record does not show whether the member stepped aside from the final decision.</strong></p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
-<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
-<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li>
-<li><a href="#src-member-wootton">Committee member list, p. 4</a></li></ul></details><p><strong>This could be step 1 if the funder were found to benefit directly (the records do not establish this).</strong></p><details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li></ul></details>
-
-## Whose links explain this step?
-
-<p>1 panel member.</p><ul>
-<li><strong>Dan Wootton</strong> — Panel member and specialist in lung care. The member helped design a study of leaving hospital early and collected data for it. He declared the link and was excluded from drafting this advice. The record does not say whether the member took part in the final decision. The record does not say whether the member left the discussion.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
-<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
-<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li>
-<li><a href="#src-member-wootton">Committee member list, p. 4</a></li></ul></details></li></ul><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
 
 ## The full record
 

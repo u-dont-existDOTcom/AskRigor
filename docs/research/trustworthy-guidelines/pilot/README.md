@@ -14,101 +14,303 @@ Step 1 means the most concern and step 5 the least. The step depends on who had 
 
 The American Society of Hematology suggests that older adults whose acute myeloid leukemia \[a blood cancer\] responded to treatment based on a hypomethylating drug or low-dose cytarabine \[types of cancer medicine\], both initially and after remission \[when signs of cancer have decreased\], continue it until the cancer gets worse or side effects become unacceptable, instead of stopping after a fixed number of rounds.
 
-Of the 12 checks, the published record shows that 8 are true and 3 are not true. For 1, AskRigor can't tell from what was published. This count describes how the advice was made.
+**Links the records show**
+
+- Personal payments related to this advice · from health companies — one panel leader and 12 panel members. By timing (a person can appear more than once): within the reporting years — one panel leader and 11 panel members; after the decision — one panel leader and 7 panel members; outside the reporting years — 3 panel members; whether within reporting years is unknown — 2 panel members.
+
+- Personal payments related to this advice · payer type unknown · within the reporting years — one panel member. Catalyst Medical Education, LLC: Honorarium for AML CME activity.
+
+- Study roles related to this advice — one panel member. Payers of the included 2022 cohort not classified here: Co-designed the treatment-cessation study, assembled and analysed its data. This is an included cohort, separate from trials named in the recusal log.
+
+- Workplace funding or support related to this advice · within the reporting years — 5 panel members.
+
+- Other reported links related to this advice — 2 panel members.
+
+- Personal payments unrelated to this advice · from health companies — 5 panel members. By timing (a person can appear more than once): within the reporting years — 4 panel members; after the decision — 3 panel members.
+
+- Personal payments unrelated to this advice · payer type unknown — 2 panel members. By timing (a person can appear more than once): after the decision — one panel member; within the reporting years — one panel member. Payer not stated: Meet the expert informal talk about ALL with physicians from Central America. Clinical Care Options – myelofibrosis therapy: Honorarium for MF CME activity.
+
+- Workplace funding or support unrelated to this advice · within the reporting years — one panel leader and 7 panel members.
+
+- Guideline funder: American Society of Hematology. ASH paid for the work and guided panel formation and organizational approval. The panel developed the recommendations. ASH revised the document after public review without changing the recommendations. Its role in forming the panel goes beyond financial support.
+
+**What could not be checked**
+
+- The records list personal payments, other reported links, and workplace funding or support for one panel leader and 17 panel members but do not establish whether they relate to this advice.
+
+- The records do not establish whether related payments or workplace support fell within the reporting years for 2 panel members. These records have not established a direct link within the reporting years.
+
+- The records do not establish whether the payer was a health company for payment records for 2 panel members.
+
+- Incomplete evidence about payments and reporting years, roles in the studies used, and other links to this subject.
 
 **Step 1 · Direct link involving a leader, a funder or a majority**
+
+One panel leader received a personal payment from a health company linked to this advice. Of the 20 members counted in the decision, 11 had a direct link to a company or study.
+
+Of the 12 checks, the published record shows that 8 are true and 3 are not true. For 1, AskRigor can't tell from what was published. This count describes how the advice was made.
 
 ## [Blood thinner doses for people critically ill with COVID-19](<ash-covid-critical-anticoagulation-2025.md>)
 
 The American Society of Hematology suggests a preventive dose of blood thinner over an intermediate dose for people critically ill with COVID-19 who have no suspected or confirmed clot in a vein or other reason to take a blood thinner.
 
-Of the 12 checks, the published record shows that 8 are true and 2 are not true. For 2, AskRigor can't tell from what was published. This count describes how the advice was made.
+**Links the records show**
+
+- Personal payments related to this advice · from health companies — 6 panel members. By timing (a person can appear more than once): within the reporting years — 5 panel members; outside the reporting years — one panel member; after the decision — one panel member.
+
+- Personal payments related to this advice · payer type unknown — one panel member. By timing (a person can appear more than once): within the reporting years — one panel member; after the decision — one panel member. Health Services Advisory Group: Dr. Sanfilippo received direct payments of $2,100 from Health Services Advisory Group for serving as Research Consultant on Risk factors for anticoagulant associated bleeding. Health Services Advisory Group: Direct payment of USD 1,300 for research consulting on anticoagulant-associated bleeding.
+
+- Other reported links related to this advice — 4 panel members.
+
+- Workplace funding or support related to this advice — 3 panel members. By timing (a person can appear more than once): within the reporting years — 2 panel members; whether within reporting years is unknown — one panel member; after the decision — one panel member.
+
+- Personal payments unrelated to this advice · from health companies — 2 panel leaders and 8 panel members. By timing (a person can appear more than once): within the reporting years — 2 panel leaders and 6 panel members; after the decision — one panel leader and 5 panel members; whether within reporting years is unknown — one panel member.
+
+- Personal payments unrelated to this advice · not from a health company · within the reporting years — one panel leader. Synergy CRO: Paid consultancy for clinical trial safety monitoring and pharmacovigilance. The declaration says the company does not make or sell health products or services used for diagnosis or treatment.
+
+- Workplace funding or support unrelated to this advice · within the reporting years — one panel leader and 4 panel members.
+
+- Guideline funder: American Society of Hematology. ASH is a nonprofit medical specialty society; AskRigor found no direct financial gain if the advice is followed. ASH funded the original guideline and composed its panel. The 2025 summary records final approval of the recommendations by ASH committees. Under the same rule used for self-funded guidelines, panel formation and final approval are more than financial support. This does not show that ASH changed a recommendation.
+
+**What could not be checked**
+
+- The records list other reported links, personal payments, and workplace funding or support for 2 panel leaders and 10 panel members but do not establish whether they relate to this advice.
+
+- The records do not establish whether related payments or workplace support fell within the reporting years for one panel member. These records have not established a direct link within the reporting years.
+
+- The records do not establish whether the payer was a health company for payment records for 2 panel members.
+
+- Incomplete evidence about roles in the studies used and other links to this subject.
 
 **Step 2 · Direct link involving a panel member**
 
+4 members received personal payments from health companies linked to this advice. The record shows that 3 took part in the decision.
+
 This could be step 1 if any of the 3 personal payment records for one of the panel’s 3 leaders established a direct link (the records leave relevance to this advice unknown).
+
+Of the 12 checks, the published record shows that 8 are true and 2 are not true. For 2, AskRigor can't tell from what was published. This count describes how the advice was made.
 
 ## [Using a computer to help find polyps during routine colonoscopy](<bmj-2025-colonoscopy-polyp-detection.md>)
 
 For adults who have agreed to a colonoscopy \[a camera examination of the large bowel\], BMJ Rapid Recommendations leans against routinely using a computer to help spot polyps \[small growths\].
 
-Of the 12 checks, the published record shows that 5 are true. For 7, AskRigor can't tell from what was published. This count describes how the advice was made.
+**Links the records show**
+
+- No reported member link was established as relating to this advice in the records checked. This does not establish that there were no such links.
+
+- Guideline funder: European Union, Horizon Europe. Grant 101057099. The public statement does not specify a role in choosing or approving the recommendation.
+
+**What could not be checked**
+
+- Incomplete evidence about who was on the panel, payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.
 
 **Can't tell from what was published. No step assigned.**
+
+The guideline reports 22 votes, but its list accounts for 21 people by role. AskRigor could not identify everyone on the panel or check their dated payment forms.
+
+Of the 12 checks, the published record shows that 5 are true. For 7, AskRigor can't tell from what was published. This count describes how the advice was made.
 
 ## [Epidural injections for long-lasting pain from spinal nerves](<bmj-2025-radicular-epidural-injection.md>)
 
 BMJ Rapid Recommendations advises against epidural injections \[injections into the space around the spinal nerves\] of a local anaesthetic \[numbing medicine\], a steroid \[medicine that reduces inflammation\], or both together.
 
-Of the 12 checks, the published record shows that 6 are true. For 6, AskRigor can't tell from what was published. This count describes how the advice was made.
+**Links the records show**
+
+- Other reported links related to this advice — one panel member. AHRQ funded the trial: Reported coauthor of a trial of epidural steroid injections for spinal stenosis. Leadership and operational responsibility for the trial could not be confirmed.
+
+- Personal payments unrelated to this advice · from health companies · whether within reporting years is unknown — one panel member. Grünenthal: Conference travel, hotel costs and registration. The declaration reports sponsorship and describes the patch as unrelated to the article.
+
+- Workplace funding or support unrelated to this advice · whether within reporting years is unknown — one panel member. PIPRA AG and CADTH: The disclosure identifies institutional contract research and specifically describes PIPRA’s postoperative delirium model.
+
+- Guideline funder: Chronic Pain Centre of Excellence for Canadian Veterans. The statement excludes sponsor control over conduct, analysis, writing, review and submission. Commercial interest in the procedure was not established.
+
+**What could not be checked**
+
+- The records list workplace funding or support, other reported links, and personal payments for one panel leader and One panel member but do not establish whether they relate to this advice.
+
+- Incomplete evidence about payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.
 
 **Step 3 · Indirect link to the recommendation**
 
+One panel member has an indirect research link. The record does not show whether the member joined the discussion or the decision.
+
 This could be step 1 if the funder were found to benefit directly (the records do not establish this); or step 2 if the personal payment record for one panel member established a direct link (the records leave relevance to this advice and whether the payment falls within the reporting years unknown).
+
+Of the 12 checks, the published record shows that 6 are true. For 6, AskRigor can't tell from what was published. This count describes how the advice was made.
 
 ## [Using a computer to help find polyps during screening and follow-up checks](<esge-2025-colonoscopy-polyp-detection.md>)
 
 The European Society of Gastrointestinal Endoscopy believes most well-informed patients who have already chosen a colonoscopy \[a camera examination of the large bowel\] for screening \[checking for signs of disease\] or follow-up checks would favour computer help to spot polyps \[small growths\].
 
-Of the 12 checks, the published record shows that 5 are true. For 7, AskRigor can't tell from what was published. This count describes how the advice was made.
+**Links the records show**
+
+- Personal payments related to this advice · from health companies · whether within reporting years is unknown — 2 panel members. Medtronic, Olympus, Cosmo IMD and Odin Vision: Consultancy fees. Medtronic supplied CADe devices in the shared evidence base; the form summary does not date the fees or assign particular work to products. Fujifilm, Pentax, Medtronic and Norgine, among others: Speaker and consultancy fees. Research grants are also listed but their recipient is not specified. The person’s ballot is unidentified.
+
+- Other reported links related to this advice — one panel member. Research Council of Norway and other funders identified by NordICC: Principal investigator of the NordICC screening trial. It supplied baseline effects for the model used in this recommendation; it did not randomise CADe versus no CADe.
+
+**What could not be checked**
+
+- The records list personal payments and other reported links for 2 panel members but do not establish whether they relate to this advice.
+
+- The records do not establish whether related payments or workplace support fell within the reporting years for 2 panel members. These records have not established a direct link within the reporting years.
+
+- Incomplete evidence about payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.
 
 **Step 3 · Indirect link to the recommendation**
 
+One panel member has an indirect research link. The member joined the discussion. The record does not identify the member’s vote.
+
 This could be step 2 if any of the personal payment records for 3 panel members established a direct link (for 2 of the 3 personal payment records, the only unresolved direct-link fact is whether the payments fall within the reporting years; for 1 of the 3 personal payment records, the unresolved direct-link facts are relevance to this advice and whether the payment falls within the reporting years).
+
+Of the 12 checks, the published record shows that 5 are true. For 7, AskRigor can't tell from what was published. This count describes how the advice was made.
 
 ## [Tools for predicting who is likely to fall](<nice-falls-risk-prediction-2025.md>)
 
 For people aged 65 or over and those aged 50 to 64 at higher risk of falling, the National Institute for Health and Care Excellence advises against using a prediction tool \[a calculation or checklist that estimates risk\] to estimate how likely they are to fall. The guideline separately describes how to assess individual risk factors.
 
-Of the 12 checks, the published record shows that 4 are true and 1 is not true. For 7, AskRigor can't tell from what was published. This count describes how the advice was made.
+**Links the records show**
+
+- Study roles related to this advice — one panel member. National Institute for Health Research Health Technology Assessment programme: Led development of the electronic falls prediction model evaluated by this recommendation.
+
+- Guideline funder: National Institute for Health and Care Excellence. Funds the evidence review. The complete division of control over development was not established.
+
+**What could not be checked**
+
+- Incomplete evidence about payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.
 
 **Step 2 · Direct link involving a panel member**
 
+NICE required one member with a direct link to a study to withdraw from the decision. The record does not show whether the member left the discussion.
+
 This could be step 1 if the funder were found to benefit directly (the records do not establish this).
+
+Of the 12 checks, the published record shows that 4 are true and 1 is not true. For 7, AskRigor can't tell from what was published. This count describes how the advice was made.
 
 ## [Early discharge to a virtual ward or hospital at home](<nice-pneumonia-early-discharge-2025.md>)
 
 The National Institute for Health and Care Excellence says to consider letting adults leave hospital early for a virtual ward or hospital at home \[services that provide hospital care at home\] if they are getting better but still need checks or treatment.
 
-Of the 12 checks, the published record shows that 6 are true and 2 are not true. For 4, AskRigor can't tell from what was published. This count describes how the advice was made.
+**Links the records show**
+
+- Study roles related to this advice — one panel member. Study sponsors listed in evidence review B: Contributed substantially to the early-discharge trial’s initial study concept and data acquisition. NICE included the study and excluded him from drafting these recommendations.
+
+- Workplace funding or support unrelated to this advice · within the reporting years — one panel member. Pfizer: University of Bristol research contract on vaccine-preventable lower respiratory illness. The record says Hay received no personal payments.
+
+- Guideline funder: National Institute for Health and Care Excellence. Funds the evidence review. The complete division of control over development was not established.
+
+**What could not be checked**
+
+- The records list personal payments for 2 panel members but do not establish whether they relate to this advice.
+
+- Incomplete evidence about payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.
 
 **Step 2 · Direct link involving a panel member**
 
+One member has a direct link to a study the panel used. The record does not show whether the member stepped aside from the final decision.
+
 This could be step 1 if the funder were found to benefit directly (the records do not establish this).
+
+Of the 12 checks, the published record shows that 6 are true and 2 are not true. For 4, AskRigor can't tell from what was published. This count describes how the advice was made.
 
 ## [Screening women of reproductive age for violence by a partner](<uspstf-intimate-partner-violence-screening-2025.md>)
 
 The US Preventive Services Task Force recommends that health professionals check for violence by a partner in women of reproductive age \[the years when pregnancy is possible\], including during pregnancy and after giving birth.
 
-Of the 12 checks, the published record shows that 4 are true and 1 is not true. For 7, AskRigor can't tell from what was published. This count describes how the advice was made.
+**Links the records show**
+
+- No reported member link was established as relating to this advice in the records checked. This does not establish that there were no such links.
+
+- Personal payments unrelated to this advice · from health companies · whether within reporting years is unknown — 2 panel members. Abbott Laboratories: CMS reports food and beverage, $92.60 for FREESTYLE LIBRE 3. The listed product is a glucose sensor, outside this screening question. Janssen Pharmaceuticals, Inc: CMS reports food and beverage, $18.10 for XARELTO. The listed product is an anticoagulant, outside this screening question.
+
+- Guideline funder: Agency for Healthcare Research and Quality (AHRQ). Supports operations, planned and commissioned the review and assisted with writing, submission and coordination. It had no final approval or submission-decision role.
+
+**What could not be checked**
+
+- Incomplete evidence about payments and reporting years, roles in the studies used, and other links to this subject.
 
 **Can't tell from what was published. No step assigned.**
+
+Missing form dates leave it unclear whether the payment records cover every member’s reporting period. AskRigor could not match every member to the people who ran or funded the studies.
+
+Of the 12 checks, the published record shows that 4 are true and 1 is not true. For 7, AskRigor can't tell from what was published. This count describes how the advice was made.
 
 ## [Osteoporosis screening in women aged 65 or older](<uspstf-osteoporosis-age-65-2025.md>)
 
 The US Preventive Services Task Force recommends checking women aged 65 or older for osteoporosis \[a condition that weakens bones\] to prevent broken bones.
 
-Of the 12 checks, the published record shows that 4 are true and 1 is not true. For 7, AskRigor can't tell from what was published. This count describes how the advice was made.
+**Links the records show**
+
+- No reported member link was established as relating to this advice in the records checked. This does not establish that there were no such links.
+
+- Personal payments unrelated to this advice · from health companies · whether within reporting years is unknown — 2 panel members. Novo Nordisk Inc: CMS reports food and beverage, $14.82 for Ozempic. The listed product is a diabetes medicine, outside this screening question. Janssen Pharmaceuticals, Inc: CMS reports food and beverage, $18.10 for XARELTO. The listed product is an anticoagulant, outside this screening question.
+
+- Guideline funder: Agency for Healthcare Research and Quality (AHRQ). Supports operations, planned and commissioned the review and assisted with writing, submission and coordination. It had no final approval or submission-decision role.
+
+**What could not be checked**
+
+- The records list other reported links for one panel member but do not establish whether they relate to this advice.
+
+- Incomplete evidence about payments and reporting years, roles in the studies used, and other links to this subject.
 
 **Can't tell from what was published. No step assigned.**
+
+Missing form dates leave it unclear whether the payment records cover every member’s reporting period. AskRigor could not match every member to the people who ran or funded the studies.
+
+Of the 12 checks, the published record shows that 4 are true and 1 is not true. For 7, AskRigor can't tell from what was published. This count describes how the advice was made.
 
 ## [A Gram stain test on spinal fluid when acute meningitis is suspected](<who-meningitis-gram-stain-2025.md>)
 
 The World Health Organization advises a Gram stain \[a dye test for bacteria\] on fluid from around the brain and spinal cord when acute meningitis \[sudden inflammation of their protective lining\] is suspected.
 
-Of the 12 checks, the published record shows that 4 are true. For 8, AskRigor can't tell from what was published. This count describes how the advice was made.
+**Links the records show**
+
+- No reported member link was established as relating to this advice in the records checked. This does not establish that there were no such links.
+
+- Personal payments unrelated to this advice · from health companies · outside the reporting years — one panel member. GSK: Ebola vaccine programme advice.
+
+- Guideline funder: French Ministry for Europe and Foreign Affairs. Financed guideline development. Its role in choosing or approving the recommendation was not specified.
+
+**What could not be checked**
+
+- The records list personal payments and workplace funding or support for one panel member but do not establish whether they relate to this advice.
+
+- Incomplete evidence about payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.
 
 **Can't tell from what was published. No step assigned.**
+
+The record gives years for paid company work but does not establish whether it fell within the reporting period or concerned this test. Other links to the studies and the funder’s role are also uncertain.
+
+Of the 12 checks, the published record shows that 4 are true. For 8, AskRigor can't tell from what was published. This count describes how the advice was made.
 
 ## [Preventive blood transfusions during pregnancy for people with sickle-cell disease](<who-sickle-cell-transfusion-2025.md>)
 
 The World Health Organization says to consider preventive blood transfusions \[giving donated blood\] for pregnant women with sickle-cell disease \[an inherited condition affecting red blood cells\] who have a history of severe attacks that kept returning or did not respond to other treatment, or who previously benefited from preventive transfusions outside pregnancy.
 
-Of the 12 checks, the published record shows that 7 are true and 2 are not true. For 3, AskRigor can't tell from what was published. This count describes how the advice was made.
+**Links the records show**
+
+- Study roles related to this advice — one panel member. National Institute for Health and Care Research: Chief investigator of the TAPS2 exchange-transfusion feasibility trial weighed by WHO.
+
+- Guideline funder: UNDP/UNFPA/UNICEF/WHO/World Bank human reproduction programme. WHO names three funding bodies and states that they did not influence content. The Human Reproduction Programme (HRP), co-sponsored by UNDP, UNFPA, UNICEF, WHO and the World Bank and hosted by WHO, sits in the WHO department that initiated the guideline and managed its development; a member of that department contributed substantially to drafting the final document. The maker-pays-for-its-own-guideline rule therefore applies: this was more than financial or administrative support. It does not show that a funder changed a recommendation.
+
+- Guideline funder: WHO Global Noncommunicable Diseases Platform. WHO states that the funding bodies did not influence the content.
+
+- Guideline funder: United States Agency for International Development. WHO states that the funding bodies did not influence the content.
+
+**What could not be checked**
+
+- The records list personal payments for one panel leader and One panel member but do not establish whether they relate to this advice.
+
+- The records do not establish whether the payer was a health company for payment records for one panel leader and One panel member.
+
+- Incomplete evidence about payments and reporting years, roles in the studies used, and other links to this subject.
 
 **Step 2 · Direct link involving a panel member**
 
+One member with a direct link to a study stepped aside from the decision. The record does not show whether the member left the discussion.
+
 This could be step 1 if the personal payment record for one panel leader established a direct link (the records leave relevance to this advice, whether the payment falls within the reporting years, and whether the payer was a health company unknown).
+
+Of the 12 checks, the published record shows that 7 are true and 2 are not true. For 3, AskRigor can't tell from what was published. This count describes how the advice was made.
 
 ## What would change under different rules?
 

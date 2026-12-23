@@ -290,11 +290,12 @@ describe("guideline pages, report status and pilot switch", () => {
     for (const output of [renderGuideline(e, day, false), renderMarkdown(e)]) {
       const lead = output.indexOf(opening);
       expect(lead).toBeGreaterThan(-1);
-      expect(lead).toBeLessThan(output.indexOf(SCALE_TITLE));
+      expect(lead).toBeGreaterThan(output.indexOf(SCALE_TITLE));
       const check = output.indexOf(STATEMENTS.search, lead);
       expect(check).toBeGreaterThan(lead);
       const tie = output.indexOf(payment.purpose);
-      expect(tie).toBeGreaterThan(output.indexOf(SCALE_TITLE));
+      expect(tie).toBeGreaterThan(output.indexOf("Links the records show"));
+      expect(tie).toBeLessThan(output.indexOf(SCALE_TITLE));
       expect(tie).toBeLessThan(output.indexOf("The full record"));
       expect(output).not.toContain("Mark withheld");
     }
