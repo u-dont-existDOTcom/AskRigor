@@ -236,16 +236,16 @@ describe("owner bug #472: caller-declared effect magnitude (not a meaning judge)
   });
 
   it.each([
-    ["La fréquence a diminué", "de 8 sur 100 à 4 sur 100", " dans le groupe fictif pendant quatre semaines.", "exact"],
-    ["Score changed", "from 10 to 9.99 points", " versus control at week 4.", "exact"],
-    ["Score changed", "from 10 to 5 points", " versus control at week 4.", "exact"],
-    ["No episodes were observed", "0/20 over a week; this does not establish zero risk", ".", "exact"],
-    ["The surrogate marker fell", "about 3 units from the plotted figure", "; clinical benefit was not measured.", "approximate_figure"],
-  ])("checks exact declared spans without judging language or size: %s", async (direction, detail, context, precision) => {
+    ["La fréquence a diminué", "de 8 sur 100 à 4 sur 100", " par rapport au groupe témoin pendant quatre semaines.", "par rapport au groupe témoin", "exact"],
+    ["Score changed", "from 10 to 9.99 points", " versus control at week 4.", "versus control", "exact"],
+    ["Score changed", "from 10 to 5 points", " versus control at week 4.", "versus control", "exact"],
+    ["No episodes were observed", "0/20 over a week; this does not establish zero risk", "; no comparison group was reported.", "no comparison group was reported", "exact"],
+    ["The surrogate marker fell", "about 3 units from the plotted figure", " versus baseline; clinical benefit was not measured.", "versus baseline", "approximate_figure"],
+  ])("checks exact declared spans without judging language or size: %s", async (direction, detail, context, comparator, precision) => {
     const handler = tools().get("finalize_research")!;
     const span = direction + " " + detail + context;
     const result = output(await handler(call(span, { claims: [{ source: doi, claim: direction, passage: span,
-      state: "quantified", detail, comparator: detail, locator: "Fictional results", precision }] })));
+      state: "quantified", detail, comparator, locator: "Fictional results", precision }] })));
     expect(notes(result)).toEqual([]);
   });
 
