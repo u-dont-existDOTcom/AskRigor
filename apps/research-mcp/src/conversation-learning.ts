@@ -146,14 +146,19 @@ export async function noteFollowUp(input: {
   if (!parsed.success) return INVALID_SIGNAL;
   const { gap, effect } = parsed.data;
   // The caller can be out of date. Keep rejected words away from the database, including its query parameters.
-  const level = parsed.data.candidate === undefined || reportOffered || !access.storedResearchPrivacy
-    ? undefined : await withinDeadline(access.storedResearchPrivacy(account.accountKey).catch(() => undefined), 250, undefined);
-  const candidate = level === "balanced" || level === "personalized"
+  const suggestionEnabled = async () => {
+    const level = access.storedResearchPrivacy === undefined ? undefined
+      : await withinDeadline(access.storedResearchPrivacy(account.accountKey).catch(() => undefined), 250, undefined);
+    return level === "balanced" || level === "personalized";
+  };
+  const candidate = parsed.data.candidate !== undefined && !reportOffered && await suggestionEnabled()
     ? screenFollowUpLesson(parsed.data.candidate) : undefined;
   const recorded = await withinDeadline(store.record(account.accountKey, { gap, effect, ...(candidate ? { candidate } : {}) })
     .catch(() => undefined), 400, undefined);
   if (recorded === false) return;
   if (recorded === undefined) return UNCONFIRMED_SIGNAL;
   if (recorded === "lesson") return SAVED_SUGGESTION;
-  return COUNTED_SIGNAL + (reportOffered || candidate ? "" : PROPOSE);
+  // The count can complete after the privacy preference changes. Ask for wording only after a fresh
+  // suggestion-enabled read; an unavailable level never licenses a prompt.
+  return COUNTED_SIGNAL + (reportOffered || candidate || !await suggestionEnabled() ? "" : PROPOSE);
 }

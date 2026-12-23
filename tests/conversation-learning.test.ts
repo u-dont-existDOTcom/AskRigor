@@ -104,6 +104,41 @@ describe("Learning from follow-ups", () => {
     expect(lesson).not.toHaveBeenCalled();
   });
 
+  it.each(["minimal", "balanced", "personalized"] as const)(
+    "offers a written lesson only at a suggestion-enabled level (%s)", async level => {
+      const { service, key, record, finalize } = await session();
+      await service.setConversationLearning(key, true);
+      await service.setResearchPrivacy(key, level);
+      const pass = await finalize(SIGNAL);
+      expect(record).toHaveBeenCalledExactlyOnceWith(key, SIGNAL);
+      const note = (pass.structuredContent?.notes as string[]).find(n => n.startsWith("Follow-up counted by category only."));
+      expect(note).toBeDefined();
+      if (level === "minimal") {
+        expect(note).not.toContain("submit_lesson_candidate");
+        expect(note).not.toContain("fictional example");
+        const fromCandidate = await finalize({ ...SIGNAL, candidate: FOLLOW_UP_EXAMPLE });
+        expect(record).toHaveBeenLastCalledWith(key, SIGNAL);
+        expect((fromCandidate.structuredContent?.notes as string[]).find(n => n.startsWith("Follow-up counted by category only.")))
+          .not.toContain("submit_lesson_candidate");
+      } else {
+        expect(note).toContain("submit_lesson_candidate");
+        expect(note).toContain("Only after the person approves that exact wording");
+      }
+    });
+
+  it("does not offer a lesson if the privacy level drops while the count is recorded", async () => {
+    const { service, key, record, finalize } = await session();
+    await service.setConversationLearning(key, true);
+    record.mockImplementationOnce(async () => {
+      await service.setResearchPrivacy(key, "minimal");
+      return true;
+    });
+    const pass = await finalize(SIGNAL);
+    expect(record).toHaveBeenCalledOnce();
+    expect((pass.structuredContent?.notes as string[]).find(n => n.startsWith("Follow-up counted by category only.")))
+      .not.toContain("submit_lesson_candidate");
+  });
+
   it("discards unscreened text and falls back to categories if the slider cannot be checked", async () => {
     const { service, key, record, finalize } = await session();
     await service.setConversationLearning(key, true);
@@ -111,7 +146,9 @@ describe("Learning from follow-ups", () => {
     const result = await finalize(bad);
     expect(JSON.stringify(result)).not.toContain("Private name");
     vi.spyOn(service, "storedResearchPrivacy").mockRejectedValue(new Error("unavailable"));
-    await finalize({ ...SIGNAL, candidate: FOLLOW_UP_EXAMPLE });
+    const unavailable = await finalize({ ...SIGNAL, candidate: FOLLOW_UP_EXAMPLE });
+    expect((unavailable.structuredContent?.notes as string[]).find(n => n.startsWith("Follow-up counted by category only.")))
+      .not.toContain("submit_lesson_candidate");
     expect(record.mock.calls).toEqual([[key, SIGNAL], [key, SIGNAL]]);
   });
 
