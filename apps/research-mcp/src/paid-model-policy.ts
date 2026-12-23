@@ -57,11 +57,12 @@ const priceSchema = z.object({
 }).strict();
 export type PaidPrices = z.infer<typeof priceSchema>;
 const exactName = z.string().regex(/^[A-Za-z0-9._:-]{1,120}$/u).refine((name) => !name.startsWith("sk-"));
+const acceptedName = z.string().min(1).max(120).refine((name) => name === name.trim() && !/[\p{Cc}\p{Cf}]/u.test(name) && !name.startsWith("sk-"));
 const scoresSchema = z.record(z.string().regex(/^[a-z_]{1,24}$/u), z.number().finite().nonnegative());
 const modelSchema = z.object({
   id: exactName,
   provider: z.enum(["anthropic", "openai"]),
-  names: z.array(z.string().min(1).max(120)).min(1).max(16),
+  names: z.array(acceptedName).min(1).max(16),
   effort: z.enum(["medium", "high"]),
   scores: scoresSchema,
   prices: priceSchema,
@@ -75,7 +76,7 @@ const listSchema = z.object({
   ceiling: priceSchema,
   models: z.array(modelSchema).min(1).max(16),
   chain: z.array(exactName).min(1).max(5),
-  callers: z.array(z.object({ names: z.array(z.string().min(1).max(120)).min(1).max(16), scores: scoresSchema }).strict()).max(100),
+  callers: z.array(z.object({ names: z.array(acceptedName).min(1).max(16), scores: scoresSchema }).strict()).max(100),
   allowedFallbackPairs: z.array(z.tuple([exactName, exactName])).max(32),
 }).strict();
 export type PaidModel = z.infer<typeof modelSchema>;
@@ -102,6 +103,8 @@ export function parseModelList(text: string): PaidModelList | undefined {
   const routes = list.chain.map((id) => list.models.find((model) => model.id === id)!);
   const claudes = routes.filter((model) => model.provider === "anthropic");
   const opens = routes.filter((model) => model.provider === "openai");
+  const claudeIds = new Set(list.models.filter((model) => model.provider === "anthropic").map((model) => model.id));
+  if (list.allowedFallbackPairs.some(([from, to]) => !claudeIds.has(from) || !claudeIds.has(to) || from === to)) return undefined;
   // The cross-company step is never first, and the same-company fallback list must be explicitly reviewed.
   if (routes[0]?.provider !== "anthropic" || claudes.length > 4 || opens.length > 1 ||
     (opens.length > 0 && routes.at(-1)?.provider !== "openai") ||

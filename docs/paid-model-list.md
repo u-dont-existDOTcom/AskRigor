@@ -11,3 +11,17 @@ Each admissible chain holds worst-case input at the dearest input class, output 
 ## Release question (proposed, not authorized)
 
 Before enabling either new route, confirm the measured high/medium effort, time and output limits, approved list/price/input bounds, unchanged existing ceilings and which existing accounts/routes are eligible. Before enabling OpenAI, verify both companies' applicable retention/processing terms (including Anthropic workspace compatibility and any zero-retention qualification), the separate private-file configuration and notice materiality/acceptance. Proposed person-facing notice: "If enabled, AskRigor sends your question, relevant messages and quick answer or draft (including health details and enabled learning history when applicable) to Anthropic. If its eligible models explicitly refuse, your question may be sent to OpenAI only when its model is stronger than the AI you're using. Anthropic may retain the material for 30 days unless zero retention applies; the applicable OpenAI retention terms must be stated in the released notice. Ordinary research can continue through your own AI." No paid measurement or external transfer is authorized by this draft.
+
+## Offline verification — 23 December, F3
+
+The provider adapters were exercised with invented questions and in-memory files/clients; no provider traffic or paid inference was used. All five deliberate single-check removals turned a targeted test red (exit 1), then the original source was restored:
+
+| Check removed | Red test (relative file) |
+|---|---|
+| Cap admission (`before + amount > state.cap`) | paid-model-chain.test.ts: outstanding reservation retained across restart |
+| Strict model eligibility (allow equal score) | paid-model-policy.test.ts: exact caller name/effort and equal rejection |
+| Provider-prefix validation (accept any token) | paid-model-chain.test.ts: swapped/shared provider files |
+| Independent OpenAI switch | paid-model-policy.test.ts: file cannot enable a recipient; switch-off eligibility |
+| Timeout is not refusal | paid-model-chain.test.ts: never steps down after timeout/error/non-refusal |
+
+Restored suite: 20/20 tests across paid-model-chain, paid-model-policy, and paid-model-integration. Integration includes refusal ordering, default off, unknown caller, misplaced OpenAI with switch off, bad list, swapped invented tokens, non-refusal in another language, empty/cut-off/error/timeout, existing persisted spend, and review once-per-question. This validates the offline routing and deterministic accounting, not API availability, quality, maximum billed token bounds or current retention terms.

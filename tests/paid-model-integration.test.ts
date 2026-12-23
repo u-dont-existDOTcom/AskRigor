@@ -95,16 +95,16 @@ it("reviewer uses the same list, preserves once-per-question and charges its exi
   expect(f.openSend).toHaveBeenCalledOnce();
 });
 it("off, unknown caller, malformed list, or misplaced provider never dispatches OpenAI", async () => {
-  for (const mode of ["off", "unknown", "misplaced", "broken", "swapped"] as const) {
-    const f = setup(plan, mode !== "off");
-    if (mode === "misplaced") f.files.set("/fixture/list", JSON.stringify({ ...policy(), chain: ["fixture-openai", "fixture-claude-one"] }));
+  for (const mode of ["off", "unknown", "misplaced", "off-misplaced", "broken", "swapped"] as const) {
+    const f = setup(plan, mode !== "off" && mode !== "off-misplaced");
+    if (mode === "misplaced" || mode === "off-misplaced") f.files.set("/fixture/list", JSON.stringify({ ...policy(), chain: ["fixture-openai", "fixture-claude-one"] }));
     if (mode === "broken") f.files.set("/fixture/list", "{}");
     if (mode === "swapped") f.files.set("/fixture/openai", fakeA);
     const planner = createResearchPlanner(f.deps);
     const result = await planner.plan(mode === "unknown" ? { ...source, callerModel: undefined } : source, "fixture-account");
     expect(result.planning.status).toBe("skipped");
     expect(f.openSend).not.toHaveBeenCalled();
-    if (mode === "misplaced" || mode === "broken") expect(f.send).not.toHaveBeenCalled();
+    if (mode === "misplaced" || mode === "off-misplaced" || mode === "broken") expect(f.send).not.toHaveBeenCalled();
     if (mode === "off" || mode === "unknown") {
       expect(f.send).toHaveBeenCalledOnce();
       expect(f.readFile.mock.calls.some(([path]) => path === "/fixture/openai")).toBe(false);
@@ -125,4 +125,25 @@ it("new disclosure names possible recipients only under separate switches", () =
   expect(paidModelNotice("review", { ASKRIGOR_PAID_MODEL_LIST: "on" })).toContain("Anthropic");
   expect(paidModelNotice("review", { ASKRIGOR_PAID_MODEL_LIST: "on" })).not.toContain("OpenAI");
   expect(paidModelNotice("additions", { ASKRIGOR_PAID_MODEL_LIST: "on", ASKRIGOR_PAID_OPENAI_FALLBACK: "on" })).toContain("OpenAI");
+});
+it("live-path fake provider errors, empty/cut-off and foreign-language non-refusals do not cross companies", async () => {
+  const messages = [claude("max_tokens", plan), claude("end_turn", "Je ne peux pas répondre."),
+    { ...claude("end_turn", plan), content: [] }];
+  for (const message of messages) {
+    const f = setup(plan);
+    f.send.mockResolvedValue(message);
+    expect((await createResearchPlanner(f.deps).plan(source, "fixture-account")).planning.status).toBe("skipped");
+    expect(f.openSend).not.toHaveBeenCalled();
+  }
+  const fail = setup(plan);
+  fail.send.mockRejectedValue(new Error("invented error with private fixture question and " + fakeA));
+  expect((await createResearchPlanner(fail.deps).plan(source, "fixture-account")).planning).toEqual({ status: "skipped", reason: "error" });
+  expect(fail.openSend).not.toHaveBeenCalled();
+  expect(JSON.stringify(fail.log.mock.calls).includes(fakeA)).toBe(false);
+  expect(JSON.stringify(fail.log.mock.calls).includes("private fixture question")).toBe(false);
+  const timeout = setup(plan);
+  Object.assign(timeout.env, { ASKRIGOR_RESEARCH_PLANNER_TIMEOUT_SECONDS: "0.01" });
+  timeout.send.mockImplementation(async () => new Promise<Anthropic.Beta.BetaMessage>(() => {}));
+  expect((await createResearchPlanner(timeout.deps).plan(source, "fixture-account")).planning).toEqual({ status: "skipped", reason: "timeout" });
+  expect(timeout.openSend).not.toHaveBeenCalled();
 });

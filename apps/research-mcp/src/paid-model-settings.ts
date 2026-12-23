@@ -23,12 +23,13 @@ export function createModelListLoader(env: NodeJS.ProcessEnv, read: (path: strin
         if (!path) throw new Error("missing");
         text = read(path);
       } catch { mark(snapshot ? "retained_missing" : "missing"); return snapshot; }
-      const list = parseModelList(text);
+      const list = Buffer.byteLength(text) <= 128_000 ? parseModelList(text) : undefined;
       if (!list) { mark(snapshot ? "retained_invalid" : "invalid"); return snapshot; }
-      snapshot = { list, identity: createHash("sha256").update(text).digest("hex") };
-      // Release verification must reject a stale list; existing approved snapshot remains usable until changed.
+      // A stale candidate is not promoted. Retain a previously approved in-memory snapshot, if any.
       const age = now() - Date.parse(list.last_checked_utc);
-      mark(age < 0 || age > 14 * 86_400_000 ? "stale" : "ready");
+      if (age < 0 || age > 14 * 86_400_000) { mark("stale"); return snapshot; }
+      snapshot = { list, identity: createHash("sha256").update(text).digest("hex") };
+      mark("ready");
       return snapshot;
     },
     health(): ModelListHealth { return state; },

@@ -2,7 +2,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { OPENAI_RESPONSES_URL, providerErrorClass, readProviderAuth } from "./paid-model-auth.js";
 import { asArray, asRecord, claudeReplyStatus, openAiReplyStatus, runReservedChain, PAID_OUTPUT_LIMIT,
   PAID_SEARCH_LIMIT, type ChainSpend, type PaidChainResult, type PaidReply } from "./paid-model-chain.js";
-import { providerAllowed, selectModelChain, type CallerModel, type PaidModel, type PaidModelList, type PaidPrices } from "./paid-model-policy.js";
+import { modelListEnabled, providerAllowed, selectModelChain, type CallerModel, type PaidModel, type PaidModelList, type PaidPrices } from "./paid-model-policy.js";
 
 type Body = Anthropic.Beta.MessageCreateParamsNonStreaming;
 type Message = Anthropic.Beta.BetaMessage;
@@ -89,6 +89,7 @@ export interface PaidTransportOptions {
 
 export async function callPaidModelList(body: Body, options: PaidTransportOptions): Promise<PaidChainResult> {
   const { env, list, caller, deadline, now, spend, sendClaude, openAiFile, readFile, log } = options;
+  if (!modelListEnabled(env)) return { status: "error", costUsd: 0 };
   const chain = selectModelChain(list, env, caller);
   // Missing separate authentication file cannot be a possible paid step.
   if (openAiFile === undefined) delete chain.openai;

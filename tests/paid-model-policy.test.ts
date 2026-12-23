@@ -85,3 +85,17 @@ it("a bad startup admits nothing, while reload failure retains only the process 
   expect(loader.health()).toBe("retained_missing");
   expect(logs).toEqual(["model_list_missing", "model_list_invalid", "model_list_retained_invalid", "model_list_retained_missing"]);
 });
+it("a stale candidate cannot become the active snapshot on startup or reload", () => {
+  const valid = fixtureList();
+  let file = JSON.stringify({ ...valid, last_checked_utc: "2026-12-01T00:00:00Z" });
+  const loader = createModelListLoader({ ASKRIGOR_PAID_MODEL_LIST: "on", ASKRIGOR_PAID_MODEL_LIST_FILE: "/fixture/list" },
+    () => file, () => {}, () => Date.parse("2026-12-23T22:00:00Z"));
+  expect(loader.read()).toBeUndefined();
+  expect(loader.health()).toBe("stale");
+  file = JSON.stringify(valid);
+  const first = loader.read();
+  expect(first).toBeDefined();
+  file = JSON.stringify({ ...valid, last_checked_utc: "2026-12-01T00:00:00Z" });
+  expect(loader.read()).toEqual(first);
+  expect(loader.health()).toBe("stale");
+});
