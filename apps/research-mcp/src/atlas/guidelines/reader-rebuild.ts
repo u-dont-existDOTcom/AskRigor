@@ -385,7 +385,10 @@ export function firstListFact(e:GuidelineEntry,v:ReaderView) {
   if(setting.length){
     const n=peopleIn(setting).numerator;
     const kinds=readerList(unique(setting.map(r=>({personal:"fees",employer:"workplace funding",study:"study role",ownership:"company role",other:"professional role",practice:"treatment income",position:"earlier role","earlier stance":"earlier position"}[r.t.kind]))));
-    return "Step "+v.step+" of 5. "+n+" of "+e.people.length+" "+(e.coverage.roster.complete?"listed":"identified")+" members "+(n===1?"has":"have")+" "+(v.step===2?"direct":v.step===3?"indirect":"direct or indirect")+" links ("+kinds+")"+(v.step===4?" and stayed out of both discussion and decision":" and "+(n===1?"is":"are")+" counted")+".";
+    const members=peopleIn(setting).members;
+    const confirmed=members.filter(p=>p.leftDiscussion==="no"||p.decided==="yes"&&p.leftDecision==="no");
+    const participation=v.step===4?" and stayed out of both discussion and decision":members.every(p=>p.leftDiscussion==="no")?" and discussed it":confirmed.length===members.length?" and took part":confirmed.length?" ("+confirmed.length+" confirmed participants; "+(members.length-confirmed.length)+" assumed)":" and may have participated";
+    return "Step "+v.step+" of 5. "+n+" of "+e.people.length+" "+(e.coverage.roster.complete?"listed":"identified")+" members "+(n===1?"has":"have")+" "+(v.step===2?"direct":v.step===3?"indirect":"direct or indirect")+" links ("+kinds+")"+participation+".";
   }
   if(unresolved.length)return firstResult(e,v)+" "+peopleIn(unresolved).numerator+" of "+e.people.length+" members have recorded links that cannot yet set a step.";
   return firstResult(e,v);

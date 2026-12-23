@@ -208,3 +208,15 @@ it("move descriptions distinguish direct funder gain, unresolved evidence, and e
     if(who.some(s=>s.includes("Step 4 also needs")))expect(who.join(" ")).toContain("withdrawal from discussion and decision");
   }
 });
+
+it("list names confirmed versus possible participation from the selected member set",()=>{
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked), selected=stepLinks(e,v.step).counted;
+    if((v.step!==2&&v.step!==3)||!selected.length)continue;
+    const text=firstListFact(e,v);
+    const known=selected.filter(({p})=>p.leftDiscussion==="no"||p.decided==="yes"&&p.leftDecision==="no").length;
+    if(!known)expect(text).toContain("may have participated");
+    else if(known===selected.length)expect(text).toMatch(/discussed it|took part/u);
+    else expect(text).toContain(known+" confirmed participants; "+(selected.length-known)+" assumed");
+  }
+});
