@@ -344,7 +344,7 @@ describe("the words and payment lists readers see", () => {
       expect(page).not.toContain("Took part in the vote?");
       expect(page).not.toContain("The member stepped aside from the decision.");
       expect(page).toContain("<strong>Can&#39;t tell from what was published</strong> — <em>No panel member");
-      expect(page).toContain("inferred from the decision and withdrawal records");
+      expect(page).toContain("Being counted does not establish who voted or how.");
       expect(page).not.toContain("Voted: No");
     }
   });
@@ -485,16 +485,31 @@ describe("the words and payment lists readers see", () => {
     const e = fixture();
     for (const person of e.people) Object.assign(person, { decided: "unknown", leftDecision: "unknown",
       leftDiscussion: "unknown", recusal: "The meeting list names this person." });
-    const sentence = "The record does not say whether this member joined the discussion or voted.";
+    const sentence = "The record does not say whether this member joined the discussion or decision.";
     for (const page of [renderMarkdown(e), renderGuideline(e, day, false)]) {
       const text = textOf(page).replaceAll("&#39;", "'");
       expect(text).toContain(sentence);
+      expect(text).toContain("Counted in the decision for the scale: Yes.");
       expect(text).toContain("The meeting list names this person.");
       expect(text).not.toContain("Took part in deciding: Can't tell");
     }
     const subjects = guidelineSubjects(e).filter(subject => subject.text.includes(sentence));
     expect(new Set(subjects.map(subject => subject.key)).size).toBe(2);
     for (const person of e.people) expect(subjects.some(s => s.text.startsWith(person.name + " — "))).toBe(true);
+  });
+
+  it("keeps the recorded vote tally separate from the members counted for the scale", () => {
+    const entries = readGuidelines();
+    const esge = entries.find(e => e.slug === "esge-2025-colonoscopy-polyp-detection")!;
+    const covid = entries.find(e => e.slug === "ash-covid-critical-anticoagulation-2025")!;
+    for (const render of [renderMarkdown, (e: typeof esge) => renderGuideline(e, day, false)]) {
+      const page = textOf(render(esge)).replaceAll("&#39;", "'");
+      expect(page).toContain("19 votes were recorded");
+      expect(page.match(/Counted in the decision for the scale: Yes\./gu)).toHaveLength(23);
+      expect(page).toContain("Being counted does not establish who voted or how.");
+      expect(page).not.toContain("Counted as voting if a vote took place?");
+      expect(textOf(render(covid))).not.toContain("It does not establish that a vote took place or how anyone voted.");
+    }
   });
 
   it("names the registers, describes the promised fee and labels the two counting notes", () => {

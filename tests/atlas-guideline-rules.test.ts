@@ -71,7 +71,7 @@ describe("the guideline panel answers and five interests steps", () => {
     expect(derive(e, day).step).toBe(2);
     const page = renderGuideline(e, day, false);
     expect(page).toContain(escapeHtml("Took part in deciding: Can't tell"));
-    expect(page).toContain(escapeHtml("Counted as voting if a vote took place? Can't tell"));
+    expect(page).toContain(escapeHtml("Counted in the decision for the scale: Yes"));
     Object.assign(e.people[0]!, { leftDecision: "yes", leftDiscussion: "yes" });
     expect(derive(e, day).step).toBe(4);
   });
@@ -324,9 +324,9 @@ describe("positive participation labels", () => {
   it.each([
     ["no", "no", "Yes", "Yes"], ["yes", "yes", "No", "No"], ["no", "yes", "Yes", "No"],
     ["unknown", "no", "Can't tell", "Yes"],
-  ] as const)("shows discussion and vote when the withdrawal fields are %s and %s", (discussion, decision, spoke, voted) => {
+  ] as const)("shows discussion and scale count when the withdrawal fields are %s and %s", (discussion, decision, spoke, voted) => {
     const e = fixture();
     Object.assign(e.people[0]!, { leftDiscussion: discussion, leftDecision: decision, decided: decision === "yes" ? "no" : "yes" });
-    expect(renderGuideline(e, day, false)).toContain(escapeHtml(`Took part in the discussion: ${spoke}. Counted as voting if a vote took place? ${voted}.`));
+    expect(renderGuideline(e, day, false)).toContain(escapeHtml(`Took part in the discussion: ${spoke}. Counted in the decision for the scale: ${voted}.`));
   });
 });

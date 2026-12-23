@@ -21,7 +21,7 @@ const tieKinds = { personal: "paid to the person (money, travel, meals or gifts)
   position: "had already spoken or written about this in public", other: "other link to the subject" };
 const end = (s: string) => /[.!?]$/u.test(s) ? s : s + ".";
 export const EMPTY_SECTION = "AskRigor has no details to list here.";
-export const PEOPLE_NOTE = "AskRigor counts a listed member in the decision unless the record says they did not take part. The answer about voting is inferred from the decision and withdrawal records. It does not establish that a vote took place or how anyone voted.";
+export const PEOPLE_NOTE = "AskRigor counts a listed member in the decision unless the record says they did not take part. Being counted does not establish who voted or how. Where no vote is recorded, do not infer one from this count.";
 export const TOTALS_NOTE = "The totals include listed payments to people and workplaces, including goods and research support. One form entry can cover several fees. A register and a form can describe the same link. Only amounts given are added, separately for each currency.";
 export const PAGE_LIST = "Guidelines: how the advice was made and who was paid";
 export const OVERDUE = "AskRigor’s next check is overdue.";
@@ -143,7 +143,7 @@ const requiredWithdrawal = "NICE required this member to withdraw from the decis
 export function memberView(e: GuidelineEntry, p: Member) {
   const decision = p.decided === "no" || p.leftDecision === "yes" ? "No"
     : p.leftDecision === "unknown" ? words.unknown : words[p.decided];
-  const vote = p.leftDecision === "no" ? words[p.decided] : tookPart[p.leftDecision];
+  const counted = countedInDecision(p) ? "Yes" : "No";
   const entries = p.ties.flatMap(t => payments(t).map(payment => ({ payment, refs: t.refs })));
   const register = (p.registerYears ?? []).map(year => {
     const rows = entries.filter(({ payment }) => payment.record && payment.date?.startsWith(year + "-"));
@@ -153,13 +153,13 @@ export function memberView(e: GuidelineEntry, p: Member) {
   const paymentCount = entries.length ? paymentSummary(entries.map(r => r.payment))
     : p.declarationRead === "yes" ? "company payments: none on the form AskRigor read" : "company payments: not fully checked";
   const name = p.name === "F.A. “Eric” Klok" ? "Frederikus A. Klok (listed as F.A. “Eric” Klok)" : p.name;
-  const allUnknown = decision === words.unknown && tookPart[p.leftDiscussion] === words.unknown && vote === words.unknown;
+  const allUnknown = decision === words.unknown && tookPart[p.leftDiscussion] === words.unknown;
   const participation = withdrawalInstruction(e, p)
     ? requiredWithdrawal + " The register does not show whether a vote took place."
     : allUnknown
-    ? "The record does not say whether this member joined the discussion or voted."
-    : `Took part in deciding: ${decision}. Took part in the discussion: ${tookPart[p.leftDiscussion]}. Counted as voting if a vote took place? ${vote}.`;
-  return { summary: `${name} — ${p.role} · ${paymentCount}`, lines: [line(participation, p.refs), line(p.recusal, p.refs), ...(p.notes ?? []).map(n => line(n.text, n.refs)),
+    ? "The record does not say whether this member joined the discussion or decision."
+    : `Took part in deciding: ${decision}. Took part in the discussion: ${tookPart[p.leftDiscussion]}.`;
+  return { summary: `${name} — ${p.role} · ${paymentCount}`, lines: [line(participation + ` Counted in the decision for the scale: ${counted}.`, p.refs), line(p.recusal, p.refs), ...(p.notes ?? []).map(n => line(n.text, n.refs)),
     ...(register.length ? [line("The yearly totals include payments for any product. Some may fall outside the reporting period.")] : []),
     ...register, ...p.ties.flatMap(t => tieLines(e, p, t))] };
 }
