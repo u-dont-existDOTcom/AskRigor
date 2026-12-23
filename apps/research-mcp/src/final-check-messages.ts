@@ -81,8 +81,7 @@ const WORD_FOR_WORD_IS_NOT_A_CHANGE = "adding the sentences this result gives wo
 // A note that asks for an input waits for a later answer; a note that says the answer itself is wrong (a quote not in the
 // paper, two studies that may be one dataset) is fixed now, which changes the draft (11 Nov 2026, the review).
 // Owner answer 483a (9 Dec 2026): so is adding the sentence and report offer on a step or rule that did not fit.
-export const FIRST_PASS_GUIDANCE = `This check passed (${PASS_SCOPE}): give the user the checked answer_draft now, ` +
-  `word for word, followed only by the lines this result gives for its end; ${WORD_FOR_WORD_IS_NOT_A_CHANGE}. A ` +
+const FIRST_PASS_EDITS = `${WORD_FOR_WORD_IS_NOT_A_CHANGE}. A ` +
   "note asking you to add or resend an input (study_map, findings_card, source_lines or community_leads) is for a " +
   "later answer: send none of them again in this turn. Change the draft only to fix the answer itself (something a " +
   "note here says is wrong in it, a limit listed here that changes what this person should believe or do, limits it " +
@@ -91,11 +90,26 @@ export const FIRST_PASS_GUIDANCE = `This check passed (${PASS_SCOPE}): give the 
   "once more with the changed draft, the turn's last check.";
 // A pass after a pass in the same turn (finalize_research's turn_already_passed), known from the carried state and the
 // round token without stored state.
-export const REPEAT_PASS_GUIDANCE = `This turn's check had already passed before this call (${PASS_SCOPE}), so this ` +
-  "result is the turn's last check: give this checked answer_draft now, word for word, followed only by the lines " +
-  "this result gives for its end, and don't call finalize_research again in this turn; make in the answer, with no " +
+const REPEAT_PASS_EDITS = "don't call finalize_research again in this turn; make in the answer, with no " +
   "further check, any fix its notes and limits call for, and add no closing questions the checked draft doesn't " +
   `have. ${WORD_FOR_WORD_IS_NOT_A_CHANGE.charAt(0).toUpperCase()}${WORD_FOR_WORD_IS_NOT_A_CHANGE.slice(1)}.`;
+export const FIRST_PASS_GUIDANCE = `This check passed (${PASS_SCOPE}): give the user the checked answer_draft now, ` +
+  `word for word, followed only by the lines this result gives for its end; ${FIRST_PASS_EDITS}`;
+export const REPEAT_PASS_GUIDANCE = `This turn's check had already passed before this call (${PASS_SCOPE}), so this ` +
+  "result is the turn's last check: give this checked answer_draft now, word for word, followed only by the lines " +
+  `this result gives for its end, and ${REPEAT_PASS_EDITS}`;
+
+/** Only a verified receipt update is exempt from the usual verbatim ending. */
+export function reviewerPassGuidance(repeat: boolean): string {
+  return (repeat ? `This turn's check already passed (${PASS_SCOPE}). This is the last check. `
+    : `This check passed (${PASS_SCOPE}). `) +
+    "Complete any authorized Atlas review calls before reporting the result. " +
+    "Give the checked answer_draft word for word, followed only by the ending lines supplied here. " +
+    "Put the receipt immediately before the check line. " +
+    "Update only the receipt’s review or visibility status, and only after verification. " +
+    (repeat ? `For this repeat pass, ${REPEAT_PASS_EDITS}` : FIRST_PASS_EDITS.charAt(0).toUpperCase() + FIRST_PASS_EDITS.slice(1));
+}
+
 // The notes' heading under a passing check: a note asking for an input is for a later answer, and one saying the answer
 // is wrong is fixed now, checked once more after a first pass, and with no further check after a repeat pass.
 export const PASSING_NOTES_HEADING = "Notes about the call (the check passed: a note asking you to add or resend an " +

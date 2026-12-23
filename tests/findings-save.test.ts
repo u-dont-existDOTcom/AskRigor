@@ -1024,6 +1024,42 @@ describe("finalize_research, save_research_findings and the findings library", (
       }
     });
 
+    it.each([true, false])("orders review, answer and receipt on first and repeat passes (reviewer %s)", async reviewer => {
+      const service = await accessService();
+      vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject(subject));
+      vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
+      const finalize = connectorTool("finalize_research", { ...available, mcpSurface: "/mcp",
+        researchContributorAccessService: service, findingsLibrary: true,
+        findingsSave: recorder({ status: "saved", retryable: false, card_id: "ARF-0042" }).findingsSave,
+        allowedReviewerSubjects: new Set(reviewer ? [subject] : []),
+        ownerDossiers: { inspectOwn: vi.fn(), publishOwn: vi.fn(), conflictCandidates: vi.fn() },
+      });
+      const first = await finalize(request(), subject, scopes);
+      const repeat = await finalize(request({ carried_state: first.structuredContent?.carry_forward,
+        round_token: first.structuredContent?.round_token }), subject, scopes);
+      expect(repeat.structuredContent?.turn_already_passed).toBe(true);
+      for (const result of [first, repeat]) {
+        const text = resultText(result);
+        const standard = result === first ? FIRST_PASS_GUIDANCE : REPEAT_PASS_GUIDANCE;
+        const receipt = result.structuredContent?.saved_line as string;
+        const check = result.structuredContent?.check_line as string;
+        expect(text.indexOf(receipt)).toBeGreaterThan(0);
+        expect(text.indexOf(check)).toBeGreaterThan(text.indexOf(receipt));
+        if (reviewer) {
+          expect(text).toContain("Complete any authorized Atlas review calls before reporting the result.");
+          expect(text).toContain("Give the checked answer_draft word for word");
+          expect(text).toContain("Put the receipt immediately before the check line.");
+          expect(text).toContain("Update only the receipt’s review or visibility status, and only after verification.");
+          expect(text).not.toContain(standard);
+          expect(text).not.toContain("answer_draft now");
+          if (result === repeat) expect(text).toContain("don't call finalize_research again");
+        } else {
+          expect(text).toContain(standard);
+          expect(text).not.toContain("authorized Atlas review calls");
+        }
+      }
+    });
+
     it.each(["wrong login", "no scope", "not developer", "paid private", "saving off", "review closed"])(
       "withholds the review instruction for %s", async (scenario) => {
         const service = await accessService();
