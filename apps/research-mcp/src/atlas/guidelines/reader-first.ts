@@ -110,39 +110,50 @@ function readDepth(s: GuidelineEntry["sources"][string]) {
   return s.access==="indexed extract"?"seen only as a search-engine extract":
     s.depth==="full text"?"read in full":s.depth==="abstract"?"read the study summary":"read in part";
 }
-export function readerDocumentRows(e: GuidelineEntry):Line[] {
-  const docs=new Map<string,{label:string;refs:string[]}>();
+type ReadDocument = {key:string;kind:string;name:string;depth:string;refs:string[]};
+export function readerDocuments(e:GuidelineEntry):ReadDocument[] {
+  const docs=new Map<string,ReadDocument>();
+  const rank=(depth:string)=>["seen only as a search-engine extract","read in part","read the study summary","read in full"].indexOf(depth);
   for(const g of readerReadGroups(e)) for(const id of g.refs){
     const s=e.sources[id]!, url=new URL(s.url);
     url.hash="";
     const register=url.hostname.includes("openpaymentsdata.cms.gov");
     if(register) url.search="";
-    const key=url.href+"|"+readDepth(s);
-    if(!docs.has(key)){
-      const name=register?"CMS Open Payments (US government register of payments from health companies)":anonymousText(e,s.page)
-        .replace(/\b(?:[A-Z]\.\s*)?[A-Z][\p{L}’-]+(?:,?\s*)$/u,match=>e.people.some(p=>p.name.split(" ").some(n=>match.includes(n)&&n.length>2))?"member record":match);
-      docs.set(key,{label:g.label+": "+name+" — "+readDepth(s)+".",refs:[]});
-    }
-    docs.get(key)!.refs.push(id);
+    const key=url.href;
+    const name=register?"CMS Open Payments register":anonymousText(e,s.page);
+    const depth=readDepth(s);
+    const existing=docs.get(key);
+    if(existing){
+      existing.refs.push(id);
+      if(rank(depth)>rank(existing.depth)) existing.depth=depth;
+    }else docs.set(key,{key,kind:g.label,name,depth,refs:[id]});
   }
-  return [...docs.values()].map(d=>line(d.label,d.refs));
+  return [...docs.values()];
+}
+const documentPurpose = (label:string) => label.startsWith("The recommendation") ? "to identify the advice and studies used" :
+  label.startsWith("The panel") ? "to identify members and what they reported" :
+  label.startsWith("Payment") ? "to check member links outside the published interests" :
+  label.startsWith("Statements") ? "to check how the advice was made and funded" :
+  label.includes("identity and recommendation") ? "to explain who made the advice and its meaning" : "to check other cited facts";
+export function readerDocumentRows(e: GuidelineEntry):Line[] {
+  return readerDocuments(e).map(d=>line(d.name+" — "+d.depth+"; "+documentPurpose(d.kind)+".",d.refs));
 }
 export function readerAccessCounts(e:GuidelineEntry):Line[] {
-  return readerReadGroups(e).map(g=>{
+  const docs=readerDocuments(e);
+  return readerReadGroups(e).flatMap(g=>{
+    const group=docs.filter(d=>d.kind===g.label);
+    if(!group.length) return [];
     const counts=new Map<string,number>();
-    for(const id of g.refs){
-      const s=e.sources[id]!, label=s.access+", "+s.depth;
-      counts.set(label,(counts.get(label)??0)+1);
-    }
-    return line(g.label+": "+list([...counts].map(([label,n])=>n+" × "+label))+".",g.refs);
+    for(const d of group) counts.set(d.depth,(counts.get(d.depth)??0)+1);
+    return [line(g.label+": "+list([...counts].map(([depth,n])=>count(n,"document")+" "+depth))+"; "+documentPurpose(g.label)+".",group.flatMap(d=>d.refs))];
   });
 }
 export function readerChecked(e: GuidelineEntry): Line[] {
-  const groups=readerDocumentRows(e);
+  return readerAccessCounts(e);
+}
+export function readerRegisterCoverage(e:GuidelineEntry):Line[] {
   const register=e.people.filter(p=>p.registerSearch);
-  const registerLine=register.length?line("CMS Open Payments: searched for "+register.filter(p=>p.registerSearch?.status==="searched").length+" of "+e.people.length+" listed members; the register does not cover "+register.filter(p=>p.registerSearch?.status==="not covered").length+" in their recorded roles; "+register.filter(p=>p.registerSearch?.status==="not searched").length+" were not searched.",register.flatMap(p=>p.registerSearch!.refs)):undefined;
-  return [readerDeclarationRead(e), ...groups,...(registerLine?[registerLine]:[]),
-    line("AskRigor did not judge whether the advice is right or whether you should follow it.")];
+  return register.length?[line("US payment register: searched for "+register.filter(p=>p.registerSearch?.status==="searched").length+" of "+e.people.length+" listed members; "+register.filter(p=>p.registerSearch?.status==="not covered").length+" not covered in their recorded roles; "+register.filter(p=>p.registerSearch?.status==="not searched").length+" not searched.",register.flatMap(p=>p.registerSearch!.refs))]:[];
 }
 
 export function readerDeclarationRead(e: GuidelineEntry): Line {

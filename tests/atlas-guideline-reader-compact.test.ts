@@ -35,3 +35,17 @@ it("A: every entry states the deciding fact, panel scope, result and gaps in thr
     if(!v.recordsComplete) expect(summary[2]!.text).toContain("not final");
   }
 });
+
+import { readerChecked, readerDocuments, readerDocumentRows } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
+it("B: document groups and detailed rows count the same documents once",()=>{
+  for(const e of readGuidelines()){
+    const docs=readerDocuments(e), groups=readerChecked(e);
+    expect(groups.length).toBeLessThanOrEqual(6);
+    expect(new Set(docs.map(d=>d.key)).size).toBe(docs.length);
+    expect(readerDocumentRows(e)).toHaveLength(docs.length);
+    expect(groups.flatMap(g=>g.refs).sort()).toEqual(docs.flatMap(d=>d.refs).sort());
+    const total=groups.flatMap(g=>[...g.text.matchAll(/(\d+) documents? /gu)].map(m=>Number(m[1]))).reduce((a,b)=>a+b,0);
+    expect(total).toBe(docs.length);
+    expect(groups.every(g=>g.text.includes("; to "))).toBe(true);
+  }
+});
