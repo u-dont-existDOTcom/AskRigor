@@ -1434,6 +1434,48 @@ describe("finalize_research, save_research_findings and the findings library", (
     expect(paidMap.structuredContent).toMatchObject({ research_map: { status: "offered" } });
   });
 
+  it("refuses a cross-field inconsistent partial map and accepts only the exact corrected filing receipt", async () => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const { findingsSave } = recorder();
+    const options = { researchContributorAccessService: await accessService(), findingsLibrary: true, findingsSave };
+    const finalize = connectorTool("finalize_research", options);
+    const submit = connectorTool("submit_research_contribution", options);
+    const research = request().receipts;
+    const first = await finalize(request({ receipts: research }), "auth0|free");
+    expect(first.structuredContent).toMatchObject({ research_map: { status: "not_filed" } });
+
+    const payload = structuredClone(CONTRIBUTION_EXAMPLES.RESEARCH_FRONTIER) as Record<string, any>;
+    const pass = payload.frontier.passes[0];
+    // Partial research cannot claim exhaustion or silently lose its continuation.
+    pass.status = "partial";
+    pass.exhausted = true;
+    const base = { proposalKind: "RESEARCH_FRONTIER", privacyBoundary: CONTRIBUTION_PRIVACY_BOUNDARY_EXAMPLE };
+    const refused = await submit({ ...base, payload }, "auth0|free");
+    expect(refused.structuredContent).toMatchObject({ ok: false, problems: expect.arrayContaining([
+      expect.objectContaining({ path: "payload.frontier.passes[0]", rule: "cross_field",
+        expected: "a partial pass must remain unexhausted with one next capability" }),
+    ]) });
+    expect(refused.structuredContent?.research_receipt).toBeUndefined();
+    expect(refused.structuredContent?.next_step).toBeUndefined();
+
+    // Repair only the two inconsistent fields; retain the selected candidate, query, and open trail.
+    pass.exhausted = false;
+    pass.nextCapability = "continue the same search";
+    const filed = await submit({ ...base, payload }, "auth0|free");
+    expect(filed.structuredContent).toMatchObject({ ok: true });
+    const token = (filed.structuredContent as { research_receipt: string }).research_receipt;
+    expect(token).toMatch(/^rr1~research_map~/u);
+    expect(filed.structuredContent?.next_step).toContain("filed");
+    // Deliberately modify a signed character, not a final base64 padding bit.
+    const pos = token.length - 2;
+    const forged = token.slice(0, pos) + (token[pos] === "A" ? "B" : "A") + token.slice(pos + 1);
+    const rejected = await finalize(request({ receipts: [...research, forged] }), "auth0|free");
+    expect(rejected.structuredContent).not.toMatchObject({ research_map: { status: "filed" } });
+    const accepted = await finalize(request({ receipts: [...research, token] }), "auth0|free");
+    expect(accepted.structuredContent).toMatchObject({ research_map: { status: "filed" } });
+    expect(accepted.structuredContent?.saved_line).toContain("leads left open");
+  });
+
   it("offers no paid-private save when no finding rests on work a quick answer can't do, and still saves on request", async () => {
     process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
     const service = await accessService();

@@ -2023,6 +2023,8 @@ export interface FinalizeResearchOptions {
   newsPubmedFallback?: { doi: string; pmid: string };
   /** Told whether this research read YouTube comments, for a kept copy of a card that wasn't saved to leave them out. */
   onCommentsRead?: (read: boolean) => void;
+  /** Canonical receipt-backed discussion thread digests; generic web pages count only when declared as discussion. */
+  onDiscussionThreadsRead?: (threads: ReadonlySet<string>) => void;
   /**
    * AskRigor#477 stage 1: a research dossier can be saved for this account and call (researchDossierAllowed, and no
    * short look-up), so the card guidance also says the dossier's own value test (Codex's red team of the instruction
@@ -2532,6 +2534,8 @@ export function finalizeResearch(
   for (const [thread, { reader }] of forumReads) {
     if (reader === "reddit") communityThreads.add(thread);
   }
+  // The dossier uses this same classification, not every page returned by the forum reader (#546).
+  options.onDiscussionThreadsRead?.(communityThreads);
   const communityReadUrls = new Set([...communityThreads,
     ...[...forumThreadAliases].flatMap(([alias, thread]) => communityThreads.has(thread) ? [alias] : [])]);
   for (const note of communityReadingNotes(input.community_reading ?? [], verified)) {

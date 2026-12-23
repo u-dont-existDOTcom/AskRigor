@@ -325,8 +325,9 @@ const DOSSIER_CHECK_PROBLEMS = {
   no_difference_no_nnt: "with the same event rate in both groups there is no number needed to treat or harm",
   nnt_mismatch: "nnt is 1 divided by the difference in event rates, rounded up",
   nnh_mismatch: "nnh is 1 divided by the difference in event rates, rounded up",
-  community_thread_not_read: "each thread is a forum thread read with read_forum_thread in this research, by the " +
-    "link it was read at",
+  community_thread_not_read: "each thread is a discussion thread read with read_forum_thread in this research, by " +
+    "the link it was read at; a generic web page read counts only when the final check declares it a discussion, " +
+    "not an article",
   finding_rests_on_unread_study: "a finding rests only on studies read in this research (their abstract at least) " +
     "or held by a checked Atlas finding used here; use the exact version actually read, not an identifier for a " +
     "different version",
@@ -500,6 +501,8 @@ export function checkResearchDossier(
     heldCardPlaces?: ReadonlySet<number>;
     /** How many findings the call's card has, when one came with it. */
     cardFindings?: number;
+    /** The same final check's receipt-backed discussion thread digests, never every returned web page. */
+    discussionThreadsRead?: ReadonlySet<string>;
   },
 ): { problems: DossierProblem[]; checked?: CheckedDossier; final: boolean } {
   const problems: DossierProblem[] = [];
@@ -679,7 +682,11 @@ export function checkResearchDossier(
       return;
     }
     const digest = forumThreadDigest(thread);
-    const read = forumReads.find(({ claims }) => claims.u === digest || claims.ur === digest);
+    const read = forumReads.find(({ claims }) => typeof claims.u === "string" &&
+      (claims.u === digest || claims.ur === digest) &&
+      // On the connector the final check has already distinguished generic articles from discussions. A direct
+      // caller without that classification can rely only on the reader that specifically signs Reddit threads.
+      (context.discussionThreadsRead === undefined ? claims.v === "reddit" : context.discussionThreadsRead.has(claims.u)));
     if (read === undefined || typeof read.claims.u !== "string") {
       problem(`community.threads[${index}]`, "community_thread_not_read");
       return;
@@ -939,6 +946,8 @@ export interface ResearchDossierSaveRequest {
   commentsRead: boolean;
   /** How many findings the call's card has, when one came: the finalization receipt's held places refer to them. */
   cardFindings?: number;
+  /** Same final check's verified canonical discussion thread digests (generic page reads alone do not count). */
+  discussionThreadsRead?: ReadonlySet<string>;
   /**
    * AskRigor#477 stage 1, off by default: the meaning-based privacy reading (ASKRIGOR_DOSSIER_PRIVACY_READING=on),
    * made after the dossier's own checks pass and before anything is written; only a pass lets it be saved.
@@ -1105,6 +1114,7 @@ export async function saveResearchDossier(
   const { privacyReading } = request;
   const { problems, checked, final } = checkResearchDossier(parsed.data, {
     receipts, atlasSources, commentsRead: request.commentsRead, heldCardPlaces,
+    ...(request.discussionThreadsRead === undefined ? {} : { discussionThreadsRead: request.discussionThreadsRead }),
     ...(privacyReading === undefined ? {} : { privacyReading }),
     ...(request.cardFindings === undefined ? {} : { cardFindings: request.cardFindings }),
   });

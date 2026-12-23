@@ -40,6 +40,7 @@ import { GitHubFindingsQueue } from "../apps/research-mcp/src/findings/github-fi
 import { DEFAULT_FINDINGS_REPOSITORY } from "../apps/research-mcp/src/findings/runtime.js";
 import { FindingsSaveService, findingsThreadKey } from "../apps/research-mcp/src/findings/service.js";
 import { findingsCardDigest, findingsCardSchema } from "../apps/research-mcp/src/findings/card.js";
+import { forumThreadDigest, forumPageDigest } from "../apps/research-mcp/src/forum-thread-links.js";
 import { AtlasSourceCheckCache } from "../apps/research-mcp/src/findings/source-checks.js";
 import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
 import {
@@ -894,6 +895,183 @@ describe("finalize_research saves the dossier of a free contributor's research",
     expect(JSON.stringify(result.content)).toContain(line);
     expect(JSON.stringify(result.content)).not.toContain("card_reference");
     if (held || reading === "parked") expect(JSON.stringify(result.content)).not.toContain("/atlas/findings/P-1001");
+  });
+
+  it("counts only a discussion classified by this final check, not an article retrieved by the forum reader", async () => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const article = "https://journal.example.net/briefs/fictional-policy";
+    const thread = "https://forum.example.org/t/fictional-policy/9081";
+    const page = (url: string, complete: string) => issueResearchReceipt("forum_thread_read", {
+      u: forumThreadDigest(url), w: forumPageDigest(url), v: "page", n: 100, e: complete,
+    }, { secret: SECRET });
+    const store = new InMemoryResearchDossierStore();
+    const account = await accessService();
+    const finalize = finalizeTool({ researchContributorAccessService: account, researchDossiers: store });
+    const base = call();
+    const discussion = { community: "Fictional Forum", platform: "forum", queries: ["fictional policy discussion"],
+      thread_selection: "all_found", threads_read: [{ url: thread }],
+      benefit_reports: "One person described an equipment change.", no_effect_reports: "None in the supplied page.",
+      adverse_reports: "None in the supplied page.", effect_on_answer: "The partial thread cannot establish prevalence." };
+    const dossier = { ...DOSSIER, coverage: { ...DOSSIER.coverage, people_reports: { status: "entries" } },
+      community: { threads: [article, thread], people: { better: 1, no_change: 0, worse: 0, mixed: 0 },
+        report_quality: { detailed: 1, measured: 0, bare: 0 } },
+      open_trails: ["The discussion was only partly read; the rest is open."] };
+    const input = { ...base, receipts: [...base.receipts, page(article, "1"), page(thread, "0")],
+      community_searches: [discussion] };
+    const refused = await finalize({ ...input, later_inputs: { research_dossier: dossier } });
+    expect(refused.structuredContent?.research_dossier).toMatchObject({ status: "insufficient", problems: [
+      { path: "community.threads[0]", rule: "community_thread_not_read" },
+    ] });
+    expect(store.snapshot()).toEqual([]);
+    dossier.community.threads = [thread];
+    const accepted = await finalize({ ...input, later_inputs: { research_dossier: dossier } });
+    expect(accepted.structuredContent?.research_dossier).toMatchObject({ status: "saved" });
+    const read = await store.readVersion(account.accountKeyForSubject("auth0|free"), store.snapshot()[0]!.versionId);
+    expect(read?.payload?.community).toMatchObject({ threads_read: 1 });
+    expect(read?.payload?.open_trails).toEqual(dossier.open_trails);
+    expect(JSON.stringify(read?.payload)).not.toContain(article);
+  });
+
+  it("preserves the two material findings and their own version depths across a card and dossier, with exact repair", async () => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const primary = "10.99999/fictional-permit-participation";
+    const secondary = "10.99999/fictional-permit-equipment-working-paper";
+    const unreadVersion = "10.99999/fictional-permit-equipment-journal";
+    const primaryQuote = "The abstract reports an adjusted participation difference of minus 6 percentage points (95% interval minus 10 to minus 2) versus towns without the rule; this is an association, not a proven cause.";
+    const secondaryQuote = "The working paper reports a 12-point shift to approved equipment versus towns without the rule; method details remain incomplete.";
+    const question = "Interpret the supplied fictional equipment-permit policy estimates, including their limitations.";
+    const reason = "The fixture interprets supplied model estimates, not new firsthand accounts.";
+    const answer = `${primaryQuote} [Abstract](https://doi.org/${primary})\n\n${secondaryQuote} [Working paper](https://doi.org/${secondary})\n\n${communitySkipCaveat(reason)}`;
+    const asReturned = [
+      issueResearchReceipt("pubmed_record", { pmid: "90000111", doi: primary, abs: "1" }, { secret: SECRET }),
+      issueResearchReceipt("full_text_lead", { doi: primary, state: "ABSTRACT_ONLY" }, { secret: SECRET }),
+      issueResearchReceipt("study_audit", { id: secondary, doi: secondary, status: "complete_no_unresolved_fields" }, { secret: SECRET }),
+    ];
+    const card = {
+      ...CARD, question, usual_answer: "A general answer might only mention equipment substitution.",
+      public_value: { scope: "public", who_else: "Readers evaluating equipment-permit rules",
+        what_it_changes: "The primary participation association matters separately from substitution." },
+      topic: { key: "fictional-permit-policy", label: "Equipment-permit policy" },
+      open_leads: ["Read the eventual journal version separately."],
+      findings: [
+        { ...CARD.findings[0], claim: primaryQuote, answer_quote: primaryQuote, certainty: "low",
+          applies_to: "Towns in the model", sources: [primary], tags: [], kind: "harm", subject: "Equipment-permit rule",
+          direction: "harm", numbers: [], why_not_usual: "Equipment changes are not the only result.",
+          what_would_change_it: "Independent estimates and a full method audit." },
+        { ...CARD.findings[0], claim: secondaryQuote, answer_quote: secondaryQuote, certainty: "moderate",
+          applies_to: "Towns in the working paper", sources: [secondary], tags: ["full_text_read"], kind: "effect",
+          subject: "Equipment-permit rule", direction: "descriptive", numbers: [],
+          why_not_usual: "The equipment substitution is separately quantified.",
+          what_would_change_it: "Independent data and the later publication's own reading." },
+      ],
+    };
+    const dossier = {
+      ...DOSSIER, question, topic: { key: "fictional-permit-policy", name: "Equipment-permit policy" },
+      value: { saves_work: "substantial", adds: ["f1", "f2"], reason: "Two distinct model estimates and their limitations." },
+      studies: [
+        { id: "s1", identifiers: [primary], kind: "human_observational", decision: "used" },
+        { id: "s2", identifiers: [secondary], kind: "human_observational", decision: "used" },
+      ],
+      results: [
+        { id: "r1", study: "s1", outcome: "Participation", comparator: "Towns without the rule", direction: "harm",
+          certainty: "low", figure: { kind: "value", value: -6, unit: "percentage points", measure: "adjusted difference" },
+          provenance: "reported" },
+        { id: "r2", study: "s2", outcome: "Equipment substitution", comparator: "Towns without the rule", direction: "unclear",
+          certainty: "moderate", figure: { kind: "value", value: 12, unit: "percentage points", measure: "difference" },
+          provenance: "reported" },
+      ],
+      findings: [
+        { id: "f1", claim: primaryQuote, certainty: "low", kind: "harms", applies_to: "Towns in the model", rests_on: ["r1"],
+          what_would_change_it: "Independent estimates and a full method audit.", importance: "decision_changing", card_finding: 1 },
+        { id: "f2", claim: secondaryQuote, certainty: "moderate", kind: "mixed", applies_to: "Towns in the working paper",
+          rests_on: ["r2"], what_would_change_it: "The separately read publication.", importance: "decision_changing", card_finding: 2 },
+      ],
+      open_trails: ["Read the eventual journal version separately."],
+    };
+    const publications = new InMemoryAtlasPublicationStore();
+    const github = new FakeGitHub();
+    const library = new FindingsSaveService({
+      receiptSecret: () => SECRET,
+      limiter: { consume: () => ({ allowed: true }), lastBlockingReason: () => "hourly_limit" },
+      queue: new GitHubFindingsQueue({ tokenProvider: { getToken: async () => "synthetic-findings-token" },
+        fetch: github.fetch, repository: DEFAULT_FINDINGS_REPOSITORY }),
+      protocols: async () => [], version: "0.1.0", build: "0123abc",
+      publisher: new AtlasCardPublisher({ store: publications, showOnPages: true }),
+    });
+    const store = new InMemoryResearchDossierStore();
+    const service = await accessService();
+    const source = new InMemoryAtlasPageSource({ publications });
+    const finalize = finalizeTool({ researchContributorAccessService: service, findingsLibrary: true,
+      researchDossiers: store, atlasLookupSource: source, findingsSave: async (input, context) => {
+        const saved = await library.save(input, context);
+        await library.publicationsSettled();
+        return saved;
+      } });
+    const initial = {
+      ...call(), research_target: question, not_relevant_reason: reason,
+      commercial_review_applicability: { status: "not_applicable", reason: "This is interpretation of supplied policy estimates." },
+      receipts: asReturned, key_sources: [
+        { id: primary, status: "lead_only", read_depth: "abstract_only", answer_marker: "Abstract" },
+        { id: secondary, status: "validated", read_depth: "full_text_audited", answer_marker: "Working paper" },
+      ],
+      answer_draft: answer, findings_card: card,
+    };
+    // Intentionally tamper with the secondary receipt (do not create a replacement). This cannot pass.
+    const forged = asReturned[2]!.replace("study_audit", "review_audit");
+    const failed = await finalize({ ...initial, receipts: [asReturned[0], asReturned[1], forged],
+      later_inputs: { research_dossier: dossier } });
+    expect(failed.structuredContent?.status).toBe("not_ready");
+    expect(failed.structuredContent?.finalization_receipt).toBeUndefined();
+    expect(store.snapshot()).toEqual([]);
+    expect(github.issues).toEqual([]);
+
+    // The answer needs another check to restore the actual receipt, not a dossier-only retry.
+    const badDossier = structuredClone(dossier);
+    badDossier.studies[1]!.identifiers = [unreadVersion];
+    const withoutCard = { ...initial, findings_card: undefined };
+    const open = failed.structuredContent as Record<string, any>;
+    const repairedRead = await finalize({ ...withoutCard, carried_state: open.carry_forward, round_token: open.round_token,
+      later_inputs: { research_dossier: badDossier } });
+    const checked = repairedRead.structuredContent as Record<string, any>;
+    // Use the gate's generated reading caveats rather than claiming full access to the abstract.
+    const caveats = (checked.caveats ?? []) as string[];
+    const nextDraft = checked.status === "not_ready"
+      ? [answer, ...caveats.filter((caveat) => !answer.includes(caveat))].join("\n\n") : answer;
+    const pass = checked.status !== "not_ready" ? checked :
+      (await finalize({ ...withoutCard, answer_draft: nextDraft, carried_state: checked.carry_forward,
+        round_token: checked.round_token, later_inputs: { research_dossier: badDossier } })).structuredContent as Record<string, any>;
+    expect(pass.status).toBe("ready_with_limits");
+    expect(pass.research_dossier).toMatchObject({ status: "insufficient" });
+    expect(pass.research_dossier.problems).toEqual(expect.arrayContaining([
+      { path: "results[1].study", rule: "result_study_not_read" },
+    ]));
+    expect(pass.findings_card.problems.join(" ")).toContain("the card belongs to this answer");
+    expect(store.snapshot()).toEqual([]);
+    expect(github.issues).toEqual([]);
+
+    // The existing missing-card reminder authorizes this check; repair the dossier with it and reuse exact evidence.
+    const final = await finalize({ ...initial, answer_draft: nextDraft,
+      carried_state: pass.carry_forward, round_token: pass.round_token, later_inputs: { research_dossier: dossier } });
+    const result = final.structuredContent as Record<string, any>;
+    expect(result.status).toBe("ready_with_limits");
+    expect(result.findings_card).toMatchObject({ status: "checked", saved: { status: "saved" } });
+    expect(result.research_dossier).toMatchObject({ status: "saved", visibility: "private_review" });
+    expect(result.saved_line).toContain("it is not public");
+    expect(store.snapshot()).toHaveLength(1);
+    const read = await store.readVersion(service.accountKeyForSubject("auth0|free"), store.snapshot()[0]!.versionId);
+    expect(researchDossierDigest(read!.payload)).toBe(read!.payloadSha256);
+    expect(read?.payload?.findings).toMatchObject([{ claim: primaryQuote, certainty: "low" }, { claim: secondaryQuote, certainty: "moderate" }]);
+    expect(read?.payload?.studies).toMatchObject([{ read: "abstract" }, { read: "full_text_audited" }]);
+    expect(read?.payload?.open_trails).toEqual(dossier.open_trails);
+    expect(github.issues).toHaveLength(1);
+    expect(github.issues[0]?.body).toContain(primaryQuote);
+    expect(github.issues[0]?.body).toContain(secondaryQuote);
+    const first = await loadAtlasFinding(source, "P-1001");
+    expect(first?.finding.status.kind).toBe("unreviewed");
+    expect(first?.finding.claim).toBe(primaryQuote);
+    expect(first?.finding.certainty).toBe("low");
+    expect(first?.siblings).toHaveLength(1);
+    expect(first?.siblings[0]?.claim).toBe(secondaryQuote);
   });
 
   it("asks for nothing and saves nothing without the dossiers' store, and refuses a dossier the checks fail", async () => {
