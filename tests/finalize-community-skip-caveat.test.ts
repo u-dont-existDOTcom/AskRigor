@@ -243,7 +243,8 @@ describe("finalize_research documents the reason on both surfaces (question 125)
       });
       const text = (response.content as Array<{ type: string; text?: string }>).map(({ text }) => text ?? "").join("\n");
       // Not ready (no receipts), so its panel lists no limits and the answer states each one (owner answer 205a).
-      expect(text).toContain(`Limit to include in your own words: ${SKIP}`);
+      expect(text).not.toContain(`Limit to include in your own words: ${SKIP}`);
+      expect(text).toContain(`Include as written, translated when the answer is not in English: ${SKIP}`);
     } finally {
       await client.close();
       await server.close();

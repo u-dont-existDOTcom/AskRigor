@@ -10,6 +10,7 @@ import {
   PASSING_LIMITS_GUIDANCE, PASSING_NOTES_HEADING, REPEAT_PASS_GUIDANCE, REPEAT_PASS_LIMITS_GUIDANCE,
   REPEAT_PASS_NOTES_HEADING, REVIEW_RETRIEVAL_GUIDANCE
 } from "./final-check-messages.js";
+import { repairGuidance } from "./finalization-repairs.js";
 import { COMMUNITY_LEADS_GUIDANCE } from "./community-leads.js";
 import { COMMUNITY_DISCOVERY_SEARCH_NOTE, DISCOVERY_SEARCH_NOTE, SEARCH_SORTS, sortNotAvailableNote, type SearchSort }
   from "./open-discovery.js";
@@ -1344,7 +1345,7 @@ export function uncheckedAnswerInstructions(result: FinalizeResearchOutput): str
     ]),
     ...(nextTurn === 0 ? [] : [
       `what the next turn can do (${stopped === undefined ? "the steps still open" : "stopped.next_turn"}) and how ` +
-        "to continue, such as \"Say “continue” and I'll read the two studies I couldn't open yet.\""
+        "to continue from the actual blocker"
     ])
   ];
   return (stopped === undefined ? "" :
@@ -1356,6 +1357,7 @@ export function uncheckedAnswerInstructions(result: FinalizeResearchOutput): str
       "\nIf the user says yes to sending this bug report, pass check_report_token exactly as returned to " +
       "submit_lesson_candidate; do not rewrite the server report. It is this incident's one report: send no separate " +
       "lesson about it. Keep the signed report intact; apply the following advice only to its accompanying lesson fields. " + BUG_REPORT_MECHANISM) +
+    (result.repair_plan === undefined ? "" : "\nUse the partial-answer instructions only if a real blocker prevents further work.") +
     "\nAn answer given before this check passes says at its start that it is partial, gives no ranking or verdict " +
     "that a step still open could change, " +
     (reasons.length === 0 ? "" : `says before its last line, in plain words, ${reasons.join("; and ")}; `) +
@@ -3784,6 +3786,7 @@ function defineResearchOperations(
       const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit));
       const summary = `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
           `${result.limits.length} limit(s) to state; ${result.receipts_verified} receipt(s) verified.` +
+          (result.repair_plan === undefined ? "" : "\n" + repairGuidance(result.repair_plan)) +
           `\n${FINAL_CHECK_RUNTIME_DESCRIPTION}` +
           (plainGuidance ? `\n${OTHER_PROVIDERS_RULE}` : "") +
           senseText +
@@ -3806,7 +3809,7 @@ function defineResearchOperations(
             ? referenceLimits.length === 0 ? "" : `\n${result.turn_already_passed === true ? REPEAT_PASS_LIMITS_GUIDANCE
               : PASSING_LIMITS_GUIDANCE}\n${referenceLimits.map((limit, index) =>
               `[${index + 1}] ${limit.replace(/\s+/gu, " ").trim()}`).join(" ")}`
-            : result.limits.map((limit) => `\nLimit to include in your own words: ${limit}`).join("")) +
+            : referenceLimits.map((limit) => `\nLimit to include in your own words: ${limit}`).join("")) +
           // The sentences the answer shows as written under every status.
           result.caveats
             .map((caveat) => `\nInclude as written, translated when the answer is not in English: ${caveat}`).join("") +

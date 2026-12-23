@@ -7,7 +7,8 @@ import { withinDeadline } from "./deadline.js";
 import { GEMINI_NOTE_TOOLS } from "./gemini-published-inputs.js";
 import { fullCallLogByDefault, scrubResearchJson } from "./research-full-call-log.js";
 import { FINALIZE_RESEARCH_CONTRACT, parseFinalizeResearchInput } from "./research-finalization-gate.js";
-import { plainAnswerAccountBinding, RESEARCH_RECEIPT_MAX_CHARACTERS, researchReceiptSecretFromEnv, verifyResearchReceipt } from "./research-receipts.js";
+import { recordReceiptCandidates } from "./research-record-receipts.js";
+import { plainAnswerAccountBinding, researchReceiptSecretFromEnv, verifyResearchReceipt } from "./research-receipts.js";
 import { readResearchMenu } from "./research-steering.js";
 
 type FinishedCall = Pick<ResearchRecordEntry, "tool" | "app" | "accountKey" | "receivedAt" | "arguments" | "result">;
@@ -92,19 +93,9 @@ export function researchRecordGrouping(call: FinishedCall, meta?: unknown,
     if (!read.ok || (read.kind === "plain_answer" && read.claims.acct !== plainAnswerAccountBinding(signing, call.accountKey))) return;
     return read;
   }
-  const candidates = new Set<unknown>([body.research_receipt, body.finalization_receipt]);
-  // HRP core and signed error results can carry their issued token only in a dedicated text block.
-  if (Array.isArray(reply.content)) for (const block of reply.content) {
-    const item = object(block);
-    if (item.type !== "text" || typeof item.text !== "string" || !item.text.startsWith("research_receipt: rr1~")) continue;
-    const receipt = /^research_receipt: (rr1~[^\s]+)(?:\s|$)/u.exec(item.text)?.[1];
-    if (receipt) candidates.add(receipt);
-  }
   const issued = new Set<string>();
   const targets = new Set<string>();
-  for (const candidate of candidates) {
-    if (typeof candidate !== "string" || candidate.length > RESEARCH_RECEIPT_MAX_CHARACTERS ||
-        !/^rr1~[a-z_]+~[^~\s]*~[0-9]{1,12}~[A-Za-z0-9_-]{22}$/u.test(candidate)) continue;
+  for (const candidate of recordReceiptCandidates(call.result, true)) {
     // This fingerprint compares exact bytes with a final check's actual verdict, even if the historical
     // signing key has since rotated. It grants no target or registration membership on its own.
     issued.add(digest(candidate));

@@ -1,6 +1,7 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 
+import type { RepairAction } from "./finalization-repairs.js";
 import type { NextStepKind } from "./next-step-kinds.js";
 import type { CheckRule } from "./check-rules.js";
 import { maskedRule } from "./check-rules.js";
@@ -70,6 +71,8 @@ type RoundState = z.output<typeof roundStateSchema>;
 export interface CheckStep {
   kind: NextStepKind;
   text: string;
+  /** A runtime label for an admitted blocker. Kept out of signed state and the stopped report. */
+  repair?: RepairAction;
   rule?: CheckRule;
   consecutive?: number;
   /** The generating tool's limit cannot reset during this turn. Never inferred from the step's prose. */

@@ -34,7 +34,7 @@ import { issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest, 
 import {
   ABSTRACT_DOI, ABSTRACT_PMID, ABSTRACT_SENTENCE, AUDITED, AUDITED_SENTENCE, CLAIMS, comparable, comparisonCall, FULL, HANDLE_AUDITED,
   NOW, OFF_CASES, OPTIONS as SAVED_OPTIONS, QUOTES, RECEIPTS, SECRET as SAVED_SECRET, TARGET,
-  expectedLeadSearchWording, leadSearchWordingChanges,
+  expectedLeadSearchWording, leadSearchWordingChanges, missingComparisonPlan,
 } from "./helpers/closing-comparison-cases.js";
 import type { MeaningJudgeBundle } from "../apps/research-mcp/src/meaning-judge.js";
 import type { SourceLineDocument } from "../apps/research-mcp/src/source-lines.js";
@@ -948,12 +948,31 @@ describe("evidence explorer switch and text fallback", () => {
     return [materialIdentityGuidance, textualAbsencesGuidance, provenance];
   }
 
-  // Apply W36's two summary edits and W38's missing-state wording only to the expected base text.
+  // Apply W36's two summary edits and the explicitly reviewed missing-state wording only to the expected base text.
+  // A stacked base may be the older W38 wording or the intermediate #587 wording, not yet the F4 fix.
   // The actual response, the state that follows the wording and all provider inputs must still match.
   function withExpectedGuidance(result: CallToolResult): CallToolResult {
     const first = result.content[0];
     if (first?.type !== "text") return result;
     const lines = first.text.split("\n");
+    const reviewedIntermediateHint = "This call passed no carried_state. If an earlier final check in this conversation returned " +
+      "carry_forward, pass the latest verified value as carried_state on the next permitted " +
+      "finalize_research call, in this turn or a later one. An AI in the same signed-in chat uses the " +
+      "state returned in this chat, never from another. A client carrying state between requests must verify " +
+      "the signed-in account and conversation match. If that provenance is uncertain, keep the last " +
+      "verified state and report that continuity could not be verified. " +
+      "If this is the first check in this conversation, use this value: ";
+    const intermediateHint = "This call passed no carried_state. If an earlier final check in this conversation returned " +
+      "carry_forward, pass the latest verified value as carried_state on the next permitted " +
+      "finalize_research call, in this turn or a later one. If the client cannot verify the signed-in " +
+      "account and conversation, keep the last verified state and report that continuity could not be verified. " +
+      "Only for a verified match with no prior state, use this value: ";
+    const round3Hint = reviewedIntermediateHint.replace("If this is the first check in this conversation, use this value: ",
+      "If no earlier final check in this conversation returned carry_forward, use this value: ");
+    for (const earlierHint of [intermediateHint, reviewedIntermediateHint]) {
+      const intermediate = lines.findIndex(line => line.startsWith(earlierHint + "cs2~"));
+      if (intermediate >= 0) lines[intermediate] = round3Hint + lines[intermediate]!.slice(earlierHint.length);
+    }
     const closing = lines.indexOf(CLOSING_QUESTIONS_GUIDANCE);
     if (closing >= 0 && lines[closing + 1] !== CHECK_FIT_GUIDANCE) lines.splice(closing + 1, 0, CHECK_FIT_GUIDANCE);
     const previousFirstPass = FIRST_PASS_GUIDANCE.replace(
@@ -1112,7 +1131,22 @@ describe("evidence explorer switch and text fallback", () => {
         // for everything else, including every other text block and every provider call.
         const guidance = decemberLessonGuidance(run.result);
         // W55's own_reading is put aside here, and its three wordings in the wire (W55_WORDINGS).
-        const result = withoutPanel(run.result, "own_reading");
+        let result = withoutPanel(run.result, "own_reading");
+        if (result.structuredContent?.status === "not_ready" && (!fromBase || result.structuredContent.repair_plan !== undefined)) {
+          // The saved missing-comparison case is the only blocked wire replay. Compare the exact new action
+          // and summary separately, then keep every existing byte and provider call in the baseline comparison.
+          expect(result.structuredContent.repair_plan).toEqual(missingComparisonPlan);
+          result = withoutPanel(result, "repair_plan");
+          const retry = "Resolve the open next_steps before answering. repair_plan indexes start at zero. Notes are advisory. " +
+            "Compare the draft with the registered plain answer. " +
+            "Recover matching receipts first. Remove duplicates and prioritize needed evidence within 300 receipts. Repeat only necessary authorized lookups. " +
+            "After a correction, call finalize_research again with the same target, corrected inputs, " +
+            "retained and new applicable receipts, and this round_token.";
+          expect(result.content[0]).toMatchObject({ type: "text", text: expect.stringContaining("\n" + retry + "\n") });
+          const fallback = "Use the partial-answer instructions only if a real blocker prevents further work.";
+          expect(result.content[0]).toMatchObject({ type: "text", text: expect.stringContaining("\n" + fallback + "\n") });
+          guidance.push(retry, fallback);
+        }
         const content = result.content.map((block, index) => index === 0 && block.type === "text"
           ? { ...block, text: block.text.split("\n").filter((line) => !guidance.includes(line)).join("\n") }
           : block);
@@ -1128,6 +1162,14 @@ describe("evidence explorer switch and text fallback", () => {
           wire = wire.replaceAll(token, `cr2~${Buffer.from(JSON.stringify(sharedRound)).toString("base64url")}`);
         }
         if (fromBase) {
+          // The same caveat remains verbatim and in both arrays. Drop only the older contradictory direction.
+          if (run.result.structuredContent?.status === "not_ready") {
+            const duplicate = "Limit to include in your own words: I did not search firsthand reports or community " +
+              "discussions for this answer: Synthetic fixture isolates the closing comparison.";
+            wire = wire.replace("\\n" + duplicate, "");
+          }
+          const oldExample = 'to continue, such as "Say “continue” and I\'ll read the two studies I couldn\'t open yet."';
+          wire = wire.replace(JSON.stringify(oldExample).slice(1, -1), "to continue from the actual blocker");
           // The lead-search wording changed after the saved/base check. Adjust ONLY the old note and its derived
           // digest. Verify the old carry token, then compute the exactly expected new signed token; compare both
           // signature-derived state and every other byte, rather than discarding the carry token or the notes.
