@@ -6,9 +6,10 @@ export const ANTHROPIC_ORIGIN = "https://api.anthropic.com";
 export const OPENAI_RESPONSES_URL = "https://api.openai.com/v1/responses";
 
 /** Only one private file per provider on the new chain. Never include a value or path in diagnostics. */
-export function providerFiles(env: NodeJS.ProcessEnv, canonical: (path: string) => string = resolve):
+export function providerFiles(env: NodeJS.ProcessEnv, canonical: (path: string) => string = resolve, lane: "planner" | "reviewer" = "planner"):
   { anthropic: string; openai?: string } | undefined {
-  const anthropic = env.ASKRIGOR_RESEARCH_PLANNER_KEY_FILE?.trim();
+  const anthropic = (lane === "reviewer" ? env.ASKRIGOR_RESEARCH_REVIEWER_KEY_FILE?.trim() : undefined) ||
+    env.ASKRIGOR_RESEARCH_PLANNER_KEY_FILE?.trim();
   const openai = env.ASKRIGOR_PAID_OPENAI_KEY_FILE?.trim();
   if (!anthropic) return undefined;
   try {
@@ -20,12 +21,12 @@ export function providerFiles(env: NodeJS.ProcessEnv, canonical: (path: string) 
   return { anthropic, ...(openai && openAiFallbackEnabled(env) ? { openai } : {}) };
 }
 
-export function resolveProviderFiles(env: NodeJS.ProcessEnv) {
+export function resolveProviderFiles(env: NodeJS.ProcessEnv, lane: "planner" | "reviewer" = "planner") {
   return providerFiles(env, (path) => {
     const actual = realpathSync(path);
     const stat = statSync(actual);
     return stat.dev + ":" + stat.ino;
-  });
+  }, lane);
 }
 
 export function readProviderAuth(provider: PaidProvider, path: string, read: (path: string) => string): string | undefined {

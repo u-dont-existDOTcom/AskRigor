@@ -350,3 +350,26 @@ it("intrinsically unaffordable chains log once, not as merely depleted daily spe
   expect(f.send).not.toHaveBeenCalled();
   expect(JSON.parse(f.files.get("/fixture/planner-state")!).spent_usd).toBe(0);
 });
+
+it("list review honours its own provider file and workspace, with collision refusal", async () => {
+  const f = setup(review);
+  const workspace = "wrkspc_" + "a".repeat(24);
+  Object.assign(f.env, { ASKRIGOR_RESEARCH_REVIEWER_KEY_FILE: "/fixture/reviewer-provider",
+    ASKRIGOR_RESEARCH_REVIEWER_WORKSPACE_ID: workspace });
+  f.files.set("/fixture/reviewer-provider", fakeA);
+  const client = vi.fn((settings: { apiKey: string; workspaceId?: string }) => {
+    expect(settings.workspaceId).toBe(workspace);
+    return f.deps.client(settings);
+  });
+  f.send.mockResolvedValue(claude("end_turn", review));
+  const given = { asked: source.asked, researchTarget: source.researchTarget, answer: source.quickAnswer };
+  expect((await createResearchReviewer({ ...f.deps, client }).review(given, "fixture-account")).reviewing.status).toBe("reviewed");
+  expect(client).toHaveBeenCalledOnce();
+  expect(f.readFile.mock.calls.some(([path]) => path === "/fixture/reviewer-provider")).toBe(true);
+  expect(f.readFile.mock.calls.some(([path]) => path === "/fixture/anthropic")).toBe(false);
+  const g = setup(review);
+  Object.assign(g.env, { ASKRIGOR_RESEARCH_REVIEWER_KEY_FILE: "/fixture/openai" });
+  expect(createResearchReviewer(g.deps).enabled).toBe(false);
+  expect(g.log).toHaveBeenCalledWith("paid_provider_files_invalid");
+  expect(g.send).not.toHaveBeenCalled();
+});

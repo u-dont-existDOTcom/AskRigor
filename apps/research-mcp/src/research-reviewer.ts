@@ -358,7 +358,7 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
   if (env.ASKRIGOR_RESEARCH_REVIEWER !== "on") return off;
   const listed = modelListEnabled(env);
   const listLoader = modelListLoader(env, readFile, log, now, dependencies.env === undefined && dependencies.readFile === undefined);
-  const files = listed ? (dependencies.readFile === undefined ? resolveProviderFiles(env) : providerFiles(env)) : undefined;
+  const files = listed ? (dependencies.readFile === undefined ? resolveProviderFiles(env, "reviewer") : providerFiles(env, undefined, "reviewer")) : undefined;
   if (listed && files === undefined) { log("paid_provider_files_invalid"); return off; }
 
   // The planner's key file and workspace serve when the review names none of its own.
@@ -371,7 +371,7 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
   if (key === undefined) { log("key_file_unreadable"); return off; }
   const apiKey = key;
   const model = env.ASKRIGOR_RESEARCH_REVIEWER_MODEL?.trim() || "claude-opus-5-5";
-  const workspace = (!listed ? env.ASKRIGOR_RESEARCH_REVIEWER_WORKSPACE_ID?.trim() : undefined) ||
+  const workspace = env.ASKRIGOR_RESEARCH_REVIEWER_WORKSPACE_ID?.trim() ||
     env.ASKRIGOR_RESEARCH_PLANNER_WORKSPACE_ID?.trim() || undefined;
   const cap = Number(env.ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD ?? DEFAULT_DAILY_CAP_USD);
   const accountCalls = Number(env.ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS ?? DEFAULT_ACCOUNT_DAILY_CALLS);
