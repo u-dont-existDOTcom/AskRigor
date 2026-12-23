@@ -455,6 +455,33 @@ describe("AskRigor's terms page at sign-in (owner answer 419a)", () => {
     expect(store.allAccounts()[0]?.conversationLearning).toBe(choice);
   });
 
+  it.each(["older notice", "revoked", "previously enabled"])(
+    "leaves learning unticked when an existing account needs the notice (%s)", async (kind) => {
+      const { base, store, service, answers } = await start();
+      const earlier = accountOf(service, PERSON, kind === "revoked"
+        ? { status: "REVOKED", mode: null, noticeVersion: null, agreement: null,
+          activatedAt: null, revokedAt: "2026-11-20T10:00:00.000Z", noticeAcceptedBy: null }
+        : { noticeVersion: V5 as never, ...(kind === "previously enabled" ? { conversationLearning: true } : {}) });
+      if (kind === "previously enabled") {
+        await service.acceptFreeContributor(PERSON, AGREEMENT);
+        expect(await service.setConversationLearning(earlier.accountKey, true)).toBe(true);
+      }
+      await store.saveAccount(earlier);
+      expect(store.allAccounts()).toEqual([earlier]);
+      const token = await actionToken();
+      const notice = await visit(base, { session_token: token, state: STATE });
+      expect(notice.body).toContain('<input type="checkbox" name="conversation_learning" value="true" ' +
+        'aria-describedby="learning-disclosure">');
+      expect(notice.body).toContain("Leave unchecked to opt out.");
+      expect(store.allAccounts()).toEqual([earlier]);
+      expect(answers.size).toBe(0);
+      const accepted = await post(base, { session_token: token, state: STATE, notice_version: RESEARCH_USE_NOTICE_VERSION,
+        decision: "accept", learning_offer: "v2" });
+      expect((await answerOf(accepted.body)).payload).toMatchObject({ accepted: true });
+      expect(store.allAccounts()[0]?.conversationLearning).toBe(false);
+      await expect(service.conversationLearningEnabled(earlier.accountKey)).resolves.toBe(false);
+    });
+
   it("keeps a prior opt-out through a later notice, even if a checked form for it comes back", async () => {
     const { base, store, service } = await start();
     await service.acceptFreeContributor(PERSON, AGREEMENT);

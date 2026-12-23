@@ -257,6 +257,31 @@ describe("Gemini's sign-in: AskRigor's free-use notice before Allow (owner answe
     await expect(service.failedSearchPreference(key)).resolves.toEqual({ enabled: undefined });
   });
 
+  it.each(["older notice", "revoked", "previously enabled"])(
+    "leaves learning unticked when an existing account needs the notice (%s)", async (kind) => {
+      const { browser, service, store, answers } = await start();
+      const earlier = accountOf(service, PERSON, kind === "revoked"
+        ? { status: "REVOKED", mode: null, noticeVersion: null, agreement: null,
+          activatedAt: null, revokedAt: "2026-11-20T10:00:00.000Z", noticeAcceptedBy: null }
+        : { noticeVersion: V5 as never, ...(kind === "previously enabled" ? { conversationLearning: true } : {}) });
+      if (kind === "previously enabled") {
+        await service.acceptFreeContributor(PERSON, AGREEMENT);
+        expect(await service.setConversationLearning(earlier.accountKey, true)).toBe(true);
+      }
+      await store.saveAccount(earlier);
+      expect(store.allAccounts()).toEqual([earlier]);
+      const notice = await begin(browser);
+      expect(notice.html).toContain('<input type="checkbox" name="conversation_learning" value="true" ' +
+        'aria-describedby="learning-disclosure">');
+      expect(notice.html).toContain("Leave unchecked to opt out.");
+      expect(store.allAccounts()).toEqual([earlier]);
+      expect(answers.size).toBe(0);
+      const accepted = await answer(browser, notice.html, "accept", { learning_offer: "v2" });
+      expect(isConsentPage(accepted.html)).toBe(true);
+      expect(store.allAccounts()[0]?.conversationLearning).toBe(false);
+      await expect(service.conversationLearningEnabled(earlier.accountKey)).resolves.toBe(false);
+    });
+
   it("records nothing on Decline and still lets the person connect Gemini; research keeps being refused", async () => {
     const { fixture, store, service, answers, browser } = await start();
     const notice = await begin(browser);

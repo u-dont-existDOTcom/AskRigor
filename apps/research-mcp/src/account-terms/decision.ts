@@ -77,13 +77,14 @@ function answerWithoutAsking(status: SignInNoticeStatus): TermsAnswer | undefine
 }
 
 /**
- * What is recorded for the account behind a verified subject. Ask when needed, but never re-offer a checked
- * learning box after an explicit opt-out. If the store fails, return "not recorded". Only reads.
+ * What is recorded for the account behind a verified subject. Ask when needed, but offer a checked learning box only when no account exists.
+ * Preserve an explicit opt-out. If the store fails, return "not recorded". Only reads.
  */
-export async function recordedNoticeAnswer(access: AccountTermsAccess, subject: string): Promise<TermsAnswer | "ask" | "ask_learning_off"> {
+export async function recordedNoticeAnswer(access: AccountTermsAccess, subject: string): Promise<TermsAnswer | "ask" | "ask_new_account" | "ask_learning_off"> {
   try {
     const { status, account } = await access.readSignInNotice(subject);
-    return answerWithoutAsking(status) ?? (account?.conversationLearning === false ? "ask_learning_off" : "ask");
+    return answerWithoutAsking(status) ?? (account === null ? "ask_new_account"
+      : account.conversationLearning === false ? "ask_learning_off" : "ask");
   } catch {
     return { notRecorded: "account_store_unavailable" };
   }

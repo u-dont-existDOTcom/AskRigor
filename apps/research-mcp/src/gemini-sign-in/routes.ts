@@ -185,7 +185,7 @@ export function createGeminiSignInRoutes(
       const recorded = await recordedNoticeAnswer(options.notice.access, session.accountId);
       if (typeof recorded === "string") {
         show(response, 200, noticeStepPage({ uid, formToken: noticeToken(uid, session.uid),
-          noticeVersion: RESEARCH_USE_NOTICE_VERSION, learningOff: recorded === "ask_learning_off" }));
+          noticeVersion: RESEARCH_USE_NOTICE_VERSION, learningOff: recorded === "ask_learning_off", defaultLearningOn: recorded === "ask_new_account" }));
         note("notice", "shown");
         return;
       }
