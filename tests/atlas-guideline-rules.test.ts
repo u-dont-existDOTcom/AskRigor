@@ -422,3 +422,18 @@ describe("the four guideline method decisions (invented records)", () => {
     expect(renderMarkdown(e)).not.toContain("Invented unmatched secret row");
   });
 });
+
+// Assumptions must create a qualifying link or affirmative check contribution.
+it("does not mark irrelevant undated facts or print unchanged counterfactual answers", () => {
+  const e = fixture();
+  const undated = { ...payment, provenance: "guideline declaration" as const, inPeriod: "unknown" as const, declarationTiming: { undated: true, window: "unknown" as const } };
+  e.people[0]!.ties.push({ ...undated, kind: "other", inField: "no" }, { ...undated, industryPayer: "unknown" }, { ...undated, kind: "other", inField: "yes" });
+  expect(e.people[0]!.ties.map(t => countedByDate(t))).toEqual([false, false, false]);
+  expect(derive(e, day).counted).toEqual([]);
+  e.people[0]!.ties = [payment, undated];
+  const r = derive(e, day);
+  expect(r.counted).toHaveLength(1);
+  expect(r.withoutStep).toBe(r.step); expect(r.withoutIndustry).toBe(r.industry);
+  expect(renderMarkdown(e)).not.toContain("Without those links:");
+  expect(renderMarkdown(e)).not.toContain("the first check would answer");
+});

@@ -244,7 +244,7 @@ function checks(e: GuidelineEntry, result: Result): Check[] {
   if (result.ranStudy === "Yes" && ["nice-pneumonia-early-discharge-2025", "ash-aml-treatment-duration-2026"].includes(e.slug))
     studyReason += " AskRigor counts this role as a study link.";
   if (result.ranStudy === "No") studyReason = "The records checked for the whole panel show no such role. " + studyReason;
-  return [panelCheck(MONEY, result.industry, moneyReason + (result.counted.length ? ` Without the links counted because of undated declarations or unresolved overlap, the first check would answer ${result.withoutIndustry}.` : ""), [...(personal.length ? personal[0]!.refs : [...c.money.refs, ...c.roster.refs]), ...result.counted.flatMap(t => t.refs)]),
+  return [panelCheck(MONEY, result.industry, moneyReason + (result.industry !== result.withoutIndustry ? ` Without the links counted because of undated declarations or unresolved overlap, the first check would answer ${result.withoutIndustry}.` : ""), [...(personal.length ? personal[0]!.refs : [...c.money.refs, ...c.roster.refs]), ...result.counted.flatMap(t => t.refs)]),
     panelCheck(STUDY, result.ranStudy, studyReason, [...studies.flatMap(t => t.refs), ...c.study.refs]),
     ...Object.entries(STATEMENTS).map(([key, statement]) => {
       const c = e.checks[key as keyof typeof CHECKS];
@@ -469,7 +469,8 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
   const recordResult = result.step ? "Step " + result.step : result.result + (!e.coverage.roster.complete && e.people.length ? " among " + e.people.length + " identified members" : "");
   const assumptionLines = result.counted.map(t => line(t.person + " — " + t.payer + ": " +
     [t.undated && "counted because the dates were not published", t.vague && "counted because the declaration does not rule out an overlap"].filter(Boolean).join("; ") + ".", t.refs));
-  if (assumptionLines.length) assumptionLines.push(line("Without those links: " + (result.withoutStep ? "step " + result.withoutStep : result.withoutResult) + "; first check: " + result.withoutIndustry + ".", result.counted.flatMap(t => t.refs)));
+  if (result.step !== result.withoutStep || result.result !== result.withoutResult) assumptionLines.push(line("Without those links: " + (result.withoutStep ? "step " + result.withoutStep : result.withoutResult) + ".", result.counted.flatMap(t => t.refs)));
+  const listCheckAssumptions = result.industry !== result.withoutIndustry ? [line("Without those links, the first check would answer " + result.withoutIndustry + ".", result.counted.flatMap(t => t.refs))] : [];
   const earlier = e.people.flatMap(p => p.ties.filter(t => t.kind === "earlier stance" && (METHOD_EXTENSIONS.countSameBodyEarlierEdition || t.earlierStance?.kind !== "earlier edition")).map(t => ({ p, t })));
   const earlierPeople = [...new Set(earlier.map(({p}) => p))];
   const leaders = earlierPeople.filter(p => p.chair);
@@ -504,7 +505,7 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
   // List rows remain anonymous; named record lines and source folds are on the detail page.
   const anonymous = (l: Line) => line(e.people.reduce((text,p) => text.replaceAll(p.name, "a panel member"), l.text), l.refs);
   return { ...result, recordResult, completeness, earlierLines, assumptionLines, unplacedLines,
-    listEarlierLines: earlierLines.map(anonymous), listAssumptionLines: assumptionLines.map(anonymous), listUnplacedLines: unplacedLines.map(anonymous), mark: result.mark && !reopened, hold: reopened === "unavailable" ? "AskRigor could not check right now whether an error has been reported on this page, so the mark is on hold."
+    listEarlierLines: earlierLines.map(anonymous), listAssumptionLines: [...assumptionLines, ...listCheckAssumptions].map(anonymous), listUnplacedLines: unplacedLines.map(anonymous), mark: result.mark && !reopened, hold: reopened === "unavailable" ? "AskRigor could not check right now whether an error has been reported on this page, so the mark is on hold."
     : reopened ? "Someone reported an error on this page. AskRigor is checking it again, so the mark is on hold." : "",
     advice: adviceSummary(e), gloss: e.wording && quoteGloss[e.slug], checks: rows,
     summary: countSentence(rows.map(r => r.outcome)), readerEvidence: readerEvidence(e),

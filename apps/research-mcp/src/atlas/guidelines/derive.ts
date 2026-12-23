@@ -29,13 +29,13 @@ export const METHOD_EXTENSIONS = {
   keepRelatedResearchRole: true,
   vagueRequiresKnownHealthCompany: true,
 } as const;
-export function countedByDate(t: Tie, scenario: Scenario = "record"): boolean {
+export function dateAssumptionApplies(t: Tie, scenario: Scenario = "record"): boolean {
   return scenario !== "threeYears" && t.provenance === "guideline declaration" &&
     t.inPeriod === "unknown" && t.declarationTiming?.undated === true && t.declarationTiming.window !== "outside" &&
     !t.declarationTiming.cleared && !t.afterDecision &&
     (METHOD_EXTENSIONS.declaredUndatedBeyondRelatedPersonal || (t.kind === "personal" && t.inField === "yes"));
 }
-export function countedByVagueness(t: Tie): boolean {
+function vagueAssumptionApplies(t: Tie): boolean {
   return t.kind === "ownership" && !!t.ownership && t.ownership.relationship === "too vague" &&
     t.ownership.personalStake !== "no" &&
     (!METHOD_EXTENSIONS.vagueRequiresKnownHealthCompany || t.ownership.healthCompany === "yes");
@@ -43,13 +43,27 @@ export function countedByVagueness(t: Tie): boolean {
 export function effectivePeriod(t: Tie, scenario: Scenario = "record"): Fact {
   if (scenario === "threeYears") return t.inThreeYears;
   if (t.declarationTiming?.cleared || t.declarationTiming?.window === "outside") return "no";
-  return countedByDate(t, scenario) ? "yes" : t.inPeriod;
+  return dateAssumptionApplies(t, scenario) ? "yes" : t.inPeriod;
+}
+const withoutDate = (t: Tie): Tie => ({ ...t, declarationTiming: undefined, inPeriod: "unknown" });
+const withoutVagueness = (t: Tie): Tie => ({ ...t, ownership: { ...t.ownership!, relationship: "unknown" } });
+
+// The assumption contributes to a qualifying link or to the affirmative first check,
+// not just to a date field. A non-qualifying or still-unplaced link earns no mark.
+export function countedByDate(t: Tie, scenario: Scenario = "record"): boolean {
+  if (!dateAssumptionApplies(t, scenario)) return false;
+  const base = tieLevel(t, scenario), prior = withoutDate(t);
+  return ((base === "direct" || base === "indirect") && tieLevel(prior, scenario) !== base) ||
+    (money(t, scenario) === "yes" && money(prior, scenario) !== "yes");
+}
+export function countedByVagueness(t: Tie, scenario: Scenario = "record"): boolean {
+  return vagueAssumptionApplies(t) && tieLevel(t, scenario) === "direct" && tieLevel(withoutVagueness(t), scenario) !== "direct";
 }
 function withoutAssumed(t: Tie, scenario: Scenario): Tie {
   // Remove only the assumption, not the rest of the evidence.
   let result = t;
-  if (countedByDate(t, scenario)) result = { ...result, declarationTiming: undefined, inPeriod: "unknown" };
-  if (countedByVagueness(t)) result = { ...result, ownership: { ...t.ownership!, relationship: "unknown" } };
+  if (countedByDate(t, scenario)) result = withoutDate(result);
+  if (countedByVagueness(t, scenario)) result = withoutVagueness(result);
   return result;
 }
 
@@ -76,9 +90,9 @@ export function tieLevel(t: Tie, scenario: Scenario = "record") {
     const own = t.ownership!;
     const period = effectivePeriod(t, scenario);
     if (period === "no" || own.healthCompany === "no") return "none";
-    if (period === "unknown" || (own.healthCompany === "unknown" && !countedByVagueness(t))) return "unknown";
+    if (period === "unknown" || (own.healthCompany === "unknown" && !vagueAssumptionApplies(t))) return "unknown";
     if (own.personalStake === "no" || own.relationship === "different") return "indirect";
-    if (own.relationship === "same" || countedByVagueness(t)) return "direct";
+    if (own.relationship === "same" || vagueAssumptionApplies(t)) return "direct";
     return "unknown";
   }
   if (t.kind === "study") return t.inField === "yes" ? "direct" : t.inField === "unknown" ? "unknown" : "none";
@@ -191,7 +205,7 @@ function resultDetails(e: GuidelineEntry, scenario: Scenario, step: number) {
       e.people.some(p => participated(p) && p.ties.some(t => possibleLevels(t, scenario).includes("indirect"))))) open.push(3);
   }
   const counted = e.people.flatMap(person => person.ties.flatMap(tie => {
-    const undated = countedByDate(tie, scenario), vague = countedByVagueness(tie) && tieLevel(tie, scenario) === "direct";
+    const undated = countedByDate(tie, scenario), vague = countedByVagueness(tie, scenario);
     return undated || vague ? [{ person: person.name, payer: tie.payer, purpose: tie.purpose, refs: tie.refs, undated, vague }] : [];
   }));
   return { result, recordsComplete: complete, openSteps: open, unplaced, counted };
