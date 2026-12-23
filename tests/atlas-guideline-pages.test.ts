@@ -523,6 +523,19 @@ describe("the words and payment lists readers see", () => {
     }
   });
 
+  it("explains the failed two-condition funding check without implying commercial interference", () => {
+    for (const e of readGuidelines().filter(e => e.slug.startsWith("uspstf-"))) {
+      const row = guidelineView(e, day).checks.find(c => c.statement === "It names the funder and shows that the funder did not shape the advice.")!;
+      expect(row.outcome).toBe(OUTCOME.unmet);
+      expect(row.text).toBe("The first condition is met: AHRQ, a US federal agency, is named as the funder. The second is not met. " + e.checks.funding.reason + " This result concerns its role in drafting, not a finding of commercial influence.");
+      for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
+        expect(page).toContain(escapeHtml(row.text));
+        expect(page).toContain("<strong>Not true</strong> — <em>" + escapeHtml(row.statement));
+      }
+      expect(e.checks.funding.status).toBe("Falls short");
+    }
+  });
+
   it("shows all five steps in order, with only the assigned step marked or a separate unknown line", () => {
     for (const e of [...readGuidelines(), ...[0,1,2,3,4,5].map(atStep)]) {
       const { step } = derive(e, day);
