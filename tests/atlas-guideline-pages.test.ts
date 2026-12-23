@@ -1814,3 +1814,15 @@ it("prints the reason and source for every classified link kind, for every entry
     }
   }
 });
+
+it("records company product evidence separately from unresolved disclosed fee dates", () => {
+  const e=readGuidelines().find(e=>e.slug.startsWith("esge-"))!;
+  for(const [i,j] of [[14,0],[14,1],[22,0]]) {
+    const tie=e.people[i!]!.ties[j!]!;
+    expect(tie.companyProductChecks?.length).toBeGreaterThan(1);
+    expect(tie.inField).toBe("yes");
+    expect(tie.inPeriod).toBe("unknown");
+    for(const c of tie.companyProductChecks!) expect(c.refs.every(id=>tie.refs.includes(id))).toBe(true);
+  }
+  expect(derive(e,e.checked).step).toBe(2);
+});
