@@ -396,12 +396,12 @@ describe("the panel", () => {
         { source: "https://doi.org/10.2000/unlooked", reading: "own_search_result", quote: own }] } });
     const checked = render(passed).children.find(({ tagName, children }) => tagName === "details" &&
       children[0]?.textContent.startsWith("What AskRigor checked"));
-    expect(checked?.children.map(({ textContent }) => textContent)).toContain("Other studies the answer links, as " +
+    expect(checked?.children.map(({ textContent }) => textContent)).toContain("Other studies the checked draft links, as " +
       `AskRigor's receipts show them: "A cohort" (${COHORT_PMID}), abstract only; "another" (10.2000/unlooked), not ` +
       "looked up by AskRigor.");
     // Only the panel's own words: an entry it does not know is left out.
     expect(render({ ...passed, linked_reading: [{ source: "x", name: "x", reading: "figures_read" }] }).textContent)
-      .not.toContain("Other studies the answer links");
+      .not.toContain("Other studies the checked draft links");
   });
 });
 

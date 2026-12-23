@@ -672,7 +672,7 @@ record of was asked nothing. Saved answers put the readings in one closing sente
   part), and `own_read_to_end` for all of it. The last two have an `_examined` form for an analysis reported without
   a validated audit. The note carries “unseen by AskRigor” in the answer's language. The panel lists these readings
   separately. A key source takes a key-source reading. The panel
-  also says "AskRigor read part or all of N of the M links in this answer", from the runtime `own_reading`. A linked paper
+  also says "AskRigor read part or all of N of the M links in the checked draft", from the runtime `own_reading`. A linked paper
   contributes to N when receipts show its abstract or deeper reading. A forum thread, a video (including a moment),
   or comments returned for that video also count. A DOI lookup, a record without an abstract, a video's title and
   description, or reuse of an Atlas finding alone contributes zero to N. The count is informational.
@@ -749,7 +749,7 @@ identifiers and links are forms, not meanings.
   resolve_doi for a DOI) and pass its research_receipt. Only if you don't, say beside it that AskRigor did not look it
   up." (The review of #422, fourth round: a PubMed page of a study read by its DOI, with nothing tying the two, is "not
   looked up" only until its record is fetched.) Under a passing check the panel lists them apart from the key studies:
-  "Other studies the answer links, as AskRigor's receipts show them: "Tanzania cohort" (…), not looked up by AskRigor;
+  "Other studies the checked draft links, as AskRigor's receipts show them: "Tanzania cohort" (…), not looked up by AskRigor;
   …". A link that holds a DOI but names no paper exactly (a publisher's or a preprint server's address, where a
   version, a view or a longer DOI can follow the DOI, an unclear bare address, or a bare address whose DOI no receipt
   names) gets no reading, so never a wrong "not looked up": one note lists those links and says each holds a DOI
@@ -871,7 +871,7 @@ checking them (`apps/research-mcp/src/absence-searches.ts`):
   `ai_readings` (`by` `caller`, and `declared`, the count of what the call declared for the rule checks, since a pass
   tests the answer's safety statements, harms and figures only as far as they are declared; `declared` is left out
   when the call could not be read), `second_reading` `skipped` with reason
-  `left_to_caller` on a pass, one note, and a check line that ends "Its rule checks ran on AskRigor's server; the app
+  `left_to_caller` on a pass, one note, and a check line that ends "The rule checks ran on AskRigor's server; the app
   that ran this research made the check's AI readings." The finalization receipt signs the mark (`ar` `caller`). Its
   findings card is asked for, checked, saved, kept for review when it doesn't read, and offered to a paid account as
   any call's is (owner answer 311a, 15 November 2026). The save reads the receipt's signed `ar` into the saved card's

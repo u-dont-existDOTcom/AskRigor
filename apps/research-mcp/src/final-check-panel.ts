@@ -116,7 +116,7 @@ function sourceLineOutcome(line) {
   if (line.sentence === "not_checked" && line.conclusion === "not_checked") {
     return line.reason === "text_expired" ? "not looked up: AskRigor no longer holds this paper's text."
       : line.reason === "too_short" ? "not looked up: the quotes are too short to mean much."
-      : line.reason === "not_a_key_source" ? "not looked up: this isn't one of the answer's key sources."
+      : line.reason === "not_a_key_source" ? "not looked up: this isn't one of the checked draft's key sources."
       : "not looked up: AskRigor has no text of this paper to look in.";
   }
   if (line.reason === "same_quote") {
@@ -271,7 +271,7 @@ function renderFinalCheck(doc, structuredContent) {
   if (result.status === "ready" || result.status === "ready_with_limits") {
     const noted = typeof result.plain_answer_note === "string" && result.plain_answer_note.trim() !== "";
     if (noted) {
-      const difference = fold("How this answer differs from a quick answer");
+      const difference = fold("How the checked draft differs from a quick answer");
       appendText("p", DIFFERENCE_LEAD, difference);
       appendText("p", result.plain_answer_note, difference);
     } else {
@@ -286,8 +286,8 @@ function renderFinalCheck(doc, structuredContent) {
       const figures = answerFigures(result.checked_answer);
       const other = (noted ? ", apart from the quick-answer note's," : "") + " was added";
       return figures.length === 0
-        ? "The answer AskRigor checked gives no figures, so any figure in the answer" + other + " after the check."
-        : "Figures in the answer AskRigor checked: " + figures.join(" · ") + ". Any other figure in the answer" +
+        ? "The checked draft gives no figures, so any figure in the chat answer" + other + " after the check."
+        : "Figures in the checked draft: " + figures.join(" · ") + ". Any other figure in the chat answer" +
           other + " or changed after the check.";
     };
     if (countLine) {
@@ -296,7 +296,7 @@ function renderFinalCheck(doc, structuredContent) {
     }
     const folded = limits - (countLine ? 1 : 0);
     const checked = fold("What AskRigor checked" +
-      (folded > 0 ? ", and this answer's " + folded + (folded === 1 ? " limit" : " limits") : ""));
+      (folded > 0 ? ", and the checked draft's " + folded + (folded === 1 ? " limit" : " limits") : ""));
     appendText("p", CHECK_SCOPE, checked);
     if (healthScope && healthScope.touches_health_or_safety === true && healthScope.registered === false) {
       appendText("p", HEALTH_SCOPE.changedToHealth, checked);
@@ -309,9 +309,9 @@ function renderFinalCheck(doc, structuredContent) {
     const own = result.own_reading && typeof result.own_reading === "object" ? result.own_reading : undefined;
     if (own && Number.isInteger(own.linked) && Number.isInteger(own.read) && own.linked > 0) {
       const count = own.linked === 1
-        ? (own.read === 1 ? "AskRigor read part or all of the source at this answer's only link."
-          : "AskRigor has no record of reading the source at this answer's only link.")
-        : "AskRigor read part or all of " + own.read + " of the " + own.linked + " links in this answer.";
+        ? (own.read === 1 ? "AskRigor read part or all of the source at the checked draft's only link."
+          : "AskRigor has no record of reading the source at the checked draft's only link.")
+        : "AskRigor read part or all of " + own.read + " of the " + own.linked + " links in the checked draft.";
       appendText("p", count, checked);
     }
     const ownReadings = own && Array.isArray(own.readings) ? own.readings.filter((entry) => entry &&
@@ -345,7 +345,7 @@ function renderFinalCheck(doc, structuredContent) {
       const linked = Array.isArray(result.linked_reading) ? result.linked_reading.filter((entry) => entry &&
         typeof entry.name === "string" && Object.hasOwn(LINKED_READING_LABELS, entry.reading)) : [];
       if (linked.length > 0) {
-        appendText("p", "Other studies the answer links, as AskRigor's receipts show them: " + linked.map((entry) =>
+        appendText("p", "Other studies the checked draft links, as AskRigor's receipts show them: " + linked.map((entry) =>
           entry.name + ", " + LINKED_READING_LABELS[entry.reading]).join("; ") + ".", checked);
       }
     }
@@ -386,7 +386,7 @@ function renderFinalCheck(doc, structuredContent) {
       (entry.disposition === "open" || entry.disposition === "unresolved" || entry.disposition === "disputed"));
     const unchecked = listed.filter((entry) => entry.disposition === "not_rechecked").length;
     if (findings.length > 0) {
-      const open = fold("Problems AskRigor's check found that this answer leaves open (" + findings.length + ")");
+      const open = fold("Problems AskRigor's check found that the checked draft leaves open (" + findings.length + ")");
       appendText("p", FINDINGS_LEAD, open);
       const list = create("ul");
       for (const entry of findings.slice(0, 20)) {

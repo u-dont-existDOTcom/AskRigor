@@ -164,7 +164,7 @@ describe("a final check whose AI readings its caller makes (owner answer 310a)",
       expect(caller[part], part).toEqual(plain[part]);
     }
     expect(plain.check_line).toBe("AskRigor checked a draft of this answer, with the limits it found.");
-    expect(caller.check_line).toBe("AskRigor checked a draft of this answer, with the limits it found. Its rule checks " +
+    expect(caller.check_line).toBe("AskRigor checked a draft of this answer, with the limits it found. The rule checks " +
       "ran on AskRigor's server; the app that ran this research made the check's AI readings.");
     expect(caller.check_line).toBe(`${plain.check_line as string}${CALLER_READINGS_CHECK_LINE}`);
     // The receipt signs the mark, and no saving-off mark: such a check's card is saved (owner answer 311a).
