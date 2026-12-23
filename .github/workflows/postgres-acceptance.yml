@@ -108,7 +108,7 @@ jobs:
           echo "run=false" >> "$GITHUB_OUTPUT"
 
   acceptance:
-    name: PostgreSQL acceptances (contributor access, dossier publications)
+    name: PostgreSQL acceptances (contributor access, dossier publications, unified credit)
     needs: decide
     if: needs.decide.outputs.run == 'true'
     runs-on: ubuntu-latest
