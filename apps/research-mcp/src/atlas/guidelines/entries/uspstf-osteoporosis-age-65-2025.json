@@ -1796,6 +1796,7 @@
     }
   },
   "readerTerms": {
+    "ACOG": "American College of Obstetricians and Gynecologists",
     "USPSTF": "US Preventive Services Task Force",
     "AHRQ": "Agency for Healthcare Research and Quality",
     "CMS": "US government payment register"

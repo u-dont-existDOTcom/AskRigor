@@ -19,7 +19,7 @@ export function readerWords(e:GuidelineEntry) {
       if(seen.has(token))return token;
       const meaning=terms[token]!;
       const before=original.slice(0,offset).toLowerCase(), after=original.slice(offset+token.length).toLowerCase();
-      seen.add(token);
+      for(const alias of tokens)if(terms[alias]===meaning)seen.add(alias);
       if(before.includes(meaning.toLowerCase())||after.startsWith((" ("+meaning+")").toLowerCase()))return token;
       return token+" ("+meaning+")";
     });
@@ -508,7 +508,7 @@ export function readerMoves(e: GuidelineEntry,v:ReaderView): ReaderMove[] {
       step===3 ? all.filter(r=>uncertainRow(r) && (canSet(r,"indirect")||isBetter&&canSet(r,"direct")) && mayTakePart(r.p) || isBetter && fixedDirect(r) && canSitOut(r.p)) :
       all.filter(r=>canSet(r,"direct")||canSet(r,"indirect"));
     let what = step===1 ? "A record establishing a direct link for a panel leader, a funder that stands to gain, or more than half the members counted for the decision." :
-      step===2 ? (isBetter ? "Records ruling out step 1 and establishing a direct link for a participating member." : "Records establishing a direct link for a member who joined the discussion or decision.") :
+      step===2 ? (isBetter ? "Records ruling out step 1 and establishing a direct link for a member counted in discussion or decision." : "Records establishing a direct link for a member counted in discussion or decision.") :
       step===3 ? (isBetter ? "Records showing that no direct link remained among those who took part, and establishing at least one indirect link for a participating member or funder." : "Records establishing an indirect link for a participating member or an indirect benefit for a funder.") :
       step===4 ? "Complete records, no qualifying funder link, and proof that every member with a qualifying link stayed out of both the discussion and the decision; none may be a leader." :
       "Complete records establishing that no member or funder had a qualifying link.";

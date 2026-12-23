@@ -232,7 +232,7 @@ export function possibleLinkSteps(e:GuidelineEntry,v:ReaderView,r:EvidenceRow,al
 function possibleWords(e:GuidelineEntry,v:ReaderView,rows:EvidenceRow[]) {
   const moves=readerMoves(e,v);
   const steps=unique(rows.flatMap(r=>possibleLinkSteps(e,v,r,moves))).sort();
-  return steps.length?" If confirmed, could contribute to "+readerList(steps.map(s=>s===1?"step 1 if a leader or majority has direct links":s===4?"step 4 only if the scale’s withdrawal and completeness conditions are met":"step "+s))+".":" These links cannot change the current step on their own.";
+  return steps.length?" If confirmed, could contribute to "+readerList(steps.map(s=>s===1?"step 1 if a leader or majority has direct links":s===4?"step 4 (only with complete records and both withdrawals)":"step "+s))+".":" These links cannot change the current step on their own.";
 }
 export function firstReporting(e:GuidelineEntry,v:ReaderView):Line[] {
   const {setting}=firstEvidence(e,v);
@@ -246,7 +246,7 @@ export function firstReporting(e:GuidelineEntry,v:ReaderView):Line[] {
   if(selected.some(p=>p.leftDecision==="yes"&&p.leftDiscussion!=="yes"))
     rules.push(readerLine("A member who left the decision is still counted unless the record also shows withdrawal from discussion.",roster));
   const assumption=participationAssumption(e,v);
-  if(assumption)rules.push(readerLine(assumption.count+" counted "+(assumption.count===1?"member has":"members have")+" unconfirmed participation. Without counting "+(assumption.count===1?"that member":"them")+", the result would be "+resultWord(assumption.withoutStep,assumption.withoutResult)+".",assumption.refs));
+  if(assumption)rules.push(readerLine(assumption.count+" "+(assumption.count===1?"member setting the step has":"members setting the step have")+" unconfirmed participation. Without counting "+(assumption.count===1?"that member":"them")+", the result would be "+resultWord(assumption.withoutStep,assumption.withoutResult)+".",assumption.refs));
   return [...rules,readerLine("The years members had to report: "+e.period,v.reportingPeriod.refs)];
 }
 export function firstWho(e:GuidelineEntry,v:ReaderView):Line[] {
@@ -271,7 +271,7 @@ export function firstWho(e:GuidelineEntry,v:ReaderView):Line[] {
     }
   } else if(setting.length) {
     const count=peopleIn(setting).numerator, level=v.step===2?"direct":v.step===3?"indirect":"direct or indirect";
-    add(count+" of "+e.people.length+" "+(e.coverage.roster.complete?"listed":"identified")+" panel "+(e.people.length===1?"member":"members")+(count===1?" has":" have")+" "+(setting.length===1?"a ":"")+level+" "+(setting.length===1?"link that sets":"links that set")+" the step.",setting);
+    add(count+" of "+e.people.length+" "+(e.coverage.roster.complete?"listed":"identified")+" panel "+(e.people.length===1?"member":"members")+(count===1?" has":" have")+" "+(setting.length===1?(level==="indirect"?"an ":"a "):"")+level+" "+(setting.length===1?"link that sets":"links that set")+" the step.",setting);
     out.push(...reasonGroups(e,v,setting));
     const gs=groupsFor(e,v,setting); if(gs.reduce((n,g)=>n+peopleIn(g.rows).numerator,0)>count)add("Groups overlap; the total counts each member once.",setting);
   } else if(unresolved.length) {
@@ -296,14 +296,14 @@ export function firstWho(e:GuidelineEntry,v:ReaderView):Line[] {
   if(e.votingRule){
     out.push(readerLine(e.votingRule.text,e.votingRule.refs));
     const affected=memberCount("members whose declared financial links may be covered by the voting rule",e.people,p=>votingRuleApplies(e,p));
-    if(affected.numerator)out.push(readerLine("It may cover "+affected.numerator+" "+(affected.numerator===1?"member":"members")+" with financial links.",e.votingRule.refs));
+    if(affected.numerator)out.push(readerLine("Voting restrictions may cover "+affected.numerator+" "+(affected.numerator===1?"member":"members")+" with financial links.",e.votingRule.refs));
   }
   if(e.votingRule?.tally)out.push(readerLine("Votes: "+e.votingRule.tally.for+" for, "+e.votingRule.tally.against+" against. Individual voters unknown.",e.votingRule.tally.refs));
   const without=memberCount("members with no recorded link",e.people,p=>!all.some(r=>r.p===p));
   if(without.numerator&&all.length)out.push(readerLine(without.numerator+" "+(without.numerator===1?"member has":"members have")+" no link in the records checked.",without.members.flatMap(p=>p.refs)));
   if(other.length) {
     const grouped=groupsFor(e,v,other);
-    if(other.some(r=>countedPeople.includes(r.p)))add("Other links also belong to counted members.");
+    if(other.some(r=>countedPeople.includes(r.p)))add("Other links can overlap these members.");
     if(grouped.length<=3)for(const [i,g] of grouped.entries()){
       const l=groupDescription(e,g,undefined,true);
       out.push(readerLine((i===0?"Other recorded links: ":"")+l.text+(g.outcome.level==="unknown"?possibleWords(e,v,g.rows):""),l.refs));
@@ -329,7 +329,7 @@ export function firstWho(e:GuidelineEntry,v:ReaderView):Line[] {
 // from a society role, or of a vote from a possible member role.
 export function firstEarlier(e:GuidelineEntry,v:ReaderView):Line[] {
   const replace=(text:string)=>[...e.people].sort((a,b)=>b.name.length-a.name.length).reduce((s,p)=>s.replaceAll(p.name,p.role),text);
-  const lines=v.earlierLines.map(l=>readerLine(replace(l.text).replace(/^0 members with an established earlier position/u,"No earlier position established for any member"),l.refs));
+  const lines=v.earlierLines.map(l=>readerLine(replace(l.text).replace(/^0 members with an established earlier position/u,"No member’s earlier position was established"),l.refs));
   if(!e.issuerEarlierDirection){
     const text=e.issuerPrior.status==="yes"?"An earlier recommendation by "+e.issuer+" is recorded, but its direction on this advice is not established.":
       e.issuerPrior.status==="no"?"No earlier recommendation by "+e.issuer+" was found in the records checked.":"Whether "+e.issuer+" had given this advice before is not established.";

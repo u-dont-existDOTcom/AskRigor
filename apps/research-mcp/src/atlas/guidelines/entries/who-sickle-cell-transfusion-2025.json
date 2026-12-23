@@ -994,6 +994,8 @@
     }
   },
   "readerTerms": {
+    "TAPS2": "exchange-transfusion feasibility trial",
+    "SCD": "sickle-cell disease",
     "WHO": "World Health Organization",
     "HRP": "Human Reproduction Programme",
     "UNDP": "United Nations Development Programme",

@@ -117,7 +117,7 @@ it("K: earlier-position facts, source checks and missing checks are present, wit
 });
 
 import { readerFirstSections, readerListArticle, firstViewWordCount } from "../apps/research-mcp/src/atlas/guideline-pages.js";
-import { firstListFact, participationAssumption, firstDocumentCount } from "../apps/research-mcp/src/atlas/guidelines/reader-rebuild.js";
+import { firstListFact, participationAssumption, firstDocumentCount, firstMoves } from "../apps/research-mcp/src/atlas/guidelines/reader-rebuild.js";
 import { readerShortGaps, readerDeclarationRead } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
 import { renderMarkdown } from "../scripts/render-guideline-entries.mts";
 import { escapeHtml } from "../apps/research-mcp/src/atlas/pages.js";
@@ -182,4 +182,14 @@ it("A–K: exact ten-section first view, paired labels, all gap groups, marked s
 it("COVID participation assumption is one member and the step remains unchanged; frozen check statements are read literally",()=>{
   const e=readGuidelines().find(e=>e.slug.startsWith("ash-covid"))!,v=guidelineView(e,e.checked);
   expect(participationAssumption(e,v)).toMatchObject({count:1,withoutStep:v.step,withoutResult:v.result});
+});
+
+it("reader recheck: participation in possible moves is the same counted participation as the scale",()=>{
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked), lines=firstMoves(e,v).map(l=>l.text);
+    expect(lines.some(l=>l.startsWith("Step 2: Records")&&l.includes("who joined the discussion or decision"))).toBe(false);
+    const a=participationAssumption(e,v);
+    if(a)expect(firstReporting(e,v).some(l=>l.text.includes(a.count+" "+(a.count===1?"member setting the step has":"members setting the step have")+" unconfirmed participation"))).toBe(true);
+    if(e.votingRule)expect(firstWho(e,v).some(l=>l.text.startsWith("It may cover"))).toBe(false);
+  }
 });
