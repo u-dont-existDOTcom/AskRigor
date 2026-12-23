@@ -513,7 +513,7 @@ describe("self-contained panel document", () => {
     expect(html).not.toMatch(/\b(?:src|href|action)\s*=\s*["']?\s*(?:https?:|\/\/)/iu);
     expect(html).not.toMatch(/@import\s+(?:url\(\s*)?["']?\s*(?:https?:|\/\/)/iu);
     expect(html).not.toMatch(/\burl\(\s*["']?\s*(?:https?:|\/\/)/iu);
-    expect(FINAL_CHECK_PANEL_RENDER_SOURCE + FINAL_CHECK_PANEL_BOOTSTRAP_SOURCE).not.toMatch(/(?:[a-z][a-z\d+.-]*:\/\/|https?:|\/\/)/iu);
+    expect(FINAL_CHECK_PANEL_RENDER_SOURCE + FINAL_CHECK_PANEL_BOOTSTRAP_SOURCE).not.toMatch(/(?:[a-z][a-z\d+.-]*:\/\/|(?:fetch|XMLHttpRequest|WebSocket|sendBeacon)\s*\()/iu);
   });
 
   it("binds App from the final export list and fails loudly on an incompatible bundle", () => {
@@ -549,7 +549,7 @@ function documentShim() {
   return { root, getElementById: (id: string) => id === "final-check-panel" ? root : null, createElement: (tag: string) => new Element(tag) };
 }
 function render(result: unknown, doc = documentShim()) {
-  runInNewContext(`${FINAL_CHECK_PANEL_RENDER_SOURCE}\nrenderFinalCheck(document, result);`, { document: doc, result });
+  runInNewContext(`${FINAL_CHECK_PANEL_RENDER_SOURCE}\nrenderFinalCheck(document, result);`, { document: doc, result, URL });
   return doc.root;
 }
 // The one fold of the panel whose closed line starts with these words. A fold the page opened by itself would carry an
@@ -1128,7 +1128,8 @@ describe("evidence explorer switch and text fallback", () => {
     const root = render(checked);
     const opened = root.children.find((child) => child.children[0]?.textContent === "Full checked answer")!;
     expect(opened.getAttribute("open")).toBe("");
-    expect(Buffer.from(opened.all("pre")[0]!.textContent)).toEqual(Buffer.from(canonical));
+    expect(opened.all("article")[0]!.textContent).toContain("Unicode e\u0301 中文 العربية.");
+    expect(opened.all("a").map(a => a.getAttribute("href"))).toContain("https://doi.org/10.1000/depth");
     const raw = fold(root, "Copy exact checked draft");
     expect(Buffer.from(raw.all("pre")[0]!.textContent)).toEqual(Buffer.from(canonical));
     expect(checkedDraftPanelPayload({ ...checked, checked_answer: canonical + " " }, SECRET)).toBeUndefined();
@@ -1557,6 +1558,50 @@ describe("evidence explorer switch and text fallback", () => {
 
 // The verdict line remains as owner question 108 specified; owner answer 187 adds the stopped steps, and owner answer
 // 217b folds a passing check's detail: the comparison with the quick answer, then what was checked with the limits.
+describe("C's checked Markdown view", () => {
+  function formatted(text: string) {
+    const root = render({ status: "ready", checked_answer: text, answer_draft: "NOT CHECKED",
+      panel_answer: { state: "checked", fingerprint: createHash("sha256").update(text).digest("hex"),
+        checked_at: NOW.toISOString(), disclosures: [] } });
+    const view = root.all("article")[0]!;
+    expect(fold(root, "Copy exact checked draft").all("pre")[0]!.textContent).toBe(text);
+    expect(view.textContent).not.toContain("NOT CHECKED");
+    return view;
+  }
+  it("renders headings, bold, lists, tables and links from the checked bytes, labelling the URL parser's real host", () => {
+    const text = "# Heading\n\n**Important** [Trusted](https://trusted.example@actual.example:8443/a(b))" +
+      " [Books](https://bücher.example/).\n\n- One\n- Two\n\n3. Third\n4. Fourth\n\n" +
+      "| A | B |\n| --- | :---: |\n| left | right |";
+    const view = formatted(text);
+    expect(view.all("h1")[0]!.textContent).toBe("Heading");
+    expect(view.all("strong")[0]!.textContent).toBe("Important");
+    expect(view.all("li").map(x => x.textContent)).toEqual(["One", "Two", "Third", "Fourth"]);
+    expect(view.all("ol")[0]!.getAttribute("start")).toBe("3");
+    expect(view.all("th").map(x => x.textContent)).toEqual(["A", "B"]);
+    expect(view.all("td").map(x => x.textContent)).toEqual(["left", "right"]);
+    const links = view.all("a");
+    expect(links.map(a => a.getAttribute("href"))).toEqual([
+      "https://trusted.example@actual.example:8443/a(b)", "https://xn--bcher-kva.example/",
+    ]);
+    expect(view.all("span").filter(x => x.getAttribute("class") === "checked-answer-link-host")
+      .map(x => [x.textContent, x.getAttribute("dir")])).toEqual([[" (actual.example:8443)", "ltr"], [" (xn--bcher-kva.example)", "ltr"]]);
+    for (const link of links) {
+      expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+      expect(link.getAttribute("target")).toBe("_blank");
+    }
+  });
+  it("keeps unsafe and unsupported destinations literal and does not construct an image or HTML", () => {
+    const text = "[JS](javascript:alert(1)) [Data](data:text/html,x) [File](file:///tmp/example) " +
+      "![image](https://image.example/p.png) <img src=x onerror=alert(1)> [HTTP](http://real.example/x)";
+    const view = formatted(text);
+    expect(view.all("a").map(x => x.getAttribute("href"))).toEqual(["http://real.example/x"]);
+    for (const literal of ["[JS](javascript:alert(1))", "[Data](data:text/html,x)", "[File](file:///tmp/example)",
+      "![image](https://image.example/p.png)", "<img src=x onerror=alert(1)>"]) expect(view.textContent).toContain(literal);
+    expect(view.all("img")).toEqual([]);
+    expect(view.all("script")).toEqual([]);
+  });
+});
+
 describe("rendered final check result", () => {
   it("shows the reading comparison once under the figures and above the folded limits", () => {
     const count = "Reading behind each side: benefits, 9 of 11 sources read in full; harms, 1 of 4 read in full.";

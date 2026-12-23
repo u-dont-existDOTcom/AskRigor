@@ -1,3 +1,4 @@
+import { CHECKED_DRAFT_MARKDOWN_SOURCE } from "./checked-draft-markdown.js";
 import { HEALTH_SCOPE_PANEL } from "./health-declaration.js";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -86,6 +87,7 @@ export function inlineFinalCheckAppBundle(bundle: string): string {
 // check of 17 Nov 2026).
 // Owner answer 482c: research the AI declared outside health and safety says so above the fold, with its reason.
 export const FINAL_CHECK_PANEL_RENDER_SOURCE = String.raw`
+${CHECKED_DRAFT_MARKDOWN_SOURCE}
 const COMPLETE_CHECKS_TIP = ${JSON.stringify(COMPLETE_CHECKS_TIP)};
 const CHECK_SCOPE = ${JSON.stringify(FINAL_CHECK_PANEL_SCOPE)};
 const DIFFERENCE_LEAD = ${JSON.stringify(FINAL_CHECK_PANEL_DIFFERENCE_LEAD)};
@@ -232,7 +234,10 @@ function renderFinalCheck(doc, structuredContent) {
     const checkedText = result.checked_answer;
     const answer = fold("Full checked answer");
     answer.setAttribute("open", "");
-    appendText("pre", checkedText, answer);
+    const formatted = doc.createElement("article");
+    formatted.setAttribute("class", "checked-answer");
+    answer.appendChild(formatted);
+    renderCheckedDraftMarkdown(doc, formatted, checkedText);
     const raw = fold("Copy exact checked draft");
     appendText("pre", checkedText, raw);
     if (Array.isArray(panelAnswer.disclosures)) {
@@ -458,6 +463,13 @@ main { max-width: 72ch; margin: auto; overflow-wrap: anywhere; }
 p { margin: 0; white-space: pre-wrap; }
 h2 { font-size: 1em; margin: 12px 0 4px; }
 summary { margin: 12px 0 4px; cursor: pointer; }
+.checked-answer { overflow-wrap: anywhere; }
+.checked-answer p { margin-block: 6px; }
+.checked-answer pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+.checked-answer-table { max-width: 100%; overflow-x: auto; }
+.checked-answer table { border-collapse: collapse; min-width: max-content; }
+.checked-answer th, .checked-answer td { border: 1px solid GrayText; padding: 4px 8px; max-width: 32ch; white-space: pre-wrap; overflow-wrap: anywhere; }
+.checked-answer-link-host { font-size: 0.85em; color: GrayText; }
 details > pre { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; margin: 8px 0 12px; }
 ul { margin: 0 0 12px; padding-left: 20px; white-space: pre-wrap; }
 .evidence-explorer { margin: 12px 0; }
