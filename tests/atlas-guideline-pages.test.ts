@@ -5,7 +5,7 @@ import { ABOUT, LINK_NOTE, OUTCOME, SCALE, SCALE_TITLE, UNKNOWN } from "../apps/
 import { CHECKS, guidelineSchema } from "../apps/research-mcp/src/atlas/guidelines/entry.js";
 import { derive, DISCLAIMER, INTRO, MARK, MARK_NOTE, MONEY_QUESTION, STEPS, STUDY_QUESTION } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
 import { readGuidelines } from "../apps/research-mcp/src/atlas/guidelines/catalog.js";
-import { memberView } from "../apps/research-mcp/src/atlas/guidelines/view.js";
+import { guidelineView, memberView } from "../apps/research-mcp/src/atlas/guidelines/view.js";
 import { guidelineSubjects, renderGuideline, renderGuidelineDispute, renderGuidelineList } from "../apps/research-mcp/src/atlas/guideline-pages.js";
 import { escapeHtml } from "../apps/research-mcp/src/atlas/pages.js";
 import { createAtlasPagesHandler, type CreateAtlasPagesHandlerOptions } from "../apps/research-mcp/src/atlas/pages-http.js";
@@ -500,6 +500,53 @@ describe("the words and payment lists readers see", () => {
       previews.get(slug + ".md")!, previews.get("README.md")!]) {
       for (const phrase of expected) expect(page).toContain(escapeHtml(phrase));
       expect(page).not.toContain("for the co-chair");
+    }
+  });
+
+  it("pins the complete conditional sentence on each real page independently of the checked previews", () => {
+    const expected = {
+      "ash-covid-critical-anticoagulation-2025": "This could be step 1 if any of the 3 personal payment records for one of the panel’s 3 leaders established a direct link (the records leave relevance to this advice unknown).",
+      "bmj-2025-radicular-epidural-injection": "This could be step 1 if the funder were found to benefit directly (the records do not establish this); or step 2 if the personal payment record for one panel member established a direct link (the records leave relevance to this advice and whether the payment falls within the reporting years unknown).",
+      "esge-2025-colonoscopy-polyp-detection": "This could be step 2 if any of the personal payment records for 3 panel members established a direct link (for 2 of the 3 personal payment records, the only unresolved direct-link fact is whether the payments fall within the reporting years; for 1 of the 3 personal payment records, the unresolved direct-link facts are relevance to this advice and whether the payment falls within the reporting years).",
+      "nice-falls-risk-prediction-2025": "This could be step 1 if the funder were found to benefit directly (the records do not establish this).",
+      "nice-pneumonia-early-discharge-2025": "This could be step 1 if the funder were found to benefit directly (the records do not establish this).",
+      "who-sickle-cell-transfusion-2025": "This could be step 1 if the personal payment record for one panel leader established a direct link (the records leave relevance to this advice, whether the payment falls within the reporting years, and whether the payer was a health company unknown).",
+    };
+    for (const entry of readGuidelines()) {
+      const sentence = expected[entry.slug as keyof typeof expected];
+      expect(guidelineView(entry, day).possibleHigherStep?.text, entry.slug).toBe(sentence);
+      if (!sentence) continue;
+      const previews = renderPreviews([entry]);
+      for (const page of [renderGuideline(entry, day, false), renderGuidelineList([entry], new URLSearchParams(), day, new Set()),
+        previews.get(entry.slug + ".md")!, previews.get("README.md")!]) {
+        expect(page).toContain(escapeHtml(sentence));
+      }
+    }
+  });
+
+  it("pins the entire members' note and unresolved leader line, only above step 1", () => {
+    const entries = readGuidelines();
+    const esge = entries.find(e => e.slug === "esge-2025-colonoscopy-polyp-detection")!;
+    const note = "AskRigor counts a listed member in the decision unless the record says they did not take part. Being counted does not establish who voted or how. Where no vote is recorded, do not infer one from this count.";
+    for (const page of [renderGuideline(esge, day, false), renderMarkdown(esge)]) {
+      expect(page).toContain(`<p>${escapeHtml(note)}</p>`);
+    }
+    const ash = entries.find(e => e.slug === "ash-covid-critical-anticoagulation-2025")!;
+    const chair = ash.people.find(p => p.chair && memberView(ash, p).lines.some(l => l.text.includes("unconfirmed link")))!;
+    const line = "The records leave relevance to this advice unknown for 3 personal payment records; AskRigor has not counted an unconfirmed link as direct when setting the step.";
+    expect(derive(ash, day).step).toBe(2);
+    expect(memberView(ash, chair).lines.find(l => l.text.includes("unconfirmed link"))?.text).toBe(line);
+    for (const page of [renderGuideline(ash, day, false), renderMarkdown(ash)]) expect(page).toContain(escapeHtml(line));
+    for (const step of [0, 1]) {
+      const e = atStep(step);
+      const leader = e.people[0]!;
+      leader.chair = true;
+      leader.ties.push({ ...payment, inField: "unknown" });
+      expect(derive(e, day).step).toBe(step);
+      expect(memberView(e, leader).lines.some(l => l.text.includes("unconfirmed link"))).toBe(false);
+      for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
+        expect(page).not.toContain("AskRigor has not counted an unconfirmed link as direct when setting the step.");
+      }
     }
   });
 
