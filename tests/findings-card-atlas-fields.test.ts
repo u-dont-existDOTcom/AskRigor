@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { InMemoryAtlasPublicationStore, RESEARCH_USE_NOTICE_VERSION } from "@askrigor/evidence-repository";
+import { InMemoryAtlasCanonicalStore, InMemoryAtlasReviewStore, InMemoryAtlasPublicationStore, RESEARCH_USE_NOTICE_VERSION } from "@askrigor/evidence-repository";
 import { AtlasCardPublisher } from "../apps/research-mcp/src/atlas/publication.js";
 
 import {
@@ -12,7 +12,9 @@ import {
 } from "../apps/research-mcp/src/findings/card.js";
 import { cardFieldProblems, type CardFieldsContext } from "../apps/research-mcp/src/findings/card-fields.js";
 import { saveResearchFindingsInputSchema } from "../apps/research-mcp/src/findings/contracts.js";
-import { GitHubFindingsReview } from "../apps/research-mcp/src/findings/github-findings-review.js";
+import { AtlasReview } from "../apps/research-mcp/src/findings/atlas-review.js";
+import { researchContributionReviewInputSchema } from "../apps/research-mcp/src/research-contribution-review-tool.js";
+import { findingsCardSha256, GitHubFindingsReview } from "../apps/research-mcp/src/findings/github-findings-review.js";
 import { GitHubFindingsQueue } from "../apps/research-mcp/src/findings/github-findings.js";
 import { DEFAULT_FINDINGS_REPOSITORY } from "../apps/research-mcp/src/findings/runtime.js";
 import { FindingsSaveService } from "../apps/research-mcp/src/findings/service.js";
@@ -306,6 +308,40 @@ describe("the numbers block against the claim and the answer (owner answers 149a
 describe("a search that found nothing (owner decision 3b's bounded absence)", () => {
   const searchProblems = (overrides: Record<string, unknown>, extra: Partial<FinalizeResearchInput> = {}) =>
     problemsOf(withFinding(1, overrides), extra).problems;
+
+  it("refuses to drop the last paper from a bounded absence whose declared search returned three records", async () => {
+    const checked = check(CARD);
+    expect(checked.findings_card.status).toBe("checked");
+    expect(signedClaim(checked, "bases")).toEqual(["full_text_audit", "full_text_audit.bounded_absence"]);
+    const github = new FakeGitHub();
+    const access = { tokenProvider: { getToken: async () => "synthetic-token" }, fetch: github.fetch,
+      repository: DEFAULT_FINDINGS_REPOSITORY };
+    const identity = { version: "0.1.0", build: "0123abc",
+      protocols: async () => [{ name: "HRP", version: "20.6.32", sha256: "a".repeat(64) }] };
+    const library = new FindingsSaveService({
+      ...identity, receiptSecret: () => SECRET, queue: new GitHubFindingsQueue(access),
+      limiter: { consume: () => ({ allowed: true }), lastBlockingReason: () => "hourly_limit" },
+    });
+    expect(await library.save({ findings_card: CARD, contributor: "1".repeat(64),
+      finalization_receipt: checked.finalization_receipt! }, { surface: "/mcp/claude", toolCatalogSha256: "c".repeat(64) }))
+      .toMatchObject({ status: "saved", card_id: "ARF-0042" });
+    const inbox = new GitHubFindingsReview(access);
+    const saved = await inbox.readCard(42);
+    expect(saved.status).toBe("found");
+    if (saved.status !== "found") return;
+    expect(saved.card.record.card.findings[1]).toMatchObject({ sources: [DOI], searches: NOTHING_FOUND.searches });
+    const cardSha256 = findingsCardSha256(42, saved.card.record, saved.card.occurrences);
+    const store = new InMemoryAtlasReviewStore();
+    const review = new AtlasReview({ ...identity, store, reader: new InMemoryAtlasCanonicalStore(), inbox });
+    for (const action of ["accept_finding", "edit_finding"] as const) {
+      const attempt = { action, card: "ARF-0042", finding: 2, cardSha256, sources: [] };
+      expect(researchContributionReviewInputSchema.safeParse(attempt).success).toBe(false);
+      const result = await review.run({ ...attempt, reviewerRole: "primary" }, { crossref: { mailto: "offline@example.test" },
+        pubmed: { tool: "offline", email: "offline@example.test" } });
+      expect(result.outcome, result.text).toBe("checks_not_passed");
+      expect(await store.inspectIntents(null)).toEqual([]);
+    }
+  });
 
   it("admits, saves and publishes a source-free exact zero-record search, but rejects partial, nonzero, unrelated or absent receipts", async () => {
     const searchOnly = laterFindingsCardSchema.parse({ ...CARD, findings: [{ ...NOTHING_FOUND, sources: [] }] });
