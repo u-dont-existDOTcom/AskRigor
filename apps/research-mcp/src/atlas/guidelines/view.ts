@@ -22,7 +22,7 @@ const tieKinds = { personal: "paid to the person (money, travel, meals or gifts)
   ownership: "company founding, set-up or ownership link", "earlier stance": "earlier position" };
 const end = (s: string) => /[.!?]$/u.test(s) ? s : s + ".";
 export const EMPTY_SECTION = "AskRigor has no details to list here.";
-export const PAYMENT_RECORD_NOTE = "A payment record may represent more than one actual payment, for example a form entry that names several fees or grants. A register and a form can describe the same link.";
+const DECLARATION_ENTRY_NOTE = "A declaration entry can list several fees, grants or companies; it is not a count of actual payments.";
 export const TOTALS_NOTE = "The totals include listed payments to people and workplaces, including goods and research support. Only amounts given are added, separately for each currency.";
 export const PAGE_LIST = "Guidelines: how the advice was made and who was paid";
 export const OVERDUE = "AskRigor’s next check is overdue.";
@@ -30,15 +30,21 @@ export const sourceAccess = { opened: "AskRigor opened the source", "official in
   "labelled copy": "AskRigor read a copy", "indexed extract": "Found in an index", "not reached": "AskRigor could not open the source" };
 export const sourceDepth = { extract: "Read part of the text", abstract: "Read the study summary", "full text": "Read the full text", "not read": "Text not read" };
 
-type Payment = NonNullable<Tie["payments"]>[number];
+type Payment = NonNullable<Tie["payments"]>[number] & { basis: "declaration" | "register" | "other" };
 function payments(t: Tie): Payment[] {
-  if (t.payments) return t.payments;
+  const basis: Payment["basis"] = t.provenance === "guideline declaration" ? "declaration" : t.provenance === "register" ? "register" : "other";
+  if (t.payments) return t.payments.map(row => ({ ...row, basis }));
   // Older register entries store one or more complete transaction records in the dates field.
   const records = t.dates.split(", ").map(row => /^(\d{4}-\d{2}-\d{2}) ([A-Z]{3}) (\d{1,3}(?:,\d{3})*|\d+)\.(\d{2}) \(record (\d+)\)$/u.exec(row));
   if (records.every(m => m !== null)) return records.map(m => ({
-    date: m[1]!, currency: m[2]!, amount: m[3]!.replaceAll(",", "") + "." + m[4], record: m[5]!,
+    basis, date: m[1]!, currency: m[2]!, amount: m[3]!.replaceAll(",", "") + "." + m[4], record: m[5]!,
   }));
-  return t.kind === "personal" || t.kind === "employer" ? [{ amount: null, currency: null }] : [];
+  return t.kind === "personal" || t.kind === "employer" ? [{ amount: null, currency: null, basis }] : [];
+}
+function paymentRecordNote(e: GuidelineEntry) {
+  const rows = e.people.flatMap(p => p.ties.flatMap(payments));
+  return rows.some(row => row.basis === "declaration") ? DECLARATION_ENTRY_NOTE +
+    (rows.some(row => row.basis === "register") ? " A register and a form can describe the same link." : "") : "";
 }
 function paymentText(p: Payment) {
   if (p.amount === null) return p.currency ? `Amount unknown (${p.currency})` : "Amount unknown";
@@ -61,7 +67,14 @@ function paymentSummary(rows: Payment[]) {
     totals.set(currency, (totals.get(currency) ?? 0n) + cents);
     counts.set(currency, (counts.get(currency) ?? 0) + 1);
   }
-  const parts = [`${rows.length} payment record${rows.length === 1 ? "" : "s"} listed`];
+  const parts = [
+    ...(["declaration", "register", "other"] as const).flatMap(basis => {
+      const n = rows.filter(row => row.basis === basis).length;
+      return n ? [basis === "declaration" ? `${n} declaration entr${n === 1 ? "y" : "ies"} listed` :
+        `${n} ${basis === "register" ? "register" : "other"} payment record${n === 1 ? "" : "s"} listed`] : [];
+    }),
+  ];
+  if (!rows.length) parts.push("0 register payment records listed");
   for (const [currency, cents] of [...totals].sort(([a], [b]) => a.localeCompare(b))) {
     parts.push(`${currency} ${(cents / 100n).toLocaleString("en-US")}.${String(cents % 100n).padStart(2, "0")} (${currencyNames.of(currency)})${counts.get(currency)! > 1 ? " total of " + counts.get(currency) + " records" : ""}`);
   }
@@ -539,7 +552,7 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
     reportingPeriod: line("Reporting years for this recommendation: " + e.period, [...c.money.refs, ...c.threeYears.refs]),
     decisionAssumption,
     ...stepEvidence(e, result.step), possibleHigherStep: result.openSteps.length ? line("The gaps leave open worse " + (result.openSteps.length === 1 ? "step " : "steps ") + result.openSteps.join(", ") + ".", (e.recordGaps ?? []).flatMap(g => g.refs)) : undefined, sections,
-    moneyCoverage: line(coverageText + (e.slug === "who-meningitis-gram-stain-2025" ? " " + fundingWords(e, c.money.reason) : ""), c.money.refs), hasPayments: e.people.some(p => p.registerYears?.length || p.ties.some(t => payments(t).length)), hasPaymentTotals: e.people.some(p => paymentSummary(p.ties.flatMap(payments)).hasTotals),
+    moneyCoverage: line(coverageText + (e.slug === "who-meningitis-gram-stain-2025" ? " " + fundingWords(e, c.money.reason) : ""), c.money.refs), paymentRecordNote: paymentRecordNote(e), hasPaymentTotals: e.people.some(p => paymentSummary(p.ties.flatMap(payments)).hasTotals),
     dates: datesInWords(`Checked by AskRigor on ${e.checked}. Next check by ${e.recheckBy}.`),
     details: datesInWords(`${e.issuer} · ${e.edition} · Published ${e.publicationDate} · ${e.country} · ${end(e.language)} Last search for studies: ${end(e.lastSearch)}`),
     applicability: plainContext[e.slug] ?? `Who the advice covers: ${end(e.population)} How strongly the panel advises it: ${end(e.strength)} How sure the panel is of the evidence: ${end(e.certainty)}` };

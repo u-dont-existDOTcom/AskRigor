@@ -286,11 +286,11 @@ describe("the words and payment lists readers see", () => {
     const e = readGuidelines().find(e => e.slug.startsWith("esge-"))!;
     const p = e.people.find(p => p.ties.some(t => t.refs.includes("bisschops")))!;
     const m = memberView(e, p);
-    expect(m.summary).toContain("1 payment record listed · 1 record with amount unknown");
+    expect(m.summary).toContain("1 declaration entry listed · 1 record with amount unknown");
     expect(m.summary).not.toContain("1 payment listed");
     for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
       expect(page).toContain(escapeHtml(m.summary));
-      expect(page).toContain("A payment record may represent more than one actual payment");
+      expect(page).toContain("A declaration entry can list several fees, grants or companies; it is not a count of actual payments.");
     }
   });
 
@@ -300,7 +300,7 @@ describe("the words and payment lists readers see", () => {
       const members = [...page.matchAll(/<details><summary>([^<]*Invented [^<]+)<\/summary>([\s\S]*?)(?=<details><summary>Invented |<\/section>|### Who paid|$)/gu)];
       const first = members.find(m => m[1]!.includes(e.people[0]!.name))!;
       const other = members.find(m => m[1]!.includes(e.people[1]!.name))!;
-      expect(first[1]).toContain("4 payment records listed · EUR 7.65 (Euro) · USD 10.30 (US Dollar) total of 2 records · 1 record with amount unknown");
+      expect(first[1]).toContain("4 declaration entries listed · EUR 7.65 (Euro) · USD 10.30 (US Dollar) total of 2 records · 1 record with amount unknown");
       expect(first[1]).toContain(escapeHtml(memberDeclaration(e, e.people[0]!).text));
       expect(first[2]).toContain("Unnamed amount company");
       expect(first[2]).toContain("Amount unknown");
@@ -1087,12 +1087,13 @@ describe("the words and payment lists readers see", () => {
 
   it("counts every dated register payment in a grouped entry and keeps unknown currencies out of currency totals", () => {
     const e = atStep(2);
+    e.people[0]!.ties[0]!.provenance = "register";
     e.people[0]!.ties[0]!.dates = "2025-07-01 USD 1,200.45 (record 8901), 2025-07-02 USD 12.35 (record 8902)";
     e.people[0]!.ties.push({ ...e.people[0]!.ties[0]!, payments: [{ amount: "50", currency: null }] });
-    expect(renderGuideline(e, day, false)).toContain("3 payment records listed · USD 1,212.80 (US Dollar) total of 2 records · 1 record with currency unknown");
+    expect(renderGuideline(e, day, false)).toContain("3 register payment records listed · USD 1,212.80 (US Dollar) total of 2 records · 1 record with currency unknown");
     e.people[0]!.ties[0]!.payments = [{ amount: null, currency: "EUR" }, { amount: "0.00", currency: "USD" }];
     expect(renderGuideline(e, day, false)).toContain(
-      "3 payment records listed · USD 0.00 (US Dollar) · 1 record with amount unknown (EUR, Euro) · 1 record with currency unknown",
+      "3 register payment records listed · USD 0.00 (US Dollar) · 1 record with amount unknown (EUR, Euro) · 1 record with currency unknown",
     );
   });
 });
@@ -1589,4 +1590,26 @@ it("keeps member-form words verbatim and attributed, separate from editorial lin
   const stale = structuredClone(e);
   stale.people[7]!.ties[1]!.declarationQuote!.text += " Not in the source.";
   expect(guidelineSchema.safeParse(stale).success).toBe(false);
+});
+
+it("counts declaration entries separately from register transactions on every member line", () => {
+  for (const e of readGuidelines()) {
+    const views = e.people.map(p => memberView(e, p));
+    let declared = 0;
+    for (const [i, p] of e.people.entries()) {
+      const n = p.ties.filter(t => t.provenance === "guideline declaration")
+        .reduce((count,t) => count + (t.payments?.length ?? (t.kind === "personal" || t.kind === "employer" ? 1 : 0)), 0);
+      declared += n;
+      expect(views[i]!.summary.includes("declaration entr"), e.slug + " " + p.name).toBe(n > 0);
+      if (n) expect(views[i]!.summary).toContain(n + " declaration entr" + (n === 1 ? "y" : "ies") + " listed");
+      expect(views[i]!.summary).not.toMatch(/(?:^| · )\d+ payment records? listed/);
+    }
+    for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
+      expect(page.includes("A declaration entry can list several fees, grants or companies"), e.slug).toBe(declared > 0);
+    }
+    if (e.slug.startsWith("esge-")) for (const i of [2,6]) {
+      expect(views[i]!.summary).toContain("1 declaration entry listed");
+      expect(e.people[i]!.ties[0]!.payer).toContain(",");
+    }
+  }
 });
