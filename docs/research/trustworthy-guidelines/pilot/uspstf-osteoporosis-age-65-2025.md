@@ -40,7 +40,10 @@ The US Preventive Services Task Force recommends checking women aged 65 or older
 <li><a href="#src-cms-965334923">General payments, reporting year 2022, record 965334923</a></li>
 <li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
 <li><a href="#src-search">Evidence report, Methods, p. E2</a></li>
-<li><a href="#src-prior">Clinician summary, p. E4</a></li></ul></details></li></ul>
+<li><a href="#src-prior">Clinician summary, p. E4</a></li></ul></details></li>
+<li>Decision participation: The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li></ul></details></li></ul>
 
 ## Could money or research links have influenced the advice?
 

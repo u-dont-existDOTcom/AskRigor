@@ -48,11 +48,13 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
 <li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
 <li><a href="#src-member-bey">PDF p. 66</a></li>
-<li><a href="#src-older">PDF p. 34</a></li></ul></details></li></ul>
+<li><a href="#src-older">PDF p. 34</a></li></ul></details></li>
+<li>Decision participation: The guideline names someone who stepped aside. AskRigor could not tell whether that included the discussion or exactly who attended the decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></li></ul>
 
 ## Could money or research links have influenced the advice?
 
-<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part.</p><ol class="guideline-scale"><li>Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. <strong class="step-2">This recommendation’s step</strong></li><li>Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace.</li><li>Members with links sat out both the discussion and the decision — none of them led the panel.</li><li>No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>One member with a direct link to a study stepped aside from the decision. The record does not show whether the member left the discussion.</strong></p><details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part.</p><p>For the scale calculation only, AskRigor includes 12 of the 13 listed members in the assumed decision group; this is not a count of votes.</p><ol class="guideline-scale"><li>Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. <strong class="step-2">This recommendation’s step</strong></li><li>Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace.</li><li>Members with links sat out both the discussion and the decision — none of them led the panel.</li><li>No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>One member with a direct link to a study stepped aside from the decision. The record does not show whether the member left the discussion.</strong></p><details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
 <li><a href="#src-trial">PDF p. 35</a></li>
 <li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
@@ -120,7 +122,7 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li><a href="#src-member-joseph">PDF p. 66</a></li>
 <li><a href="#src-declaration-window">PDF p. 2</a></li></ul></details>
 <p>AskRigor counts a listed member in the decision unless the record says they did not take part. Being counted does not establish who voted or how. Where no vote is recorded, do not infer one from this count.</p><p>The totals include listed payments to people and workplaces, including goods and research support. A payment record may represent more than one actual payment, for example a form entry that names several fees or grants. A register and a form can describe the same link. Only amounts given are added, separately for each currency.</p><details><summary>Bosede Afolabi — Content expert and end user (obstetrics) · 1 payment record listed · 1 record with amount unknown</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-chair">PDF p. 59</a></li></ul></details></li>
 <li>WHO limited the recusal to recommendations on the PIPSICKLE intervention. It did not identify a transfusion recusal for this person.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
@@ -139,39 +141,39 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li><a href="#src-member-afolabi">PDF p. 65</a></li></ul></details></li>
 <li>Paid by a health company: Can&#39;t tell. About the same illness or treatment: Can&#39;t tell. Within the reporting period: Can&#39;t tell. AskRigor checked: The publisher’s record of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li></ul></details></li></ul></details><details><summary>Tamima Aldughaishi — Obstetrics panel member · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-aldughaishi">PDF p. 65</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-aldughaishi">PDF p. 65</a></li></ul></details></li></ul></details><details><summary>Eugenia Vicky Asare — Haematology panel member · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-asare">PDF p. 65</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-asare">PDF p. 65</a></li></ul></details></li></ul></details><details><summary>Monika Asnani — Public health panel member · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-asnani">PDF p. 65</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-asnani">PDF p. 65</a></li></ul></details></li></ul></details><details><summary>Ochuwa Babah — Obstetrics panel member · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-babah">PDF p. 66</a></li></ul></details></li>
 <li>WHO limited the recusal to recommendations on the PIPSICKLE intervention. It did not identify a transfusion recusal for this person.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-babah">PDF p. 66</a></li></ul></details></li></ul></details><details><summary>Lea Kilenga Bey — Community and stakeholder perspective · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-bey">PDF p. 66</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-bey">PDF p. 66</a></li></ul></details></li></ul></details><details><summary>Harriet Birungi — Gender and rights panel member · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-birungi">PDF p. 66</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-birungi">PDF p. 66</a></li></ul></details></li></ul></details><details><summary>Rodolfo Cançado — Obstetrics panel member as listed in the register · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-cançado">PDF p. 66</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-cançado">PDF p. 66</a></li></ul></details></li></ul></details><details><summary>John Ehiri — Public health panel member · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-ehiri">PDF p. 66</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-ehiri">PDF p. 66</a></li></ul></details></li></ul></details><details><summary>Laure Joseph — Haematology panel member · 1 payment record listed · 1 record with amount unknown</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
@@ -185,11 +187,11 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
 <li>Paid by a health company: Can&#39;t tell. About the same illness or treatment: Can&#39;t tell. Within the reporting period: Can&#39;t tell. AskRigor checked: The publisher’s record of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li></ul></details><details><summary>Isaac Odame — Haematology panel member · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-odame">PDF p. 66</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-odame">PDF p. 66</a></li></ul></details></li></ul></details><details><summary>Eugene Oteng-Ntim — Obstetrics panel member · company payments: not fully checked</summary><ul>
-<li>Took part in deciding: No. Took part in the discussion: Can&#39;t tell. Counted in the decision for the scale: No.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Took part in deciding: No. Took part in the discussion: Can&#39;t tell.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></li>
 <li>WHO records withdrawal from developing the transfusion recommendation. Whether he left the discussion as well is unspecified.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></li>
@@ -210,7 +212,7 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li><a href="#src-trial">PDF p. 35</a></li>
 <li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
 <li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></li></ul></details><details><summary>Wendy Pollock — Obstetrics panel member · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-pollock">PDF p. 67</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-pollock">PDF p. 67</a></li></ul></details></li></ul></details>

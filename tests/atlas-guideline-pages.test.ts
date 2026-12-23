@@ -670,7 +670,7 @@ describe("the words and payment lists readers see", () => {
       }
     }
     const assigned = atStep(3);
-    expect(memberView(assigned, assigned.people[0]!).lines[0]!.text).toContain("Counted in the decision for the scale: Yes.");
+    expect(memberView(assigned, assigned.people[0]!).lines[0]!.text).not.toContain("Counted in the decision for the scale:");
   });
 
   it("keeps the listing anonymous and shows one scale for every recommendation", () => {
@@ -782,7 +782,7 @@ describe("the words and payment lists readers see", () => {
     for (const page of [renderMarkdown(e), renderGuideline(e, day, false)]) {
       const text = textOf(page).replaceAll("&#39;", "'");
       expect(text).toContain(sentence);
-      expect(text).toContain("Counted in the decision for the scale: Yes.");
+      expect(text).not.toContain("Counted in the decision for the scale:");
       expect(text).toContain("The meeting list names this person.");
       expect(text).not.toContain("Took part in deciding: Can't tell");
     }
@@ -798,7 +798,12 @@ describe("the words and payment lists readers see", () => {
     for (const render of [renderMarkdown, (e: typeof esge) => renderGuideline(e, day, false)]) {
       const page = textOf(render(esge)).replaceAll("&#39;", "'");
       expect(page).toContain("19 votes were recorded");
-      expect(page.match(/Counted in the decision for the scale: Yes\./gu)).toHaveLength(23);
+      expect(page).not.toContain("Counted in the decision for the scale:");
+      const assumption = "For the scale calculation only, AskRigor includes 23 of the 23 listed members in the assumed decision group; this is not a count of votes.";
+      expect(page).toContain(assumption);
+      const opening = page.slice(0, page.indexOf("12 checks on how the advice was made"));
+      expect(opening).toContain("19 votes were recorded");
+      expect(opening).toContain(assumption);
       expect(page).toContain("Being counted does not establish who voted or how.");
       expect(page).not.toContain("Counted as voting if a vote took place?");
       expect(textOf(render(covid))).not.toContain("It does not establish that a vote took place or how anyone voted.");

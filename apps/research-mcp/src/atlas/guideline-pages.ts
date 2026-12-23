@@ -65,7 +65,7 @@ ${e.translation && html`<p>Translation by ${e.translation.by}: ${e.translation.t
     { title: "What did AskRigor check?", body: html`<p>${ABOUT}</p>` },
     { title: "Links the records show", body: html`<ul>${v.readerEvidence.known.map(l => item(e, l))}</ul><p>${LINK_NOTE}</p>` },
     { title: "What could not be checked", body: html`<ul>${v.readerEvidence.gaps.map(l => item(e, l))}</ul>` },
-    { title: SCALE_TITLE, body: html`<p>${SCALE_INTRO}</p>${scale(v.step)}<p><strong>${v.headline.text}</strong></p>${guidelineSources(e, v.headline.refs)}${v.possibleHigherStep ? html`<p><strong>${v.possibleHigherStep.text}</strong></p>${guidelineSources(e, v.possibleHigherStep.refs)}` : ""}` },
+    { title: SCALE_TITLE, body: html`<p>${SCALE_INTRO}</p>${v.decisionAssumption ? html`<p>${v.decisionAssumption}</p>` : ""}${scale(v.step)}<p><strong>${v.headline.text}</strong></p>${guidelineSources(e, v.headline.refs)}${v.possibleHigherStep ? html`<p><strong>${v.possibleHigherStep.text}</strong></p>${guidelineSources(e, v.possibleHigherStep.refs)}` : ""}` },
     { title: v.step === 0 ? "Why the records leave the step uncertain" : v.step === 5 ? "Whose records were checked?" : "Whose links explain this step?", body: html`${witnessList(e, v)}${mark(v)}` },
     { title: "12 checks on how the advice was made", body: html`<p>${v.summary}</p><ol class="guideline-checks">${v.checks.map(c =>
       html`
@@ -83,7 +83,7 @@ export function renderGuidelineList(entries: readonly GuidelineEntry[], query: U
 ${filtered.map(e => { const v = guidelineView(e, day, reopened?.has(e.slug) ?? "unavailable"); return html`<article><h2><a href="${pathOf(e)}">${e.title}</a></h2>
 <p>${v.advice}</p><p><strong>Links the records show</strong></p><ul>${v.readerEvidence.known.map(l => html`<li>${l.text}</li>`)}</ul>
 <p><strong>What could not be checked</strong></p><ul>${v.readerEvidence.gaps.map(l => html`<li>${l.text}</li>`)}</ul>
-<p><strong>${stepTitle(v.step)}</strong></p><p>${v.headline.text}</p>${v.possibleHigherStep ? html`<p>${v.possibleHigherStep.text}</p>` : ""}<p>${v.summary}</p>${mark(v)}</article>`; })}
+<p><strong>${stepTitle(v.step)}</strong></p><p>${v.headline.text}</p>${v.decisionAssumption ? html`<p>${v.decisionAssumption}</p>` : ""}${v.possibleHigherStep ? html`<p>${v.possibleHigherStep.text}</p>` : ""}<p>${v.summary}</p>${mark(v)}</article>`; })}
 <h2>${COMPARISON_TITLE}</h2><p>${COMPARISON_NOTE}</p>
 <table><thead><tr>${COMPARISON_COLUMNS.map(h => html`<th scope="col">${h}</th>`)}</tr></thead><tbody>
 ${comparisons(filtered).map(([title, ...counts]) => html`<tr><th scope="row">${title}</th>${counts.map(n => html`<td>${n}</td>`)}</tr>`)}

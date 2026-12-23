@@ -33,11 +33,14 @@ For people aged 65 or over and those aged 50 to 64 at higher risk of falling, th
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
 <li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li>
-<li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li></ul></details></li></ul>
+<li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li></ul></details></li>
+<li>Decision participation: The record names one person who stepped aside. It does not say who else could take part or who actually did.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
+<li><a href="#src-minutes">Meeting 14, 21 June 2024, item 5, p. 2</a></li></ul></details></li></ul>
 
 ## Could money or research links have influenced the advice?
 
-<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part.</p><ol class="guideline-scale"><li>Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. <strong class="step-2">This recommendation’s step</strong></li><li>Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace.</li><li>Members with links sat out both the discussion and the decision — none of them led the panel.</li><li>No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>NICE required one member with a direct link to a study to withdraw from the decision. The record does not show whether the member left the discussion.</strong></p><details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part.</p><p>For the scale calculation only, AskRigor includes 14 of the 15 listed members in the assumed decision group; this is not a count of votes.</p><ol class="guideline-scale"><li>Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. <strong class="step-2">This recommendation’s step</strong></li><li>Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace.</li><li>Members with links sat out both the discussion and the decision — none of them led the panel.</li><li>No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>NICE required one member with a direct link to a study to withdraw from the decision. The record does not show whether the member left the discussion.</strong></p><details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
 <li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li>
@@ -110,41 +113,41 @@ For people aged 65 or over and those aged 50 to 64 at higher risk of falling, th
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li></ul></details>
 <p>AskRigor counts a listed member in the decision unless the record says they did not take part. Being counted does not establish who voted or how. Where no vote is recorded, do not infer one from this count.</p><details><summary>Margaret Lally — Chair · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-lally">Committee member list, p. 1</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-lally">Committee member list, p. 1</a></li></ul></details></li></ul></details><details><summary>Daniel Mac Intyre — Public health consultant · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-intyre">Committee member list, p. 1</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-intyre">Committee member list, p. 1</a></li></ul></details></li></ul></details><details><summary>Julie Whitney — Physiotherapist · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-whitney">Committee member list, p. 1</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-whitney">Committee member list, p. 1</a></li></ul></details></li></ul></details><details><summary>Tun Aung — Physician · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-aung">Committee member list, p. 1</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-aung">Committee member list, p. 1</a></li></ul></details></li></ul></details><details><summary>Jennifer Farren — Nurse · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-farren">Committee member list, p. 1</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-farren">Committee member list, p. 1</a></li></ul></details></li></ul></details><details><summary>Charlotte Deasy — Old age psychiatrist · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-deasy">Committee member list, p. 1</a></li>
 <li><a href="#src-deasy-continued">Committee member list, p. 2, continuation of the Old Age Psychiatrist row from p. 1</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-deasy">Committee member list, p. 1</a></li>
 <li><a href="#src-deasy-continued">Committee member list, p. 2, continuation of the Old Age Psychiatrist row from p. 1</a></li></ul></details></li></ul></details><details><summary>Cathy Baldwin — Care home representative · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-baldwin">Committee member list, p. 2</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-baldwin">Committee member list, p. 2</a></li></ul></details></li></ul></details><details><summary>Christina Heaton — Consultant nurse · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-heaton">Committee member list, p. 2</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-heaton">Committee member list, p. 2</a></li></ul></details></li></ul></details><details><summary>Michelle Manzie — Patient representative · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-manzie">Committee member list, p. 2</a></li>
 <li><a href="#src-patient">Michelle Manzie, application, p. 15; role from 2022</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
@@ -152,17 +155,17 @@ For people aged 65 or over and those aged 50 to 64 at higher risk of falling, th
 <li><a href="#src-patient">Michelle Manzie, application, p. 15; role from 2022</a></li></ul></details></li>
 <li>The register of interests lists this member’s salaried job at the Royal Voluntary Service, which it says provides services to older people based on the Move It or Lose It programme, as a direct financial interest. NICE’s recorded decision was “Declare and participate”. NICE’s term is not AskRigor’s: on the five steps a direct link is a personal payment from a company related to the advice or a role in a study the panel used, and AskRigor did not count this job as either.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-patient">Michelle Manzie, application, p. 15; role from 2022</a></li></ul></details></li></ul></details><details><summary>Catherine Ruane — Carer representative · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-ruane">Committee member list, p. 2</a></li>
 <li><a href="#src-carer">Catherine Ruane, application, p. 4</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-ruane">Committee member list, p. 2</a></li>
 <li><a href="#src-carer">Catherine Ruane, application, p. 4</a></li></ul></details></li></ul></details><details><summary>Jenny Simper — General practitioner · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-simper">Committee member list, p. 2</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-simper">Committee member list, p. 2</a></li></ul></details></li></ul></details><details><summary>Andrew Clegg — Co-opted acute care consultant (brought in as an additional panel member) · company payments: not fully checked</summary><ul>
-<li>NICE required this member to withdraw from the decision. The register does not show whether a vote took place. Counted in the decision for the scale: No.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>NICE required this member to withdraw from the decision. The register does not show whether a vote took place.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-member-clegg">Committee member list, p. 2</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li></ul></details></li>
@@ -185,15 +188,15 @@ For people aged 65 or over and those aged 50 to 64 at higher risk of falling, th
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
 <li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></li></ul></details><details><summary>David Tomlinson — Co-opted exercise professional (brought in as an additional panel member) · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-tomlinson">Committee member list, p. 2</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-tomlinson">Committee member list, p. 2</a></li></ul></details></li></ul></details><details><summary>Heather Smith — Co-opted pharmacist (brought in as an additional panel member) · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-smith">Committee member list, p. 2</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-smith">Committee member list, p. 2</a></li></ul></details></li></ul></details><details><summary>Julie Blake — Co-opted occupational therapist (brought in as an additional panel member) · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-blake">Committee member list, p. 2</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-blake">Committee member list, p. 2</a></li></ul></details></li></ul></details>

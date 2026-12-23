@@ -32,7 +32,10 @@ For adults who have agreed to a colonoscopy \[a camera examination of the large 
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
 <li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li>
-<li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li></ul></details></li></ul>
+<li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li></ul></details></li>
+<li>Decision participation: The published group sizes add up to 21, but the guideline reports 22 votes. AskRigor could not identify everyone responsible for the decision or who was excluded.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
+<li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li></ul></details></li></ul>
 
 ## Could money or research links have influenced the advice?
 

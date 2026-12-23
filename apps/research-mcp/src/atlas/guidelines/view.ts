@@ -247,7 +247,6 @@ const requiredWithdrawal = "NICE required this member to withdraw from the decis
 export function memberView(e: GuidelineEntry, p: Member, step = derive(e, e.checked).step) {
   const decision = p.decided === "no" || p.leftDecision === "yes" ? "No"
     : p.leftDecision === "unknown" ? words.unknown : words[p.decided];
-  const counted = countedInDecision(p) ? "Yes" : "No";
   const entries = p.ties.flatMap(t => payments(t).map(payment => ({ payment, refs: t.refs })));
   const register = (p.registerYears ?? []).map(year => {
     const rows = entries.filter(({ payment }) => payment.record && payment.date?.startsWith(year + "-"));
@@ -266,7 +265,7 @@ export function memberView(e: GuidelineEntry, p: Member, step = derive(e, e.chec
   const unknown = p.chair ? unknownDirectTies(p) : [];
   const unresolved = unknown.length && step > 1
     ? [line(`${unknownFacts(unknown, true).replace(/^./u, c => c.toUpperCase())}; AskRigor has not counted an unconfirmed link as direct when setting the step.`, unknown.flatMap(t => t.refs))] : [];
-  return { summary: `${name} — ${p.role} · ${paymentCount}`, lines: [line(participation + (step > 0 ? ` Counted in the decision for the scale: ${counted}.` : ""), p.refs), line(p.recusal, p.refs), ...(p.notes ?? []).map(n => line(n.text, n.refs)),
+  return { summary: `${name} — ${p.role} · ${paymentCount}`, lines: [line(participation, p.refs), line(p.recusal, p.refs), ...(p.notes ?? []).map(n => line(n.text, n.refs)),
     ...(register.length ? [line("The yearly totals include payments for any product. Some may fall outside the reporting period.")] : []),
     ...register, ...unresolved, ...p.ties.flatMap(t => tieLines(e, p, t))] };
 }
@@ -376,6 +375,8 @@ function readerEvidence(e: GuidelineEntry) {
   if (missing.length) {
     gaps.push(line("Incomplete evidence about " + new Intl.ListFormat("en").format(missing.map(([key]) => names[key as keyof typeof names])) + ".", missing.flatMap(([, coverage]) => coverage.refs)));
   }
+  if (e.people.some(p => p.decided === "unknown" || p.leftDecision === "unknown"))
+    gaps.push(line("Decision participation: " + end(e.checks.voting.reason), e.checks.voting.refs));
   if (!gaps.length) gaps.push(line("The coverage records do not identify a missing area in these checks. This does not rule out undisclosed links."));
   return { known, gaps };
 }
@@ -476,6 +477,7 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
     : reopened ? "Someone reported an error on this page. AskRigor is checking it again, so the mark is on hold." : "",
     advice: adviceSummary(e), gloss: e.wording && quoteGloss[e.slug], checks: rows,
     summary: countSentence(rows.map(r => r.outcome)), readerEvidence: readerEvidence(e),
+    decisionAssumption: result.step > 0 ? `For the scale calculation only, AskRigor includes ${e.people.filter(countedInDecision).length} of the ${e.people.length} listed members in the assumed decision group; this is not a count of votes.` : "",
     ...stepEvidence(e, result.step), possibleHigherStep: possibleHigherStep(e, day, result.step), sections,
     moneyCoverage: line(coverageText + (e.slug === "who-meningitis-gram-stain-2025" ? " " + fundingWords(e, c.money.reason) : ""), c.money.refs), hasPayments: e.people.some(p => p.registerYears?.length || p.ties.some(t => payments(t).length)),
     dates: datesInWords(`Checked by AskRigor on ${e.checked}. Next check by ${e.recheckBy}.`),

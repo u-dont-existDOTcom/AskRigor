@@ -44,9 +44,13 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 
 - Incomplete evidence about payments and reporting years, roles in the studies used, and other links to this subject.
 
+- Decision participation: The list of participants names the person who stepped aside. The article distinguishes discussing the research from judging it and discussing the advice.
+
 **Step 1 · Direct link involving a leader, a funder or a majority**
 
 One panel leader received a personal payment from a health company linked to this advice. Of the 20 members counted in the decision, 11 had a direct link to a company or study.
+
+For the scale calculation only, AskRigor includes 20 of the 21 listed members in the assumed decision group; this is not a count of votes.
 
 Of the 12 checks, the published record shows that 8 are true and 3 are not true. For 1, AskRigor can't tell from what was published. This count describes how the advice was made.
 
@@ -82,9 +86,13 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 
 - Incomplete evidence about roles in the studies used and other links to this subject.
 
+- Decision participation: The April 2021 update lists the panel and records a withdrawal from one decision. Later forms say who took part in recommendation 1a. AskRigor could not find individual votes for everyone on the list.
+
 **Step 2 · Direct link involving a panel member**
 
 4 members received personal payments from health companies linked to this advice. The record shows that 3 took part in the decision.
+
+For the scale calculation only, AskRigor includes 21 of the 22 listed members in the assumed decision group; this is not a count of votes.
 
 This could be step 1 if any of the 3 personal payment records for one of the panel’s 3 leaders established a direct link (the records leave relevance to this advice unknown).
 
@@ -103,6 +111,8 @@ For adults who have agreed to a colonoscopy \[a camera examination of the large 
 **What could not be checked**
 
 - Incomplete evidence about who was on the panel, payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.
+
+- Decision participation: The published group sizes add up to 21, but the guideline reports 22 votes. AskRigor could not identify everyone responsible for the decision or who was excluded.
 
 **Can't tell from what was published. No step assigned.**
 
@@ -130,9 +140,13 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 
 - Incomplete evidence about payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.
 
+- Decision participation: The guideline says how much agreement the panel needed. AskRigor could not find a list of who attended or stepped aside for this decision.
+
 **Step 3 · Indirect link to the recommendation**
 
 One panel member has an indirect research link. The record does not show whether the member joined the discussion or the decision.
+
+For the scale calculation only, AskRigor includes 22 of the 22 listed members in the assumed decision group; this is not a count of votes.
 
 This could be step 1 if the funder were found to benefit directly (the records do not establish this); or step 2 if the personal payment record for one panel member established a direct link (the records leave relevance to this advice and whether the payment falls within the reporting years unknown).
 
@@ -156,9 +170,13 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 
 - Incomplete evidence about payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.
 
+- Decision participation: All members discussed the evidence on 17 December. The next day 19 votes were recorded, with 13 for and six against. The three without voting rights and the nonvoter were not identified by name.
+
 **Step 3 · Indirect link to the recommendation**
 
 One panel member has an indirect research link. The member joined the discussion. The record does not identify the member’s vote.
+
+For the scale calculation only, AskRigor includes 23 of the 23 listed members in the assumed decision group; this is not a count of votes.
 
 This could be step 2 if any of the personal payment records for 3 panel members established a direct link (for 2 of the 3 personal payment records, the only unresolved direct-link fact is whether the payments fall within the reporting years; for 1 of the 3 personal payment records, the unresolved direct-link facts are relevance to this advice and whether the payment falls within the reporting years).
 
@@ -178,9 +196,13 @@ For people aged 65 or over and those aged 50 to 64 at higher risk of falling, th
 
 - Incomplete evidence about payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.
 
+- Decision participation: The record names one person who stepped aside. It does not say who else could take part or who actually did.
+
 **Step 2 · Direct link involving a panel member**
 
 NICE required one member with a direct link to a study to withdraw from the decision. The record does not show whether the member left the discussion.
+
+For the scale calculation only, AskRigor includes 14 of the 15 listed members in the assumed decision group; this is not a count of votes.
 
 This could be step 1 if the funder were found to benefit directly (the records do not establish this).
 
@@ -204,9 +226,13 @@ The National Institute for Health and Care Excellence says to consider letting a
 
 - Incomplete evidence about payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.
 
+- Decision participation: The record says who was excluded from writing the advice. That does not tell us who decided on the final wording or who stepped aside from the discussion.
+
 **Step 2 · Direct link involving a panel member**
 
 One member has a direct link to a study the panel used. The record does not show whether the member stepped aside from the final decision.
+
+For the scale calculation only, AskRigor includes 21 of the 21 listed members in the assumed decision group; this is not a count of votes.
 
 This could be step 1 if the funder were found to benefit directly (the records do not establish this).
 
@@ -227,6 +253,8 @@ The US Preventive Services Task Force recommends that health professionals check
 **What could not be checked**
 
 - Incomplete evidence about payments and reporting years, roles in the studies used, and other links to this subject.
+
+- Decision participation: The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice.
 
 **Can't tell from what was published. No step assigned.**
 
@@ -252,6 +280,8 @@ The US Preventive Services Task Force recommends checking women aged 65 or older
 
 - Incomplete evidence about payments and reporting years, roles in the studies used, and other links to this subject.
 
+- Decision participation: The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice.
+
 **Can't tell from what was published. No step assigned.**
 
 Missing form dates leave it unclear whether the payment records cover every member’s reporting period. AskRigor could not match every member to the people who ran or funded the studies.
@@ -275,6 +305,8 @@ The World Health Organization advises a Gram stain \[a dye test for bacteria\] o
 - The records list personal payments and workplace funding or support for one panel member but do not establish whether they relate to this advice.
 
 - Incomplete evidence about payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.
+
+- Decision participation: Only members of the group that wrote the guideline could vote. AskRigor could not tell who took part in this decision, how they voted or what agreement they reached.
 
 **Can't tell from what was published. No step assigned.**
 
@@ -304,9 +336,13 @@ The World Health Organization says to consider preventive blood transfusions \[g
 
 - Incomplete evidence about payments and reporting years, roles in the studies used, and other links to this subject.
 
+- Decision participation: The guideline names someone who stepped aside. AskRigor could not tell whether that included the discussion or exactly who attended the decision.
+
 **Step 2 · Direct link involving a panel member**
 
 One member with a direct link to a study stepped aside from the decision. The record does not show whether the member left the discussion.
+
+For the scale calculation only, AskRigor includes 12 of the 13 listed members in the assumed decision group; this is not a count of votes.
 
 This could be step 1 if the personal payment record for one panel leader established a direct link (the records leave relevance to this advice, whether the payment falls within the reporting years, and whether the payer was a health company unknown).
 

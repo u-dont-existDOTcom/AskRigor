@@ -35,7 +35,9 @@ The World Health Organization advises a Gram stain \[a dye test for bacteria\] o
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
 <li><a href="#src-evidence">PDF p. 45</a></li>
 <li><a href="#src-earlier">p. 2, CSF investigations comparison</a></li>
-<li><a href="#src-payer">PDF p. 8</a></li></ul></details></li></ul>
+<li><a href="#src-payer">PDF p. 8</a></li></ul></details></li>
+<li>Decision participation: Only members of the group that wrote the guideline could vote. AskRigor could not tell who took part in this decision, how they voted or what agreement they reached.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul>
 
 ## Could money or research links have influenced the advice?
 

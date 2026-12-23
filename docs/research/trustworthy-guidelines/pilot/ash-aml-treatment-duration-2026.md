@@ -316,11 +316,13 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-australian-register-march-2023">Medicines Australia (payments from drug companies to health professionals), AbbVie, March-2023</a></li>
 <li><a href="#src-chua-role">PDF p. 4</a></li>
 <li><a href="#src-chua-study">PDF p. 47</a></li>
-<li><a href="#src-clinic">PDF p. 20</a></li></ul></details></li></ul>
+<li><a href="#src-clinic">PDF p. 20</a></li></ul></details></li>
+<li>Decision participation: The list of participants names the person who stepped aside. The article distinguishes discussing the research from judging it and discussing the advice.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-role">PDF p. 5</a></li></ul></details></li></ul>
 
 ## Could money or research links have influenced the advice?
 
-<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part.</p><ol class="guideline-scale"><li>Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links. <strong class="step-1">This recommendation’s step</strong></li><li>Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion.</li><li>Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace.</li><li>Members with links sat out both the discussion and the decision — none of them led the panel.</li><li>No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>One panel leader received a personal payment from a health company linked to this advice. Of the 20 members counted in the decision, 11 had a direct link to a company or study.</strong></p><details class="guideline-sources"><summary>Sources (61)</summary><ul>
+<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part.</p><p>For the scale calculation only, AskRigor includes 20 of the 21 listed members in the assumed decision group; this is not a count of votes.</p><ol class="guideline-scale"><li>Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links. <strong class="step-1">This recommendation’s step</strong></li><li>Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion.</li><li>Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace.</li><li>Members with links sat out both the discussion and the decision — none of them led the panel.</li><li>No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>One panel leader received a personal payment from a health company linked to this advice. Of the 20 members counted in the decision, 11 had a direct link to a company or study.</strong></p><details class="guideline-sources"><summary>Sources (61)</summary><ul>
 <li><a href="#src-form-1-105-1">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-1">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li>
@@ -514,7 +516,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-373-1">ASH participant declaration, PDF p. 373</a></li>
 <li><a href="#src-australian-register-march-2023">Medicines Australia (payments from drug companies to health professionals), AbbVie, March-2023</a></li></ul></details>
 <p>AskRigor counts a listed member in the decision unless the record says they did not take part. Being counted does not establish who voted or how. Where no vote is recorded, do not infer one from this count.</p><p>The totals include listed payments to people and workplaces, including goods and research support. A payment record may represent more than one actual payment, for example a form entry that names several fees or grants. A register and a form can describe the same link. Only amounts given are added, separately for each currency.</p><details><summary>Mikkael A. Sekeres — Clinical co-chair · 88 payment records listed · USD 150,316.24 (US Dollar) · 16 records with amount unknown</summary><ul>
-<li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Took part in deciding: Yes. Took part in the discussion: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
 <li><a href="#src-signed-form-0">Participant form, PDF p. 102</a></li>
@@ -1548,7 +1550,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Andrew Artz — Guideline panel member · 30 payment records listed · USD 37,673.81 (US Dollar) · 5 records with amount unknown</summary><ul>
-<li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Took part in deciding: Yes. Took part in the discussion: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-1">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-133-4">ASH participant declaration, PDF p. 133</a></li>
 <li><a href="#src-signed-form-1">Participant form, PDF p. 118</a></li>
@@ -1952,7 +1954,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Maria R. Baer — Guideline panel member · 14 payment records listed · USD 231.83 (US Dollar) · 7 records with amount unknown</summary><ul>
-<li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Took part in deciding: Yes. Took part in the discussion: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-2">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-150-4">ASH participant declaration, PDF p. 150</a></li>
 <li><a href="#src-signed-form-2">Participant form, PDF p. 134</a></li>
@@ -2162,7 +2164,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-2-2025">CMS general payments, 2025, Maria R. Baer (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2025">CMS general payments, 2025, Maria R. Baer (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Chong Chyn Chua — Guideline panel member · 14 payment records listed · AUD 3,002.28 (Australian Dollar) · 11 records with amount unknown</summary><ul>
-<li>Took part in deciding: No. Took part in the discussion: Yes. Counted in the decision for the scale: No.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Took part in deciding: No. Took part in the discussion: Yes.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-member-3">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-168-4">ASH participant declaration, PDF p. 168</a></li>
 <li><a href="#src-role">PDF p. 5</a></li>
@@ -2432,7 +2434,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-australian-practice">Participant form, PDF p. 151</a></li>
 <li><a href="#src-hospital-address">Northern Hospital Epping, contact details</a></li>
 <li><a href="#src-form-1-154-2">ASH participant declaration, PDF p. 154</a></li></ul></details></li></ul></details><details><summary>Roberta Demichelis — Guideline panel member · 18 payment records listed · 9 records with amount unknown · 9 records with currency unknown</summary><ul>
-<li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Took part in deciding: Yes. Took part in the discussion: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-4">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-185-4">ASH participant declaration, PDF p. 185</a></li>
 <li><a href="#src-signed-form-4">Participant form, PDF p. 169</a></li>
@@ -2713,7 +2715,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-184-4">ASH participant declaration, PDF p. 184</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-184-4">ASH participant declaration, PDF p. 184</a></li></ul></details></li></ul></details><details><summary>Pamela C. Egan — Guideline panel member · 8 payment records listed · USD 471.18 (US Dollar) · 1 record with amount unknown</summary><ul>
-<li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Took part in deciding: Yes. Took part in the discussion: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-5">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-202-4">ASH participant declaration, PDF p. 202</a></li>
 <li><a href="#src-signed-form-5">Participant form, PDF p. 186</a></li>
@@ -2868,7 +2870,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-5-2025">CMS general payments, 2025, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2025">CMS general payments, 2025, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Luke Fletcher — Guideline panel member · 81 payment records listed · USD 43,629.37 (US Dollar) · 15 records with amount unknown</summary><ul>
-<li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Took part in deciding: Yes. Took part in the discussion: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
 <li><a href="#src-signed-form-6">Participant form, PDF p. 203</a></li>
@@ -4010,7 +4012,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Charles Foucar — Guideline panel member · 14 payment records listed · USD 10,828.75 (US Dollar) · 5 records with amount unknown · 1 record with currency unknown</summary><ul>
-<li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Took part in deciding: Yes. Took part in the discussion: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-7">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-237-4">ASH participant declaration, PDF p. 237</a></li>
 <li><a href="#src-signed-form-7">Participant form, PDF p. 219</a></li>
@@ -4209,7 +4211,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Jacqueline S. Garcia — Guideline panel member · 86 payment records listed · USD 62,963.81 (US Dollar) · 26 records with amount unknown</summary><ul>
-<li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Took part in deciding: Yes. Took part in the discussion: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
 <li><a href="#src-signed-form-8">Participant form, PDF p. 238</a></li>
@@ -5320,7 +5322,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-revuforj">FDA label for Revuforj, indications and usage</a></li></ul></details></li></ul></details><details><summary>Linda Gilberto — Patient representative · company payments: none on the form AskRigor read</summary><ul>
-<li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Took part in deciding: Yes. Took part in the discussion: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-9">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-271-4">ASH participant declaration, PDF p. 271</a></li>
 <li><a href="#src-signed-form-9">Participant form, PDF p. 256</a></li>
@@ -5330,7 +5332,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-271-4">ASH participant declaration, PDF p. 271</a></li>
 <li><a href="#src-signed-form-9">Participant form, PDF p. 256</a></li>
 <li><a href="#src-form-date-9">Participant form, PDF p. 268</a></li></ul></details></li></ul></details><details><summary>Andres Gomez De Leon — Guideline panel member · 9 payment records listed · 9 records with amount unknown</summary><ul>
-<li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Took part in deciding: Yes. Took part in the discussion: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-10">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-287-4">ASH participant declaration, PDF p. 287</a></li>
 <li><a href="#src-signed-form-10">Participant form, PDF p. 272</a></li>
@@ -5472,7 +5474,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-286-2">ASH participant declaration, PDF p. 286</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li></ul></details><details><summary>Jeffrey Lancet — Guideline panel member · 48 payment records listed · USD 29,817.24 (US Dollar) · 19 records with amount unknown · 2 records with currency unknown</summary><ul>
-<li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Took part in deciding: Yes. Took part in the discussion: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-303-4">ASH participant declaration, PDF p. 303</a></li>
 <li><a href="#src-signed-form-11">Participant form, PDF p. 288</a></li>
@@ -6177,7 +6179,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-11-2025">CMS general payments, 2025, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-11-2025">CMS general payments, 2025, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Kah Poh Loh — Guideline panel member · 4 payment records listed · USD 2,888.25 (US Dollar)</summary><ul>
-<li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Took part in deciding: Yes. Took part in the discussion: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-12">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-319-4">ASH participant declaration, PDF p. 319</a></li>
 <li><a href="#src-signed-form-12">Participant form, PDF p. 304</a></li>
@@ -6253,7 +6255,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-12-2025">CMS general payments, 2025, Kah Poh Loh (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-12-2025">CMS general payments, 2025, Kah Poh Loh (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Luca Malcovati — Guideline panel member · 1 payment record listed · 1 record with amount unknown (EUR, Euro)</summary><ul>
-<li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Took part in deciding: Yes. Took part in the discussion: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-13">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-336-4">ASH participant declaration, PDF p. 336</a></li>
 <li><a href="#src-signed-form-13">Participant form, PDF p. 320</a></li>
@@ -6323,7 +6325,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-335-2">ASH participant declaration, PDF p. 335</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-335-2">ASH participant declaration, PDF p. 335</a></li></ul></details></li></ul></details><details><summary>Bernard Marini — Guideline panel member · 2 payment records listed · 2 records with amount unknown</summary><ul>
-<li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Took part in deciding: Yes. Took part in the discussion: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-14">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-353-4">ASH participant declaration, PDF p. 353</a></li>
 <li><a href="#src-signed-form-14">Participant form, PDF p. 337</a></li>
@@ -6357,7 +6359,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-340-2">ASH participant declaration, PDF p. 340</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-340-2">ASH participant declaration, PDF p. 340</a></li></ul></details></li></ul></details><details><summary>Ryan Mattison — Guideline oversight subcommittee ex-officio member · 9 payment records listed · USD 4,441.58 (US Dollar) · 3 records with amount unknown</summary><ul>
-<li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Took part in deciding: Yes. Took part in the discussion: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-15">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-369-4">ASH participant declaration, PDF p. 369</a></li>
 <li><a href="#src-signed-form-15">Participant form, PDF p. 354</a></li>
@@ -6484,7 +6486,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-15-2025">CMS general payments, 2025, Ryan Mattison (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-15-2025">CMS general payments, 2025, Ryan Mattison (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Uwe Platzbecker — Guideline panel member · 13 payment records listed · 13 records with amount unknown</summary><ul>
-<li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Took part in deciding: Yes. Took part in the discussion: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-16">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-386-4">ASH participant declaration, PDF p. 386</a></li>
 <li><a href="#src-signed-form-16">Participant form, PDF p. 370</a></li>
@@ -6706,7 +6708,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-376-2">ASH participant declaration, PDF p. 376</a></li>
 <li><a href="#src-form-1-375-1">ASH participant declaration, PDF p. 375</a></li></ul></details></li></ul></details><details><summary>Mohamed L. Sorror — Guideline panel member · 14 payment records listed · USD 30,024.26 (US Dollar) · 2 records with amount unknown</summary><ul>
-<li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Took part in deciding: Yes. Took part in the discussion: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-17">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-403-4">ASH participant declaration, PDF p. 403</a></li>
 <li><a href="#src-signed-form-17">Participant form, PDF p. 387</a></li>
@@ -6886,7 +6888,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-register-17-2025">CMS general payments, 2025, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-17-2025">CMS general payments, 2025, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Sara Tinsley-Vance — Guideline panel member · 7 payment records listed · 7 records with amount unknown</summary><ul>
-<li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Took part in deciding: Yes. Took part in the discussion: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-18">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-419-4">ASH participant declaration, PDF p. 419</a></li>
 <li><a href="#src-signed-form-18">Participant form, PDF p. 404</a></li>
@@ -6995,7 +6997,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-407-7">ASH participant declaration, PDF p. 407</a></li>
 <li><a href="#src-form-1-242-1">ASH participant declaration, PDF p. 242</a></li></ul></details></li></ul></details><details><summary>John Treitz — Patient representative · company payments: none on the form AskRigor read</summary><ul>
-<li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Took part in deciding: Yes. Took part in the discussion: Yes.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-member-19">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-435-4">ASH participant declaration, PDF p. 435</a></li>
 <li><a href="#src-signed-form-19">Participant form, PDF p. 420</a></li></ul></details></li>
@@ -7037,7 +7039,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li></ul></details></li></ul></details><details><summary>Romina Brignardello-Petersen — Methodology co-chair (one of the people who led the work on research methods) · company payments: none on the form AskRigor read</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-member-20">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-signed-form-20">Participant form, PDF p. 437</a></li>
 <li><a href="#src-form-date-20">Participant form, PDF p. 449</a></li></ul></details></li>
