@@ -525,6 +525,19 @@ describe("production living-evidence deployment", () => {
     expect(await read("package.json")).toContain('"contributor-access:notice-v5-rollback-acceptance": "bash scripts/run-research-use-notice-v5-rollback-acceptance.sh"');
   });
 
+  it("updates each earlier verified-bases constraint only while it lacks zero_record_search", async () => {
+    const migration = await read("packages/evidence-repository/migrations/0072_zero_record_search.sql");
+    for (const table of ["atlas_finding_versions", "held_youtube_findings"]) {
+      const name = table + "_verified_bases_check";
+      const block = migration.split("IF EXISTS (").find(part => part.includes("DROP CONSTRAINT " + name));
+      expect(block).toContain(`conrelid = '${table}'::regclass`);
+      expect(block).toContain(`conname = '${name}'`);
+      expect(block).toContain("position('zero_record_search' in pg_get_constraintdef(oid)) = 0");
+      expect(block).toContain("IF NOT EXISTS (");
+      expect(block).toContain("ADD CONSTRAINT " + name);
+    }
+  });
+
   // Owner answers 254a and 255a: forum reading is a verified basis, and an Atlas version keeps the research behind it,
   // which an erasure removes whole.
   it("ships migration 0029, the research behind each finding, with its erasure", async () => {

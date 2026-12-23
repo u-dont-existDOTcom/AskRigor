@@ -1582,6 +1582,26 @@ real timer-triggered acceptance are preserved in
 `../../docs/audits/2026-09-01-promotion-scheduler-production-release.md` and its
 machine JSON.
 
+## Dossier privacy history and zero-record searches (0071 and 0072)
+
+After migration and before serving traffic, rerun the reviewed role provisioners
+in the database service. Verify that the access role can execute
+`dossier_privacy_history(text, text, text, jsonb)` from
+`provision-research-access-role.sh` and the review role can execute
+`erase_dossier_privacy_history(text)` from `provision-research-review-role.sh`.
+A missing review grant stops `forget_card` for a known thread. The dossier and
+its marks remain together because their erasure is one SQL statement.
+Earlier decision, publication and held-finding changes may already have
+committed. GitHub cleanup has yet to start and the named card still identifies
+the thread. Restore the grant, retry the same card and verify completion.
+
+Once an intent, version, held finding or publication contains
+`zero_record_search`, the previous image cannot decode that evidence.
+A rollback to it can break inspection, lists and removals. Keep both the
+evidence and the widened constraints. Use a reviewed image that understands
+the new basis for recovery, or fix forward. Migration 0072 alone adds no
+basis to historical rows.
+
 ## Failure and rollback
 
 - Reader timeout, database unavailability, corrupt record, stale freshness,
