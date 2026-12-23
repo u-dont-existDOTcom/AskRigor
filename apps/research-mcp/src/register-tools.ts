@@ -3940,7 +3940,7 @@ function defineResearchOperations(
                 "state returned in this chat, never from another. A client carrying state between requests must verify " +
                 "the signed-in account and conversation match. If that provenance is uncertain, keep the last " +
                 "verified state and report that continuity could not be verified. " +
-                `If this is the first check in this conversation, use this value: ${result.carry_forward}`
+                `If no earlier final check in this conversation returned carry_forward, use this value: ${result.carry_forward}`
               : "\nAn AI in the same signed-in chat uses this value from this chat, never from another. " +
                 "A client carrying state between requests must verify the signed-in account and conversation match. " +
                 "If that provenance is uncertain, keep the last verified state and report that continuity could not be verified. " +

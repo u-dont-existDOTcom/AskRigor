@@ -971,7 +971,7 @@ describe("evidence explorer switch and text fallback", () => {
       "state returned in this chat, never from another. A client carrying state between requests must verify " +
       "the signed-in account and conversation match. If that provenance is uncertain, keep the last " +
       "verified state and report that continuity could not be verified. " +
-      "If this is the first check in this conversation, use this value: ";
+      "If no earlier final check in this conversation returned carry_forward, use this value: ";
     const missing = lines.findIndex(line => line.startsWith(oldHint + "cs2~"));
     if (missing >= 0) lines[missing] = updatedHint + lines[missing]!.slice(oldHint.length);
     return { ...result, content: [{ ...first, text: lines.join("\n") }, ...result.content.slice(1)] };
