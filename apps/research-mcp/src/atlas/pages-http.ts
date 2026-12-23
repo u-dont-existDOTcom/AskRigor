@@ -439,6 +439,7 @@ export function atlasRouteOf(pathname: string, participation = false, researchRe
 export class AtlasSearchIndexCache {
   private kept: { index: AtlasSearchIndex; expiresAt: number } | undefined;
   private pending: Promise<AtlasSearchIndex> | undefined;
+  private dossierGeneration: string | undefined;
   private generation = 0;
 
   constructor(private readonly options: { ttlMs: number; maxBytes: number; now?: () => number }) {}
@@ -449,7 +450,13 @@ export class AtlasSearchIndexCache {
     this.pending = undefined;
   }
 
-  async get(load: () => Promise<AtlasSearchIndex>): Promise<AtlasSearchIndex> {
+  async get(load: () => Promise<AtlasSearchIndex>, dossierGeneration?: string): Promise<AtlasSearchIndex> {
+    // A withdrawal also removes paired findings. Do not join even a pending
+    // load from the previous database generation. clear() fences its reply.
+    if (dossierGeneration !== this.dossierGeneration) {
+      this.clear();
+      this.dossierGeneration = dossierGeneration;
+    }
     const now = (this.options.now ?? Date.now)();
     if (this.kept !== undefined && this.kept.expiresAt > now) return this.kept.index;
     this.kept = undefined;
@@ -1836,10 +1843,10 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
           if (parsed.query !== null && source === undefined) throw new Error("ATLAS_READER_UNAVAILABLE");
           const current = searchPage(query);
           // Dossier changes cross process boundaries, including withdrawal of accompanying cards.
-          // Read both fresh on these searches. An in-flight withdrawal invalidates both sets.
+          // Bind the findings cache to that generation and recheck both results before replying.
           const generation = parsed.query === null ? undefined : await options.dossiers?.generation();
           const results = parsed.query === null ? null : searchAtlasIndex(
-            options.dossiers ? await loadAtlasSearchIndex(source!) : await searchIndex.get(() => loadAtlasSearchIndex(source!)),
+            await searchIndex.get(() => loadAtlasSearchIndex(source!), generation),
             { search: parsed.query, page: current });
           const dossiers = parsed.query === null || !options.dossiers ? undefined :
             await searchPublicDossiers(options.dossiers, { query: parsed.query, offset: (current - 1) * ATLAS_FINDINGS_PER_PAGE,

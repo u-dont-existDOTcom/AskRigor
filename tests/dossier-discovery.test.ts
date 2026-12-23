@@ -5,7 +5,7 @@ import {
 } from "@askrigor/evidence-repository";
 import { searchPublicDossiers, verifyPublicDossier, verifyPublicFinding } from "../apps/research-mcp/src/atlas/dossier-discovery.js";
 import { atlasLookupOutputSchema, atlasLookupToolResult, lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
-import { createAtlasPagesHandler } from "../apps/research-mcp/src/atlas/pages-http.js";
+import { AtlasSearchIndexCache, createAtlasPagesHandler } from "../apps/research-mcp/src/atlas/pages-http.js";
 import { html, renderAtlasTopic } from "../apps/research-mcp/src/atlas/pages.js";
 import { applyPersonClaims } from "../apps/research-mcp/src/atlas/person-claims.js";
 import { personFinding } from "./helpers/atlas-person-fixtures.js";
@@ -202,7 +202,7 @@ describe("public dossier discovery and readback", () => {
 
 const card = { cardNumber: 4136, cardSha256: "a".repeat(64) };
 async function pairedFinding(keep = false) {
-  const { read, requests, publications } = fixture();
+  const { read, requests, publications, source, dossiers, bump } = fixture();
   const [row] = await publications.publish({
     ...card, publishedAt: "2026-12-01T01:02:03Z", revive: false, ...(keep ? { keepNewUnshownFor: "Pending review" } : {}),
     findings: [{ state: "unreviewed", atlasNumber: null, heldBecause: null, findingNumber: 1,
@@ -216,10 +216,49 @@ async function pairedFinding(keep = false) {
         verified_bases: ["full_text_audit"], saved_on: "2026-12-01", askrigor_version: "1.2.3",
       } }],
   });
-  return { input: { ...card, findingNumber: 1, row: row!, origin: expected.origin, fetch: read }, requests };
+  return { input: { ...card, findingNumber: 1, row: row!, origin: expected.origin, fetch: read }, requests, source, dossiers, publications, bump };
 }
 
 describe("paired finding readback", () => {
+  it("shares the findings index across queries only until a paired withdrawal", async () => {
+    const { input, source, publications, dossiers, bump } = await pairedFinding();
+    const reads = vi.spyOn(source, "read");
+    const search = (query: string) => input.fetch(expected.origin + "/atlas/search?q=" + query, {
+      cache: "no-store", credentials: "omit", redirect: "error", headers: { accept: "text/html" },
+    });
+    const number = input.row.publicationNumber;
+    const before = await search(number);
+    expect(before.status).toBe(200);
+    expect(await before.text()).toContain("/atlas/findings/" + number);
+    expect(await (await search("triangles")).text()).toContain("/atlas/findings/" + number);
+    expect(reads).toHaveBeenCalledTimes(1);
+    await publications.withdraw({ reason: "card_set_aside", cardNumbers: [card.cardNumber],
+      withdrawnAt: "2026-12-02T00:00:00Z" });
+    bump();
+    const after = await search(number);
+    expect(after.status).toBe(200);
+    expect(await after.text()).not.toContain("/atlas/findings/" + number);
+    expect(reads).toHaveBeenCalledTimes(2);
+    vi.spyOn(dossiers, "generation").mockRejectedValueOnce(new Error("unavailable"));
+    expect((await search(number)).status).toBe(503);
+    const list = dossiers.listShown;
+    dossiers.listShown = async q => { bump(); return list(q); };
+    expect((await search(number)).status).toBe(503);
+  });
+
+  it("never shares an in-flight load across generations or caches a late old reply", async () => {
+    const cache = new AtlasSearchIndexCache({ ttlMs: 10000, maxBytes: 10000 });
+    const old = { entries: [], bytes: 50 };
+    const fresh = { entries: [], bytes: 25 };
+    let finish!: (index: typeof old) => void;
+    const prior = cache.get(() => new Promise(resolve => { finish = resolve; }), "old");
+    const current = cache.get(async () => fresh, "new");
+    finish(old);
+    expect(await prior).toBe(old);
+    expect(await current).toBe(fresh);
+    expect(await cache.get(async () => old, "new")).toBe(fresh);
+  });
+
   it("checks a released card independently of its dossier's review, sending only the public number", async () => {
     const { input, requests } = await pairedFinding();
     const route = "/atlas/findings/" + input.row.publicationNumber;
