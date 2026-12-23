@@ -508,8 +508,8 @@ export function readerMoves(e: GuidelineEntry,v:ReaderView): ReaderMove[] {
       step===3 ? all.filter(r=>uncertainRow(r) && (canSet(r,"indirect")||isBetter&&canSet(r,"direct")) && mayTakePart(r.p) || isBetter && fixedDirect(r) && canSitOut(r.p)) :
       all.filter(r=>canSet(r,"direct")||canSet(r,"indirect"));
     let what = step===1 ? "A record establishing a direct link for a panel leader, a funder that stands to gain directly, or more than half the members counted for the decision." :
-      step===2 ? (isBetter ? "Records ruling out step 1 and establishing a direct link for a member counted in discussion or decision." : "Records establishing a direct link for a member counted in discussion or decision.") :
-      step===3 ? (isBetter ? "Records showing that no direct link remained among those who took part, and establishing at least one indirect link for a participating member or funder." : "Records establishing an indirect link for a participating member or an indirect benefit for a funder.") :
+      step===2 ? "A direct link for a member counted in discussion or decision, with no established step 1 condition." :
+      step===3 ? "An indirect link for a member counted in discussion or decision or an indirect benefit for a funder, with neither step 1 nor 2 established." :
       step===4 ? "Complete records, no qualifying funder link, and proof that every member with a qualifying link stayed out of both the discussion and the decision; none may be a leader." :
       "Complete records establishing that no member or funder had a qualifying link.";
     // The same link rows and gap owners are used in the facts and in all affected move bullets.

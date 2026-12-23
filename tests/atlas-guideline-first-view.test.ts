@@ -1,3 +1,4 @@
+import { readerRowCompanies } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
 import { describe, expect, it } from "vitest";
 import { readGuidelines } from "../apps/research-mcp/src/atlas/guidelines/catalog.js";
 import { guidelineView } from "../apps/research-mcp/src/atlas/guidelines/view.js";
@@ -202,6 +203,8 @@ it("move descriptions distinguish direct funder gain, unresolved evidence, and e
     const v=guidelineView(e,e.checked);
     const moves=firstMoves(e,v).map(l=>l.text);
     for(const row of moves.filter(s=>s.startsWith("Step 1: A record")))expect(row).toContain("stands to gain directly");
+    for(const row of moves.filter(s=>s.startsWith("Step 2: A direct link")))expect(row).toContain("no established step 1 condition");
+    for(const row of moves.filter(s=>s.startsWith("Step 3: An indirect link")))expect(row).toContain("neither step 1 nor 2 established");
     expect(moves.some(s=>s.startsWith("To establish")&&s.includes("clarify"))).toBe(false);
     const who=firstWho(e,v).map(l=>l.text);
     expect(who.some(s=>s.includes("step 4 (only with complete records and both withdrawals)"))).toBe(false);
@@ -218,5 +221,14 @@ it("list names confirmed versus possible participation from the selected member 
     if(!known)expect(text).toContain("may have participated");
     else if(known===selected.length)expect(text).toMatch(/discussed it|took part/u);
     else expect(text).toContain(known+" confirmed participants; "+(selected.length-known)+" assumed");
+  }
+});
+
+it("every stored nonprofit display name is never shown as a company",()=>{
+  for(const e of readGuidelines()){
+    for(const p of e.people)for(const t of p.ties){
+      const companies=readerRowCompanies(e,[{p,t}]);
+      for(const name of t.readerPayers?.names??[])if(e.readerNonCompanyPayers?.includes(name))expect(companies.nonCompany).toContain(name);
+    }
   }
 });
