@@ -1210,3 +1210,8 @@ it("dates the current K24 grant title rather than attributing it to every award 
   expect(e.sources["lee-nia-k24"]!.page).toContain("current award title, K24AG066998 (checked December 2026");
   for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) expect(page).toContain("current (2026) indexed NIH award title");
 });
+
+it("uses singular agreement for one member with a qualifying personal payment", () => {
+  const e = atStep(2);
+  expect(guidelineView(e, day).headline.text).toContain("One member with qualifying personal payments from health companies counts for this step.");
+});
