@@ -513,3 +513,18 @@ it("closed-fold reader follow-up: assumed timing is not reported as known, and p
       expect(m.basis?.text).toContain("suffice without link assumptions");
   }
 });
+
+it("round 4 item 1: distinguish documented withdrawal from other nonparticipation across entries",()=>{
+  for(const e of readGuidelines()){
+    const step=derive(e,e.checked).step,setting=stepLinks(e,step);
+    for(const p of e.people)for(const t of p.ties){
+      const o=linkOutcome(e,p,t,step,setting);
+      if(o.code.includes(":withdrew-both:")){
+        expect([p.leftDiscussion,p.leftDecision]).toEqual(["yes","yes"]);
+        expect(o.sentence).toContain("stayed out of both discussion and decision");
+      }
+      if(o.code.includes(":participation-unestablished:"))expect([p.leftDiscussion,p.leftDecision]).not.toEqual(["yes","yes"]);
+      expect(o.sentence).not.toContain("Participation is absent or unestablished");
+    }
+  }
+});

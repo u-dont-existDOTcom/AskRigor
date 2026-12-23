@@ -171,9 +171,9 @@ export function linkOutcome(e: GuidelineEntry, p: Member, t: Tie, step: number, 
   const base=reason==="roleRelated"&&assumedDate?"Indirect: this role relates to the advice.":fixedCopy;
   const timing = assumedDate ? "declared-undated" : t.provenance === "guideline declaration" ? "declared" : "outside-record";
   const use = selected ? "used" : level === "unknown" ? "not-placed" : level === "none" ? "not-counted"
-    : !step ? "no-step" : step===1 && level==="direct" && !p.chair && !countedInDecision(p) ? "outside-decision" : !participated(p) && !p.chair ? "not-participating" : "other-link";
+    : !step ? "no-step" : step===1 && level==="direct" && !p.chair && !countedInDecision(p) ? "outside-decision" : !participated(p) && !p.chair ? (recused(p) ? "withdrew-both" : "participation-unestablished") : "other-link";
   const suffix = selected ? "; this link sets the step" : use === "no-step" ? "; no step is established" :
-    use === "outside-decision" ? "; this member did not lead the panel and was not counted in the decision" : use === "not-participating" ? "; participation is absent or unestablished" :
+    use === "outside-decision" ? "; this member did not lead the panel and was not counted in the decision" : use === "withdrew-both" ? "; the member stayed out of both discussion and decision" : use === "participation-unestablished" ? "; the recorded participation does not establish that this member counts" :
     use === "other-link" ? "; it does not set the step" : "";
   const dateSentence = assumedDate ? "; AskRigor counts this undated declaration within reporting years" : "";
   return {code:[reason,use,timing,money(t)].join(":"),level,selected,reason,timing,assumedDate,assumedOverlap:countedByVagueness(t),
