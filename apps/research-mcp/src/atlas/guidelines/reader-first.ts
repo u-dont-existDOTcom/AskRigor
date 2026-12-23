@@ -292,11 +292,11 @@ export function readerMoves(e: GuidelineEntry,v:ReaderView): ReaderMove[] {
       step===4 ? "Complete records, no qualifying funder link, and proof that every member with a qualifying link stayed out of both the discussion and the decision; none may be a leader." :
       "Complete records establishing that no member or funder had a qualifying link.";
     // The same link rows and gap owners are used in the facts and in all affected move bullets.
-    const evidence = rows.length ? " Records to resolve: member blocks "+list(members(rows).map(p=>String(memberBlockNumber(e,p))))+"." : "";
+    const evidence = rows.length ? " Already-recorded links to clarify: numbered member records "+list(members(rows).map(p=>String(memberBlockNumber(e,p))))+"." : "";
     const blocked = step===4 ? rows.filter(r=>tieLevel(r.t)==="unknown" && v.step===3 && !canSet(r,"direct") && canSet(r,"indirect")) : [];
     const block = blocked.length ? " Resolving the "+count(blocked.length,"undetermined link")+" ("+list(blocked.map(r=>r.t.payer))+") alone cannot change the present step 3. "+(blocked.length===1?"It could":"Those links could")+" prevent step 4 if "+(blocked.length===1?"it qualifies and the member":"they qualify and their members")+" did not stay out of both discussion and decision." : "";
     const relevant = gaps.filter(g=>!g.checks?.length || g.checks.some(k=>k==="first"||k==="second") || g.leader&&step===1 || g.funder&&step===1 || g.funderIndirect&&step===3);
-    const owners = "";
+    const owners = rows.length&&relevant.length ? " Other gaps listed above may also matter; these numbered records are not all the evidence needed." : "";
     return {step,rows,...line("What would move it to step "+step+": "+what+evidence+block+owners,[...rows.flatMap(({p,t})=>[...p.refs,...t.refs]),...relevant.flatMap(g=>g.refs)])};
   });
 }

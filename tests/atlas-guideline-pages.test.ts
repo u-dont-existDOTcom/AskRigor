@@ -2124,3 +2124,18 @@ it("the shared step 2 description says an identified vote is not required, inclu
     expect(meaning).toContain("The scale can count a member who joined the discussion even when the record does not identify the member");
   }
 });
+
+
+it("does not present the known member records as all evidence needed for an open step",()=>{
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked);
+    for(const move of readerMoves(e,v)) if(move.rows.length){
+      expect(move.text).toContain("Already-recorded links to clarify");
+      if((e.recordGaps??[]).some(g=>!g.checks?.length||g.checks.some(k=>k==="first"||k==="second")||g.leader&&move.step===1||g.funder&&move.step===1||g.funderIndirect&&move.step===3))
+        expect(move.text).toContain("Other gaps listed above may also matter");
+    }
+  }
+  const polyp=readGuidelines().find(e=>e.slug.startsWith("esge-"))!;
+  const first=readerMoves(polyp,guidelineView(polyp,polyp.checked)).find(m=>m.step===1)!;
+  expect(first.text).toContain("not all the evidence needed");
+});
