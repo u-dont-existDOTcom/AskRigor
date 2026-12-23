@@ -19,7 +19,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-async function session(surface: "/mcp" | "/mcp/claude" = "/mcp") {
+async function session(surface: "/mcp" | "/mcp/claude" | "/mcp/gemini" = "/mcp") {
   vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", "synthetic-replay-test-signature-0123456789");
   const service = new ResearchContributorAccessService({
     store: new InMemoryResearchContributorAccessStore(),
@@ -33,6 +33,7 @@ async function session(surface: "/mcp" | "/mcp/claude" = "/mcp") {
   const handlers = new Map<string, Handler>();
   const options = {
     researchContributorAccessService: service, researchAccessRequired: true, findingsLibrary: false, mcpSurface: surface,
+    geminiFinalCheckEnabled: surface === "/mcp/gemini",
     followUpSignals: { record }, lessonSubmission: lesson,
     secondReader: { enabled: false, readAnswer: async () => ({ status: "skipped", reason: "fixture" }) },
     meaningJudge: { enabled: false, judge: async () => { throw Error("no inference"); } },
@@ -76,6 +77,27 @@ describe("Learning from follow-ups", () => {
     await finalize(SIGNAL);
     expect(record).toHaveBeenCalledTimes(1);
     expect(lesson).not.toHaveBeenCalled();
+  });
+
+  it("counts nothing on the Gemini final-check route even when learning is enabled", async () => {
+    const { service, key, record, lesson, call } = await session("/mcp/gemini");
+    await service.setConversationLearning(key, true);
+    expect(await service.conversationLearningEnabled(key)).toBe(true);
+    const opened = await call("load_protocol", { protocol: "hrp", section: "index" });
+    const run = opened.structuredContent?.run;
+    const receipt = opened.structuredContent?.gemini_receipt;
+    expect(run).toMatch(/^ar-gr1\./u);
+    expect(receipt).toEqual(expect.any(String));
+    const input = { run, receipts: [receipt], sections: [], key_sources: [], answer_draft: "A synthetic answer." };
+    for (const args of [input, { ...input, later_inputs: { follow_up: { ...SIGNAL, candidate: FOLLOW_UP_EXAMPLE } } }]) {
+      // The second call also probes the registered handler directly: the compact
+      // public input schema does not expose later_inputs.
+      const result = await call("finalize_research", args);
+      expect(result.isError).not.toBe(true);
+      expect(result.structuredContent).toMatchObject({ status: "passed", relay: expect.any(String) });
+      expect(record).not.toHaveBeenCalled();
+      expect(lesson).not.toHaveBeenCalled();
+    }
   });
 
   it("saves an exceptional screened idea on Balanced and Personalized, and honors a stricter slider immediately", async () => {

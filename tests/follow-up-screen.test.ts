@@ -1,5 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { FOLLOW_UP_EXAMPLE, screenFollowUpLesson } from "../apps/research-mcp/src/lessons/follow-up-screen.js";
+
+import * as privateScreen from "../apps/research-mcp/src/lessons/privacy-screen.js";
 
 describe("screening an automatic suggestion for private review", () => {
   it("accepts the caller example and a novel check in a different setting", () => {
@@ -24,6 +26,23 @@ describe("screening an automatic suggestion for private review", () => {
       "Skip when the question concerns only how long the watch lasted."],
   ])("keeps common method wording for a rare observation (%s)", (lesson, example, skip) => {
     expect(screenFollowUpLesson({ lesson, example, skip })).toEqual({ lesson, example, skip });
+  });
+
+  it("honors a private-text refusal even for an otherwise admitted sentence", () => {
+    // The current English allowlist already excludes the real private-text triggers.
+    // Isolate the independent screen so a future change cannot silently bypass it.
+    const proposal = { ...FOLLOW_UP_EXAMPLE };
+    const actualScreen = privateScreen.screenPrivateText;
+    expect(actualScreen(proposal.lesson)).toBeUndefined();
+    expect(screenFollowUpLesson(proposal)).toEqual(proposal);
+    const screen = vi.spyOn(privateScreen, "screenPrivateText").mockImplementation(text =>
+      text === proposal.lesson ? "personal_narrative" : actualScreen(text));
+    try {
+      expect(screenFollowUpLesson(proposal)).toBeUndefined();
+      expect(screen).toHaveBeenCalledWith(proposal.lesson);
+    } finally {
+      screen.mockRestore();
+    }
   });
 
   it("requires all three fields, with no room for a transcript or metadata", () => {

@@ -508,7 +508,7 @@ async function verify(
     // the owner's standing instruction for the owner's own login, at activated_at; a write that changes activated_at
     // without it (an image from before 0031) clears both, and only the two named ways are admitted.
     await verifyNoticeAcceptance({ admin, restricted, store, adminUrl, checks });
-    await verifyConversationLearning({ admin, restricted, maintainer, store, service, checks });
+    await verifyConversationLearning({ admin, restricted, maintainer, readerUrl, store, service, checks });
     await verifyCallRecord({ admin, restricted, checks });
     await verifyResearchErrorLog({ admin, restricted, checks });
     await verifyFullCallLogs({ admin, restricted, maintainer, checks, accessUrl });
@@ -1369,11 +1369,12 @@ async function verifyConversationLearning(context: {
   admin: Pool;
   restricted: Pool;
   maintainer: Pool;
+  readerUrl: string;
   store: PostgresResearchContributorAccessStore;
   service: ResearchContributorAccessService;
   checks: string[];
 }): Promise<void> {
-  const { admin, restricted, maintainer, store, service, checks } = context;
+  const { admin, restricted, maintainer, readerUrl, store, service, checks } = context;
   const subject = "auth0|synthetic-postgres-conversation-learning";
   const key = service.accountKeyForSubject(subject);
   const signals = store.followUpSignalStore();
@@ -1398,6 +1399,17 @@ async function verifyConversationLearning(context: {
     "LEARNING_PERSONALIZED_FAILED");
   assert(isDeepStrictEqual((await maintainer.query(`SELECT observations FROM ${lessons}`)).rows,
     [{ observations: "3" }]), "LEARNING_LESSONS_INCORRECT");
+  const reader = new Pool({ connectionString: readerUrl, max: 1 });
+  try {
+    assert((await reader.query("SELECT current_user")).rows[0]?.current_user === "askrigor_reader",
+      "LEARNING_PUBLIC_READER_ROLE_INCORRECT");
+    for (const name of [table, lessons]) {
+      await expectPermissionDenied(() => reader.query(`SELECT * FROM ${name}`));
+    }
+  } finally {
+    await reader.end();
+  }
+  checks.push("learning_tables_not_readable_by_public_reader");
   await expectPermissionDenied(() => restricted.query(`DELETE FROM ${lessons}`));
   await expectPermissionDenied(() => restricted.query(`UPDATE ${lessons} SET lesson = 'changed'`));
   await admin.query(`DELETE FROM ${lessons} WHERE gap = 1 AND effect = 1`);
