@@ -466,6 +466,8 @@ export class FindingsSaveService {
         record,
         fingerprint: findingsCardFingerprint(input.findings_card),
         ...(context.deferToDossier ? { paired: true as const } : {}),
+        ...(context.deferToDossier && this.options.publisher?.withdrawReplaced
+          ? { withdrawReplaced: this.options.publisher.withdrawReplaced.bind(this.options.publisher) } : {}),
         receiptSha256: createHash("sha256").update(input.finalization_receipt, "utf8").digest("hex"),
         thread: findingsThreadKey(secret, input.contributor, target),
         question: findingsQuestionKey(input.findings_card.question),
@@ -480,9 +482,6 @@ export class FindingsSaveService {
         const omitted = input.findings_card.findings.flatMap((_, i) => stored.kept.includes(i) ? [] : [i + 1]);
         try { context.onOmitted?.(publicFindingsCardId(queued.issueNumber), omitted); }
         catch { /* Reporting can never undo a confirmed save. */ }
-      }
-      if (context.deferToDossier && queued.replacedCards.length > 0) {
-        await this.options.publisher?.withdrawReplaced?.(queued.replacedCards);
       }
       if (context.deferToDossier && (queued.kind === "created" || queued.ownExistingCard)) {
         const safety = safetyClaimPlaces === undefined ? undefined

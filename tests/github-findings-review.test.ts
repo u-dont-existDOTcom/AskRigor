@@ -29,8 +29,9 @@ const SECRET = "github-findings-review-test-secret-0123456789";
 const NOW = new Date("2026-11-04T09:00:00.000Z");
 const tokenProvider = { getToken: async () => "findings-token-fixture" };
 
-function library(github: FakeGitHub) {
+function library(github: FakeGitHub, withdrawReplaced?: (cards: number[]) => Promise<void>) {
   return new FindingsSaveService({
+    ...(withdrawReplaced ? { publisher: { accountPublishes: () => false, afterSave: async () => {}, withdrawReplaced } } : {}),
     receiptSecret: () => SECRET,
     limiter: { consume: () => ({ allowed: true }), lastBlockingReason: () => "hourly_limit" },
     queue: new GitHubFindingsQueue({ tokenProvider, fetch: github.fetch, repository: DEFAULT_FINDINGS_REPOSITORY }),
@@ -70,11 +71,12 @@ describe("a findings card bound to a research dossier", () => {
   const changed = { ...LOW_DOSE_CARD, findings: [{ ...LOW_DOSE_CARD.findings[0]!, certainty: "moderate" }] };
 
   function submit(github: FakeGitHub, contributor: string, options: {
+    withdrawReplaced?: (cards: number[]) => Promise<void>;
     paired?: boolean; standalone?: boolean; receipts?: number; card?: object; onPairedCard?: (sha: string) => void; onPairedCardPrepared?: (binding: PendingPairedCard) => void;
   } = {}) {
     const card = options.card ?? LOW_DOSE_CARD;
     const paired = options.paired !== false;
-    return library(github).save({
+    return library(github, options.withdrawReplaced).save({
       findings_card: card, contributor,
       finalization_receipt: issueResearchReceipt("finalization", {
         status: "ready", target: "a".repeat(12), findings: findingsCardDigest(findingsCardSchema.parse(card)),
@@ -148,6 +150,34 @@ describe("a findings card bound to a research dossier", () => {
     const comments = github.comments.get(42) ?? [];
     github.comments.set(42, [...comments, { id: 999, body: "Synthetic comment" }]);
     expect(await inbox.findPendingPairedCard(binding)).toBeUndefined();
+  });
+
+  it("keeps the paired save and retries withdrawal of the old card across queue instances", async () => {
+    const github = new FakeGitHub();
+    await submit(github, first);
+    const attempts: number[][] = [];
+    const bound: string[] = [];
+    const correction = {
+      card: changed,
+      onPairedCard: (sha: string) => { bound.push(sha); },
+      withdrawReplaced: async (cards: number[]) => {
+        attempts.push(cards);
+        if (attempts.length === 1) throw new Error("temporary withdrawal failure");
+      },
+    };
+    const saved = { status: "saved", card_id: "ARF-0043" };
+    const correctedDigest = findingsCardDigest(findingsCardSchema.parse(changed));
+    expect(await submit(github, first, correction)).toMatchObject(saved);
+    expect(bound).toEqual([correctedDigest]);
+    expect(attempts).toEqual([[42]]);
+    expect(github.issue(42).state).toBe("open");
+    expect(await submit(github, first, correction)).toMatchObject({ ...saved, replaced_count: 1 });
+    expect(attempts).toEqual([[42], [42]]);
+    expect(bound).toEqual([correctedDigest, correctedDigest]);
+    expect(github.issue(42).state).toBe("closed");
+    expect(await submit(github, first, correction)).toMatchObject(saved);
+    expect(attempts).toHaveLength(2);
+    expect(github.issues).toHaveLength(2);
   });
 
   it("deduplicates a retry across queue instances by exact thread and digest, keeping later saves separate", async () => {

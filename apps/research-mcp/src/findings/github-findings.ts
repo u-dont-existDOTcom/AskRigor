@@ -46,6 +46,8 @@ export interface GitHubFindingsSubmission {
   fingerprint: string;
   /** Keep this save with its own dossier. Never turn another thread's save into a later occurrence of it. */
   paired?: true;
+  /** After committing the new pair, withdraw each older card before closing its retry record. */
+  withdrawReplaced?: (cards: number[]) => Promise<void>;
   /** sha256 of the finalization receipt the save came with. */
   receiptSha256: string;
   /** The research thread's keyed hash (findingsThreadKey). */
@@ -340,10 +342,13 @@ export class GitHubFindingsQueue {
         (earlier.metadata.paired_card_sha256 !== undefined) !== (input.paired === true) ||
         earlier.number === saved.issueNumber) continue;
       try {
+        // A retry lists open cards again, even in a new process. If withdrawal fails,
+        // leave this card open and untouched so the next identical save retries it.
+        if (input.paired) await input.withdrawReplaced?.([earlier.number]);
         await this.replace(earlier, saved.issueNumber);
         replacedCards.push(earlier.number);
       } catch {
-        // The new card is saved; an earlier one left open is the owner's to close.
+        // Neither withdrawal nor GitHub cleanup can undo the new save.
       }
     }
     replacedCards.sort((left, right) => left - right);
