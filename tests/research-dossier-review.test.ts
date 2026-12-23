@@ -491,6 +491,24 @@ describe("rechecking a verified false positive", () => {
     expect(readings).toBe(3);
     expect(store.snapshot()).toHaveLength(1);
   });
+  it.each([
+    ["https://www.youtube.com/watch?v=abcdefghijk", "youtube_reference"],
+    ["A YouTube video described the method", "youtube_reference"],
+    ["[method](https://www.youtube.com/watch?v=abcdefghijk)", "youtube_reference"],
+    ["https://www.youtube.com/shorts/abcdefghijk", "unsafe_url"],
+    ["https://www.youtube.com/watch?v=abcdefghijk&list=example", "unsafe_url"],
+    ["https://www.youtube.com/channel/example", "unsafe_url"],
+    ["I watched a YouTube video about this treatment", "personal_narrative"],
+    ["https://youtu.be/abcdefghijk contact@example.org", "direct_identifier"],
+  ])("keeps the first diagnostic and makes the refusal final for %s", async (text, rule) => {
+    const store = new InMemoryResearchDossierStore();
+    const value = edited((d) => { d.open_trails = [text]; });
+    const outcome = await saveResearchDossier(store, request({}, value));
+    expect(outcome?.disposition.problems).toContainEqual({ path: "open_trails[0]", rule });
+    expect(outcome?.note).toContain("A YouTube refusal is final for this research");
+    expect(outcome?.note).not.toContain("verified false positive");
+    expect(store.snapshot()).toEqual([]);
+  });
   it("keeps YouTube exclusions final even alongside a privacy flag", async () => {
     const value = edited((d) => { d.open_trails = ["My family", "https://youtu.be/abcdefghijk"]; });
     const outcome = await saveResearchDossier(new InMemoryResearchDossierStore(), request({}, value));

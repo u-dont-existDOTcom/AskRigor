@@ -33,11 +33,17 @@ export function dossierPrivacyRule(text: string, reviewStudyKinship = false): Do
   // a DOI is still read.
   const numbers = withoutResearchIdentifierDigits(value);
   return screenFindingsText(withoutResearchIdentifiers(value, "SOURCE")) ??
-    (holdsYouTubeReference(value) || /youtu\.?be/iu.test(value) ? "youtube_reference"
+    (dossierHasYouTubeReference(value) ? "youtube_reference"
     : PHONE.test(numbers) || CONTACT.some((pattern) => pattern.test(value)) ? "contact_details"
     : UNSCREENED_SCRIPT.test(value) ? "unscreened_script"
     : mixesScripts(value) ? "mixed_script"
     : identityRule(plain) ?? lexicalRule(plain, reviewStudyKinship));
+}
+
+/** Independent of which privacy diagnostic wins for a field. */
+export function dossierHasYouTubeReference(text: string): boolean {
+  const value = folded(text);
+  return holdsYouTubeReference(value) || /youtu\.?be/iu.test(value);
 }
 
 /** The rules the dossier's privacy screen refuses a text by: the findings card's screen's, then its own. */

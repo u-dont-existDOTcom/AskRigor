@@ -15,7 +15,7 @@ import { forumThreadDigest, publishedThreadOf } from "../forum-thread-links.js";
 import { discoveryQueryDigest, verifyResearchReceipt } from "../research-receipts.js";
 import { FINDING_CERTAINTIES, heldFindingsFromReceipt, holdsYouTubeReference } from "./card.js";
 import type { ResearchDossierDisposition } from "./dossier-disposition.js";
-import { DOSSIER_PRIVACY_PROBLEMS, dossierPrivacyRule, type DossierPrivacyRule } from "./dossier-privacy.js";
+import { DOSSIER_PRIVACY_PROBLEMS, dossierHasYouTubeReference, dossierPrivacyRule, type DossierPrivacyRule } from "./dossier-privacy.js";
 import {
   DOSSIER_PRIVACY_REFUSALS, type DossierPrivacyReader, type DossierPrivacyReading, type DossierText,
 } from "./dossier-privacy-reading.js";
@@ -720,6 +720,10 @@ export function checkResearchDossier(
     if (ids.get(id) !== "finding") problem(`value.adds[${index}]`, "unknown_reference");
   });
 
+  // Inspect original fields, including identifiers and links, before normalizing operands or
+  // splitting slugs. Keep a more specific diagnostic even when the YouTube exclusion also applies.
+  const youtubePaths = new Set(dossierTexts(input, "", false, true, true)
+    .filter(([, text]) => dossierHasYouTubeReference(text)).map(([path]) => path));
   // Every supplied text, the topic key and the ids included, through the dossier's privacy screen; identifiers are
   // papers the receipts named, and thread links are checked against their reads and never stored.
   for (const [path, value] of dossierTexts(input)) {
@@ -735,9 +739,12 @@ export function checkResearchDossier(
     const rule = dossierPrivacyRule(screened, reviewedDescriptions.has(path));
     if (rule !== undefined) problem(path, rule);
   }
+  for (const path of youtubePaths) {
+    if (!problems.some((problem) => problem.path === path)) problem(path, "youtube_reference");
+  }
   // Decide from all problems, before the response is shortened. Only the YouTube exclusion applies
   // to the whole research run. A fresh submission must still pass every check.
-  const final = problems.some(({ rule }) => rule === "youtube_reference" || rule === "youtube_comment_material" ||
+  const final = youtubePaths.size > 0 || problems.some(({ rule }) => rule === "youtube_reference" || rule === "youtube_comment_material" ||
     rule === "held_card_finding");
   return problems.length > 0 ? { problems, final }
     : { problems, final, checked: { input, studies, searches, communities: [...communities].sort(), threadsRead: threadsRead.size } };
@@ -751,13 +758,13 @@ const NOT_TEXT_KEYS: ReadonlySet<string> = new Set([
 const SLUG_KEYS: ReadonlySet<string> = new Set(["id", "study", "rests_on", "adds", "search", "key", "related",
   "population_key"]);
 
-function dossierTexts(value: unknown, path = "", slug = false, idsToo = true): Array<[string, string]> {
-  if (typeof value === "string") return [[path, slug ? value.replace(/[-_.]+/gu, " ") : value]];
-  if (Array.isArray(value)) return value.flatMap((item, index) => dossierTexts(item, `${path}[${index}]`, slug, idsToo));
+function dossierTexts(value: unknown, path = "", slug = false, idsToo = true, raw = false): Array<[string, string]> {
+  if (typeof value === "string") return [[path, !raw && slug ? value.replace(/[-_.]+/gu, " ") : value]];
+  if (Array.isArray(value)) return value.flatMap((item, index) => dossierTexts(item, `${path}[${index}]`, slug, idsToo, raw));
   if (value === null || typeof value !== "object") return [];
   return Object.entries(value).flatMap(([key, item]) =>
-    NOT_TEXT_KEYS.has(key) || (!idsToo && SLUG_KEYS.has(key) && key !== "key") ? []
-      : dossierTexts(item, path === "" ? key : `${path}.${key}`, SLUG_KEYS.has(key), idsToo));
+    (!raw && NOT_TEXT_KEYS.has(key)) || (!idsToo && SLUG_KEYS.has(key) && key !== "key") ? []
+      : dossierTexts(item, path === "" ? key : `${path}.${key}`, SLUG_KEYS.has(key), idsToo, raw));
 }
 
 /** The dossier's text fields as the privacy reading reads them: the screen's, its ids and references left out. */
