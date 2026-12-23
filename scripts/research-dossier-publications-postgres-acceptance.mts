@@ -376,6 +376,45 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
       reason: "End of fixture", at: AT });
     checks.push("only_the_designated_owners_exact_current_dossier_publishes_under_explicit_review");
 
+    // Each event gets its own shown, accepted owner copy. Exercise the private and public sides independently.
+    for (const event of ["withdrawn", "rejected", "erased", "revoked"] as const) {
+      const label = "explicit-" + event;
+      const actor = await account(label);
+      await admin.query(`INSERT INTO ${SCHEMA}.research_dossier_owner_accounts VALUES ($1)`, [actor.accountKey]);
+      const versionId = await save(actor.accountKey, label, label, null, p => { p.topic.key = label; });
+      const input = await copy(actor.accountKey, versionId);
+      const publishedOwner = await publisher.publishOwn(input, digest(savedPayloads.get(versionId)));
+      assert(publishedOwner.outcome === "published" && publishedOwner.state === "shown", "OWNER_START_" + event);
+      const publicNumber = publishedOwner.publicNumber;
+      const readPage = () => pages.listShown({ publicNumbers: [publicNumber], limit: 1 });
+      const before = await readPage();
+      assert(before.length === 1 && before[0]!.accepted, "OWNER_NOT_ACCEPTED_" + event);
+      if (event === "revoked") {
+        await service.revoke(actor.subject);
+      } else if (event === "erased") {
+        assert(await eraser.eraseThread({ threadKey: hex("thread:" + label), at: AT }) === 1, "OWNER_ERASE_FAILED");
+      } else {
+        await admin.query(`INSERT INTO ${SCHEMA}.research_dossier_events (version_id, event, reason, happened_at)
+          VALUES ($1, $2, NULL, $3)`, [versionId, event, AT]);
+      }
+      const after = await readPage();
+      const row = (await review.inspect(publicNumber))[0];
+      assert(after.length === 1 && after[0]!.accepted && row?.state === "shown" && row.accepted &&
+        stableJson(after[0]!.payload) === stableJson(before[0]!.payload), "OWNER_PUBLIC_COPY_CHANGED_" + event);
+      if (event === "erased" || event === "revoked") {
+        assert(Object.keys(row.origin).length === 0, "OWNER_ORIGIN_KEPT_" + event);
+      }
+      if (event === "revoked") {
+        const link = await admin.query(`SELECT version_id FROM ${SCHEMA}.research_dossier_public_versions
+          WHERE public_number = $1`, [publicNumber]);
+        assert(row.dossierNumber === null && link.rowCount === 1 && link.rows[0].version_id === null,
+          "OWNER_REVOKED_LINK_KEPT");
+      }
+      await review.decide({ publicNumber, versionNumber: 1, decision: "take_down", reason: "End of fixture", at: AT });
+      assert((await readPage()).length === 0, "OWNER_SEPARATE_TAKEDOWN_FAILED_" + event);
+      checks.push("accepted_owner_copy_stays_shown_after_private_" + event);
+    }
+
     // Here only, v6 stands in for the notice v7 that the release would add.
     await admin.query(`INSERT INTO ${SCHEMA}.research_dossier_public_notices (notice_version, added_at) VALUES ($1, $2)`,
       [RESEARCH_USE_NOTICE_VERSION, AT]);
