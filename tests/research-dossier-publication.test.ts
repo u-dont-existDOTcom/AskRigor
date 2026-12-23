@@ -244,6 +244,10 @@ describe("a saved dossier's public copy (332a: the researching AI's own judgemen
     expect(shown).toMatchObject({ status: "inspected", sha256: digest, preview: { question: stored.payload!.question } });
     expect(JSON.stringify(shown)).not.toContain(versionId);
     expect(JSON.stringify(shown)).not.toContain("askrigor_build");
+    // The digest identifies the preview. Only a separate review decision authorizes its publication.
+    expect(await ownerDossierAction(store, ACCOUNT, "publish_own_dossier", { ...choose, sha256: digest })).toBeUndefined();
+    expect(writes).toBe(0);
+    expect(publications.snapshot()).toEqual([]);
     const commit = { ...choose, sha256: digest, decision: "publish_reviewed" as const };
     for (const item of [choose, { ...commit, version: 2 }, { ...commit, sha256: "a".repeat(64) }]) {
       expect(await ownerDossierAction(store, ACCOUNT, "publish_own_dossier", item)).toBeUndefined();
