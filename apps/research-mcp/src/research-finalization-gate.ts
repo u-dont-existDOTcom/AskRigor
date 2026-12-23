@@ -5677,7 +5677,7 @@ export function finalizeResearch(
     },
     sources: { validated: validatedSources, lead_only: leadSources },
     answer_checked: draft !== undefined,
-    ...(passed && input.answer_draft !== undefined ? { checked_answer: input.answer_draft } : {}),
+    ...(passed && draft && input.answer_draft !== undefined ? { checked_answer: input.answer_draft } : {}),
     ...(secondReading === undefined ? {} : { second_reading: secondReading }),
     findings_card: findingsCard,
     // Owner answer 310a: the caller made the AI readings, and what the call declared for the rule checks.
@@ -5697,7 +5697,9 @@ export function finalizeResearch(
   };
   output.round = { number: checkRound.round, limit: CHECK_ROUND_LIMIT };
   if (passed) {
-    if (draft !== undefined) {
+    // parseFinalizeResearchInput rejects a missing or blank draft before any check can pass.
+    // Keep the closing line and checked_answer under the same nonblank condition as the panel verdict.
+    if (draft) {
       output.check_line = (status === "ready" ? CHECK_LINE : LIMITED_CHECK_LINE) +
         (callerReads ? CALLER_READINGS_CHECK_LINE : "");
     }
