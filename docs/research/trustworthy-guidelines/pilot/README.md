@@ -62,7 +62,7 @@ Reporting years for this recommendation: Each form asked about current ties and 
 
 **Step 1 · Direct link involving a leader, a funder or a majority**
 
-One panel leader received a personal payment from a health company linked to this advice. Of the 20 members counted in the decision, 11 had a direct link to a company or study. Known related personal payment records from health companies: 13 people; 12 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles: 1 person. Counting people with both just once gives 12 distinct people with direct links. 11 of those people are counted in the assumed decision group; a leader’s direct link can set step 1 whether or not that leader is in this group.
+One panel leader received a personal payment from a health company linked to this advice. Of the 20 members counted in the decision, 11 had a direct link to a company or study. Known related personal payment records from health companies: 13 people; 12 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting people with both just once gives 12 distinct people with direct links. 11 of those people are counted in the assumed decision group; a leader’s direct link can set step 1 whether or not that leader is in this group.
 
 For the scale calculation only, AskRigor includes 20 of the 21 listed members in the assumed decision group; this is not a count of votes.
 
@@ -118,7 +118,7 @@ Reporting years for this recommendation: The May 2021 forms ask about ties at th
 
 **Step 2 · Direct link involving a panel member**
 
-4 members with qualifying personal payments from health companies count for this step. The record shows that 3 took part in the decision. Known related personal payment records from health companies: 6 people; 5 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles: 0 people. Counting people with both just once gives 5 distinct people with direct links. 4 of those people count for this step: they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.
+4 members with qualifying personal payments from health companies count for this step. The record shows that 3 took part in the decision. Known related personal payment records from health companies: 6 people; 5 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Counting people with both just once gives 5 distinct people with direct links. 4 of those people count for this step: they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.
 
 For the scale calculation only, AskRigor includes 21 of the 22 listed members in the assumed decision group; this is not a count of votes.
 
@@ -190,7 +190,7 @@ Reporting years for this recommendation: The archived summaries do not say when 
 
 **Step 3 · Indirect link to the recommendation**
 
-One panel member has an indirect research link. The record does not show whether the member joined the discussion or the decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles: 0 people. Counting people with both just once gives 0 distinct people with direct links. Indirect links: 1 person; 1 count for this step because they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.
+One panel member has an indirect research link. The record does not show whether the member joined the discussion or the decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Indirect links: 1 person; 1 count for this step because they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.
 
 For the scale calculation only, AskRigor includes 22 of the 22 listed members in the assumed decision group; this is not a count of votes.
 
@@ -228,7 +228,7 @@ Reporting years for this recommendation: Members were asked for forms when they 
 
 **Step 3 · Indirect link to the recommendation**
 
-One panel member has an indirect research link. The member joined the discussion. The record does not identify the member’s vote. Known related personal payment records from health companies: 2 people; 0 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles: 0 people. Counting people with both just once gives 0 distinct people with direct links. Indirect links: 1 person; 1 count for this step because they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.
+One panel member has an indirect research link. The member joined the discussion. The record does not identify the member’s vote. Known related personal payment records from health companies: 2 people; 0 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Indirect links: 1 person; 1 count for this step because they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.
 
 For the scale calculation only, AskRigor includes 23 of the 23 listed members in the assumed decision group; this is not a count of votes.
 
@@ -264,7 +264,7 @@ Reporting years for this recommendation: Members reported ties from the 12 month
 
 **Step 2 · Direct link involving a panel member**
 
-NICE required one member with a direct link to a study to withdraw from the decision. The record does not show whether the member left the discussion. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles: 1 person. Counting people with both just once gives 1 distinct person with direct links. 1 of those people count for this step: they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.
+NICE required one member with a direct link to a study to withdraw from the decision. The record does not show whether the member left the discussion. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting people with both just once gives 1 distinct person with direct links. 1 of those people count for this step: they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.
 
 For the scale calculation only, AskRigor includes 14 of the 15 listed members in the assumed decision group; this is not a count of votes.
 
@@ -304,7 +304,7 @@ Reporting years for this recommendation: Members reported ties from the 12 month
 
 **Step 2 · Direct link involving a panel member**
 
-One member has a direct link to a study the panel used. The record does not show whether the member stepped aside from the final decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles: 1 person. Counting people with both just once gives 1 distinct person with direct links. 1 of those people count for this step: they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.
+One member has a direct link to a study the panel used. The record does not show whether the member stepped aside from the final decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting people with both just once gives 1 distinct person with direct links. 1 of those people count for this step: they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.
 
 For the scale calculation only, AskRigor includes 21 of the 21 listed members in the assumed decision group; this is not a count of votes.
 
@@ -380,7 +380,7 @@ Reporting years for this recommendation: The forms asked about the 36 months bef
 
 **Step 3 · Indirect link to the recommendation**
 
-One panel member has an indirect link to the subject of the advice. The record does not show whether the member joined the discussion or the decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles: 0 people. Counting people with both just once gives 0 distinct people with direct links. Indirect links: 1 person; 1 count for this step because they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.
+One panel member has an indirect link to the subject of the advice. The record does not show whether the member joined the discussion or the decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Indirect links: 1 person; 1 count for this step because they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.
 
 For the scale calculation only, AskRigor includes 18 of the 18 listed members in the assumed decision group; this is not a count of votes.
 
@@ -464,7 +464,7 @@ Reporting years for this recommendation: WHO’s standard form asks about pay an
 
 **Step 2 · Direct link involving a panel member**
 
-One member with a direct link to a study stepped aside from the decision. The record does not show whether the member left the discussion. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles: 1 person. Counting people with both just once gives 1 distinct person with direct links. 1 of those people count for this step: they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.
+One member with a direct link to a study stepped aside from the decision. The record does not show whether the member left the discussion. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting people with both just once gives 1 distinct person with direct links. 1 of those people count for this step: they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.
 
 For the scale calculation only, AskRigor includes 12 of the 13 listed members in the assumed decision group; this is not a count of votes.
 

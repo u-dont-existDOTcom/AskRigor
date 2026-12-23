@@ -795,11 +795,13 @@ describe("the words and payment lists readers see", () => {
       else expect(group, entry.slug).toBeUndefined();
       if (v.step === 0 || v.step === 5) continue;
       const paymentClause = `Known related personal payment records from health companies: ${related} ${related === 1 ? "person" : "people"}; ${paid} meet the direct payment rule`;
-      const directClause = `Qualifying study roles: ${studied} ${studied === 1 ? "person" : "people"}. Counting people with both just once gives ${direct.length} distinct ${direct.length === 1 ? "person" : "people"} with direct links.`;
+      const directClause = `Qualifying study roles established in the records checked: ${studied} ${studied === 1 ? "person" : "people"}.` +
+        (direct.length ? ` Counting people with both just once gives ${direct.length} distinct ${direct.length === 1 ? "person" : "people"} with direct links.` : "");
       const usedClause = v.step === 1 ? `${counted} of those people are counted in the assumed decision group` : v.step === 2 ? `${involved} of those people count for this step` : "";
       for (const page of [v.headline.text, textOf(renderGuideline(entry, day, false)), textOf(renderGuidelineList([entry], new URLSearchParams(), day, new Set())), renderPreviews([entry]).get("README.md")!, textOf(renderMarkdown(entry))]) {
         expect(page, entry.slug).toContain(paymentClause);
         expect(page, entry.slug).toContain(directClause);
+        if (!direct.length) expect(page, entry.slug).not.toContain("Counting people with both just once gives 0");
         if (usedClause) expect(page, entry.slug).toContain(usedClause);
       }
     }

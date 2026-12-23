@@ -493,7 +493,8 @@ function stepEvidence(e: GuidelineEntry, step: number) {
   const directPayments = distinctPeople(directRows.filter(({ tie }) => tie.kind === "personal"));
   const studyPeople = distinctPeople(directRows.filter(({ tie }) => tie.kind === "study"));
   const personCount = (n: number) => `${n} ${n === 1 ? "person" : "people"}`;
-  const join = `Known related personal payment records from health companies: ${personCount(distinctPeople(related).length)}; ${directPayments.length} meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles: ${personCount(studyPeople.length)}. Counting people with both just once gives ${directPeople.length} distinct ${directPeople.length === 1 ? "person" : "people"} with direct links.`;
+  const join = `Known related personal payment records from health companies: ${personCount(distinctPeople(related).length)}; ${directPayments.length} meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles established in the records checked: ${personCount(studyPeople.length)}.` +
+    (directPeople.length ? ` Counting people with both just once gives ${directPeople.length} distinct ${directPeople.length === 1 ? "person" : "people"} with direct links.` : "");
   const used = step === 1 ? ` ${directPeople.filter(countedInDecision).length} of those people are counted in the assumed decision group; a leader’s direct link can set step 1 whether or not that leader is in this group.`
     : step === 2 ? ` ${n} of those people count for this step: they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.`
     : step === 3 ? ` Indirect links: ${personCount(members.length)}; ${n} count for this step because they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.`
