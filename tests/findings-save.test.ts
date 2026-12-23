@@ -1048,6 +1048,30 @@ describe("finalize_research, save_research_findings and the findings library", (
         expect(resultText(checked)).not.toContain(reminder);
       });
 
+    it.each(["inspect_own_dossier", "publish_own_dossier"] as const)(
+      "blocks %s before a dossier read for a reviewer outside the developer list", async action => {
+        const service = await accessService();
+        const key = service.accountKeyForSubject(subject);
+        vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", "");
+        const inspectOwn = vi.fn(async () => null);
+        const publishOwn = vi.fn();
+        const manage = connectorTool("manage_research_access", { ...available, mcpSurface: "/mcp",
+          researchContributorAccessService: service, allowedReviewerSubjects: new Set([subject]),
+          ownerDossiers: { inspectOwn, publishOwn, conflictCandidates: vi.fn() } });
+        const ownerDossier = { number: "ARD-0042", version: 1, ...(action === "publish_own_dossier"
+          ? { sha256: "a".repeat(64), decision: "publish_reviewed" } : {}) };
+        const call = { action, later_inputs: { ownerDossier } };
+        const denied = await manage(call, subject, scopes);
+        expect(denied.isError).toBe(true);
+        expect(inspectOwn).not.toHaveBeenCalled();
+        expect(publishOwn).not.toHaveBeenCalled();
+        // The identical well-formed request reaches the store with developer authorization.
+        vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", key);
+        await manage(call, subject, scopes);
+        expect(inspectOwn).toHaveBeenCalledExactlyOnceWith(key, ownerDossier.number, ownerDossier.version);
+        expect(publishOwn).not.toHaveBeenCalled();
+      });
+
     it("limits an explicit dossier decision to the owning reviewer and their inspected version", async () => {
       const service = await accessService();
       const key = service.accountKeyForSubject(subject);
