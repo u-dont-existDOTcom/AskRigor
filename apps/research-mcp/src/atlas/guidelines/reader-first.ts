@@ -342,10 +342,13 @@ export function readerTally(e: GuidelineEntry) {
   const declared = e.people.filter(p=>p.ties.some(t=>!isEarlierStance(t)&&t.provenance==="guideline declaration"));
   const outside = e.people.filter(p=>!declared.includes(p)&&p.ties.some(t=>!isEarlierStance(t)));
   const none = e.people.filter(p=>!declared.includes(p)&&!outside.includes(p));
+  const register=none.filter(p=>p.registerSearch);
+  const registerStatus=(status:NonNullable<Member["registerSearch"]>["status"])=>memberCount("members without a link in the records read",none,p=>p.registerSearch?.status===status).numerator;
   return {declared,outside,none,lines:[
     line(count(declared.length,"member")+" with reported links in "+(declared.length===0?"interest records":declared.every(p=>p.declarationRead==="yes")?"individual forms":"the published summary")+".",declared.flatMap(p=>p.refs)),
     line(count(outside.length,"member")+" with links only in outside records.",outside.flatMap(p=>p.refs)),
     line(count(none.length,"member")+" without a link in the records read.",none.flatMap(p=>p.refs)),
+    ...(e.people.some(p=>p.registerSearch)&&none.length?[line("Of these "+none.length+" members, the US register was searched for "+registerStatus("searched")+"; "+registerStatus("not covered")+" not covered; "+registerStatus("not searched")+" not searched"+(register.length!==none.length?"; "+(none.length-register.length)+" with status unrecorded":"")+".",register.flatMap(p=>p.registerSearch!.refs))]:[]),
     ...(none.length&&(!e.coverage.money.complete||!e.coverage.study.complete)?[line("Finding no link for a member does not mean every record was checked.",[...e.coverage.money.refs,...e.coverage.study.refs])]:[]),
   ]};
 }

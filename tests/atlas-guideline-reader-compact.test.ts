@@ -399,3 +399,15 @@ it("review 3: companies have named categories and canonical display names across
     if(e.slug==="uspstf-osteoporosis-age-65-2025")expect(table.find(r=>r.letter==="C")?.companyText).toBe("2 companies, unrelated recorded products");
   }
 });
+
+it("review 4: no-link register coverage counts exactly the no-link group",()=>{
+  for(const e of readGuidelines()){
+    const tally=readerTally(e), row=tally.lines.find(l=>l.text.startsWith("Of these "));
+    const expected=e.people.some(p=>p.registerSearch)&&tally.none.length>0;
+    expect(!!row).toBe(expected);
+    if(!row)continue;
+    const n=(status:string)=>tally.none.filter(p=>p.registerSearch?.status===status).length;
+    expect(row.text).toContain("Of these "+tally.none.length+" members");
+    expect(row.text).toContain("searched for "+n("searched")+"; "+n("not covered")+" not covered; "+n("not searched")+" not searched");
+  }
+});
