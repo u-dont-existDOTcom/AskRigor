@@ -579,6 +579,21 @@ describe("the words and payment lists readers see", () => {
     }
   });
 
+  it("says no displayed recommendation has the mark only when that is true of the actual nonempty list", () => {
+    const notice = "None of the recommendations on this list currently displays the mark.";
+    const entries = readGuidelines();
+    const marked = atStep(5);
+    const unmarked = { ...atStep(2), slug: "other-panel", title: "Other panel", country: "Elsewhere" };
+    for (const [items, expected] of [[entries, true], [[unmarked], true], [[marked], false], [[marked, unmarked], false], [[], false]] as const) {
+      expect(renderGuidelineList(items, new URLSearchParams(), day, new Set()).includes(notice)).toBe(expected);
+      expect(renderPreviews([...items]).get("README.md")!.includes(notice)).toBe(expected);
+    }
+    expect(renderGuidelineList([marked, unmarked], new URLSearchParams({ country: unmarked.country }), day, new Set())).toContain(notice);
+    expect(renderGuidelineList([marked], new URLSearchParams(), day, new Set([marked.slug]))).toContain(notice);
+    expect(renderGuidelineList([marked], new URLSearchParams(), day, undefined)).toContain(notice);
+    expect(renderGuidelineList([marked], new URLSearchParams({ country: "Absent" }), day, new Set())).not.toContain(notice);
+  });
+
   it("separates workplace money from direct payments and explains zero comparison changes", () => {
     const e = atStep(3);
     expect(derive(e, day)).toMatchObject({step: 3, industry: "No", mark: true});

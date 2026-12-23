@@ -5,7 +5,7 @@ import { PERSON_DISPUTE_LINK } from "./person-claims.js";
 import type { GuidelineEntry } from "./guidelines/entry.js";
 import { MARK, MARK_NOTE, MISSING_WORDING } from "./guidelines/derive.js";
 import { ABOUT, CHECK_RESULT_NOTE, LINK_NOTE, LIST_ABOUT, LIST_TWELVE, REPORTING_YEARS, SCALE, SCALE_INTRO, SCALE_TITLE, UNKNOWN } from "./guidelines/reader-copy.js";
-import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, datesInWords, EMPTY_SECTION, guidelineView, memberView, MARK_RULE, OVERDUE, PAGE_LIST, pathOf, PEOPLE_NOTE, sourceAccess, sourceDepth, sourceLead, TOTALS_NOTE, type Line } from "./guidelines/view.js";
+import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, datesInWords, EMPTY_SECTION, guidelineView, memberView, markListNote, MARK_RULE, OVERDUE, PAGE_LIST, pathOf, PEOPLE_NOTE, sourceAccess, sourceDepth, sourceLead, TOTALS_NOTE, type Line } from "./guidelines/view.js";
 
 const frame = (title: string, body: ReturnType<typeof html>) => page({ title: title + " | AskRigor Atlas",
   description: "How the guideline advice was made and who was paid.", path: null, noindex: true, noReferrer: true, body: html`<div class="guideline-preview">${body}</div>` });
@@ -124,15 +124,17 @@ ${e.translation && html`<p>Translation by ${e.translation.by}: ${e.translation.t
 export function renderGuidelineList(entries: readonly GuidelineEntry[], query: URLSearchParams, day: string,
   reopened: ReadonlySet<string> | undefined) {
   const filtered = entries.filter(e => categories.every(k => !query.get(k) || e[k] === query.get(k)));
-  return frame(PAGE_LIST, html`<h1>${PAGE_LIST}</h1><p>${LIST_ABOUT}</p><p>${REPORTING_YEARS}</p><p>${LIST_TWELVE}</p><p>${MARK_RULE}</p><h2>${SCALE_TITLE}</h2><p>${SCALE_INTRO}</p>${scale()}
+  const rows = filtered.map(e => ({ e, v: guidelineView(e, day, reopened?.has(e.slug) ?? "unavailable") }));
+  const markNotice = markListNote(rows.map(r => r.v));
+  return frame(PAGE_LIST, html`<h1>${PAGE_LIST}</h1><p>${LIST_ABOUT}</p><p>${REPORTING_YEARS}</p><p>${LIST_TWELVE}</p><p>${MARK_RULE}${markNotice ? " " + markNotice : ""}</p><h2>${SCALE_TITLE}</h2><p>${SCALE_INTRO}</p>${scale()}
 <form action="/atlas/guidelines" method="get">${categories.map(k => html`<label>${labels[k]} <select name="${k}">
 <option value="">All</option>${[...new Set(entries.map(e => e[k]))].sort().map(val =>
     html`<option value="${val}"${query.get(k) === val ? html` selected` : ""}>${val}</option>`)}</select></label> `)}
 <button type="submit">Filter</button></form><p>${filtered.length} recommendation${filtered.length === 1 ? "" : "s"}</p>
-${filtered.map(e => { const v = guidelineView(e, day, reopened?.has(e.slug) ?? "unavailable"); return html`<article><h2><a href="${pathOf(e)}">${e.title}</a></h2>
+${rows.map(({ e, v }) => html`<article><h2><a href="${pathOf(e)}">${e.title}</a></h2>
 <p>${v.advice}</p><p>${v.reportingPeriod.text}</p><p><strong>Links the records show</strong></p><ul>${v.readerEvidence.known.map(l => html`<li>${l.text}</li>`)}</ul>
 <p><strong>What could not be checked</strong></p><ul>${v.readerEvidence.gaps.map(l => html`<li>${l.text}</li>`)}</ul>
-<p><strong>${stepTitle(v.step)}</strong></p><p>${v.headline.text}</p>${v.decisionAssumption ? html`<p>${v.decisionAssumption}</p>` : ""}${v.possibleHigherStep ? html`<p>${v.possibleHigherStep.text}</p>` : ""}<p>${v.summary}</p>${mark(v)}</article>`; })}
+<p><strong>${stepTitle(v.step)}</strong></p><p>${v.headline.text}</p>${v.decisionAssumption ? html`<p>${v.decisionAssumption}</p>` : ""}${v.possibleHigherStep ? html`<p>${v.possibleHigherStep.text}</p>` : ""}<p>${v.summary}</p>${mark(v)}</article>`)}
 <h2>${COMPARISON_TITLE}</h2><p>${COMPARISON_NOTE}</p>
 <table><thead><tr>${COMPARISON_COLUMNS.map(h => html`<th scope="col">${h}</th>`)}</tr></thead><tbody>
 ${comparisons(filtered).map(([title, ...counts]) => html`<tr><th scope="row">${title}</th>${counts.map(n => html`<td>${n}</td>`)}</tr>`)}
