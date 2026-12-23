@@ -1972,3 +1972,13 @@ it("C: the short summary states links, scoped discussion and record completeness
     expect(rows.at(-1)!.text).toContain(v.recordsComplete?"completeness":"incomplete");
   }
 });
+
+it("D: result, applied rule, five lines and scale precede the folded method in every entry",()=>{
+  for(const e of readGuidelines()) for(const page of [renderGuideline(e,e.checked,false),renderMarkdown(e)]){
+    const area=page.slice(page.indexOf("What this means"),page.indexOf("The 12 checks"));
+    const m=readerMeaning(e,guidelineView(e,e.checked));
+    const positions=[m.statusLines[0]!,m.why.text,m.steps[0]!.text,"Step 1 is the most concern","How the step is worked out"].map(t=>area.indexOf(escapeHtml(t)));
+    expect(positions.every(n=>n>=0),e.slug).toBe(true);
+    expect(positions).toEqual([...positions].sort((a,b)=>a-b));
+  }
+});

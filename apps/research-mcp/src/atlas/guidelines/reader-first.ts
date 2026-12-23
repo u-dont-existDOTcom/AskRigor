@@ -1,7 +1,7 @@
 import type { GuidelineEntry, Member, Tie } from "./entry.js";
 import { derive, isEarlierStance, tieLevel, stepLinks, possibleLevels, dateAssumptionApplies, effectivePeriod, countedByDate, countedByVagueness, money, decisionGroup, participated } from "./derive.js";
 import { guidelineView, type Line } from "./view.js";
-import { SCALE, SCALE_INTRO, LINK_NOTE, OUTCOME, timingRuleCopy, ownershipRuleCopy, REPORTING_YEARS, methodNote, gapOwner, gapText, gapSummary, checkGaps } from "./reader-copy.js";
+import { SCALE, SCALE_INTRO, LINK_NOTE, OUTCOME, timingRuleCopy, ownershipRuleCopy, REPORTING_YEARS, STATEMENTS, methodNote, gapOwner, gapText, gapSummary, checkGaps } from "./reader-copy.js";
 
 // Reader-facing facts are assembled from entry fields; the long record remains available in full.
 const line = (text: string, refs: string[] = []): Line => ({ text, refs: [...new Set(refs)] });
@@ -287,15 +287,33 @@ export function readerStepLines(e: GuidelineEntry,v:ReaderView,moves=readerMoves
     return line("Step "+step+" is not open: "+reason+".",[...currentRefs,...fixed.flatMap(r=>r.t.refs),...(funder?.refs??[]),...e.coverage.roster.refs]);
   });
 }
-export const openStepSentence = (moves: ReaderMove[]) => moves.length ? "Fuller records could move it to "+list(moves.map(m=>"step "+m.step))+"." : "Fuller records could clarify the evidence, but the recorded facts leave no other step open.";
+export const openStepSentence = (moves: ReaderMove[]) => moves.length ? "Fuller records could move it to "+new Intl.ListFormat("en",{type:"disjunction"}).format(moves.map(m=>"step "+m.step))+"." : "Fuller records could clarify the evidence, but the recorded facts leave no other step open.";
 export function readerMeaning(e: GuidelineEntry,v:ReaderView) {
-  const moves = readerMoves(e,v);
-  const headline = v.step ? `From the records AskRigor could read, this recommendation is at step ${v.step}: ${SCALE[v.step-1]!.split(" — ")[0]}. ` :
-    "From the records AskRigor could read: "+v.recordResult+". ";
-  const status = headline + (v.recordsComplete ? "The records are complete." : "The records are incomplete, so "+(v.step?"the step":"this result")+" is not final. "+openStepSentence(moves));
-  const why = line((v.step ? "Why step "+v.step+": " : "Why no assigned step: ")+readerSummary(e,v)[0].text+" "+(v.step ? anonymousText(e,v.headline.text) : v.recordResult+"."),v.headline.refs);
-  const assumptions = v.stepCounted.length ? [line("The result uses the following assumptions: "+v.listAssumptionLines.map(l=>l.text).join(" "),v.listAssumptionLines.flatMap(l=>l.refs))] : [];
-  return {status,why,moves,assumptions,steps:readerStepLines(e,v,moves)};
+  const moves=readerMoves(e,v);
+  const headline=v.step?`From the records AskRigor could read, this recommendation is at step ${v.step}: ${SCALE[v.step-1]!.split(" — ")[0]}.`:
+    "From the records AskRigor could read: "+v.recordResult+".";
+  const statusLines=[headline,v.recordsComplete?"The records are complete.":"The records are incomplete, so this result is not final.",...(!v.recordsComplete||moves.length?[openStepSentence(moves)]:[])];
+  const status=statusLines.join(" ");
+  const setting=stepLinks(e,v.step);
+  const blocks=list(setting.counted.map(m=>String(memberBlockNumber(e,m.p))));
+  const rule=v.step===1?(setting.payers.length?"A funder has a qualifying potential gain.":setting.leaders.length?"The step is set by a panel leader's direct link.":"The step is set by a majority of the decision group with direct links."):
+    v.step===2?"At least one member who participated has a direct link.":v.step===3?"At least one participating member or funder has an indirect link, with no established direct link among the participants.":
+    v.step===4?"All qualifying links belong to members who stayed out of both discussion and decision.":v.step===5?"The complete records establish no qualifying link.":"The available records do not establish enough about the links or panel to assign a step.";
+  const why=line(rule,v.headline.refs);
+  const basis=blocks?line("The member blocks used for this step: "+blocks+".",setting.counted.flatMap(m=>m.ties.flatMap(t=>t.refs))):undefined;
+  const selecting=setting.counted.flatMap(m=>m.ties);
+  const rules=[
+    ...(selecting.some(t=>countedByDate(t))?[line("AskRigor treats undated links reported for this guideline as inside the reporting years, unless a record clears them.",selecting.filter(t=>countedByDate(t)).flatMap(t=>t.refs))]:[]),
+    ...(selecting.some(t=>countedByVagueness(t))?[line("A company founding or set-up link is treated as related if the reported relationship and public records are too vague to rule out overlap.",selecting.filter(t=>countedByVagueness(t)).flatMap(t=>t.refs))]:[]),
+  ];
+  const assumptions=v.listAssumptionLines.filter(l=>!l.text.startsWith("Without those links"));
+  if(v.step!==v.withoutStep||v.result!==v.withoutResult){
+    const rows=v.withoutStep?v.withoutStepBasis:v.withoutUnplaced;
+    const names=rows.map(r=>e.people.find(p=>p.name===r.person)).filter((p):p is Member=>!!p);
+    const remaining=list(names.map(p=>String(memberBlockNumber(e,p))));
+    assumptions.push(line("Without those links, "+(v.withoutStep?"the result would be step "+v.withoutStep:"no step would be assigned")+"; "+(remaining?"the remaining records are in member blocks "+remaining:rows.length?"the remaining result rests on "+list(rows.map(r=>r.payer)):"no remaining qualifying link establishes a less uncertain result")+".",[...v.stepCounted.flatMap(t=>t.refs),...rows.flatMap(r=>r.refs)]));
+  }
+  return {status,statusLines,why,basis,rules,moves,assumptions,steps:readerStepLines(e,v,moves)};
 }
 export const readerScaleIntro = "Step 1 is the most concern and step 5 the least. The step is about members’ and funders’ links, not whether the recommendation is correct.";
 export const readerDefinitions = [
@@ -313,7 +331,7 @@ export function readerParticipationRule(e: GuidelineEntry,v: ReaderView) {
 }
 export function readerCheckReason(e: GuidelineEntry,v:ReaderView,i:number): Line[] {
   const c=v.checks[i]!;
-  const key=["first","second",...Object.keys(e.checks)][i]!;
+  const key=["first","second",...Object.keys(STATEMENTS)][i]!;
   const gaps=c.outcome===OUTCOME.unknown?checkGaps(e,key):[];
   const suffix=gaps.length?" "+gaps.map(g=>gapSummary(e,g)).join("; ")+".":"";
   const base=suffix&&c.text.endsWith(suffix)?c.text.slice(0,-suffix.length):c.text;
