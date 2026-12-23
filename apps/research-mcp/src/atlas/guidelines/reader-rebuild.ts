@@ -174,8 +174,8 @@ function kindUncertainty(t:Tie):Line[] {
   const kinds=unresolvedKindLevels(t);
   const branches=fact.fact==="study leadership"?
     [kinds.includes("indirect")?"Coauthorship alone would be indirect within reporting years.":"",kinds.includes("direct")?"Leading or running it would be direct.":""]:
-    [kinds.includes("direct")?"If the member received a personal payment from a related-product company, the link would be direct and could set step 2.":"",kinds.includes("indirect")?"Funding paid only to the workplace or research group would be indirect and could set step 3.":""];
-  return [readerLine((fact.fact==="study leadership"?"Coauthorship is recorded; who led or ran the trial is not established.":"Collaboration is declared; the records do not establish who received payment.")+" "+branches.filter(Boolean).join(" ")+" "+fact.settlingRecord.text,[...fact.readRefs,...fact.settlingRecord.refs])];
+    [kinds.includes("direct")?"Personal payment from a related-product company would be direct (step 2 possible).":"",kinds.includes("indirect")?"Workplace or research-only funding would be indirect (step 3 possible).":""];
+  return [readerLine((fact.fact==="study leadership"?"Coauthorship is recorded; who led or ran the trial is not established.":"Collaboration declared; recipient unknown.")+" "+branches.filter(Boolean).join(" ")+" "+fact.settlingRecord.text,[...fact.readRefs,...fact.settlingRecord.refs])];
 }
 export function readerLinkNotes(e:GuidelineEntry,v:ReaderView,rows:EvidenceRow[]):Line[] {
   const records=[...v.stepCounted,...v.industryCounted];
@@ -208,7 +208,7 @@ function groupDescription(e:GuidelineEntry,g:EvidenceGroup,limit?:number,showOut
   const p=peopleIn(g.rows), first=g.rows[0]!, t=first.t;
   const descriptions=unique(g.rows.flatMap(({t})=>t.kindUnestablished ? [] : t.kind==="study"||t.kind==="ownership"&&!t.readerKind||t.kind==="other"||t.kind==="employer" ? [t.readerDescription??t.purpose]:[]));
   const activity = descriptions.length&&g.rows.length<=3&&(!showOutcome||t.kind==="study"||t.kind==="ownership"||t.kind==="other"&&descriptions.every(d=>d.split(/\s+/u).length<=35))?" "+descriptions.map(d=>capital(d).replace(/[.]+$/u,"")+".").join(" "):"";
-  const role=!showOutcome&&p.numerator===1&&g.rows.every(r=>r.p===first.p)&&!/^Named /u.test(first.p.role)?", "+first.p.role:"";
+  const role=!showOutcome&&p.numerator===1&&g.rows.every(r=>r.p===first.p)&&!/^Named /u.test(first.p.role)&&!e.people.every(m=>m.role===first.p.role)?", "+first.p.role:"";
   const phrase=p.numerator+" "+(p.numerator===1?"member":"members")+role+": "+kindWords(t,g.outcome.level)+" ("+groupNames(e,g.rows,limit)+").";
   const dates=dateText(g.rows);
   const companies=readerRowCompanies(e,g.rows);
@@ -237,7 +237,7 @@ export function possibleLinkSteps(e:GuidelineEntry,v:ReaderView,r:EvidenceRow,al
   const moves=allMoves.filter(m=>m.rows.some(x=>x.p===r.p&&x.t===r.t));
   const steps=new Set<number>();
   const candidate=(p:Member)=>p.ties.some(t=>tieLevel(t)==="direct"||possibleOpenLevels(t).includes("direct"))||p.declarationRead!=="yes";
-  const majorityPossible=e.coverage.roster.complete&&decisionGroup(e,candidate,true).maximum>decisionGroup(e,()=>true).total/2;
+  const majorityPossible=decisionGroup(e,candidate,true).maximum>decisionGroup(e,()=>true).total/2;
   if(levels.includes("direct")) {
     if(moves.some(m=>m.step===1)&&(r.p.chair||countedInDecision(r.p)&&majorityPossible))steps.add(1);
     if(participated(r.p)&&moves.some(m=>m.step===2))steps.add(2);
@@ -252,7 +252,24 @@ function possibleWords(e:GuidelineEntry,v:ReaderView,rows:EvidenceRow[]) {
   const moves=readerMoves(e,v);
   const steps=unique(rows.flatMap(r=>possibleLinkSteps(e,v,r,moves))).sort();
   const participatingSteps=steps.filter(s=>s!==4);
-  return (participatingSteps.length?" If confirmed, could contribute to "+readerList(participatingSteps.map(s=>s===1?"step 1 if a leader or majority has direct links":"step "+s))+".":"")+(steps.includes(4)?" Step 4 also needs complete records and withdrawal from discussion and decision.":"")||" These links cannot change the current step on their own.";
+  const directFacts=unique(rows.filter(r=>possibleLinkSteps(e,v,r,moves).some(s=>s===1||s===2)).map(r=>{
+    const t=r.t;
+    return t.kind==="personal"?"a related-company personal payment within reporting years":
+      t.kind==="ownership"?"a qualifying company ownership link":
+      t.kind==="study"?"a role leading or running a study used as evidence":"a direct link";
+  }));
+  const indirectFacts=unique(rows.filter(r=>possibleLinkSteps(e,v,r,moves).includes(3)).map(r=>{
+    const t=r.t;
+    return t.kind==="personal"?"an other-health-product payment within reporting years":
+      t.kind==="employer"?"workplace funding within reporting years":
+      t.kind==="other"?"a related role within reporting years":"an indirect link";
+  }));
+  const branches=[
+    ...(participatingSteps.some(s=>s===1||s===2)?[capital(readerList(directFacts))+" could contribute to "+readerList(participatingSteps.filter(s=>s===1||s===2).map(s=>s===1?"step 1 with a direct-linked leader or majority":"step 2"))+"."]:[]),
+    ...(participatingSteps.includes(3)?[capital(readerList(indirectFacts))+" could contribute to step 3."]:[]),
+  ];
+  if(steps.includes(4))branches.push("Step 4 needs complete records and withdrawal from discussion and decision.");
+  return branches.length?" "+branches.join(" "):" These links cannot change the current step on their own.";
 }
 export function firstReporting(e:GuidelineEntry,v:ReaderView):Line[] {
   const {setting}=firstEvidence(e,v);

@@ -548,8 +548,8 @@
           ],
           "provenance": "other record",
           "relatedResearchRole": true,
-          "readerDescription": "Research role in the NordICC screening trial; its figures supplied starting rates for the model, but the trial did not test computer help.",
-          "readerKind": "research roles in studies that did not test computer help",
+          "readerDescription": "The NordICC screening trial supplied starting rates for the model but did not test computer help.",
+          "readerKind": "research roles",
           "missingDate": "reporting years"
         }
       ],
@@ -1339,6 +1339,14 @@
             "window": "unknown"
           },
           "financialInterest": "unknown",
+          "kindUnestablished": {
+            "fact": "personal payment",
+            "readRefs": ["gralnek"],
+            "settlingRecord": {
+              "text": "A declaration or payment record naming the recipient would settle this.",
+              "refs": []
+            }
+          },
           "declarationQuote": {
             "text": "collaboration with Olympus, Pentax, Medtronic, Motus GI, ERGO GI, and ERBE.",
             "refs": [
@@ -1488,7 +1496,7 @@
     "evidence",
     "scope"
   ],
-  "period": "Members were asked for forms when they were recruited in November 2024. The statement does not include individual forms, payment dates or the question about which years to report. The 2020 ESGE Publications Policy says who should assess interests. AskRigor could not find a dated copy of the form used in November 2024.",
+  "period": "Forms were requested at recruitment in November 2024. The statement omits individual forms, payment dates and the reporting-years question. ESGE’s 2020 Publications Policy names who assesses interests; AskRigor could not find a dated copy of the November 2024 form.",
   "recordGaps": [
     {
       "group": "maker",

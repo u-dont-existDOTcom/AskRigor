@@ -323,3 +323,18 @@ it("Dated declared links and undated workplace support retain their different ti
     }
   }
 });
+
+it("Each possible-kind sentence identifies the fact and the possible step, never an unspecified confirmation",()=>{
+  const e=readGuidelines().find(e=>e.slug.startsWith("esge-"))!,p=e.people[22]!,t=p.ties[0]!;
+  const v=guidelineView(e,e.checked);
+  expect(tieLevel(t)).toBe("unknown");
+  expect(unresolvedKindLevels(t)).toEqual(expect.arrayContaining(["direct","indirect"]));
+  const note=readerLinkNotes(e,v,[{p,t}]).map(l=>l.text).join(" ");
+  expect(note).toContain("Personal payment from a related-product company would be direct (step 2 possible).");
+  expect(note).toContain("Workplace or research-only funding would be indirect (step 3 possible).");
+  for(const entry of readGuidelines()){
+    const view=guidelineView(entry,entry.checked);
+    expect(firstWho(entry,view).map(l=>l.text).join(" ")).not.toMatch(/if confirmed/iu);
+    expect(renderMarkdown(entry)).not.toMatch(/if confirmed/iu);
+  }
+});

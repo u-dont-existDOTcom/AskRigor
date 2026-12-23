@@ -507,11 +507,11 @@ export function readerMoves(e: GuidelineEntry,v:ReaderView): ReaderMove[] {
       step===2 ? all.filter(r=>uncertainRow(r) && canSet(r,"direct") && mayTakePart(r.p) || isBetter && canSet(r,"direct") && r.p.chair) :
       step===3 ? all.filter(r=>uncertainRow(r) && (canSet(r,"indirect")||isBetter&&canSet(r,"direct")) && mayTakePart(r.p) || isBetter && fixedDirect(r) && canSitOut(r.p)) :
       all.filter(r=>canSet(r,"direct")||canSet(r,"indirect"));
-    let what = step===1 ? "A record establishing a direct link for a panel leader, a funder that stands to gain directly, or more than half the members counted for the decision." :
+    let what = step===1 ? "A direct link for a leader, a funder that stands to gain directly, or a direct-link decision majority." :
       step===2 ? "A direct link for a member counted in discussion or decision, with no established step 1 condition." :
-      step===3 ? "An indirect link for a member counted in discussion or decision or an indirect benefit for a funder, with neither step 1 nor 2 established." :
-      step===4 ? "Complete records, no qualifying funder link, and proof that every member with a qualifying link stayed out of both the discussion and the decision; none may be a leader." :
-      "Complete records establishing that no member or funder had a qualifying link.";
+      step===3 ? "An indirect link for a member counted in discussion or decision or a funder, with neither step 1 nor 2 established." :
+      step===4 ? "Complete records showing every member with a qualifying link stayed out of discussion and decision; none led and no qualifying funder link counts." :
+      "Complete records showing no qualifying member or funder link.";
     // The same link rows and gap owners are used in the facts and in all affected move bullets.
     const evidence = rows.length ? " See "+rowWords(tableLetters(table,rows))+"." : "";
     const blocked = step===4 ? rows.filter(r=>!r.t.kindUnestablished && tieLevel(r.t)==="unknown" && v.step===3 && !canSet(r,"direct") && canSet(r,"indirect")) : [];
