@@ -14,7 +14,7 @@ const concern = (level: number, reason: string) => `Concern level ${level} of 5 
 export const STEPS = ["Concern level: Can't tell (1 is the most concern, 5 the least)",
   concern(1, "someone leading the panel had money ties"),
   concern(2, "people who voted were paid directly by health companies"),
-  concern(3, "people who voted had company money going to their workplace or their research"),
+  concern(3, "a funder or someone involved in the decision or discussion had an indirect link"),
   concern(4, "people with money ties were kept out of the decision"),
   concern(5, "no money ties found")] as const;
 export type Scenario = "record" | "threeYears" | "employer" | "wider";
@@ -187,9 +187,7 @@ function interests(e: GuidelineEntry, scenario: Scenario) {
   }
   if (members.some(m => participated(m.person) && m.levels.includes("indirect")) ||
       e.payers.some(p => p.indirect === "yes")) {
-    const employerPaid = members.some(({ person }) => person.decided === "yes" && person.leftDecision === "no" &&
-      person.ties.some(t => t.kind === "employer" && tieLevel(t, scenario) === "indirect"));
-    return employerPaid ? at(3) : at(3, "a funder or someone involved in the decision had an indirect link to the advice");
+    return at(3);
   }
   if (!recordsComplete(e, scenario)) return at(0);
   const tied = members.filter(m => m.levels.some(l => l !== "none"));

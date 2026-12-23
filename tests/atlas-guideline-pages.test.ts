@@ -338,7 +338,7 @@ describe("the words and payment lists readers see", () => {
 
   it("explains the two kinds of checks, the direction of the scale and what an unknown step means", () => {
     const labels = ["No related link found", "Direct link involving a leader, a funder or a majority",
-      "Direct link involving a panel member", "Indirect link to the recommendation",
+      "Direct link involving a panel member", "Indirect link involving a member or funder",
       "Members with links that count for the step sat out both the discussion and the decision", "No relevant link found in the records checked"];
     for (const n of [0, 1, 2, 3, 4, 5]) {
       const entry = atStep(n);
@@ -1094,7 +1094,7 @@ describe("the words and payment lists readers see", () => {
 it("names indirect research and guideline links in the step 3 definition", () => {
   const e = atStep(3);
   for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
-    expect(page).toContain("a role in related research not used as direct evidence.");
+    expect(page).toContain("a role in related research not used as direct evidence");
     expect(page).not.toContain("or work on earlier related guidelines");
   }
 });
@@ -1354,5 +1354,19 @@ it("keeps the displayed entry check date current with every cited source across 
     const stale = structuredClone(e);
     stale.checked = "2026-12-11";
     expect(guidelineSchema.safeParse(stale).success, e.slug).toBe(false);
+  }
+});
+
+it("describes the indirect step from the links that can actually set it across the catalog", () => {
+  const title = "Indirect link involving a member or funder";
+  for (const e of readGuidelines()) {
+    const v = guidelineView(e, day);
+    for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
+      expect(page, e.slug).toContain(title);
+      expect(page, e.slug).not.toContain("Indirect link to the recommendation");
+      expect(page, e.slug).not.toContain("existing rule for related society offices");
+      for (const phrase of ["payment from a health company unrelated to the advice", "company funding for their workplace", "an office in a society that writes guidelines on the same subject", "related research not used as direct evidence"]) expect(page, e.slug).toContain(phrase);
+    }
+    if (v.step === 3) expect(e.payers.some(p => p.indirect === "yes") || e.people.some(p => participated(p) && p.ties.some(t => tieLevel(t) === "indirect")), e.slug).toBe(true);
   }
 });
