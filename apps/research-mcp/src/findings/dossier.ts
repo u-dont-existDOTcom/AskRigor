@@ -1144,7 +1144,10 @@ export async function saveResearchDossier(
   let prior: DossierProblem[];
   try {
     prior = await history([]);
-  } catch {
+  } catch (error) {
+    if (error instanceof Error && error.message === "RESEARCH_DOSSIER_ACCOUNT_REFUSED") {
+      return { disposition: { status: "consent_blocked", reason: "account_not_eligible" } };
+    }
     return { disposition: { status: "unavailable", reason: "store_unavailable" } };
   }
   const savedAt = now();

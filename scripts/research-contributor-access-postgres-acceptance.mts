@@ -1840,6 +1840,13 @@ async function verifyResearchDossiers(context: {
     const refused = await store.append({ ...appendInput(`refused-${label}`, hex(`dossier:${label}`), hex(`thread:${label}`), null),
       accountKey: key });
     assert(refused.outcome === "account_refused", `DOSSIER_ACCOUNT_NOT_REFUSED_${label}`);
+    // Includes a valid, active free account with saving on but the earlier v5 notice.
+    const input = { ...history, accountKey: key, threadKey: hex(`thread:${label}`) };
+    await expectMessage(() => store.privacyHistory({ ...input, marks: [mark] }), "RESEARCH_DOSSIER_ACCOUNT_REFUSED");
+    await expectMessage(() => store.privacyHistory(input), "RESEARCH_DOSSIER_ACCOUNT_REFUSED");
+    const count = await admin.query(`SELECT 1 FROM ${SCHEMA}.dossier_privacy_marks WHERE thread_key = $1`,
+      [input.threadKey]);
+    assert(count.rowCount === 0, `DOSSIER_INELIGIBLE_MARK_WRITTEN_${label}`);
   }
   const unknown = await store.append({ ...appendInput("unknown", hex("dossier:unknown"), hex("thread:unknown"), null),
     accountKey: hex("account:unknown") });
@@ -1847,6 +1854,7 @@ async function verifyResearchDossiers(context: {
   await expectPermissionDenied(() => restricted.query(`INSERT INTO ${SCHEMA}.research_dossier_events
     (version_id, event, happened_at) VALUES ($1, 'accepted', now())`, [first.outcome === "inserted" ? first.versionId : null]));
   checks.push("dossier_append_refuses_paid_stale_notice_saving_off_and_unknown_accounts");
+  checks.push("dossier_marks_and_append_apply_the_same_notice_and_account_gate");
 
   // Versions change only by erasure; events never change.
   await expectMessage(() => admin.query(`UPDATE ${SCHEMA}.research_dossier_versions SET card_number = 1

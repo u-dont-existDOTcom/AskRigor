@@ -267,7 +267,8 @@ export class InMemoryResearchDossierStore implements ResearchDossierStore, Resea
   private nextNumber = 1;
   private readonly refusals = new Map<string, PrivacyMark & { threadKey: string; runKey: string; expires: number }>();
 
-  async privacyHistory({ threadKey, runKey, at, marks }: PrivacyHistory): Promise<PrivacyMark[]> {
+  async privacyHistory({ accountKey, threadKey, runKey, at, marks }: PrivacyHistory): Promise<PrivacyMark[]> {
+    if (!(await (this.options.eligible?.(accountKey) ?? true))) throw new Error("RESEARCH_DOSSIER_ACCOUNT_REFUSED");
     for (const [key, mark] of this.refusals) if (mark.expires <= at.getTime()) this.refusals.delete(key);
     for (const { rule, path } of marks) {
       this.refusals.set(JSON.stringify([threadKey, runKey, rule, path]),

@@ -525,6 +525,16 @@ describe("production living-evidence deployment", () => {
     expect(await read("package.json")).toContain('"contributor-access:notice-v5-rollback-acceptance": "bash scripts/run-research-use-notice-v5-rollback-acceptance.sh"');
   });
 
+  it("locks and checks the same account for a private dossier and its refusal marks", async () => {
+    const sql = await read("packages/evidence-repository/migrations/0071_dossier_privacy_marks.sql");
+    expect(sql).toContain("REVOKE ALL ON FUNCTION dossier_save_allowed(text) FROM PUBLIC;");
+    expect(sql).toContain("IF NOT __SCHEMA__.dossier_save_allowed(target_account_key) THEN");
+    expect(sql).toContain("IF NOT __SCHEMA__.dossier_save_allowed(p_account) THEN");
+    expect(sql.match(/free-contributor-v6-2026-11-15/gu)).toHaveLength(1);
+    expect(sql).toContain("FOR NO KEY UPDATE");
+    expect(sql).toContain("RAISE EXCEPTION 'RESEARCH_DOSSIER_ACCOUNT_REFUSED'");
+  });
+
   it("updates each earlier verified-bases constraint only while it lacks zero_record_search", async () => {
     const migration = await read("packages/evidence-repository/migrations/0072_zero_record_search.sql");
     for (const table of ["atlas_finding_versions", "held_youtube_findings"]) {
