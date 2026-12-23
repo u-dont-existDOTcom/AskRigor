@@ -274,7 +274,7 @@ Reporting years for this recommendation: Members were asked for forms when they 
 
 **Links the records show**
 
-- Ownership interest (University spinoff concerning AI in endoscopy); direct link. The declaration identifies the proposed company’s health field. The university research profile lists related colonoscopy AI research, but did not identify the spinoff or its product or establish a personal stake. Counted because the declaration does not rule out an overlap.
+- Ownership interest (University spinoff concerning AI in endoscopy); direct link. The declaration identifies AI in endoscopy, which overlaps computer-aided detection in colonoscopy. The university research profile lists related colonoscopy AI research but did not identify the spinoff or establish a personal stake.
 
 - Personal payments related to this advice · from health companies · within the reporting years — 2 panel members. Medtronic, Olympus, Cosmo IMD and Odin Vision: Consultancy fees. Medtronic supplied CADe devices in the shared evidence base; the form summary does not date the fees or assign particular work to products. Fujifilm, Pentax, Medtronic and Norgine, among others: Speaker and consultancy fees. Research grants are also listed but their recipient is not specified. The person’s ballot is unidentified.
 
@@ -290,7 +290,7 @@ Reporting years for this recommendation: Members were asked for forms when they 
 
 - The records do not identify the funder or who led the panel.
 
-- The records list other reported links, personal payments, and other reported funding or payment records for 3 panel members but do not establish whether they relate to this advice.
+- The records list personal payments, other reported funding or payment records, and other reported links for 2 panel members but do not establish whether they relate to this advice.
 
 - Incomplete evidence about payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.
 
@@ -304,7 +304,7 @@ Reporting years for this recommendation: Members were asked for forms when they 
 
 - a panel member — Fujifilm, Pentax, Medtronic and Norgine, among others: counted because the dates were not published.
 
-- a panel member — University spinoff concerning AI in endoscopy: counted because the dates were not published; counted because the declaration does not rule out an overlap.
+- a panel member — University spinoff concerning AI in endoscopy: counted because the dates were not published.
 
 - a panel member — Olympus and Mayoli: counted because the dates were not published.
 

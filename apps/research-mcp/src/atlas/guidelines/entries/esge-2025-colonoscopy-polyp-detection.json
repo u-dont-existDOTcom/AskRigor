@@ -544,9 +544,9 @@
         {
           "kind": "ownership",
           "payer": "University spinoff concerning AI in endoscopy",
-          "purpose": "The member reports involvement in setting up a university spinoff concerning AI in endoscopy. The disclosure does not specify an ownership stake, payment or link to the particular computer-assisted detection products or studies used for this advice.",
+          "purpose": "The member reports involvement in setting up a university spinoff regarding AI in endoscopy, the field of this computer-aided detection recommendation. The declaration does not establish a personal ownership stake or payment.",
           "dates": "Reported in 2025; dates not given.",
-          "inField": "unknown",
+          "inField": "yes",
           "inPeriod": "unknown",
           "inThreeYears": "unknown",
           "checkedAgainst": "The published form",
@@ -555,9 +555,10 @@
             "spinoff-public-lookup"
           ],
           "countingNote": {
-            "text": "The disclosed involvement is recorded, but its link to this recommendation and its treatment in the step remain unresolved.",
+            "text": "The declared field directly overlaps the advice; placed as direct under the same-subject clause. A personal stake is not established.",
             "refs": [
-              "bisschops"
+              "bisschops",
+              "spinoff-public-lookup"
             ]
           },
           "provenance": "guideline declaration",
@@ -568,9 +569,9 @@
           "ownership": {
             "healthCompany": "yes",
             "personalStake": "unknown",
-            "relationship": "too vague",
+            "relationship": "same",
             "publicRecord": {
-              "text": "The declaration identifies the proposed company’s health field. The university research profile lists related colonoscopy AI research, but did not identify the spinoff or its product or establish a personal stake.",
+              "text": "The declaration identifies AI in endoscopy, which overlaps computer-aided detection in colonoscopy. The university research profile lists related colonoscopy AI research but did not identify the spinoff or establish a personal stake.",
               "refs": [
                 "bisschops",
                 "spinoff-public-lookup"

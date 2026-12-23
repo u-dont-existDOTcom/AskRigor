@@ -38,7 +38,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 ## Links the records show
 
 <ul>
-<li>Ownership interest (University spinoff concerning AI in endoscopy); direct link. The declaration identifies the proposed company’s health field. The university research profile lists related colonoscopy AI research, but did not identify the spinoff or its product or establish a personal stake. Counted because the declaration does not rule out an overlap.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Ownership interest (University spinoff concerning AI in endoscopy); direct link. The declaration identifies AI in endoscopy, which overlaps computer-aided detection in colonoscopy. The university research profile lists related colonoscopy AI research but did not identify the spinoff or establish a personal stake.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li></ul></details></li>
 <li>Personal payments related to this advice · from health companies · within the reporting years — 2 panel members. Medtronic, Olympus, Cosmo IMD and Odin Vision: Consultancy fees. Medtronic supplied CADe devices in the shared evidence base; the form summary does not date the fees or assign particular work to products. Fujifilm, Pentax, Medtronic and Norgine, among others: Speaker and consultancy fees. Research grants are also listed but their recipient is not specified. The person’s ballot is unidentified.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
@@ -79,9 +79,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-search">p. 3, Methods</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li></ul></details></li>
-<li>The records list other reported links, personal payments, and other reported funding or payment records for 3 panel members but do not establish whether they relate to this advice.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
-<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
-<li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li>
+<li>The records list personal payments, other reported funding or payment records, and other reported links for 2 panel members but do not establish whether they relate to this advice.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
 <li><a href="#src-gralnek">p. 7, Conflict of Interest, I. Gralnek</a></li></ul></details></li>
 <li>Incomplete evidence about payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
@@ -108,7 +106,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li>Raf Bisschops — Fujifilm, Pentax, Medtronic and Norgine, among others: counted because the dates were not published.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li></ul></details></li>
-<li>Raf Bisschops — University spinoff concerning AI in endoscopy: counted because the dates were not published; counted because the declaration does not rule out an overlap.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Raf Bisschops — University spinoff concerning AI in endoscopy: counted because the dates were not published.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li></ul></details></li>
 <li>Maria Pellisé — Olympus and Mayoli: counted because the dates were not published.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
@@ -328,10 +326,10 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
 <li>The published statement of interests says: “R. Bisschops has received speaker’s and consultancy fees and research grants from Fujifilm, Pentax, Medtronic, and Norgine; consultancy fees from GI supply, CDX diagnostics, Boston Scientific, and Cook; and speaker’s fees from Ipsen and Medivators; he is involved in the set-up of a spinoff from his university regarding AI in endoscopy.”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li></ul></details></li>
-<li>The member reports involvement in setting up a university spinoff concerning AI in endoscopy. The disclosure does not specify an ownership stake, payment or link to the particular computer-assisted detection products or studies used for this advice.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>The member reports involvement in setting up a university spinoff regarding AI in endoscopy, the field of this computer-aided detection recommendation. The declaration does not establish a personal ownership stake or payment.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li></ul></details></li>
-<li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The published form.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The published form.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
@@ -340,11 +338,12 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li>Counted because the dates were not published.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li></ul></details></li>
-<li>Ownership: too vague; personal stake: Can&#39;t tell. Counted because the declaration does not rule out an overlap. The declaration identifies the proposed company’s health field. The university research profile lists related colonoscopy AI research, but did not identify the spinoff or its product or establish a personal stake.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Ownership: same; personal stake: Can&#39;t tell. The declaration identifies AI in endoscopy, which overlaps computer-aided detection in colonoscopy. The university research profile lists related colonoscopy AI research but did not identify the spinoff or establish a personal stake.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li></ul></details></li>
-<li>AskRigor&#39;s note: The disclosed involvement is recorded, but its link to this recommendation and its treatment in the step remain unresolved.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li></ul></details></li></ul></details><details><summary>Elena De Cristofaro — ESGE expert panel member · company payments: not fully checked</summary><ul>
+<li>AskRigor&#39;s note: The declared field directly overlaps the advice; placed as direct under the same-subject clause. A personal stake is not established.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
+<li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li></ul></details></li></ul></details><details><summary>Elena De Cristofaro — ESGE expert panel member · company payments: not fully checked</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>

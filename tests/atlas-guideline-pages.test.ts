@@ -741,7 +741,7 @@ describe("the words and payment lists readers see", () => {
     const entry = readGuidelines().find(e => e.slug.startsWith("esge-"))!;
     for (const page of [renderGuideline(entry, day, false), renderGuidelineList([entry], new URLSearchParams(), day, new Set()), renderMarkdown(entry), renderPreviews([entry]).get("README.md")!]) {
       expect(page).toContain("counted because the dates were not published");
-      expect(page).toContain("counted because the declaration does not rule out an overlap");
+      expect(page).not.toContain("counted because the declaration does not rule out an overlap");
       expect(page).toContain("The gaps leave open worse step 1.");
     }
   });
@@ -1117,7 +1117,7 @@ it("records the disclosed ESGE spinoff as an ownership link without inventing a 
   const e = readGuidelines().find(e => e.slug === "esge-2025-colonoscopy-polyp-detection")!;
   const member = e.people.find(p => p.name === "Raf Bisschops")!;
   const tie = member.ties.find(t => t.payer.includes("spinoff"))!;
-  expect(tie).toMatchObject({kind: "ownership", ownership: { personalStake: "unknown", healthCompany: "yes", relationship: "too vague" }});
+  expect(tie).toMatchObject({kind: "ownership", ownership: { personalStake: "unknown", healthCompany: "yes", relationship: "same" }});
   expect(tie.refs).toContain("bisschops"); expect(tieLevel(tie)).toBe("direct");
   expect(derive(e, day)).toMatchObject({step:2,industry:"Yes",withoutStep:3,withoutIndustry:"Can't tell"});
   for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
