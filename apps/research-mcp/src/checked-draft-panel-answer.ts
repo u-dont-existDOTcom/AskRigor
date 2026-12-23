@@ -99,7 +99,7 @@ export function checkedDraftPanelPayload(result: FinalizeResearchOutput, secret:
     state: "checked", fingerprint: hash, checked_at: receipt.issued_at, guidance: PANEL_ANSWER_GUIDANCE,
     disclosures: [...new Set([
       ...result.caveats, result.reading_summary?.sentence, result.plain_answer_note,
-      result.saved_line, result.check_line, result.share_offer?.line,
+      result.saved_line, result.check_line,
     ].filter((line): line is string => typeof line === "string" && line.trim() !== ""))],
   };
 }

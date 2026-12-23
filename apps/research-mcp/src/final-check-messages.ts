@@ -111,7 +111,10 @@ export const PANEL_ANSWER_GUIDANCE = `This check passed (${PASS_SCOPE}): the ful
   "see or open the panel: then give the latest passing checked_answer in chat word for word, with fixed disclosures " +
   "separate from that exact text. Never use an earlier panel superseded by a later failed check. " +
   "A note asking to add or resend a research input is for a later answer, not a reason to recheck this unchanged draft. " +
-  "The result's fixed disclosures and closing lines are shown separately from the fingerprinted answer in the panel.";
+  "The fixed disclosures and check closing lines are visible directly below the fingerprinted answer in the panel. " +
+  "The share question is the exception: whenever a share_offer is present, ALWAYS end the chat with its line " +
+  "as written, after the three sentences and outside their count (or after the word-for-word fallback). " +
+  "This placement replaces the ordinary instruction to place it after a chat check_line; follow the existing consent steps.";
 export const PANEL_ANSWER_NOTES_HEADING = "Notes about the call (an input request is for a later answer; " +
   "any correction to the answer's text must be made in the draft and checked again, including after a repeat pass):";
 export const PANEL_ANSWER_LIMITS_GUIDANCE = "The panel lists every limit. Ensure the checked draft itself states any " +

@@ -244,12 +244,15 @@ function renderFinalCheck(doc, structuredContent) {
     formatted.setAttribute("class", "checked-answer");
     answer.appendChild(formatted);
     renderCheckedDraftMarkdown(doc, formatted, checkedText);
+    if (Array.isArray(panelAnswer.disclosures) && panelAnswer.disclosures.length > 0) {
+      // Required lines are visible directly below the full answer, not behind another tap.
+      const disclosures = create("section");
+      appendText("h3", "Check disclosures (separate from the checked text)", disclosures);
+      for (const text of panelAnswer.disclosures) if (typeof text === "string") appendText("p", text, disclosures);
+      root.appendChild(disclosures);
+    }
     const raw = fold("Copy exact checked draft");
     appendText("pre", checkedText, raw);
-    if (Array.isArray(panelAnswer.disclosures)) {
-      const disclosures = fold("Check disclosures (separate from the checked text)");
-      for (const text of panelAnswer.disclosures) if (typeof text === "string") appendText("p", text, disclosures);
-    }
   }
   const strings = (list) => Array.isArray(list) ? list.filter((entry) => typeof entry === "string") : [];
   const safety = strings(result.limits).filter((limit) => SAFETY_LIMIT_PREFIXES.some((prefix) => limit.startsWith(prefix))).length;

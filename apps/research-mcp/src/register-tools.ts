@@ -3946,7 +3946,8 @@ function defineResearchOperations(
           // AskRigor#359: one such answer opened with a confident verdict, so it also says at its start that it is
           // partial, and gives no ranking or verdict that a step still open could change.
           uncheckedAnswerInstructions(result) +
-          (result.share_offer === undefined ? "" : panelAnswer !== undefined ? `\nPanel disclosure: ${result.share_offer.line}\n${result.share_offer.on_yes}` :
+          (result.share_offer === undefined ? "" : panelAnswer !== undefined
+            ? `\nAlways end the chat with this question as written, after the three sentences and outside their count (or after the word-for-word fallback): ${result.share_offer.line}\n${result.share_offer.on_yes}` :
             "\nAfter the check line or the unchecked line, end the answer with this question, as written (in the " +
               "answer's language when the answer is not in English): " +
               `${result.share_offer.line}\n${result.share_offer.on_yes}`) +

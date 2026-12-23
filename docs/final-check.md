@@ -153,7 +153,10 @@ The at-most-three chat sentences must always carry the checked conclusion and an
 is collapsed; add no finding, number, caution or source absent from the panel. If the person says they cannot see or
 open it, give the latest passing checked_answer word for word in chat, with the fixed disclosures separately. If an
 urgent action is absent from the checked draft, repair and recheck the draft; do not withhold urgent action when the
-check cannot pass.
+check cannot pass. Required fixed disclosures are visible directly under the checked answer, not behind a fold.
+When a share offer is returned, always ask its question as written at the end of the chat, after the three
+sentences and outside their count (or after the word-for-word fallback); never put it in the disclosure list.
+The separate consent procedure is unchanged.
 
 The formatted checked draft uses automatic direction per block, isolated link labels and table cells,
 left-to-right parsed host labels, wrapping text and a horizontally scrollable table. The raw fold

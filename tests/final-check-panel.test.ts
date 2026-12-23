@@ -43,6 +43,7 @@ import type { SourceLineDocument } from "../apps/research-mcp/src/source-lines.j
 import {
   ANSWER_READING_LABELS, ANSWER_READINGS, bracketWords, ownBracketWords, STUDY_READING_DISCLOSURE,
 } from "../apps/research-mcp/src/source-reading.js";
+import { SharedAnswerVault, SHARE_OFFER, SHARE_OFFER_LINE } from "../apps/research-mcp/src/shared-answers.js";
 import { CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS } from "../apps/research-mcp/src/result-size-limits.js";
 import { withSourceReading } from "./helpers/source-reading.js";
 import { builtContent } from "./helpers/text-payload.js";
@@ -1142,6 +1143,49 @@ describe("evidence explorer switch and text fallback", () => {
     expect((await finish(input, "dev", false)).structuredContent).not.toHaveProperty("panel_answer");
     vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "off");
     expect((await finish(input, "dev", true)).structuredContent?.checked_answer).toBe(input.answer_draft);
+  });
+
+  it("shows every fixed disclosure under the answered panel and always asks the share question in chat", async () => {
+    const directory = mkdtempSync(resolve(".panel-share-fixture-"));
+    try {
+      const vault = new SharedAnswerVault({ directory, key: Buffer.alloc(32, 5) });
+      const trial = { signIn: { state: "accepted" as const }, checkedDraftPanelAvailability: () => true,
+        sharedAnswers: { vault, allow: () => true } };
+      const { finish } = await connector("/mcp", SECRET, registerTools, trial);
+      vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "dev");
+      const input = withSourceReading({ ...fixture(), later_inputs: { ai_readings: "caller" } }, { check: { secret: SECRET } });
+      const result = await finish(input, "dev", true);
+      const checked = result.structuredContent as FinalizeResearchOutput & {
+        panel_answer: NonNullable<ReturnType<typeof checkedDraftPanelPayload>> };
+      expect(checked.status).toBe("ready_with_limits");
+      expect(checked.share_offer).toEqual(SHARE_OFFER);
+      expect(checked.panel_answer.disclosures).not.toContain(SHARE_OFFER_LINE);
+      const summary = (result.content[0] as { text: string }).text;
+      expect(summary).toContain("Always end the chat with this question as written, after the three sentences and outside their count (or after the word-for-word fallback): " + SHARE_OFFER_LINE);
+      expect(summary).toContain(SHARE_OFFER.on_yes);
+      expect(summary).not.toContain("Panel disclosure: " + SHARE_OFFER_LINE);
+      // Include each of the optional lines even if this synthetic research did not save anything.
+      const settled = { ...checked, caveats: ["Fixed caveat A", "Fixed caveat B"],
+        reading_summary: { ...checked.reading_summary!, sentence: "Fixed reading summary" },
+        plain_answer_note: "Fixed comparison", saved_line: "Fixed saved line", check_line: "Fixed check line" };
+      const panel = checkedDraftPanelPayload(settled, SECRET)!;
+      expect(panel.disclosures).toEqual(["Fixed caveat A", "Fixed caveat B", "Fixed reading summary",
+        "Fixed comparison", "Fixed saved line", "Fixed check line"]);
+      const root = render({ ...settled, panel_answer: panel });
+      const answerIndex = root.children.findIndex((child) => child.children[0]?.textContent === "Full checked answer");
+      expect(answerIndex).toBeGreaterThanOrEqual(0);
+      const disclosure = root.children[answerIndex + 1]!;
+      expect(disclosure.tagName).toBe("section");
+      expect(disclosure.all("details")).toEqual([]);
+      expect(disclosure.all("p").map((node) => node.textContent)).toEqual(panel.disclosures);
+      expect(root.textContent).not.toContain(SHARE_OFFER_LINE);
+      expect(root.children[answerIndex + 2]!.children[0]!.textContent).toBe("Copy exact checked draft");
+      vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "off");
+      const off = await finish(input, "dev", true);
+      expect(off.structuredContent).not.toHaveProperty("panel_answer");
+      expect((off.content[0] as { text: string }).text).toContain("After the check line or the unchecked line, end the answer with this question");
+      expect((off.content[0] as { text: string }).text).toContain(SHARE_OFFER_LINE);
+    } finally { rmSync(directory, { recursive: true, force: true }); }
   });
 
   it("identifies successive panels and invalidates an earlier pass on a failed later check, even without a new signal", async () => {
