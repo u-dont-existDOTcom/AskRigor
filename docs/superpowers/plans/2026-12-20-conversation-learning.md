@@ -23,10 +23,12 @@ The owner chose screened suggestions by default where learning is enabled. Use t
 
 ## Before release
 
-Release gate: the separate scrub-only draft [#771](https://github.com/u-dont-existDOTcom/AskRigor/pull/771)
+Release gate, in order: integrate the test-only outbound guard [#772](https://github.com/u-dont-existDOTcom/AskRigor/pull/772);
+then the separate scrub-only draft [#771](https://github.com/u-dont-existDOTcom/AskRigor/pull/771)
 must be live first, and the exact predecessor image to which this feature will roll back must
 already omit follow-up input from both account-linked histories. Check the predecessor with
-invented accepted and refused feedback, preserving ordinary arguments; retain the verified image.
+invented accepted and refused feedback, preserving ordinary arguments including JSON-text
+`later_inputs`; retain the verified image.
 The current draft commits do not establish a deployment. Do not activate learning until the
 predecessor passes, and do not build a replacement for the first time during rollback.
 

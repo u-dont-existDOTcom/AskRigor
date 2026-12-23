@@ -1861,15 +1861,16 @@ with the message that the account's notice answer could not be checked and nothi
 No new free-use acceptance or optional choice is saved; a previously unenrolled account still
 cannot use the research tools. This is not an instruction to bypass the notice or infer consent.
 
-**Release gate and image rollback:** before releasing follow-up learning, the scrub-only
+**Release gate and image rollback:** first integrate the test-only outbound guard [#772](https://github.com/u-dont-existDOTcom/AskRigor/pull/772).
+Before releasing follow-up learning, the scrub-only
 prerequisite [#771](https://github.com/u-dont-existDOTcom/AskRigor/pull/771) must already be
 live in the image that this release would roll back to. Review checkpoint
-`67f960edfc8a95eca219043f7009ec2f500bea84` adds the argument projection at the transport
+`c6ad3b29199d1c454b4a3b51dad6f6717f069ea8` adds the argument projection at the transport
 for both the full call log and research record; it does not activate learning. This draft
 does not establish that an image has been released. Before any activation, verify the exact
 deployed rollback image and use invented accepted and refused feedback on both optional
 history paths to confirm that `later_inputs.follow_up` and misplaced learning fields are
-absent while ordinary arguments remain. Stage and retain that verified image for rollback.
+absent while ordinary arguments remain, including JSON-text `later_inputs`. Stage and retain that verified image for rollback.
 Do not release learning until this prerequisite passes: the earlier main image at
 `cd1f6f5e8cfcfc71d739ae6ecb3457b7f9a75644` drops the unknown key for tool processing but
 saves the original arguments in both account-linked histories when enabled. A connector
