@@ -992,6 +992,8 @@ describe("finalize_research, save_research_findings and the findings library", (
     const scopes = ["research:use", "cases:review"];
     const subject = "auth0|free";
     const reminder = "explicitly asks to save these findings to the Atlas";
+    const routingOnly = "A save request made before the owner sees the answer only routes the research.";
+    const afterReading = "Wait until the owner has seen the answer and explicitly asks to save these findings to the Atlas.";
 
     it.each(["primary", "additional"] as const)("guides the %s reviewer on both a new and a prior save", async (role) => {
       const service = await accessService();
@@ -1005,12 +1007,20 @@ describe("finalize_research, save_research_findings and the findings library", (
       const inspect = await connectorTool("manage_research_access", options)({ action: "inspect" }, subject, scopes);
       expect(inspect.structuredContent?.settings_guidance).toContain(reminder);
       expect(resultText(inspect)).toContain(reminder);
+      expect(resultText(inspect)).toContain(routingOnly);
+      expect(resultText(inspect)).toContain(afterReading);
       for (const status of ["saved", "existing_card"] as const) {
         const { calls, findingsSave } = recorder({ status, retryable: false, card_id: "ARF-0042" });
         const finalize = connectorTool("finalize_research", { ...options, findingsSave });
         const result = await finalize(request(), subject, scopes);
         const guidance = result.structuredContent?.owner_atlas_save;
         expect(guidance).toContain(reminder);
+        expect(guidance).toContain(routingOnly);
+        expect(guidance).toContain("Do not review findings or publish a dossier on that basis.");
+        expect(guidance).toContain(afterReading);
+        expect(guidance).toContain("That later request counts as review");
+        expect(guidance).toContain("Do not ask for the same approval again.");
+        expect(resultText(result)).toContain(afterReading);
         for (const term of ["ARF-0042", "inspect_finding", "accept_finding", "cardSha256", "automatic",
           "confirmation", "lead", "public page", "dossier"]) expect(guidance).toContain(term);
         expect(resultText(result)).toContain(guidance);
@@ -1046,6 +1056,11 @@ describe("finalize_research, save_research_findings and the findings library", (
         expect(text.indexOf(receipt)).toBeGreaterThan(0);
         expect(text.indexOf(check)).toBeGreaterThan(text.indexOf(receipt));
         if (reviewer) {
+          expect(text).toContain(routingOnly);
+          expect(text).toContain(afterReading);
+          expect(text).toContain("Only that later request also covers the full deidentified dossier.");
+          expect(text.indexOf(afterReading)).toBeLessThan(text.indexOf("accept_finding"));
+          expect(text.indexOf(afterReading)).toBeLessThan(text.indexOf("publish_own_dossier"));
           expect(text).toContain("Complete any authorized Atlas review calls before reporting the result.");
           expect(text).toContain("Give the checked answer_draft word for word");
           expect(text).toContain("Put the receipt immediately before the check line.");

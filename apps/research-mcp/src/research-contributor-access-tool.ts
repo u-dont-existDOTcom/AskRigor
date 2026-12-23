@@ -934,15 +934,17 @@ export function findingsReviewAccess(extra: ResearchOperationExtra | undefined,
 
 // Only the assistant sees the owner's instruction. The server cannot infer it from identity or a save.
 export function ownerAtlasSaveGuidance(card?: string, dossiers = false): string {
-  return "If the owner explicitly asks to save these findings to the Atlas, that request is their review. " +
-    "This includes “save it” in context, even after an automatic save. Do not ask for the same approval again. " +
-    "Without that request, leave the review alone. Use review_research_contribution with inspect_finding for " +
+  return "A save request made before the owner sees the answer only routes the research. " +
+    "Do not review findings or publish a dossier on that basis. " +
+    "Wait until the owner has seen the answer and explicitly asks to save these findings to the Atlas. " +
+    "That later request counts as review, including “save it” in context, even after an automatic save. " +
+    "Do not ask for the same approval again. Use review_research_contribution with inspect_finding for " +
     `each requested item on ${card ?? "this answer's exact card"}. Match it to what the owner reviewed. ` +
     "For each matching, undecided item that passed, use accept_finding with its cardSha256 and item number. " +
     "Keep leads as leads. Stop on changed content, privacy holds or checks needing separate confirmation. " +
     "Verify the recorded decision and the public page before reporting publication. A queued write is pending. " +
     "Report the supporting dossier's visibility separately. " +
-    (dossiers ? "The same explicit Atlas save includes the full deidentified dossier. Keep the publication fields " +
+    (dossiers ? "Only that later request also covers the full deidentified dossier. Keep the publication fields " +
       "when saving it. Use manage_research_access action inspect_own_dossier with later_inputs.ownerDossier " +
       "{number: the exact ARD number, version: the saved version}. Check the preview against this research. Only " +
       "on that explicit instruction and an exact match, use publish_own_dossier with the same object plus sha256 " +
