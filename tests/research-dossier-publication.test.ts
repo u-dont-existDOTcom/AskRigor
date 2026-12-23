@@ -7,7 +7,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair, type JWK } from "jose";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   InMemoryAtlasCanonicalStore,
@@ -16,6 +16,7 @@ import {
   InMemoryAtlasPublicationStore,
   InMemoryResearchDossierPublications,
   InMemoryResearchDossierStore,
+  PostgresResearchContributorAccessStore,
   PUBLIC_DOSSIER_NOTICE_VERSIONS,
   RESEARCH_USE_NOTICE_VERSION,
   deterministicUuid,
@@ -54,6 +55,7 @@ import {
   type PublicDossierFinding,
 } from "../apps/research-mcp/src/findings/dossier-publication.js";
 import { discoveryQueryDigest, issueResearchReceipt, researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
+import * as recording from "../apps/research-mcp/src/research-call-recording.js";
 import { createAskRigorHttpServer } from "../apps/research-mcp/src/server.js";
 
 // AskRigor#477 stage 2 (owner answers 331a, 332a and 333a, 16 Nov 2026): research dossiers on the public Atlas. Every
@@ -205,6 +207,34 @@ function stores() {
 }
 
 describe("a saved dossier's public copy (332a: the researching AI's own judgement decides)", () => {
+  it.each([
+    ["owner", "enabled", 1],
+    ["enabled", "enabled", 0],
+    ["disabled", "enabled", 0],
+    ["owner", "disabled", 0],
+  ] as const)("builds the owner publisher for public mode %s and private dossiers %s exactly %i times",
+    (mode, privateDossiers, expected) => {
+      vi.stubEnv("ASKRIGOR_RESEARCH_ACCESS_ENABLED", "true");
+      vi.stubEnv("ASKRIGOR_RESEARCH_ACCESS_DATABASE_URL", "postgresql://127.0.0.1:1/synthetic");
+      vi.stubEnv("ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL", Buffer.alloc(32, 1).toString("base64url"));
+      vi.stubEnv("ASKRIGOR_RESEARCH_DOSSIERS", privateDossiers);
+      vi.stubEnv("ASKRIGOR_PUBLIC_DOSSIERS", mode);
+      // Supply the ordinary publisher separately. Only the owner path can call the store's factory.
+      const factory = vi.spyOn(PostgresResearchContributorAccessStore.prototype, "dossierPublisher");
+      const sweep = vi.spyOn(recording, "startResearchCallRecordSweep").mockImplementation(() =>
+        setInterval(() => {}, 60_000).unref());
+      let server: HttpServer | undefined;
+      try {
+        server = createAskRigorHttpServer({ publicServerEnabled: true, researchDossierPublisher: stores().publications });
+        expect(factory).toHaveBeenCalledTimes(expected);
+      } finally {
+        server?.close();
+        sweep.mockRestore();
+        factory.mockRestore();
+        vi.unstubAllEnvs();
+      }
+    });
+
   it("prepares an owner's sizes and privacy attestation without publishing a background save", async () => {
     const { dossiers, publications } = stores();
     const outcome = await saveResearchDossier(dossiers, request({ prepareOwnerCopy: true }));
