@@ -1821,6 +1821,39 @@ the maintainer can read both without writing, and the opt-out, revoke, caps, sta
 Before rolling back to an image without the full-log sweep, stop the writer and empty the full-log table as the
 database administrator. Keep the preference columns so a later return respects saved choices.
 
+#### Follow-up learning (proposed release)
+
+Before the new image serves any sign-in or MCP request, run the exact reviewed image's one-shot admin
+`migrate`, including `0069_conversation_learning`, and verify its ledger entry and the runtime and
+read-only maintenance grants. The migration adds `research_use_accounts.conversation_learning`,
+the two separate aggregate/screened-suggestion tables and the trigger clearing a previous yes on
+revocation or departure from active free use. Existing rows are not opted in by the migration.
+Do not publish the new notices or open traffic until that check passes.
+
+Without 0069, both sign-in routes' notice read fails even for an existing covered or paid account:
+`readSignInNotice` calls PostgreSQL `getAccount(..., true)`, whose SELECT includes the missing
+`conversation_learning` column. Auth0 returns the not-recorded answer; Gemini continues to Allow
+with the message that the account's notice answer could not be checked and nothing was recorded.
+No new free-use acceptance or optional choice is saved; a previously unenrolled account still
+cannot use the research tools. This is not an instruction to bypass the notice or infer consent.
+
+**Image rollback:** retain 0069, its tables, trigger and account choices. The prior main image
+(reviewed at `cd1f6f5e8cfcfc71d739ae6ecb3457b7f9a75644`) does not know
+`later_inputs.follow_up`: `later-inputs.ts:mergeLaterInputs` drops the unknown key, and
+`research-finalization-gate.ts:parseFinalizeResearchInput` keeps usable inputs and reports the
+unknown later input in its notes. It does not count or store a suggestion in the new tables.
+But its `research-error-log-transport.ts:observe` forwards the original arguments to the research
+record and forwards the arguments after `withoutResearchRecordInputs` to the full call log;
+that helper strips only research-record metadata, not follow-up categories or candidate wording.
+A refused or accepted call could therefore retain that wording with an account and time when
+either history is enabled. Do not reopen MCP traffic on an unfiltered older image while clients
+may still send this field. Keep traffic drained and use a reviewed rollback image that retains
+the follow-up argument scrub for both histories (and verify with invented feedback in both
+histories before reopening). A connector refresh or an instruction to stop sending the field
+does not guarantee existing callers stop. If no such compatible image is available, keep the
+service unavailable and seek the owner's rollback decision; do not change account preferences
+or loosen the privacy promise. Do not undo the migration or delete the aggregate data.
+
 #### Private research record (W34, proposed release)
 
 Before the release, the operator checks database and backup free space, WAL headroom and the expected capture rate against the local replay in the W34 plan. Check the permissions and persistent storage for the research-planner state mount, which can hold owner-only dated write-failure notices. The owner approves public privacy wording explaining the dev default, opt-in, saved arguments and results, the exclusion of YouTube tool results, maintainer access, deletion and backup retention. This setting is independent of the diagnostic log.
