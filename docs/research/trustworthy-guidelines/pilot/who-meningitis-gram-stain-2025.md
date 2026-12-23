@@ -141,7 +141,7 @@
 <li><a href="#src-member-sejvar">Annex 2, development group, row James Sejvar</a></li>
 <li><a href="#src-member-singhi">Annex 2, development group, row Pratibha Singhi</a></li>
 <li><a href="#src-member-tan">Annex 2, development group, row Kevin Tan</a></li>
-<li><a href="#src-member-teferi">Annex 2, development group, row Mekonnen Teferi</a></li></ul></details></p><p>Other links can overlap these members.</p><p>Other recorded links: 1 member: other recorded work or relationships (Community Care Network of Kansas). Immunization training talk for a nonprofit. Dates: June 2022. Source: Published summary of interests. Not counted: the work concerns another subject.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-member-teferi">Annex 2, development group, row Mekonnen Teferi</a></li></ul></details></p><p>Some other links involve the result-setting members.</p><p>Other recorded links: 1 member: other recorded work or relationships (Community Care Network of Kansas). Immunization training talk for a nonprofit. Dates: June 2022. Source: Published summary of interests. Not counted: the work concerns another subject.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-member-marso">Annex 2, development group, row Andy Marso</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li>
 <li><a href="#src-lived-13">PDF p. 115</a></li>

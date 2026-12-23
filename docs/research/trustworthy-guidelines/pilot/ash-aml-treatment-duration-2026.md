@@ -729,7 +729,7 @@
 <li><a href="#src-form-date-9">Participant form, PDF p. 268</a></li>
 <li><a href="#src-member-20">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-signed-form-20">Participant form, PDF p. 437</a></li>
-<li><a href="#src-form-date-20">Participant form, PDF p. 449</a></li></ul></details></p><p>Other links can overlap these members.</p><p>Other recorded links: 7 links (1 member) direct but not setting this step; 62 links (16 members) indirect but not setting this step; 147 links (16 members) not placed. These links cannot change the current step on their own; 116 links (14 members) not counted.<details class="guideline-sources"><summary>Source references (276)</summary><ul>
+<li><a href="#src-form-date-20">Participant form, PDF p. 449</a></li></ul></details></p><p>Some other links involve the result-setting members.</p><p>Other recorded links: 7 links (1 member) direct but not setting this step; 62 links (16 members) indirect but not setting this step; 147 links (16 members) not placed. These links cannot change the current step on their own; 116 links (14 members) not counted.<details class="guideline-sources"><summary>Source references (276)</summary><ul>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
 <li><a href="#src-signed-form-0">Participant form, PDF p. 102</a></li>
