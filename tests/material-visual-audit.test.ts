@@ -95,8 +95,11 @@ describe("visual read depth",()=>{
   });
   it("allows justified decorative exclusions without fetching",async()=>{
     const fetcher = vi.fn(acquire(graph()));
-    expect(await run({...figure,panels:[{id:"whole",exclude:"Journal cover with no outcome data"}]},fetcher))
-      .toMatchObject({summary:{vis:"excluded"}});
+    const result = await run({...figure,panels:[{id:"whole",exclude:"Journal cover with no outcome data"}]},fetcher);
+    expect(result).toMatchObject({summary:{vis:"excluded",vlim:"1/whole excluded"}});
+    if (!("summary" in result)) throw Error("Missing visual summary");
+    expect(visualDepth([{kind:"study_audit",claims:result.summary}]).restrictions.join(" "))
+      .toContain("1/whole excluded");
     expect(fetcher).not.toHaveBeenCalled();
   });
   it("rejects aggregate responder fields and legacy numeric-only receipts",()=>{

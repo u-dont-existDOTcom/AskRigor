@@ -297,6 +297,14 @@ describe("finalize_research reads each key study's figures check", () => {
     expect(lower.limits.join(" ")).toContain("no verified visual evidence");
     expect(check([old,b],LINKS,true).status).not.toBe("ready_with_limits");
   });
+  it("reports the chosen exclusions even when every panel was excluded", () => {
+    const b = sign({id:B});
+    const result = check([sign({id:A,vis:"excluded",vlim:"1/whole excluded"}),b]);
+    expect(result.status).toBe("ready_with_limits");
+    expect(result.limits.join(" ")).toContain("Paper 2017");
+    expect(result.limits.join(" ")).toContain("1/whole excluded");
+    expect(check([sign({id:A}),b]).limits.join(" ")).not.toContain("excluded");
+  });
   it("keeps restrictions on a linked non-key paper",()=>{
     const extra = "10.1000/extra";
     const url = "https://journal.example/issue";

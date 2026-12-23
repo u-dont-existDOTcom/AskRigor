@@ -111,7 +111,7 @@ function pending(text:string, image?:Uint8Array): {pending:CallToolResult} {
 
 // The signed token has a fixed budget. Never cut through a panel identifier
 // or let a long list of group means hide a later conflict.
-const reasons = ["discrepant","inaccessible","unclear","aggregates only"] as const;
+const reasons = ["discrepant","inaccessible","unclear","aggregates only","excluded"] as const;
 type Reason = typeof reasons[number];
 function compactLimits(limits:Map<Reason,string[]>) {
   const present = reasons.filter(reason=>limits.has(reason));
@@ -175,7 +175,10 @@ export async function checkVisualAudit(handle:string, doc:Document, input:Invent
   let inspected = false;
   for (const f of input.figures) {
     const material = f.panels.filter(p=>!p.exclude);
-    for (const p of f.panels) if (p.exclude) states.push(f.id+"/"+p.id+" excluded");
+    for (const p of f.panels) if (p.exclude) {
+      states.push(f.id+"/"+p.id+" excluded");
+      limit("excluded",f.id+"/"+p.id);
+    }
     if (!material.length) {
       if (f.receipt) return pending("An excluded figure takes no visual receipt.");
       continue;
@@ -233,6 +236,8 @@ export function visualDepth(receipts:readonly {kind:string; claims:Readonly<Reco
     if (status.includes("inaccessible") || status.includes("unclear"))
       restrictions.add("Rely only on independently supported results. State the missing or unclear visual evidence beside the affected conclusion. "+ids("inaccessible","unclear"));
     if (status.includes("aggregates only")) restrictions.add("Group summaries cannot establish individual responses or responder counts. "+ids("aggregates only"));
+    if (status.includes("excluded")) restrictions.add("The reader excluded these figure panels without inspecting their pixels: "+
+      (ids("excluded") || "figure and panel identifiers were not recorded in the receipt.")+".");
   }
   return {missing:studies.length>0 && !current.length,restrictions:[...restrictions]};
 }
