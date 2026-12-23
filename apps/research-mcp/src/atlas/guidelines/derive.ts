@@ -183,10 +183,21 @@ function resultDetails(e: GuidelineEntry, scenario: Scenario, step: number) {
   const complete = recordsComplete(e, scenario);
   const unplaced = e.people.flatMap(person => person.ties.flatMap(tie => {
     const levels = possibleLevels(tie, scenario);
-    return levels.length ? [{ person: person.name, payer: tie.payer, purpose: tie.purpose, refs: tie.refs, levels }] : [];
+    const known = tieLevel(tie, scenario);
+    // A recorded qualifying link can remain without a scale step, for example
+    // if the holder sat out but coverage is incomplete. Do not erase it.
+    if (!step && (known === "direct" || known === "indirect")) {
+      const reason = person.chair ? "A leader has this recorded link; the evidence does not establish a scale step."
+        : recused(person) ? "The member is recorded as sitting out discussion and decision, but the records do not establish a scale step."
+        : person.decided === "no" && person.leftDecision !== "yes" ? "The member is recorded as not deciding, but withdrawal from the discussion and decision is not established."
+        : "The member has a recorded link, but the decision participation or completeness needed for a scale step is not established.";
+      return [{ person: person.name, payer: tie.payer, purpose: tie.purpose, refs: tie.refs, levels: [known], reason }];
+    }
+    return levels.length ? [{ person: person.name, payer: tie.payer, purpose: tie.purpose, refs: tie.refs, levels, reason: "" }] : [];
   }));
   const result = step ? "step" : !e.people.length ? "No step" :
-    unplaced.length && METHOD_EXTENSIONS.showUnplacedResult ? "Link found, not placed" : "No related link found";
+    unplaced.length && METHOD_EXTENSIONS.showUnplacedResult ? "Link found, not placed" :
+    unplaced.some(t => t.reason) ? "No step" : "No related link found";
   const gaps = e.recordGaps ?? [];
   const candidateDirect = (person: Member) => person.ties.some(t => tieLevel(t, scenario) === "direct" || possibleLevels(t, scenario).includes("direct"));
   const directOrUnresolved = e.people.filter(p => countedInDecision(p) && (candidateDirect(p) || p.declarationRead !== "yes")).length;

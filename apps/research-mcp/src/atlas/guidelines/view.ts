@@ -489,7 +489,7 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
     ...(e.earlierChecks?.checked ?? []).map(n => line("Checked: " + n.text, n.refs)),
     ...(e.earlierChecks?.notChecked ?? [{text:"Earlier positions not checked.", refs:[]}]).map(n => line("Not checked: " + n.text, n.refs)),
   ];
-  const unplacedLines = (result.result === "Link found, not placed" ? result.unplaced : []).map(t => line(t.person + " — " + t.payer + ": could set " + t.levels.map(l => l === "direct" ? "step 2 (step 1 for a leader or majority)" : "step 3").join(" or ") + " if the missing facts are established.", t.refs));
+  const unplacedLines = (result.result === "Link found, not placed" ? result.unplaced : []).map(t => line(t.person + " — " + t.payer + ": " + (t.reason || "could set " + t.levels.map(l => l === "direct" ? "step 2 (step 1 for a leader or majority)" : "step 3").join(" or ") + " if the missing facts are established."), t.refs));
   const c = e.coverage;
   const coverageText = formCoverage[e.slug] ?? c.money.reason;
   const studyCoverage = rows[1]!;

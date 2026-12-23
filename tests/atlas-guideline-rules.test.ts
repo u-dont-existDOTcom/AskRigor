@@ -454,3 +454,16 @@ it("uses the displayed check outcome for the undated counterfactual", () => {
   expect(page).toContain("the first check would answer Can&#39;t tell from the records checked");
   expect(page).not.toContain("first check would answer Yes");
 });
+
+it.each(["incomplete", "leader", "not deciding"] as const)("reports known unplaced links when %s", situation => {
+  const e = fixture(); const p = e.people[0]!;
+  p.ties.push({ ...payment, kind: situation === "leader" ? "employer" : "personal" });
+  Object.assign(p, situation === "not deciding" ? { decided: "no", leftDecision: "unknown", leftDiscussion: "unknown" } : { decided: "no", leftDecision: "yes", leftDiscussion: "yes" });
+  if (situation === "leader") p.chair = true;
+  if (situation === "incomplete") e.coverage.money.complete = false;
+  const result = derive(e, day);
+  expect(result).toMatchObject({ step: 0, result: "Link found, not placed" });
+  expect(result.unplaced[0]!.reason.length).toBeGreaterThan(0);
+  expect(renderMarkdown(e)).toContain("Link found, not placed");
+  expect(renderMarkdown(e)).not.toContain("No related link found");
+});
