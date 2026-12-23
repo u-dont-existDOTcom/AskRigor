@@ -236,6 +236,24 @@
       "depth": "abstract",
       "date": "2026-12-12",
       "access": "official index"
+    },
+    "reader-maker": {
+      "url": "https://www.bmj.com/rapid-recommendations",
+      "page": "BMJ Rapid Recommendations",
+      "quote": "The BMJ is working with MAGIC, a non-profit research and innovation programme, to develop Rapid Recommendations",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23",
+      "memberRecord": "context"
+    },
+    "reader-strength": {
+      "url": "https://bestpractice.bmj.com/info/evidence/learn-ebm/what-is-grade/",
+      "page": "BMJ Best Practice, GRADE recommendations",
+      "quote": "Weak recommendations imply that there is likely to be an important variation in the decision that informed persons are likely to make.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23",
+      "memberRecord": "context"
     }
   },
   "checks": {
@@ -457,7 +475,7 @@
     "AskRigor read the original review summary and the correction notice. It could not read the corrected review, the full CADILLAC trial report, individual forms or a complete list of the people who decided.",
     "In CMS general payments for 2022–2025, AskRigor found entries under one coauthor’s name and specialty, recorded in Windsor, Vermont, and Farmington, Connecticut; the article lists that coauthor at White River Junction VAMC and the University of Connecticut. AskRigor did not establish that the entries are the coauthor’s. Searches for other authors with US affiliations gave no unique match or returned a different location or specialty. A missing name does not rule out a payment."
   ],
-  "checked": "2026-12-12",
+  "checked": "2026-12-23",
   "recheckBy": "2027-03-12",
   "minutes": 8,
   "history": [
@@ -468,6 +486,10 @@
     {
       "date": "2026-12-12",
       "text": "AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read."
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Checked the maker's identity and the meaning of its recommendation-strength term; this did not repeat the member, payment or study-link checks."
     }
   ],
   "wording": "For adults who have agreed to undergo colonoscopy, we suggest against the routine use of CADe (weak recommendation).",
@@ -521,5 +543,25 @@
         "refs": []
       }
     ]
+  },
+  "readerContext": {
+    "maker": {
+      "text": "a guideline collaboration between a medical journal and the nonprofit research programme MAGIC",
+      "refs": [
+        "reader-maker"
+      ]
+    },
+    "advice": {
+      "text": "For adults who have agreed to a colonoscopy [a camera examination of the large bowel], BMJ Rapid Recommendations leans against routinely using a computer to help spot polyps [small growths].",
+      "refs": [
+        "rec"
+      ]
+    },
+    "strengthMeaning": {
+      "text": "The right choice may differ among well-informed patients.",
+      "refs": [
+        "reader-strength"
+      ]
+    }
   }
 }

@@ -279,6 +279,24 @@
       "depth": "extract",
       "access": "indexed extract",
       "memberRecord": "maker"
+    },
+    "reader-maker": {
+      "url": "https://www.esge.com/membership/society-membership-directory",
+      "page": "ESGE Society Membership",
+      "quote": "The ESGE represents national societies of endoscopy in Europe, the Mediterranean Rim and North Africa.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23",
+      "memberRecord": "context"
+    },
+    "reader-strength": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2017_s_0043_119219.pdf#page=3",
+      "page": "ESGE guideline, definition of strength",
+      "quote": "a weak recommendation means that the decision is more nuanced and some clinicians might not choose the recommended approach",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23",
+      "memberRecord": "context"
     }
   },
   "checks": {
@@ -1191,6 +1209,10 @@
     {
       "date": "2026-12-23",
       "text": "AskRigor checked 6 cited sources on this date, as recorded in the source list. This was not a new check of every panel member or every source."
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Checked the maker's identity and the meaning of its recommendation-strength term; this did not repeat the member, payment or study-link checks."
     }
   ],
   "wording": "The panel believes that most well-informed patients who have already decided to undergo colonoscopy for screening or surveillance would favor CADe assistance during colonoscopy.",
@@ -1274,5 +1296,27 @@
       "discuss"
     ],
     "memberNote": "The unnamed three may include this member."
+  },
+  "readerContext": {
+    "maker": {
+      "text": "a society representing national endoscopy societies",
+      "refs": [
+        "reader-maker"
+      ]
+    },
+    "advice": {
+      "text": "The European Society of Gastrointestinal Endoscopy believes most well-informed patients who have already chosen a colonoscopy [a camera examination of the large bowel] for screening [checking for signs of disease] or follow-up checks would favour computer help to spot polyps [small growths].",
+      "refs": [
+        "rec",
+        "evidence",
+        "scope"
+      ]
+    },
+    "strengthMeaning": {
+      "text": "The choice is nuanced and some clinicians may choose differently.",
+      "refs": [
+        "reader-strength"
+      ]
+    }
   }
 }

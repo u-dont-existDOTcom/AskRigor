@@ -59,22 +59,9 @@ export const MONEY = moneyStatement();
 export const STUDY = "The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.";
 
 // Each sentence is also the complete recommendation summary used on the list.
-const advice: Record<string, string> = {
-  "ash-aml-treatment-duration-2026": "The American Society of Hematology suggests that older adults whose acute myeloid leukemia [a blood cancer] responded to treatment based on a hypomethylating drug or low-dose cytarabine [types of cancer medicine], both initially and after remission [when signs of cancer have decreased], continue it until the cancer gets worse or side effects become unacceptable, instead of stopping after a fixed number of rounds.",
-  "ash-covid-critical-anticoagulation-2025": "The American Society of Hematology suggests a preventive dose of blood thinner over an intermediate dose for people critically ill with COVID-19 who have no suspected or confirmed clot in a vein or other reason to take a blood thinner.",
-  "bmj-2025-colonoscopy-polyp-detection": "For adults who have agreed to a colonoscopy [a camera examination of the large bowel], BMJ Rapid Recommendations leans against routinely using a computer to help spot polyps [small growths].",
-  "bmj-2025-radicular-epidural-injection": "BMJ Rapid Recommendations advises against epidural injections [injections into the space around the spinal nerves] of a local anaesthetic [numbing medicine], a steroid [medicine that reduces inflammation], or both together.",
-  "esge-2025-colonoscopy-polyp-detection": "The European Society of Gastrointestinal Endoscopy believes most well-informed patients who have already chosen a colonoscopy [a camera examination of the large bowel] for screening [checking for signs of disease] or follow-up checks would favour computer help to spot polyps [small growths].",
-  "nice-falls-risk-prediction-2025": "For people aged 65 or over and those aged 50 to 64 at higher risk of falling, the National Institute for Health and Care Excellence advises against using a prediction tool [a calculation or checklist that estimates risk] to estimate how likely they are to fall. The guideline separately describes how to assess individual risk factors.",
-  "nice-pneumonia-early-discharge-2025": "The National Institute for Health and Care Excellence says to consider letting adults leave hospital early for a virtual ward or hospital at home [services that provide hospital care at home] if they are getting better but still need checks or treatment.",
-  "uspstf-intimate-partner-violence-screening-2025": "The US Preventive Services Task Force recommends that health professionals check for violence by a partner in women of reproductive age [the years when pregnancy is possible], including during pregnancy and after giving birth.",
-  "uspstf-osteoporosis-age-65-2025": "The US Preventive Services Task Force recommends checking women aged 65 or older for osteoporosis [a condition that weakens bones] to prevent broken bones.",
-  "who-meningitis-gram-stain-2025": "The World Health Organization advises a Gram stain [a dye test for bacteria] on fluid from around the brain and spinal cord when acute meningitis [sudden inflammation of their protective lining] is suspected.",
-  "who-sickle-cell-transfusion-2025": "The World Health Organization says to consider preventive blood transfusions [giving donated blood] for pregnant women with sickle-cell disease [an inherited condition affecting red blood cells] who have a history of severe attacks that kept returning or did not respond to other treatment, or who previously benefited from preventive transfusions outside pregnancy.",
-};
 export function adviceSummary(e: GuidelineEntry) {
   if (!e.wording) return `AskRigor could not read the recommendation issued by ${e.issuer}.`;
-  return advice[e.slug] ?? `${e.issuer} gives this advice: “${e.wording}”`;
+  return e.readerContext?.advice.text ?? `${e.issuer} gives this advice: “${e.wording}”`;
 }
 export const quoteGloss: Record<string, string> = {
   "ash-aml-treatment-duration-2026": "[AML is the blood cancer named above. HMA and LDAC are the two types of treatment. The panel calls its advice conditional and says it has very little confidence in the evidence.]",

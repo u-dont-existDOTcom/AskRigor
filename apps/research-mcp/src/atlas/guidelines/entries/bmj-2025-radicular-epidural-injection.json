@@ -262,6 +262,24 @@
       "date": "2026-12-23",
       "access": "official index",
       "memberRecord": "outside"
+    },
+    "reader-maker": {
+      "url": "https://www.bmj.com/rapid-recommendations",
+      "page": "BMJ Rapid Recommendations",
+      "quote": "The BMJ is working with MAGIC, a non-profit research and innovation programme, to develop Rapid Recommendations",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23",
+      "memberRecord": "context"
+    },
+    "reader-strength": {
+      "url": "https://bestpractice.bmj.com/info/evidence/learn-ebm/what-is-grade/",
+      "page": "BMJ Best Practice, GRADE recommendations",
+      "quote": "Strong recommendations suggest that all or almost all persons would choose that intervention.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23",
+      "memberRecord": "context"
     }
   },
   "checks": {
@@ -934,6 +952,10 @@
     {
       "date": "2026-12-23",
       "text": "AskRigor checked one cited source on this date, as recorded in the source list. This was not a new check of every panel member or every source."
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Checked the maker's identity and the meaning of its recommendation-strength term; this did not repeat the member, payment or study-link checks."
     }
   ],
   "lastSearch": "24 January 2023 (systematic review of trials)",
@@ -991,5 +1013,27 @@
         "refs": []
       }
     ]
+  },
+  "readerContext": {
+    "maker": {
+      "text": "a guideline collaboration between a medical journal and the nonprofit research programme MAGIC",
+      "refs": [
+        "reader-maker"
+      ]
+    },
+    "advice": {
+      "text": "BMJ Rapid Recommendations advises against epidural injections [injections into the space around the spinal nerves] of a local anaesthetic [numbing medicine], a steroid [medicine that reduces inflammation], or both together.",
+      "refs": [
+        "rec",
+        "population",
+        "review"
+      ]
+    },
+    "strengthMeaning": {
+      "text": "The panel expects almost all informed patients to choose against these injections.",
+      "refs": [
+        "reader-strength"
+      ]
+    }
   }
 }

@@ -371,6 +371,24 @@
       "date": "2026-12-23",
       "access": "opened",
       "memberRecord": "maker"
+    },
+    "reader-maker": {
+      "url": "https://www.nice.org.uk/Media/Default/About/accreditation/Conditions%20of%20Accreditation.pdf#page=2",
+      "page": "NICE accreditation conditions, background",
+      "quote": "an executive non-departmental public body established under the Health and Social Care Act 2012",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23",
+      "memberRecord": "context"
+    },
+    "reader-strength": {
+      "url": "https://www.nice.org.uk/Media/Default/About/what-we-do/our-programmes/developing-NICE-guidelines-the-manual.pdf#page=179",
+      "page": "NICE guideline manual, recommendation wording",
+      "quote": "‘Consider’ indicates that the recommendation is made with less certainty.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23",
+      "memberRecord": "context"
     }
   },
   "checks": {
@@ -1019,6 +1037,10 @@
     {
       "date": "2026-12-23",
       "text": "AskRigor checked 2 cited sources on this date, as recorded in the source list. This was not a new check of every panel member or every source."
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Checked the maker's identity and the meaning of its recommendation-strength term; this did not repeat the member, payment or study-link checks."
     }
   ],
   "recordGaps": [
@@ -1074,5 +1096,26 @@
         ]
       }
     ]
+  },
+  "readerContext": {
+    "maker": {
+      "text": "a UK public body that develops health and care guidance",
+      "refs": [
+        "reader-maker"
+      ]
+    },
+    "advice": {
+      "text": "The National Institute for Health and Care Excellence says to consider letting adults leave hospital early for a virtual ward or hospital at home [services that provide hospital care at home] if they are getting better but still need checks or treatment.",
+      "refs": [
+        "rec",
+        "rationale"
+      ]
+    },
+    "strengthMeaning": {
+      "text": "The option may be appropriate; NICE is less certain of it.",
+      "refs": [
+        "reader-strength"
+      ]
+    }
   }
 }

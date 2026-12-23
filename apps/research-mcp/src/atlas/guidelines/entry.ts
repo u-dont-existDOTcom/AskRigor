@@ -94,6 +94,7 @@ export const guidelineSchema = z.object({
   slug, title: text, issuer: text, topic: text, country: text, edition: text, publicationDate: day,
   language: text, url, lastSearch: text, wording: text.nullable(), translation: z.object({ text, by: text }).nullable(),
   population: text, strength: text, certainty: text, recommendationRefs: refs,
+  readerContext: z.object({ maker: z.object({ text, refs: cited }), advice: z.object({ text, refs: cited }), strengthMeaning: z.object({ text, refs: cited }) }).optional(),
   sources: z.record(text, z.object({
     url, page: text, date: day, quote: text.nullable(),
     depth: z.enum(["extract", "abstract", "full text", "not read"]),
@@ -135,6 +136,7 @@ export const guidelineSchema = z.object({
     for (const id of ids) if (!Object.hasOwn(entry.sources, id)) problem("Unknown evidence reference: " + id);
   };
   verify(entry.recommendationRefs, entry.wording !== null);
+  if (entry.readerContext) for (const fact of Object.values(entry.readerContext)) verify(fact.refs, true, true);
   for (const check of Object.values(entry.checks)) verify(check.refs, check.status !== "Unclear", check.status === "Documented");
   for (const item of Object.values(entry.coverage)) verify(item.refs, item.complete, item.complete);
   verify(entry.issuerPrior.refs, entry.issuerPrior.status !== "unknown");

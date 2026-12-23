@@ -56,3 +56,13 @@ export function readerSummary(e: GuidelineEntry, v: ReaderView): [Line, Line] {
     "The records are incomplete" + (owners ? "; gaps concern " + owners : "") + ".";
   return [line(first, [...rows.flatMap(({p,t}) => [...p.refs,...t.refs]),...setting.payers.flatMap(p=>p.refs),...(!ps.length ? unresolved.flatMap(({t})=>t.refs) : [])]), line(second,gaps.flatMap(g=>g.refs))];
 }
+
+export function readerRecommendation(e: GuidelineEntry, v: ReaderView): Line[] {
+  const c = e.readerContext;
+  return [
+    line(e.issuer + (c ? " is " + sentence(c.maker.text) : "."), c?.maker.refs ?? e.recommendationRefs),
+    line(v.advice, c?.advice.refs ?? e.recommendationRefs),
+    line("The maker’s strength term: " + sentence(e.strength) + (c ? " " + sentence(c.strengthMeaning.text) : ""), c?.strengthMeaning.refs ?? e.recommendationRefs),
+    line("The maker’s certainty: " + sentence(e.certainty), e.recommendationRefs),
+  ];
+}

@@ -268,6 +268,24 @@
       "depth": "extract",
       "date": "2026-12-12",
       "access": "opened"
+    },
+    "reader-maker": {
+      "url": "https://www.nice.org.uk/Media/Default/About/accreditation/Conditions%20of%20Accreditation.pdf#page=2",
+      "page": "NICE accreditation conditions, background",
+      "quote": "an executive non-departmental public body established under the Health and Social Care Act 2012",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23",
+      "memberRecord": "context"
+    },
+    "reader-strength": {
+      "url": "https://www.nice.org.uk/Media/Default/About/what-we-do/our-programmes/developing-NICE-guidelines-the-manual.pdf#page=179",
+      "page": "NICE guideline manual, recommendation wording",
+      "quote": "Recommendations for activities or interventions that should (or should not) be used should use directive language",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23",
+      "memberRecord": "context"
     }
   },
   "checks": {
@@ -683,7 +701,7 @@
     "NICE’s public list summarises the interests people reported. AskRigor did not read the individual forms in full. Some application dates were unavailable.",
     "AskRigor searched Disclosure UK for every published panel name. It returned records for 2023–2025. A missing result, a clinician with a similar name at another workplace or a record outside the requested dates cannot rule out company payments."
   ],
-  "checked": "2026-12-12",
+  "checked": "2026-12-23",
   "recheckBy": "2027-03-12",
   "minutes": 7.4,
   "history": [
@@ -694,6 +712,10 @@
     {
       "date": "2026-12-12",
       "text": "AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read."
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Checked the maker's identity and the meaning of its recommendation-strength term; this did not repeat the member, payment or study-link checks."
     }
   ],
   "recordGaps": [
@@ -744,5 +766,25 @@
         ]
       }
     ]
+  },
+  "readerContext": {
+    "maker": {
+      "text": "a UK public body that develops health and care guidance",
+      "refs": [
+        "reader-maker"
+      ]
+    },
+    "advice": {
+      "text": "For people aged 65 or over and those aged 50 to 64 at higher risk of falling, the National Institute for Health and Care Excellence advises against using a prediction tool [a calculation or checklist that estimates risk] to estimate how likely they are to fall. The guideline separately describes how to assess individual risk factors.",
+      "refs": [
+        "rec"
+      ]
+    },
+    "strengthMeaning": {
+      "text": "The instruction says not to use the tools, rather than leaving their use as an option.",
+      "refs": [
+        "reader-strength"
+      ]
+    }
   }
 }

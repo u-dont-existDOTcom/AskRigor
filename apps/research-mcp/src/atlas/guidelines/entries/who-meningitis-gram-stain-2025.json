@@ -410,6 +410,24 @@
       "date": "2026-12-12",
       "access": "official index",
       "memberRecord": "maker"
+    },
+    "reader-maker": {
+      "url": "https://www.who.int/about",
+      "page": "About WHO, who we are",
+      "quote": "WHO is the United Nations agency that connects nations, partners and people to promote health",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23",
+      "memberRecord": "context"
+    },
+    "reader-strength": {
+      "url": "https://iris.who.int/bitstream/handle/10665/381006/9789240108042-eng.pdf?sequence=1#page=41",
+      "page": "WHO meningitis guideline, Methodology",
+      "quote": "A strong recommendation for an intervention indicates that most individuals should receive the intervention",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23",
+      "memberRecord": "context"
     }
   },
   "checks": {
@@ -1039,7 +1057,7 @@
     "AskRigor could not open the PDF in WHO’s IRIS library. It read a free copy of WHO’s PDF and the list of interests on NCBI Bookshelf. It could not find individual forms or votes for this recommendation.",
     "CMS Open Payments, the US government register of payments from health companies, covers only part of this international group. AskRigor could not verify a relevant payment in its searches of US general payments for 2020–2023."
   ],
-  "checked": "2026-12-12",
+  "checked": "2026-12-23",
   "recheckBy": "2027-03-12",
   "minutes": 3,
   "history": [
@@ -1050,6 +1068,10 @@
     {
       "date": "2026-12-12",
       "text": "AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read."
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Checked the maker's identity and the meaning of its recommendation-strength term; this did not repeat the member, payment or study-link checks."
     }
   ],
   "recordGaps": [
@@ -1112,5 +1134,25 @@
         ]
       }
     ]
+  },
+  "readerContext": {
+    "maker": {
+      "text": "the United Nations health agency",
+      "refs": [
+        "reader-maker"
+      ]
+    },
+    "advice": {
+      "text": "The World Health Organization advises a Gram stain [a dye test for bacteria] on fluid from around the brain and spinal cord when acute meningitis [sudden inflammation of their protective lining] is suspected.",
+      "refs": [
+        "wording"
+      ]
+    },
+    "strengthMeaning": {
+      "text": "The group regards the option as appropriate for most people.",
+      "refs": [
+        "reader-strength"
+      ]
+    }
   }
 }

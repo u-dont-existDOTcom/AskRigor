@@ -11,7 +11,7 @@ import { escapeHtml } from "../apps/research-mcp/src/atlas/pages.js";
 import { createAtlasPagesHandler, type CreateAtlasPagesHandlerOptions } from "../apps/research-mcp/src/atlas/pages-http.js";
 import { lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { runGuidelineReportsAdmin } from "../apps/research-mcp/src/atlas/person-claims-admin.js";
-import { readerSummary } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
+import { readerSummary, readerRecommendation } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
 import { previewDir, renderMarkdown, renderPreviews } from "../scripts/render-guideline-entries.mts";
 
 import { atStep, day, fixture, guidelineRequest, payment, paymentsFixture, type PageRequest } from "./fixtures/atlas-guideline.js";
@@ -1674,5 +1674,17 @@ it("derives two plain in-short lines from the assigned links and record owners f
       expect(row.text).not.toMatch(/\b(?:step|direct|indirect|counted|placed)\b/iu);
       for (const p of e.people) expect(row.text.includes(p.name)).toBe(false);
     }
+  }
+});
+
+it("uses source-bound maker identity, advice and strength meaning for every recommendation", () => {
+  for (const e of readGuidelines()) {
+    expect(e.readerContext).toBeDefined();
+    const rows = readerRecommendation(e,guidelineView(e,e.checked));
+    expect(rows[0]!.text).toContain(e.readerContext!.maker.text);
+    expect(rows[1]!.text).toBe(e.readerContext!.advice.text);
+    expect(rows[2]!.text).toContain(e.readerContext!.strengthMeaning.text);
+    expect(rows[3]!.text).toContain(e.certainty);
+    for (const row of rows) expect(row.refs.every(id => e.sources[id]!.access !== "not reached")).toBe(true);
   }
 });

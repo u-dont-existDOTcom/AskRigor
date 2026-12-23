@@ -2232,6 +2232,24 @@
       "date": "2026-12-23",
       "depth": "extract",
       "access": "indexed extract"
+    },
+    "reader-maker": {
+      "url": "https://www.hematology.org/About?ID=52713",
+      "page": "About ASH, Who We Are",
+      "quote": "professional society serving both clinicians and scientists around the world who are working to conquer blood diseases",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23",
+      "memberRecord": "context"
+    },
+    "reader-strength": {
+      "url": "https://www.hematology.org/-/media/hematology/files/clinicians/guidelines/update-vwd-resources-01_2024/diagnosis-executive-summary/vwd-guidelines_diagnosis-summary_english_sept-2023.pdf#page=4",
+      "page": "Interpretation of strong and conditional recommendations, p. 4",
+      "quote": "different choices will be appropriate for individual patients",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23",
+      "memberRecord": "context"
     }
   },
   "checks": {
@@ -7031,6 +7049,10 @@
     {
       "date": "2026-12-23",
       "text": "AskRigor checked one cited source on this date, as recorded in the source list. This was not a new check of every panel member or every source."
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Checked the maker's identity and the meaning of its recommendation-strength term; this did not repeat the member, payment or study-link checks."
     }
   ],
   "timing": "single-entry fix",
@@ -7099,5 +7121,25 @@
       }
     ]
   },
-  "issuerEarlierDirection": "same"
+  "issuerEarlierDirection": "same",
+  "readerContext": {
+    "maker": {
+      "text": "a professional society for clinicians and researchers who work on blood diseases",
+      "refs": [
+        "reader-maker"
+      ]
+    },
+    "advice": {
+      "text": "The American Society of Hematology suggests a preventive dose of blood thinner over an intermediate dose for people critically ill with COVID-19 who have no suspected or confirmed clot in a vein or other reason to take a blood thinner.",
+      "refs": [
+        "wording"
+      ]
+    },
+    "strengthMeaning": {
+      "text": "Different choices may suit different patients, depending on their priorities.",
+      "refs": [
+        "reader-strength"
+      ]
+    }
+  }
 }
