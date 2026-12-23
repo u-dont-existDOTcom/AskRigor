@@ -554,6 +554,8 @@ describe("finalize_research looks an official notice's quotes up in the page its
       expect(text).toContain(field);
     }
     expect(text).toContain("Copy one or more whole sentences exactly as the page has them.");
+    expect(text).toContain("For a record laid out in lines, copy one or more complete lines.");
+    expect(text).toContain("Use exactly the URL passed to read_forum_thread.");
     expect(text).toContain("Use the source’s own identifier, edition or version, and an exact passage locator. " +
       "Say what you read and what it supports. Include the passage that supports the claim.");
   });
