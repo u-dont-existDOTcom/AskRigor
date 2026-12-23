@@ -919,6 +919,23 @@ describe("YouTube material in a conclusion, however obtained", () => {
     expect((await problemsOf(noneUsed(), withSearch))?.status).toBe("saved");
   });
 
+  it("keeps both the missing declaration advice and the privacy recheck for a verified false positive", async () => {
+    const value = noneUsed();
+    delete value.findings[1].youtube_use;
+    value.studies[0].design = "A vignette shows a father meeting his son.";
+    const store = new InMemoryResearchDossierStore();
+    const result = await saveResearchDossier(store, request(withSearch, value));
+    expect(result?.disposition?.problems).toEqual(expect.arrayContaining([
+      { path: "findings[1].youtube_use", rule: "youtube_use_required" },
+      { path: "studies[0].design", rule: "personal_relation" },
+    ]));
+    expect(result?.note).toContain(missingAdvice);
+    expect(result?.note).toContain("For a verified false positive, check the flagged field against the public source.");
+    expect(result?.note).toContain("submit the dossier for the same research with a fresh final check.");
+    expect(result?.note).not.toContain("his son");
+    expect(store.snapshot()).toEqual([]);
+  });
+
   it("refuses a paper-backed conclusion that also used a signed snippet", async () => {
     const value = noneUsed();
     value.findings[1].youtube_use = ["search"];

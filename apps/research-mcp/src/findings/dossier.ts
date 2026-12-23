@@ -1114,8 +1114,8 @@ export async function saveResearchDossier(
         ? "Research dossier not saved: its value statement does not say it saves a reader substantial work."
         : `${declarationAdvice ?? "Research dossier not saved, nothing of it was stored."} ${problemsByRule(shown)}` +
           (final ? ` ${YOUTUBE_REFUSAL}`
-            : declarationAdvice ? ""
             : problems.some(({ rule }) => Object.hasOwn(DOSSIER_PRIVACY_PROBLEMS, rule)) ? ` ${PRIVACY_RECHECK}`
+            : declarationAdvice ? ""
             : " Correct them and send it again only with a final check already needed for this research; do not make " +
               "another check solely to repair it."),
     };
