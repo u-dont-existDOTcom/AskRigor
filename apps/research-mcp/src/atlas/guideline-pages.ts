@@ -4,7 +4,7 @@ import { disputeForm } from "./person-dispute-pages.js";
 import { PERSON_DISPUTE_LINK } from "./person-claims.js";
 import type { GuidelineEntry } from "./guidelines/entry.js";
 import { anonymousText, readerWords, readerTitle, readerListRow, READER_LIST_INTRO, READER_LIST_SCALE, READER_LIST_ASSUMPTIONS, READER_LIST_LINK_TERM, readerSummary, readerRecommendation, readerChecked, readerDocumentRows, readerDeclarationRead, readerRegisterCoverage, readerFacts, readerPanelFacts, readerTable, readerTally, readerGaps, readerShortGaps, readerMeaning, readerScaleIntro, readerDefinitions, readerParticipationRule, readerChecks, readerCheckReason, readerLinkReasons, readerLinkDefinitions, READER_CHECKS_INTRO } from "./guidelines/reader-first.js";
-import { firstResult, firstCompleteness } from "./guidelines/reader-rebuild.js";
+import { firstResult, firstCompleteness, firstOpenSteps } from "./guidelines/reader-rebuild.js";
 import { MARK, MARK_NOTE, MISSING_WORDING } from "./guidelines/derive.js";
 import { aboutCopy, CHECK_RESULT_NOTE, LINK_NOTE, listAboutCopy, listTwelveCopy, REPORTING_YEARS, timingRuleCopy, ownershipRuleCopy, SCALE, SCALE_INTRO, SCALE_TITLE, UNKNOWN, methodNote } from "./guidelines/reader-copy.js";
 import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, datesInWords, EMPTY_SECTION, guidelineView, memberView, registerPaymentGroups, markExplanation, OVERDUE, PAGE_LIST, pathOf, sourceAccess, sourceDepth, sourceLead, votingRuleApplies, TOTALS_NOTE, type Line } from "./guidelines/view.js";
@@ -152,7 +152,7 @@ export function readerFirstSections(e: GuidelineEntry, v: View) {
   return [
     { title:"What the guideline says", body:html`<p>${e.issuer}, ${e.publicationDate.slice(0,4)}.</p>${readerRecommendation(e,v).map(paragraph)}${e.wording?html`<blockquote>${e.wording}</blockquote>${v.gloss?html`<p>${v.gloss}</p>`:""}${guidelineSources(e,e.recommendationRefs)}`:html`<p>${MISSING_WORDING}</p>`}${e.translation?html`<p>Translation by ${e.translation.by}: ${e.translation.text}</p>`:""}` },
     { title:"What this page is", body:html`<p>AskRigor checks public records about the people who write health guidelines. This page reports two things about one recommendation: links between its authors and companies, studies or organisations with a stake in it, and how the advice was made (the 12 checks at the end). It does not judge the medical evidence. ${LINK_NOTE}</p><p><a href="/terms/">AskRigor is a product operated by Mayan Roots LLC.</a></p>` },
-    { title:"The result", body:html`<div class="guideline-results"><p><strong>What the records show:</strong> ${firstResult(e,v)}</p><p><strong>How complete the records are:</strong> ${firstCompleteness(e,v)}</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p>` },
+    { title:"The result", body:html`<div class="guideline-results"><p><strong>What the records show:</strong> ${firstResult(e,v)}</p><p><strong>How complete the records are:</strong> ${firstCompleteness(e,v)}</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p>${firstOpenSteps(e,v).map(paragraph)}` },
     { title:"Why this result", body:html`${paragraph(meaning.why)}${meaning.basis?paragraph(meaning.basis):""}
 ${meaning.rules.map(paragraph)}${meaning.assumptions.filter(l=>l.text.startsWith("Without those links")).map(paragraph)}<p>${LINK_NOTE}</p>` },
 

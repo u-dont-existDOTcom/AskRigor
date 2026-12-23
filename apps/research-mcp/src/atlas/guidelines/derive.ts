@@ -306,23 +306,39 @@ function resultDetails(e: GuidelineEntry, scenario: Scenario, step: number) {
   const candidateDirect = (person: Member) => person.ties.some(t => tieLevel(t, scenario) === "direct" || possibleLevels(t, scenario).includes("direct"));
   const group = decisionGroup(e, p => candidateDirect(p) || p.declarationRead !== "yes", true);
   const missingMembers = group.missing;
-  const open: number[] = [];
+  // Keep the original predicates and expose their activating conditions to the
+  // reader. The reason list, not a separate page-layer inference, sets openSteps.
+  const openStepReasons: {step:number; conditions:string[]}[] = [];
   const worse = (n: number) => !step || n < step;
+  const record = (n:number, conditions:[boolean,string][]) => {
+    const active=conditions.filter(([applies])=>applies).map(([,reason])=>reason);
+    if(worse(n)&&active.length)openStepReasons.push({step:n,conditions:active});
+  };
   if (!complete && step !== 1) {
-    if (worse(1) && (gaps.some(g => g.leader || g.funder) || !e.people.some(p => p.chair) ||
-      !e.payers.length || e.payers.some(p => p.direct === "unknown") ||
-      e.people.some(p => p.chair && (p.declarationRead !== "yes" || p.ties.some(t => possibleLevels(t, scenario).includes("direct")))) ||
-      group.maximum > group.total / 2)) open.push(1);
-    if (worse(2) && (missingMembers > 0 || !e.coverage.roster.complete ||
-      e.people.some(p => participated(p) && (p.declarationRead !== "yes" || p.ties.some(t => possibleLevels(t, scenario).includes("direct")))))) open.push(2);
-    if (worse(3) && (gaps.some(g => g.funderIndirect) || e.payers.some(p => p.indirect === "unknown") ||
-      e.people.some(p => participated(p) && p.ties.some(t => possibleLevels(t, scenario).includes("indirect"))))) open.push(3);
+    record(1,[
+      [gaps.some(g=>!!g.leader),"leader's links are not fully established"],
+      [gaps.some(g=>!!g.funder),"the funder's potential direct gain is not fully established"],
+      [!e.people.some(p=>p.chair),"the leader is not identified"],
+      [!e.payers.length,"the funder is not identified"],
+      [e.payers.some(p=>p.direct==="unknown"),"a funder's potential direct gain is unknown"],
+      [e.people.some(p=>p.chair&&(p.declarationRead!=="yes"||p.ties.some(t=>possibleLevels(t,scenario).includes("direct")))),"the leader's declarations or possible direct links are incomplete"],
+      [group.maximum>group.total/2,"the missing member or link records leave a direct-link majority possible"],
+    ]);
+    record(2,[
+      [missingMembers>0||!e.coverage.roster.complete,"not all panel members are identified"],
+      [e.people.some(p=>participated(p)&&(p.declarationRead!=="yes"||p.ties.some(t=>possibleLevels(t,scenario).includes("direct")))),"declarations or possible direct links of members who took part or could have taken part are incomplete"],
+    ]);
+    record(3,[
+      [gaps.some(g=>!!g.funderIndirect)||e.payers.some(p=>p.indirect==="unknown"),"the funder's possible indirect benefit is unresolved"],
+      [e.people.some(p=>participated(p)&&p.ties.some(t=>possibleLevels(t,scenario).includes("indirect"))),"a member who took part or could have taken part has a possible indirect link"],
+    ]);
   }
+  const open=openStepReasons.map(r=>r.step);
   const counted = e.people.flatMap(person => person.ties.flatMap(tie => {
     const undated = countedByDate(tie, scenario), vague = countedByVagueness(tie, scenario);
     return undated || vague ? [{ person: person.name, payer: tie.payer, purpose: tie.purpose, refs: tie.refs, undated, vague }] : [];
   }));
-  return { result, recordsComplete: complete, openSteps: open, unplaced, counted };
+  return { result, recordsComplete: complete, openSteps: open, openStepReasons, unplaced, counted };
 }
 export function derive(e: GuidelineEntry, asOf: string, scenario: Scenario = "record") {
   const c = e.coverage;

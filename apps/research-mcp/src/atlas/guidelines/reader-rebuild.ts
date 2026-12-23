@@ -34,3 +34,11 @@ export function firstCompleteness(e:GuidelineEntry,v:ReaderView,short=false) {
   return "Records incomplete."+(owners.length?" Gaps in "+readerList(owners)+".":"")+
     (gs.has("no public register")?" The US payment register does not cover some of the members; see the separate register-coverage gap below.":"");
 }
+
+// The same predicates that open a worse step give the reason for it.
+export function firstOpenSteps(e:GuidelineEntry,v:ReaderView):Line[] {
+  if(v.recordsComplete||v.step===1)return [];
+  const refs=[...(e.recordGaps??[]).flatMap(g=>g.refs),...e.coverage.roster.refs,...e.coverage.funders.refs];
+  if(!v.openStepReasons.length)return [readerLine("The recorded gaps leave no worse step open.",refs)];
+  return v.openStepReasons.map(({step,conditions})=>readerLine("The gaps leave a worse result open: this could be step "+step+", because "+readerList(conditions)+".",refs));
+}
