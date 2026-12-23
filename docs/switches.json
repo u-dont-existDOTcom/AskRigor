@@ -1436,6 +1436,11 @@
   ],
   "configuration": [
     {
+      "setting": "ASKRIGOR_PAID_OPENAI_KEY_FILE",
+      "what": "File for separately enabled OpenAI authentication; must never name Anthropic’s file.",
+      "code": ["apps/research-mcp/src/paid-model-auth.ts#providerFiles"]
+    },
+    {
       "setting": "ASKRIGOR_PAID_MODEL_LIST_FILE",
       "what": "Read-only reviewed paid model policy JSON; no private authentication material.",
       "code": ["apps/research-mcp/src/paid-model-settings.ts#createModelListLoader"]

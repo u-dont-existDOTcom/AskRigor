@@ -1896,6 +1896,7 @@ export function sdkClient(settings: { apiKey: string; workspaceId: string | unde
   return new Anthropic({
     apiKey: settings.apiKey,
     baseURL: "https://api.anthropic.com",
+    fetchOptions: { redirect: "error" },
     timeout: settings.timeoutMs,
     maxRetries: 0,
     // The SDK's own logging and tracing stay off whatever the environment says: at debug level it logs requests and

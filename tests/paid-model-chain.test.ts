@@ -86,3 +86,18 @@ it("failed durable save admits no send", () => {
   expect(reserveExistingSpend(state, 0.2)).toBeUndefined();
   expect(spent).toBe(0);
 });
+
+import { providerFiles, readProviderAuth, providerErrorClass } from "../apps/research-mcp/src/paid-model-auth.js";
+it("cannot wire swapped or shared provider files (only invented fixture tokens)", () => {
+  const anth = "sk-ant-" + "fixture".repeat(4);
+  const open = "sk-" + "fixture".repeat(4);
+  const read = (file: string) => file === "a" ? anth : open;
+  expect(readProviderAuth("anthropic", "a", read) !== undefined).toBe(true);
+  expect(readProviderAuth("openai", "o", read) !== undefined).toBe(true);
+  expect(readProviderAuth("openai", "a", read) === undefined).toBe(true);
+  expect(readProviderAuth("anthropic", "o", read) === undefined).toBe(true);
+  expect(providerFiles({ ASKRIGOR_RESEARCH_PLANNER_KEY_FILE: "/fixture/a", ASKRIGOR_PAID_OPENAI_KEY_FILE: "/fixture/../fixture/a" }) === undefined).toBe(true);
+  expect(providerFiles({ ASKRIGOR_RESEARCH_PLANNER_KEY_FILE: "/fixture/a", ASKRIGOR_PAID_OPENAI_KEY_FILE: "/fixture/o" }, () => "/same") === undefined).toBe(true);
+  expect(providerFiles({ ASKRIGOR_RESEARCH_PLANNER_KEY_FILE: "/fixture/a", ASKRIGOR_PAID_OPENAI_KEY_FILE: "/fixture/o" })?.openai).toBeUndefined();
+  expect(providerErrorClass(new AbortController().signal)).toBe("error");
+});
