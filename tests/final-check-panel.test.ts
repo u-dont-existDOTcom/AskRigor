@@ -25,6 +25,7 @@ import {
 } from "../apps/research-mcp/src/final-check-panel.js";
 import { checkedDraftPanelPayload, EARLIER_PANEL_WARNING, POSSIBLE_EARLIER_PANEL_WARNING } from "../apps/research-mcp/src/checked-draft-panel-answer.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
+import { createResearchTrialWindows } from "../apps/research-mcp/src/research-trial.js";
 import { registerTools, type McpSurface, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
 import {
   COMMUNITY_SKIP_LIMIT, backingRequestsOf, communitySkipCaveat, comparisonSentenceRequestsOf,
@@ -1096,29 +1097,37 @@ describe("evidence explorer switch and text fallback", () => {
     vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", secret);
     vi.stubEnv("ASKRIGOR_EVIDENCE_EXPLORER", undefined);
     const handlers = new Map<string, (input: unknown, extra?: unknown) => Promise<CallToolResult>>();
+    const windows = createResearchTrialWindows();
     register({ registerTool: (name: string, _config: unknown, execute: (input: unknown, extra?: unknown) =>
       Promise<CallToolResult>) => handlers.set(name, execute) } as unknown as McpServer, {
       mcpSurface: surface, researchAccessRequired: false, researchContributorAccessService: service, findingsLibrary: false,
       secondReader: { enabled: false, readAnswer: vi.fn() },
       researchReviewer: { enabled: false, review: vi.fn() },
       meaningJudge: { enabled: true, judge }, sourceLineTexts: { fullText, abstract }, runningVersions: replayVersions,
-      ...trial,
+      researchTrialWindows: windows, ...trial,
     });
-    const finish = (input: unknown, subject?: string, chatgpt = false) => handlers.get("finalize_research")!(input, {
+    const call = (name: string, input: unknown, subject?: string, chatgpt = false) => handlers.get(name)!(input, {
       ...(chatgpt ? { _meta: { "openai/test": true } } : {}),
       ...(subject === undefined ? {} : { authInfo: { token: "test", clientId: "test", scopes: ["research:use"],
         expiresAt: Math.floor(Date.now() / 1000) + 60, extra: { subject } } }),
     });
-    return { finish, account, judge, fullText, abstract };
+    const finish = (input: unknown, subject?: string, chatgpt = false) => call("finalize_research", input, subject, chatgpt);
+    const setPanelWindow = (minutes = 120, panelAnswer = true, subject = "dev") => call("manage_research_access", {
+      action: "set_research_trial", later_inputs: { researchTrial: {
+        claimAccounting: false, hrpCore: false, indirectEvidence: false, panelAnswer, minutes,
+      } },
+    }, subject, true);
+    return { finish, setPanelWindow, account, judge, fullText, abstract, windows };
   }
 
   it("C sends ONE fingerprinted text to the opened answer and exact copy in the signed-in synthetic call", async () => {
-    const trial = { signIn: { state: "accepted" as const }, checkedDraftPanelAvailability: () => true };
-    const { finish } = await connector("/mcp", SECRET, registerTools, trial);
+    const trial = { signIn: { state: "accepted" as const } };
+    const { finish, setPanelWindow } = await connector("/mcp", SECRET, registerTools, trial);
     const input = withSourceReading({ ...fixture(), later_inputs: { ai_readings: "caller" } }, { check: { secret: SECRET } });
     input.answer_draft = ` \r\n${input.answer_draft}\nUnicode e\u0301 中文 العربية.\r\n `;
     const canonical = input.answer_draft.trim();
     vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
+    expect((await setPanelWindow()).structuredContent?.ok).toBe(true);
     const result = await finish(input, "dev", true);
     const checked = result.structuredContent as FinalizeResearchOutput & { panel_answer?: { fingerprint: string; guidance: string } };
     expect(checked.status).toBe("ready_with_limits");
@@ -1153,10 +1162,11 @@ describe("evidence explorer switch and text fallback", () => {
     const directory = mkdtempSync(resolve(".panel-share-fixture-"));
     try {
       const vault = new SharedAnswerVault({ directory, key: Buffer.alloc(32, 5) });
-      const trial = { signIn: { state: "accepted" as const }, checkedDraftPanelAvailability: () => true,
+      const trial = { signIn: { state: "accepted" as const },
         sharedAnswers: { vault, allow: () => true } };
-      const { finish } = await connector("/mcp", SECRET, registerTools, trial);
+      const { finish, setPanelWindow } = await connector("/mcp", SECRET, registerTools, trial);
       vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
+      expect((await setPanelWindow()).structuredContent?.ok).toBe(true);
       const input = withSourceReading({ ...fixture(), later_inputs: { ai_readings: "caller" } }, { check: { secret: SECRET } });
       const result = await finish(input, "dev", true);
       const checked = result.structuredContent as FinalizeResearchOutput & {
@@ -1193,10 +1203,10 @@ describe("evidence explorer switch and text fallback", () => {
   });
 
   it("identifies successive panels and invalidates an earlier pass on a failed later check, even without a new signal", async () => {
-    let available = true;
-    const trial = { signIn: { state: "accepted" as const }, checkedDraftPanelAvailability: () => available };
-    const { finish } = await connector("/mcp", SECRET, registerTools, trial);
+    const trial = { signIn: { state: "accepted" as const } };
+    const { finish, setPanelWindow } = await connector("/mcp", SECRET, registerTools, trial);
     vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
+    expect((await setPanelWindow()).structuredContent?.ok).toBe(true);
     const input = withSourceReading({ ...fixture(), later_inputs: { ai_readings: "caller" } }, { check: { secret: SECRET } });
     const first = await finish(input, "dev", true);
     const firstOutput = first.structuredContent as FinalizeResearchOutput;
@@ -1207,7 +1217,7 @@ describe("evidence explorer switch and text fallback", () => {
     expect(originalPanel.textContent).toContain("Checked draft fingerprint: " + fingerprint.slice(0, 12));
     const changed = { ...input, answer_draft: "Changed; missing source.", receipts: [] };
     vi.setSystemTime(new Date(NOW.getTime() + 60000));
-    available = false;
+    expect((await setPanelWindow(0, false)).structuredContent?.ok).toBe(true);
     const failed = await finish({ ...changed, round_token: firstOutput.round_token }, "dev", true);
     expect(failed.structuredContent).toMatchObject({ status: "not_ready", panel_answer: {
       state: "unchecked", earlier_panel: true, checked_at: new Date(NOW.getTime() + 60000).toISOString(),
@@ -1232,7 +1242,7 @@ describe("evidence explorer switch and text fallback", () => {
       receipts: [firstOutput.finalization_receipt!] }, "dev", true);
     expect(offUnrelated.structuredContent).not.toHaveProperty("panel_answer");
     vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
-    available = true;
+    expect((await setPanelWindow()).structuredContent?.ok).toBe(true);
     const unrelated = await finish({ ...changed, research_target: "another research",
       round_token: firstOutput.round_token, receipts: [firstOutput.finalization_receipt!] }, "dev", true);
     expect(unrelated.structuredContent).toMatchObject({ panel_answer: { state: "unchecked", earlier_panel: false } });

@@ -77,8 +77,7 @@ import { openWorkFor } from "./open-work.js";
 import { FINAL_CHECK_PANEL_URI } from "./final-check-panel.js";
 import {
   checkedDraftPanelAnswerEnabled, checkedDraftPanelPayload, panelAnswerRuntimeSchema,
-  previousCheckedDraftPanel, uncheckedDraftPanelPayload,
-  type CheckedDraftPanelAvailability
+  previousCheckedDraftPanel, uncheckedDraftPanelPayload
 } from "./checked-draft-panel-answer.js";
 import { evidenceExplorerPanel, evidenceExplorerPanelSchema } from "./evidence-explorer.js";
 import type {
@@ -1155,8 +1154,6 @@ const CONNECTOR_ONLY_OPERATION_NAMES = new Set([
 export type McpSurface = "/mcp" | "/mcp/gemini" | "/mcp/claude";
 
 export interface RegisterToolsOptions {
-  /** Explicit per-call host panel evidence; no deployed transport supplies it. Offline test seam only until reviewed. */
-  checkedDraftPanelAvailability?: CheckedDraftPanelAvailability;
   /** Relevant rule delivery for this request only, set by the authenticated HTTP server. */
   relevantInstructions?: boolean;
   leanCatalog?: boolean;
@@ -3298,7 +3295,8 @@ function defineResearchOperations(
       const devResearcher = researcher !== undefined && isDevAccount(researcher.accountKey, devAccountKeysFromEnv());
       const panelTrialEnabled = checkedDraftPanelAnswerEnabled({
         surface: options.mcpSurface, lean: options.leanCatalog, signIn: options.signIn,
-        developmentAccount: devResearcher, available: options.checkedDraftPanelAvailability,
+        developmentAccount: devResearcher, inTrial: devResearcher && researcher !== undefined &&
+          (options.researchTrialWindows ?? researchTrialWindows).window(researcher.accountKey)?.panelAnswer === true,
       }, extra);
       // W45 (plain-guidance.ts): every round's result says the owner's rule on other providers' tools, and the tool
       // list's step reads as reference, where ASKRIGOR_PLAIN_GUIDANCE holds.
@@ -3845,11 +3843,11 @@ function defineResearchOperations(
         result.saved_line = result.saved_line === undefined ? savedLine : savedLine + " " + result.saved_line;
       }
       const panelAnswer = panelTrialEnabled && !researchPending ? checkedDraftPanelPayload(result, secret) : undefined;
-      // A later failure must invalidate the earlier panel even if this call has lost the availability signal.
+      // A later failure must invalidate the earlier panel even if this call is outside the account window.
       // Only a same-target signed token/receipt counts as evidence of an earlier C result; no server history.
       // switch: checked-draft-panel-answer
       const earlierPanel = devResearcher && options.signIn?.state === "accepted" &&
-        options.mcpSurface === "/mcp" && !options.leanCatalog && isChatGptCall(extra) &&
+        options.mcpSurface === "/mcp" && !options.leanCatalog && extra?.surface !== "action" && isChatGptCall(extra) &&
         previousCheckedDraftPanel(checkedInput ?? rawInput, secret);
       const panelState = panelAnswer ?? ((panelTrialEnabled || earlierPanel) && (!passing || researchPending)
         ? uncheckedDraftPanelPayload(checkedInput?.answer_draft ?? rawInput.answer_draft, earlierPanel) : undefined);
