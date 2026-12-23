@@ -98,7 +98,7 @@ it("J: each entry supplies its own reporting period and only the calculation rul
     expect(lines.at(-1)?.text).toBe("The years members had to report: "+e.period);
     expect(lines.some(l=>l.text.includes("without dates within the years"))).toBe([...v.stepCounted,...v.industryCounted].some(r=>r.undated));
     const selected=stepLinks(e,v.step).counted;
-    expect(lines.some(l=>l.text.includes("also shows withdrawal from discussion"))).toBe(selected.some(({p})=>p.leftDecision==="yes"&&p.leftDiscussion!=="yes"));
+    expect(lines.some(l=>l.text.includes("still counts toward the step")&&l.text.includes("not counted among those who decided"))).toBe(selected.some(({p})=>p.leftDecision==="yes"&&p.leftDiscussion!=="yes"));
   }
 });
 import { firstEarlier } from "../apps/research-mcp/src/atlas/guidelines/reader-rebuild.js";
@@ -336,5 +336,17 @@ it("Each possible-kind sentence identifies the fact and the possible step, never
     const view=guidelineView(entry,entry.checked);
     expect(firstWho(entry,view).map(l=>l.text).join(" ")).not.toMatch(/if confirmed/iu);
     expect(renderMarkdown(entry)).not.toMatch(/if confirmed/iu);
+  }
+});
+
+it("Withdrawal from a decision does not imply withdrawal from discussion or membership of the decision group",()=>{
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked);
+    for(const {p} of stepLinks(e,v.step).counted)if(p.leftDecision==="yes"&&p.leftDiscussion!=="yes"){
+      expect(participated(p)).toBe(true);
+      expect(countedInDecision(p)).toBe(false);
+      expect(firstReporting(e,v).map(l=>l.text).join(" ")).toContain("still counts toward the step, because the record shows no withdrawal from the discussion; this member is not counted among those who decided");
+    }
+    expect(renderMarkdown(e)).not.toMatch(/member who left the decision is still counted/iu);
   }
 });

@@ -372,7 +372,7 @@ describe("the words and payment lists readers see", () => {
       expect(page).not.toContain("Took part in the vote?");
       expect(page).not.toContain("The member stepped aside from the decision.");
       expect(page).toContain("<strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of personal payments");
-      expect(page).toContain("A member who left the decision is still counted unless the record also shows withdrawal from discussion");
+      expect(page).toContain("A member who left the decision still counts toward the step, because the record shows no withdrawal from the discussion; this member is not counted among those who decided");
       expect(page).not.toContain("Voted: No");
     }
   });

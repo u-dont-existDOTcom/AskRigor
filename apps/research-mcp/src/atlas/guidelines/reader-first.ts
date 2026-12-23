@@ -165,7 +165,7 @@ export const READER_LIST_SCALE=[
 export const READER_LIST_LINK_TERM="A qualifying link is direct or indirect under the rules below.";
 export const READER_LIST_ASSUMPTIONS=[
   "AskRigor counts links declared without dates within reporting years unless evidence rules them out; dated records need evidence of overlap.",
-  "AskRigor counts listed members as able to decide unless the record says otherwise. A member who left the decision still counts unless the record also establishes withdrawal from discussion.",
+  "AskRigor counts listed members as able to decide unless the record says otherwise. A member who left the decision still counts toward the step unless the record also shows withdrawal from discussion; this member is not counted among those who decided.",
   "AskRigor counts a health-company role as direct if it is too vague to rule out overlap with the advice and the record does not exclude a personal stake.",
 ];
 export function readerListRow(e: GuidelineEntry,v:ReaderView) {
@@ -584,7 +584,7 @@ export function readerMeaning(e: GuidelineEntry,v:ReaderView) {
   const rules=[
     ...(v.step===1&&setting.majority&&setting.linkedGroup.total!==memberCount("listed members",e.people,p=>p.decided==="yes"&&p.leftDecision==="no").numerator?[line("The decision count includes eligible members whose votes are unknown.",e.coverage.roster.refs)]:[]),
     ...(participationAssumed&&!e.votingRule&&unconfirmedParticipants.some(({p})=>p.leftDecision!=="yes")?[line("Where individual decision participation is unknown, AskRigor assumes each listed member could decide unless the record says otherwise.",e.coverage.roster.refs)]:[]),
-    ...(unconfirmedParticipants.some(({p})=>p.leftDecision==="yes")?[line("Withdrawal from the decision alone does not establish withdrawal from discussion; AskRigor counts such a member unless both withdrawals are recorded.",e.coverage.roster.refs)]:[]),
+    ...(unconfirmedParticipants.some(({p})=>p.leftDecision==="yes")?[line("A member who left the decision still counts toward the step, because the record shows no withdrawal from discussion; this member is not counted among those who decided.",e.coverage.roster.refs)]:[]),
     ...(e.votingRule&&selectedRows.length?[line("The scale counts discussion even where a member’s vote is not identified; the published voting rule is shown below.",e.votingRule.refs)]:[]),
     ...(timingAssumed?[line("AskRigor treats undated declarations as within the reporting years unless contrary evidence rules them out"+(e.people.some(p=>p.ties.some(t=>t.missingDate==="reporting years"))?", even where those years are unknown":"")+" ("+rowWords(tableLetters(table,selectedRows.filter(({t})=>countedByDate(t))))+").",selecting.filter(t=>countedByDate(t)).flatMap(t=>t.refs))]:[]),
     ...(timingAssumed&&table.some(g=>g.outcome.reason.startsWith("date")&&!g.outcome.assumedDate)?[line("Dated records need evidence of overlap with reporting years.",table.filter(g=>g.outcome.reason.startsWith("date")&&!g.outcome.assumedDate).flatMap(g=>g.refs))]:[]),

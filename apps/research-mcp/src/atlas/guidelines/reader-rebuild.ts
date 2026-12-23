@@ -281,7 +281,7 @@ export function firstReporting(e:GuidelineEntry,v:ReaderView):Line[] {
   if(selected.some(p=>countedInDecision(p)&&!(p.decided==="yes"&&p.leftDecision==="no")&&(v.step===1||p.leftDiscussion!=="no")))
     rules.push(readerLine("A listed member with decision participation unknown counts as able to decide, not as known to have voted.",roster));
   if(selected.some(p=>p.leftDecision==="yes"&&p.leftDiscussion!=="yes"))
-    rules.push(readerLine("A member who left the decision is still counted unless the record also shows withdrawal from discussion.",roster));
+    rules.push(readerLine("A member who left the decision still counts toward the step, because the record shows no withdrawal from the discussion; this member is not counted among those who decided.",roster));
   const assumption=participationAssumption(e,v);
   if(assumption)rules.push(readerLine(assumption.count+" "+(assumption.count===1?"member setting the step has":"members setting the step have")+" unconfirmed participation. Without counting "+(assumption.count===1?"that member":"them")+", the result would be "+resultWord(assumption.withoutStep,assumption.withoutResult)+".",assumption.refs));
   return [...rules,readerLine("The years members had to report: "+e.period,v.reportingPeriod.refs)];
