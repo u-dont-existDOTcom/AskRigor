@@ -272,7 +272,7 @@ export const basisLabel = (e:GuidelineEntry,p: Member,t: Tie) => {
     return p.declarationRead==="yes"?"Individual interest form":"Published summary of interests";
   }
   if(t.provenance==="register"){
-    if(host==="openpaymentsdata.cms.gov"||host==="download.cms.gov")return "CMS Open Payments";
+    if(host==="openpaymentsdata.cms.gov"||host==="download.cms.gov")return "Open Payments";
     if(host==="search.disclosureuk.org.uk")return "Disclosure UK";
     if(host==="www.disclosureaustralia.com.au")return "Medicines Australia";
     return "Public register";
