@@ -1301,6 +1301,10 @@ The server refuses any declared use. A mismatch with receipts or the comment fla
 Only verified receipts supplied at this check count. Unbound material counts, even when a discovery receipt
 gets no credit for lack of a target. The gate reports discovery for a different target as `other_research_target`
 and excludes it from the set. Empty results and an unread video alone do not trigger the requirement.
+An unread result gives a text refusal and a final-check reminder. The refusal can include guidance or the
+video’s duration. The `youtube_video_unread` receipt signs the video ID, refusal code and issue order.
+The result shows no title, description, channel name or video claims. A separate metadata or pending
+receipt still counts as `details` even if the reading later fails.
 Search results include unresolved scout candidates and community audit selections. Details include titles on
 pending or completed readings and metadata shown by a video audit. A moment can show a claim even at zero.
 The existing comment declaration and signed card holds still apply.

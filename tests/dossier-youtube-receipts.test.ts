@@ -77,6 +77,14 @@ it("ignores expired and altered receipts, empty searches and unread videos", () 
   });
 });
 
+it("an unread refusal shows no title and cannot erase a title shown earlier", () => {
+  const video = "fixture";
+  const unread = sign("youtube_video_unread", { video, code: "gemini_video_not_completed" });
+  expect(check(unread).sources).toEqual([]);
+  expect(check(sign("youtube_video_pending", { video }), unread).sources).toEqual(["details"]);
+  expect(check(sign("youtube_video_metadata", { video }), unread).sources).toEqual(["details"]);
+});
+
 it("follows the gate's direct, terminal, shown and legacy comment decisions", () => {
   const video = "fixture";
   const audit = { video, state: "api_visible_complete", records: 2, ms: "partial" };
