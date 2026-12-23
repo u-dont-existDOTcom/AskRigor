@@ -109,8 +109,16 @@ const member = z.object({
   // An outside record can be attributed only with cited evidence beyond a matching name.
   memberMatches: z.array(z.object({ records: cited, text, refs: cited, identityPlaces: identityPlaces.optional() })).optional(),
 });
+const checkDocumentKinds = ["guideline", "methods", "supplement", "maker page"] as const;
+const notTrueBasis = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("the record says so"), part: text, refs: cited }),
+  z.object({ kind: z.literal("read in full"), part: text, documents: z.array(z.object({
+    kind: z.enum(checkDocumentKinds), status: z.enum(["read in full", "none exists"]), refs: cited,
+  })).min(1) }),
+]);
 const processCheck = z.object({
   status: z.enum(["Documented", "Falls short", "Unclear", "Does not apply"]), reason: text, refs,
+  notTrueBasis: notTrueBasis.optional(),
 });
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(100);
 
@@ -138,6 +146,8 @@ export const guidelineSchema = z.object({
       ctx.addIssue({ code: "custom", message: "Read depth and quotation must agree with the access route" });
   })),
   checks: z.record(z.enum(Object.keys(CHECKS) as [keyof typeof CHECKS, ...(keyof typeof CHECKS)[]]), processCheck),
+  // The process judgment date is separate from the link/record review date.
+  processCheckDate: day.optional(),
   // Distinguish unread individual forms from obtaining only a published summary.
   unreadForms: z.enum(["not obtained","obtained but not read in full"]).optional(),
   period: text, periodRefs: refs.optional(),
@@ -168,7 +178,30 @@ export const guidelineSchema = z.object({
   verify(entry.recommendationRefs, entry.wording !== null);
   if (entry.periodRefs) verify(entry.periodRefs, true);
   if (entry.readerContext) for (const fact of Object.values(entry.readerContext)) verify(fact.refs, true, true);
-  for (const check of Object.values(entry.checks)) verify(check.refs, check.status !== "Unclear", check.status === "Documented");
+  for (const check of Object.values(entry.checks)) {
+    verify(check.refs, check.status !== "Unclear", check.status === "Documented");
+    if (!entry.processCheckDate) continue; // Existing unreviewed entries and legacy fixtures.
+    if (check.status === "Does not apply") problem("A reviewed check must be judged True, Not true or Can't tell");
+    const basis = check.notTrueBasis;
+    if (check.status === "Falls short" && !basis) problem("Not true requires an explicit record or full-reading basis");
+    if (check.status !== "Falls short" && basis) problem("Not true basis belongs only to a Not true judgment");
+    if (!basis) continue;
+    if (basis.kind === "the record says so") {
+      verify(basis.refs, true, true);
+      if (!basis.refs.every(id => check.refs.includes(id) && entry.sources[id]?.quote))
+        problem("The explicit record must be quoted among the check references");
+    } else {
+      if (!checkDocumentKinds.every(kind => basis.documents.some(doc => doc.kind === kind)))
+        problem("Full-reading basis must cover guideline, methods, supplement and maker page");
+      for (const doc of basis.documents) {
+        verify(doc.refs, true, true);
+        if (!doc.refs.every(id => check.refs.includes(id) && entry.sources[id]?.quote))
+          problem("Full-reading basis needs quoted evidence among the check references");
+        if (doc.status === "read in full" && !doc.refs.every(id => entry.sources[id]?.depth === "full text"))
+          problem("A partially read document cannot support a full-reading basis");
+      }
+    }
+  }
   for (const item of Object.values(entry.coverage)) verify(item.refs, item.complete, item.complete);
   verify(entry.issuerPrior.refs, entry.issuerPrior.status !== "unknown");
   if (entry.coverage.roster.complete && !entry.people.length) problem("Complete roster needs named members");
@@ -237,7 +270,9 @@ export const guidelineSchema = z.object({
   if (entry.issuerEarlierDirection && entry.issuerPrior.status !== "yes") problem("An earlier issuer direction requires a recorded earlier position");
   for (const payer of entry.payers) verify(payer.refs, true, true);
   for (const n of [...entry.widerNotes, ...entry.studies]) verify(n.refs, true, true);
-  if (Object.values(entry.sources).some(source => source.date > entry.checked)) problem("Entry checked date precedes a source check");
+  const processRefs = new Set(Object.values(entry.checks).flatMap(check => check.refs));
+  if (Object.entries(entry.sources).some(([id, source]) => source.date > (entry.processCheckDate && processRefs.has(id) && id.startsWith("process-") ? entry.processCheckDate : entry.checked)))
+    problem("Entry checked date precedes a source check");
   if (entry.history.at(-1)?.date !== entry.checked || entry.history.some((h, i) => i > 0 && h.date < entry.history[i - 1]!.date)) problem("Check history must be ordered and end on the entry check date");
   if (entry.recheckBy < entry.checked) problem("Recheck date precedes check");
 });

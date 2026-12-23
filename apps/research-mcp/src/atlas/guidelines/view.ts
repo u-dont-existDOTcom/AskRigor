@@ -298,13 +298,13 @@ function checks(e: GuidelineEntry, result: Result): Check[] {
     ...Object.entries(STATEMENTS).map(([key, statement]) => {
       const c = e.checks[key as keyof typeof CHECKS];
       const shown = c.status === "Documented" || (c.status === "Does not apply" && c.reason.trim());
-      const explanation = key === "voting" && e.slug === "nice-falls-risk-prediction-2025"
+      const explanation = e.processCheckDate ? c.reason : key === "voting" && e.slug === "nice-falls-risk-prediction-2025"
         ? "NICE required one member to withdraw from the decision. It does not say who else could vote or whether a vote took place."
         : key === "funding" && e.slug.startsWith("uspstf-") && c.status === "Falls short"
           ? "The first condition is met: AHRQ, a US federal agency, is named as the funder. The second is not met. " + c.reason + " This result concerns its role in drafting, not a finding of commercial influence."
           : key === "funding" ? "Both conditions must be met for this check. " + c.reason : c.reason;
       return { statement, outcome: shown ? OUTCOME.met : c.status === "Falls short" ? OUTCOME.unmet : OUTCOME.unknown,
-        ...(c.status==="Unclear" ? explainGap(key,explanation,c.refs) : line((c.status === "Does not apply" ? "The record explains why this does not apply. " : "") + explanation, c.refs)) };
+        ...(c.status==="Unclear" && !e.processCheckDate ? explainGap(key,explanation,c.refs) : line((c.status === "Does not apply" ? "The record explains why this does not apply. " : "") + explanation, c.refs)) };
     })];
 }
 
