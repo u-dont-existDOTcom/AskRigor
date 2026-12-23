@@ -1590,6 +1590,48 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
     const events = await admin.query(`SELECT event_id FROM ${SCHEMA}.research_dossier_public_events
       WHERE public_number = $1 AND event = 'accepted'`, [autoOwner.publicNumber]);
     assert(events.rowCount === 1, "DUPLICATE_REVIEW");
+    // Automatic submission comes first. A fresh comparison and the exact owner
+    // decision can replace low confidence alone, on the same public copy.
+    for (const confidence of ["moderate", "low"]) {
+      const version = await probe(`owner-${confidence}`, (p) => {
+        ordinaryOwner(p);
+        p.value.confidence = confidence;
+      }, ownKey);
+      const candidate = await copy(ownKey, version);
+      const held = await publisher.publish(candidate);
+      assert(held.outcome === "published" && held.state === "held" &&
+        held.holdReasons.join() === "not_high_confidence", "EXPECTED_CONFIDENCE_HOLD");
+      const digest = (await dossiers.readVersion(ownKey, version))!.payloadSha256!;
+      assert((await publisher.publishOwn(candidate, hex("wrong"))).outcome === "version_refused" &&
+        (await publisher.publishOwn({ ...candidate, payload: {} }, digest)).outcome === "payload_refused",
+        "HELD_REVIEW_MISMATCH");
+      const unchecked = await publisher.publishOwn({ ...candidate, conflictCheck: "not_read" }, digest);
+      assert(unchecked.outcome === "replayed" && unchecked.state === "held", "UNCHECKED_OWNER_RELEASE");
+      const stale = await publisher.publishOwn({ ...candidate, compared: [...candidate.compared, "D-999999999/1"] }, digest);
+      assert(stale.outcome === "comparison_stale", "STALE_OWNER_RELEASE");
+      for (let retry = 0; retry < 2; retry++) {
+        const accepted = await publisher.publishOwn(candidate, digest);
+        assert(accepted.outcome === "replayed" && accepted.publicNumber === held.publicNumber &&
+          accepted.state === "shown" && accepted.holdReasons.length === 0, "HELD_REVIEW_NOT_APPLIED");
+      }
+      const audit = await admin.query(`SELECT event FROM ${SCHEMA}.research_dossier_public_events
+        WHERE public_number = $1 ORDER BY event_id`, [held.publicNumber]);
+      assert(audit.rows.map((row) => row.event).join() === "held,shown,accepted" &&
+        (await pages.listShown({ publicNumbers: [held.publicNumber], limit: 1 }))[0]?.accepted === true,
+        "HELD_REVIEW_NOT_ACCEPTED_ONCE");
+    }
+    const safetyVersion = await probe("owner-safety", (p) => {
+      moderate(p);
+      p.stamp.card_pending = true;
+    }, ownKey);
+    const safetyInput = await copy(ownKey, safetyVersion);
+    const safetyAuto = await publisher.publish(safetyInput);
+    const safetyReplay = await publisher.publishOwn(safetyInput,
+      (await dossiers.readVersion(ownKey, safetyVersion))!.payloadSha256!);
+    assert(safetyAuto.outcome === "published" && safetyAuto.holdReasons.includes("not_high_confidence") &&
+      safetyReplay.outcome === "replayed" && safetyReplay.state === "held" &&
+      safetyReplay.holdReasons.includes("safety_review_pending"), "OTHER_HOLD_OVERRIDDEN");
+    checks.push("exact_owner_review_releases_only_confidence_after_automatic_hold_once");
     const none = await probe("no-value", (p) => { p.value.saves_work = "none"; }, ownKey);
     assert((await publisher.publish(await copy(ownKey, none))).outcome === "account_refused", "OWNER_NONE_VISIBLE");
     const ownerOff = await dossiers.setPublicationConsent(ownKey, false, SUPPLEMENT, ownerEpoch);

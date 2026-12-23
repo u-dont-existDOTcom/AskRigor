@@ -373,8 +373,8 @@ BEGIN
     RETURN;
   END IF;
   -- Retry a matching automatic submission without changing its review label.
-  -- If the owner explicitly reviews a copy already shown, acknowledge exactly
-  -- the originally published content once. No hold can be overridden here.
+  -- The owner can accept an exact shown copy, or supply the confidence
+  -- decision on a held one. Never override another reason or a later review.
   SELECT * INTO existing FROM research_dossier_public_versions copy
    WHERE copy.version_id = target_version_id AND copy.revision_of IS NULL;
   IF FOUND THEN
@@ -391,6 +391,47 @@ BEGIN
       IF gate.outcome = 'comparison_stale' THEN
         RETURN QUERY SELECT 'comparison_stale'::text, NULL::text, NULL::text, NULL::text[], NULL::text[];
         RETURN;
+      END IF;
+    ELSIF owner_digest IS NOT NULL AND existing.state = 'held' AND target_conflict_check = 'read'
+       AND existing.hold_reasons = ARRAY['not_high_confidence']::text[] THEN
+      -- Follow the review lock order, then check again in case a reviewer
+      -- changed this copy while we waited. Use the original submission gate
+      -- so even a previous shown version of this dossier must be compared.
+      number_text := existing.public_number;
+      PERFORM research_dossier_lock_copy_topics(number_text, existing.version_number);
+      PERFORM 1 FROM research_dossier_publications p WHERE p.public_number = number_text FOR UPDATE;
+      SELECT * INTO existing FROM research_dossier_public_versions copy
+       WHERE copy.version_id = target_version_id AND copy.revision_of IS NULL FOR UPDATE;
+      IF NOT FOUND OR existing.state <> 'held' OR existing.accepted_at IS NOT NULL
+         OR existing.hold_reasons <> ARRAY['not_high_confidence']::text[]
+         OR NOT existing.privacy_read OR existing.names_living_person IS DISTINCT FROM false
+         OR existing.public_payload IS DISTINCT FROM target_payload
+         OR research_dossier_public_projection(version_row.payload_json) IS DISTINCT FROM target_payload
+         OR NOT research_dossier_public_sizes_complete(target_payload)
+         OR NOT research_dossier_public_passes_page_guard(target_payload)
+         OR EXISTS (SELECT 1 FROM research_dossier_public_versions newer
+           WHERE newer.public_number = number_text AND newer.version_number > existing.version_number) THEN
+        RETURN QUERY SELECT 'version_refused'::text, NULL::text, NULL::text, NULL::text[], NULL::text[];
+        RETURN;
+      END IF;
+      SELECT * INTO gate FROM research_dossier_show_refusal(target_payload, NULL, NULL, true, target_compared,
+        target_conflict_check, target_conflict_findings, NULL, '{}');
+      IF gate.refusal = 'comparison_stale' THEN
+        RETURN QUERY SELECT 'comparison_stale'::text, NULL::text, NULL::text, NULL::text[], NULL::text[];
+        RETURN;
+      ELSIF gate.refusal IS NULL THEN
+        INSERT INTO research_dossier_public_events (public_number, version_number, event, happened_at)
+        SELECT number_text, copy.version_number, 'superseded', change_time
+          FROM research_dossier_public_versions copy WHERE copy.public_number = number_text AND copy.state = 'shown';
+        UPDATE research_dossier_public_versions copy SET state = 'superseded', decided_at = change_time
+         WHERE copy.public_number = number_text AND copy.state = 'shown';
+        UPDATE research_dossier_public_versions copy
+           SET state = 'shown', hold_reasons = '{}', accepted_at = change_time, decided_at = change_time,
+               conflicts_with = research_dossier_conflict_partners(gate.kept), conflict_findings = gate.kept
+         WHERE copy.public_number = number_text AND copy.version_number = existing.version_number;
+        INSERT INTO research_dossier_public_events (public_number, version_number, event, happened_at)
+        VALUES (number_text, existing.version_number, 'shown', change_time),
+               (number_text, existing.version_number, 'accepted', change_time);
       END IF;
     ELSIF owner_digest IS NOT NULL AND existing.state = 'shown' AND existing.accepted_at IS NULL THEN
       UPDATE research_dossier_public_versions copy SET accepted_at = change_time, decided_at = change_time
