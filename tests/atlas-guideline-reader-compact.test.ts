@@ -16,7 +16,7 @@ describe("compact reader: one rules-owned outcome per link", () => {
         expect(o.sentence).toBeTruthy();
         if (sentences.has(o.code)) expect(o.sentence).toBe(sentences.get(o.code));
         sentences.set(o.code,o.sentence);
-        if (o.level==="unknown") expect(o.sentence).toMatch(/^Not placed: .* (?:missing|not established|not published)/u);
+        if (o.level==="unknown"&&o.reason!=="productUnknown") expect(o.sentence).toMatch(/^Not placed: .* (?:missing|not established|not published)/u);
         if (t.financialInterest==="unknown"&&o.level==="unknown") expect(o.reason).toBe("personalUnknown");
       }
     }
@@ -547,5 +547,20 @@ it("round 4 item 3: absent reporting years leave dated ambiguous roles unplaced"
     expect(t.inPeriod).toBe("unknown");
     expect(t.missingDate).toBe("reporting years");
     expect(linkOutcome(e,p,t,derive(e,e.checked).step).reason).toBe("dateReporting");
+  }
+});
+
+it("round 4 item 4: health-company payment with unknown product relation remains a qualifying first-check link",()=>{
+  for(const e of readGuidelines()){
+    const step=derive(e,e.checked).step,setting=stepLinks(e,step);
+    for(const p of e.people)for(const t of p.ties){
+      const o=linkOutcome(e,p,t,step,setting);
+      if(o.reason==="productUnknown"){
+        expect(o.money).toBe("yes");
+        expect(o.level).toBe("unknown");
+        expect(o.sentence).toContain("health-company payment is direct or indirect");
+        expect(o.sentence).not.toContain("Not placed");
+      }
+    }
   }
 });

@@ -117,7 +117,7 @@ const LINK_REASONS = {
   personalRelated: ["direct", "Direct: the member received a fee from a related-product company."],
   personalOther: ["indirect", "Indirect: the health-company payment concerns another subject."],
   workplace: ["indirect", "Indirect: the funding went to the workplace."],
-  productUnknown: ["unknown", "Not placed: the payer’s related-product status is not established."],
+  productUnknown: ["unknown", "This health-company payment is direct or indirect; the product’s relation to the advice is not established."],
   personalUnknown: ["unknown", "Not placed: whether a personal payment occurred is not established."],
   otherSubject: ["none", "Not counted: this work concerns another subject."],
   roleRelated: ["indirect", "Indirect: this related role falls within reporting years."],
