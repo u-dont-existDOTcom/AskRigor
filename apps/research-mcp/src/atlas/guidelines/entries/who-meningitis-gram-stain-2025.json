@@ -18,7 +18,7 @@
     "wording"
   ],
   "sources": {
-  "period-invitation": {
+    "period-invitation": {
       "url": "https://www.ncbi.nlm.nih.gov/books/NBK614834/",
       "page": "Methods §2.2, declarations of interest",
       "quote": "at the time of the invitation to participate",
@@ -452,82 +452,222 @@
       "access": "opened",
       "date": "2026-12-23",
       "memberRecord": "context"
+    },
+    "process-population": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=45",
+      "page": "PDF p. 45",
+      "quote": "In individuals with suspected acute meningitis, Gram stain should be performed on cerebrospinal fluid samples.",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "process-comparators": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=46",
+      "page": "PDF p. 46",
+      "quote": "Most studies used CSF culture, CSF polymerase chain reaction (PCR) and/or clinical characteristics as reference standards.",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "process-protocol": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=38",
+      "page": "PDF p. 38",
+      "quote": "The systematic review methods used for each guideline question are detailed in the quantitative evidence reports in Web Annex A",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "process-combination": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=46",
+      "page": "PDF p. 46",
+      "quote": "A combined, integrated approach to the interpretation of CSF findings is required to mitigate and minimize the risks associated with the diagnostic performance of individual tests",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "process-values-use": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=39",
+      "page": "PDF p. 39",
+      "quote": "the qualitative evidence synthesis and the scoping economic review were used for the domains of values and preferences of intended users",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "process-declaration-summary": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=37",
+      "page": "PDF p. 37",
+      "quote": "A summary of declared interests of GDG and ERG members is available in Annex 2.",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "process-eligible": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=40",
+      "page": "PDF p. 40",
+      "quote": "The WHO Steering Group, systematic review teams, guideline methodologist and meeting observers did not participate in the voting process.",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "process-consensus": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=40",
+      "page": "PDF p. 40",
+      "quote": "The draft of each recommendation was made by consensus, defined as full agreement among all GDG participants, when possible.",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "process-outside-review": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=37",
+      "page": "PDF p. 37",
+      "quote": "The ERG reviewed the draft guidelines to identify errors or gaps in evidence and to provide feedback on clarity, context-specific issues and implementation implications.",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "process-outside-comments": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=41",
+      "page": "PDF p. 41",
+      "quote": "All comments from the GDG, WHO Steering Group and ERG were collated and incorporated as appropriate.",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "process-update-trigger": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=94",
+      "page": "PDF p. 94",
+      "quote": "any concerns regarding the validity of a recommendation will be promptly communicated to the implementers, along with plans for updating the recommendation if necessary.",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
     }
   },
   "checks": {
     "scope": {
       "status": "Documented",
-      "reason": "The recommendation says which sample to test, which test to use and who it is for.",
+      "reason": "The population is people with suspected acute meningitis, the test is Gram stain on cerebrospinal fluid, and the review identifies reference standards including culture and PCR.",
       "refs": [
-        "wording"
+        "process-population",
+        "process-comparators"
       ]
     },
     "search": {
       "status": "Unclear",
-      "reason": "The supporting recommendation names the studies. AskRigor did not verify when the search ended.",
+      "reason": "The guideline describes its review protocols and points to the question-specific annex; AskRigor did not establish the databases, actual selection rules and search end for Gram stain.",
       "refs": [
+        "process-protocol",
         "evidence"
       ]
     },
     "outcomes": {
-      "status": "Documented",
-      "reason": "In one study the test identified 85% of cases (95% confidence interval 55–96%) and correctly ruled out disease in 99% of people without it. WHO cautions that the test can give wrong results.",
+      "status": "Unclear",
+      "reason": "The panel discusses diagnostic accuracy, false results and combining tests for faster differential diagnosis; AskRigor could not establish the balance of actual health effects on patients from those correct or wrong results.",
       "refs": [
-        "evidence"
+        "evidence",
+        "process-combination"
       ]
     },
     "certainty": {
       "status": "Documented",
-      "reason": "The panel says which option it favours, how strongly it advises it and that it has moderate confidence in the evidence.",
+      "reason": "The recommendation explicitly labels the advice strong and the evidence of moderate certainty.",
       "refs": [
         "grade"
       ]
     },
     "values": {
-      "status": "Documented",
-      "reason": "The panel drew on a review of people’s experiences and views, including those of people affected by meningitis.",
+      "status": "Unclear",
+      "reason": "The guideline used qualitative evidence about end users’ experiences and included it in the values framework; AskRigor could not establish how affected people’s priorities changed the Gram stain trade-off.",
       "refs": [
-        "values"
+        "values",
+        "process-values-use"
       ]
     },
     "interests": {
-      "status": "Unclear",
-      "reason": "WHO published a summary. It does not show when every payment was made or how each relates to this test.",
+      "status": "Documented",
+      "reason": "Annex 2 publicly lists all 26 development group members and states what each declared or that none was declared; it also gives the management decision for every member.",
       "refs": [
-        "solomon"
+        "process-declaration-summary",
+        "member-alsaadi",
+        "member-amos",
+        "member-aneja",
+        "member-brouwer",
+        "member-triki",
+        "member-cohen",
+        "member-coldiron",
+        "member-elicer",
+        "member-groce",
+        "member-hassan",
+        "member-heyderman",
+        "member-mwesige",
+        "member-khalil",
+        "member-marso",
+        "member-milner",
+        "member-newton",
+        "member-okubadejo",
+        "member-zogo",
+        "member-poda",
+        "member-prasad",
+        "member-reges",
+        "member-sejvar",
+        "member-singhi",
+        "member-solomon",
+        "member-tan",
+        "member-teferi"
       ]
     },
     "voting": {
       "status": "Unclear",
-      "reason": "Only members of the group that wrote the guideline could vote. AskRigor could not tell who took part in this decision, how they voted or what agreement they reached.",
+      "reason": "The guideline says that participating GDG members decided, and excludes four other groups from voting; Annex 2 reports no identified conflicts, but AskRigor could not establish the full eligible GDG set for this recommendation.",
       "refs": [
-        "vote"
+        "process-eligible",
+        "process-consensus",
+        "process-declaration-summary"
       ]
     },
     "funding": {
       "status": "Unclear",
-      "reason": "The guideline names one funder. AskRigor could not tell what the funder had the right to decide.",
+      "reason": "The guideline names the French Ministry for Europe and Foreign Affairs as financial supporter; AskRigor could not establish whether it influenced panel selection, drafting or approval.",
       "refs": [
         "payer"
       ]
     },
     "review": {
-      "status": "Unclear",
-      "reason": "WHO says it sent the advice to outsiders for comments. AskRigor could not verify whether anyone objected to the Gram stain advice or how the panel handled any objections.",
+      "status": "Documented",
+      "reason": "The named external review group reviewed the draft and made comments that were collated with other feedback; the actual GDG decision procedure was consensus where possible or a vote requiring more than two thirds support.",
       "refs": [
-        "outside"
+        "process-outside-review",
+        "process-outside-comments",
+        "process-consensus",
+        "vote"
       ]
     },
     "currency": {
-      "status": "Unclear",
-      "reason": "The guideline says what would prompt an update. AskRigor could not tell when the search for studies of the test ended.",
+      "status": "Documented",
+      "reason": "The guideline says the WHO Steering Group monitors research and describes changes or an update when new research or concerns about a recommendation’s validity warrant one.",
       "refs": [
-        "update"
+        "update",
+        "process-update-trigger"
       ]
     }
   },
   "period": "WHO’s form asks about payments and research-group support in the past four years and public statements in the past three. The methods say forms were requested at invitation and signed before participation; WHO consulted on membership in May 2023 and the first meeting was that month. Individual signing dates were not found.",
-  "periodRefs": ["declaration-window", "period-invitation", "period-meetings", "period-consultation"],
+  "periodRefs": [
+    "declaration-window",
+    "period-invitation",
+    "period-meetings",
+    "period-consultation"
+  ],
   "coverage": {
     "roster": {
       "complete": true,
@@ -791,7 +931,12 @@
       "ties": [
         {
           "kind": "other",
-          "readerPayers": {"names": ["Community Care Network of Kansas"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Community Care Network of Kansas"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Community Care Network of Kansas",
           "purpose": "Training talk on immunization for a nonprofit.",
           "dates": "June 2022",
@@ -968,7 +1113,12 @@
       "ties": [
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Siemens"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Siemens"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Siemens",
           "purpose": "Diagnostics advisory work; whether products intersected specifically with Gram stain was not established.",
           "dates": "2018 and 2019; months absent",
@@ -993,12 +1143,26 @@
           "missingDate": "form date",
           "readerReportingNote": {
             "text": "The declaration gives years, so unlike the same member’s undated workplace funding, the missing-date rule does not apply. The form asks about four years; its signing date and the payment months are unpublished, so the records do not establish whether 2019 falls within those years. Separately, the link’s relation to Gram stain advice is not established.",
-            "refs": ["solomon", "institution", "declaration-window", "period-invitation", "period-meetings"]
+            "refs": [
+              "solomon",
+              "institution",
+              "declaration-window",
+              "period-invitation",
+              "period-meetings"
+            ]
           }
         },
         {
           "kind": "employer",
-          "readerPayers": {"names": ["Innova", "CSL Seqirus", "Aviva", "DAM Health"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Innova",
+              "CSL Seqirus",
+              "Aviva",
+              "DAM Health"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Innova, CSL Seqirus, Aviva and DAM Health",
           "purpose": "Funding to The Pandemic Institute, of which the member was unpaid director.",
           "dates": "Director since September 2021; dates of payments absent",
@@ -1023,7 +1187,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["GSK"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "GSK"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "GSK",
           "purpose": "Ebola vaccine programme advice.",
           "dates": "2015",
@@ -1042,7 +1211,12 @@
           "readerDescription": "Ebola vaccine programme advice.",
           "readerReportingNote": {
             "text": "Four years back from a form signed for the guideline group formed in 2023 cannot reach 2015.",
-            "refs": ["vaccine-advice", "declaration-window", "period-invitation", "period-consultation"]
+            "refs": [
+              "vaccine-advice",
+              "declaration-window",
+              "period-invitation",
+              "period-consultation"
+            ]
           }
         }
       ],
@@ -1200,25 +1374,27 @@
     },
     {
       "group": "askrigor",
-      "text": "Only members of the group that wrote the guideline could vote. AskRigor could not tell who took part in this decision, how they voted or what agreement they reached.",
+      "text": "which of the listed GDG members were entitled to decide this advice remains unconfirmed",
       "refs": [
-        "vote"
+        "process-eligible",
+        "process-consensus",
+        "process-declaration-summary"
       ],
       "checks": [
         "voting"
       ],
-      "short": "the identities and decisions of voters or their withdrawals"
+      "short": "which of the listed GDG members were entitled to decide this advice remains unconfirmed"
     },
     {
       "group": "askrigor",
-      "text": "Both conditions must be met for this check. The guideline names one funder. AskRigor could not tell what the funder had the right to decide.",
+      "text": "the funding body’s role in panel selection, drafting and approval remains unconfirmed",
       "refs": [
         "payer"
       ],
       "checks": [
         "funding"
       ],
-      "short": "what the funder had the right to decide"
+      "short": "the funding body’s role in panel selection, drafting and approval remains unconfirmed"
     },
     {
       "group": "askrigor",
@@ -1230,6 +1406,42 @@
         "review"
       ],
       "short": "objections to this advice from outside reviewers or how they were handled"
+    },
+    {
+      "group": "askrigor",
+      "text": "the Gram stain search databases, eligibility details and end date remain unconfirmed",
+      "short": "the Gram stain search databases, eligibility details and end date remain unconfirmed",
+      "checks": [
+        "search"
+      ],
+      "refs": [
+        "process-protocol",
+        "evidence"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "patient health consequences of correct and incorrect test results and the panel’s balance of those consequences remain unconfirmed",
+      "short": "patient health consequences of correct and incorrect test results and the panel’s balance of those consequences remain unconfirmed",
+      "checks": [
+        "outcomes"
+      ],
+      "refs": [
+        "evidence",
+        "process-combination"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "how patient or carer priorities affected the Gram stain decision remains unconfirmed",
+      "short": "how patient or carer priorities affected the Gram stain decision remains unconfirmed",
+      "checks": [
+        "values"
+      ],
+      "refs": [
+        "values",
+        "process-values-use"
+      ]
     }
   ],
   "issuerEarlierDirection": "same",
@@ -1274,6 +1486,9 @@
   "readerTerms": {
     "WHO": "World Health Organization"
   },
-  "readerNonCompanyPayers": ["Community Care Network of Kansas"],
-  "unreadForms": "not obtained"
+  "readerNonCompanyPayers": [
+    "Community Care Network of Kansas"
+  ],
+  "unreadForms": "not obtained",
+  "processCheckDate": "2026-12-23"
 }
