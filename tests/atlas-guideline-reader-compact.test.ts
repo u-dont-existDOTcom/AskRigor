@@ -276,3 +276,16 @@ it("small 7: forms read are plain words with the correct member denominator",()=
     expect(text).not.toMatch(/\b0 of \d+ listed individual/gu);
   }
 });
+
+import { ownershipRuleCopy } from "../apps/research-mcp/src/atlas/guidelines/reader-copy.js";
+it("small 8: ownership copy distinguishes a known absence of a stake from an unknown stake",()=>{
+  expect(ownershipRuleCopy()).toContain("a role known to carry no personal stake is indirect");
+  for(const e of readGuidelines()){
+    expect(renderMarkdown(e)).toContain("a role known to carry no personal stake is indirect");
+    for(const p of e.people)for(const t of p.ties.filter(t=>t.kind==="ownership")){
+      const o=linkOutcome(e,p,t,derive(e,e.checked).step);
+      if(o.reason==="noStake"){expect(t.ownership?.personalStake).toBe("no");expect(o.level).toBe("indirect");}
+      if(o.assumedOverlap)expect(t.ownership?.personalStake).not.toBe("no");
+    }
+  }
+});
