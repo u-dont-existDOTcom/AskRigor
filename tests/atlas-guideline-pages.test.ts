@@ -1855,7 +1855,7 @@ it("B2: discussion and voting facts are separate and distinguish recorded partic
       expect(r.text.startsWith("Decision")&&/discussion/i.test(r.text)).toBe(false);
       expect(/participating|deciding/.test(r.text)&&/not recorded|does not identify/.test(r.text)).toBe(false);
     }
-    if(e.people.some(p=>p.decided!=="yes"&&p.leftDecision!=="yes")) expect(rows.some(r=>r.text.includes("who voted is not recorded"))).toBe(true);
+    if(e.people.some(p=>p.decided!=="yes"&&p.leftDecision!=="yes")) expect(rows.some(r=>r.text.includes("record does not identify which"))).toBe(true);
   }
 });
 
@@ -1903,7 +1903,7 @@ it("B6: an actual voting rule replaces the generic decision-group assumption",()
       expect(rule).toHaveLength(0);
       expect(rows.some(r=>r.text===e.votingRule!.text)).toBe(true);
       expect(rows.some(r=>r.text.includes("cannot be matched"))).toBe(true);
-      expect(rows.some(r=>r.text.includes("joined the discussion"))).toBe(true);
+      expect(rows.some(r=>r.text.includes("discussed the advice"))).toBe(true);
     } else expect(rule.length).toBeGreaterThan(0);
   }
 });

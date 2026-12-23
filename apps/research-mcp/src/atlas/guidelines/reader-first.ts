@@ -39,7 +39,7 @@ export function participationFacts(ps: Member[], group: string): Line[] {
     ...(discussed+withdrawn<ps.length?[line("Discussion among the "+scope+": the record does not identify participation for "+(ps.length-discussed-withdrawn)+".",refs)]:[]),
     ...(decided?[line("Decision among the "+scope+": "+decided+" individually recorded as deciding.",refs)]:[]),
     ...(excluded?[line("Decision among the "+scope+": "+excluded+" recorded as staying out.",refs)]:[]),
-    ...(decided+excluded<ps.length?[line("Decision among the "+scope+": who voted is not recorded for "+(ps.length-decided-excluded)+".",refs)]:[]),
+    ...(decided+excluded<ps.length?[line("Decision among the "+scope+": the record does not identify which of "+(ps.length-decided-excluded)+" members voted.",refs)]:[]),
   ];
 }
 export { gapOwner };
@@ -53,12 +53,12 @@ export function readerSummary(e: GuidelineEntry,v:ReaderView):Line[] {
   const scope=readerMemberScope(e,ps);
   const parts=[...(scope.declared?[scope.declared+" of the "+tally.declared.length+" members with links in reported interests"]:[]),
     ...(scope.outside?[scope.outside+" of the "+tally.outside.length+" members with links found only outside those records"]:[])];
-  const first=ps.length?line((rows.length?"The links used for this result concern ":"Links not used to assign a result concern ")+list(parts)+": "+list(shown.map(({t})=>linkKind(t)))+".",shown.flatMap(({t})=>t.refs)):
+  const first=ps.length?line((rows.length?"AskRigor’s step uses connections of ":"AskRigor found connections not used to assign a step for ")+list(parts)+": "+list(shown.map(({t})=>linkKind(t)))+".",shown.flatMap(({t})=>t.refs)):
     setting.payers.length?line("A funder has a recorded potential financial gain.",setting.payers.flatMap(p=>p.refs)):
     line(e.people.length?"The available records establish no qualifying member link.":"AskRigor could not identify any panel member.",e.coverage.roster.refs);
   const discussed=ps.filter(p=>p.leftDiscussion==="no").length;
   const withdrawn=ps.filter(p=>p.leftDiscussion==="yes").length;
-  const participation=ps.length?(discussed?line("Of these "+count(ps.length,"member")+", "+discussed+(discussed===1?" was":" were")+" recorded as participating in discussion.",ps.flatMap(p=>p.refs)):
+  const participation=ps.length?(discussed?line("Of these "+count(ps.length,"member")+", "+discussed+(discussed===1?" was":" were")+" recorded as participating in the discussion of the advice.",ps.flatMap(p=>p.refs)):
     line(withdrawn===ps.length?"The records show "+(ps.length===1?"this member":"these "+ps.length+" members")+" stayed out of discussion.":"The records do not establish participation in discussion for "+(ps.length===1?"this member":"these "+ps.length+" members")+".",ps.flatMap(p=>p.refs))):undefined;
   const gaps=e.recordGaps??[];
   const owners=list(gaps.map(g=>gapOwner(e,g.group)));
@@ -209,7 +209,7 @@ export function readerFacts(e: GuidelineEntry): ReaderFact[] {
   if (e.votingRule) {
     facts.push(fact(e.votingRule.text,e.votingRule.refs));
     facts.push(fact("The unnamed members without voting rights cannot be matched to the members with links.",e.votingRule.refs));
-    facts.push(fact("The result includes qualifying links of members who joined the discussion, even when the member's vote is not known.",e.votingRule.refs));
+    facts.push(fact("AskRigor counts a member’s qualifying link because the member discussed the advice, whether or not the record identifies the vote.",e.votingRule.refs));
   }
   for (const p of e.payers) facts.push(fact("Guideline funder: "+p.name+". "+sentence(p.control),p.refs));
   return facts;
