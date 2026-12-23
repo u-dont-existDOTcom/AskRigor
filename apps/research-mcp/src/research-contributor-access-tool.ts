@@ -1657,7 +1657,8 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         // call (owner answer 395b). With ASKRIGOR_OWN_AI_PLANNER dev the same holds while the account's own AI plans.
         const learningNow = () => ownAiAlways(options, devAccount) ||
           activePlanner(options, accountKey, devAccount) !== undefined;
-        const learning = learningNow() ? { log: options.log ?? defaultLog, active: learningNow } : undefined;
+        const learning = learningNow() ? { log: options.log ?? defaultLog, active: learningNow,
+          ownAi: ownAiAlways(options, devAccount) } : undefined;
         // Owner answer 395b: while a test round has paused this dev account's call, a light lane, which AskRigor's own
         // plan alone sets, is not honoured: a menu handed over before the pause goes as research (Codex's recheck).
         // switch: planner-pause
@@ -2958,7 +2959,7 @@ async function planResearchAction(
   devAccount = false,
   // Owner answer 303a: given only for a dev account while AskRigor's own planning call is on; active says whether it
   // still is once the account is read (owner answer 395b: a test round's pause may begin meanwhile).
-  learning?: { log: (failureClass: string) => void; active?: () => boolean },
+  learning?: { log: (failureClass: string) => void; active?: () => boolean; ownAi?: boolean },
   // AskRigor#477 stage 1: research dossiers are saved on this server; and the call is a test run's, marked
   // findings_save "off", which asks for none.
   dossiers = false,
@@ -3092,7 +3093,7 @@ async function planResearchAction(
   // sentence to load it.
   const resultWith = (status?: HrpCoreStatus, core?: HrpCore, slip?: string, plain = plainGuidance): CallToolResult => {
     const text = planResearchText(result, new Set(plan.done ?? []), numbered, plan.research_target, youDecide,
-      problems, learnMode, chatGpt, plain);
+      problems, learnMode, chatGpt, plain, learningNow?.ownAi);
     const said = status === "load_it" ? plain ? HRP_CORE_LOAD_FIRST_PLAIN : HRP_CORE_LOAD_FIRST : undefined;
     const nextStep = plain ? HRP_CORE_NEXT_STEP_PLAIN : HRP_CORE_NEXT_STEP;
     const step = core !== undefined ? `${nextStep}${slip === undefined ? "" : ` ${HRP_CORE_RECEIPT_NEXT_STEP}`}` : said;
@@ -3116,7 +3117,7 @@ async function planResearchAction(
         ok: true,
         researchMenu: result,
         ...(structuredProblems.length === 0 ? {} : { problems: structuredProblems }),
-        next_step: `${planNextStep(result, learnMode, chatGpt, plain)}${step === undefined ? "" : ` ${step}`}`,
+        next_step: `${planNextStep(result, learnMode, chatGpt, plain, learningNow?.ownAi)}${step === undefined ? "" : ` ${step}`}`,
         ...(youDecide === undefined ? {} : { you_decide_later_inputs: youDecide }),
         ...(recognised === undefined ? {} : { additions_recognised: recognised }),
         ...(dossierRequest ? { research_dossier_request: { instruction: RESEARCH_DOSSIER_REQUEST,

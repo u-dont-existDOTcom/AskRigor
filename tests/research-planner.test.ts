@@ -3332,6 +3332,12 @@ describe("the development trial for planning in the caller", () => {
         later_inputs: { researchSteering: { learnMenuChoices: true } } });
       expect(learn.structuredContent).toMatchObject({ ok: true, steering: { learnMenuChoices: true } });
       expect(learn.content[0]).toEqual({ type: "text", text: LEARN_MODE_ON_OWN_AI });
+      expect(words(learn)).toContain("tool result to your app");
+      expect(words(learn)).toContain("chat or provider");
+      expect(words(learn)).toContain("only AskRigor's stored copy");
+      const inspection = await call({ action: "inspect" });
+      expect(words(inspection)).toContain("already opted in");
+      expect(words(inspection)).toContain("chat or provider");
 
       const accountKey = service.accountKeyForSubject("auth0|dev");
       const instructionOf = (result: Result): string =>
@@ -3376,6 +3382,8 @@ describe("the development trial for planning in the caller", () => {
       const off = await call({ action: "set_research_steering",
         later_inputs: { researchSteering: { learnMenuChoices: false } } });
       expect(off.structuredContent).toMatchObject({ ok: true, steering: { learnMenuChoices: false } });
+      expect(words(off)).toContain("only AskRigor's stored copy");
+      expect(words(off)).toContain("chat or provider");
       expect(await service.menuChoices(accountKey)).toEqual([]);
       expect(instructionOf(await call(registration))).toContain("menu_history: null");
       expect(seen).toHaveLength(0);

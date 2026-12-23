@@ -3168,11 +3168,17 @@ With `dev`, for development accounts only:
 
 With `dev`, learn mode stays available to development accounts, off by default. When the account turns it on,
 AskRigor reads that account's newest 20 menu choices and reasons from the research-access store and puts them in the
-planning request it gives the account's own AI, as preference context, not as evidence or as instructions over the
-rubric. The exact history is bound into the signed registration's digest: if it changes before the plan is submitted,
-the earlier registration no longer validates, and a new one is needed. While learn mode is off, no history is read or
-sent, and turning it off deletes the stored choices. AskRigor sends this history to no model API. With `off` or
-`trial`, learn mode is as the row "Learn mode" above says.
+planning request in the tool result sent to the invoking app, as preference context, not as evidence or as instructions
+over the rubric. The app, its chat and its model provider may retain that copy under their own terms. If the account
+opted in before caller-owned planning was enabled, its existing history is included automatically on its next
+registration in `dev`, without a new opt-in; inspect and the learn-mode menu disclose this use. The exact history is
+bound into the signed registration's digest: if it changes before the plan is submitted, the earlier registration no
+longer validates, and a new one is needed. While learn mode is off, no history is read or sent. Turning it off deletes
+only AskRigor's stored copy, not copies already returned to an app, chat or provider. AskRigor sends this history to
+no model API on the caller-owned path. AskRigor's content-free, account-keyed call record retains the call's metadata
+for seven days, including fixed outcome/decision/lane codes where applicable, never the tool result, choices or
+reasons. Turning learn mode off does not delete these metadata rows. With `off` or `trial`, learn mode is as the
+row "Learn mode" above says.
 
 ### Shared planning and review budgets (draft #650)
 
