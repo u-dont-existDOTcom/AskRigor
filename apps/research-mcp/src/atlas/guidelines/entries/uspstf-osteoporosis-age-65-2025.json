@@ -233,6 +233,15 @@
       "quote": "Mentoring Patient-Oriented Research to Individualize Care for Hospitalized Older Adults with and without Alzheimer's Disease and Related Dementias",
       "depth": "extract",
       "access": "opened"
+    },
+    "chelmow-acog-copy": {
+      "url": "https://obgynboardpass.com/wp-content/uploads/2024/06/CPG-1-Osteoporosis-Prevention-Screening-and-Diagnosis.pdf#page=1",
+      "makerUrl": "https://doi.org/10.1097/AOG.0000000000004514",
+      "page": "ACOG clinical practice guideline, p. 494, publicly available labelled copy",
+      "quote": "in collaboration with David Chelmow, MD; Catherine T. Witkop, MD, MPH; and JoAnn V. Pinkerton, MD.",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23"
     }
   },
   "checks": {
@@ -426,10 +435,10 @@
       ],
       "ties": [
         {
-          "kind": "earlier stance",
+          "kind": "other",
           "payer": "Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists",
-          "purpose": "PubMed lists David Chelmow as one of three collaborators on the 2021 ACOG guideline; its abstract describes a three-person writing team. The USPSTF statement describes that guideline as recommending screening at age 65. The committee roles were also disclosed; no individual vote or study leadership is established.",
-          "dates": "ACOG guideline published 1 September 2021; committee roles disclosed January 2025, other work dates not specified.",
+          "purpose": "The two disclosed chair offices involved development of practice guidelines related to osteoporosis. These are related society offices, not a personal payment or a study role; the 2021 ACOG guideline credits collaboration but does not expressly name him on its writing team.",
+          "dates": "Committee roles disclosed January 2025; role dates not specified.",
           "inField": "yes",
           "inPeriod": "unknown",
           "inThreeYears": "unknown",
@@ -437,16 +446,15 @@
           "refs": [
             "chelmow",
             "chelmow-acog-2021",
+            "chelmow-acog-copy",
             "acog-screening-2021"
           ],
           "provenance": "guideline declaration",
-          "declarationTiming": {
-            "undated": false,
-            "window": "unknown"
-          },
-          "earlierStance": {
-            "kind": "other guideline",
-            "direction": "same"
+          "countingNote": {
+            "text": "Indirect link under the existing rule for related society offices. No individual vote, industry payment or direct-evidence study role is established.",
+            "refs": [
+              "chelmow"
+            ]
           }
         }
       ],
@@ -823,10 +831,11 @@
         ]
       },
       {
-        "text": "PubMed lists David Chelmow as one of three collaborators on the 2021 ACOG guideline; its abstract describes a three-person writing team. The USPSTF statement describes that guideline as recommending screening at age 65. The committee roles were also disclosed; no individual vote or study leadership is established.",
+        "text": "The 2021 ACOG guideline credits David Chelmow as a collaborator. Its summary describes a writing team composed of two obstetrics and gynecology specialists and an external subject-matter expert, but the public text checked does not expressly identify him as a member of the writing team. USPSTF records its screening recommendation at age 65.",
         "refs": [
           "chelmow",
           "chelmow-acog-2021",
+          "chelmow-acog-copy",
           "acog-screening-2021"
         ]
       }
@@ -837,6 +846,13 @@
         "refs": [
           "prior",
           "disclosures"
+        ]
+      },
+      {
+        "text": "His specific participation on another guideline writing team was not established; the disclosed chair offices are recorded separately.",
+        "refs": [
+          "chelmow",
+          "chelmow-acog-copy"
         ]
       }
     ]

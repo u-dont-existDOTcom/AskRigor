@@ -489,11 +489,13 @@ describe("the words and payment lists readers see", () => {
     const e = readGuidelines().find(e => e.slug === "uspstf-osteoporosis-age-65-2025")!;
     const chelmow = e.people.find(p => p.name === "David Chelmow")!.ties[0]!;
     const lee = e.people.find(p => p.name === "Sei Lee")!.ties[0]!;
-    expect(chelmow).toMatchObject({ kind: "earlier stance", earlierStance: { direction: "same", kind: "other guideline" } });
+    expect(chelmow).toMatchObject({ kind: "other", inField: "yes" });
+    expect(chelmow.earlierStance).toBeUndefined();
+    expect(tieLevel(chelmow)).toBe("indirect");
     expect(chelmow.refs).toEqual(expect.arrayContaining(["chelmow", "chelmow-acog-2021", "acog-screening-2021"]));
     expect(lee).toMatchObject({ kind: "other", inField: "no", industryPayer: "no" });
     expect(lee.refs).toEqual(expect.arrayContaining(["lee", "lee-nia-k24", "lee-nia-r01"]));
-    expect(derive(e, day)).toMatchObject({ step: 0, result: "Link found, not placed", industry: "Can't tell", ranStudy: "Can't tell", mark: false });
+    expect(derive(e, day)).toMatchObject({ step: 3, result: "step", industry: "Can't tell", ranStudy: "Can't tell", mark: false });
     const before = structuredClone(e); before.people.find(p => p.name === "David Chelmow")!.ties[0]!.inField = "unknown";
     expect(derive(before, day)).toMatchObject({ step: 0, industry: "Can't tell", ranStudy: "Can't tell", mark: false });
     for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
@@ -503,7 +505,7 @@ describe("the words and payment lists readers see", () => {
       expect(top).toContain("US National Institute on Aging");
       expect(top).toContain("Other reported funding or payment records unrelated to this advice");
       expect(top).toContain("Personal payments unrelated to this advice");
-      expect(top).toContain("No reported member link was established");
+      expect(top).toContain("indirect link");
     }
   });
 
@@ -793,7 +795,7 @@ describe("the words and payment lists readers see", () => {
       "nice-falls-risk-prediction-2025": [2,"step","Can't tell","Yes",[1]],
       "nice-pneumonia-early-discharge-2025": [2,"step","Yes","Yes",[1]],
       "uspstf-intimate-partner-violence-screening-2025": [0,"Link found, not placed","Can't tell","Can't tell",[1,2,3]],
-      "uspstf-osteoporosis-age-65-2025": [0,"Link found, not placed","Can't tell","Can't tell",[1,2,3]],
+      "uspstf-osteoporosis-age-65-2025": [3,"step","Can't tell","Can't tell",[1,2]],
       "who-meningitis-gram-stain-2025": [3,"step","Can't tell","Can't tell",[1,2]],
       "who-sickle-cell-transfusion-2025": [2,"step","Can't tell","Yes",[1]],
     };
@@ -1146,11 +1148,11 @@ it("omits the totals-and-currencies explanation when there are no addable amount
     expect(page).toContain("Only amounts given are added, separately for each currency.");
 });
 
-it("uses the writing-team and PubMed collaborator wording without calling the member a coauthor", () => {
+it("distinguishes the credited collaboration from unestablished writing-team membership", () => {
   const e = readGuidelines().find(e => e.slug === "uspstf-osteoporosis-age-65-2025")!;
   for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
-    expect(page).toContain("as one of three collaborators on the 2021 ACOG guideline");
-    expect(page).toContain("abstract describes a three-person writing team");
+    expect(page).toContain("credits David Chelmow as a collaborator");
+    expect(page).toContain("does not expressly identify him as a member of the writing team");
     expect(page).not.toContain("names him as a coauthor of the 2021 ACOG guideline");
   }
 });
