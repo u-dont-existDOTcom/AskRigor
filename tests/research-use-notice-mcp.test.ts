@@ -5,6 +5,9 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import {
   EARLIER_RESEARCH_USE_NOTICE_VERSIONS,
+  InMemoryAtlasPageSource,
+  InMemoryAtlasParticipation,
+  InMemoryAtlasPublicationStore,
   InMemoryResearchContributorAccessStore,
   RESEARCH_USE_NOTICE,
   RESEARCH_USE_NOTICE_VERSION,
@@ -15,7 +18,8 @@ import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair, type JWK } from
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { RESEARCH_USE_SCOPE, createJwtOAuthResourceServer } from "../apps/research-mcp/src/oauth-resource-server.js";
-import { createAskRigorHttpServer } from "../apps/research-mcp/src/server.js";
+import { createAskRigorHttpServer, type AskRigorHttpServerOptions } from "../apps/research-mcp/src/server.js";
+import { createAtlasPagesHandler } from "../apps/research-mcp/src/atlas/pages-http.js";
 
 // Owner answer 171 (2026-10-25): the free contributor notice's fourth version. A free account that
 // accepted an earlier version is shown the current one and accepts it through manage_research_access before free
@@ -36,6 +40,7 @@ const servers: HttpServer[] = [];
 
 afterEach(async () => {
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
   await Promise.all(clients.splice(0).map((client) => client.close().catch(() => undefined)));
   await Promise.all(servers.splice(0).map((server) => new Promise<void>((resolve) => server.close(() => resolve()))));
 });
@@ -48,7 +53,8 @@ const agreement = (noticeVersion: string) => ({
   paidPrivateAlternativeAcknowledged: true,
 }) as const;
 
-async function start() {
+async function start(learning?: (service: ResearchContributorAccessService) =>
+  Pick<AskRigorHttpServerOptions, "atlasPagesHandler" | "followUpSignals">) {
   const { publicKey, privateKey } = await generateKeyPair("RS256");
   const jwk: JWK = { ...(await exportJWK(publicKey)), kid: "notice-v6-test-key" };
   const jwks = createLocalJWKSet({ keys: [jwk] });
@@ -63,6 +69,7 @@ async function start() {
       resourceUrl: claudeResource, issuerUrl, jwks, allowedClientIds: ["claude-client"],
     }),
     researchContributorAccessService: service,
+    ...learning?.(service),
   });
   servers.push(server);
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -83,8 +90,65 @@ async function start() {
     }));
     return client;
   };
-  return { store, service, connect };
+  return { store, service, connect, base };
 }
+
+describe("automatic learning when Atlas account controls are rolled back", () => {
+  it.each([
+    ["pages off", 404], ["participation off", 404], ["missing reader", 503],
+    ["missing switch", 200], ["missing slider", 200], ["available", 200],
+  ] as const)("keeps both connectors usable with %s", async (state, status) => {
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", "synthetic-learning-config-test-0123456789");
+    const local = globalThis.fetch;
+    vi.stubGlobal("fetch", (input: URL | RequestInfo, init?: RequestInit) => {
+      const url = new URL(input instanceof Request ? input.url : String(input));
+      if (url.hostname !== "127.0.0.1") throw new Error("Unexpected nonlocal request");
+      return local(input, init);
+    });
+    const publications = new InMemoryAtlasPublicationStore();
+    const record = vi.fn(async () => true);
+    const { service, connect, base } = await start(access => ({
+      followUpSignals: { record },
+      atlasPagesHandler: createAtlasPagesHandler({
+        enabled: state !== "pages off",
+        source: state === "missing reader" ? undefined : new InMemoryAtlasPageSource({ publications }),
+        participation: state === "participation off" ? undefined : {
+          settings: { publicOrigin: "https://askrigor.example", sessionKey: Buffer.alloc(32, 4),
+            participantSecret: Buffer.alloc(32, 8), identitySecret: Buffer.alloc(32, 11) },
+          store: new InMemoryAtlasParticipation(publications),
+          signIn: { issuerUrl, clientId: "atlas", clientSecret: "synthetic-client-secret", jwks: createLocalJWKSet({ keys: [] }) },
+          conversationLearning: state === "missing switch" ? undefined : {
+            read: access.conversationLearningPreference.bind(access), write: access.setConversationLearning.bind(access),
+          },
+          researchPrivacy: state === "missing slider" ? undefined : {
+            read: access.storedResearchPrivacy.bind(access), write: access.setResearchPrivacy.bind(access),
+          },
+        },
+      }),
+    }));
+    const page = await fetch(new URL("/atlas/account", base), { redirect: "manual" });
+    expect(page.status).toBe(status);
+    await page.text();
+    const subject = "auth0|synthetic-learning-rollback";
+    await service.acceptFreeContributor(subject, agreement(V6));
+    const key = service.accountKeyForSubject(subject);
+    await service.setConversationLearning(key, true);
+    for (const surface of SURFACES) {
+      const client = await connect(surface, subject);
+      const inspect = await client.callTool({ name: "manage_research_access", arguments: { action: "inspect" } });
+      expect(inspect.structuredContent?.ok).toBe(true);
+      expect.soft(inspect.structuredContent?.follow_up_sharing).toBe(state === "available" ? "suggestions" : undefined);
+      // Simulate a still-open chat that saw the old guidance before the server restarted.
+      const pass = await client.callTool({ name: "finalize_research", arguments: {
+        answer_draft: "The garden opens on Monday.", research_target: "Opening hours of the garden",
+        receipts: [], key_sources: [], later_inputs: { follow_up: { gap: "timing", effect: "conclusion" } },
+      } });
+      expect(pass.structuredContent?.status).toBe("ready_with_limits");
+    }
+    expect(record).toHaveBeenCalledTimes(state === "available" ? SURFACES.length : 0);
+    expect(await service.conversationLearningEnabled(key)).toBe(true);
+  });
+});
 
 /** A free account as an earlier notice left it: active, under that version's agreement. */
 async function seedEarlierAccount(

@@ -200,6 +200,12 @@ describe("Gemini's sign-in: AskRigor's free-use notice before Allow (owner answe
     expect(form.action).toMatch(/^\/oauth\/gemini\/interaction\/[A-Za-z0-9_-]{1,64}\/notice$/u);
     expect(form.token).toMatch(/^[A-Za-z0-9_-]{43}$/u);
     expect(form.version).toBe(RESEARCH_USE_NOTICE_VERSION);
+    expect(page.html).toContain("These counts contain no chat text or account ID.");
+    expect(page.html).toContain("Minimal keeps counts only.");
+    expect(page.html).toContain('<input type="hidden" name="learning_offer" value="v2">');
+    expect(page.html).toContain('<input type="checkbox" name="conversation_learning" value="true" ' +
+      'aria-describedby="learning-disclosure">');
+    expect(page.html).toContain("Tick the box to opt in. You can change this anytime on your Atlas account page.");
     expect(page.html).toContain('<label><input type="checkbox" name="keep_failed_searches" value="true" ' +
       'aria-describedby="failed-searches-disclosure"> Help fix AskRigor: keep my failed searches for 30 days</label>\n' +
       '<p id="failed-searches-disclosure">Names in your searches are not taken out.</p>');
@@ -240,10 +246,49 @@ describe("Gemini's sign-in: AskRigor's free-use notice before Allow (owner answe
     await expect(verifyGeminiAccessToken(fixture.server, access)).resolves.toMatchObject({ extra: { subject: PERSON } });
   });
 
+  it.each([true, false])("saves learning %s independently of the connection and other settings", async (enabled) => {
+    const { browser, service } = await start();
+    const notice = await begin(browser);
+    const accepted = await answer(browser, notice.html, "accept", {
+      learning_offer: "v2", ...(enabled ? { conversation_learning: "true" } : {}),
+    });
+    expect(isConsentPage(accepted.html)).toBe(true);
+    const key = service.accountKeyForSubject(PERSON);
+    await expect(service.conversationLearningEnabled(key)).resolves.toBe(enabled);
+    await expect(service.failedSearchPreference(key)).resolves.toEqual({ enabled: undefined });
+  });
+
+  it.each(["older notice", "revoked", "previously enabled"])(
+    "leaves learning unticked when an existing account needs the notice (%s)", async (kind) => {
+      const { browser, service, store, answers } = await start();
+      const earlier = accountOf(service, PERSON, kind === "revoked"
+        ? { status: "REVOKED", mode: null, noticeVersion: null, agreement: null,
+          activatedAt: null, revokedAt: "2026-11-20T10:00:00.000Z", noticeAcceptedBy: null }
+        : { noticeVersion: V5 as never, ...(kind === "previously enabled" ? { conversationLearning: true } : {}) });
+      if (kind === "previously enabled") {
+        await service.acceptFreeContributor(PERSON, AGREEMENT);
+        expect(await service.setConversationLearning(earlier.accountKey, true)).toBe(true);
+      }
+      await store.saveAccount(earlier);
+      expect(store.allAccounts()).toEqual([earlier]);
+      const notice = await begin(browser);
+      expect(notice.html).toContain('<input type="checkbox" name="conversation_learning" value="true" ' +
+        'aria-describedby="learning-disclosure">');
+      expect(notice.html).toContain("Tick the box to opt in.");
+      expect(store.allAccounts()).toEqual([earlier]);
+      expect(answers.size).toBe(0);
+      const accepted = await answer(browser, notice.html, "accept", { learning_offer: "v2" });
+      expect(isConsentPage(accepted.html)).toBe(true);
+      expect(store.allAccounts()[0]?.conversationLearning).toBe(false);
+      await expect(service.conversationLearningEnabled(earlier.accountKey)).resolves.toBe(false);
+    });
+
   it("records nothing on Decline and still lets the person connect Gemini; research keeps being refused", async () => {
     const { fixture, store, service, answers, browser } = await start();
     const notice = await begin(browser);
-    const declined = await answer(browser, notice.html, "decline");
+    const declined = await answer(browser, notice.html, "decline", {
+      learning_offer: "v2", conversation_learning: "true",
+    });
     expect(declined.response.status).toBe(200);
     expect(isConsentPage(declined.html)).toBe(true);
     expect(declined.html).toContain(`<p class="note">${escaped(CONSENT_NOTICE_NOTES.declined)}</p>`);
@@ -298,6 +343,27 @@ describe("Gemini's sign-in: AskRigor's free-use notice before Allow (owner answe
     await answer(browser, notice.html, "accept");
     expect(store.allAccounts()[0]).toMatchObject({ accountKey: earlier.accountKey, noticeVersion: RESEARCH_USE_NOTICE_VERSION,
       noticeAcceptedBy: "PERSON_SIGN_IN_PAGE", status: "ACTIVE", mode: "FREE_CONTRIBUTOR" });
+  });
+
+  it("keeps the explicit learning opt-out when an earlier notice is shown again", async () => {
+    const { store, answers, browser, service } = await start();
+    await service.acceptFreeContributor(PERSON, AGREEMENT);
+    const key = service.accountKeyForSubject(PERSON);
+    expect(await service.setConversationLearning(key, false)).toBe(true);
+    await store.saveAccount(accountOf(service, PERSON, { noticeVersion: V5 as never }));
+    const snapshot = store.allAccounts();
+    const notice = await begin(browser);
+    expect(notice.html).toContain("Learning from your follow-up questions stays off.");
+    const again = await answer(browser, notice.html, "accept", {
+      notice_version: V5, learning_offer: "v2", conversation_learning: "true",
+    });
+    expect(again.html).toContain('class="changed"');
+    expect(again.html).toContain("Learning from your follow-up questions stays off.");
+    expect(again.html).not.toContain('name="conversation_learning"');
+    expect(store.allAccounts()).toEqual(snapshot);
+    expect(answers.size).toBe(0);
+    expect(isConsentPage((await answer(browser, again.html, "accept")).html)).toBe(true);
+    await expect(service.conversationLearningEnabled(key)).resolves.toBe(false);
   });
 
   it("records a yes only for the notice shown: an Accept for another version shows the current one again, its token unused", async () => {
@@ -486,7 +552,7 @@ describe("Gemini's sign-in: AskRigor's free-use notice before Allow (owner answe
     const consent = await answer(browser, notice.html, "accept", { keep_failed_searches: "true" });
     expect(isConsentPage(consent.html)).toBe(true);
     expect(consent.html).toContain(escaped(CONSENT_NOTICE_NOTES.not_recorded));
-    expect(consent.html).toContain("Your checkbox choice for “keep my failed searches” was not saved.");
+    expect(consent.html).toContain("Your optional choices could not be saved.");
     expect(store.allAccounts()).toMatchObject([{ noticeAcceptedBy: "PERSON", keepFailedSearches: false }]);
   });
 

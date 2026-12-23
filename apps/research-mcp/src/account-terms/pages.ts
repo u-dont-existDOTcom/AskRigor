@@ -4,7 +4,12 @@ import { RESEARCH_USE_NOTICE_SENTENCES } from "@askrigor/evidence-repository";
 
 import { escapeHtml } from "../atlas/page-guard.js";
 import {
-  FAILED_SEARCHES_CHOICE_NOT_SAVED,
+  CONVERSATION_LEARNING_DISCLOSURE,
+  CONVERSATION_LEARNING_FIELD,
+  CONVERSATION_LEARNING_LABEL,
+  LEARNING_OFFER_FIELD,
+  LEARNING_OFFER_VERSION,
+  NOTICE_PREFERENCES_NOT_SAVED,
   FAILED_SEARCHES_OPT_IN_DISCLOSURE,
   FAILED_SEARCHES_OPT_IN_LABEL,
   KEEP_FAILED_SEARCHES_FIELD,
@@ -24,7 +29,8 @@ import { ACCOUNT_TERMS_PATH, TERMS_STATE, TERMS_TOKEN_FIELD } from "./tokens.js"
 const STYLE = `body{font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
 main{max-width:38rem;margin:3rem auto;padding:2rem;background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 h1{font-size:1.35rem;margin:0 0 1rem}p{margin:.6rem 0}.links{margin-top:1.25rem}.changed{background:#fff4e5;border-radius:8px;padding:.75rem 1rem}
-.lead{font-weight:600}.after{color:#57606a;margin-top:1.25rem}
+.choices{margin-top:1.25rem;border-top:1px solid #9099a4;padding-top:1rem}.choices label,.lead{font-weight:600}
+.choices input{width:1.2rem;height:1.2rem;vertical-align:middle;margin:0 .25rem 0 0}.choices p{margin:.3rem 0 1rem}.after{color:#57606a;margin-top:1.25rem}
 .buttons{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.5rem}button{font:inherit;padding:.6rem 1.2rem;border-radius:8px;border:1px solid #c5ccd6;background:#fff;color:inherit;cursor:pointer}
 button.accept{background:#1a56db;border-color:#1a56db;color:#fff}
 @media (max-width:40rem){main{margin:0;border-radius:0;padding:1.25rem 1rem}}
@@ -88,9 +94,10 @@ export function wayOnHref(continueUrl: URL, state: string): string {
  * notice version shown, so a yes is recorded only for the notice the person read. changed: shown again because the
  * notice changed while the page was open.
  */
-export function noticePage(input: { token: string; state: string; noticeVersion: string; changed?: boolean }): string {
+export function noticePage(input: { token: string; state: string; noticeVersion: string; changed?: boolean; learningOff?: boolean }): string {
   return freeUseNoticePage({
     action: ACCOUNT_TERMS_PATH,
+    learningOff: input.learningOff,
     fields: [[TERMS_TOKEN_FIELD, validToken(input.token)], ["state", checkedState(input.state)]],
     noticeVersion: input.noticeVersion,
     ...(input.changed === true ? { changed: true } : {}),
@@ -106,7 +113,7 @@ const ACTION = /^\/[A-Za-z0-9_-]{1,64}(?:\/[A-Za-z0-9_-]{1,64}){0,5}$/u;
 
 /**
  * The free-use notice's page wherever AskRigor shows it while a person signs in: the current notice, word for word, one
- * sentence per paragraph, the Terms and Privacy links, the failed-search opt-in and the two buttons. They post to
+ * sentence per paragraph, the Terms and Privacy links, separate optional settings and the two buttons. They post to
  * `action` (a path on this server) with the step's own fields and the notice version shown. lead and after: the step's own plain
  * sentences, above the notice and below the buttons (Gemini's sign-in says why it shows the notice there, and what
  * Decline does). Every value is escaped; a field's name, the action and the version are checked first.
@@ -116,25 +123,36 @@ export function freeUseNoticePage(input: {
   fields: readonly NoticeFormField[];
   noticeVersion: string;
   changed?: boolean;
+  learningOff?: boolean;
   lead?: string;
   after?: string;
 }): string {
   if (!ACTION.test(input.action) || !NOTICE_VERSION.test(input.noticeVersion) ||
     input.fields.some(([name]) => !FIELD_NAME.test(name) || name === "notice_version" || name === "decision" ||
-      name === KEEP_FAILED_SEARCHES_FIELD)) {
+      name === KEEP_FAILED_SEARCHES_FIELD || name === LEARNING_OFFER_FIELD || name === CONVERSATION_LEARNING_FIELD)) {
     throw new Error("ACCOUNT_TERMS_PAGE_INPUT_INVALID");
   }
   const notice = RESEARCH_USE_NOTICE_SENTENCES.map((sentence) => `<p>${escapeHtml(sentence)}</p>`).join("\n");
   const fields = input.fields.map(([name, value]) => `<input type="hidden" name="${name}" value="${escapeHtml(value)}">\n`)
     .join("");
+  // Owner answer 553a: every offered learning box starts unticked, even on a new account.
+  const learning = input.learningOff
+    ? "<p>Learning from your follow-up questions stays off. You can change this on your Atlas account page.</p>"
+    : `<input type="hidden" name="${LEARNING_OFFER_FIELD}" value="${LEARNING_OFFER_VERSION}">
+<label><input type="checkbox" name="${CONVERSATION_LEARNING_FIELD}" value="true" aria-describedby="learning-disclosure"> ${escapeHtml(CONVERSATION_LEARNING_LABEL)}</label>
+<p id="learning-disclosure">${escapeHtml(CONVERSATION_LEARNING_DISCLOSURE)} Tick the box to opt in. You can change this anytime on your Atlas account page.</p>`;
   return page("AskRigor's free-use notice", `<h1>AskRigor's free-use notice</h1>
 ${input.lead === undefined ? "" : `<p class="lead">${escapeHtml(input.lead)}</p>\n`}${input.changed === true ? '<p class="changed">The notice changed while this page was open. This is the current one.</p>\n' : ""}${notice}
 <p class="links"><a href="${SITE}/terms" target="_blank" rel="noopener noreferrer">Terms</a> ·
 <a href="${SITE}/privacy" target="_blank" rel="noopener noreferrer">Privacy</a></p>
 <form method="post" action="${input.action}">
 ${fields}<input type="hidden" name="notice_version" value="${input.noticeVersion}">
+<div class="choices">
+<p><strong>Optional settings</strong> · You can use AskRigor with both off.</p>
+${learning}
 <label><input type="checkbox" name="${KEEP_FAILED_SEARCHES_FIELD}" value="true" aria-describedby="failed-searches-disclosure"> ${FAILED_SEARCHES_OPT_IN_LABEL}</label>
 <p id="failed-searches-disclosure">${FAILED_SEARCHES_OPT_IN_DISCLOSURE}</p>
+</div>
 <div class="buttons"><button class="accept" type="submit" name="decision" value="accept">Accept and continue</button>
 <button type="submit" name="decision" value="decline">Decline</button></div>
 </form>${input.after === undefined ? "" : `\n<p class="after">${escapeHtml(input.after)}</p>`}`);
@@ -156,7 +174,7 @@ export function answerPage(input: { continueUrl: URL; token: string; state: stri
   const said = input.kind === "not_recorded"
     ? `<p>AskRigor couldn't take an answer this time. ${NOTHING_RECORDED}</p>\n`
     : "";
-  const checkboxWarning = input.checkboxChoiceNotSaved ? `<p>${FAILED_SEARCHES_CHOICE_NOT_SAVED}</p>\n` : "";
+  const checkboxWarning = input.checkboxChoiceNotSaved ? `<p>${NOTICE_PREFERENCES_NOT_SAVED}</p>\n` : "";
   const wayOn = input.kind === "declined"
     ? ""
     : `<p>If Continue doesn't work, <a href="${action}">go on to your app here</a>` +

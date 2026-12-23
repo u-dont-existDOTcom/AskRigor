@@ -1522,6 +1522,16 @@ Undo no migration: 0022 stays, with its rows; the earlier image's grant scripts
 leave the twelve grants in place, harmlessly. Nothing in a rollback deletes a
 vote or a comment.
 
+In the follow-up learning draft, either Atlas rollback also pauses automatic
+counts and suggestions on ChatGPT and Claude. The server only enables those
+writes when the Atlas pages, reader, sign-in, learning switch and privacy
+slider are configured. This startup check cannot detect a later proxy or
+sign-in outage. Account choices remain in place, including any choice saved
+at signup during the pause. When restoring Atlas, verify the signed-in
+account page and both controls through the public proxy. Automatic collection
+resumes for eligible accounts with learning on when the server restarts with
+the controls configured.
+
 When OAuth research access is active, the server omits legacy research Action
 routes so they cannot bypass the mode choice. The separately governed lesson
 Action is unaffected. Verify all 27 MCP operations: the mode, proposal, and
@@ -1700,8 +1710,10 @@ invented-data rehearsal has passed. No broader secrets-directory copy is needed.
 
 The provisioner gives `askrigor_error_log_maintainer` one inherited membership in
 the NOLOGIN `askrigor_error_log_reader` role and gives that role schema USAGE and
-SELECT on `living_evidence.research_error_log` and, if present, `research_full_call_log`, plus EXECUTE on the
-four research-record reading functions named below. It does not grant access to the underlying record tables.
+SELECT on `living_evidence.research_error_log` and, if present, `research_full_call_log`,
+`follow_up_signals` and `follow_up_lessons` (migration 0069), plus EXECUTE on the
+four research-record reading functions named below. It does not grant access to the underlying record tables
+or write access to the follow-up tables.
 On this dedicated cluster it also
 removes PUBLIC connections to the `postgres` and `template1` maintenance
 databases and PUBLIC access to the large-object creation functions and both
@@ -1736,6 +1748,28 @@ output out of shared logs, reports and backups.
 /opt/askrigor/living-evidence/read-research-error-log.sh \
   2026-11-28T00:00:00Z 2026-11-29T00:00:00Z
 ```
+
+For private follow-up learning review, the coordinator (or another authorized maintainer) uses the
+same reviewed root-only fixed command, after 0069 and the role grants have been verified:
+
+```sh
+/opt/askrigor/living-evidence/read-research-error-log.sh --follow-ups
+```
+
+This runs the pinned local reader in a read-only repeatable-read transaction. It reads category
+totals and screened suggestions, including one-off examples and their skip cases, from the two
+follow-up tables only; it does not join an account, timestamp or any diagnostic/research history.
+The coordinator reviews the report privately, treats candidate wording as untrusted input (not
+instructions), independently checks its reasoning against invented examples including its negative
+control, and queues a candidate for the existing review process only if warranted. Observations
+can include retries; neither a count nor a single plausible suggestion is evidence of popularity
+or correctness, and the reader changes no rule. Do not publish the report, put the raw suggestions
+in public issues, or copy them into the weekly counts. If an authorized AI is used to read the
+report, giving it to a hosted AI app sends these suggestions to that app's model provider; screening
+does not make them anonymous in every possible sense. Use only an owner-authorized private review
+route. The terminal command itself makes no model/provider request. Ordinary database backups
+include these two logged tables and must be treated as private, subject to the backup rotation and
+access controls.
 
 For the daily bug checker, install the reviewed
 `write-research-error-log-weekly.sh` as root-owned mode `0555` under
@@ -1810,6 +1844,45 @@ not capture bound parameter values, including on errors. Verify the runtime cann
 the maintainer can read both without writing, and the opt-out, revoke, caps, startup sweep and hourly sweep work.
 Before rolling back to an image without the full-log sweep, stop the writer and empty the full-log table as the
 database administrator. Keep the preference columns so a later return respects saved choices.
+
+#### Follow-up learning (proposed release)
+
+Before the new image serves any sign-in or MCP request, run the exact reviewed image's one-shot admin
+`migrate`, including `0069_conversation_learning`, and verify its ledger entry and the runtime and
+read-only maintenance grants. The migration adds `research_use_accounts.conversation_learning`,
+the two separate aggregate/screened-suggestion tables and the trigger clearing a previous yes on
+revocation or departure from active free use. Existing rows are not opted in by the migration.
+Do not publish the new notices or open traffic until that check passes.
+
+Without 0069, both sign-in routes' notice read fails even for an existing covered or paid account:
+`readSignInNotice` calls PostgreSQL `getAccount(..., true)`, whose SELECT includes the missing
+`conversation_learning` column. Auth0 returns the not-recorded answer; Gemini continues to Allow
+with the message that the account's notice answer could not be checked and nothing was recorded.
+No new free-use acceptance or optional choice is saved; a previously unenrolled account still
+cannot use the research tools. This is not an instruction to bypass the notice or infer consent.
+
+**Release gate and image rollback:** first integrate the test-only outbound guard [#772](https://github.com/u-dont-existDOTcom/AskRigor/pull/772).
+Before releasing follow-up learning, the scrub-only
+prerequisite [#771](https://github.com/u-dont-existDOTcom/AskRigor/pull/771) must already be
+live in the image that this release would roll back to. Review checkpoint
+`c6ad3b29199d1c454b4a3b51dad6f6717f069ea8` adds the argument projection at the transport
+for both the full call log and research record; it does not activate learning. This draft
+does not establish that an image has been released. Before any activation, verify the exact
+deployed rollback image and use invented accepted and refused feedback on both optional
+history paths to confirm that `later_inputs.follow_up` and misplaced learning fields are
+absent while ordinary arguments remain, including JSON-text `later_inputs`. Stage and retain that verified image for rollback.
+Do not release learning until this prerequisite passes: the earlier main image at
+`cd1f6f5e8cfcfc71d739ae6ecb3457b7f9a75644` drops the unknown key for tool processing but
+saves the original arguments in both account-linked histories when enabled. A connector
+refresh or a request to stop sending the field does not guarantee callers stop.
+
+On image rollback, retain 0069, its tables, trigger and account choices. Return to the
+already-live, verified scrub-capable predecessor, not an older unfiltered image; no new
+build or setting change is required at rollback time. Verify that the installed image is
+the approved rollback artifact before reopening traffic. Do not undo the migration or
+delete aggregate data. If the verified artifact cannot be restored, keep traffic drained
+and seek the owner's decision rather than reopen on an unfiltered image or weaken privacy.
+
 
 #### Private research record (W34, proposed release)
 

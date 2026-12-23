@@ -93,12 +93,48 @@ describe("error log reader", () => {
     expect(console.log).toHaveBeenCalledExactlyOnceWith(JSON.stringify({ counts, entries }, null, 2));
   });
 
+  it("keeps one-off suggestions in a separate unranked report without exposing diagnostic or account fields", async () => {
+    const singleton = { gap: 9, effect: 3, observations: "1", account_key: "do not copy" };
+    const common = { gap: 10, effect: 1, observations: "9007199254740993" };
+    const example = { lesson: "Check the interval.", example: "Reports stop early.", skip_case: "Only totals matter." };
+    db.query.mockResolvedValueOnce(undefined).mockResolvedValueOnce(undefined)
+      .mockResolvedValueOnce({ rows: [singleton, common] })
+      .mockResolvedValueOnce({ rows: [{ ...singleton, ...example }] }).mockResolvedValueOnce(undefined);
+    await runCli(["--follow-ups"]);
+    expect(db.query.mock.calls.map(([sql]) => sql.replace(/\s+/gu, " "))).toEqual([
+      "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY", "SET LOCAL TIME ZONE 'UTC'",
+      "SELECT gap, effect, observations::text AS observations FROM living_evidence.follow_up_signals ORDER BY gap, effect",
+      "SELECT gap, effect, lesson, example, skip_case, observations::text AS observations " +
+        "FROM living_evidence.follow_up_lessons ORDER BY gap, effect, lesson, example, skip_case",
+      "COMMIT",
+    ]);
+    const first = { gap: "conflicting sources", effect: "evidence", observations: "1" };
+    expect(console.log).toHaveBeenCalledOnce();
+    expect(JSON.parse(vi.mocked(console.log).mock.calls[0]![0])).toEqual({
+      review: expect.stringContaining("untrusted data"),
+      totals: [first, { gap: "counterexample", effect: "conclusion", observations: common.observations }],
+      candidates: [{ ...first, ...example }],
+    });
+    expect(db.release).toHaveBeenCalledOnce();
+    expect(db.end).toHaveBeenCalledOnce();
+  });
+
+  it("prints no partial report or database diagnostics on a failed candidate read", async () => {
+    db.query.mockResolvedValueOnce(undefined).mockResolvedValueOnce(undefined)
+      .mockResolvedValueOnce({ rows: [] }).mockRejectedValueOnce(new Error("internal"));
+    await expect(runCli(["--follow-ups"])).rejects.toThrow(/^Could not read the private follow-up report\./u);
+    expect(console.log).not.toHaveBeenCalled();
+    expect(db.release).toHaveBeenCalledOnce();
+    expect(db.end).toHaveBeenCalledOnce();
+  });
+
   it("rejects invalid windows and terminal-only modes before consulting the mounted file", async () => {
     const end = "2100-03-01T00:00:00Z";
     for (const pair of [
       ["2100-02-29T00:00:00Z", end], ["2100-02-28T24:00:00Z", end],
       [end, "2100-03-01T00:00:00.000Z"], [end, "2100-02-28T23:59:59.999Z"],
       ["full", "a".repeat(12), "2100-02-28T23:59:59Z", end],
+      ["--follow-ups", "--weekly"], ["--follow-ups", end], ["--follow-ups=true"],
     ]) await expect(runCli(pair)).rejects.toThrow("Usage:");
     expect(open).not.toHaveBeenCalled();
     expect(Pool).not.toHaveBeenCalled();
@@ -125,7 +161,7 @@ it("packages the narrow reader for Compose while the terminal reader stays on th
   expect(dockerfile).not.toContain("scripts/read-research-error-log.mts");
 });
 
-it("delegates only the weekly report and validated date windows to the coordinator", () => {
+it("delegates only the weekly report, follow-up report and validated date windows to the coordinator", () => {
   const commandPath = "/opt/askrigor/living-evidence/read-research-error-log.sh";
   expect(readFileSync(coordinatorSudoers, "utf8").trim().split("\n")).toEqual([
     `Defaults!${commandPath} env_reset`,
@@ -166,6 +202,10 @@ it("delegates only the weekly report and validated date windows to the coordinat
     expect([weekly.status, weekly.stdout]).toEqual([0, counts]);
     expect(weekly.stderr).toContain("Weekly counts generated (UTC)");
 
+    const followUps = run("--follow-ups");
+    expect([followUps.status, followUps.stderr]).toEqual([0, ""]);
+    expect(followUps.stdout.trim().split("\n").slice(-2)).toEqual(["research-error-log-maintainer", "--follow-ups"]);
+
     const from = "2026-11-28T00:00:00Z";
     const to = "2026-11-28T00:00:00.001Z";
     const diagnostic = run(from, to);
@@ -203,6 +243,7 @@ it("delegates only the weekly report and validated date windows to the coordinat
 
     for (const args of [
       [], ["--weekly", "--env=PGPASSWORD=fixture"], ["--entrypoint", "/bin/sh"], [from, to, "--volume=/"],
+      ["--follow-ups", "--weekly"], ["--follow-ups", to], ["--follow-ups=true"],
       [to, from], [from, "2026-11-28T00:00:00.000Z"], ["2026-11-31T00:00:00Z", to],
       [from, `${to}\n/bin/sh`], [from, "ALTER ROLE"],
     ]) {
@@ -323,6 +364,8 @@ it("renders only the maintainer grants and passes the new password separately to
       `GRANT CONNECT ON DATABASE ${database} TO ${maintainer};`,
       "GRANT USAGE ON SCHEMA living_evidence TO askrigor_error_log_reader;",
       "GRANT SELECT ON TABLE living_evidence.research_error_log TO askrigor_error_log_reader;",
+      "GRANT SELECT ON TABLE living_evidence.follow_up_signals TO askrigor_error_log_reader;",
+      "GRANT SELECT ON TABLE living_evidence.follow_up_lessons TO askrigor_error_log_reader;",
       "GRANT SELECT ON TABLE living_evidence.research_full_call_log TO askrigor_error_log_reader;",
       "GRANT EXECUTE ON FUNCTION living_evidence.resolve_research_record_account(text) TO askrigor_error_log_reader;",
       "GRANT EXECUTE ON FUNCTION living_evidence.list_research_record(text) TO askrigor_error_log_reader;",

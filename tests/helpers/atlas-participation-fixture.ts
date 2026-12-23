@@ -165,6 +165,8 @@ export async function fixture(options: {
   noSource?: boolean;
   /** What the account page lists the signed-in reader's AskRigor features with; none by default. */
   features?: AtlasParticipationRuntime["features"];
+  researchPrivacy?: AtlasParticipationRuntime["researchPrivacy"];
+  conversationLearning?: AtlasParticipationRuntime["conversationLearning"];
   failedSearches?: AtlasParticipationRuntime["failedSearches"];
   fullCallLog?: AtlasParticipationRuntime["fullCallLog"];
   researchRecord?: AtlasParticipationRuntime["researchRecord"];
@@ -202,6 +204,8 @@ export async function fixture(options: {
             ...(options.owner?.commentMapsFile === undefined ? {} : { commentMapsFile: options.owner.commentMapsFile }),
           } }),
           ...(options.features === undefined ? {} : { features: options.features }),
+          researchPrivacy: options.researchPrivacy,
+          conversationLearning: options.conversationLearning,
           failedSearches: options.failedSearches,
           fullCallLog: options.fullCallLog,
           researchRecord: options.researchRecord,

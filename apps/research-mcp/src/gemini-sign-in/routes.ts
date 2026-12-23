@@ -5,7 +5,8 @@ import { RESEARCH_USE_NOTICE_VERSION, type TermsPageAnswerStore } from "@askrigo
 import type { InteractionResults } from "oidc-provider";
 
 import {
-  decideNotice, keepFailedSearchesFromNoticeForm, recordedNoticeAnswer, type AccountTermsAccess,
+  conversationLearningFromNoticeForm, decideNotice, keepFailedSearchesFromNoticeForm, recordedNoticeAnswer,
+  type AccountTermsAccess,
 } from "../account-terms/decision.js";
 import { answeredPage } from "../account-terms/pages.js";
 import type { TermsAnswer } from "../account-terms/tokens.js";
@@ -182,9 +183,9 @@ export function createGeminiSignInRoutes(
       if (options.notice === undefined) return showConsent(response, uid, session.uid);
       // Only reads. A store that doesn't answer leads on to the consent step, saying nothing was recorded.
       const recorded = await recordedNoticeAnswer(options.notice.access, session.accountId);
-      if (recorded === "ask") {
+      if (typeof recorded === "string") {
         show(response, 200, noticeStepPage({ uid, formToken: noticeToken(uid, session.uid),
-          noticeVersion: RESEARCH_USE_NOTICE_VERSION }));
+          noticeVersion: RESEARCH_USE_NOTICE_VERSION, learningOff: recorded === "ask_learning_off" }));
         note("notice", "shown");
         return;
       }
@@ -225,6 +226,7 @@ export function createGeminiSignInRoutes(
       decision,
       noticeVersionShown: single(form, "notice_version"),
       keepFailedSearches: keepFailedSearchesFromNoticeForm(form),
+      conversationLearning: conversationLearningFromNoticeForm(form),
       // An HMAC under a server key, of this interaction and its login session: its SHA-256 keys the step's one answer.
       tokenSha256: createHash("sha256").update(token, "utf8").digest("hex"),
       // A minute past the interaction's end, after which no request reaches this step with it.
@@ -235,7 +237,7 @@ export function createGeminiSignInRoutes(
     });
     if (result.kind === "show_again") {
       show(response, 200, noticeStepPage({ uid, formToken: token, noticeVersion: RESEARCH_USE_NOTICE_VERSION,
-        changed: true }));
+        changed: true, learningOff: result.learningOff }));
       note("notice", "shown_again");
       return;
     }

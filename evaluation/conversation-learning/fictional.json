@@ -1,0 +1,33 @@
+{
+  "split": "DEVELOPMENT",
+  "conditions": { "model": "fictional-demo", "access": "provided evidence only", "seconds": 60, "max_words": 125 },
+  "methods": [
+    {
+      "id": "earliest_clue",
+      "general_lesson": "When comparing rates from different groups, identify who could be counted and who dropped out before interpreting the result."
+    },
+    {
+      "id": "boundary_case",
+      "general_lesson": "For a claim about a whole group, test what the missing outcomes would have to be to reverse the conclusion. Skip this if the request is only for the observed count."
+    }
+  ],
+  "cases": [
+    {
+      "id": "garden",
+      "kind": "development",
+      "opening": "A garden enrolled 100 trees. Of the 40 trees inspected this spring, 38 bloomed. Did most enrolled trees bloom?",
+      "pivotal_question": "How many uninspected trees would need flowers to make a majority?"
+    },
+    {
+      "id": "transport",
+      "kind": "transfer",
+      "opening": "A bus operator scheduled 200 trips. A sample of 60 had 57 on-time arrivals. Can we say over 90% of all scheduled trips arrived on time?",
+      "pivotal_question": "Could delays on the remaining trips reverse the claim?"
+    },
+    {
+      "id": "observed",
+      "kind": "no_action",
+      "opening": "Nine of the twelve inspected lamps worked. How many inspected lamps failed?"
+    }
+  ]
+}

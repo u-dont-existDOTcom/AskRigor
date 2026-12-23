@@ -183,7 +183,7 @@ function expectExpired(page: { response: Response; body: string }) {
 }
 
 describe("AskRigor's terms page at sign-in (owner answer 419a)", () => {
-  it("shows the current notice word for word and one unticked failed-search checkbox before the buttons", async () => {
+  it("shows the current notice verbatim with optional learning and failed searches both unchecked", async () => {
     const { base, store, answers } = await start();
     const token = await actionToken();
     const page = await visit(base, { session_token: token, state: STATE });
@@ -207,11 +207,19 @@ describe("AskRigor's terms page at sign-in (owner answer 419a)", () => {
     expect(page.body).toContain('<form method="post" action="/account/terms">');
     expect(page.body).toContain(`<input type="hidden" name="session_token" value="${token}">`);
     expect(page.body).toContain(`<input type="hidden" name="state" value="${STATE}">`);
-    expect(page.body).toContain(`<input type="hidden" name="notice_version" value="${RESEARCH_USE_NOTICE_VERSION}">\n` +
-      '<label><input type="checkbox" name="keep_failed_searches" value="true" aria-describedby="failed-searches-disclosure"> ' +
+    expect(page.body).toContain(`<input type="hidden" name="notice_version" value="${RESEARCH_USE_NOTICE_VERSION}">`);
+    expect(page.body).toContain("You can use AskRigor with both off.");
+    expect(page.body).toContain('<input type="hidden" name="learning_offer" value="v2">');
+    expect(page.body).toContain('<input type="checkbox" name="conversation_learning" value="true" ' +
+      'aria-describedby="learning-disclosure">');
+    expect(page.body).toContain("These counts contain no chat text or account ID.");
+    expect(page.body).toContain("Minimal keeps counts only.");
+    expect(page.body).toContain('<p id="learning-disclosure">');
+    expect(page.body).toContain("Tick the box to opt in. You can change this anytime on your Atlas account page.");
+    expect(page.body).toContain('<label><input type="checkbox" name="keep_failed_searches" value="true" aria-describedby="failed-searches-disclosure"> ' +
       'Help fix AskRigor: keep my failed searches for 30 days</label>\n' +
-      '<p id="failed-searches-disclosure">Names in your searches are not taken out.</p>\n<div class="buttons">');
-    expect(page.body.match(/type="checkbox"/gu)).toHaveLength(1);
+      '<p id="failed-searches-disclosure">Names in your searches are not taken out.</p>\n</div>\n<div class="buttons">');
+    expect(page.body.match(/type="checkbox"/gu)).toHaveLength(2);
     expect(page.body).toContain('<button class="accept" type="submit" name="decision" value="accept">Accept and continue</button>');
     expect(page.body).toContain('<button type="submit" name="decision" value="decline">Decline</button>');
     expect(page.body.match(/<button/gu)).toHaveLength(2);
@@ -417,6 +425,87 @@ describe("AskRigor's terms page at sign-in (owner answer 419a)", () => {
     await expect(service.failedSearchPreference(earlier.accountKey)).resolves.toEqual({ enabled });
   });
 
+  it.each([
+    ["explicit opt-in", "learning_offer=v2&conversation_learning=true", true],
+    ["unticked default", "learning_offer=v2", false],
+    ["legacy", "", undefined],
+    ["stale submission", "learning_offer=v1&conversation_learning=true", undefined],
+    ["missing offer", "conversation_learning=true", undefined],
+    ["ambiguous offer", "learning_offer=v2&learning_offer=v2&conversation_learning=true", undefined],
+    ["ambiguous choice", "learning_offer=v2&conversation_learning=true&conversation_learning=true", false],
+    ["unrecognized choice", "learning_offer=v2&conversation_learning=1", false],
+  ] as const)("accepts free use independently of conversation learning (%s)", async (_case, fields, choice) => {
+    const { base, service, store } = await start();
+    const token = await actionToken();
+    const body = new URLSearchParams(fields);
+    body.set("session_token", token);
+    body.set("state", STATE);
+    body.set("decision", "accept");
+    body.set("notice_version", RESEARCH_USE_NOTICE_VERSION);
+    const page = await fetch(new URL("/account/terms", base), { method: "POST", body });
+    expect((await answerOf(await page.text())).payload).toMatchObject({ accepted: true });
+    const key = service.accountKeyForSubject(PERSON);
+    await expect(service.conversationLearningEnabled(key)).resolves.toBe(choice === true);
+    expect(store.allAccounts()[0]?.conversationLearning).toBe(choice);
+    await expect(service.failedSearchPreference(key)).resolves.toEqual({ enabled: undefined });
+    // A replay with a changed checkbox cannot overwrite the first submission.
+    const retry = await post(base, { session_token: token, state: STATE, notice_version: RESEARCH_USE_NOTICE_VERSION,
+      decision: "accept", learning_offer: "v2", ...(choice ? {} : { conversation_learning: "true" }) });
+    expect(retry.body).toContain("Your optional choices could not be saved.");
+    expect(store.allAccounts()[0]?.conversationLearning).toBe(choice);
+  });
+
+  it.each(["older notice", "revoked", "previously enabled"])(
+    "leaves learning unticked when an existing account needs the notice (%s)", async (kind) => {
+      const { base, store, service, answers } = await start();
+      const earlier = accountOf(service, PERSON, kind === "revoked"
+        ? { status: "REVOKED", mode: null, noticeVersion: null, agreement: null,
+          activatedAt: null, revokedAt: "2026-11-20T10:00:00.000Z", noticeAcceptedBy: null }
+        : { noticeVersion: V5 as never, ...(kind === "previously enabled" ? { conversationLearning: true } : {}) });
+      if (kind === "previously enabled") {
+        await service.acceptFreeContributor(PERSON, AGREEMENT);
+        expect(await service.setConversationLearning(earlier.accountKey, true)).toBe(true);
+      }
+      await store.saveAccount(earlier);
+      expect(store.allAccounts()).toEqual([earlier]);
+      const token = await actionToken();
+      const notice = await visit(base, { session_token: token, state: STATE });
+      expect(notice.body).toContain('<input type="checkbox" name="conversation_learning" value="true" ' +
+        'aria-describedby="learning-disclosure">');
+      expect(notice.body).toContain("Tick the box to opt in.");
+      expect(store.allAccounts()).toEqual([earlier]);
+      expect(answers.size).toBe(0);
+      const accepted = await post(base, { session_token: token, state: STATE, notice_version: RESEARCH_USE_NOTICE_VERSION,
+        decision: "accept", learning_offer: "v2" });
+      expect((await answerOf(accepted.body)).payload).toMatchObject({ accepted: true });
+      expect(store.allAccounts()[0]?.conversationLearning).toBe(false);
+      await expect(service.conversationLearningEnabled(earlier.accountKey)).resolves.toBe(false);
+    });
+
+  it("keeps a prior opt-out through a later notice, even if a checked form for it comes back", async () => {
+    const { base, store, service, answers } = await start();
+    await service.acceptFreeContributor(PERSON, AGREEMENT);
+    const key = service.accountKeyForSubject(PERSON);
+    expect(await service.setConversationLearning(key, false)).toBe(true);
+    await store.saveAccount(accountOf(service, PERSON, { noticeVersion: V5 as never }));
+    const token = await actionToken();
+    const notice = await visit(base, { session_token: token, state: STATE });
+    expect(notice.body).toContain("Learning from your follow-up questions stays off.");
+    expect(notice.body).not.toContain('name="conversation_learning"');
+    const snapshot = store.allAccounts();
+    const again = await post(base, { session_token: token, state: STATE, notice_version: V5,
+      decision: "accept", learning_offer: "v2", conversation_learning: "true" });
+    expect(again.body).toContain('class="changed"');
+    expect(again.body).toContain("Learning from your follow-up questions stays off.");
+    expect(again.body).not.toContain('name="conversation_learning"');
+    expect(store.allAccounts()).toEqual(snapshot);
+    expect(answers.size).toBe(0);
+    const page = await post(base, { session_token: token, state: STATE, notice_version: RESEARCH_USE_NOTICE_VERSION,
+      decision: "accept", learning_offer: "v2", conversation_learning: "true" });
+    expect((await answerOf(page.body)).payload).toMatchObject({ accepted: true });
+    await expect(service.conversationLearningEnabled(key)).resolves.toBe(false);
+  });
+
   it("accepts with the checkbox ticked and turns on the account preference", async () => {
     const { base, service } = await start();
     const token = await actionToken();
@@ -443,7 +532,7 @@ describe("AskRigor's terms page at sign-in (owner answer 419a)", () => {
         notice_version: RESEARCH_USE_NOTICE_VERSION, decision: "accept", keep_failed_searches: "true" });
       expect(page.response.status).toBe(200);
       expect(page.body).toContain("AskRigor couldn't take an answer this time. Nothing was recorded");
-      expect(page.body).toContain("Your checkbox choice for “keep my failed searches” was not saved.");
+      expect(page.body).toContain("Your optional choices could not be saved.");
       expect(page.body).not.toContain(ANSWER_SCRIPT);
       expect((await answerOf(page.body)).payload).toMatchObject({ not_recorded: "account_changed" });
       expect(store.allAccounts()).toMatchObject([{ noticeAcceptedBy: "PERSON", keepFailedSearches: false,
@@ -495,6 +584,7 @@ describe("AskRigor's terms page at sign-in (owner answer 419a)", () => {
       expect(page.body).toContain(`<input type="hidden" name="notice_version" value="${RESEARCH_USE_NOTICE_VERSION}">`);
       expect(page.body).toContain(`<input type="hidden" name="session_token" value="${token}">`);
       expect(page.body).toContain("Accept and continue");
+      expect(page.body).not.toContain('aria-describedby="learning-disclosure" checked');
     }
     // Nothing recorded and the token still unused, so the page shown again can be answered with it.
     expect(store.allAccounts()).toEqual([]);
@@ -577,7 +667,7 @@ describe("AskRigor's terms page at sign-in (owner answer 419a)", () => {
   it("records nothing on Decline and goes back declined, with no way on, for a new account and one under an earlier notice", async () => {
     const { base, store, service } = await start();
     const page = await post(base, { session_token: await actionToken(), state: STATE,
-      notice_version: RESEARCH_USE_NOTICE_VERSION, decision: "decline", keep_failed_searches: "true" });
+      notice_version: RESEARCH_USE_NOTICE_VERSION, decision: "decline", keep_failed_searches: "true", learning_offer: "v2", conversation_learning: "true" });
     expect(page.response.status).toBe(200);
     expect(store.allAccounts()).toEqual([]);
     const answer = await answerOf(page.body);
