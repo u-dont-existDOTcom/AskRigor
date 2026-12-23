@@ -34,3 +34,14 @@ export function strictlyStronger(candidate: ModelScores, effort: string, caller:
   return typeof own === "number" && Number.isFinite(own) && typeof target === "number" &&
     Number.isFinite(target) && target > own;
 }
+
+export type PaidProvider = "anthropic" | "openai";
+export function modelListEnabled(env: NodeJS.ProcessEnv): boolean {
+  return env.ASKRIGOR_PAID_MODEL_LIST === "on";
+}
+export function openAiFallbackEnabled(env: NodeJS.ProcessEnv): boolean {
+  return env.ASKRIGOR_PAID_OPENAI_FALLBACK === "on";
+}
+export function providerAllowed(provider: unknown, env: NodeJS.ProcessEnv): provider is PaidProvider {
+  return provider === "anthropic" || (provider === "openai" && openAiFallbackEnabled(env));
+}

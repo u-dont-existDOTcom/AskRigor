@@ -1392,6 +1392,46 @@
         "apps/research-mcp/src/register-tools.ts#openWorkFor",
         "apps/research-mcp/src/research-finalization-gate.ts#openWorkList"
       ]
+    },
+    {
+      "id": "paid-model-list",
+      "setting": "ASKRIGOR_PAID_MODEL_LIST",
+      "modes": [
+        "off",
+        "on"
+      ],
+      "who": "everyone_by_setting",
+      "gates": "Existing paid planner/reviewer account and feature gates still apply; valid reviewed model list required.",
+      "owner_answer": null,
+      "since": null,
+      "finished": "untested",
+      "paid": "No paid test run; existing ceilings apply.",
+      "next_step": "Coordinator review and separate owner release/measurement decision.",
+      "next_step_due": null,
+      "note": "Off unless explicitly on; no account eligibility or production setting changed.",
+      "code": [
+        "apps/research-mcp/src/paid-model-policy.ts#modelListEnabled"
+      ]
+    },
+    {
+      "id": "paid-openai-fallback",
+      "setting": "ASKRIGOR_PAID_OPENAI_FALLBACK",
+      "modes": [
+        "off",
+        "on"
+      ],
+      "who": "everyone_by_setting",
+      "gates": "Separate opt-in switch; only after Anthropic explicitly refuses and an exact caller model comparison admits the OpenAI candidate.",
+      "owner_answer": null,
+      "since": null,
+      "finished": "untested",
+      "paid": "No paid test run; existing ceilings apply.",
+      "next_step": "Coordinator review and separate owner release/measurement decision.",
+      "next_step_due": null,
+      "note": "Off unless explicitly on; no account eligibility or production setting changed.",
+      "code": [
+        "apps/research-mcp/src/paid-model-policy.ts#openAiFallbackEnabled"
+      ]
     }
   ],
   "configuration": [
