@@ -19,6 +19,8 @@ import {
   PUBLIC_DOSSIER_NOTICE_VERSIONS,
   RESEARCH_USE_NOTICE_VERSION,
   deterministicUuid,
+  sha256,
+  stableJson,
 } from "@askrigor/evidence-repository";
 
 import { AtlasChangeSignal } from "../apps/research-mcp/src/atlas/change-signal.js";
@@ -242,6 +244,24 @@ describe("a saved dossier's public copy (332a: the researching AI's own judgemen
     expect(await ownerDossierAction(store, ACCOUNT, "publish_own_dossier",
       { number, version, sha256: digest, decision: "publish_reviewed" })).toEqual(expected);
     expect(writes).toBe(0);
+  });
+
+  it("withholds an owner preview refused by the page guard even with a matching digest", async () => {
+    const { dossiers, publications } = stores();
+    await saveResearchDossier(dossiers, request({ prepareOwnerCopy: true }));
+    const { versionId, dossierNumber: number, versionNumber: version } = dossiers.snapshot()[0]!;
+    const payload = (await dossiers.readVersion(ACCOUNT, versionId))!.payload!;
+    payload.question = "What does the private card ARF-1234 report?";
+    const preview = readPublicDossier(publicDossierOf(payload));
+    expect(preview?.question).toBe(payload.question);
+    expect(rowPassesPageGuard(preview)).toBe(false);
+    const digest = sha256(stableJson(payload));
+    const store = {
+      inspectOwn: async () => ({ versionId, payload, digest }),
+      publishOwn: async () => { throw new Error("unexpected publication"); },
+      conflictCandidates: publications.conflictCandidates.bind(publications),
+    };
+    expect(await ownerDossierAction(store, ACCOUNT, "inspect_own_dossier", { number, version })).toBeUndefined();
   });
 
   it("publishes only an explicitly selected current version and reuses the public checks", async () => {
