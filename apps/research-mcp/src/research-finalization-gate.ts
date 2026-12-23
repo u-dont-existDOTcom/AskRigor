@@ -2082,7 +2082,7 @@ export interface FinalizeResearchOptions {
    * HRP's core was given in this research (hrpCoreShown). `account` is the binding its plain-answer receipts sign. It
    * changes nothing else the check finds, stops or holds.
    */
-  hrpCore?: { account: string };
+  hrpCore?: { account: string; digest?: string };
   // This research's map on the connector (owner answer 143a, 2026-10-21). "offer": a paid private account, whose save
   // offer also asks, in the same sentence, to file the map, so one yes saves the card and files it; the finalization
   // receipt then signs the offer and this account. "remind": a free contributor account, whose map is filed without
@@ -5583,7 +5583,7 @@ export function finalizeResearch(
   }
   // Owner answer 412a, option c: research with no receipt of HRP's core. A note about the call, never a step or a limit.
   if (options.hrpCore !== undefined && verified.some(({ kind }) => !NOT_RESEARCH_KINDS.has(kind)) &&
-      !hrpCoreShown(verified, options.hrpCore.account)) {
+      !hrpCoreShown(verified, options.hrpCore.account, options.hrpCore.digest)) {
     notes.push(checkedBy("call", HRP_CORE_NOT_SHOWN));
   }
   // Stage 1 of enforcing HRP (design-v2 of 17 Nov 2026): every problem found, admitted as a step or given as a note,
@@ -7318,8 +7318,9 @@ const NOT_RESEARCH_KINDS: ReadonlySet<ResearchReceiptKind> = new Set(["plain_ans
  * Whether a receipt passed here shows that HRP's core was given in this research (owner answer 412a, option c): this
  * account's plain answer, whose registration handed it over, or load_protocol's own receipt for it.
  */
-function hrpCoreShown(verified: readonly VerifiedReceipt[], account: string): boolean {
+function hrpCoreShown(verified: readonly VerifiedReceipt[], account: string, digest?: string): boolean {
   return verified.some(({ kind, claims }) => HRP_CORE_CLAIM.test(text(claims.hrp)) &&
+    (digest === undefined || text(claims.hrp) === digest) &&
     (kind === "protocol_core" || (kind === "plain_answer" && text(claims.acct) === account)));
 }
 

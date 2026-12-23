@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-import { loadProtocolSectionSnapshot } from "@askrigor/protocol";
+import { loadProtocolSectionSnapshot, protocolNamedElements } from "@askrigor/protocol";
 import { describe, expect, it } from "vitest";
 
 import { finalizeGeminiResearch } from "../apps/research-mcp/src/gemini-final-check.js";
@@ -32,7 +32,7 @@ function session(identity = binding, at = now) {
 function check(run: string, receipts: string[], input: Partial<Parameters<typeof finalizeGeminiResearch>[0]> = {}, at = now + 1_000) {
   return finalizeGeminiResearch({
     answer_draft: draft, run, receipts, key_sources: [{ id: `PMID:${pmid}`, url, depth: "abstract", quote }], sections: [], ...input,
-  }, binding, at);
+  }, binding, at, true);
 }
 
 describe("Gemini's two read-only final checks", () => {
@@ -229,6 +229,28 @@ describe("Gemini's two read-only final checks", () => {
     }
   });
 
+  it("checks the signed span for an individual rule without crediting the entire section", async () => {
+    const run = session();
+    const { text, manifest } = await loadProtocolSectionSnapshot("hrp");
+    const [part] = protocolNamedElements(text, "Multiplicity");
+    const receipt = run.sign("load_protocol", { protocol: { protocol: "hrp", version: manifest.version, sha256: manifest.sha256,
+      ranges: [[part!.byte_start, part!.byte_end_exclusive]] } }, 10);
+    const result = await check(run.token, [run.sign("fetch_pubmed_record", abstract), receipt],
+      { sections: ["Multiplicity,UnknownCheck", part!.section, "@safe", "@counts", "@ai", "@validation"] });
+    expect(result.structuredContent).toMatchObject({ notes: { unknown_sections: ["UnknownCheck"], sections: expect.arrayContaining([
+      { protocol: "hrp", section: "Multiplicity", status: "served" },
+      { protocol: "hrp", section: part!.section, status: "missing" },
+      { protocol: "hrp", section: "SafetyAndScopeGate", status: "missing" },
+      { protocol: "universal", section: "health_labs_supplements_environmental_health", status: "missing" },
+      { protocol: "hrp", section: "CountsNeedTheirGroupSizes", status: "missing" },
+      { protocol: "hrp", section: "RawCountsAndDenominators", status: "missing" },
+      { protocol: "hrp", section: "AIPerformanceClaims", status: "missing" },
+      { protocol: "universal", section: "epistemic_phase_router", status: "missing" },
+      { protocol: "hrp", section: "NullEvidenceAndSafetyLanguage", status: "missing" },
+      { protocol: "universal", section: "null_evidence_and_safety_language", status: "missing" },
+    ]) } });
+  });
+
   it("reports missed or late canonical protocol pages and distinguishes discovery from a completed comment audit", async () => {
     const run = session();
     const snapshot = await loadProtocolSectionSnapshot("hrp");
@@ -248,7 +270,7 @@ describe("Gemini's two read-only final checks", () => {
     for (const [tokens, status] of [[[first, old], "missing"], [[first, late], "served_late"], [[first, early], "served"]] as const) {
       expect((await check(run.token, [pubmed, search, ...tokens], options)).structuredContent).toMatchObject({ status: "passed", notes: {
         sections: expect.arrayContaining([{ protocol: "hrp", section: required.name, status },
-          { protocol: "hrp", section: "Purpose", status: "missing" }]),
+          { protocol: "hrp", section: "NotFlatMerge", status: "missing" }]),
         unknown_sections: ["UnknownModule"], module_steps: [{ step: "youtube_community", status: "discovery_only" }],
       } });
     }

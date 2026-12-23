@@ -1,3 +1,4 @@
+import { chooseElement, deliverySnapshot, selectionGuide, selectionPlan, selectionRequest, selectionStartupGuide } from "./protocol-delivery.js";
 import { leanPublication } from "./lean-tool-catalog.js";
 import { registerForumTools } from "./forum-tools.js";
 import { noteCrossrefSearchStatus, notePubmedFallbackFailure, textOnlyToolFailure, withObservedToolResult } from "./research-error-log-attempts.js";
@@ -93,8 +94,8 @@ import {
 import {
   getProtocolManifest,
   loadProtocol,
-  loadProtocolSectionSnapshot,
   protocolNamedElements,
+  protocolRuleMenu,
   protocolTextPage,
   verifyProtocolIntegrity,
   type ProtocolElement,
@@ -536,8 +537,7 @@ function protocolParts(
       continue;
     }
     const named = protocolNamedElements(text, name);
-    const rules = named.filter(({ tag }) => tag === "Rule" || tag === "rule");
-    const element = named.length === 1 ? named[0] : rules.length === 1 ? rules[0] : undefined;
+    const element = chooseElement(named);
     if (element !== undefined) {
       parts.push({ label: `${element.tag} ${name}`, byte_start: element.byte_start, byte_end_exclusive: element.byte_end_exclusive });
     } else if (named.length === 0) {
@@ -596,7 +596,7 @@ function pageContainsProtocolCore(sections: readonly ProtocolSection[], delivere
 }
 
 /** A protocol's core, the bytes load_protocol serves for section "core", with their SHA-256 and the core's section names. */
-function protocolCore({ manifest, sections, text }: Awaited<ReturnType<typeof loadProtocolSectionSnapshot>>):
+function protocolCore({ manifest, sections, text }: Awaited<ReturnType<typeof deliverySnapshot>>):
   { bytes: Buffer; sha256: string; names: string[] } | undefined {
   const core = protocolParts(manifest.name, text, sections, PROTOCOL_CORE_SECTION);
   if (core === undefined || !("parts" in core)) return undefined;
@@ -608,9 +608,9 @@ function protocolCore({ manifest, sections, text }: Awaited<ReturnType<typeof lo
  * HRP's core for the registration of the plain answer (owner answer 412a, hrp-core.ts). Undefined when the protocol cannot
  * be read, which load_protocol then says.
  */
-export async function currentHrpCore(): Promise<HrpCore | undefined> {
+export async function currentHrpCore(relevantInstructions = false): Promise<HrpCore | undefined> {
   try {
-    const snapshot = await loadProtocolSectionSnapshot("hrp");
+    const snapshot = await deliverySnapshot("hrp", relevantInstructions);
     const core = protocolCore(snapshot);
     return core === undefined ? undefined : {
       version: snapshot.manifest.version,
@@ -618,6 +618,7 @@ export async function currentHrpCore(): Promise<HrpCore | undefined> {
       sections: core.names,
       furtherSections: snapshot.sections.filter((section) => section.runtime && !section.core).map(({ name }) => name),
       text: core.bytes.toString("utf8"),
+      ...(relevantInstructions ? { relevantInstructions } : {}),
     };
   } catch {
     return undefined;
@@ -1149,6 +1150,8 @@ const CONNECTOR_ONLY_OPERATION_NAMES = new Set([
 export type McpSurface = "/mcp" | "/mcp/gemini" | "/mcp/claude";
 
 export interface RegisterToolsOptions {
+  /** Relevant rule delivery for this request only, set by the authenticated HTTP server. */
+  relevantInstructions?: boolean;
   leanCatalog?: boolean;
   geminiFinalCheckEnabled?: boolean;
   /** Replaces the configured second reader for deterministic tests. */
@@ -1466,10 +1469,47 @@ function defineResearchOperations(
     },
     async ({ protocol, section, page }, extra) => {
       try {
-        const snapshot = await loadProtocolSectionSnapshot(protocol);
+        const relevantInstructions = options.relevantInstructions === true;
+        const snapshot = await deliverySnapshot(protocol, relevantInstructions);
         const { manifest, sections } = snapshot;
         if (page !== undefined && (!Number.isInteger(page) || page < 1)) {
           return protocolRequestError(protocol, "protocol_page_out_of_range", "Pages are whole numbers from 1.");
+        }
+        if (relevantInstructions && (section === "select" || section?.startsWith("select,"))) {
+          if (page !== undefined && page !== 1) return protocolRequestError(protocol, "protocol_request_invalid", "One plan page.");
+          if (section === "select") return successfulToolResult(selectionGuide(protocol),
+            { ok: true, protocol, manifest, selection_guide: selectionGuide(protocol) });
+          const result = selectionPlan({
+            hrp: protocol === "hrp" ? snapshot : await deliverySnapshot("hrp"),
+            universal: protocol === "universal" ? snapshot : await deliverySnapshot("universal"),
+          }, section.slice("select,".length));
+          if (result.error !== undefined) return protocolRequestError(protocol, "protocol_request_invalid", result.error);
+          const guide = "Plan only. Keep the core. Call load_protocol for every entry and page. " +
+            "For coverage checks split each comma-separated list into individual names.";
+          return successfulToolResult(guide + " " + JSON.stringify(result.loads),
+            { ok: true, protocol, manifest, loads: result.loads, selection_guide: guide });
+        }
+        const reminder = relevantInstructions && section === "core" ? selectionStartupGuide()
+          : relevantInstructions && section?.split(",").some((item) => ["@health", "@safe", "@absence"].includes(item.trim()))
+          ? 'This page covers one protocol. Use "select,@health" or "select,@safe" to check both protocols.' : undefined;
+        if (relevantInstructions && section !== undefined) section = selectionRequest(protocol, section);
+        if (relevantInstructions && (section === "rules" || section?.startsWith("rules,"))) {
+          if (page !== undefined && page !== 1) return protocolRequestError(protocol, "protocol_request_invalid", "One rules page.");
+          const selected = new Set(section.split(",").slice(1).map((name) => name.trim()));
+          const groups = sections.filter(({ name, runtime }) => runtime && (!selected.size || selected.has(name)));
+          if (selected.size && selected.size !== groups.length) {
+            return protocolRequestError(protocol, "protocol_section_not_found", "Use runtime section names from the index.");
+          }
+          const menu = protocolRuleMenu(snapshot.text);
+          const index = groups.map(({ name, bytes, pages, core, runtime, sha256 }) => ({
+            name, bytes, pages, core, runtime, sha256, summary: menu.get(name)?.join(", ") || "",
+          })).filter(({ summary }) => summary.length || selected.size);
+          (extra as ResearchOperationExtra | undefined)?.geminiProtocolPage?.({
+            protocol, version: manifest.version, sha256: manifest.sha256, ranges: [],
+          });
+          return successfulToolResult("Rule directory only. Each index summary lists individual rule or step names. " +
+            "Request applicable names separated by commas. An empty list means use the section itself if needed.",
+            { ok: true, protocol, manifest, index });
         }
         if (section === PROTOCOL_INDEX_SECTION) {
           if (page !== undefined && page !== 1) {
@@ -1487,7 +1527,8 @@ function defineResearchOperations(
             `${manifest.name} ${manifest.version} index: ${sections.length} sections. ` +
               `Load the core sections first: section "core" loads all of them (${core.join(", ")}) in one call. ` +
               "Then load each runtime section your question needs before the step that uses it; names separated by " +
-              "commas load several in one call. Sections marked runtime: false are maintainer material.",
+              "commas load several in one call. Sections marked runtime: false are maintainer material." +
+              (relevantInstructions ? " " + selectionGuide(protocol) : ""),
             {
               ok: true,
               protocol,
@@ -1501,6 +1542,7 @@ function defineResearchOperations(
                 sha256,
                 summary
               })),
+              ...(relevantInstructions ? { selection_guide: selectionGuide(protocol) } : {}),
               core_sections: core
             }
           );
@@ -1508,7 +1550,8 @@ function defineResearchOperations(
         const bytes = Buffer.from(snapshot.text, "utf8");
         const several = section === undefined ? undefined : protocolParts(manifest.name, snapshot.text, sections, section);
         if (several !== undefined) {
-          if (!("parts" in several)) return protocolRequestError(protocol, several.code, several.message);
+          if (!("parts" in several)) return protocolRequestError(protocol, several.code, several.message +
+            (relevantInstructions ? ' For names across protocols, prefix the list with "select,".' : ""));
           const joined = joinedProtocolParts(snapshot.text, several.parts);
           const pageCount = protocolTextPage(joined, 1).page_count;
           if ((page ?? 1) > pageCount) {
@@ -1534,11 +1577,13 @@ function defineResearchOperations(
                 (textPage.complete ? "" : ` ${protocolNextPageSentence(textPage.page + 1, true)}`)
               : `Loaded ${manifest.name} ${labels}, page ${textPage.page} of ` +
                 `${textPage.page_count} (exact canonical bytes of each, in this order, a blank line between two).` +
-                (textPage.complete ? "" : ` Call load_protocol again with the same section and page ${textPage.page + 1} to continue.`)),
+                (textPage.complete ? "" : ` Call load_protocol again with the same section and page ${textPage.page + 1} to continue.`)) +
+              (reminder ? " " + reminder : ""),
             {
               ok: true,
               protocol,
               manifest,
+              ...(reminder ? { selection_guide: reminder } : {}),
               scope: "section",
               section,
               page: textPage.page,
@@ -1560,15 +1605,15 @@ function defineResearchOperations(
         let alsoNamed: ProtocolElement[] = [];
         if (section !== undefined && target === undefined) {
           const named = protocolNamedElements(snapshot.text, section);
-          const rules = named.filter(({ tag }) => tag === "Rule" || tag === "rule");
-          element = named.length === 1 ? named[0] : rules.length === 1 ? rules[0] : undefined;
+          element = chooseElement(named);
           if (element === undefined) {
             return named.length === 0
               ? protocolRequestError(
                 protocol,
                 "protocol_section_not_found",
                 `${manifest.name} has no section, and no rule, case or other element, named ${section}. ` +
-                  'Call load_protocol with section "index" for section names.'
+                  (relevantInstructions ? 'Use "select," before the name to locate its protocol, or "index" for section names.'
+                    : 'Call load_protocol with section "index" for section names.')
               )
               : protocolRequestError(
                 protocol,
@@ -1613,11 +1658,13 @@ function defineResearchOperations(
               (textPage.complete ? "" : ` ${protocolNextPageSentence(textPage.page + 1, span !== undefined)}`)
             : `Loaded ${label}, page ${textPage.page} of ${textPage.page_count} (exact canonical bytes).` +
               (textPage.complete ? "" : ` Call load_protocol again with page ${textPage.page + 1} to continue.`)) +
+            (reminder ? " " + reminder : "") +
             (alsoNamed.length === 0 ? "" : ` Also named ${section}: ${describeProtocolElements(alsoNamed)}.`),
           {
             ok: true,
             protocol,
             manifest,
+            ...(reminder ? { selection_guide: reminder } : {}),
             scope: span === undefined ? "full" : "section",
             ...(span === undefined ? {} : { section: target?.name ?? section }),
             page: textPage.page,
@@ -2620,7 +2667,8 @@ function defineResearchOperations(
       // switch: claim-accounting
       claimAccounting: (accountKey, devAccount) => switchHoldsFor(options, "claimAccounting", accountKey, devAccount),
       // Owner answer 412a: registering the plain answer hands over HRP's core, on an account that has it.
-      hrpCore: currentHrpCore,
+      hrpCore: () => currentHrpCore(options.relevantInstructions === true),
+      relevantInstructions: options.relevantInstructions,
       // switch: hrp-core
       hrpCoreFor: (accountKey, devAccount) => switchHoldsFor(options, "hrpCore", accountKey, devAccount),
       // switch: full-protocol
@@ -2671,7 +2719,7 @@ function defineResearchOperations(
             if (secret === undefined) return undefined;
             const verified = verifyResearchReceipt(receipt, { secret });
             if (!verified.ok || verified.kind !== "plain_answer") return undefined;
-            const { acct, target, claims, first, hrp, core, own_plan, own_add } = verified.claims;
+            const { acct, target, claims, first, hrp, core, held_hrp, own_plan, own_add } = verified.claims;
             return acct === plainAnswerAccountBinding(secret, accountKey) && typeof target === "string"
               // Owner answer 413a: the claims' digests too, in the order registered, when they were registered to be
               // accounted for on the menu (first: counted from 1, as the registration's result listed them). Owner answer
@@ -2689,8 +2737,9 @@ function defineResearchOperations(
                 ...(typeof own_plan === "string" ? { ownAiDigest: own_plan } : {}),
                 // Owner answer 497b: signed only where the own-AI planner trial's third arm accepted the AI's plan.
                 ...(typeof own_add === "string" ? { ownAiAdditions: own_add } : {}),
-                ...(typeof hrp === "string" && HRP_CORE_CLAIM.test(hrp) ? { hrpCore: "handed" as const }
-                  : core === HRP_CORE_COMES_WITH_PLAN || core === HRP_CORE_HELD_ALREADY ? { hrpCore: core } : {}) }
+                ...(typeof hrp === "string" && HRP_CORE_CLAIM.test(hrp) ? { hrpCore: "handed" as const, hrpCoreHash: hrp }
+                  : core === HRP_CORE_HELD_ALREADY ? { hrpCore: core, hrpCoreHash: typeof held_hrp === "string" ? held_hrp : "" }
+                  : core === HRP_CORE_COMES_WITH_PLAN ? { hrpCore: core } : {}) }
               : undefined;
           },
         },
@@ -3298,6 +3347,8 @@ function defineResearchOperations(
           }).previous?.fullResearch !== undefined));
       const earlyReview = mightHavePendingResearch ? undefined : startReview();
       const lightLookUp = (coreChecked || balanceChecked) && lane !== undefined ? lane.then((found) => found === "light", () => false) : undefined;
+      const checkCurrentCore = coreChecked && await lightLookUp !== true;
+      const expectedCore = checkCurrentCore ? await currentHrpCore(options.relevantInstructions === true) : undefined;
       const finalizeOptions = {
         secret,
         ...(openWorkFor(devResearcher) ? { openWork: true } : {}),
@@ -3333,8 +3384,9 @@ function defineResearchOperations(
         // switch: health-declaration
         ...(researcher !== undefined && switchHoldsFor(options, "healthDeclaration", researcher.accountKey, devResearcher)
           ? { healthDeclaration: true } : {}),
-        ...(coreChecked && await lightLookUp !== true
-          ? { hrpCore: { account: plainAnswerAccountBinding(secret!, researcher!.accountKey) } }
+        ...(checkCurrentCore
+          ? { hrpCore: { account: plainAnswerAccountBinding(secret!, researcher!.accountKey),
+            digest: expectedCore === undefined ? "" : hrpCoreDigest(expectedCore) } }
           : {}),
         // Owner answer 143a: this research's map, on the MCP connector. A paid private answer's save offer also asks,
         // in the same sentence, to file it; a free contributor's final check reminds the model to file it.
@@ -5890,7 +5942,7 @@ export function registerTools(
         if ("error" in auth) return auth.error;
         const binding = geminiRunBinding(auth.subject);
         if (binding === undefined) return geminiCheckUnavailable("check_unavailable", "AskRigor’s final check is unavailable for this connection.");
-        return finalizeGeminiResearch(input, binding);
+        return finalizeGeminiResearch(input, binding, Date.now(), options.relevantInstructions === true);
       })));
       continue;
     }
@@ -6054,6 +6106,10 @@ function collectResearchOperations(
         ? finalizeResearchOutputSchema.extend({ evidence_explorer: evidenceExplorerPanelSchema.optional(),
           // W45 (plain-guidance.ts): runtime only, where ASKRIGOR_PLAIN_GUIDANCE holds.
           other_providers: z.string().optional() })
+        : name === "load_protocol" ? publishedOutputSchema.extend({
+          loads: z.array(z.object({ protocol: protocolSchema, section: z.string() })).optional(),
+          selection_guide: z.string().optional(),
+        })
         : name === "manage_research_access" ? manageResearchAccessRuntimeOutputSchema
         : name === "submit_research_contribution" ? submitResearchContributionRuntimeOutputSchema
         : name === "review_research_contribution" ? researchContributionReviewRuntimeOutputSchema
