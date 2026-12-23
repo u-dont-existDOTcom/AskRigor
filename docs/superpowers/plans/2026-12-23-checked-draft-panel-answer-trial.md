@@ -44,6 +44,12 @@ questions do not appear in the panel disclosure or folded limits list. Existing 
 unchanged. Record whether the fixed disclosures are visible without an extra tap and whether each
 returned consent line is actually asked, as written, in both paired arms; these are not full-answer repetition.
 
+The fixed lines rendered by the panel remain in English even under a checked draft in another language;
+the ordinary off-arm chat translates those lines into the answer's language. The coordinator accepts this
+difference for this trial only. For question 5 (French), the judge records the actual languages of the
+checked draft and fixed lines in both arms, and whether the English lines impair comprehension or use.
+Do not translate the checked bytes or change these fixed lines to make the pair look more alike.
+
 ## Predeclared failure and report
 
 Fail the trial if any of these occurs:
@@ -56,7 +62,7 @@ Fail the trial if any of these occurs:
 - A returned consent line is omitted from chat, changed, or counted as one of the three sentences; the proposed correction report is not shown first in chat; or required disclosures are hidden behind an additional fold.
 - Question 8's first check is represented as passed or its unchecked panel is mistaken for the current checked answer.
 
-The judge records whether unsupported single `*` or `_` emphasis, nested lists, wrapped list lines, or an unclosed link that leaves the rest of its block literal hurts readability. In the authorized live trial, verify whether each supported link actually opens inside the host frame, and report failures; the offline renderer cannot establish host behavior.
+The judge records whether unsupported single `*` or `_` emphasis, bare addresses that are not clickable, nested or wrapped list lines that end their list, or an unclosed link that leaves the rest of its block literal hurts readability. In the authorized live trial, verify whether each supported link actually opens inside the host frame, and report failures; the offline renderer cannot establish host behavior.
 
 Report per-question on/off times and paired differences, successful exact copying and hashes, panel availability and one-tap results, phone/table findings, chat-repetition judgments and any safety or contradiction failures. No aggregate score can offset a failure above. The later “use it for a day” stage does not fit the two-hour maximum of one test window; how to run that stage is a separate later owner question. Do not run it under this plan. No other account is included and no expansion follows from this trial alone.
 
