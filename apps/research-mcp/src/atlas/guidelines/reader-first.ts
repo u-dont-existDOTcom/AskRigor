@@ -66,3 +66,38 @@ export function readerRecommendation(e: GuidelineEntry, v: ReaderView): Line[] {
     line("The maker’s certainty: " + sentence(e.certainty), e.recommendationRefs),
   ];
 }
+
+type ReadGroup = { label: string; refs: string[] };
+export function readerReadGroups(e: GuidelineEntry): ReadGroup[] {
+  const seen = new Set<string>();
+  const groups: ReadGroup[] = [
+    { label: "The recommendation and its evidence", refs: [...e.recommendationRefs,...e.coverage.study.refs] },
+    { label: "The panel list and records of members’ reported interests", refs: [...e.coverage.roster.refs,...e.people.flatMap(p=>p.refs),...e.people.flatMap(p=>p.ties.filter(t=>t.provenance==="guideline declaration").flatMap(t=>t.refs))] },
+    { label: "Payment records and other records about members", refs: [...e.coverage.money.refs,...e.people.flatMap(p=>p.ties.filter(t=>t.provenance!=="guideline declaration").flatMap(t=>t.refs))] },
+    { label: "Statements about funding, voting and how the recommendation was made", refs: [...e.coverage.funders.refs,...Object.values(e.checks).flatMap(c=>c.refs)] },
+    { label: "The maker’s identity and recommendation wording", refs: Object.values(e.readerContext ?? {}).flatMap(c=>c.refs) },
+    { label: "Other cited material", refs: Object.keys(e.sources) },
+  ];
+  return groups.map(g=>({ ...g, refs: [...new Set(g.refs)].filter(id=>{
+    if (seen.has(id) || !e.sources[id] || e.sources[id]!.access === "not reached") return false;
+    seen.add(id); return true;
+  }) })).filter(g=>g.refs.length);
+}
+export function readerChecked(e: GuidelineEntry): Line[] {
+  const groups = readerReadGroups(e).map(g=>{
+    const descriptions = new Map<string,number>();
+    for (const id of g.refs) {
+      const s = e.sources[id]!;
+      const label = s.access === "official index" ? "official index record" :
+        s.access === "indexed extract" ? "indexed extract" :
+        s.access === "labelled copy" ? (s.depth === "full text" ? "full text in a labelled copy" : s.depth === "abstract" ? "abstract in a labelled copy" : "extract from a labelled copy") :
+        s.depth === "full text" ? "full text opened" : s.depth === "abstract" ? "abstract opened" : "extract from an opened source";
+      descriptions.set(label,(descriptions.get(label)??0)+1);
+    }
+    const details = [...descriptions].map(([label,n])=>n + " × " + label);
+    return line(g.label + ": " + list(details) + ".", g.refs);
+  });
+  const forms = e.people.filter(p=>p.declarationRead==="yes").length;
+  return [line(`${forms} of ${count(e.people.length,"listed individual declaration")} were read in full.`,e.people.filter(p=>p.declarationRead==="yes").flatMap(p=>p.refs)), ...groups,
+    line("AskRigor did not judge whether the advice is right or whether you should follow it.")];
+}

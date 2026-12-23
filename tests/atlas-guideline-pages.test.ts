@@ -11,7 +11,7 @@ import { escapeHtml } from "../apps/research-mcp/src/atlas/pages.js";
 import { createAtlasPagesHandler, type CreateAtlasPagesHandlerOptions } from "../apps/research-mcp/src/atlas/pages-http.js";
 import { lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { runGuidelineReportsAdmin } from "../apps/research-mcp/src/atlas/person-claims-admin.js";
-import { readerSummary, readerRecommendation } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
+import { readerSummary, readerRecommendation, readerReadGroups, readerChecked } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
 import { previewDir, renderMarkdown, renderPreviews } from "../scripts/render-guideline-entries.mts";
 
 import { atStep, day, fixture, guidelineRequest, payment, paymentsFixture, type PageRequest } from "./fixtures/atlas-guideline.js";
@@ -1686,5 +1686,15 @@ it("uses source-bound maker identity, advice and strength meaning for every reco
     expect(rows[2]!.text).toContain(e.readerContext!.strengthMeaning.text);
     expect(rows[3]!.text).toContain(e.certainty);
     for (const row of rows) expect(row.refs.every(id => e.sources[id]!.access !== "not reached")).toBe(true);
+  }
+});
+
+it("only lists reached documents as checked and distinguishes their actual access and read depth", () => {
+  for (const e of readGuidelines()) {
+    const groups = readerReadGroups(e), rows = readerChecked(e);
+    const actual = groups.flatMap(g=>g.refs).sort();
+    expect(actual).toEqual(Object.keys(e.sources).filter(id=>e.sources[id]!.access!=="not reached").sort());
+    expect(rows[0]!.text).toContain(String(e.people.filter(p=>p.declarationRead==="yes").length) + " of " + e.people.length);
+    expect(rows.at(-1)!.text).toContain("did not judge whether the advice is right");
   }
 });
