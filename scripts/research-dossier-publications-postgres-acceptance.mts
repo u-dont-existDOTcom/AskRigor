@@ -1674,6 +1674,31 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
         (await pages.listShown({ publicNumbers: [held.publicNumber], limit: 1 }))[0]?.accepted === true,
         "HELD_REVIEW_NOT_ACCEPTED_ONCE");
     }
+    // An important conflict can arise between the automatic hold and the exact owner decision.
+    const contestedVersion = await probe("owner-contested", p => {
+      moderate(p);
+      p.topic = { key: "prospective-owner", name: "Prospective owner", other_names: [], related: [] };
+      p.forms = ["form-owner"];
+    }, ownKey);
+    const contestedInput = await copy(ownKey, contestedVersion);
+    const contestedBefore = await publisher.publish(contestedInput);
+    assert(contestedBefore.outcome === "published" && contestedBefore.state === "held" &&
+      contestedBefore.holdReasons.join() === "not_high_confidence", "OWNER_CONFLICT_SETUP");
+    const freshPair = `f1:${autoOwner.publicNumber}/1:f1`;
+    const contestedDigest = digest(savedPayloads.get(contestedVersion));
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const blocked = await publisher.publishOwn({ ...contestedInput, conflictFindings: [freshPair] }, contestedDigest);
+      assert(blocked.outcome === "replayed" && blocked.state === "held" &&
+        blocked.holdReasons.join() === "important_conflict" && blocked.conflictsWith.join() === autoOwner.publicNumber,
+        "OWNER_REPLAY_LOST_IMPORTANT_CONFLICT");
+    }
+    const contestedRecord = (await review.inspect(contestedBefore.publicNumber))[0]!;
+    const contestedEvents = await admin.query(`SELECT event, reason FROM ${SCHEMA}.research_dossier_public_events
+      WHERE public_number = $1 ORDER BY event_id`, [contestedBefore.publicNumber]);
+    assert(!contestedRecord.accepted && contestedRecord.conflictFindings.join() === freshPair &&
+      contestedEvents.rows.map(r => r.event + ":" + r.reason).join() === "held:not_high_confidence,held:important_conflict",
+      "OWNER_REVIEW_CONFLICT_NOT_RECORDED_ONCE");
+    checks.push("owner_confidence_release_records_a_new_important_conflict_and_keeps_the_copy_unaccepted");
     const safetyVersion = await probe("owner-safety", (p) => {
       moderate(p);
       p.stamp.card_pending = true;

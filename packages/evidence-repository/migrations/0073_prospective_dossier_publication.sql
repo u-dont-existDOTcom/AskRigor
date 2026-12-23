@@ -440,6 +440,14 @@ BEGIN
       IF gate.refusal = 'comparison_stale' THEN
         RETURN QUERY SELECT 'comparison_stale'::text, NULL::text, NULL::text, NULL::text[], NULL::text[];
         RETURN;
+      ELSIF gate.refusal IN ('conflict_found', 'conflicts_over_limit') THEN
+        -- The owner supplied the confidence decision. The remaining hold requires a separate review.
+        UPDATE research_dossier_public_versions copy
+           SET hold_reasons = ARRAY['important_conflict']::text[], decided_at = change_time,
+               conflicts_with = research_dossier_conflict_partners(gate.kept), conflict_findings = gate.kept
+         WHERE copy.public_number = number_text AND copy.version_number = existing.version_number;
+        INSERT INTO research_dossier_public_events (public_number, version_number, event, reason, happened_at)
+        VALUES (number_text, existing.version_number, 'held', 'important_conflict', change_time);
       ELSIF gate.refusal IS NULL THEN
         INSERT INTO research_dossier_public_events (public_number, version_number, event, happened_at)
         SELECT number_text, copy.version_number, 'superseded', change_time
