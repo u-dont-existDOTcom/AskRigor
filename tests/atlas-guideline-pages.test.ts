@@ -1666,11 +1666,11 @@ it("uses the entry's plain recommendation title on every detail and preview", ()
   }
 });
 
-it("derives two plain in-short lines from the assigned links and record owners for every entry", () => {
+it("derives up to three scoped in-short lines from the assigned links and record owners for every entry", () => {
   for (const e of readGuidelines()) {
     const v = guidelineView(e,e.checked), lines = readerSummary(e,v);
-    expect(lines).toHaveLength(2);
-    expect(lines[1]!.text).toContain(v.recordsComplete ? "completeness" : "incomplete");
+    expect(lines.length>=2&&lines.length<=3).toBe(true);
+    expect(lines.at(-1)!.text).toContain(v.recordsComplete ? "completeness" : "incomplete");
     for (const row of lines) {
       expect(row.text).not.toMatch(/\b(?:step|direct|indirect|counted|placed)\b/iu);
       for (const p of e.people) expect(row.text.includes(p.name)).toBe(false);
@@ -1960,5 +1960,15 @@ it("B8: every row has its actual use or omission reason and only unknown levels 
       for(const p of e.people) for(const t of p.ties.filter(t=>(t.kind==="personal"||t.kind==="ownership")&&tieLevel(t)==="unknown")) expect(reasons.some(l=>l.text.includes(t.payer))).toBe(true);
       for(const g of (e.recordGaps??[]).filter(g=>g.checks?.includes("first"))) expect(reasons.some(l=>l.text===g.text)).toBe(true);
     }
+  }
+});
+
+it("C: the short summary states links, scoped discussion and record completeness independently",()=>{
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked), rows=readerSummary(e,v);
+    expect(rows.length>=2&&rows.length<=3).toBe(true);
+    expect(rows[0]!.text).not.toMatch(/discussion|records are incomplete/u);
+    if(rows.length===3) expect(rows[1]!.text).toMatch(/discussion/u);
+    expect(rows.at(-1)!.text).toContain(v.recordsComplete?"completeness":"incomplete");
   }
 });

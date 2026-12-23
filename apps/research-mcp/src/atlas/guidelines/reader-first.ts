@@ -42,27 +42,28 @@ export function participationFacts(ps: Member[], group: string): Line[] {
     ...(decided+excluded<ps.length?[line("Decision among the "+scope+": who voted is not recorded for "+(ps.length-decided-excluded)+".",refs)]:[]),
   ];
 }
-function participationSummary(ps: Member[]) {
-  return participationFacts(ps,"member with links").map(l=>l.text).join(" ");
-}
 export { gapOwner };
-export function readerSummary(e: GuidelineEntry, v: ReaderView): [Line, Line] {
-  const setting = stepLinks(e, v.step);
-  const rows = setting.counted.flatMap(({p,ties}) => ties.map(t => ({p,t})));
-  const ps = members(rows);
-  const unresolved = links(e).filter(({t}) => possibleLevels(t).length);
-  const scope = count(e.people.length, e.coverage.roster.complete ? "listed panel member" : "identified member");
-  const first = ps.length ? `${v.step===3&&!links(e).some(({t})=>t.kind==="personal"&&t.inField==="yes")?"The available records establish no personal health-company payment relating to this advice; ":""}${ps.length} of ${scope} had records of ${titlesFor(rows)}; ${participationSummary(ps)}${setting.payers.length ? "; " + count(setting.payers.length,"funder") + " had a recorded potential benefit" : ""}.` :
-    setting.payers.length ? count(setting.payers.length,"funder") + " had a recorded potential benefit if the advice is followed." :
-    unresolved.length ? `${members(unresolved).length} of ${scope} had records of ${titlesFor(unresolved)}; dates, the company’s connection to this advice or the payer remain uncertain.` :
-    e.people.length ? `Among ${scope}, the available records did not establish a related company payment, company role or study role.` : "AskRigor could not identify any panel member.";
-  const gaps = e.recordGaps ?? [];
-  const owners = list(gaps.map(g => gapOwner(e,g.group)));
-  const second = v.recordsComplete ? "The records meet AskRigor’s requirements for completeness." :
-    "The records are incomplete" + (owners ? "; gaps concern " + owners : "") + ".";
-  return [line(first, [...rows.flatMap(({p,t}) => [...p.refs,...t.refs]),...setting.payers.flatMap(p=>p.refs),...(!ps.length ? unresolved.flatMap(({t})=>t.refs) : [])]), line(second,gaps.flatMap(g=>g.refs))];
+export function readerSummary(e: GuidelineEntry,v:ReaderView):Line[] {
+  const setting=stepLinks(e,v.step);
+  const rows=setting.counted.flatMap(({p,ties})=>ties.map(t=>({p,t})));
+  const pending=links(e).filter(({t})=>v.step?tieLevel(t)==="unknown":tieLevel(t)!=="none");
+  const shown=rows.length?rows:pending;
+  const ps=members(shown);
+  const tally=readerTally(e);
+  const scope=readerMemberScope(e,ps);
+  const parts=[...(scope.declared?[scope.declared+" of "+tally.declared.length+" members with links in reported interests"]:[]),
+    ...(scope.outside?[scope.outside+" of "+tally.outside.length+" members with links found only outside those records"]:[])];
+  const first=ps.length?line((rows.length?"The links used for this result concern ":"Links not used to assign a result concern ")+list(parts)+": "+list(shown.map(({t})=>linkKind(t)))+".",shown.flatMap(({t})=>t.refs)):
+    setting.payers.length?line("A funder has a recorded potential financial gain.",setting.payers.flatMap(p=>p.refs)):
+    line(e.people.length?"The available records establish no qualifying member link.":"AskRigor could not identify any panel member.",e.coverage.roster.refs);
+  const discussed=ps.filter(p=>p.leftDiscussion==="no").length;
+  const participation=ps.length?(discussed?line("Of these "+count(ps.length,"member")+", "+discussed+" were recorded as participating in discussion.",ps.flatMap(p=>p.refs)):
+    line("The records do not establish participation in discussion for these "+count(ps.length,"member")+".",ps.flatMap(p=>p.refs))):undefined;
+  const gaps=e.recordGaps??[];
+  const owners=list(gaps.map(g=>gapOwner(e,g.group)));
+  const completeness=line(v.recordsComplete?"The records meet AskRigor’s requirements for completeness.":"The records are incomplete"+(owners?" because of gaps in "+owners:"")+".",gaps.flatMap(g=>g.refs));
+  return [first,...(participation?[participation]:[]),completeness];
 }
-
 export function readerRecommendation(e: GuidelineEntry, v: ReaderView): Line[] {
   const c = e.readerContext;
   return [
