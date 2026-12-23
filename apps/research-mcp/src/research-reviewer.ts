@@ -92,6 +92,7 @@ Reply with the JSON object the schema asks for: found, and gaps, at most three, 
 
 /** What one final check sends to the review. */
 export interface ResearchReviewerSource {
+  callerModel?: import("./paid-model-policy.js").CallerModel | undefined;
   /** The person's own words, as the AI passed them on (later_inputs.asked); undefined when it did not. */
   asked?: string | undefined;
   researchTarget: string;

@@ -81,6 +81,7 @@ import { CLAIMS_NOT_SENT, CLAIMS_ON_THE_MENU, CLAIMS_ON_THE_MENU_REGISTERED, CLA
 import { HRP_CORE_COMES_WITH_PLAN, HRP_CORE_HELD_ALREADY, hrpCoreElsewhere, hrpCoreStep,
   HRP_CORE_RECEIPT_NEXT_STEP, HRP_CORE_RECEIPT_USE, HRP_CORE_RESULT_LIMITS, HRP_CORE_STATUSES, HRP_CORE_WITH_PLAN,
   holdsHrpCore, hrpCoreDigest, hrpCoreStructured, hrpCoreText, type HrpCore, type HrpCoreStatus } from "./hrp-core.js";
+import { callerModelOf, type CallerModel } from "./paid-model-policy.js";
 import { askedText, callsPageSchema, findingsSaveOff, laterInputShape, latestMessage } from "./later-inputs.js";
 import { SAFETY_LIMITS_INSPECT_SENTENCE } from "./safety-limits.js";
 import { FIRST_LOOK_INSPECT, FIRST_LOOK_NEXT_STEP,
@@ -1601,7 +1602,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           : usableHealthQuestion(parsed.health_question) ?? null;
         return await registerPlainAnswer(options.service, auth.subject, parsed.plainAnswer!, options.plainAnswer,
           parsed.framing, planner?.enabled === true
-            ? { planner, asked, reviewed, latest, markSecret: options.menuDigestSecret?.(),
+            ? { planner, asked, reviewed, latest, callerModel: callerModelOf(parsed), markSecret: options.menuDigestSecret?.(),
               indirect: options.indirectEvidence?.(accountKey, devAccount) === true,
               ...(sameDepth ? { sameDepth } : {}), ...(firstLook ? { firstLook: true } : {}),
               ...(healthDeclaration ? { anyField: true } : {}) } : undefined,
@@ -1624,7 +1625,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
           plainGuidance,
           (result, plain = plainGuidance) => withToolListNotice(result, input, options.toolListVersion, plain), sameDepth,
-          health);
+          health, callerModelOf(parsed));
       }
       if (parsed.action === "set_research_steering") {
         // Owner answer 303a: learn mode only for a dev account, while AskRigor's own planning call is on. A test round's
@@ -2104,7 +2105,7 @@ async function registerPlainAnswer(
   // markSecret signs the mark a menu carries when the planning call read that message as telling the AI to go on.
   // Promise P90: indirect, whether the plan reaches for evidence one step away on this account.
   // Owner answer 457: firstLook, whether the plan may put the question in lane first_look on this account.
-  planning?: { planner: ResearchPlanner; asked: string | undefined; reviewed?: boolean; latest?: string | undefined;
+  planning?: { callerModel?: CallerModel | undefined; planner: ResearchPlanner; asked: string | undefined; reviewed?: boolean; latest?: string | undefined;
     markSecret?: string | undefined; indirect?: boolean; firstLook?: boolean; sameDepth?: boolean; anyField?: boolean },
   // The owner, 14 Nov 2026: what AskRigor already holds for the question, read while the plan is made.
   holds?: AskRigorHoldsOptions,
@@ -2132,6 +2133,7 @@ async function registerPlainAnswer(
   // Owner answer 482c, on an account that has it: whether the research target touches health or safety, as the AI
   // declared it, or null for one that can't be used. The receipt signs its true or false (hq), never the reason.
   health?: HealthQuestion | null,
+  callerModel?: CallerModel,
 ): Promise<CallToolResult> {
   const account = await plainAnswerAccount(service, subject, plain);
   if (account === undefined) return accessError("plain_answer_not_requested", plain === undefined ? PLAIN_ANSWER_SURFACE_UNAVAILABLE : PLAIN_ANSWER_NOT_REQUESTED);
@@ -2429,7 +2431,7 @@ async function registerPlainAnswer(
     ? undefined
     : callerPlan.lane !== "research" ? skippedAdditions("light")
       : await additionsWithin(trial.additions.planner, { researchTarget: plainAnswer.researchTarget,
-        quickAnswer: plainAnswer.text, claims: plainAnswer.claims, asked: personWords, framing,
+        quickAnswer: plainAnswer.text, claims: plainAnswer.claims, asked: personWords, framing, callerModel,
         latestMessage: trial.latest, accounting, indirect: trial.indirect, ...(sameDepth ? { sameDepth } : {}) }, callerPlan, account.accountKey,
       PLANNER_WAIT_MS);
   const review = additionsCall === undefined ? undefined : { call: additionsCall,
@@ -2650,7 +2652,7 @@ function planClaimsHere(plan: ResearchPlan, registered: readonly string[]):
  * accounting (owner answer 413a) the menu's tasks name the claims they cover, and left_out gives the others' words.
  */
 async function plannedResearch(
-  planning: { planner: ResearchPlanner; asked: string | undefined; latest?: string | undefined;
+  planning: { callerModel?: CallerModel | undefined; planner: ResearchPlanner; asked: string | undefined; latest?: string | undefined;
     markSecret?: string | undefined; indirect?: boolean; firstLook?: boolean; sameDepth?: boolean; anyField?: boolean },
   plainAnswer: z.infer<typeof plainAnswerInputSchema>,
   framing: Framing | undefined,
@@ -2664,7 +2666,7 @@ async function plannedResearch(
   // registration goes on: the planner's own timeout is at most 120 seconds, and this wait ends a little after it.
   let waited: ReturnType<typeof setTimeout> | undefined;
   const call = await Promise.race([
-    Promise.resolve().then(() => planning.planner.plan({ asked: planning.asked,
+    Promise.resolve().then(() => planning.planner.plan({ asked: planning.asked, callerModel: planning.callerModel,
       researchTarget: plainAnswer.researchTarget, quickAnswer: plainAnswer.text, claims: plainAnswer.claims, framing,
       ...(menuHistory.length === 0 ? {} : { menuHistory }),
       ...(planning.latest === undefined ? {} : { latestMessage: planning.latest }),

@@ -521,6 +521,7 @@ export interface MenuHistoryEntry {
 
 /** What one registration sends to the planner. */
 export interface ResearchPlannerSource {
+  callerModel?: import("./paid-model-policy.js").CallerModel | undefined;
   /** The person's own words, as the AI passed them on (later_inputs.asked); undefined when it did not. */
   asked?: string | undefined;
   researchTarget: string;
