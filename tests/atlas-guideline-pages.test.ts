@@ -412,9 +412,9 @@ describe("the words and payment lists readers see", () => {
       for (const page of [renderGuideline(e, day, false), renderMarkdown(e), liveRow, indexRow]) {
         const offsets = [known, missing, page.includes(SCALE_TITLE) ? SCALE_TITLE : "Step " + derive(e, day).step, "Of the 12 checks"];
         if (!derive(e, day).step && !page.includes(SCALE_TITLE)) offsets[2] = "What the records show";
-        expect(offsets.map(h => page.indexOf(h))).toEqual([...offsets.map(h => page.indexOf(h))].sort((a,b) => a-b));
+        expect(offsets.map(h => page.indexOf(h,page.indexOf(known)))).toEqual([...offsets.map(h => page.indexOf(h,page.indexOf(known)))].sort((a,b) => a-b));
         expect(offsets.every(h => page.includes(h))).toBe(true);
-        const evidence = page.slice(page.indexOf(known), page.indexOf(missing));
+        const evidence = page.slice(page.indexOf(known), page.indexOf(missing,page.indexOf(known)));
         if (e === esge) {
           expect(evidence).toContain("2 panel members");
           expect(evidence).toContain("Personal payments related to this advice");
@@ -439,7 +439,7 @@ describe("the words and payment lists readers see", () => {
         expect(offsets[0]).toBeGreaterThan(-1);
         expect(offsets).toEqual([...new Set(offsets)].sort((a,b) => a-b));
         expect(page.indexOf("<summary>More detail</summary>")).toBeGreaterThan(offsets[6]!);
-        const area = page.slice(page.indexOf("12 checks on how the advice was made"), page.indexOf("The full record"));
+        const area = page.slice(page.indexOf("12 checks on how the advice was made",page.indexOf("<summary>More detail</summary>")), page.indexOf("The full record",page.indexOf("<summary>More detail</summary>")));
         const rows = [...area.matchAll(/<li><strong>([^<]+)<\/strong> — <em>([^<]+)<\/em> ([^<]+)/gu)];
         expect(rows).toHaveLength(12);
         expect(new Set(rows.map(row => row[2])).size).toBe(12);
@@ -541,7 +541,7 @@ describe("the words and payment lists readers see", () => {
       const step = derive(e, day).step;
       for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
         const scale = page.slice(page.indexOf(SCALE_TITLE), page.indexOf(stepHeading(step), page.indexOf(SCALE_TITLE)));
-        expect(scale).toContain(escapeHtml(guidelineView(e, day).decisionAssumption));
+        expect(page.slice(0,page.indexOf("<summary>More detail</summary>"))).toContain(escapeHtml(guidelineView(e, day).decisionAssumption));
         const why = page.slice(page.indexOf(stepHeading(step), page.indexOf(SCALE_TITLE)), page.indexOf("12 checks on how the advice was made"));
         expect(why).toContain("A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.");
         if (step === 0) {
@@ -1052,7 +1052,7 @@ describe("the words and payment lists readers see", () => {
       expect(page).toContain("The yearly totals include payments for any product.");
       expect(page).toContain("AskRigor's note: The form and the Australian register describe the same advisory board payment. The month, payer and activity match. AskRigor counts it once.");
       expect(page).toContain("AskRigor's note: Two records describe this March 2025 payment. AskRigor counts it once.");
-      expect(render(covid)).toContain("Thrombosis Canada said it would pay Ottawa Hospital Research Institute for Deborah Siegal’s talk. She reported that she had received no fee for it.");
+      expect(render(covid)).toContain("Thrombosis Canada said it would pay Ottawa Hospital Research Institute for Deborah Siegal’s talk. The member reported receiving no fee for the talk.");
     }
     const matched = aml.people.flatMap(p => p.ties).filter(t => t.countingNote);
     expect(matched.map(t => t.purpose)).toEqual(["Took part in an advisory board.",
@@ -1170,7 +1170,7 @@ it("distinguishes the credited collaboration from unestablished writing-team mem
   const e = readGuidelines().find(e => e.slug === "uspstf-osteoporosis-age-65-2025")!;
   for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
     expect(page).toMatch(/PubMed lists (David Chelmow|a panel member) alongside Catherine T Witkop and JoAnn V Pinkerton/u);
-    expect(page).toContain("does not expressly identify him as a member of the writing team");
+    expect(page).toContain("does not expressly identify the member’s writing-team role");
     expect(page).not.toContain("and an external subject-matter expert");
     expect(page).not.toContain("names him as a coauthor of the 2021 ACOG guideline");
   }
@@ -1348,7 +1348,8 @@ it("shows every link named below a result in the preceding evidence list on all 
       expect(v.readerEvidence.known.some(l => l.text.includes(tie.payer)), e.slug + ": " + tie.payer).toBe(true);
     }
     for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
-      const overview = page.slice(page.indexOf("Links the records show"), page.indexOf("What could not be checked"));
+      const start=page.indexOf("<summary>More detail</summary>") >= 0 ? page.indexOf("What the records show") : page.indexOf("Links the records show");
+      const overview = page.slice(start, page.indexOf("What could not be checked",start));
       for (const a of names) expect(overview.replaceAll("\\\\", ""), e.slug).toContain(escapeHtml(a.payer).replaceAll("&#39;", page.includes("**Links the records show**") ? "'" : "&#39;"));
     }
   }
@@ -1586,7 +1587,7 @@ it("keeps member-form words verbatim and attributed, separate from editorial lin
       }
     }
   }
-  expect(quoted).toBe(12);
+  expect(quoted).toBe(20);
   const e = readGuidelines().find(e => e.slug.startsWith("ash-aml-"))!;
   const stale = structuredClone(e);
   stale.people[7]!.ties[1]!.declarationQuote!.text += " Not in the source.";
@@ -1768,5 +1769,24 @@ it("matches the exact open-step set in the reader sentence, bullets and the with
     expect(nums,e.slug).toEqual(m.moves.map(x=>x.step));
     expect(m.moves.map(x=>Number(x.text.match(/^What would move it to step (\d):/u)?.[1]))).toEqual(nums);
     if(v.withoutStep && v.withoutStep!==v.step) expect(nums).toContain(v.withoutStep);
+  }
+});
+
+it("carries every unresolved non-stance link through the facts and any move its possible levels can affect", () => {
+  for(const e of readGuidelines()) {
+    const v=guidelineView(e,e.checked), m=readerMeaning(e,v), facts=readerFacts(e);
+    for(const p of e.people) for(const t of p.ties) {
+      if(t.kind==="earlier stance" || ![t.inField,t.inPeriod,t.industryPayer].includes("unknown")) continue;
+      expect(facts.some(f=>f.rows.some(r=>r.t===t)),e.slug).toBe(true);
+      for(const move of m.moves) if(move.rows.some(r=>r.t===t)) {
+        expect(move.text).toContain(t.payer);
+        expect(move.refs).toEqual(expect.arrayContaining(t.refs));
+      }
+    }
+    if(e.slug==="uspstf-osteoporosis-age-65-2025") {
+      const move=m.moves.find(x=>x.step===4)!;
+      for(const i of [9,12]) expect(move.rows.some(r=>r.t===e.people[i]!.ties[0])).toBe(true);
+      expect(move.text).toContain("cannot change the present step 3");
+    }
   }
 });

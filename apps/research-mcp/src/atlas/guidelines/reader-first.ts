@@ -196,7 +196,7 @@ const fixedDirect = (r: LinkRow) => futureLevels(r.t).length === 1 && futureLeve
 const canSitOut = (p: Member) => p.leftDiscussion !== "no" && p.leftDecision !== "no";
 const mayTakePart = (p: Member) => participated(p) || (p.leftDiscussion === "unknown" && p.leftDecision === "unknown");
 const canSet = (r: LinkRow, level: FutureLevel) => futureLevels(r.t).includes(level);
-const uncertainRow = (r: LinkRow) => tieLevel(r.t) === "unknown" || countedByDate(r.t) || countedByVagueness(r.t);
+const uncertainRow = (r: LinkRow) => !isEarlierStance(r.t) && (r.t.inPeriod==="unknown" || r.t.inField==="unknown" || r.t.industryPayer==="unknown" || tieLevel(r.t)==="unknown" || countedByDate(r.t) || countedByVagueness(r.t));
 export type ReaderMove = Line & { step: number; rows: LinkRow[] };
 export function readerMoves(e: GuidelineEntry,v:ReaderView): ReaderMove[] {
   if (v.recordsComplete && (!v.withoutStep || v.withoutStep===v.step)) return [];
@@ -235,8 +235,8 @@ export function readerMoves(e: GuidelineEntry,v:ReaderView): ReaderMove[] {
       "Complete records establishing that no member or funder had a qualifying link.";
     // The same link rows and gap owners are used in the facts and in all affected move bullets.
     const evidence = rows.length ? " Records to resolve: "+count(members(rows).length,"member")+" with "+titlesFor(rows)+" ("+list(rows.map(({t})=>t.payer))+")." : "";
-    const blocked = step===4 ? rows.filter(r=>uncertainRow(r) && futureLevels(r.t).includes("none")) : [];
-    const block = blocked.length ? " A link whose date, relation or payer is unresolved may leave the present step unchanged but would block step 4 if it qualified and its member did not stay out of both." : "";
+    const blocked = step===4 ? rows.filter(r=>uncertainRow(r) && v.step===3 && !canSet(r,"direct") && canSet(r,"indirect")) : [];
+    const block = blocked.length ? " The "+count(blocked.length,"unresolved link")+" ("+list(blocked.map(r=>r.t.payer))+") cannot change the present step 3 by resolving "+(blocked.length===1?"it":"them")+" alone, but would block step 4 if "+(blocked.length===1?"it qualifies and its member":"they qualify and their members")+" did not stay out of both the discussion and the decision." : "";
     const relevant = gaps.filter(g=>!g.checks?.length || g.checks.some(k=>k==="first"||k==="second") || g.leader&&step===1 || g.funder&&step===1 || g.funderIndirect&&step===3);
     const owners = relevant.length ? " Records missing: "+relevant.map(g=>gapText(e,g)).join(" ") : "";
     return {step,rows,...line("What would move it to step "+step+": "+what+evidence+block+owners,[...rows.flatMap(({p,t})=>[...p.refs,...t.refs]),...relevant.flatMap(g=>g.refs)])};
