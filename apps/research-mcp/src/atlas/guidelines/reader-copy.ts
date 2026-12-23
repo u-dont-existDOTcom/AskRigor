@@ -28,7 +28,7 @@ export const SCALE_TITLE = "Could money or research links have influenced the ad
 export const SCALE = [
   "Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.",
   "Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion.",
-  "Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace.",
+  "Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace, a role in related research not used as direct evidence, or work on earlier related guidelines.",
   "Members with links sat out both the discussion and the decision — none of them led the panel.",
   "No relevant link found in the records checked — the records cover the panel and its funders.",
 ] as const;

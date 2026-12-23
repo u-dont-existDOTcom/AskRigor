@@ -1101,3 +1101,10 @@ describe("the words and payment lists readers see", () => {
     );
   });
 });
+
+it("names indirect research and guideline links in the step 3 definition", () => {
+  const e = atStep(3);
+  for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
+    expect(page).toContain("a role in related research not used as direct evidence, or work on earlier related guidelines");
+  }
+});
