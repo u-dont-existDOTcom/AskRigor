@@ -459,6 +459,21 @@ describe("the words and payment lists readers see", () => {
     expect(page).toContain("more than half of those counted in the decision");
   });
 
+  it("shows step 2 from any single possible link as well as step 1 from a possible majority", () => {
+    const e = atStep(3);
+    e.people[0]!.ties.push({ ...payment, inField: "unknown" });
+    e.people.push({ ...e.people[0]!, name: "Invented additional member", chair: false,
+      ties: [{ ...payment, inField: "unknown" }] });
+    const original = JSON.stringify(e);
+    expect(derive(e, day).step).toBe(3);
+    const sentence = "This could be step 1 if enough of the personal payment records for 2 panel members established direct links to put more than half of those counted in the decision at a direct link (the records leave relevance to this advice unknown); or step 2 if any one of the personal payment records for 2 panel members established a direct link (the records leave relevance to this advice unknown).";
+    expect(guidelineView(e, day).possibleHigherStep?.text).toBe(sentence);
+    const previews = renderPreviews([e]);
+    for (const page of [renderGuideline(e, day, false), renderGuidelineList([e], new URLSearchParams(), day, new Set()),
+      previews.get(e.slug + ".md")!, previews.get("README.md")!]) expect(page).toContain(escapeHtml(sentence));
+    expect(JSON.stringify(e)).toBe(original);
+  });
+
   it("warns on exactly the six real pages where unresolved links could raise the displayed step", () => {
     const expected: Record<string, [number, number]> = {
       "ash-covid-critical-anticoagulation-2025": [2, 1], "bmj-2025-radicular-epidural-injection": [3, 1],

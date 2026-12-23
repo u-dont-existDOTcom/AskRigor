@@ -211,8 +211,17 @@ function possibleHigherStep(e: GuidelineEntry, day: string, step: number): Line 
     const condition = majority
       ? `enough of the ${unknownLinkKind(ties)} for ${who} established direct links to put more than half of those counted in the decision at a direct link`
       : `${records} for ${who} established a direct link`;
-    clauses.push({ step: n, condition: condition + ` (${unknownFacts(ties)})`,
-      refs: [...group.flatMap(p => p.refs), ...ties.flatMap(t => t.refs)] });
+    const refs = [...group.flatMap(p => p.refs), ...ties.flatMap(t => t.refs)];
+    clauses.push({ step: n, condition: condition + ` (${unknownFacts(ties)})`, refs });
+    if (majority && step > 2) {
+      // A possible majority does not hide the intermediate consequence of only one additional direct link.
+      const singleSteps = group.map(p => hypothetical([p]));
+      if (singleSteps.includes(2)) clauses.push({ step: 2, condition:
+        (singleSteps.every(single => single === 2)
+          ? `any one of the ${unknownLinkKind(ties)} for ${who} established a direct link`
+          : `one of the ${unknownLinkKind(ties)} for ${who} established a direct link without creating a majority`) +
+        ` (${unknownFacts(ties)})`, refs });
+    }
   }
   if (!clauses.length) return;
   clauses.sort((a, b) => a.step - b.step);
