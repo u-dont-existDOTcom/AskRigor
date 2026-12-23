@@ -82,7 +82,7 @@ export function uncheckedDraftPanelPayload(draft: unknown, earlier: boolean): z.
   return {
     state: "unchecked", checked_at: new Date().toISOString(), earlier_panel: earlier,
     ...(canonical === "" ? {} : { fingerprint: createHash("sha256").update(canonical, "utf8").digest("hex") }),
-    guidance: "This later check did not pass or finish. " +
+    guidance: "This check did not pass or finish. " +
       (earlier ? EARLIER_PANEL_WARNING : POSSIBLE_EARLIER_PANEL_WARNING) +
       " Say this in chat. Do not point to an earlier panel as the answer; follow the ordinary unfinished/unchecked guidance.",
   };

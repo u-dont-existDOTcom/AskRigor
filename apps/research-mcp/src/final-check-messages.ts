@@ -104,7 +104,12 @@ export const PANEL_ANSWER_GUIDANCE = `This check passed (${PASS_SCOPE}): the ful
   "If the round limit stops you, give the honest unchecked/partial-answer result; never present edited text as checked. " +
   "Only when the latest draft passes unchanged, write at most three sentences in chat: give its conclusion, any urgent " +
   "action from the checked answer, and say the full checked answer is in the panel. These sentences must not add a " +
-  "finding, number, caution or source that the panel lacks. Do not rewrite the full answer in chat. " +
+  "finding, number, caution or source that the panel lacks. The conclusion and every urgent action are mandatory " +
+  "in those sentences even if the panel is collapsed. If an urgent action is needed but absent from the draft, add " +
+  "it to the draft and check again; if a check cannot pass, use the ordinary honest unchecked/partial answer path " +
+  "and do not withhold urgent action. Do not rewrite the full answer in chat, except if the person says they cannot " +
+  "see or open the panel: then give the latest passing checked_answer in chat word for word, with fixed disclosures " +
+  "separate from that exact text. Never use an earlier panel superseded by a later failed check. " +
   "A note asking to add or resend a research input is for a later answer, not a reason to recheck this unchanged draft. " +
   "The result's fixed disclosures and closing lines are shown separately from the fingerprinted answer in the panel.";
 export const PANEL_ANSWER_NOTES_HEADING = "Notes about the call (an input request is for a later answer; " +

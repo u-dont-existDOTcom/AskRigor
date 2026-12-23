@@ -149,6 +149,11 @@ When a later check fails or is unfinished, the panel and chat say the earlier pa
 Without evidence of an earlier panel, the warning is conditional. An earlier panel in the chat cannot be withdrawn
 or modified by this server. Never treat it as the current checked answer. Any change to answer text after any pass
 requires another check under the existing ten-round bound; otherwise present the honest unchecked/partial answer.
+The at-most-three chat sentences must always carry the checked conclusion and any urgent action, even when the panel
+is collapsed; add no finding, number, caution or source absent from the panel. If the person says they cannot see or
+open it, give the latest passing checked_answer word for word in chat, with the fixed disclosures separately. If an
+urgent action is absent from the checked draft, repair and recheck the draft; do not withhold urgent action when the
+check cannot pass.
 
 Under every check status, `caveats` holds only sentences the answer shows as written: the mobile notice, the
 findings save offer, the correction-report question (owner question 78) and the community-skip sentence (owner

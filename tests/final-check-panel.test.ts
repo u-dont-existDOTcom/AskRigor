@@ -398,6 +398,10 @@ describe("panel-as-answer trial rechecks", () => {
     expect(PANEL_ANSWER_GUIDANCE).toContain("including after a repeat pass");
     expect(PANEL_ANSWER_GUIDANCE).toContain("at most three sentences");
     expect(PANEL_ANSWER_GUIDANCE).toContain("must not add a finding, number, caution or source");
+    expect(PANEL_ANSWER_GUIDANCE).toContain("The conclusion and every urgent action are mandatory");
+    expect(PANEL_ANSWER_GUIDANCE).toContain("even if the panel is collapsed");
+    expect(PANEL_ANSWER_GUIDANCE).toContain("cannot see or open the panel: then give the latest passing checked_answer in chat word for word");
+    expect(PANEL_ANSWER_GUIDANCE).toContain("do not withhold urgent action");
   });
 });
 
