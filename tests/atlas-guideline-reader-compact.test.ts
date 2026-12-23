@@ -95,3 +95,16 @@ it("D: register payment groups preserve every recorded transaction and exact cur
     }
   }
 });
+
+import { readerPanelFacts } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
+it("E: participation and voting facts are separate from link table rows",()=>{
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked), panel=readerPanelFacts(e,v.step);
+    if(e.people.length){
+      expect(panel.some(l=>l.text.startsWith("Discussion among"))).toBe(true);
+      expect(panel.some(l=>l.text.startsWith("Decision among"))).toBe(true);
+    }
+    if(e.votingRule)expect(panel.filter(l=>l.text===e.votingRule!.text)).toHaveLength(1);
+    expect(panel.every(l=>!l.text.includes("member blocks"))).toBe(true);
+  }
+});

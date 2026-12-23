@@ -3,7 +3,7 @@ import { html, page } from "./pages.js";
 import { disputeForm } from "./person-dispute-pages.js";
 import { PERSON_DISPUTE_LINK } from "./person-claims.js";
 import type { GuidelineEntry } from "./guidelines/entry.js";
-import { anonymousText, readerTitle, readerListRow, readerSummary, readerRecommendation, readerChecked, readerDocumentRows, readerDeclarationRead, readerRegisterCoverage, readerFacts, readerTable, readerTally, readerGaps, readerMeaning, readerScaleIntro, readerDefinitions, readerParticipationRule, readerChecks, readerCheckReason, readerLinkReasons, READER_CHECKS_INTRO } from "./guidelines/reader-first.js";
+import { anonymousText, readerTitle, readerListRow, readerSummary, readerRecommendation, readerChecked, readerDocumentRows, readerDeclarationRead, readerRegisterCoverage, readerFacts, readerPanelFacts, readerTable, readerTally, readerGaps, readerMeaning, readerScaleIntro, readerDefinitions, readerParticipationRule, readerChecks, readerCheckReason, readerLinkReasons, READER_CHECKS_INTRO } from "./guidelines/reader-first.js";
 import { MARK, MARK_NOTE, MISSING_WORDING } from "./guidelines/derive.js";
 import { aboutCopy, CHECK_RESULT_NOTE, LINK_NOTE, listAboutCopy, listTwelveCopy, REPORTING_YEARS, timingRuleCopy, ownershipRuleCopy, SCALE, SCALE_INTRO, SCALE_TITLE, UNKNOWN, methodNote } from "./guidelines/reader-copy.js";
 import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, datesInWords, EMPTY_SECTION, guidelineView, memberView, registerPaymentGroups, markExplanation, OVERDUE, PAGE_LIST, pathOf, sourceAccess, sourceDepth, sourceLead, votingRuleApplies, TOTALS_NOTE, type Line } from "./guidelines/view.js";
@@ -151,6 +151,7 @@ export function readerFirstSections(e: GuidelineEntry, v: View) {
     { title: "What the guideline says", body: html`${readerRecommendation(e,v).map(l=>html`<p>${anonymousText(e,l.text)}${guidelineSources(e,l.refs)}</p>`)}` },
     { title: "What AskRigor checked", body: html`<p>Checked ${datesInWords(e.checked)}.</p><p>${readerDeclarationRead(e).text}</p><ul>${readerChecked(e).map(l=>visibleItem(e,l))}</ul><details><summary>Documents read and why (${readerDocumentRows(e).length})</summary><ul>${readerDocumentRows(e).map(l=>visibleItem(e,l))}${readerRegisterCoverage(e).map(l=>visibleItem(e,l))}</ul></details>` },
     { title: "What the records show", body: visibleFacts(e,v) },
+    { title: "Panel discussion, decision and funding", body: html`<ul>${readerPanelFacts(e,v.step).map(l=>visibleItem(e,l))}</ul>` },
     { title: "What could not be checked", body: html`${readerGaps(e).map(g=>html`<h3>${g.heading}</h3><ul>${g.lines.map(l=>visibleItem(e,l))}</ul>`)}` },
     { title: "What this means", body: html`${meaning.statusLines.map(t=>html`<p>${t}</p>`)}
 <p>${meaning.why.text}${guidelineSources(e,meaning.why.refs)}</p>${meaning.basis?html`<p>${meaning.basis.text}${guidelineSources(e,meaning.basis.refs)}</p>`:""}

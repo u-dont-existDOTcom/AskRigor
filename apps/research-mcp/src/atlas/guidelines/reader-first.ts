@@ -1,6 +1,6 @@
 import type { GuidelineEntry, Member, Tie } from "./entry.js";
 import { derive, isEarlierStance, tieLevel, stepLinks, possibleLevels, dateAssumptionApplies, effectivePeriod, countedByDate, countedByVagueness, money, decisionGroup, participated, linkOutcome } from "./derive.js";
-import { guidelineView, type Line } from "./view.js";
+import { guidelineView, votingRuleApplies, type Line } from "./view.js";
 import { SCALE, SCALE_INTRO, LINK_NOTE, OUTCOME, timingRuleCopy, ownershipRuleCopy, REPORTING_YEARS, STATEMENTS, methodNote, gapOwner, gapText, gapSummary, checkGaps } from "./reader-copy.js";
 
 // Reader-facing facts are assembled from entry fields; the long record remains available in full.
@@ -39,7 +39,7 @@ export function participationFacts(ps: Member[], group: string): Line[] {
     ...(discussed+withdrawn<ps.length?[line("Discussion among the "+scope+": the record does not identify participation for "+(ps.length-discussed-withdrawn)+".",refs)]:[]),
     ...(decided?[line("Decision among the "+scope+": "+decided+" individually recorded as deciding.",refs)]:[]),
     ...(excluded?[line("Decision among the "+scope+": "+excluded+" recorded as staying out.",refs)]:[]),
-    ...(decided+excluded<ps.length?[line("Decision among the "+scope+": the record does not identify which of "+(ps.length-decided-excluded)+" members voted.",refs)]:[]),
+    ...(decided+excluded<ps.length?[line("Decision among the "+scope+": individual participation in the decision is not established for "+(ps.length-decided-excluded)+".",refs)]:[]),
   ];
 }
 export { gapOwner };
@@ -251,15 +251,21 @@ export function readerFacts(e: GuidelineEntry): ReaderFact[] {
 
     facts.push({...fact(anonymousText(e,t.payer),t.refs,[{p,t}]),fields,quotations});
   }
-  for(const row of participationFacts(e.people,"listed member")) facts.push(fact(row.text,row.refs));
-  if(e.votingCount!==undefined) facts.push(fact(count(e.votingCount,"vote")+" reported.",e.votingRule?.refs??e.coverage.roster.refs));
-  if(e.votingRule?.tally) facts.push(fact(e.votingRule.tally.for+" votes for the advice and "+e.votingRule.tally.against+" against.",e.votingRule.tally.refs));
-  if (e.votingRule) {
-    facts.push(fact(e.votingRule.text,e.votingRule.refs));
-    facts.push(fact("The unnamed members without voting rights cannot be matched to the members with links.",e.votingRule.refs));
-    facts.push(fact("AskRigor counts a member’s qualifying link because the member discussed the advice, whether or not the record identifies the vote.",e.votingRule.refs));
+  for(const row of readerPanelFacts(e,step)) facts.push(fact(row.text,row.refs));
+  return facts;
+}
+
+export function readerPanelFacts(e:GuidelineEntry,step:number):Line[] {
+  const facts=participationFacts(e.people,"listed member");
+  if(e.votingRule?.tally) facts.push(line(e.votingRule.tally.for+" votes for the advice and "+e.votingRule.tally.against+" against.",e.votingRule.tally.refs));
+  else if(e.votingCount!==undefined) facts.push(line(count(e.votingCount,"vote")+" reported.",e.votingRule?.refs??e.coverage.roster.refs));
+  if(e.votingRule){
+    facts.push(line(e.votingRule.text,e.votingRule.refs));
+    const affected=links(e).filter(({p})=>votingRuleApplies(e,p));
+    const letters=rowWords(tableLetters(readerTable(e,step),affected));
+    if(letters) facts.push(line("This voting rule concerns members with links in "+letters+"; the record does not identify which members lacked voting rights.",e.votingRule.refs));
   }
-  for (const p of e.payers) facts.push(fact("Guideline funder: "+p.name+". "+sentence(p.control),p.refs));
+  for(const p of e.payers)facts.push(line("Guideline funder: "+p.name+". "+sentence(p.control),p.refs));
   return facts;
 }
 
