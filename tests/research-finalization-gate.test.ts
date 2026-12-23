@@ -3767,6 +3767,16 @@ describe("findings card at the final gate", () => {
   // The card's one finding cites the study audited here and a video whose 240 comments were read.
   const CARD_OFFER = findingsSaveOffer({ studies: 1, videos: 1, absences: 0, corrections: 0 });
 
+  it("R7: signs funding flags only for a checked card", () => {
+    const verified = finalizeResearch({ ...READY, findings_card: CARD }, options);
+    expect(verified.findings_card.status).toBe("checked");
+    expect(signedClaim("ff")(verified.finalization_receipt)).toEqual(["1:funding_not_checked"]);
+    const rejected = finalizeResearch({ ...READY, findings_card: withFinding({ answer_quote: "Not in the answer." }) }, options);
+    expect(rejected.findings_card.status).toBe("rejected");
+    expect(rejected.finalization_receipt).toEqual(expect.any(String));
+    expect(signedClaim("ff")(rejected.finalization_receipt)).toBeUndefined();
+  });
+
   it("checks a card the answer shows and this call's receipts back, and signs it without offering anything", () => {
     const plain = finalizeResearch(READY, closedOptions);
     const carded = finalizeResearch({ ...READY, findings_card: CARD }, options);
@@ -4630,6 +4640,50 @@ describe("funding declarations at the final check", () => {
     expect(summary).toContain(wording);
     expect(summary).not.toContain("All the cited studies were by parties who gain");
     expect(checked.limits.includes("The other trials by parties who gain from the result weren't counted.")).toBe(hasLead);
+  });
+
+  it("R7: strips funding fields from the outside judge and replaces panel-only limits", () => {
+    const quote = "Synthetic private funding declaration.";
+    const checked = fundingPanel(["interested_party", "lesser_tie"], {}, quote);
+    const judge = meaningJudgeSourceOf(checked)!;
+    expect(judge.keySources).toHaveLength(2);
+    for (const key of judge.keySources) {
+      expect(key).not.toHaveProperty("funding");
+      expect(key).not.toHaveProperty("funding_quote");
+    }
+    const fundingIndex = checked.limits.indexOf("The other trials by parties who gain from the result weren't counted.");
+    expect(fundingIndex).toBeGreaterThanOrEqual(0);
+    expect(judge.limits[fundingIndex]).toBe("A study funding limit shown in the panel.");
+    expect(JSON.stringify(judge)).not.toContain(quote);
+  });
+
+  it("R7: ignores an outside judge verdict about a funding limit", () => {
+    const input = { ...request, key_sources: [{ ...request.key_sources[0]!, funding: "interested_party" }],
+      later_inputs: { funding_recommendations: [conclusion] } };
+    const plain = finalizeResearchRaw(input, options);
+    const index = plain.limits.indexOf("The other trials by parties who gain from the result weren't counted.");
+    expect(index).toBeGreaterThanOrEqual(0);
+    const judgment: MeaningJudgment = { status: "ran", sourceLines: [], youtube: [], comparison: [],
+      limits: [{ limit: index + 1, why: "Synthetic funding verdict." }], standalone: [] };
+    const judged = finalizeResearchRaw(input, { ...options, meaningJudgment: judgment });
+    expect(judged.limits).toEqual(plain.limits);
+    expect(judged.meaning_judge).toMatchObject({ status: "ran", notes: 0 });
+    expect(judged.notes?.join(" ") ?? "").not.toContain("Synthetic funding verdict.");
+  });
+
+  it("R7: funding limits do not count towards the ordinary copying threshold", () => {
+    const id = second;
+    const input = { ...request, receipts: [...request.receipts, sign("study_audit", { doi: id })],
+      key_sources: [{ ...request.key_sources[0]!, funding: "interested_party" },
+        { id, status: "validated", read_depth: "full_text_audited", funding: "not_checked" }],
+      later_inputs: { funding_recommendations: [{ ...conclusion, sources: [source, id] }] } };
+    const plain = finalizeResearchRaw(input, options);
+    const fundingLimits = plain.limits.filter((limit) => limit.includes("who gain from the result") ||
+      limit.includes("Who paid"));
+    expect(fundingLimits.length).toBeGreaterThanOrEqual(3);
+    const copied = finalizeResearchRaw({ ...input, answer_draft: input.answer_draft + " " + fundingLimits.join(" ") }, options);
+    expect(copied.status).toMatch(/^ready/u);
+    expect(copied.notes?.join(" ") ?? "").not.toContain("The draft repeats");
   });
 
   it("always reports the count of declared interested-party and lesser-tie studies, independently of recommendation details", () => {

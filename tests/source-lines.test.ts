@@ -817,6 +817,24 @@ describe("the finalize_research tool", () => {
     expect(text).toContain(`a list of lines such as ${SOURCE_LINE_EXAMPLE}, each with these five fields and no others`);
   });
 
+  it("R7: compares funding quotes with connector-held text and keeps funding limits out of numbered references", async () => {
+    const fullText = vi.fn<SourceLineTexts["fullText"]>().mockReturnValue(PAPER);
+    const input = fixture({ key_sources: [{ ...fixture().key_sources[0]!, funding: "interested_party",
+      funding_quote: "Synthetic quote that does not occur in the paper." }] });
+    const { body, text } = await call({ fullText, abstract: vi.fn() }, { ...input, later_inputs: {
+      funding_recommendations: [{ recommendation: "the synthetic option", sources: ["10.1000/depth"],
+        against_interest: [], independent_search: "none_found", registry_count: "not_counted" }]
+    } });
+    expect(body.status).toMatch(/^ready/u);
+    expect(fullText).toHaveBeenCalledWith(HANDLE);
+    expect((body.notes as string[]).join(" ")).toContain("wasn't found word for word in stored source text");
+    expect(text).toContain("Study funding limits for the panel.");
+    const limit = "No study cited for the synthetic option was shown to be independent.";
+    expect(text).toContain(limit);
+    expect(text).not.toMatch(/\[\d+\] No study cited for the synthetic option/u);
+    expect(text).not.toContain("Synthetic quote that does not occur in the paper.");
+  });
+
   it("looks the lines up and tells the AI which it may mark as found", async () => {
     const fullText = vi.fn<SourceLineTexts["fullText"]>().mockReturnValue(PAPER);
     const { body, text } = await call({ fullText, abstract: vi.fn() }, { ...fixture(), later_inputs: { source_lines: [line()] } });
