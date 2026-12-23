@@ -948,7 +948,8 @@ describe("evidence explorer switch and text fallback", () => {
     return [materialIdentityGuidance, textualAbsencesGuidance, provenance];
   }
 
-  // Apply W36's two summary edits and W38's missing-state wording only to the expected base text.
+  // Apply W36's two summary edits and the explicitly reviewed missing-state wording only to the expected base text.
+  // A stacked base may be the older W38 wording or the intermediate #587 wording, not yet the F4 fix.
   // The actual response, the state that follows the wording and all provider inputs must still match.
   function withExpectedGuidance(result: CallToolResult): CallToolResult {
     const first = result.content[0];
@@ -972,8 +973,15 @@ describe("evidence explorer switch and text fallback", () => {
       "the signed-in account and conversation match. If that provenance is uncertain, keep the last " +
       "verified state and report that continuity could not be verified. " +
       "If this is the first check in this conversation, use this value: ";
-    const missing = lines.findIndex(line => line.startsWith(oldHint + "cs2~"));
-    if (missing >= 0) lines[missing] = updatedHint + lines[missing]!.slice(oldHint.length);
+    const intermediateHint = "This call passed no carried_state. If an earlier final check in this conversation returned " +
+      "carry_forward, pass the latest verified value as carried_state on the next permitted " +
+      "finalize_research call, in this turn or a later one. If the client cannot verify the signed-in " +
+      "account and conversation, keep the last verified state and report that continuity could not be verified. " +
+      "Only for a verified match with no prior state, use this value: ";
+    for (const baseHint of [oldHint, intermediateHint]) {
+      const missing = lines.findIndex(line => line.startsWith(baseHint + "cs2~"));
+      if (missing >= 0) lines[missing] = updatedHint + lines[missing]!.slice(baseHint.length);
+    }
     return { ...result, content: [{ ...first, text: lines.join("\n") }, ...result.content.slice(1)] };
   }
 
