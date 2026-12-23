@@ -7587,6 +7587,7 @@
     "TTP": "thrombotic thrombocytopenic purpura"
   },
   "readerPayerNames": [
+    {"name":"Alexion Pharmaceuticals","aliases":["Alexion Pharmaceuticals, Inc."]},
     {
       "name": "Novo Nordisk",
       "aliases": [

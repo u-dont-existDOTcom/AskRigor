@@ -11,7 +11,7 @@ import { escapeHtml } from "../apps/research-mcp/src/atlas/pages.js";
 import { createAtlasPagesHandler, type CreateAtlasPagesHandlerOptions } from "../apps/research-mcp/src/atlas/pages-http.js";
 import { lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { runGuidelineReportsAdmin } from "../apps/research-mcp/src/atlas/person-claims-admin.js";
-import { anonymousText, readerSummary, readerListRow, readerRecommendation, readerReadGroups, readerChecked, readerDocumentRows, readerAccessCounts, readerFacts, readerTally, participationFacts, readerDeclarationRead, readerMemberScope, readerParticipationRule, readerCheckReason, readerUse, memberBlockNumber, readerGaps, readerMeaning, readerMoves, futureLevels, openStepSentence, readerChecks, readerLinkReasons, readerTable, tableLetters, readerTitle, readerRegisterCoverage, readerWords, READER_LIST_SCALE } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
+import { basisLabel, anonymousText, readerSummary, readerListRow, readerRecommendation, readerReadGroups, readerChecked, readerDocumentRows, readerAccessCounts, readerFacts, readerTally, participationFacts, readerDeclarationRead, readerMemberScope, readerParticipationRule, readerCheckReason, readerUse, memberBlockNumber, readerGaps, readerMeaning, readerMoves, futureLevels, openStepSentence, readerChecks, readerLinkReasons, readerTable, tableLetters, readerTitle, readerRegisterCoverage, readerWords, READER_LIST_SCALE } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
 import { previewDir, renderMarkdown, renderPreviews } from "../scripts/render-guideline-entries.mts";
 
 import { atStep, day, fixture, guidelineRequest, payment, paymentsFixture, type PageRequest } from "./fixtures/atlas-guideline.js";
@@ -854,7 +854,7 @@ describe("the words and payment lists readers see", () => {
     const entries = readGuidelines();
     for (const page of [renderGuidelineList(entries, new URLSearchParams(), day, new Set()), renderPreviews(entries).get("README.md")!]) {
       expect(page.split('class="guideline-scale"')).toHaveLength(2);
-      expect(page.match(/Full page/giu)).toHaveLength(entries.length);
+      expect(page.match(/>full page<\/a>/giu)).toHaveLength(entries.length);
       for (const e of entries) {
         expect(page).toContain(readerTitle(e));
         for (const person of e.people) expect(textOf(page)).not.toContain(person.name);
@@ -1346,7 +1346,7 @@ it("separates published declarations from incomplete checking on every member li
     const m = memberView(e, p);
     const declaration = memberDeclaration(e, p);
     expect(m.summary, e.slug).toContain(declaration.text);
-    expect(declaration.text, e.slug).toContain(p.declarationRead === "yes" ? "individual form read in full" : p.declarationRead === "none published" ? "individual form not published" : "individual form not read in full");
+    expect(declaration.text, e.slug).toContain(p.declarationRead === "yes" ? "individual form read in full" : p.declarationRead === "none published" ? "individual form not published" : e.unreadForms==="not obtained" ? "individual form not obtained" : "individual form not read in full");
     expect(declaration.text, e.slug).toContain(e.coverage.money.complete ? "payment records cover the reporting years" : "payment records not established as complete");
     expect(m.lines.some(l => l.text === declaration.text && declaration.refs.every(id => l.refs.includes(id))), e.slug).toBe(true);
     if (p.declarationStatement) expect(declaration.text).toContain(p.declarationStatement.text);
@@ -1356,7 +1356,7 @@ it("separates published declarations from incomplete checking on every member li
   expect(e.people.filter(p => p.declarationStatement?.text !== "declared no relevant conflicts of interest")).toHaveLength(4);
   expect(e.coverage.money.complete).toBe(false);
   for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
-    expect(page.match(/declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete/gu)).toHaveLength(38);
+    expect(page.match(/declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete/gu)).toHaveLength(38);
   }
 });
 
@@ -1855,11 +1855,13 @@ it("B3: names stay inside closed details, including first-check assumptions, on 
 it("B4: individual forms and summaries are distinguished throughout every entry",()=>{
   for(const e of readGuidelines()){
     const read=readerDeclarationRead(e);
-    expect(read.text).toContain(e.people.length===1?"identified member’s own form":e.people.length+" members’ own forms");
+    expect(read.text).toContain(String(e.people.length));
+    if(e.people.every(p=>p.declarationRead==="yes"))expect(read.text).toContain(e.people.length+" members’ forms in full");
+    else if(e.unreadForms==="not obtained")expect(read.text).toContain("did not obtain individual forms");
     for(const f of readerFacts(e).filter(f=>f.rows.length)){
       const {p,t}=f.rows[0]!;
       if(t.provenance==="guideline declaration") {
-        const record=p.declarationRead==="yes"?"Individual interest form":"Published summary of interests";
+        const record=basisLabel(e,p,t);
         expect(f.fields![0]!.text).toContain(record);
         for(const quote of f.quotations??[]) expect(quote.record).toBe(record+(quote.text===t.declarationQuote!.text?"":" (member name omitted)"));
       }
@@ -1915,8 +1917,8 @@ it("B8: every row has its actual use or omission reason and only unknown levels 
     for(const f of readerFacts(e).filter(f=>f.rows.length)){
       const {p,t}=f.rows[0]!, use=readerUse(e,p,t,v.step);
       expect(f.fields!.some(l=>l.text===use)).toBe(true);
-      expect(use.startsWith("Not placed")).toBe(tieLevel(t)==="unknown");
-      if(stepLinks(e,v.step).counted.some(m=>m.p===p&&m.ties.includes(t))) expect(use).toContain("; this link sets the step");
+      expect(use.startsWith("Not placed")||use.includes("health-company payment is direct or indirect")).toBe(tieLevel(t)==="unknown");
+      if(stepLinks(e,v.step).counted.some(m=>m.p===p&&m.ties.includes(t))) expect(use).toContain("; it sets the step");
     }
     if(v.checks[0]!.outcome===OUTCOME.unknown){
       const reasons=readerCheckReason(e,v,0);
@@ -2085,7 +2087,7 @@ it("unplaced personal payments do not read as the explanation for a step",()=>{
   for(const e of readGuidelines()){
     const v=guidelineView(e,e.checked);
     const rows=readerFacts(e).filter(f=>f.rows.some(({t})=>tieLevel(t)==="unknown"));
-    for(const f of rows) expect(f.fields!.some(l=>l.text.startsWith("Not placed"))).toBe(true);
+    for(const f of rows) expect(f.fields!.some(l=>l.text.startsWith("Not placed")||l.text.includes("health-company payment is direct or indirect"))).toBe(true);
     if(v.checks[0]!.outcome===OUTCOME.unknown&&rows.some(f=>f.rows.some(({t})=>t.kind==="personal"&&t.inField==="no")))
       expect(readerCheckReason(e,v,0).some(l=>l.text.includes("Even payments about other products"))).toBe(true);
   }

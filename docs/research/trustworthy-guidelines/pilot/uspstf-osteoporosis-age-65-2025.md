@@ -2,12 +2,21 @@
 
 ## In short
 
-<p>1 of 18 listed panel members has indirect links (society guideline roles); under assumptions (undated declarations; decision participation also assumed).<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<p>1 of 18 listed panel members has indirect links (society guideline roles). Assumed: undated declarations and possible participation. 3 other members have recorded links.<details class="guideline-sources"><summary>Source references (14)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
 <li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
 <li><a href="#src-chelmow-acog-authors">PubMed 34412075, author list</a></li>
-<li><a href="#src-acog-screening-2021">USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline</a></li></ul></details></p><p>AskRigor’s result: step 3 of 5; step 1 is the most concern and step 5 the least.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-acog-screening-2021">USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline</a></li>
+<li><a href="#src-lee">Conflict of interest disclosures, p. E9</a></li>
+<li><a href="#src-lee-nia-k24">NIH RePORTER indexed current award title, K24AG066998 (checked December 2026; not the full award record)</a></li>
+<li><a href="#src-lee-nia-r01">NIH RePORTER indexed award title, R01AG079982 (not the full award record)</a></li>
+<li><a href="#src-lee-nia-k24-profile">UCSF researcher profile, NIH K24AG066998</a></li>
+<li><a href="#src-cms-1188340607">General payments, reporting year 2025, record 1188340607</a></li>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
+<li><a href="#src-bio-li">USPSTF appointment announcement, 12 January 2021</a></li>
+<li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
+<li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></p><p>AskRigor’s result: step 3 of 5 (1 most concern, 5 least).<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
 <li><a href="#src-chelmow-acog-authors">PubMed 34412075, author list</a></li>
@@ -72,7 +81,7 @@
 
 ## What the guideline says
 
-<p>US Preventive Services Task Force is an independent volunteer panel of experts in preventive medicine.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<p>US Preventive Services Task Force describes itself as an independent volunteer panel of experts in preventive medicine.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-reader-maker">About USPSTF, who we are</a></li></ul></details></p><p>The US Preventive Services Task Force recommends checking women aged 65 or older for osteoporosis [a condition that weakens bones] to prevent broken bones.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-rec">Final statement, Recommendation, p. E1</a></li></ul></details></p><p>US Preventive Services Task Force’s recommendation strength: B recommendation — The Task Force recommends offering the service; it expects a moderate or greater net benefit with at least moderate certainty.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-reader-strength">USPSTF Grade Definitions, Grade B</a></li></ul></details></p><p>US Preventive Services Task Force’s certainty: Moderate certainty of moderate net benefit.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
@@ -80,7 +89,7 @@
 
 ## What AskRigor checked
 
-<p>Checked 23 December 2026.</p><p>US Preventive Services Task Force published a summary of interests that AskRigor read. AskRigor read none of the 18 members’ own forms in full.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<p>Checked 23 December 2026.</p><p>US Preventive Services Task Force published a summary of interests that AskRigor read. AskRigor did not obtain individual forms for 18 members.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
 <li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
@@ -88,8 +97,8 @@
 <li><a href="#src-cms-965334923">General payments, reporting year 2022, record 965334923</a></li>
 <li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
-<li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></p><p>Document counts group sources, not individual forms.</p><ul>
-<li>Advice and evidence: 2 documents read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
+<li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></p><p>Counts group documents, not forms.</p><ul>
+<li>Advice and evidence: 2 documents read in part.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
 <li><a href="#src-rec">Final statement, Recommendation, p. E1</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
@@ -103,7 +112,7 @@
 <li><a href="#src-prior">Clinician summary, p. E4</a></li>
 <li><a href="#src-wiehe-affiliation">USPSTF member affiliations, p. E9, Wiehe</a></li>
 <li><a href="#src-search">Evidence report, Methods, p. E2</a></li></ul></details></li>
-<li>Panel and interests: 4 documents read in part, 1 document read as a study summary, and 2 documents seen only as a search-engine extract; to identify members’ reported interests.<details class="guideline-sources"><summary>Source references (10)</summary><ul>
+<li>Panel and interests: 4 documents read in part, 1 document read as a study summary, and 2 documents seen only as a search-engine extract.<details class="guideline-sources"><summary>Source references (10)</summary><ul>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
 <li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li>
@@ -114,7 +123,7 @@
 <li><a href="#src-lee-nia-k24">NIH RePORTER indexed current award title, K24AG066998 (checked December 2026; not the full award record)</a></li>
 <li><a href="#src-lee-nia-r01">NIH RePORTER indexed award title, R01AG079982 (not the full award record)</a></li>
 <li><a href="#src-lee-nia-k24-profile">UCSF researcher profile, NIH K24AG066998</a></li></ul></details></li>
-<li>Outside member records: 4 documents read in part and 2 documents seen only as a search-engine extract; to check outside links.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
+<li>Outside member records: 4 documents read in part and 2 documents seen only as a search-engine extract.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
 <li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
 <li><a href="#src-cms-1188340607">General payments, reporting year 2025, record 1188340607</a></li>
 <li><a href="#src-cms-965334923">General payments, reporting year 2022, record 965334923</a></li>
@@ -122,10 +131,10 @@
 <li><a href="#src-bio-li">USPSTF appointment announcement, 12 January 2021</a></li>
 <li><a href="#src-identity-bio-9">Task Force biography, member affiliation and specialty</a></li>
 <li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></li>
-<li>Maker and wording: 2 documents read in part; to explain maker and wording.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li>Maker and wording: 2 documents read in part.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-reader-maker">About USPSTF, who we are</a></li>
 <li><a href="#src-reader-strength">USPSTF Grade Definitions, Grade B</a></li></ul></details></li>
-<li>Other material: 16 documents read in part, 11 documents seen only as a search-engine extract, and 1 document read as a study summary; to check other cited facts.<details class="guideline-sources"><summary>Source references (30)</summary><ul>
+<li>Other material: 16 documents read in part, 11 documents seen only as a search-engine extract, and 1 document read as a study summary.<details class="guideline-sources"><summary>Source references (30)</summary><ul>
 <li><a href="#src-public-disclosures">Public disclosures page, November 2026 meeting, inspected for 2025 topics</a></li>
 <li><a href="#src-cms-coverage">CMS 2026 Open Payments covered recipient definition</a></li>
 <li><a href="#src-ruiz-role">Task Force announcement January 2022</a></li>
@@ -336,20 +345,20 @@
 <li><a href="#src-cms-1188340607">General payments, reporting year 2025, record 1188340607</a></li>
 <li><a href="#src-cms-965334923">General payments, reporting year 2022, record 965334923</a></li>
 <li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li></ul></details></p>
-<p>Direct links include personal fees from related-product companies, qualifying company founding or ownership roles, and roles running or funding evidence studies.</p><p>Indirect links include health-company fees about other products, workplace funding, unrelated company roles or roles without stakes, and related work such as society or research roles.</p><p>Form means individual interest form; payments are personal; counts describe recorded relationships.</p><table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Companies and organizations</th><th scope="col">Outcome</th></tr></thead><tbody><tr id="link-A"><th scope="row">A</th><td>1</td><td>society guideline offices: Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists</td><td>Published summary</td><td>2 non-company organizations</td><td>Indirect: this role relates to the advice; AskRigor counts this undated declaration within reporting years; this link sets the step.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<p>Direct links include personal payments from health companies selling related products, founding or ownership roles in health companies with overlap and a personal stake not ruled out, including vaguely described companies, and research roles in studies used as direct evidence.</p><p>Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, related professional or research roles, earlier roles with direction unknown, and treatment income.</p><p>Form means individual interest form; payments are personal. Counts describe records.</p><table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Companies and organizations</th><th scope="col">Outcome</th></tr></thead><tbody><tr id="link-A"><th scope="row">A</th><td>1</td><td>society guideline offices: Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists</td><td>Published summary</td><td>2 non-company organizations</td><td>Indirect: this role relates to the advice; AskRigor assumes overlap for this undated declaration; it sets the step.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
 <li><a href="#src-chelmow-acog-authors">PubMed 34412075, author list</a></li>
-<li><a href="#src-acog-screening-2021">USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline</a></li></ul></details></td></tr><tr id="link-B"><th scope="row">B</th><td>1</td><td>other relationships</td><td>Published summary; undated</td><td>1 non-company organization</td><td>Not counted: this work concerns another subject.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-acog-screening-2021">USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline</a></li></ul></details></td></tr><tr id="link-B"><th scope="row">B</th><td>1</td><td>other relationships</td><td>Published summary; undated</td><td>1 non-company organization</td><td>Not counted: the work concerns another subject.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-lee">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-lee-nia-k24">NIH RePORTER indexed current award title, K24AG066998 (checked December 2026; not the full award record)</a></li>
 <li><a href="#src-lee-nia-r01">NIH RePORTER indexed award title, R01AG079982 (not the full award record)</a></li>
-<li><a href="#src-lee-nia-k24-profile">UCSF researcher profile, NIH K24AG066998</a></li></ul></details></td></tr><tr id="link-C"><th scope="row">C</th><td>2</td><td>payments</td><td>Register</td><td>2 companies, unrelated products</td><td>Not placed: the form date is missing, so this record cannot be matched to reporting years.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-lee-nia-k24-profile">UCSF researcher profile, NIH K24AG066998</a></li></ul></details></td></tr><tr id="link-C"><th scope="row">C</th><td>2</td><td>payments</td><td>Open Payments</td><td>2 companies, unrelated products</td><td>Not placed: the form date is missing, so this record cannot be matched to reporting years.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-cms-1188340607">General payments, reporting year 2025, record 1188340607</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-bio-li">USPSTF appointment announcement, 12 January 2021</a></li>
 <li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
-<li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></td></tr></tbody></table><p>A member can appear in several rows; the tally counts each once.</p>
+<li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></td></tr></tbody></table><p>Members may appear in several rows; the tally counts each once.</p>
 
 
 ## Panel discussion and decision
@@ -519,7 +528,7 @@
 <li><a href="#src-public-disclosures">Public disclosures page, November 2026 meeting, inspected for 2025 topics</a></li>
 <li><a href="#src-cms-coverage">CMS 2026 Open Payments covered recipient definition</a></li>
 <li><a href="#src-ruiz-role">Task Force announcement January 2022</a></li>
-<li><a href="#src-underwood-role">Task Force member biography</a></li></ul></details></li></ul><details><summary>How the step is worked out</summary><p>Step 1 is the most concern and step 5 the least. The step is about members’ and funders’ links, not whether the recommendation is correct.</p><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote.</li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment. <strong class="step-3">This recommendation’s step</strong></li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p>A direct link is a personal payment from a health company whose product relates to the advice, a qualifying company founding or ownership link, or a role running or funding a study used as evidence for the advice.</p><p>An indirect link can be a payment from a health company about something else, company funding paid to a member’s workplace, ownership in a different health field, a related society or research role not used as direct evidence, an earlier role or text whose position on this exact advice is not established, or a recorded interest in providing the treatment. An indirect link matters because a person&#39;s other work and funding can shape how they approach the question; it weighs less than a direct link.</p><p>Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision, unless a dated record, the statement’s own window, or a mandatory register covering the member and that link throughout the reporting years clears it. A link found only in an outside record needs evidence that it existed during those years; even a dated register payment remains unplaced when the reporting years are unknown. A role that has a date or is known only from outside records needs evidence of that same overlap. A role running or funding a study used as direct evidence is checked separately: it must not begin after the decision.</p></details>
+<li><a href="#src-underwood-role">Task Force member biography</a></li></ul></details></li></ul><details><summary>How the step is worked out</summary><p>Step 1 is the most concern and step 5 the least. The step is about members’ and funders’ links, not whether the recommendation is correct.</p><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote.</li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment. <strong class="step-3">This recommendation’s step</strong></li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p>Direct links include personal payments from health companies selling related products, founding or ownership roles in health companies with overlap and a personal stake not ruled out, including vaguely described companies, and research roles in studies used as direct evidence.</p><p>Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, related professional or research roles, earlier roles with direction unknown, and treatment income.</p><p>Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision, unless a dated record, the statement’s own window, or a mandatory register covering the member and that link throughout the reporting years clears it. A link found only in an outside record needs evidence that it existed during those years; even a dated register payment remains unplaced when the reporting years are unknown. A role that has a date or is known only from outside records needs evidence of that same overlap. A role running or funding a study used as direct evidence is checked separately: it must not begin after the decision.</p></details>
 
 ## The 12 checks
 
@@ -665,7 +674,7 @@
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li></ul></details></li>
 <li>Not checked by AskRigor or could not be opened: The statement reports public comments, including a request to specify a screening interval. AskRigor could not establish how outside reviewers’ disagreements were handled. AskRigor searched for 11 of 18 members; the register does not cover 2 in their recorded roles; 5 were not searched.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-comments">Response to public comment, p. E8</a></li></ul></details></li>
-<li>Not published by the guideline maker: The edition and evidence surveillance date are public. The Task Force aims to update topics every five years, but AskRigor found no plan specific to reviewing this edition.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li>Not published by the guideline maker: The statement and evidence review give the edition and surveillance date. The Task Force’s procedure manual describes its usual five-year target but does not specify a review date for this edition.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-search">Evidence report, Methods, p. E2</a></li>
 <li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li></ul></details></li>
 <li>Outside public payment register coverage: The CMS register does not cover the two listed members in the recorded roles of clinical psychologist and registered nurse.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
@@ -689,7 +698,7 @@
 <li><a href="#src-prior">Clinician summary, p. E4</a></li></ul></details></li>
 <li>Decision participation: The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
-<li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean a personal payment from a health company related to the advice, a qualifying company founding or ownership link, or helping run or fund a study the panel used as direct evidence. Earlier positions are shown on their own line. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-3">Step 3 · Indirect link involving a member or funder</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor; outside public payment register coverage</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote.</li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment. <strong class="step-3">This recommendation’s step</strong></li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>One panel member has an indirect link. The record does not show whether the member joined the discussion or the decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Indirect links: 1 person; 1 counts for this step because they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><p><strong>Assumptions for this step</strong></p><ul>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. Earlier positions are shown on their own line. Direct links include personal payments from health companies selling related products, founding or ownership roles in health companies with overlap and a personal stake not ruled out, including vaguely described companies, and research roles in studies used as direct evidence. Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, related professional or research roles, earlier roles with direction unknown, and treatment income. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-3">Step 3 · Indirect link involving a member or funder</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor; outside public payment register coverage</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote.</li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment. <strong class="step-3">This recommendation’s step</strong></li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>One panel member has an indirect link. The record does not show whether the member joined the discussion or the decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Indirect links: 1 person; 1 counts for this step because they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><p><strong>Assumptions for this step</strong></p><ul>
 <li>David Chelmow — Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists: counted because the dates were not published.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
@@ -833,26 +842,26 @@
 <li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
-<li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></li></ul><details><summary>Wanda K. Nicholson — Task Force chair at publication · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
+<li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></li></ul><details><summary>Wanda K. Nicholson — Task Force chair at publication · no declared link recorded here · individual form not obtained · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
 <li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></li>
-<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li>no declared link recorded here · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
 <li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></li>
 <li>CMS Open Payments search: not searched.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
-<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Michael Silverstein — Named Task Force member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Michael Silverstein — Named Task Force member · no declared link recorded here · individual form not obtained · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
-<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li>no declared link recorded here · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
 <li>CMS Open Payments search: not searched.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
-<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>John B. Wong — Named Task Force member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>John B. Wong — Named Task Force member · no declared link recorded here · individual form not obtained · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
-<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li>no declared link recorded here · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
 <li>CMS Open Payments search: searched.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
@@ -862,10 +871,10 @@
 <li>Identity match for the stored search identifier: the registry lists internal medicine in BOSTON, MA; the Task Force biography says “primary care clinician in the Department of Medicine at Tufts Medical Center”.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-npi-1891887725">Official NPI registry, selected name, primary practice city/state and taxonomy fields for 1891887725</a></li>
 <li><a href="#src-identity-bio-2">Task Force biography, member affiliation and specialty</a></li>
-<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>David Chelmow — Named Task Force member · declared links to Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists · individual form not read in full · payment records not established as complete</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>David Chelmow — Named Task Force member · declared links to Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists · individual form not obtained · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
-<li>declared links to Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>declared links to Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
 <li><a href="#src-chelmow-acog-authors">PubMed 34412075, author list</a></li>
@@ -912,10 +921,10 @@
 <li><a href="#src-chelmow-acog-authors">PubMed 34412075, author list</a></li>
 <li><a href="#src-acog-screening-2021">USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline</a></li></ul></details></li>
 <li>AskRigor&#39;s note: An office in a society that writes guidelines on the same subject is an indirect link. No individual vote, industry payment or direct-evidence study role is established.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li></ul></details></li></ul></details><details><summary>Tumaini Rucker Coker — Named Task Force member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
+<li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li></ul></details></li></ul></details><details><summary>Tumaini Rucker Coker — Named Task Force member · no declared link recorded here · individual form not obtained · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
-<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li>no declared link recorded here · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
 <li>CMS Open Payments search: searched.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
@@ -925,17 +934,17 @@
 <li>Identity match for the stored search identifier: the registry lists pediatrics in MERCER ISLAND, WA; the Task Force biography says “University of Washington School of Medicine”.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-npi-1295892149">Official NPI registry, selected name, primary practice city/state and taxonomy fields for 1295892149</a></li>
 <li><a href="#src-identity-bio-4">Task Force biography, member affiliation and specialty</a></li>
-<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Esa M. Davis — Named Task Force member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Esa M. Davis — Named Task Force member · no declared link recorded here · individual form not obtained · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
-<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li>no declared link recorded here · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
 <li>CMS Open Payments search: not searched.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
-<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Carlos Roberto Jaén — Named Task Force member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Carlos Roberto Jaén — Named Task Force member · no declared link recorded here · individual form not obtained · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
-<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li>no declared link recorded here · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
 <li>CMS Open Payments search: searched.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
@@ -945,17 +954,17 @@
 <li>Identity match for the stored search identifier: the registry lists family medicine in SAN ANTONIO, TX; the Task Force biography says “Department of Family and Community Medicine”.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-npi-1285625772">Official NPI registry, selected name, primary practice city/state and taxonomy fields for 1285625772</a></li>
 <li><a href="#src-identity-bio-6">Task Force biography, member affiliation and specialty</a></li>
-<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Marie Krousel-Wood — Named Task Force member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Marie Krousel-Wood — Named Task Force member · no declared link recorded here · individual form not obtained · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
-<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li>no declared link recorded here · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
 <li>CMS Open Payments search: not searched.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
-<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Sei Lee — Named Task Force member · declared links to US National Institute on Aging · individual form not read in full · payment records not established as complete · 1 declaration entry listed · 1 record with amount unknown</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Sei Lee — Named Task Force member · declared links to US National Institute on Aging · individual form not obtained · payment records not established as complete · 1 declaration entry listed · 1 record with amount unknown</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
-<li>declared links to US National Institute on Aging · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>declared links to US National Institute on Aging · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-lee">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-lee-nia-k24">NIH RePORTER indexed current award title, K24AG066998 (checked December 2026; not the full award record)</a></li>
 <li><a href="#src-lee-nia-r01">NIH RePORTER indexed award title, R01AG079982 (not the full award record)</a></li>
@@ -1001,10 +1010,10 @@
 <li><a href="#src-lee">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-lee-nia-k24">NIH RePORTER indexed current award title, K24AG066998 (checked December 2026; not the full award record)</a></li>
 <li><a href="#src-lee-nia-r01">NIH RePORTER indexed award title, R01AG079982 (not the full award record)</a></li>
-<li><a href="#src-lee-nia-k24-profile">UCSF researcher profile, NIH K24AG066998</a></li></ul></details></li></ul></details><details><summary>Li Li — Named Task Force member · no declared link recorded here · individual form not read in full · payment records not established as complete · 1 register payment record listed · USD 14.82 (US Dollar)</summary><ul>
+<li><a href="#src-lee-nia-k24-profile">UCSF researcher profile, NIH K24AG066998</a></li></ul></details></li></ul></details><details><summary>Li Li — Named Task Force member · no declared link recorded here · individual form not obtained · payment records not established as complete · 1 register payment record listed · USD 14.82 (US Dollar)</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
-<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li>no declared link recorded here · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
 <li>CMS Open Payments search: searched.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
@@ -1045,10 +1054,10 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-cms-1188340607">General payments, reporting year 2025, record 1188340607</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
-<li><a href="#src-bio-li">USPSTF appointment announcement, 12 January 2021</a></li></ul></details></li></ul></details></details><details><summary>Carol M. Mangione — Named Task Force member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
+<li><a href="#src-bio-li">USPSTF appointment announcement, 12 January 2021</a></li></ul></details></li></ul></details></details><details><summary>Carol M. Mangione — Named Task Force member · no declared link recorded here · individual form not obtained · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
-<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li>no declared link recorded here · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
 <li>CMS Open Payments search: searched.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
@@ -1058,17 +1067,17 @@
 <li>Identity match for the stored search identifier: the registry lists internal medicine in LOS ANGELES, CA; the Task Force biography says “chief of the Division of General Internal Medicine and Health Services Research”.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-npi-1790704757">Official NPI registry, selected name, primary practice city/state and taxonomy fields for 1790704757</a></li>
 <li><a href="#src-identity-bio-10">Task Force biography, member affiliation and specialty</a></li>
-<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Gbenga Ogedegbe — Named Task Force member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Gbenga Ogedegbe — Named Task Force member · no declared link recorded here · individual form not obtained · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
-<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li>no declared link recorded here · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
 <li>CMS Open Payments search: not searched.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
-<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Goutham Rao — Named Task Force member · no declared link recorded here · individual form not read in full · payment records not established as complete · 1 register payment record listed · USD 18.10 (US Dollar)</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Goutham Rao — Named Task Force member · no declared link recorded here · individual form not obtained · payment records not established as complete · 1 register payment record listed · USD 18.10 (US Dollar)</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
-<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li>no declared link recorded here · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
 <li>CMS Open Payments search: searched.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
@@ -1109,18 +1118,18 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
-<li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></li></ul></details></details><details><summary>John M. Ruiz — Named Task Force member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
+<li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></li></ul></details></details><details><summary>John M. Ruiz — Named Task Force member · no declared link recorded here · individual form not obtained · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
-<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li>no declared link recorded here · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
 <li>CMS Open Payments search: not covered.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-cms-coverage">CMS 2026 Open Payments covered recipient definition</a></li>
 <li><a href="#src-ruiz-role">Task Force announcement January 2022</a></li>
-<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>James Stevermer — Named Task Force member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>James Stevermer — Named Task Force member · no declared link recorded here · individual form not obtained · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
-<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li>no declared link recorded here · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
 <li>CMS Open Payments search: searched.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
@@ -1130,10 +1139,10 @@
 <li>Identity match for the stored search identifier: the registry lists family medicine in FULTON, MO; the Task Force biography says “clinical practice is in Fulton, Missouri”.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-npi-1124061528">Official NPI registry, selected name, primary practice city/state and taxonomy fields for 1124061528</a></li>
 <li><a href="#src-identity-bio-14">Task Force biography, member affiliation and specialty</a></li>
-<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Joel Tsevat — Named Task Force member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Joel Tsevat — Named Task Force member · no declared link recorded here · individual form not obtained · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
-<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li>no declared link recorded here · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
 <li>CMS Open Payments search: searched.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
@@ -1143,18 +1152,18 @@
 <li>Identity match for the stored search identifier: the registry lists internal medicine in SAN ANTONIO, TX; the Task Force biography says “a general internist”.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-npi-1609824846">Official NPI registry, selected name, primary practice city/state and taxonomy fields for 1609824846</a></li>
 <li><a href="#src-identity-bio-15">Task Force biography, member affiliation and specialty</a></li>
-<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Sandra Millon Underwood — Named Task Force member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Sandra Millon Underwood — Named Task Force member · no declared link recorded here · individual form not obtained · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
-<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li>no declared link recorded here · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
 <li>CMS Open Payments search: not covered.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-cms-coverage">CMS 2026 Open Payments covered recipient definition</a></li>
 <li><a href="#src-underwood-role">Task Force member biography</a></li>
-<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Sarah Wiehe — Named Task Force member · no declared link recorded here · individual form not read in full · payment records not established as complete</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul></details><details><summary>Sarah Wiehe — Named Task Force member · no declared link recorded here · individual form not obtained · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
-<li>no declared link recorded here · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li>no declared link recorded here · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
 <li>CMS Open Payments search: searched.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>

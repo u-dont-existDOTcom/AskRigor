@@ -2,7 +2,7 @@
 
 ## In short
 
-<p>3 of 23 listed panel members have direct links (fees and company set-up, stake unknown); all joined discussion; under assumptions (undated declarations and uncertain company relevance).<details class="guideline-sources"><summary>Source references (12)</summary><ul>
+<p>3 of 23 listed panel members have direct links (fees and company set-up, stake unknown); all joined discussion. Assumed: undated declarations and uncertain company relevance. 2 other members have recorded links.<details class="guideline-sources"><summary>Source references (20)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
@@ -14,7 +14,15 @@
 <li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li>
 <li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
 <li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
-<li><a href="#src-cade-mayoly">Mayoly company description</a></li></ul></details></p><p>AskRigor’s result: step 2 of 5; step 1 is the most concern and step 5 the least.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
+<li><a href="#src-cade-mayoly">Mayoly company description</a></li>
+<li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li>
+<li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
+<li><a href="#src-nordicc-study">PubMed 36214590, trial abstract, Conclusions</a></li>
+<li><a href="#src-gralnek">p. 7, Conflict of Interest, I. Gralnek</a></li>
+<li><a href="#src-cade-pentax">Pentax September 2020 product catalogue, p. 18</a></li>
+<li><a href="#src-cade-pentax-purpose">Pentax Discovery product page</a></li>
+<li><a href="#src-cade-motus">Motus GI Pure-Vu instructions, 2020 p. 5</a></li>
+<li><a href="#src-cade-erbe">ERBE VIO 3/APC 3 endoscopy brochure</a></li></ul></details></p><p>AskRigor’s result: step 2 of 5 (1 most concern, 5 least).<details class="guideline-sources"><summary>Source references (13)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
@@ -109,7 +117,7 @@
 
 ## What the guideline says
 
-<p>European Society of Gastrointestinal Endoscopy is a society representing national endoscopy societies.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<p>European Society of Gastrointestinal Endoscopy describes itself as a society representing national endoscopy societies.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-reader-maker">ESGE Society Membership</a></li></ul></details></p><p>The European Society of Gastrointestinal Endoscopy believes most well-informed patients who have already chosen a colonoscopy [a camera examination of the large bowel] for screening [checking for signs of disease] or follow-up checks would favour computer help to spot polyps [small growths].<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-rec">p. 6, final Recommendation</a></li>
 <li><a href="#src-evidence">p. 5, Table 3, people needing follow-up post index colonoscopy</a></li>
@@ -121,15 +129,15 @@
 
 ## What AskRigor checked
 
-<p>Checked 23 December 2026.</p><p>European Society of Gastrointestinal Endoscopy published a summary of interests that AskRigor read. AskRigor read none of the 23 members’ own forms in full.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
+<p>Checked 23 December 2026.</p><p>European Society of Gastrointestinal Endoscopy published a summary of interests that AskRigor read. AskRigor did not obtain individual forms for 23 members.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
 <li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
-<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></p><p>Document counts group sources, not individual forms.</p><ul>
-<li>Advice and evidence: 1 document read in full and 1 document read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (24)</summary><ul>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></p><p>Counts group documents, not forms.</p><ul>
+<li>Advice and evidence: 1 document read in full and 1 document read in part.<details class="guideline-sources"><summary>Source references (24)</summary><ul>
 <li><a href="#src-rec">p. 6, final Recommendation</a></li>
 <li><a href="#src-evidence">p. 5, Table 3, people needing follow-up post index colonoscopy</a></li>
 <li><a href="#src-scope">p. 3, Methods, PICO</a></li>
@@ -154,7 +162,7 @@
 <li><a href="#src-bisschops-affiliation">ESGE position statement, p. 1, affiliation 7</a></li>
 <li><a href="#src-reader-vote-tally">Voting results and final recommendation</a></li>
 <li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li></ul></details></li>
-<li>Panel and interests: 8 documents seen only as a search-engine extract and 1 document read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
+<li>Panel and interests: 8 documents seen only as a search-engine extract and 1 document read in part.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
 <li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li>
 <li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
@@ -164,14 +172,14 @@
 <li><a href="#src-cade-pentax-purpose">Pentax Discovery product page</a></li>
 <li><a href="#src-cade-motus">Motus GI Pure-Vu instructions, 2020 p. 5</a></li>
 <li><a href="#src-cade-erbe">ERBE VIO 3/APC 3 endoscopy brochure</a></li></ul></details></li>
-<li>Outside member records: 1 document read in part and 1 document read as a study summary; to check outside links.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li>Outside member records: 1 document read in part and 1 document read as a study summary.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li>
 <li><a href="#src-nordicc-study">PubMed 36214590, trial abstract, Conclusions</a></li></ul></details></li>
-<li>Process and funding: 1 document read as a study summary; to check process and funding.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li>Process and funding: 1 document read as a study summary.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-review">PubMed 39531400, abstract, data sources</a></li></ul></details></li>
-<li>Maker and wording: 1 document read in part; to explain maker and wording.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li>Maker and wording: 1 document read in part.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-reader-maker">ESGE Society Membership</a></li></ul></details></li>
-<li>Other material: 4 documents read in part and 1 document seen only as a search-engine extract; to check other cited facts.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Other material: 4 documents read in part and 1 document seen only as a search-engine extract.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-prior-detail">2022 ESGE Position Statement, PDF p. 15, expected value</a></li>
 <li><a href="#src-aga">AGA guideline landing page, publication date</a></li>
 <li><a href="#src-es-date">PubMed 40148135, electronic ArticleDate (year, month, day)</a></li>
@@ -266,10 +274,10 @@
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
 <li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li></ul></details></p>
-<p>Direct links include personal fees from related-product companies, qualifying company founding or ownership roles, and roles running or funding evidence studies.</p><p>Indirect links include health-company fees about other products, workplace funding, unrelated company roles or roles without stakes, and related work such as society or research roles.</p><p>Form means individual interest form; payments are personal; counts describe recorded relationships.</p><table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Companies and organizations</th><th scope="col">Outcome</th></tr></thead><tbody><tr id="link-A"><th scope="row">A</th><td>1</td><td>research roles in studies that did not test computer help</td><td>Other record</td><td>1 non-company organization</td><td>Not placed: the reporting years are missing, preventing comparison with this record.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<p>Direct links include personal payments from health companies selling related products, founding or ownership roles in health companies with overlap and a personal stake not ruled out, including vaguely described companies, and research roles in studies used as direct evidence.</p><p>Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, related professional or research roles, earlier roles with direction unknown, and treatment income.</p><p>Form means individual interest form; payments are personal. Counts describe records.</p><table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Companies and organizations</th><th scope="col">Outcome</th></tr></thead><tbody><tr id="link-A"><th scope="row">A</th><td>1</td><td>research roles in studies that did not test computer help</td><td>Other record</td><td>1 non-company organization; additional payers unnamed</td><td>Not placed: the reporting years are missing, preventing comparison with this record.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li>
 <li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
-<li><a href="#src-nordicc-study">PubMed 36214590, trial abstract, Conclusions</a></li></ul></details></td></tr><tr id="link-B"><th scope="row">B</th><td>3</td><td>payments</td><td>Published summary</td><td>Medtronic; Olympus; 6 payers, product unknown; additional payers unnamed</td><td>Direct: the member received a fee from a related-product company; AskRigor counts this undated declaration within reporting years; this link sets the step.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<li><a href="#src-nordicc-study">PubMed 36214590, trial abstract, Conclusions</a></li></ul></details></td></tr><tr id="link-B"><th scope="row">B</th><td>3</td><td>payments</td><td>Published summary</td><td>Medtronic; Olympus; 6 payers, product unknown; additional payers unnamed</td><td>Direct: the member received a related-product company fee; AskRigor assumes overlap for this undated declaration; it sets the step.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
@@ -277,7 +285,7 @@
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
 <li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
-<li><a href="#src-cade-mayoly">Mayoly company description</a></li></ul></details></td></tr><tr id="link-C"><th scope="row">C</th><td>1</td><td>university company set-up in endoscopy AI (artificial intelligence) (personal stake unknown)</td><td>Published summary</td><td>1 record, organization unnamed</td><td>Direct: the health-company role is too vaguely described to rule out overlap with the advice; a personal stake is not established; AskRigor counts this undated declaration within reporting years; this link sets the step.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-cade-mayoly">Mayoly company description</a></li></ul></details></td></tr><tr id="link-C"><th scope="row">C</th><td>1</td><td>university company set-up in endoscopy AI (artificial intelligence) (personal stake unknown)</td><td>Published summary</td><td>1 record, organization unnamed</td><td>Direct: the health-company role is too vaguely described to rule out overlap with the advice; a personal stake is not established; AskRigor assumes overlap for this undated declaration; it sets the step.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li></ul></details></td></tr><tr id="link-D"><th scope="row">D</th><td>2</td><td>hospital consulting and supplied material and reported collaboration</td><td>Published summary; undated</td><td>Olympus; Fujifilm; Pentax; Medtronic; 3 organizations, product unknown</td><td>Not placed: whether a personal payment occurred is not established.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
 <li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
@@ -288,7 +296,7 @@
 <li><a href="#src-cade-pentax-purpose">Pentax Discovery product page</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
 <li><a href="#src-cade-motus">Motus GI Pure-Vu instructions, 2020 p. 5</a></li>
-<li><a href="#src-cade-erbe">ERBE VIO 3/APC 3 endoscopy brochure</a></li></ul></details></td></tr></tbody></table><p>A member can appear in several rows; the tally counts each once.</p>
+<li><a href="#src-cade-erbe">ERBE VIO 3/APC 3 endoscopy brochure</a></li></ul></details></td></tr></tbody></table><p>Members may appear in several rows; the tally counts each once.</p>
 
 
 ## Panel discussion and decision
@@ -455,7 +463,7 @@
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
 <li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li>
 <li><a href="#src-search">p. 3, Methods</a></li>
-<li><a href="#src-us-register-coverage">CMS 2026 Open Payments covered recipient definition</a></li></ul></details></li></ul><details><summary>How the step is worked out</summary><p>Step 1 is the most concern and step 5 the least. The step is about members’ and funders’ links, not whether the recommendation is correct.</p><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p>A direct link is a personal payment from a health company whose product relates to the advice, a qualifying company founding or ownership link, or a role running or funding a study used as evidence for the advice.</p><p>An indirect link can be a payment from a health company about something else, company funding paid to a member’s workplace, ownership in a different health field, a related society or research role not used as direct evidence, an earlier role or text whose position on this exact advice is not established, or a recorded interest in providing the treatment. An indirect link matters because a person&#39;s other work and funding can shape how they approach the question; it weighs less than a direct link.</p><p>Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision, unless a dated record, the statement’s own window, or a mandatory register covering the member and that link throughout the reporting years clears it. A link found only in an outside record needs evidence that it existed during those years; even a dated register payment remains unplaced when the reporting years are unknown. A role that has a date or is known only from outside records needs evidence of that same overlap. A role running or funding a study used as direct evidence is checked separately: it must not begin after the decision.</p></details>
+<li><a href="#src-us-register-coverage">CMS 2026 Open Payments covered recipient definition</a></li></ul></details></li></ul><details><summary>How the step is worked out</summary><p>Step 1 is the most concern and step 5 the least. The step is about members’ and funders’ links, not whether the recommendation is correct.</p><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p>Direct links include personal payments from health companies selling related products, founding or ownership roles in health companies with overlap and a personal stake not ruled out, including vaguely described companies, and research roles in studies used as direct evidence.</p><p>Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, related professional or research roles, earlier roles with direction unknown, and treatment income.</p><p>Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision, unless a dated record, the statement’s own window, or a mandatory register covering the member and that link throughout the reporting years clears it. A link found only in an outside record needs evidence that it existed during those years; even a dated register payment remains unplaced when the reporting years are unknown. A role that has a date or is known only from outside records needs evidence of that same overlap. A role running or funding a study used as direct evidence is checked separately: it must not begin after the decision.</p></details>
 
 ## The 12 checks
 
@@ -613,7 +621,7 @@
 <li>Decision participation: All members discussed the evidence on 17 December. The next day 19 votes were recorded, with 13 for and six against. The three without voting rights and the nonvoter were not identified by name.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
 <li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
-<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean a personal payment from a health company related to the advice, a qualifying company founding or ownership link, or helping run or fund a study the panel used as direct evidence. Earlier positions are shown on their own line. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>3 members with qualifying personal payments from health companies count for this step. Known related personal payment records from health companies: 3 people; 3 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Counting each person once gives 3 distinct people with direct links. Qualifying company founding, set-up or ownership links: 1 person. 3 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><p><strong>Assumptions for this step</strong></p><ul>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. Earlier positions are shown on their own line. Direct links include personal payments from health companies selling related products, founding or ownership roles in health companies with overlap and a personal stake not ruled out, including vaguely described companies, and research roles in studies used as direct evidence. Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, related professional or research roles, earlier roles with direction unknown, and treatment income. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>3 members with qualifying personal payments from health companies count for this step. Known related personal payment records from health companies: 3 people; 3 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Counting each person once gives 3 distinct people with direct links. Qualifying company founding, set-up or ownership links: 1 person. 3 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><p><strong>Assumptions for this step</strong></p><ul>
 <li>Giulio Antonelli — Medtronic, Olympus, Cosmo IMD and Odin Vision: counted because the dates were not published.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
@@ -802,12 +810,12 @@
 <li>All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
-<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul><details><summary>Michael Bretthauer — ESGE expert panel member · declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete</summary><ul>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul><details><summary>Michael Bretthauer — ESGE expert panel member · declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
-<li>declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li>declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
@@ -834,16 +842,16 @@
 <li>Record origin: other record.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li>
 <li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
-<li><a href="#src-nordicc-study">PubMed 36214590, trial abstract, Conclusions</a></li></ul></details></li></ul></details><details><summary>Jabed Ahmed — ESGE expert panel member · declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete</summary><ul>
+<li><a href="#src-nordicc-study">PubMed 36214590, trial abstract, Conclusions</a></li></ul></details></li></ul></details><details><summary>Jabed Ahmed — ESGE expert panel member · declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
-<li>declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li>declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
-<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Giulio Antonelli — ESGE expert panel member · declared consultancy fees · individual form not read in full · payment records not established as complete · 1 declaration entry listed · 1 record with amount unknown</summary><ul>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Giulio Antonelli — ESGE expert panel member · declared consultancy fees · individual form not obtained · payment records not established as complete · 1 declaration entry listed · 1 record with amount unknown</summary><ul>
 <li>The European Society of Gastrointestinal Endoscopy allowed only members without financial interests in entities associated with computer-aided detection (CADe) products to vote. Three members lacked voting rights and one did not vote; the report does not identify them. The unnamed three may include this member. The member joined the discussion. A qualifying link can affect the step through discussion without an established individual vote.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
@@ -854,7 +862,7 @@
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
-<li>declared consultancy fees · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li>declared consultancy fees · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
@@ -897,34 +905,34 @@
 <li>AskRigor&#39;s note: The company’s dated product announcement establishes why at least one named payer is in the field; the review citation does not identify individual products or the subject of the member’s consulting work.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
-<li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li></ul></details></li></ul></details><details><summary>Hanneke Beaumont — ESGE expert panel member · declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete</summary><ul>
+<li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li></ul></details></li></ul></details><details><summary>Hanneke Beaumont — ESGE expert panel member · declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
-<li>declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li>declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
-<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Sabina Beg — ESGE expert panel member · declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete</summary><ul>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Sabina Beg — ESGE expert panel member · declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
-<li>declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li>declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
-<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Ariel Benson — ESGE expert panel member · declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete</summary><ul>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Ariel Benson — ESGE expert panel member · declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
-<li>declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li>declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
-<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Raf Bisschops — ESGE expert panel member · declared speaker and consultancy fees, research grants and involvement in a spinoff · individual form not read in full · payment records not established as complete · 1 declaration entry listed · 1 record with amount unknown</summary><ul>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Raf Bisschops — ESGE expert panel member · declared speaker and consultancy fees, research grants and involvement in a spinoff · individual form not obtained · payment records not established as complete · 1 declaration entry listed · 1 record with amount unknown</summary><ul>
 <li>The European Society of Gastrointestinal Endoscopy allowed only members without financial interests in entities associated with computer-aided detection (CADe) products to vote. Three members lacked voting rights and one did not vote; the report does not identify them. The unnamed three may include this member. The member joined the discussion. A qualifying link can affect the step through discussion without an established individual vote.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
@@ -935,7 +943,7 @@
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
-<li>declared speaker and consultancy fees, research grants and involvement in a spinoff · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li>declared speaker and consultancy fees, research grants and involvement in a spinoff · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
@@ -1008,70 +1016,70 @@
 <li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li></ul></details></li>
 <li>AskRigor&#39;s note: The declared health field AI in endoscopy is broader than this recommendation, and the lookup did not identify the spinoff&#39;s product. The link counts under the unresolved-overlap clause; personal stake is not established.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
-<li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li></ul></details></li></ul></details><details><summary>Elena De Cristofaro — ESGE expert panel member · declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete</summary><ul>
+<li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li></ul></details></li></ul></details><details><summary>Elena De Cristofaro — ESGE expert panel member · declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
-<li>declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li>declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
-<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Eimear Gibbons — ESGE expert panel member · declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete</summary><ul>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Eimear Gibbons — ESGE expert panel member · declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
-<li>declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li>declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
-<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Michael Häfner — ESGE expert panel member · declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete</summary><ul>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Michael Häfner — ESGE expert panel member · declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
-<li>declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li>declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
-<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>David Karsenti — ESGE expert panel member · declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete</summary><ul>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>David Karsenti — ESGE expert panel member · declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
-<li>declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li>declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
-<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Arthur Laquière — ESGE expert panel member · declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete</summary><ul>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Arthur Laquière — ESGE expert panel member · declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
-<li>declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li>declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
-<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Jean-Philippe Loly — ESGE expert panel member · declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete</summary><ul>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Jean-Philippe Loly — ESGE expert panel member · declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
-<li>declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li>declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
-<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Susanne M. O’Reilly — ESGE expert panel member · declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete</summary><ul>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Susanne M. O’Reilly — ESGE expert panel member · declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
-<li>declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li>declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
-<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Maria Pellisé — ESGE expert panel member · declared speaker fees, hospital consultancy and materials · individual form not read in full · payment records not established as complete · 2 declaration entries listed · 2 records with amount unknown</summary><ul>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Maria Pellisé — ESGE expert panel member · declared speaker fees, hospital consultancy and materials · individual form not obtained · payment records not established as complete · 2 declaration entries listed · 2 records with amount unknown</summary><ul>
 <li>The European Society of Gastrointestinal Endoscopy allowed only members without financial interests in entities associated with computer-aided detection (CADe) products to vote. Three members lacked voting rights and one did not vote; the report does not identify them. The unnamed three may include this member. The member joined the discussion. A qualifying link can affect the step through discussion without an established individual vote.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
@@ -1082,7 +1090,7 @@
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
-<li>declared speaker fees, hospital consultancy and materials · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li>declared speaker fees, hospital consultancy and materials · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
@@ -1140,70 +1148,70 @@
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
 <li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
-<li><a href="#src-cade-fujifilm">Fujifilm announcement 29 April 2020</a></li></ul></details></li></ul></details><details><summary>Katja Grubelic Ravic — ESGE expert panel member · declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete</summary><ul>
+<li><a href="#src-cade-fujifilm">Fujifilm announcement 29 April 2020</a></li></ul></details></li></ul></details><details><summary>Katja Grubelic Ravic — ESGE expert panel member · declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
-<li>declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li>declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
-<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Konstantinos Triantafyllou — ESGE expert panel member · declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete</summary><ul>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Konstantinos Triantafyllou — ESGE expert panel member · declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
-<li>declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li>declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
-<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Georgios Tziatzios — ESGE expert panel member · declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete</summary><ul>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Georgios Tziatzios — ESGE expert panel member · declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
-<li>declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li>declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
-<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Roberto Valente — ESGE expert panel member · declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete</summary><ul>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Roberto Valente — ESGE expert panel member · declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
-<li>declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li>declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
-<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Benjamin M. Walter — ESGE expert panel member · declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete</summary><ul>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Benjamin M. Walter — ESGE expert panel member · declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
-<li>declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li>declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
-<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Malina Wiesand — ESGE expert panel member · declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete</summary><ul>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Malina Wiesand — ESGE expert panel member · declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
-<li>declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li>declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
-<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Vicente Lorenzo-Zúñiga — ESGE expert panel member · declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete</summary><ul>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Vicente Lorenzo-Zúñiga — ESGE expert panel member · declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
-<li>declared no relevant conflicts of interest · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li>declared no relevant conflicts of interest · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
-<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Ian Mark Gralnek — ESGE expert panel member · declared company collaborations · individual form not read in full · payment records not established as complete</summary><ul>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Ian Mark Gralnek — ESGE expert panel member · declared company collaborations · individual form not obtained · payment records not established as complete</summary><ul>
 <li>The European Society of Gastrointestinal Endoscopy allowed only members without financial interests in entities associated with computer-aided detection (CADe) products to vote. Three members lacked voting rights and one did not vote; the report does not identify them. The unnamed three may include this member. The member joined the discussion. A qualifying link can affect the step through discussion without an established individual vote.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
@@ -1214,7 +1222,7 @@
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
-<li>declared company collaborations · individual form not read in full · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li>declared company collaborations · individual form not obtained · payment records not established as complete<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-gralnek">p. 7, Conflict of Interest, I. Gralnek</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>

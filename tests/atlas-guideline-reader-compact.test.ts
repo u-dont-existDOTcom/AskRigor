@@ -12,11 +12,11 @@ describe("compact reader: one rules-owned outcome per link", () => {
         expect(o.level).toBe(tieLevel(t));
         expect(o.selected).toBe(stepLinks(e,step).counted.some(m=>m.p===p&&m.ties.includes(t)));
         expect(o.code).toBeTruthy();
-        if(step===1&&o.level==="direct"&&!p.chair&&!countedInDecision(p))expect(o.sentence).toContain("this member did not lead the panel and was not counted in the decision");
+        if(step===1&&o.level==="direct"&&!p.chair&&!countedInDecision(p))expect(o.sentence).toContain("the member neither led nor counted for the decision");
         expect(o.sentence).toBeTruthy();
         if (sentences.has(o.code)) expect(o.sentence).toBe(sentences.get(o.code));
         sentences.set(o.code,o.sentence);
-        if (o.level==="unknown"&&o.reason!=="productUnknown") expect(o.sentence).toMatch(/^Not placed: .* (?:missing|not established|not published)/u);
+        if (o.level==="unknown"&&o.reason!=="productUnknown") expect(o.sentence).toMatch(/^Not placed: .* (?:missing|not established|not published|unknown)/u);
         if (t.financialInterest==="unknown"&&o.level==="unknown") expect(o.reason).toBe("personalUnknown");
       }
     }
@@ -47,7 +47,7 @@ it("B: document groups and detailed rows count the same documents once",()=>{
     expect(groups.flatMap(g=>g.refs).sort()).toEqual(docs.flatMap(d=>d.refs).sort());
     const total=groups.flatMap(g=>[...g.text.matchAll(/(\d+) documents? /gu)].map(m=>Number(m[1]))).reduce((a,b)=>a+b,0);
     expect(total).toBe(docs.length);
-    expect(groups.every(g=>g.text.includes("; to "))).toBe(true);
+    expect(readerDocumentRows(e).every(g=>g.text.includes("; to "))).toBe(true);
   }
 });
 
@@ -161,7 +161,7 @@ import { renderGuidelineList } from "../apps/research-mcp/src/atlas/guideline-pa
 it("list: scale and rows expose the facts, all method explanations stay folded",()=>{
   const entries=readGuidelines(), preview=renderPreviews(entries).get("README.md")!;
   const before=visibleText(preview);
-  expect(READER_LIST_SCALE).toHaveLength(7);
+  expect(READER_LIST_SCALE).toHaveLength(8);
   expect(before).toContain("Link found, not placed:");
   expect(before).toContain("No related link found:");
   expect(before).not.toMatch(/earlier positions|the mark|12 checks|comparison asks/iu);
@@ -272,9 +272,9 @@ it("small 7: forms read are plain words with the correct member denominator",()=
   for(const e of readGuidelines()){
     const forms=e.people.filter(p=>p.declarationRead==="yes").length;
     const text=readerDeclarationRead(e).text;
-    if(!forms)expect(text).toContain("AskRigor did not obtain individual forms for "+e.people.length+" member");
-    else if(forms===e.people.length)expect(text).toContain("AskRigor read all "+forms+" members’ own forms");
-    else expect(text).toContain("AskRigor read "+forms+" of the "+e.people.length+" members’ own forms");
+    if(!forms)expect(text).toContain("AskRigor did not obtain individual forms for "+e.people.length+(e.coverage.roster.complete?" member":" identified member"));
+    else if(forms===e.people.length)expect(text).toContain("AskRigor read all "+forms+" members’ forms");
+    else expect(text).toContain("AskRigor read "+forms+" of the "+e.people.length+" members’ forms");
     expect(text).not.toMatch(/\b0 of \d+ listed individual/gu);
   }
 });
@@ -422,7 +422,7 @@ it("review 5: outcome copy consists of plain clauses and definitions precede eac
     for(const row of table){
       expect(row.outcome.sentence).not.toMatch(/in-period related role|outside-record overlap unknown|reporting-year overlap unknown|the overlap rule|sets a stronger step|not a leader or counted/u);
       expect(row.outcome.sentence).toMatch(/\.$/u);
-      if(row.outcome.selected)expect(row.outcome.sentence).toContain("this link sets the step");
+      if(row.outcome.selected)expect(row.outcome.sentence).toContain("it sets the step");
     }
     if(table.length){
       const page=renderMarkdown(e);
@@ -451,7 +451,7 @@ it("review 6: every gap is one bullet under its recorded owner, and list rows co
     }
     const gapSection=renderMarkdown(e).split("## What could not be checked")[1]!.split("## What would change the result")[0]!;
     expect((gapSection.replace(/<details\b[^>]*>[\s\S]*?<\/details>/gu,"").match(/<li>/gu)??[]).length).toBe(gaps.length);
-    if(gaps.length)expect(row.gaps).toContain("listed on full page");
+    if(gaps.length)expect(row.gaps).toContain("full page");
   }
 });
 
@@ -479,7 +479,7 @@ import { readerWords, READER_LIST_LINK_TERM } from "../apps/research-mcp/src/atl
 it("review 8: distinguish forms from source documents, explain abbreviations once and enumerate every fixed step-one blocker",()=>{
   for(const e of readGuidelines()){
     const v=guidelineView(e,e.checked), visible=visibleText(renderMarkdown(e));
-    expect(visible).toContain("Document counts group sources, not individual forms.");
+    expect(visible).toContain("Counts group documents, not forms.");
     expect(visible).toContain("The 12 checks do not determine the step");
     expect(visible).not.toContain("The 12 checks do not determine that step");
     for(const [term,meaning] of Object.entries(e.readerTerms??{})){
@@ -504,7 +504,7 @@ it("closed-fold reader follow-up: assumed timing is not reported as known, and p
       if(row.outcome.reason==="dateLink")expect(row.outcome.sentence).toContain("a date is reported, but the link date");
       if(row.outcome.reason==="roleRelated"&&row.outcome.assumedDate){
         expect(row.outcome.sentence).not.toContain("falls within reporting years");
-        expect(row.outcome.sentence).toContain("AskRigor counts this undated declaration within reporting years");
+        expect(row.outcome.sentence).toContain("AskRigor assumes overlap for this undated declaration");
       }
       if(row.rows.every(({t})=>t.kind!=="personal"&&t.kind!=="employer"))
         expect(row.companyText).not.toMatch(/non-company payer|\bpayers?, product unknown/u);
@@ -536,7 +536,7 @@ it("round 4 item 2: study-outcome sentence does not assert a stronger role than 
     const step=derive(e,e.checked).step, setting=stepLinks(e,step);
     for(const p of e.people)for(const t of p.ties.filter(t=>t.kind==="study"&&t.inField==="yes"&&!t.afterDecision)){
       const o=linkOutcome(e,p,t,step,setting);
-      expect(o.sentence).toContain("the member had a recorded role in research used as evidence");
+      expect(o.sentence).toContain("the member had a recorded research role in a study used as evidence");
       expect(o.sentence).not.toMatch(/runs or funds/u);
       expect(t.readerDescription??t.purpose).toBeTruthy();
     }
@@ -570,7 +570,7 @@ it("round 4 item 4: health-company payment with unknown product relation remains
 it("round 4 item 5: both reader scales and link-table use the same complete definitions",()=>{
   const entries=readGuidelines(),list=visibleText(renderPreviews(entries).get("README.md")!);
   for(const d of readerLinkDefinitions)expect(list).toContain(d);
-  expect(readerLinkDefinitions[0]).toContain("too vaguely described to rule out overlap or a personal stake");
+  expect(readerLinkDefinitions[0]).toContain("overlap and a personal stake not ruled out");
   for(const e of entries)if(readerTable(e,derive(e,e.checked).step).length){
     const page=visibleText(renderMarkdown(e));
     for(const d of readerLinkDefinitions)expect(page).toContain(d);

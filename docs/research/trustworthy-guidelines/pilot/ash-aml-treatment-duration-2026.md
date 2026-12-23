@@ -2,7 +2,7 @@
 
 ## In short
 
-<p>13 of 21 listed panel members have direct links, including a panel leader; 12 of 20 listed members counted for the decision have direct links.<details class="guideline-sources"><summary>Source references (215)</summary><ul>
+<p>13 of 21 listed panel members have direct links, including a leader; 12 of 20 listed members counted for the decision have direct links. Assumed: undated declarations. 6 other members have recorded links.<details class="guideline-sources"><summary>Source references (252)</summary><ul>
 <li><a href="#src-form-1-105-1">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-1">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li>
@@ -217,7 +217,44 @@
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-humana-ownership-business">2024 impact report, Medicare members</a></li>
 <li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
-<li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details></p><p>AskRigor’s result: step 1 of 5; step 1 is the most concern and step 5 the least.<details class="guideline-sources"><summary>Source references (156)</summary><ul>
+<li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li>
+<li><a href="#src-form-1-139-1">ASH participant declaration, PDF p. 139</a></li>
+<li><a href="#src-form-1-139-2">ASH participant declaration, PDF p. 139</a></li>
+<li><a href="#src-form-1-139-3">ASH participant declaration, PDF p. 139</a></li>
+<li><a href="#src-form-1-139-4">ASH participant declaration, PDF p. 139</a></li>
+<li><a href="#src-form-1-139-5">ASH participant declaration, PDF p. 139</a></li>
+<li><a href="#src-form-1-139-6">ASH participant declaration, PDF p. 139</a></li>
+<li><a href="#src-form-1-139-7">ASH participant declaration, PDF p. 139</a></li>
+<li><a href="#src-register-2-2021">CMS general payments, 2021, Maria R. Baer (includes payment record numbers)</a></li>
+<li><a href="#src-register-2-2022">CMS general payments, 2022, Maria R. Baer (includes payment record numbers)</a></li>
+<li><a href="#src-register-2-2023">CMS general payments, 2023, Maria R. Baer (includes payment record numbers)</a></li>
+<li><a href="#src-register-2-2024">CMS general payments, 2024, Maria R. Baer (includes payment record numbers)</a></li>
+<li><a href="#src-register-2-2025">CMS general payments, 2025, Maria R. Baer (includes payment record numbers)</a></li>
+<li><a href="#src-form-1-191-1">ASH participant declaration, PDF p. 191</a></li>
+<li><a href="#src-form-1-201-1">ASH participant declaration, PDF p. 201</a></li>
+<li><a href="#src-form-1-201-2">ASH participant declaration, PDF p. 201</a></li>
+<li><a href="#src-register-5-2021">CMS general payments, 2021, Pamela C. Egan (includes payment record numbers)</a></li>
+<li><a href="#src-register-5-2022">CMS general payments, 2022, Pamela C. Egan (includes payment record numbers)</a></li>
+<li><a href="#src-register-5-2023">CMS general payments, 2023, Pamela C. Egan (includes payment record numbers)</a></li>
+<li><a href="#src-register-5-2024">CMS general payments, 2024, Pamela C. Egan (includes payment record numbers)</a></li>
+<li><a href="#src-register-5-2025">CMS general payments, 2025, Pamela C. Egan (includes payment record numbers)</a></li>
+<li><a href="#src-register-12-2021">CMS general payments, 2021, Kah Poh Loh (includes payment record numbers)</a></li>
+<li><a href="#src-register-12-2023">CMS general payments, 2023, Kah Poh Loh (includes payment record numbers)</a></li>
+<li><a href="#src-register-12-2024">CMS general payments, 2024, Kah Poh Loh (includes payment record numbers)</a></li>
+<li><a href="#src-register-12-2025">CMS general payments, 2025, Kah Poh Loh (includes payment record numbers)</a></li>
+<li><a href="#src-form-1-323-1">ASH participant declaration, PDF p. 323</a></li>
+<li><a href="#src-form-1-324-1">ASH participant declaration, PDF p. 324</a></li>
+<li><a href="#src-form-1-324-2">ASH participant declaration, PDF p. 324</a></li>
+<li><a href="#src-form-1-335-1">ASH participant declaration, PDF p. 335</a></li>
+<li><a href="#src-form-1-335-2">ASH participant declaration, PDF p. 335</a></li>
+<li><a href="#src-form-1-340-1">ASH participant declaration, PDF p. 340</a></li>
+<li><a href="#src-form-1-340-2">ASH participant declaration, PDF p. 340</a></li>
+<li><a href="#src-form-1-357-1">ASH participant declaration, PDF p. 357</a></li>
+<li><a href="#src-form-1-359-1">ASH participant declaration, PDF p. 359</a></li>
+<li><a href="#src-form-1-359-2">ASH participant declaration, PDF p. 359</a></li>
+<li><a href="#src-register-15-2022">CMS general payments, 2022, Ryan Mattison (includes payment record numbers)</a></li>
+<li><a href="#src-register-15-2023">CMS general payments, 2023, Ryan Mattison (includes payment record numbers)</a></li>
+<li><a href="#src-register-15-2025">CMS general payments, 2025, Ryan Mattison (includes payment record numbers)</a></li></ul></details></p><p>AskRigor’s result: step 1 of 5 (1 most concern, 5 least).<details class="guideline-sources"><summary>Source references (156)</summary><ul>
 <li><a href="#src-form-1-105-1">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-1">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li>
@@ -373,7 +410,7 @@
 <li><a href="#src-form-1-407-7">ASH participant declaration, PDF p. 407</a></li>
 <li><a href="#src-chua-study">PDF p. 47</a></li>
 <li><a href="#src-chua-role">PDF p. 4</a></li>
-<li><a href="#src-chua-recuse">ASH participant declaration, PDF p. 168</a></li></ul></details></p><p>The checked links fix the step; records remain incomplete: American Society of Hematology’s published records and AskRigor’s checking.<details class="guideline-sources"><summary>Source references (11)</summary><ul>
+<li><a href="#src-chua-recuse">ASH participant declaration, PDF p. 168</a></li></ul></details></p><p>The links fix the step; records remain incomplete: American Society of Hematology’s published records and AskRigor’s checking.<details class="guideline-sources"><summary>Source references (11)</summary><ul>
 <li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-fsa">2024 FSA company disclosure list</a></li>
@@ -544,7 +581,7 @@
 <li><a href="#src-form-1-407-7">ASH participant declaration, PDF p. 407</a></li>
 <li><a href="#src-chua-study">PDF p. 47</a></li>
 <li><a href="#src-chua-role">PDF p. 4</a></li>
-<li><a href="#src-chua-recuse">ASH participant declaration, PDF p. 168</a></li></ul></details></p><p>Links setting the step: rows A, G, and V; 12 distinct members across these rows.<details class="guideline-sources"><summary>Source references (78)</summary><ul>
+<li><a href="#src-chua-recuse">ASH participant declaration, PDF p. 168</a></li></ul></details></p><p>Links setting the step: rows A, G, and W; 12 distinct members across these rows.<details class="guideline-sources"><summary>Source references (78)</summary><ul>
 <li><a href="#src-form-1-105-1">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-1">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li>
@@ -625,7 +662,7 @@
 <li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details></p>
 <p>The decision count includes eligible members whose votes are unknown.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
-<li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li></ul></details></p><p>AskRigor treats undated declarations as within the reporting years unless contrary evidence rules them out (row V).<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li></ul></details></p><p>AskRigor treats undated declarations as within the reporting years unless contrary evidence rules them out (row W).<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details></p><p>Dated records need evidence of overlap with reporting years.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
@@ -641,7 +678,7 @@
 
 ## What the guideline says
 
-<p>American Society of Hematology is a professional society for clinicians and researchers who work on blood diseases.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<p>American Society of Hematology describes itself as a professional society for clinicians and researchers who work on blood diseases.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-reader-maker">About ASH, Who We Are</a></li></ul></details></p><p>The American Society of Hematology suggests that older adults whose acute myeloid leukemia [a blood cancer] responded after initial and post-remission treatment [after signs of cancer decreased] with a hypomethylating drug or low-dose cytarabine [types of cancer medicine] continue treatment until the cancer gets worse or side effects become unacceptable, rather than stopping after a fixed number of rounds.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-wording">PDF p. 3</a></li></ul></details></p><p>American Society of Hematology’s recommendation strength: Conditional — Different choices may suit different patients, depending on their priorities.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-reader-strength">Interpretation of strong and conditional recommendations, p. 4</a></li></ul></details></p><p>American Society of Hematology’s certainty: Very low.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
@@ -649,7 +686,7 @@
 
 ## What AskRigor checked
 
-<p>Checked 23 December 2026.</p><p>AskRigor read all 21 members’ own forms in full.<details class="guideline-sources"><summary>Source references (89)</summary><ul>
+<p>Checked 23 December 2026.</p><p>AskRigor read all 21 members’ forms in full.<details class="guideline-sources"><summary>Source references (89)</summary><ul>
 <li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-fsa">2024 FSA company disclosure list</a></li>
@@ -738,8 +775,8 @@
 <li><a href="#src-signed-form-19">Participant form, PDF p. 420</a></li>
 <li><a href="#src-member-20">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-signed-form-20">Participant form, PDF p. 437</a></li>
-<li><a href="#src-form-date-20">Participant form, PDF p. 449</a></li></ul></details></p><p>Document counts group sources, not individual forms.</p><ul>
-<li>Advice and evidence: 2 documents read in part and 1 document read in full; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (289)</summary><ul>
+<li><a href="#src-form-date-20">Participant form, PDF p. 449</a></li></ul></details></p><p>Counts group documents, not forms.</p><ul>
+<li>Advice and evidence: 2 documents read in part and 1 document read in full.<details class="guideline-sources"><summary>Source references (289)</summary><ul>
 <li><a href="#src-wording">PDF p. 3</a></li>
 <li><a href="#src-role">PDF p. 5</a></li>
 <li><a href="#src-funder">Methods, printed p. 1901 (PDF p. 5)</a></li>
@@ -1029,7 +1066,7 @@
 <li><a href="#src-australian-practice">Participant form, PDF p. 151</a></li>
 <li><a href="#src-direct-end">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-platzbecker-update">Participant form, PDF p. 385</a></li></ul></details></li>
-<li>Panel and interests: 7 documents read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
+<li>Panel and interests: 7 documents read in part.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
 <li><a href="#src-field">FDA approval package, p. 1</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li>
@@ -1037,7 +1074,7 @@
 <li><a href="#src-label-revuforj">FDA label for Revuforj, indications and usage</a></li>
 <li><a href="#src-humana-ownership-business">2024 impact report, Medicare members</a></li>
 <li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details></li>
-<li>Outside member records: 11 documents read in part; to check outside links.<details class="guideline-sources"><summary>Source references (53)</summary><ul>
+<li>Outside member records: 11 documents read in part.<details class="guideline-sources"><summary>Source references (53)</summary><ul>
 <li><a href="#src-fsa">2024 FSA company disclosure list</a></li>
 <li><a href="#src-australian-register-march-2023">Medicines Australia (payments from drug companies to health professionals), AbbVie, March-2023</a></li>
 <li><a href="#src-australian-register-september-2022">Medicines Australia (payments from drug companies to health professionals), AstraZeneca Australia, September-2022</a></li>
@@ -1091,10 +1128,10 @@
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li>
 <li><a href="#src-hospital-address">Northern Hospital Epping, contact details</a></li>
 <li><a href="#src-label-rydapt">FDA label for Rydapt, indications and usage</a></li></ul></details></li>
-<li>Maker and wording: 2 documents read in part; to explain maker and wording.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li>Maker and wording: 2 documents read in part.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-reader-maker">About ASH, Who We Are</a></li>
 <li><a href="#src-reader-strength">Interpretation of strong and conditional recommendations, p. 4</a></li></ul></details></li>
-<li>Other material: 2 documents read in part; to check other cited facts.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
+<li>Other material: 2 documents read in part.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
 <li><a href="#src-older">2020 ASH guideline, Recommendation 5, PDF p. 13</a></li>
 <li><a href="#src-article-affiliation-1">ASH 2026 guideline, author affiliations, Mikkael A. Sekeres, affiliation 1</a></li>
 <li><a href="#src-article-affiliation-3">ASH 2026 guideline, author affiliations, Andrew Artz, affiliation 3</a></li>
@@ -1604,7 +1641,7 @@
 <li><a href="#src-australian-register-march-2023">Medicines Australia (payments from drug companies to health professionals), AbbVie, March-2023</a></li>
 <li><a href="#src-direct-end">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-cms-garcia">2023 CMS general payments, record 997315679</a></li></ul></details></p>
-<p>Direct links include personal fees from related-product companies, qualifying company founding or ownership roles, and roles running or funding evidence studies.</p><p>Indirect links include health-company fees about other products, workplace funding, unrelated company roles or roles without stakes, and related work such as society or research roles.</p><p>Form means individual interest form; payments are personal; counts describe recorded relationships.</p><table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Companies and organizations</th><th scope="col">Outcome</th></tr></thead><tbody><tr id="link-A"><th scope="row">A</th><td>11</td><td>payments</td><td>Form</td><td>Bristol Myers Squibb; Celgene; Novartis; ER Squibb; Stemline; 14 more related companies</td><td>Direct: the member received a fee from a related-product company; this link sets the step.<details class="guideline-sources"><summary>Source references (59)</summary><ul>
+<p>Direct links include personal payments from health companies selling related products, founding or ownership roles in health companies with overlap and a personal stake not ruled out, including vaguely described companies, and research roles in studies used as direct evidence.</p><p>Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, related professional or research roles, earlier roles with direction unknown, and treatment income.</p><p>Form means individual interest form; payments are personal. Counts describe records.</p><table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Companies and organizations</th><th scope="col">Outcome</th></tr></thead><tbody><tr id="link-A"><th scope="row">A</th><td>11</td><td>payments</td><td>Form</td><td>Bristol Myers Squibb; Celgene; Novartis; ER Squibb; Stemline; 14 more related companies</td><td>Direct: the member received a related-product company fee; it sets the step.<details class="guideline-sources"><summary>Source references (59)</summary><ul>
 <li><a href="#src-form-1-105-1">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-1">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li>
@@ -1663,7 +1700,7 @@
 <li><a href="#src-form-1-390-2">ASH participant declaration, PDF p. 390</a></li>
 <li><a href="#src-form-1-407-3">ASH participant declaration, PDF p. 407</a></li>
 <li><a href="#src-form-1-407-6">ASH participant declaration, PDF p. 407</a></li>
-<li><a href="#src-form-1-407-7">ASH participant declaration, PDF p. 407</a></li></ul></details></td></tr><tr id="link-B"><th scope="row">B</th><td>11</td><td>payments</td><td>Form</td><td>25 payers, product unknown</td><td>Not placed: the payer’s related-product status is not established.<details class="guideline-sources"><summary>Source references (34)</summary><ul>
+<li><a href="#src-form-1-407-7">ASH participant declaration, PDF p. 407</a></li></ul></details></td></tr><tr id="link-B"><th scope="row">B</th><td>11</td><td>payments</td><td>Form</td><td>25 payers, product unknown</td><td>This health-company payment is direct or indirect; product relevance is unknown.<details class="guideline-sources"><summary>Source references (34)</summary><ul>
 <li><a href="#src-form-1-105-3">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-3">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-form-1-105-4">ASH participant declaration, PDF p. 105</a></li>
@@ -1697,7 +1734,7 @@
 <li><a href="#src-form-1-357-1">ASH participant declaration, PDF p. 357</a></li>
 <li><a href="#src-form-1-373-3">ASH participant declaration, PDF p. 373</a></li>
 <li><a href="#src-form-1-407-4">ASH participant declaration, PDF p. 407</a></li>
-<li><a href="#src-form-1-407-5">ASH participant declaration, PDF p. 407</a></li></ul></details></td></tr><tr id="link-C"><th scope="row">C</th><td>13</td><td>workplace funding</td><td>Form</td><td>13 companies, unrelated links; 16 payers, product unknown</td><td>Indirect: the funding went to the workplace; it does not set the step.<details class="guideline-sources"><summary>Source references (50)</summary><ul>
+<li><a href="#src-form-1-407-5">ASH participant declaration, PDF p. 407</a></li></ul></details></td></tr><tr id="link-C"><th scope="row">C</th><td>13</td><td>workplace funding</td><td>Form</td><td>13 companies, unrelated links; 16 payers, product unknown</td><td>Indirect: the workplace received funding; it does not set this step.<details class="guideline-sources"><summary>Source references (50)</summary><ul>
 <li><a href="#src-form-1-107-1">ASH participant declaration, PDF p. 107</a></li>
 <li><a href="#src-form-1-107-2">ASH participant declaration, PDF p. 107</a></li>
 <li><a href="#src-form-1-123-1">ASH participant declaration, PDF p. 123</a></li>
@@ -1747,7 +1784,7 @@
 <li><a href="#src-form-1-375-3">ASH participant declaration, PDF p. 375</a></li>
 <li><a href="#src-form-1-375-4">ASH participant declaration, PDF pp. 375–376</a></li>
 <li><a href="#src-form-1-376-2">ASH participant declaration, PDF p. 376</a></li>
-<li><a href="#src-form-1-392-1">ASH participant declaration, PDF p. 392</a></li></ul></details></td></tr><tr id="link-D"><th scope="row">D</th><td>11</td><td>payments</td><td>Register</td><td>36 payers, product unknown</td><td>Not placed: the payer’s related-product status is not established.<details class="guideline-sources"><summary>Source references (31)</summary><ul>
+<li><a href="#src-form-1-392-1">ASH participant declaration, PDF p. 392</a></li></ul></details></td></tr><tr id="link-D"><th scope="row">D</th><td>10</td><td>payments</td><td>Open Payments</td><td>35 payers, product unknown</td><td>This health-company payment is direct or indirect; product relevance is unknown.<details class="guideline-sources"><summary>Source references (27)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li>
@@ -1757,10 +1794,6 @@
 <li><a href="#src-register-1-2024">CMS general payments, 2024, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-register-2-2022">CMS general payments, 2022, Maria R. Baer (includes payment record numbers)</a></li>
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Maria R. Baer (includes payment record numbers)</a></li>
-<li><a href="#src-australian-register-september-2022">Medicines Australia (payments from drug companies to health professionals), AstraZeneca Australia, September-2022</a></li>
-<li><a href="#src-australian-practice">Participant form, PDF p. 151</a></li>
-<li><a href="#src-hospital-address">Northern Hospital Epping, contact details</a></li>
-<li><a href="#src-form-1-154-2">ASH participant declaration, PDF p. 154</a></li>
 <li><a href="#src-register-5-2022">CMS general payments, 2022, Pamela C. Egan (includes payment record numbers)</a></li>
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Pamela C. Egan (includes payment record numbers)</a></li>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li>
@@ -1778,7 +1811,7 @@
 <li><a href="#src-register-15-2022">CMS general payments, 2022, Ryan Mattison (includes payment record numbers)</a></li>
 <li><a href="#src-register-15-2023">CMS general payments, 2023, Ryan Mattison (includes payment record numbers)</a></li>
 <li><a href="#src-register-17-2023">CMS general payments, 2023, Mohamed L. Sorror (includes payment record numbers)</a></li>
-<li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-E"><th scope="row">E</th><td>8</td><td>payments</td><td>Register</td><td>Servier Pharmaceuticals; Celgene; Novartis Pharmaceuticals Corporation; 8 payers, product unknown</td><td>Not counted: this link falls outside the reporting years.<details class="guideline-sources"><summary>Source references (11)</summary><ul>
+<li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-E"><th scope="row">E</th><td>8</td><td>payments</td><td>Open Payments</td><td>Servier Pharmaceuticals; Celgene; Novartis Pharmaceuticals Corporation; 8 payers, product unknown</td><td>Not counted: this link falls outside the reporting years.<details class="guideline-sources"><summary>Source references (11)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-register-1-2021">CMS general payments, 2021, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-register-2-2021">CMS general payments, 2021, Maria R. Baer (includes payment record numbers)</a></li>
@@ -1789,7 +1822,7 @@
 <li><a href="#src-field">FDA approval package, p. 1</a></li>
 <li><a href="#src-label-rydapt">FDA label for Rydapt, indications and usage</a></li>
 <li><a href="#src-register-12-2021">CMS general payments, 2021, Kah Poh Loh (includes payment record numbers)</a></li>
-<li><a href="#src-register-15-2022">CMS general payments, 2022, Ryan Mattison (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-F"><th scope="row">F</th><td>11</td><td>payments</td><td>Register</td><td>Daiichi Sankyo; Astellas Pharma US Inc; AbbVie; Genentech; Genentech USA, Inc.; 1 more related company; 24 payers, product unknown</td><td>Not counted: this link came after the decision.<details class="guideline-sources"><summary>Source references (21)</summary><ul>
+<li><a href="#src-register-15-2022">CMS general payments, 2022, Ryan Mattison (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-F"><th scope="row">F</th><td>11</td><td>payments</td><td>Open Payments</td><td>Daiichi Sankyo; Astellas Pharma US Inc; AbbVie; Genentech; Genentech USA, Inc.; 1 more related company; 24 payers, product unknown</td><td>Not counted: the link postdates the decision.<details class="guideline-sources"><summary>Source references (21)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
@@ -1810,7 +1843,7 @@
 <li><a href="#src-register-12-2024">CMS general payments, 2024, Kah Poh Loh (includes payment record numbers)</a></li>
 <li><a href="#src-register-12-2025">CMS general payments, 2025, Kah Poh Loh (includes payment record numbers)</a></li>
 <li><a href="#src-register-15-2025">CMS general payments, 2025, Ryan Mattison (includes payment record numbers)</a></li>
-<li><a href="#src-register-17-2025">CMS general payments, 2025, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-G"><th scope="row">G</th><td>6</td><td>payments</td><td>Register</td><td>Daiichi Sankyo; AbbVie; Servier Pharmaceuticals; Astellas Pharma US Inc; Celgene; 3 more related companies</td><td>Direct: the member received a fee from a related-product company; this link sets the step.<details class="guideline-sources"><summary>Source references (20)</summary><ul>
+<li><a href="#src-register-17-2025">CMS general payments, 2025, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-G"><th scope="row">G</th><td>6</td><td>payments</td><td>Open Payments</td><td>Daiichi Sankyo; AbbVie; Servier Pharmaceuticals; Astellas Pharma US Inc; Celgene; 3 more related companies</td><td>Direct: the member received a related-product company fee; it sets the step.<details class="guideline-sources"><summary>Source references (20)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li>
 <li><a href="#src-register-1-2022">CMS general payments, 2022, Andrew Artz (includes payment record numbers)</a></li>
@@ -1830,7 +1863,7 @@
 <li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-register-11-2023">CMS general payments, 2023, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-register-11-2024">CMS general payments, 2024, Jeffrey Lancet (includes payment record numbers)</a></li>
-<li><a href="#src-register-17-2023">CMS general payments, 2023, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-H"><th scope="row">H</th><td>4</td><td>other relationships</td><td>Form</td><td>10 organizations, product unknown</td><td>Not placed: the role’s relevance to the advice is not established.<details class="guideline-sources"><summary>Source references (10)</summary><ul>
+<li><a href="#src-register-17-2023">CMS general payments, 2023, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-H"><th scope="row">H</th><td>4</td><td>other relationships</td><td>Form</td><td>10 organizations, product unknown</td><td>Not placed: the role’s relevance is unknown.<details class="guideline-sources"><summary>Source references (10)</summary><ul>
 <li><a href="#src-form-1-122-1">ASH participant declaration, PDF p. 122</a></li>
 <li><a href="#src-form-1-242-3">ASH participant declaration, PDF p. 242</a></li>
 <li><a href="#src-form-1-242-4">ASH participant declaration, PDF p. 242</a></li>
@@ -1840,7 +1873,7 @@
 <li><a href="#src-form-1-243-2">ASH participant declaration, PDF p. 243</a></li>
 <li><a href="#src-form-1-292-1">ASH participant declaration, PDF p. 292</a></li>
 <li><a href="#src-form-1-324-1">ASH participant declaration, PDF p. 324</a></li>
-<li><a href="#src-form-1-324-2">ASH participant declaration, PDF p. 324</a></li></ul></details></td></tr><tr id="link-I"><th scope="row">I</th><td>6</td><td>payments</td><td>Form</td><td>Daiichi Sankyo; AbbVie; Pfizer; Bristol Myers Squibb; Servier; 1 more related company; 2 companies, unrelated products; 1 record, payer unnamed</td><td>Not counted: this link came after the decision.<details class="guideline-sources"><summary>Source references (20)</summary><ul>
+<li><a href="#src-form-1-324-2">ASH participant declaration, PDF p. 324</a></li></ul></details></td></tr><tr id="link-I"><th scope="row">I</th><td>6</td><td>payments</td><td>Form</td><td>Daiichi Sankyo; AbbVie; Pfizer; Bristol Myers Squibb; Servier; 1 more related company; 2 companies, unrelated products; 1 record, payer unnamed</td><td>Not counted: the link postdates the decision.<details class="guideline-sources"><summary>Source references (20)</summary><ul>
 <li><a href="#src-form-1-132-2">ASH participant declaration, PDF p. 132</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li>
 <li><a href="#src-form-1-183-5">ASH participant declaration, PDF p. 183</a></li>
@@ -1860,21 +1893,25 @@
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li>
 <li><a href="#src-form-1-302-3">ASH participant declaration, PDF p. 302</a></li>
 <li><a href="#src-label-revuforj">FDA label for Revuforj, indications and usage</a></li>
-<li><a href="#src-form-1-302-4">ASH participant declaration, PDF p. 302</a></li></ul></details></td></tr><tr id="link-J"><th scope="row">J</th><td>1</td><td>study roles</td><td>Form</td><td>1 record, organization unnamed</td><td>Direct: the member runs or funds a study used as evidence; this member did not lead the panel and was not counted in the decision.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-form-1-302-4">ASH participant declaration, PDF p. 302</a></li></ul></details></td></tr><tr id="link-J"><th scope="row">J</th><td>1</td><td>study roles</td><td>Form</td><td>1 record, organization unnamed</td><td>Direct: the member had a recorded research role in a study used as evidence; the member neither led nor counted for the decision.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-chua-study">PDF p. 47</a></li>
 <li><a href="#src-chua-role">PDF p. 4</a></li>
-<li><a href="#src-chua-recuse">ASH participant declaration, PDF p. 168</a></li></ul></details></td></tr><tr id="link-K"><th scope="row">K</th><td>1</td><td>payments</td><td>Form</td><td>Pfizer; Bristol Myers Squibb; AbbVie; 1 payer, product unknown</td><td>Direct: the member received a fee from a related-product company; this member did not lead the panel and was not counted in the decision.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li><a href="#src-chua-recuse">ASH participant declaration, PDF p. 168</a></li></ul></details></td></tr><tr id="link-K"><th scope="row">K</th><td>1</td><td>payments</td><td>Form</td><td>Pfizer; Bristol Myers Squibb; AbbVie; 1 payer, product unknown</td><td>Direct: the member received a related-product company fee; the member neither led nor counted for the decision.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-form-1-154-3">ASH participant declaration, PDF p. 154</a></li>
 <li><a href="#src-form-1-155-2">ASH participant declaration, PDF p. 155</a></li>
 <li><a href="#src-form-1-154-4">ASH participant declaration, PDF p. 154</a></li>
 <li><a href="#src-form-1-154-5">ASH participant declaration, PDF p. 154</a></li>
 <li><a href="#src-form-1-154-7">ASH participant declaration, PDF p. 154</a></li>
-<li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></td></tr><tr id="link-L"><th scope="row">L</th><td>1</td><td>payments</td><td>Register</td><td>AbbVie</td><td>Direct: the member received a fee from a related-product company; this member did not lead the panel and was not counted in the decision.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></td></tr><tr id="link-L"><th scope="row">L</th><td>1</td><td>payments</td><td>Medicines Australia</td><td>AbbVie</td><td>Direct: the member received a related-product company fee; the member neither led nor counted for the decision.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-australian-register-march-2023">Medicines Australia (payments from drug companies to health professionals), AbbVie, March-2023</a></li>
 <li><a href="#src-australian-practice">Participant form, PDF p. 151</a></li>
 <li><a href="#src-hospital-address">Northern Hospital Epping, contact details</a></li>
 <li><a href="#src-form-1-154-7">ASH participant declaration, PDF p. 154</a></li>
-<li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></td></tr><tr id="link-M"><th scope="row">M</th><td>4</td><td>payments</td><td>Form</td><td>7 companies, unrelated products</td><td>Indirect: the health-company payment concerns another subject; it does not set the step.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></td></tr><tr id="link-M"><th scope="row">M</th><td>1</td><td>payments</td><td>Medicines Australia</td><td>1 payer, product unknown</td><td>This health-company payment is direct or indirect; product relevance is unknown.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-australian-register-september-2022">Medicines Australia (payments from drug companies to health professionals), AstraZeneca Australia, September-2022</a></li>
+<li><a href="#src-australian-practice">Participant form, PDF p. 151</a></li>
+<li><a href="#src-hospital-address">Northern Hospital Epping, contact details</a></li>
+<li><a href="#src-form-1-154-2">ASH participant declaration, PDF p. 154</a></li></ul></details></td></tr><tr id="link-N"><th scope="row">N</th><td>4</td><td>payments</td><td>Form</td><td>7 companies, unrelated products</td><td>Indirect: the health-company payment concerns another subject; it does not set this step.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-form-1-183-1">ASH participant declaration, PDF p. 183</a></li>
 <li><a href="#src-form-1-183-2">ASH participant declaration, PDF p. 183</a></li>
 <li><a href="#src-form-1-183-4">ASH participant declaration, PDF p. 183</a></li>
@@ -1882,14 +1919,14 @@
 <li><a href="#src-form-1-241-5">ASH participant declaration, PDF p. 241</a></li>
 <li><a href="#src-form-1-323-1">ASH participant declaration, PDF p. 323</a></li>
 <li><a href="#src-form-1-340-1">ASH participant declaration, PDF p. 340</a></li>
-<li><a href="#src-form-1-340-2">ASH participant declaration, PDF p. 340</a></li></ul></details></td></tr><tr id="link-N"><th scope="row">N</th><td>2</td><td>related research roles and other relationships</td><td>Form</td><td>2 organizations, product unknown; 1 record, organization unnamed</td><td>Indirect: this related role falls within reporting years; it does not set the step.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-form-1-340-2">ASH participant declaration, PDF p. 340</a></li></ul></details></td></tr><tr id="link-O"><th scope="row">O</th><td>2</td><td>related research roles and other relationships</td><td>Form</td><td>2 organizations, product unknown; 1 record, organization unnamed</td><td>Indirect: this related role falls within reporting years; it does not set this step.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-form-1-201-1">ASH participant declaration, PDF p. 201</a></li>
 <li><a href="#src-form-1-254-1">ASH participant declaration, PDF p. 254</a></li>
-<li><a href="#src-form-1-254-2">ASH participant declaration, PDF p. 254</a></li></ul></details></td></tr><tr id="link-O"><th scope="row">O</th><td>1</td><td>related research roles</td><td>Form</td><td>1 organization, product unknown</td><td>Not counted: this link came after the decision.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-form-1-201-2">ASH participant declaration, PDF p. 201</a></li></ul></details></td></tr><tr id="link-P"><th scope="row">P</th><td>2</td><td>other relationships</td><td>Form</td><td>3 companies, unrelated links</td><td>Not counted: this work concerns another subject.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-form-1-254-2">ASH participant declaration, PDF p. 254</a></li></ul></details></td></tr><tr id="link-P"><th scope="row">P</th><td>1</td><td>related research roles</td><td>Form</td><td>1 organization, product unknown</td><td>Not counted: the link postdates the decision.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-form-1-201-2">ASH participant declaration, PDF p. 201</a></li></ul></details></td></tr><tr id="link-Q"><th scope="row">Q</th><td>2</td><td>other relationships</td><td>Form</td><td>5 companies, unrelated links</td><td>Not counted: the work concerns another subject.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-form-1-217-1">ASH participant declaration, PDF p. 217</a></li>
 <li><a href="#src-form-1-335-1">ASH participant declaration, PDF p. 335</a></li>
-<li><a href="#src-form-1-335-2">ASH participant declaration, PDF p. 335</a></li></ul></details></td></tr><tr id="link-Q"><th scope="row">Q</th><td>2</td><td>payments</td><td>Form</td><td>AbbVie; Bristol Myers Squibb; Novartis</td><td>Not placed: a date is reported, but the link date within reporting years is not established.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<li><a href="#src-form-1-335-2">ASH participant declaration, PDF p. 335</a></li></ul></details></td></tr><tr id="link-R"><th scope="row">R</th><td>2</td><td>payments</td><td>Form</td><td>AbbVie; Bristol Myers Squibb; Novartis</td><td>Not placed: a date is reported, but the link date within reporting years is unknown.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-form-1-217-3">ASH participant declaration, PDF p. 217</a></li>
 <li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li>
 <li><a href="#src-form-1-217-4">ASH participant declaration, PDF p. 217</a></li>
@@ -1897,19 +1934,19 @@
 <li><a href="#src-form-1-217-5">ASH participant declaration, PDF p. 217</a></li>
 <li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li>
 <li><a href="#src-form-1-407-1">ASH participant declaration, PDF p. 407</a></li>
-<li><a href="#src-form-1-407-2">ASH participant declaration, PDF p. 407</a></li></ul></details></td></tr><tr id="link-R"><th scope="row">R</th><td>1</td><td>payments</td><td>Form</td><td>1 non-company payer</td><td>Not counted: the payer is not a health company.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-form-1-222-1">ASH participant declaration, PDF p. 222</a></li></ul></details></td></tr><tr id="link-S"><th scope="row">S</th><td>2</td><td>payments</td><td>Form</td><td>4 payers, product unknown</td><td>Not placed: the payer’s health-company status is not established.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-form-1-407-2">ASH participant declaration, PDF p. 407</a></li></ul></details></td></tr><tr id="link-S"><th scope="row">S</th><td>1</td><td>payments</td><td>Form</td><td>1 non-company payer</td><td>Not counted: the payer is not a health company.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-form-1-222-1">ASH participant declaration, PDF p. 222</a></li></ul></details></td></tr><tr id="link-T"><th scope="row">T</th><td>2</td><td>payments</td><td>Form</td><td>4 payers, product unknown</td><td>Not placed: the payer’s health-company status is unknown.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-form-1-241-1">ASH participant declaration, PDF p. 241</a></li>
 <li><a href="#src-form-1-241-2">ASH participant declaration, PDF p. 241</a></li>
 <li><a href="#src-form-1-241-4">ASH participant declaration, PDF p. 241</a></li>
-<li><a href="#src-form-1-373-8">ASH participant declaration, PDF p. 373</a></li></ul></details></td></tr><tr id="link-T"><th scope="row">T</th><td>1</td><td>payments</td><td>Register</td><td>1 payer, product unknown</td><td>Not placed: the day of the decision is not published, so AskRigor cannot tell whether this record came before or after it.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-U"><th scope="row">U</th><td>1</td><td>company roles</td><td>Form</td><td>1 company, unrelated links</td><td>Indirect: the company works in another health field; AskRigor counts this undated declaration within reporting years; it does not set the step.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-form-1-373-8">ASH participant declaration, PDF p. 373</a></li></ul></details></td></tr><tr id="link-U"><th scope="row">U</th><td>1</td><td>payments</td><td>Open Payments</td><td>1 payer, product unknown</td><td>Not placed: the day of the decision is not published, so AskRigor cannot tell whether this record came before or after it.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-V"><th scope="row">V</th><td>1</td><td>company roles</td><td>Form</td><td>1 company, unrelated links</td><td>Indirect: the company works in another health field; AskRigor assumes overlap for this undated declaration; it does not set this step.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-form-1-422-2">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
-<li><a href="#src-humana-ownership-business">2024 impact report, Medicare members</a></li></ul></details></td></tr><tr id="link-V"><th scope="row">V</th><td>1</td><td>company roles</td><td>Form</td><td>Johnson &amp; Johnson</td><td>Direct: the member has a founding or ownership role in a related company; AskRigor counts this undated declaration within reporting years; this link sets the step.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-humana-ownership-business">2024 impact report, Medicare members</a></li></ul></details></td></tr><tr id="link-W"><th scope="row">W</th><td>1</td><td>company roles</td><td>Form</td><td>Johnson &amp; Johnson</td><td>Direct: the member has a founding or ownership role in a related company; AskRigor assumes overlap for this undated declaration; it sets the step.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
-<li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details></td></tr></tbody></table><p>A member can appear in several rows; the tally counts each once.</p>
+<li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details></td></tr></tbody></table><p>Members may appear in several rows; the tally counts each once.</p>
 
 
 ## Panel discussion and decision
@@ -3321,7 +3358,7 @@
 <li><a href="#src-form-1-407-4">ASH participant declaration, PDF p. 407</a></li>
 <li><a href="#src-form-1-407-5">ASH participant declaration, PDF p. 407</a></li>
 <li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
-<li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li></ul></details></li></ul><details><summary>How the step is worked out</summary><p>Step 1 is the most concern and step 5 the least. The step is about members’ and funders’ links, not whether the recommendation is correct.</p><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links. <strong class="step-1">This recommendation’s step</strong></li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote.</li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p>A direct link is a personal payment from a health company whose product relates to the advice, a qualifying company founding or ownership link, or a role running or funding a study used as evidence for the advice.</p><p>An indirect link can be a payment from a health company about something else, company funding paid to a member’s workplace, ownership in a different health field, a related society or research role not used as direct evidence, an earlier role or text whose position on this exact advice is not established, or a recorded interest in providing the treatment. An indirect link matters because a person&#39;s other work and funding can shape how they approach the question; it weighs less than a direct link.</p><p>Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision, unless a dated record, the statement’s own window, or a mandatory register covering the member and that link throughout the reporting years clears it. A link found only in an outside record needs evidence that it existed during those years; even a dated register payment remains unplaced when the reporting years are unknown. A role that has a date or is known only from outside records needs evidence of that same overlap. A role running or funding a study used as direct evidence is checked separately: it must not begin after the decision.</p></details>
+<li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li></ul></details></li></ul><details><summary>How the step is worked out</summary><p>Step 1 is the most concern and step 5 the least. The step is about members’ and funders’ links, not whether the recommendation is correct.</p><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links. <strong class="step-1">This recommendation’s step</strong></li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote.</li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p>Direct links include personal payments from health companies selling related products, founding or ownership roles in health companies with overlap and a personal stake not ruled out, including vaguely described companies, and research roles in studies used as direct evidence.</p><p>Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, related professional or research roles, earlier roles with direction unknown, and treatment income.</p><p>Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision, unless a dated record, the statement’s own window, or a mandatory register covering the member and that link throughout the reporting years clears it. A link found only in an outside record needs evidence that it existed during those years; even a dated register payment remains unplaced when the reporting years are unknown. A role that has a date or is known only from outside records needs evidence of that same overlap. A role running or funding a study used as direct evidence is checked separately: it must not begin after the decision.</p></details>
 
 ## The 12 checks
 
@@ -3756,7 +3793,7 @@
 <li><a href="#src-chua-study">PDF p. 47</a></li>
 <li><a href="#src-clinic">PDF p. 20</a></li></ul></details></li>
 <li>Decision participation: The list of participants names the person who stepped aside. The article distinguishes discussing the research from judging it and discussing the advice.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-role">PDF p. 5</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean a personal payment from a health company related to the advice, a qualifying company founding or ownership link, or helping run or fund a study the panel used as direct evidence. Earlier positions are shown on their own line. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-1">Step 1 · Direct link involving a leader, a funder or a majority</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links. <strong class="step-1">This recommendation’s step</strong></li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote.</li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>One panel leader received a personal payment from a health company linked to this advice. 12 of 20 members counted in the decision had a direct link to a company or study. Known related personal payment records from health companies: 13 people; 12 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 13 distinct people with direct links. Qualifying company founding, set-up or ownership links: 1 person. 12 of those people could have decided; a leader’s direct link can set step 1 whether or not that leader decided.</strong></p><p><strong>Assumptions for this step</strong></p><ul>
+<li><a href="#src-role">PDF p. 5</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. Earlier positions are shown on their own line. Direct links include personal payments from health companies selling related products, founding or ownership roles in health companies with overlap and a personal stake not ruled out, including vaguely described companies, and research roles in studies used as direct evidence. Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, related professional or research roles, earlier roles with direction unknown, and treatment income. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-1">Step 1 · Direct link involving a leader, a funder or a majority</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links. <strong class="step-1">This recommendation’s step</strong></li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote.</li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>One panel leader received a personal payment from a health company linked to this advice. 12 of 20 members counted in the decision had a direct link to a company or study. Known related personal payment records from health companies: 13 people; 12 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 13 distinct people with direct links. Qualifying company founding, set-up or ownership links: 1 person. 12 of those people could have decided; a leader’s direct link can set step 1 whether or not that leader decided.</strong></p><p><strong>Assumptions for this step</strong></p><ul>
 <li>John Treitz — JNJ Inc.: counted because the dates were not published.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>

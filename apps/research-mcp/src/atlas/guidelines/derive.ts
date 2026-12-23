@@ -94,34 +94,34 @@ export function isEarlierStance(t: Tie) {
 // The classifier owns both the level and the reason. Reader copy never reinterprets
 // a missing field independently of the branch that actually classified the link.
 const LINK_REASONS = {
-  afterDecision: ["none", "Not counted: this link came after the decision."],
+  afterDecision: ["none", "Not counted: the link postdates the decision."],
   earlier: ["none", "This earlier position is shown separately and does not set a step."],
   researchExcluded: ["none", "The alternative rule excludes this related research role."],
   outsideYears: ["none", "Not counted: this link falls outside the reporting years."],
   notHealth: ["none", "Not counted: the payer is not a health company."],
-  dateOutside: ["unknown", "Not placed: this outside record’s timing is not established."],
-  dateDeclared: ["unknown", "Not placed: this link’s timing within reporting years is not established."],
+  dateOutside: ["unknown", "Not placed: outside-record timing is unknown."],
+  dateDeclared: ["unknown", "Not placed: timing within reporting years is unknown."],
   dateForm: ["unknown", "Not placed: the form date is missing, so this record cannot be matched to reporting years."],
   dateDecision: ["unknown", "Not placed: the day of the decision is not published, so AskRigor cannot tell whether this record came before or after it."],
   dateReporting: ["unknown", "Not placed: the reporting years are missing, preventing comparison with this record."],
-  dateLink: ["unknown", "Not placed: a date is reported, but the link date within reporting years is not established."],
-  healthUnknown: ["unknown", "Not placed: the payer’s health-company status is not established."],
+  dateLink: ["unknown", "Not placed: a date is reported, but the link date within reporting years is unknown."],
+  healthUnknown: ["unknown", "Not placed: the payer’s health-company status is unknown."],
   noStake: ["indirect", "Indirect: the health-company role carries no personal stake."],
   otherHealthField: ["indirect", "Indirect: the company works in another health field."],
   ownershipRelated: ["direct", "Direct: the member has a founding or ownership role in a related company."],
   ownershipVague: ["direct", "Direct: the health-company role is too vaguely described to rule out overlap with the advice; a personal stake is not established."],
   ownershipUnknown: ["unknown", "Not placed: whether the company’s business relates to the advice is not established."],
-  studyEvidence: ["direct", "Direct: the member had a recorded role in research used as evidence."],
+  studyEvidence: ["direct", "Direct: the member had a recorded research role in a study used as evidence."],
   studyUnknown: ["unknown", "Not placed: whether the study was used as evidence is not established."],
   studyOther: ["none", "Not counted: the study was not used as evidence."],
-  personalRelated: ["direct", "Direct: the member received a fee from a related-product company."],
+  personalRelated: ["direct", "Direct: the member received a related-product company fee."],
   personalOther: ["indirect", "Indirect: the health-company payment concerns another subject."],
-  workplace: ["indirect", "Indirect: the funding went to the workplace."],
-  productUnknown: ["unknown", "This health-company payment is direct or indirect; the product’s relation to the advice is not established."],
+  workplace: ["indirect", "Indirect: the workplace received funding."],
+  productUnknown: ["unknown", "This health-company payment is direct or indirect; product relevance is unknown."],
   personalUnknown: ["unknown", "Not placed: whether a personal payment occurred is not established."],
-  otherSubject: ["none", "Not counted: this work concerns another subject."],
+  otherSubject: ["none", "Not counted: the work concerns another subject."],
   roleRelated: ["indirect", "Indirect: this related role falls within reporting years."],
-  roleUnknown: ["unknown", "Not placed: the role’s relevance to the advice is not established."],
+  roleUnknown: ["unknown", "Not placed: the role’s relevance is unknown."],
 } as const;
 type LinkReason = keyof typeof LINK_REASONS;
 function linkReason(t: Tie, scenario: Scenario = "record"): LinkReason {
@@ -172,10 +172,10 @@ export function linkOutcome(e: GuidelineEntry, p: Member, t: Tie, step: number, 
   const timing = assumedDate ? "declared-undated" : t.provenance === "guideline declaration" ? "declared" : "outside-record";
   const use = selected ? "used" : level === "unknown" ? "not-placed" : level === "none" ? "not-counted"
     : !step ? "no-step" : step===1 && level==="direct" && !p.chair && !countedInDecision(p) ? "outside-decision" : !participated(p) && !p.chair ? (recused(p) ? "withdrew-both" : "participation-unestablished") : "other-link";
-  const suffix = selected ? "; this link sets the step" : use === "no-step" ? "; no step is established" :
-    use === "outside-decision" ? "; this member did not lead the panel and was not counted in the decision" : use === "withdrew-both" ? "; the member stayed out of both discussion and decision" : use === "participation-unestablished" ? "; the recorded participation does not establish that this member counts" :
-    use === "other-link" ? "; it does not set the step" : "";
-  const dateSentence = assumedDate ? "; AskRigor counts this undated declaration within reporting years" : "";
+  const suffix = selected ? "; it sets the step" : use === "no-step" ? "; no step is established" :
+    use === "outside-decision" ? "; the member neither led nor counted for the decision" : use === "withdrew-both" ? "; the member stayed out of both discussion and decision" : use === "participation-unestablished" ? "; the member’s participation is unestablished" :
+    use === "other-link" ? "; it does not set this step" : "";
+  const dateSentence = assumedDate ? "; AskRigor assumes overlap for this undated declaration" : "";
   return {code:[reason,use,timing,money(t)].join(":"),level,selected,reason,timing,assumedDate,assumedOverlap:countedByVagueness(t),
     money:money(t),sentence:base.slice(0,-1)+dateSentence+suffix+"."};
 }

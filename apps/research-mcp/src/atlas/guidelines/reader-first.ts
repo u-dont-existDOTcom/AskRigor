@@ -110,7 +110,7 @@ function readerDecidingFactBase(e: GuidelineEntry,v:ReaderView): Line {
     // individual voters. Name the eligible listed set rather than invent votes.
     const decision=setting.linkedGroup.total===c.decision.denominator?countScope(c.decision):
       (setting.linkedGroup.minimum===setting.linkedGroup.maximum?String(setting.linkedGroup.minimum):"Between "+setting.linkedGroup.minimum+" and "+setting.linkedGroup.maximum)+" of "+setting.linkedGroup.total+" members counted for the decision";
-    return line(countScope(c.listed)+" have direct links"+(setting.leaders.length?", including a panel leader":"")+"; "+decision+" have direct links.",all.filter(r=>c.listed.members.includes(r.p)).flatMap(r=>r.t.refs));
+    return line(countScope(c.listed)+" have direct links"+(setting.leaders.length?", including a leader":"")+"; "+decision+" have direct links.",all.filter(r=>c.listed.members.includes(r.p)).flatMap(r=>r.t.refs));
   }
   if(v.step===1&&setting.leaders.length) return line(countScope(counts.direct.listed)+" have direct links, including "+count(memberCount("listed leaders",e.people,p=>p.chair&&counts.direct.listed.members.includes(p)).numerator,"panel leader")+".",selected.flatMap(r=>r.t.refs));
   if(ps.length){
@@ -130,20 +130,20 @@ function readerDecidingFactBase(e: GuidelineEntry,v:ReaderView): Line {
   return line((v.step===5?"No qualifying link was found among ":"No qualifying link is established among ")+panel+".",e.coverage.roster.refs);
 }
 export function readerResultSentence(v:ReaderView) {
-  return v.step ? "AskRigor’s result: step "+v.step+" of 5; step 1 is the most concern and step 5 the least." :
+  return v.step ? "AskRigor’s result: step "+v.step+" of 5 (1 most concern, 5 least)." :
     "AskRigor’s result: "+v.recordResult+"; no step is assigned.";
 }
 export function readerSummary(e: GuidelineEntry,v:ReaderView):Line[] {
   const gaps=e.recordGaps??[];
   const owners=list(gaps.map(g=>gapOwner(e,g.group)));
   return [readerDecidingFact(e,v),line(readerResultSentence(v),v.headline.refs),
-    line(v.recordsComplete?"The records meet AskRigor’s requirements for completeness.":(readerMoves(e,v).length?"The result is not final because of gaps in ":"The checked links fix the step; records remain incomplete: ")+(owners||"the available records")+".",gaps.flatMap(g=>g.refs))];
+    line(v.recordsComplete?"The records meet AskRigor’s requirements for completeness.":(readerMoves(e,v).length?"The result is not final because of gaps in ":"The links fix the step; records remain incomplete: ")+(owners||"the available records")+".",gaps.flatMap(g=>g.refs))];
 }
 // The list reports the same forms sentence and counts stored gap records by owner.
 export function readerListGaps(e:GuidelineEntry) {
   const groups=([["maker","Maker"],["askrigor","AskRigor"],["no public register","Register"]] as const)
     .flatMap(([group,label])=>{const n=(e.recordGaps??[]).filter(g=>g.group===group).length;return n?[label+": "+n]:[]});
-  return groups.length?"Gaps listed on full page: "+groups.join("; ")+".":"No recorded gaps.";
+  return groups.length?"Gaps: "+groups.join("; ")+" (full page).":"No recorded gaps.";
 
 }
 export const READER_LIST_INTRO=[
@@ -238,7 +238,7 @@ export function readerAccessCounts(e:GuidelineEntry):Line[] {
     const counts=new Map<string,number>();
     for(const d of group) counts.set(d.depth,(counts.get(d.depth)??0)+1);
     const label=g.label.startsWith("The recommendation")?"Advice and evidence":g.label.startsWith("The panel")?"Panel and interests":g.label.startsWith("Payment")?"Outside member records":g.label.startsWith("Statements")?"Process and funding":g.label.includes("identity and recommendation")?"Maker and wording":"Other material";
-    return [line(label+": "+list([...counts].map(([depth,n])=>count(n,"document")+" "+(n===1&&depth==="read as study summaries"?"read as a study summary":depth)))+"; "+documentPurpose(g.label)+".",group.flatMap(d=>d.refs))];
+    return [line(label+": "+list([...counts].map(([depth,n])=>count(n,"document")+" "+(n===1&&depth==="read as study summaries"?"read as a study summary":depth)))+".",group.flatMap(d=>d.refs))];
   });
 }
 export function readerChecked(e: GuidelineEntry): Line[] {
@@ -256,9 +256,9 @@ export function readerFormsRead(e:GuidelineEntry):Line {
   const unpublished=memberCount("listed members",e.people,p=>p.declarationRead==="none published").numerator;
   const unread=memberCount("listed members",e.people,p=>p.declarationRead==="no").numerator;
   const parts=[
-    ...(forms.numerator?[forms.numerator===forms.denominator?"AskRigor read all "+forms.numerator+" members’ own forms in full":"AskRigor read "+forms.numerator+" of "+forms.denominator+" members’ own forms in full"]:[]),
+    ...(forms.numerator?[forms.numerator===forms.denominator?"AskRigor read all "+forms.numerator+" members’ forms in full":"AskRigor read "+forms.numerator+" of "+forms.denominator+" members’ forms in full"]:[]),
     ...(unpublished?[count(unpublished,"member")+" with no individual form published in the records reached"]:[]),
-    ...(unread?[e.unreadForms==="not obtained"?"AskRigor did not obtain individual forms for "+count(unread,"member"):e.unreadForms==="obtained but not read in full"?"AskRigor obtained but did not read individual forms in full for "+count(unread,"member"):"For "+count(unread,"member")+", full reading is not established; whether individual forms were obtained is unrecorded"]:[]),
+    ...(unread?[e.unreadForms==="not obtained"?"AskRigor did not obtain individual forms for "+count(unread,e.coverage.roster.complete?"member":"identified member"):e.unreadForms==="obtained but not read in full"?"AskRigor obtained but did not read individual forms in full for "+count(unread,e.coverage.roster.complete?"member":"identified member"):"For "+count(unread,e.coverage.roster.complete?"member":"identified member")+", full reading is not established; whether individual forms were obtained is unrecorded"]:[]),
   ];
   return line((parts.length?parts.join("; "):"No members identified whose individual forms could be checked")+".",[...e.coverage.money.refs,...e.people.flatMap(p=>p.refs)]);
 }
