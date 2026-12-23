@@ -293,7 +293,7 @@ describe("later_inputs (owner answer 189a)", () => {
           // W49: the answer's words on each area a key study's method audit marked, notes only.
           "audit_limits", "name_forms", "key_name", "search_coverage",
           // AskRigor#431: each listed video claim's status, a note only.
-          "claim_coverage", "findings_save",
+          "source_attributions", "claim_coverage", "findings_save",
           // Promise P69: the research steps a model's own safety rules limited, notes and limits only.
           "safety_limits",
           // Owner answer 301a: the person's words, for AskRigor's own review of a dev account's draft.
@@ -315,7 +315,7 @@ describe("later_inputs (owner answer 189a)", () => {
             // Owner answer 200a: the shared answer's copy, its deletion code, and the owner's review of it.
             : operation.name === "manage_research_access" ? ["full_research_authorization", "keepFailedSearches", "confirmRecordDeletion", "sharedAnswer", "shareCode",
               "atlasReport", "reportNumber",
-              "framing", "researchMenu", "asked", "researchSteering", "findings_save", "callsPage", "ownerPointer",
+              "source_first", "source_first_receipt", "source_words_checked", "source_glossary", "minimal_context", "framing", "researchMenu", "asked", "researchSteering", "findings_save", "callsPage", "ownerPointer",
               "pauseMinutes",
               // Owner answers 413a and 412a: a dev account's test window for the two switches, and the AI's word that it
               // holds HRP's core.

@@ -7,7 +7,8 @@ import { claimCoverageNotes, extractedClaimIds, videoClaimId } from "../apps/res
 import {
   communitySkipCaveat, finalizeResearch as finalizeResearchUnwrapped, type FinalizeResearchInput,
 } from "../apps/research-mcp/src/research-finalization-gate.js";
-import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
+import { videoAdvice } from "../apps/research-mcp/src/source-attribution.js";
+import { issueResearchReceipt, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { withSourceReading } from "./helpers/source-reading.js";
 
 // AskRigor#431: a ChatGPT run fact-checked a video whose 22 claims were listed, answered a few, cited with markers no
@@ -178,4 +179,102 @@ it("uses the two approved link-parser additions at their exact versions, with lo
   expect(lock["apps/research-mcp"].devDependencies).toEqual(pkg.devDependencies);
   expect(pkg.devDependencies).not.toHaveProperty("@types/markdown-it-footnote");
   expect(lock).not.toHaveProperty("node_modules/@types/markdown-it-footnote");
+});
+
+describe("ARL-0137: advice belongs to a speaker and a particular passage", () => {
+  const rejection = { speaker: "creator", start: "06:30", quote: "Je déconseille ce trajet le soir.",
+    position: "advises_against" };
+  const study = { speaker: "creator", start: "02:00", quote: "L’étude a évalué ce trajet.",
+    position: "reports_only" };
+  const correct = { ...rejection, claim_id: VIDEO + "#2", answer_quote: "The host advises against this route at night." };
+  const wrong = { ...correct, position: "recommends", answer_quote: "The host recommends the route." };
+  const receipt = (rows: Parameters<typeof videoAdvice>[0], t = 20) =>
+    issueResearchReceipt("youtube_video_claims", { video: VIDEO, mode: "claims", n: rows.length, t,
+      ...videoAdvice(rows) }, { secret: SECRET });
+  const check = (entries: unknown, sentence = correct.answer_quote, videos = [receipt([study, rejection])]) => {
+    const original = fixture();
+    return finalizeResearch({ ...original, receipts: [original.receipts[0]!, ...videos],
+      answer_draft: original.answer_draft + "\n\nThe study examined the route. " + sentence,
+      later_inputs: { claim_coverage: [1, 2].map(index => ({ claim_id: VIDEO + "#" + index, status: "assessed" })),
+        source_attributions: entries },
+    } as never, { secret: SECRET, findings: "closed" });
+  };
+  const feedback = (result: ReturnType<typeof check>) =>
+    (result.notes ?? []).filter(note => note.includes("source_attributions")).join("\n");
+
+  it("flags a recommendation inferred from a reported study and preserves an explicit rejection", () => {
+    const good = check([correct]);
+    expect(feedback(good)).toBe("");
+    expect(good.receipts_verified).toBe(2);
+    const bad = check([{ ...wrong, ...study, position: "recommends", claim_id: VIDEO + "#1" }], wrong.answer_quote);
+    expect(feedback(bad)).toContain("Do not turn a reported finding into advice");
+    expect(bad.status).toBe(good.status);
+    expect(bad.next_steps).toEqual(good.next_steps);
+    expect(bad.next_steps.join(" ")).not.toContain("source_attributions");
+    expect(feedback(check([wrong], wrong.answer_quote))).toContain("direction");
+    const endorsement = { ...rejection, quote: "Je recommande cette ligne.", position: "recommends" };
+    expect(feedback(check([{ ...wrong, ...endorsement }], wrong.answer_quote,
+      [receipt([study, endorsement])]))).toBe("");
+    expect(feedback(check(undefined))).toContain("Recheck any advice");
+    expect(feedback(check([]))).toBe("");
+  });
+
+  it("uses the answer check's whole sentence and quote comparison, not raw substrings", () => {
+    const answer_quote = "The guide advises against the coastal road after dark.";
+    for (const sentence of [
+      "The guide **advises against** the coastal road after dark.",
+      "The guide advises against the coastal road\nafter dark.",
+      "The guide advises  against the coastal road after dark.",
+    ]) expect(feedback(check([{ ...correct, answer_quote }], sentence))).toBe("");
+    const french = "Le guide déconseille ce trajet.";
+    expect(feedback(check([{ ...correct, answer_quote: french }], french.normalize("NFD")))).toBe("");
+    const spoken = { ...rejection, quote: "Je déconseille d’emprunter ce trajet." };
+    expect(feedback(check([{ ...correct, quote: spoken.quote.replace("’", "'").normalize("NFD") }],
+      undefined, [receipt([study, spoken])]))).toBe("");
+    expect(feedback(check([{ ...correct, answer_quote: "a" }]))).toContain("does not match the draft");
+  });
+
+  it("checks the draft, speaker, quote, time, domain and newest reading, without echoing source words", () => {
+    for (const edit of [{ speaker: "guest" }, { quote: "verbatim-private-placeholder" },
+      { start: "06:31" }, { claim_id: VIDEO + ":other#2" }, { answer_quote: "A different sentence." }]) {
+      const note = feedback(check([{ ...correct, ...edit }]));
+      expect(note).toContain("source_attributions[0]");
+      expect(note).not.toContain("verbatim-private-placeholder");
+    }
+    const earlier = receipt([study, rejection]);
+    const later = receipt([study, { ...rejection, position: "recommends" }], 30);
+    for (const videos of [[earlier, later], [later, earlier], [earlier, receipt([], 30)]]) {
+      expect(feedback(check([correct], undefined, videos))).toContain("latest video reading");
+    }
+    expect(feedback(check([correct], undefined, [receipt([study, { ...rejection, time_outside_video: true }])])))
+      .toContain("latest video reading");
+    expect(feedback(check([correct], undefined, [receipt([study, { ...rejection, speaker: "unclear" }])])))
+      .toContain("latest video reading");
+    expect(feedback(check([correct], undefined, [fixture().receipts[1]!]))).toContain("latest video reading");
+  });
+
+  it("checks a non-video declaration against the draft without implying an independent reading", () => {
+    const passage = { speaker: "Author", locator: "Travel notes, page 9", position: "advises_against",
+      source_position: "advises_against", quote: "Évitez ce trajet.", answer_quote: "The author writes “Évitez ce trajet.”" };
+    const good = check([passage], passage.answer_quote);
+    expect(feedback(good)).toBe("");
+    for (const source_position of ["recommends", "reports_only", "unclear"]) {
+      expect(feedback(check([{ ...passage, source_position }], passage.answer_quote))).toContain("Preserve any rejection");
+    }
+    expect(feedback(check([{ ...passage, quote: "A different passage." }], passage.answer_quote))).toContain("passage");
+    for (const malformed of [null, {}, [{}], [null], Array(81).fill(passage)]) {
+      const result = check(malformed, passage.answer_quote);
+      expect(feedback(result)).toContain("source_attributions");
+      expect(result.status).toBe(good.status);
+    }
+  });
+
+  it("fits a full forty-claim reading in an ordinary receipt with no quotations", () => {
+    const all = Array.from({ length: 40 }, (_, index) => ({ ...rejection, quote: rejection.quote + index }));
+    const signed = receipt(all);
+    expect(signed.length).toBeLessThan(2048);
+    expect(signed).not.toContain("trajet");
+    const verified = verifyResearchReceipt(signed, { secret: SECRET });
+    expect(verified).toMatchObject({ ok: true, claims: { advice: videoAdvice(all).advice } });
+  });
 });

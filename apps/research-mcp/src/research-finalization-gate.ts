@@ -1,4 +1,6 @@
 import { BUG_REPORT_MECHANISM } from "./lessons/connector-tool.js";
+import { MARKDOWN_LINK, MARKDOWN_LINK_TEXT, quoteForm, quoteForms, sameQuote, caveatText, casedCaveatText } from "./quote-forms.js";
+export { sameQuote } from "./quote-forms.js";
 import { senseCheckResultSchema } from "./sense-check.js";
 import {
   HEALTH_QUESTION_AGAIN_NOTE, HEALTH_QUESTION_NOT_USED, OUTSIDE_HEALTH_BIOMEDICAL_NOTE, OUTSIDE_HEALTH_CHANGED_NOTE,
@@ -23,6 +25,7 @@ import { COMPLETE_CHECKS_TIP, repeatPassNote, SOURCE_LINE_SHAPE_NOTE } from "./f
 import { FULL_RESEARCH_CONTINUE, FULL_RESEARCH_RESTORE, MAX_FULL_RESEARCH_ACTIONS, fullResearchNextSchema,
   type FullResearchWork } from "./full-research.js";
 import { findingWork, openWorkList, unconfirmedTasks } from "./open-work.js";
+import { RESEARCH_LANES, type ResearchLane } from "./research-steering.js";
 import { communityReadingNotes } from "./community-reading.js";
 import { HRP_CORE_CLAIM, HRP_CORE_NOT_SHOWN } from "./hrp-core.js";
 import { significanceLanguageNotes, significanceMentions } from "./significance-language-lint.js";
@@ -154,7 +157,8 @@ import {
   type ResearchReceiptKind,
   type ResearchReceiptRejection
 } from "./research-receipts.js";
-import { claimCoverageNotes, extractedClaimIds } from "./claim-coverage.js";
+import { attributionNotes } from "./source-attribution.js";
+import { claimCoverageNotes, extractedClaimSupport } from "./claim-coverage.js";
 import { SAFETY_LIMIT_FOR_JUDGE, isSafetyLimit, reviewSafetyLimits, withoutSafetyLimits } from "./safety-limits.js";
 import { untraceableCitationNote } from "./citation-markers.js";
 import type { NewsCard } from "./news/card.js";
@@ -2637,10 +2641,28 @@ export function finalizeResearch(
   const healthGiven = options.healthDeclaration === true && input.health_question !== undefined;
   const declaredHealth = healthGiven ? usableHealthQuestion(input.health_question) : undefined;
   if (healthGiven && declaredHealth === undefined) addStep("declaration", joinRules(HEALTH_QUESTION_NOT_USED));
-  const registeredFor = options.healthDeclaration === true && options.plainAnswer !== undefined
-    ? registeredPlainAnswer(verified, options.plainAnswer.account, researchTargetDigest(input.research_target))
-    : undefined;
-  const registeredHealth = registeredFor?.status === "registered" ? registeredFor.health : undefined;
+  const targetDigest = researchTargetDigest(input.research_target);
+  // The caller judges importance. The check retains only opaque keys for the actions backed by verified evidence.
+  // A text edit or a dropped declaration cannot replace their new reading or an observed access boundary.
+  const fullResearchKey = (...values: string[]): string => createHmac("sha256", options.secret!)
+    .update(JSON.stringify(["askrigor full research work", callRound.turn, options.plainAnswer?.account, ...values]), "utf8")
+    .digest("hex").slice(0, 16);
+  const earlierFullResearch = callRound.previous?.fullResearch;
+  // Keep the pre-research comparison separate from the current question's signed declarations and permissions.
+  const plainAnswer = options.plainAnswer === undefined ? undefined
+    : registeredPlainAnswer(verified, options.plainAnswer.account, targetDigest);
+  // Distinguish an outstanding source plan even when both registrations disappear from a recheck.
+  // Keep the scope account- and turn-bound so the missing proofs can be restored without losing pending keys.
+  const sourceScope = fullResearchKey("source scope");
+  const proof = options.plainAnswer === undefined ? undefined
+    : sourceContinuation(verified, options.plainAnswer.account, targetDigest);
+  const continuation = proof === undefined && earlierFullResearch?.scope === sourceScope ? null : proof;
+  const fullResearchScope = continuation === undefined ? fullResearchKey("scope") : sourceScope;
+  const registration = continuation === undefined
+    ? plainAnswer?.status === "registered" ? plainAnswer.receipt : undefined
+    : continuation;
+  const registeredHealth = !options.healthDeclaration ? undefined
+    : registration?.claims.hq === "1" ? true : registration?.claims.hq === "0" ? false : undefined;
   const outsideHealth = declaredHealth?.touches_health_or_safety === false;
   // A key source with a PMID or PMCID, or one a verified PubMed record or a PubMed, Europe PMC or ClinicalTrials.gov
   // search passed here lists, keeps full_text_search and intervention_identity.
@@ -2705,7 +2727,6 @@ export function finalizeResearch(
   const rounds: VerifiedReceipt[] = [];
   // Discovery for another target (an earlier question, say) is set aside, so
   // its rounds and videos cannot stand in for this research.
-  const targetDigest = researchTargetDigest(input.research_target);
   const offTarget: FinalizeResearchOutput["receipts_rejected"] = [];
   const offTargetVideos = new Set<string>();
   let directlyReadComments = false;
@@ -3152,7 +3173,8 @@ export function finalizeResearch(
   // AskRigor#431: every claim extract_youtube_video_claims listed is accounted for (later_inputs.claim_coverage), and the
   // draft holds none of the app's own citation markers. Both are exact checks, and notes only: the six blocking checks
   // stay six (owner answers 193a, 195a and 217b).
-  for (const note of claimCoverageNotes(extractedClaimIds(verified), input.claim_coverage)) addStep("declaration", note);
+  const claimSupport = extractedClaimSupport(verified);
+  for (const note of claimCoverageNotes([...claimSupport.keys()], input.claim_coverage)) addStep("declaration", note);
   // Promise P69 (the owner, 21 Nov 2026: "explain to people in the answer when a guardrail is preventing you from
   // considering something at your max intelligence"), with the switch on: each research step the AI declares a model's
   // or app's own safety rules limited becomes a limit in AskRigor's fixed words saying who reports it, and its sentence
@@ -4715,23 +4737,22 @@ export function finalizeResearch(
     corrections: (input.corrections ?? []).filter(({ by_user }) => by_user === false).length,
     threads: communityThreads.size
   };
-  // Owner answer 140b (2026-10-20): an active research account registers, before research, the short answer it
-  // would give without AskRigor's tools. The latest one signed for this research target before every research receipt
-  // here is compared with the answer; one signed later or for another target, or none, gives no note and holds
-  // nothing back.
-  const plainAnswer = options.plainAnswer === undefined
-    ? undefined
-    : registeredPlainAnswer(verified, options.plainAnswer.account, targetDigest);
-  // The caller judges importance. The check retains only opaque keys for the actions backed by verified evidence.
-  // A text edit or a dropped declaration cannot replace their new reading or an observed access boundary.
-  const fullResearchKey = (...values: string[]): string => createHmac("sha256", options.secret!)
-    .update(JSON.stringify(["askrigor full research work", callRound.turn, options.plainAnswer?.account, ...values]), "utf8")
-    .digest("hex").slice(0, 16);
-  const fullResearchScope = fullResearchKey("scope");
-  const earlierFullResearch = callRound.previous?.fullResearch;
+  if (continuation === null) {
+    requireLimit("The current source plan could not be verified. Its research tasks and their coverage are unknown.");
+    addStep("receipt_rejected", SOURCE_PERMISSION_RESTORE);
+  }
+  for (const note of attributionNotes(input.source_attributions, draft,
+    registration?.claims.sf === "supplied", claimSupport, sentencesOf(draft ?? ""))) {
+    addStep("declaration", note);
+  }
   const pendingKeys = new Set(earlierFullResearch?.scope === fullResearchScope ? earlierFullResearch.pending : []);
   const pendingFullResearch = new Map<string, FullResearchWork>();
-  const fullResearchOrder = plainAnswer?.status === "registered" ? plainAnswer.fullResearchOrder : undefined;
+  const fullResearchOrder = registration?.claims.fr === "1" ? receiptOrder(registration) : undefined;
+  const sourcePermissionMissing = continuation !== undefined && fullResearchOrder === undefined;
+  if (sourcePermissionMissing && continuation !== null && (pendingKeys.size || input.full_research_pending?.length)) {
+    requireLimit("The remaining work has no verified full-research permission for this source plan.");
+    addStep("declaration", SOURCE_PERMISSION_RESTORE);
+  }
   if (fullResearchOrder !== undefined && input.research_depth === "deep") {
     const declared = new Set((input.full_research_pending ?? []).map(({ kind, index }) => kind + ":" + index));
     const selected = (key: string, kind: FullResearchWork["kind"], index: number): boolean =>
@@ -5626,18 +5647,18 @@ export function finalizeResearch(
   // Reconstruct only notes this check still gives and a signed earlier check of this turn already gave.
   // Keep the list out of the check's own notes, ledger and round comparison so it cannot report itself.
   if (passed && work !== undefined) {
-    const tasks = plainAnswer?.status === "registered" && plainAnswer.plan !== undefined
-      ? unconfirmedTasks(plainAnswer.plan, verified.filter(({ index }) => !offTarget.some((item) => item.index === index)),
+    const tasks = registration?.claims.plan !== undefined
+      ? unconfirmedTasks(list(registration.claims.plan), verified.filter(({ index }) => !offTarget.some((item) => item.index === index)),
         new Set([...threadReadToEnd].filter((key) => !threadOfPages.has(key))))
       : [];
     const render = (late: readonly string[]) => openWorkList(tasks, work.lines, [...givenNotes, ...late],
       [...givenThisTurn], noteDigest, (note) => lastCheck
         ? repeatPassNote(note, inputNotes.has(note) ? "input" : "answer") : note);
-    const list = render([]);
-    if (list !== undefined) shownNotes.push(list);
+    const workNote = render([]);
+    if (workNote !== undefined) shownNotes.push(workNote);
     if (ledgerSource !== undefined) ledgerSource.updateList = (lines, late) => {
       const next = render(late);
-      const position = list === undefined ? -1 : lines.indexOf(list);
+      const position = workNote === undefined ? -1 : lines.indexOf(workNote);
       if (position >= 0) lines.splice(position, 1);
       if (next !== undefined) lines.push(next);
     };
@@ -5647,7 +5668,8 @@ export function finalizeResearch(
     status,
     ...(passed && fullResearchPending ? { full_research_next: {
       work: [...pendingFullResearch.values()],
-      next_step: fullResearchInputsMissing ? FULL_RESEARCH_RESTORE + " " + FULL_RESEARCH_CONTINUE : FULL_RESEARCH_CONTINUE
+      next_step: sourcePermissionMissing ? SOURCE_PERMISSION_RESTORE
+        : fullResearchInputsMissing ? FULL_RESEARCH_RESTORE + " " + FULL_RESEARCH_CONTINUE : FULL_RESEARCH_CONTINUE
     } } : {}),
     ...(comparison.delta === undefined ? {} : { check_delta: { ...comparison.delta,
       summary: checkDeltaText(comparison.delta, { stopped: status === "stopped", stillChecking: status === "not_ready",
@@ -5729,7 +5751,10 @@ export function finalizeResearch(
   }
   if (plainAnswer !== undefined) {
     const note = options.plainAnswer?.note !== false;
-    output.plain_answer = plainAnswer.status !== "registered"
+    output.plain_answer = continuation && plainAnswer.status === "other_target"
+      ? { status: "other_target", reason: "The original plain answer was for a different research target. " +
+        "No pre-reading answer for the revised target was available for comparison." }
+      : plainAnswer.status !== "registered"
       ? { status: plainAnswer.status, reason: plainAnswerReason(plainAnswer.status === "no_receipt" &&
           rejected.some(({ index }) => input.receipts[index]?.startsWith("rr1~plain_answer~"))
           ? "receipt_unverified" : plainAnswer.status, lastCheck) }
@@ -7166,11 +7191,67 @@ interface ComparedClaim {
   sentence?: ShownSentence;
 }
 
+const SOURCE_PERMISSION_RESTORE = "Pass the original signed registration and the current source continuation for this " +
+  "question together. If the plan is no longer current, renew the local menu and get fresh permission before doing " +
+  "more full research. Report any work that remains unverified.";
+
+function hasSourceRevision(claims: VerifiedReceipt["claims"]): boolean {
+  return claims.sfr !== undefined || claims.sfc !== undefined || claims.sfv !== undefined;
+}
+
+/**
+ * Undefined keeps first registrations and other targets on their ordinary path. Null means a continuation
+ * for this target was claimed but lacks a matching signed original. The memory slot limits planner calls;
+ * the final check uses durable signed proof, not the availability of that slot.
+ */
+function sourceContinuation(verified: readonly VerifiedReceipt[], account: string, target: string):
+  VerifiedReceipt | null | undefined {
+  const source = verified.filter(({ kind, claims }) => kind === "plain_answer" && hasSourceRevision(claims));
+  const claimed = source.filter(({ claims }) => claims.sfc === "1" && claims.target === target);
+  if (claimed.length === 0) return undefined;
+  const own = source.filter(({ claims }) => claims.acct === account && text(claims.sfr) !== "" &&
+    text(claims.sfv) !== "" && (claims.sf === "supplied" || claims.sf === "ambiguous_term"));
+  const revisions = claimed.filter((receipt) => own.includes(receipt));
+  if (revisions.length !== claimed.length || new Set(revisions.map(({ claims }) => claims.sfr)).size !== 1) return null;
+  // Re-registration may have produced several signed revisions for the same question. Use the latest
+  // supplied signed issue order. An omitted later receipt cannot be inferred from an old signed one.
+  const ordered = revisions.sort((a, b) => receiptOrder(b) - receiptOrder(a));
+  const revision = ordered[0]!;
+  if (ordered.some((r, index) => index > 0 && receiptOrder(r) === receiptOrder(revision) &&
+      r.claims.sfv !== revision.claims.sfv)) return null;
+  return own.some((parent) => parent.claims.sfc === undefined && parent.claims.sfr === revision.claims.sfr &&
+    parent.claims.sf === revision.claims.sf && receiptOrder(parent) < receiptOrder(revision)) ? revision : null;
+}
+
+/** Resolve before starting a review. A local or unverifiable continuation has no paid review or cache fallback. */
+export function sourceReviewLane(receipts: readonly string[], secret: string | undefined, account: string | undefined,
+  target: string): ResearchLane | null | undefined {
+  if (secret === undefined || account === undefined) return undefined;
+  const plain: VerifiedReceipt[] = [];
+  for (const token of new Set(receipts)) {
+    if (!token.trim().startsWith("rr1~plain_answer~")) continue;
+    const verified = verifyResearchReceipt(token, { secret });
+    if (!verified.ok) {
+      if (verified.reason === "expired") {
+        const stale = verifyResearchReceipt(token, { secret, maxAgeMs: Number.MAX_SAFE_INTEGER });
+        if (stale.ok && stale.kind === "plain_answer" && stale.claims.sfc === "1" &&
+          stale.claims.target === target) return null;
+      }
+      continue; // Unverified tokens cannot establish which question they belong to.
+    }
+    if (verified.kind === "plain_answer") plain.push({
+      kind: verified.kind, claims: verified.claims, issuedAt: verified.issued_at, index: plain.length
+    });
+  }
+  const source = sourceContinuation(plain, account, target);
+  if (source === undefined) return undefined;
+  return RESEARCH_LANES.find((lane) => lane === source?.claims.sfl) ?? null;
+}
+
 type RegisteredPlainAnswer =
   // first: the number manage_research_access gave the first claim, 1 on an account whose claims the menu accounts for
   // (owner answer 413a), as its receipt signs, and 0 otherwise.
-  // health: whether the research target touches health or safety, as its receipt signs it (hq; owner answer 482c).
-  | { status: "registered"; claims: string[]; first: 0 | 1; fullResearchOrder?: number; health?: boolean; plan?: string[] }
+  | { status: "registered"; claims: string[]; first: 0 | 1; receipt: VerifiedReceipt }
   | { status: "no_receipt" | "other_account" | "other_target" | "after_research" };
 
 /**
@@ -7183,7 +7264,8 @@ function registeredPlainAnswer(
   account: string,
   target: string
 ): RegisteredPlainAnswer {
-  const plain = verified.filter(({ kind }) => kind === "plain_answer");
+  // A source read outside AskRigor can leave no research receipt. A revision is never a pre-reading answer.
+  const plain = verified.filter(({ kind, claims }) => kind === "plain_answer" && claims.sfc === undefined);
   if (plain.length === 0) return { status: "no_receipt" };
   const own = plain.filter(({ claims }) => text(claims.acct) === account);
   if (own.length === 0) return { status: "other_account" };
@@ -7197,10 +7279,7 @@ function registeredPlainAnswer(
     .sort((left, right) => receiptOrder(left) - receiptOrder(right) || left.index - right.index)
     .at(-1);
   return latest === undefined ? { status: "after_research" } : { status: "registered",
-    claims: list(latest.claims.claims), first: text(latest.claims.first) === "1" ? 1 : 0,
-    ...(latest.claims.plan === undefined ? {} : { plan: list(latest.claims.plan) }),
-    ...(latest.claims.fr !== "1" ? {} : { fullResearchOrder: receiptOrder(latest) }),
-    ...(latest.claims.hq === "1" ? { health: true } : latest.claims.hq === "0" ? { health: false } : {}) };
+    claims: list(latest.claims.claims), first: text(latest.claims.first) === "1" ? 1 : 0, receipt: latest };
 }
 
 /**
@@ -7327,8 +7406,8 @@ export function plainAnswerClaimDigest(claim: string): string {
  * Compared as quotes are, so exact and the same in any language.
  */
 export function sentencesOf(text: string): (claim: string) => boolean {
-  const blocks = displayedProse(text).map((block) => caveatText(linkTargets(block)));
-  return (claim) => statesCaveat(blocks, claim);
+  let blocks: string[] | undefined;
+  return (claim) => statesCaveat(blocks ??= displayedProse(text).map((block) => caveatText(linkTargets(block))), claim);
 }
 
 /**
@@ -7431,43 +7510,8 @@ function plainAnswerNote(compared: readonly ComparedClaim[], draft: string, clos
 /** No work of the kinds a findings card counts, for a point whose note names only other readings (owner answer 416a). */
 const NO_VERIFIED_WORK: VerifiedWork = { studies: 0, videos: 0, absences: 0, corrections: 0 };
 
-// Bounded and closed to brackets and parentheses, so a long draft is read in linear time.
-const MARKDOWN_LINK = /\[[^[\]\n]{0,500}\]\(([^\s()[\]]{1,2048})\)/gu;
-// The same link, by its text.
-const MARKDOWN_LINK_TEXT = /\[([^[\]\n]{0,500})\]\([^\s()[\]]{1,2048}\)/gu;
-
 /** A caveat as the check compares it: a link by its target, so its text may change. */
 const caveatForm = (caveat: string): string => caveatText(caveat.replace(MARKDOWN_LINK, "$1"));
-
-// Quotation marks a quote may come wrapped in, in any script's style.
-const QUOTE_MARK = /["'\p{Pi}\p{Pf}]/u;
-const SENTENCE_MARK = /\p{STerm}/u;
-
-/**
- * A quote as the answer check compares it: as a caveat is, without the
- * quotation marks around it or its closing sentence mark. It is read from
- * each end, so its length bounds the work.
- */
-function quoteForm(quote: string, fold: (text: string) => string = caveatText): string {
-  const text = fold(quote);
-  let start = 0;
-  let end = text.length;
-  while (start < end && QUOTE_MARK.test(text.charAt(start))) start += 1;
-  while (end > start && (QUOTE_MARK.test(text.charAt(end - 1)) || SENTENCE_MARK.test(text.charAt(end - 1)) ||
-    text.charAt(end - 1) === " ")) end -= 1;
-  return text.slice(start, end).trim();
-}
-
-/** A quote's two forms as the answer check compares them: each link by its target, and by its text. */
-function quoteForms(quote: string): [string, string] {
-  return [quoteForm(quote.replace(MARKDOWN_LINK, "$1")), quoteForm(quote.replace(MARKDOWN_LINK_TEXT, "$1"))];
-}
-
-/** Whether two declared quotes are one sentence, compared as the answer check compares a quote: by link target or text. */
-export function sameQuote(left: string, right: string): boolean {
-  const [ours, theirs] = [quoteForms(left), quoteForms(right)];
-  return ours.some((form, index) => /[\p{L}\p{N}]/u.test(form) && form === theirs[index]);
-}
 
 /** The pages a text links to, compared as two links to one page are. */
 const linksIn = (text: string): Set<string> =>
@@ -7484,22 +7528,6 @@ function keySourceName(source: { id: string; answer_marker?: string | undefined 
   return label === undefined || label.toLowerCase() === source.id.toLowerCase()
     ? rule`${source.id}`
     : rule`"${label}" (${source.id})`;
-}
-
-function caveatText(text: string): string {
-  return casedCaveatText(text).toLowerCase();
-}
-
-/** caveatText with case kept, for a term written in capitals. */
-function casedCaveatText(text: string): string {
-  return text
-    .normalize("NFC")
-    .replace(/[\u2018\u2019\u02BC]/gu, "'")
-    .replace(/[\u201C\u201D]/gu, "\"")
-    .replace(/[\u2013\u2014]/gu, "-")
-    .replace(/[*_`]/gu, "")
-    .replace(/\s+/gu, " ")
-    .trim();
 }
 
 /**

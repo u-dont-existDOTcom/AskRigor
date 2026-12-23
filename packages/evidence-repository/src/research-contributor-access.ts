@@ -200,6 +200,14 @@ export type ResearchContributionProposalKind =
   | "SOURCE_ANALYSIS"
   | "TOPIC_LINK";
 
+/** A separate account choice from how often research stops to ask a question. */
+export const RESEARCH_PRIVACY_LEVELS = ["minimal", "balanced", "personalized"] as const;
+export type ResearchPrivacy = typeof RESEARCH_PRIVACY_LEVELS[number];
+
+function isResearchPrivacy(level: unknown): level is ResearchPrivacy {
+  return RESEARCH_PRIVACY_LEVELS.some((choice) => choice === level);
+}
+
 /**
  * The research style an account sets once, for every research it runs (owner answer 279a, 9 November 2026, from the
  * owner's report AskRigor#434). style is how often the AI stops to ask the person: guided asks at the framing and before
@@ -442,6 +450,9 @@ export interface ResearchContributorAccessStore {
   setKeepFailedSearches(accountKey: string, enabled: boolean): Promise<boolean>;
   fullCallLogPreference?(accountKey: string): Promise<{ enabled?: boolean } | null>;
   setKeepFullCallLog?(accountKey: string, enabled: boolean): Promise<boolean>;
+  /** The saved sharing choice for an active row only. An unavailable store never implies consent. */
+  storedResearchPrivacy?(accountKey: string): Promise<ResearchPrivacy | undefined>;
+  setResearchPrivacy?(accountKey: string, level: ResearchPrivacy): Promise<boolean>;
   /**
    * Changes only the parts of the account's research style the change names, in one write, and returns the style as
    * stored after it; undefined when the account has no row (the review of 12 Nov 2026: two chats each changing one
@@ -915,6 +926,28 @@ export class ResearchContributorAccessService {
     return this.store.setKeepFullCallLog?.(accountKey, enabled) ?? Promise.resolve(false);
   }
 
+  /** Only a stored level is shown on the account page. An unavailable read has no default. */
+  async storedResearchPrivacy(accountKey: string): Promise<ResearchPrivacy | undefined> {
+    const level = await this.store.storedResearchPrivacy?.(accountKeyChecked(accountKey));
+    return isResearchPrivacy(level) ? level : undefined;
+  }
+
+  async setResearchPrivacy(accountKey: string, level: ResearchPrivacy): Promise<boolean> {
+    if (!isResearchPrivacy(level)) return false;
+    return this.store.setResearchPrivacy?.(accountKeyChecked(accountKey), level) ?? false;
+  }
+
+  /** An additional privacy check only. Eligibility for the planner is decided separately. */
+  async sourceGlossaryPreference(accountKey: string): Promise<boolean> {
+    try {
+      await this.activeAccountByKey(accountKey);
+      const level = await this.storedResearchPrivacy(accountKey);
+      return level === "balanced" || level === "personalized";
+    } catch {
+      return false;
+    }
+  }
+
   async setFindingsSave(subject: string, enabled: boolean): Promise<boolean> {
     if (enabled) await this.requireActive(subject);
     else await this.enrolledAccount(subject);
@@ -1109,6 +1142,18 @@ implements ResearchContributorAccessStore {
   }
 
   private readonly fullCallLogPreferences = new Map<string, boolean>();
+  private readonly researchPrivacy = new Map<string, ResearchPrivacy>();
+
+  async storedResearchPrivacy(accountKey: string): Promise<ResearchPrivacy | undefined> {
+    if (this.accounts.get(accountKey)?.status !== "ACTIVE") return undefined;
+    return this.researchPrivacy.get(accountKey) ?? "balanced";
+  }
+
+  async setResearchPrivacy(accountKey: string, level: ResearchPrivacy): Promise<boolean> {
+    if (!isResearchPrivacy(level) || this.accounts.get(accountKey)?.status !== "ACTIVE") return false;
+    this.researchPrivacy.set(accountKey, level);
+    return true;
+  }
 
   async fullCallLogPreference(accountKey: string): Promise<{ enabled?: boolean } | null> {
     return this.accounts.get(accountKey)?.status !== "ACTIVE" ? null : { enabled: this.fullCallLogPreferences.get(accountKey) };
@@ -1329,6 +1374,23 @@ implements ResearchContributorAccessStore {
 
   fullCallLogStore(): PostgresResearchFullCallLogStore {
     return new PostgresResearchFullCallLogStore(this.pool, this.schema);
+  }
+
+  // Account saves and revocations leave this choice alone. A new row takes the default in migration 0063.
+  async storedResearchPrivacy(accountKey: string): Promise<ResearchPrivacy | undefined> {
+    const result = await this.reads.query<{ research_privacy: unknown }>(
+      `SELECT research_privacy FROM ${this.schema}.research_use_accounts
+        WHERE account_key = $1 AND status = 'ACTIVE'`, [accountKey]);
+    const level = result.rows[0]?.research_privacy;
+    return isResearchPrivacy(level) ? level : undefined;
+  }
+
+  async setResearchPrivacy(accountKey: string, level: ResearchPrivacy): Promise<boolean> {
+    if (!isResearchPrivacy(level)) return false;
+    const result = await this.pool.query(
+      `UPDATE ${this.schema}.research_use_accounts SET research_privacy = $2
+        WHERE account_key = $1 AND status = 'ACTIVE'`, [accountKey, level]);
+    return result.rowCount === 1;
   }
 
   async fullCallLogPreference(accountKey: string): Promise<{ enabled?: boolean } | null> {

@@ -453,11 +453,11 @@ export function atlasFeatureRows(account: AtlasResearchAccount, server: AtlasSer
               ? `Paused until ${new Date(account.plannerPausedUntil).toISOString().slice(11, 16)} UTC for a test round, ` +
                 "which compares research with and without it: until then your AI plans the research itself, as when " +
                 "it is off. It turns back on by itself."
-            : "Your account is one of the owner's dev accounts: right after your AI's quick answer, Claude, " +
-              "Anthropic's AI, looks up what your question is about with up to two web searches, then names the " +
-              "one question to put to you before the research, or none, and the research tasks. Your question as " +
-              "you wrote it, your AI's quick answer and the search words go to Anthropic for this; AskRigor keeps " +
-              "none of them.",
+            : "On this development account, AskRigor sends your question, your AI's interpretation, quick answer and claims to Anthropic. " +
+              "Claude can use up to two web searches to plan the research and suggest a question for you. " +
+              "After your AI reads a source, the glossary setting on this page under Research privacy controls whether Claude also receives " +
+              "technical terms and definitions. AskRigor can keep the plan in memory for up to an hour. " +
+              "Your research record and full call log have separate settings.",
       whoPays: "AskRigor's owner, from their monthly Claude API credits.",
       limit: server.researchPlanner.on && server.researchPlanner.dailyCapUsd !== null &&
           server.researchPlanner.accountDailyCalls !== null

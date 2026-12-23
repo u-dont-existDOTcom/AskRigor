@@ -307,19 +307,21 @@ export interface PageFrame {
   current?: "home" | "changes" | "account" | "private" | "findings" | "health" | "topics" | "map" | "search" | "research-requests";
   reader?: AtlasPageReader;
   noReferrer?: boolean;
+  referrerPolicy?: "same-origin" | "no-referrer";
   body: SafeHtml;
 }
 
 export function page(frame: PageFrame): string {
   const current = (name: PageFrame["current"]) => frame.current === name ? html` aria-current="page"` : "";
   const reader = frame.reader;
+  const referrer = frame.noReferrer ? "no-referrer" : frame.referrerPolicy;
   return html`<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="${frame.description}">
-${frame.noReferrer ? html`<meta name="referrer" content="no-referrer">` : ""}
+${referrer ? html`<meta name="referrer" content="${referrer}">` : ""}
 ${frame.noindex ? html`<meta name="robots" content="noindex">` : ""}
 <title>${frame.title}</title>
 ${frame.path === null ? "" : html`<link rel="canonical" href="${CANONICAL_ORIGIN}${frame.path}">
@@ -374,7 +376,7 @@ const shortened = (text: string, length: number) =>
 
 /** Queries may themselves name a forbidden card or host. Numeric entities show the exact escaped text without
  * confusing the stored-content guard with user input. No input ever becomes markup, a source URL or a log entry. */
-const queryText = (text: string) => new SafeHtml(Array.from(text,
+export const queryText = (text: string) => new SafeHtml(Array.from(text,
   (character) => `&#${character.codePointAt(0)!};`).join(""));
 const queryParameter = (text: string) => Array.from(new TextEncoder().encode(text),
   (byte) => `%${byte.toString(16).padStart(2, "0")}`).join("");
@@ -1613,6 +1615,7 @@ export interface AtlasAccountView {
   features?: AtlasAccountFeatures | null;
   failedSearches?: { enabled: boolean; csrf: string };
   fullCallLog?: { enabled: boolean; csrf: string };
+  researchPrivacy?: SafeHtml;
   researchRecord?: SafeHtml;
   forgetRecord?: { summary: string; snapshot: string; csrf: string };
 }
@@ -1678,9 +1681,10 @@ from your account, never your email address. Votes are shown only as totals; com
 of which pages you read. See the <a href="${CANONICAL_ORIGIN}/privacy">privacy page</a>.</p>
 <p>You can withdraw votes and delete comments on your votes and comments page, or delete them all, with your reports,
 using the form below.</p>
+${view.researchPrivacy}
 ${view.failedSearches === undefined ? "" : html`<form method="post" action="/atlas/account/keep-failed-searches">
 ${hiddenFields(view.failedSearches.csrf, ACCOUNT_PATH)}
-<h2 id="keep-failed-searches">Research privacy</h2>
+<h2 id="keep-failed-searches">Failed searches</h2>
 <p>Allow AskRigor to keep search words from failed calls for up to 30 days to diagnose faults. Search words can include health details.</p>
 <label for="keep-failed-searches-choice">Keep my failed searches</label>
 <select name="keep" id="keep-failed-searches-choice">
@@ -2111,6 +2115,10 @@ input[type="text"], input:not([type]), textarea {
   color: var(--text);
   font: inherit;
 }
+#privacy-level { width: 100%; min-height: 2.75rem; margin: 0; accent-color: var(--accent); cursor: pointer; }
+#privacy-labels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.25rem; font-size: 0.9rem; }
+#privacy-labels span:nth-child(2) { text-align: center; }
+#privacy-labels span:last-child { text-align: right; }
 .name-form input { width: auto; flex: 1 1 12rem; }
 .account .forget-form { flex-basis: 100%; margin-top: 0.75rem; }
 .account .account-link { flex-basis: 100%; margin: 0; }

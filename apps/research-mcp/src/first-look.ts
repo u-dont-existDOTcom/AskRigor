@@ -173,20 +173,22 @@ export const FIRST_LOOK_STEP_6 = "6. One line: they can say \"research it now\" 
   "reading without their answers.";
 export const FIRST_LOOK_END = "Then end your turn.";
 /** Text B, after the answers: the reply under its own line, then a registration for the narrowed general question. */
-export const FIRST_LOOK_AFTER_ANSWERS = "When they answer, in full or in part, don't ask again what they left out. " +
+const ANSWER_FOLLOW_UP = "When they answer, in full or in part, don't ask again what they left out. " +
   "Reply first, under the line \"Still before any research: not checked yet.\": what their answers changed and why; " +
   "the main suspicion and why; the other possibilities with what speaks for and against each; what would tell them " +
-  "apart; the test to ask about; how urgent it is; a short paragraph to hand to a doctor. Then, if research could " +
+  "apart; the test to ask about; how urgent it is; a short paragraph to hand to a doctor. ";
+export const FIRST_LOOK_AFTER_ANSWERS = ANSWER_FOLLOW_UP + "Then, if research could " +
   "change that reply, register the plain answer again: the research target is the narrowed question in general " +
   "terms, with nothing that identifies them; later_inputs.asked holds all their messages in order, the newest " +
   "included; and follow that result. If they say to research it now, register the same way and research the " +
   "likeliest reading, danger signs first in the answer.";
 /** Text B's next_step, for an app that hands its model only the structured content. */
-export const FIRST_LOOK_NEXT_STEP = "First look only this turn, in the person's language: the opening line " +
+const FIRST_LOOK_NOW = "First look only this turn, in the person's language: the opening line " +
   `'${FIRST_LOOK_LINE}', research_plan.danger_signs and your own, three lists of possibilities, what to do now, ` +
   "research_plan.questions, the 'research it now' line. No other call, no web search, no finalize_research. End your " +
   "turn. When they answer: reply first under 'Still before any research: not checked yet.' (what changed, the main " +
-  "suspicion, the test to ask about, how urgent it is); then, if research could change that, register the plain answer " +
+  "suspicion, the test to ask about, how urgent it is); ";
+export const FIRST_LOOK_NEXT_STEP = FIRST_LOOK_NOW + "then, if research could change that, register the plain answer " +
   "again for the narrowed question in general terms, with all their messages in later_inputs.asked.";
 
 /** Text B-urgent's first two sentences, which its next_step carries too. */
@@ -217,7 +219,10 @@ export function questionsList(questions: readonly FirstLookQuestion[]): string {
 }
 
 /** Text B, with the call's draft and the receipt kept for a later research. */
-export function firstLookGuidance(draft: FirstLookDraft, receipt: string): string {
+export function firstLookNextStep(resume?: string): string {
+  return resume ? FIRST_LOOK_NOW + "if research could help or they ask for it, " + resume : FIRST_LOOK_NEXT_STEP;
+}
+export function firstLookGuidance(draft: FirstLookDraft, receipt: string, resume?: string): string {
   return [
     FIRST_LOOK_OPENING,
     FIRST_LOOK_STEP_1,
@@ -227,7 +232,8 @@ export function firstLookGuidance(draft: FirstLookDraft, receipt: string): strin
     `${FIRST_LOOK_STEP_5} ${questionsList(draft.questions)}.`,
     FIRST_LOOK_STEP_6,
     FIRST_LOOK_END,
-    FIRST_LOOK_AFTER_ANSWERS,
+    resume ? ANSWER_FOLLOW_UP + "If research could help or they ask for it, " + resume +
+      " Research the likeliest reading, danger signs first in the answer." : FIRST_LOOK_AFTER_ANSWERS,
     `Danger signs from the planning call: ${dangerSignsList(draft.dangerSigns)}. Pages it returned: ` +
       `${draft.sources.length === 0 ? "none" : draft.sources.join(" ")}.`,
     `research_receipt: ${receipt} Keep it only for that later research.`,
@@ -235,8 +241,8 @@ export function firstLookGuidance(draft: FirstLookDraft, receipt: string): strin
 }
 
 /** Text B-urgent, with the call's signs. */
-export function firstLookUrgentGuidance(draft: FirstLookDraft): string {
-  return `${FIRST_LOOK_URGENT_OPENING} ${dangerSignsList(draft.dangerSigns)}. ${FIRST_LOOK_URGENT_LATER}`;
+export function firstLookUrgentGuidance(draft: FirstLookDraft, resume?: string): string {
+  return `${FIRST_LOOK_URGENT_OPENING} ${dangerSignsList(draft.dangerSigns)}. ${resume ? "If they later ask for research, " + resume : FIRST_LOOK_URGENT_LATER}`;
 }
 
 // inspect (text D) -----------------------------------------------------------------------------------------------------

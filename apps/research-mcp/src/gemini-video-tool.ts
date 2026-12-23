@@ -32,6 +32,7 @@ import {
 } from "./gemini-video-continuation.js";
 import { bracketWords, SOURCE_RESULT_WHEN, sourceResultNote } from "./source-reading.js";
 import { successfulToolResult } from "./tool-result.js";
+import { VIDEO_ATTRIBUTION, videoAdvice } from "./source-attribution.js";
 import { VIDEO_CLAIM_ID, videoClaimId } from "./claim-coverage.js";
 
 /**
@@ -163,7 +164,9 @@ export const VIDEO_EMPTY_REASONS = ["no_speech", "no_claims_listed"] as const;
 export const extractYoutubeVideoClaimsOutputSchema = publishedVideoClaimsOutputSchema.extend({
   // Server fix 8: an empty whole-video reading is "empty", never "complete" (C2).
   status: z.enum(["pending", "complete", "empty"]),
-  claims: z.array(publishedVideoClaimSchema.extend({ id: z.string().regex(VIDEO_CLAIM_ID) })).optional(),
+  claims: z.array(publishedVideoClaimSchema.extend({
+    id: z.string().regex(VIDEO_CLAIM_ID), position: geminiVideoClaimsReportSchema.shape.claims.element.shape.position,
+  })).optional(),
   sponsorships: z.array(geminiVideoRelationshipSchema.extend({ link: z.string().optional() })).optional(),
   caveats: z.array(geminiVideoCaveatSchema.extend({ link: z.string(), time_outside_video: z.literal(true).optional() })).optional(),
   // Server fix 8: how much of the video a finished reading covers: the whole video, or one moment's window (C3).
@@ -195,7 +198,7 @@ export interface VideoClaimsToolOutcome {
   result: CallToolResult;
   /** empty: why a whole-video reading listed nothing (server fix 8, C2); n stays 0. */
   receipt?: { video: string; mode: "claims" | "moment"; n: number; claim_domain?: "other";
-    empty?: typeof VIDEO_EMPTY_REASONS[number] };
+    empty?: typeof VIDEO_EMPTY_REASONS[number]; advice?: string[] };
   // AskRigor#359: a call that ended without reading a video whose ID it had, with its refusal's code, so the final
   // check can tell a video that was read from one whose title and description were all the answer had.
   unread?: { video: string; code: string };
@@ -480,7 +483,7 @@ function completedResult(
         coverage: "whole_video",
         ...(empty === undefined ? {} : { empty_reason: empty, ...(empty === "no_speech" ? { speech: "none" } : {}) }),
         ...claimsFields(report.claims, videoId, duration, pass.request.mode === "claims" ? pass.request.claim_domain : undefined),
-        source_note: SOURCE_NOTE
+        source_note: empty === undefined ? SOURCE_NOTE + " " + VIDEO_ATTRIBUTION : SOURCE_NOTE
       })
     : extractYoutubeVideoClaimsOutputSchema.parse({
         status: "complete",
@@ -505,14 +508,14 @@ function completedResult(
           : `Gemini listed ${claims} health claim(s) in the video`) +
           (output.more_claims_not_listed === true ? ", and the video makes more it did not list" : "") +
           ". These are what the video says, as Gemini heard it: check each material claim with the other tools, " +
-          "and give each one's quote with its link." + claimCoverageGuidance(videoId, claims, output.claim_domain) + (broad ? "" : " " + VIDEO_OTHER_DOMAIN_GUIDANCE) +
+          "and give each one's quote with its link. " + VIDEO_ATTRIBUTION + claimCoverageGuidance(videoId, claims, output.claim_domain) + (broad ? "" : " " + VIDEO_OTHER_DOMAIN_GUIDANCE) +
           // W55 point 3 (owner answer 493): a whole-video reading's one sentence, its bracket's words; a moment's
           // reading is part of the video only, so it gives none.
           ` ${sourceResultNote(SOURCE_RESULT_WHEN.video, bracketWords("video_read"))}`,
       output
     ),
     receipt: { video: videoId, mode: report.mode, n: claims, ...(broad ? { claim_domain: "other" as const } : {}),
-      ...(empty === undefined ? {} : { empty }) }
+      ...videoAdvice(output.claims ?? []), ...(empty === undefined ? {} : { empty }) }
   };
 }
 
@@ -609,6 +612,7 @@ function claimsFields(report: GeminiVideoClaimsReport, videoId: string, duration
         speaker: claim.speaker,
         quote: claim.quote,
         claim: claim.claim,
+        ...(claim.position === undefined ? {} : { position: claim.position }),
         evidence: claim.evidence,
         evidence_detail: claim.evidence_detail,
         specifics: claim.specifics,

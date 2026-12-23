@@ -75,13 +75,22 @@ describe("Gemini video reading request", () => {
     expect(JSON.stringify(other)).toBe(JSON.stringify(request).replaceAll(VIDEO, "abcdefghijk"));
   });
 
-  it("keeps the health prompt byte-for-byte, and changes only the fixed text for other topics", () => {
+  it("pins the source-aware prompt and changes only the fixed text for other topics", () => {
     const health = buildGeminiVideoRequest({ mode: "claims", video_id: VIDEO });
     const other = buildGeminiVideoRequest({ mode: "claims", video_id: VIDEO, claim_domain: "other" });
     const prompt = (request: typeof health) => (request.input as Array<{ text?: string }>)[1]!.text!;
     expect(createHash("sha256").update(prompt(health)).digest("hex"))
-      .toBe("96d7381039b25143ce126a1bfa598f584d44f364d8038fd24696b8a6fadc5d69");
+      .toBe("d6a388ee221f96920ad261f326a572bceacb30ff047201734e6b9c109f566536");
     expect(prompt(other)).toContain("each factual or evaluative claim the speaker makes, with its time");
+    for (const request of [health, other]) {
+      expect(prompt(request)).toContain("Check later qualifications and corrections");
+      expect(prompt(request)).toContain("separate rows with their own times and quotes");
+      expect(prompt(request)).toContain("Never infer advice");
+      const schema = (request.response_format as { schema: any }).schema;
+      expect(schema.properties.claims.items.required).toContain("position");
+      expect(schema.properties.claims.items.properties.position.enum)
+        .toEqual(["recommends", "advises_against", "reports_only", "unclear"]);
+    }
     expect(prompt(other)).toContain("List at most 40 claims");
     expect(prompt(other)).not.toContain("health");
     const comparison = structuredClone(other);

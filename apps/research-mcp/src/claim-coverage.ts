@@ -49,7 +49,12 @@ interface ClaimsReceipt {
  * its latest reading listed (by the receipt's millisecond sequence, then its issue time). Exact: receipts only.
  */
 export function extractedClaimIds(receipts: readonly ClaimsReceipt[]): string[] {
-  const latest = new Map<string, { order: number; at: string; n: number }>();
+  return [...extractedClaimSupport(receipts).keys()];
+}
+
+/** Keep claim coverage and advice tied to exactly the same reading, including empty and legacy replacements. */
+export function extractedClaimSupport(receipts: readonly ClaimsReceipt[]): Map<string, string | undefined> {
+  const latest = new Map<string, { order: number; at: string; n: number; advice: unknown }>();
   for (const { kind, claims, issuedAt } of receipts) {
     if (kind !== "youtube_video_claims" || claims.mode !== "claims" || typeof claims.video !== "string") continue;
     const n = Number(claims.n);
@@ -60,10 +65,17 @@ export function extractedClaimIds(receipts: readonly ClaimsReceipt[]): string[] 
     const list = claimListId(claims.video, claims.claim_domain === "other" ? "other" : undefined);
     const prior = latest.get(list);
     if (prior === undefined || order > prior.order || (order === prior.order && at > prior.at)) {
-      latest.set(list, { order, at, n });
+      latest.set(list, { order, at, n, advice: claims.advice });
     }
   }
-  return [...latest].flatMap(([list, { n }]) => Array.from({ length: n }, (_, index) => `${list}#${index + 1}`));
+  const result = new Map<string, string | undefined>();
+  for (const [list, { n, advice }] of latest) {
+    for (let index = 0; index < n; index++) {
+      const key = Array.isArray(advice) && advice.length === n ? advice[index] : undefined;
+      result.set(`${list}#${index + 1}`, typeof key === "string" ? key : undefined);
+    }
+  }
+  return result;
 }
 
 const SHOWN = 12;

@@ -13,7 +13,8 @@ const root = new URL("../", import.meta.url);
 const RUNTIME_ONLY_FIELDS_OUTSIDE_REPORTS = new Set(["table_facts", "table_figures", "study_checks"]);
 const SOURCES_OUTSIDE_REPORTS = new Set(["publisher-table-facts.ts", "publisher-table-requests.ts", "publisher-table-index.ts",
   "publisher-table-numbers.ts", "publisher-table-statistics.ts", "table-facts-delivery.ts",
-  "study-checks.ts", "study-check-literal.ts", "study-check-math.ts"]);
+  // Per-question planner slot state is never a final-check report code.
+  "source-continuation.ts", "study-checks.ts", "study-check-literal.ts", "study-check-math.ts"]);
 /** Extract only structural declarations: JSON Schema enums/consts, z.enum/z.literal, literal unions and named code arrays. */
 export async function checkReportVocabulary(): Promise<{ tools: string[]; codes: string[] }> {
   const inventory = JSON.parse(await readFile(new URL("docs/tool-inventory-v0.1.0.json", root), "utf8"));
