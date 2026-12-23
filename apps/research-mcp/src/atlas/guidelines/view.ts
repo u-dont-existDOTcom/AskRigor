@@ -237,7 +237,9 @@ function checks(e: GuidelineEntry, result: Result): Check[] {
   const personal = e.people.flatMap(p => p.ties.filter(t => money(t) === "yes"));
   const studies = e.people.flatMap(p => p.ties.filter(t => t.kind === "study" && tieLevel(t) === "direct"));
   const c = e.coverage;
-  const first = personal.find(t => !dateAssumptionApplies(t)) ?? personal[0];
+  // Prefer a dated ordinary personal payment: the check does not need an ownership extension or a relatedness judgment.
+  const first = personal.find(t => t.kind === "personal" && !dateAssumptionApplies(t)) ??
+    personal.find(t => !dateAssumptionApplies(t)) ?? personal[0];
   const moneyReason = result.industry === "Yes" ? (first && dateAssumptionApplies(first) ?
     `The records identify ${first?.kind === "ownership" ? "a personal ownership interest in" : "at least one personal payment from"} ${end(first?.payer ?? "a health company")} Its dates were not published; it is assumed to fall within the reporting years.` :
     `The records identify ${first?.kind === "ownership" ? "a personal ownership interest in" : "at least one personal payment in those years from"} ${end(first?.payer ?? "a health company")}`)

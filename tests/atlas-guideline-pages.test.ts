@@ -947,12 +947,12 @@ describe("the words and payment lists readers see", () => {
   it.each([
     ["ash-aml-treatment-duration-2026", "BMS/Celgene"],
     ["ash-covid-critical-anticoagulation-2025", "PFIZER INC"],
-    ["nice-pneumonia-early-discharge-2025", "Unnamed consultancy specialising in commercialisation and marketing of innovative medical devices"],
+    ["nice-pneumonia-early-discharge-2025", "Syner-med"],
   ])("attributes a found payment to the checked records for %s", (slug, payer) => {
     const e = readGuidelines().find(e => e.slug === slug)!;
     for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
       const check = page.match(/<li><strong>Not true<\/strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report\.<\/em> ([^<]+)/u);
-      expect(check?.[1]).toContain(slug === "nice-pneumonia-early-discharge-2025" ? `The records identify a personal ownership interest in ${payer}.` : `The records identify at least one personal payment in those years from ${payer}.`);
+      expect(check?.[1]).toContain(`The records identify at least one personal payment in those years from ${payer}.`);
       expect(page).not.toContain("At least one member received a personal payment in those years");
     }
   });
@@ -1245,4 +1245,15 @@ it("requires and displays cited identity matches for all externally attributed m
     expect(page).toContain("Record under the same name; not attributed to the panel member.");
     expect(page).not.toContain("A name-only record.");
   }
+});
+
+it("chooses a dated ordinary personal payment before an earlier ownership link or assumed date", () => {
+  const e = fixture();
+  e.people[0]!.ties = [
+    { ...payment, kind: "ownership", payer: "Invented ownership", ownership: { healthCompany: "yes", personalStake: "yes", relationship: "different", publicRecord: { text: "Declared ownership", refs: ["record"] } } },
+    { ...payment, payer: "Invented assumed date", inPeriod: "unknown", declarationTiming: { undated: true, window: "unknown" } },
+    { ...payment, payer: "Invented dated payment", inField: "unknown" },
+  ];
+  for (const page of [renderMarkdown(e), renderGuideline(e, day, false)])
+    expect(page).toContain("The records identify at least one personal payment in those years from Invented dated payment.");
 });
