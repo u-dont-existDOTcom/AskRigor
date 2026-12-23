@@ -15,7 +15,7 @@ const venice = () => ({ data: { accessPermitted: false, balances: { USD: 0, DIEM
   nextEpochBegins: reset, apiTier: { id: token }, extra: token } });
 const json = (payload: unknown, status = 200) => new Response(JSON.stringify(payload),
   { status, headers: { "content-type": "application/json; charset=utf-8" } });
-const fake = (payload: unknown, status = 200) => vi.fn(async () => json(payload, status));
+const fake = (payload: unknown, status = 200) => vi.fn(async (_url: string, _init: RequestInit) => json(payload, status));
 const options = (fetcher: ReturnType<typeof fake>) => ({ read: true, env, fetcher });
 
 describe("credential-local provider read", () => {
@@ -52,7 +52,7 @@ describe("credential-local provider read", () => {
     const good = await readProviderCredits("openalex", options(fake({ ...openalex(), api_key: "syn...INT" })));
     expect(good.status).toBe("observed");
     expect(JSON.stringify(good)).not.toContain("syn...INT");
-    for (const api_key of [secondToken, "bad...INT", "syn...bad", "...", "syn..."]) {
+    for (const api_key of [secondToken, "bad...INT", "syn...bad", "...", "syn...", "syn...INT...junk", "...INT", "s...INT", "syn...T", token + "..." + token]) {
       const r = await readProviderCredits("openalex", options(fake({ ...openalex(), api_key })));
       expect(r).toMatchObject({ status: "unknown", values: null });
       expect(JSON.stringify(r)).not.toContain(api_key);
@@ -146,20 +146,81 @@ describe("credential-local provider read", () => {
     expect(await readProviderCredits("venice", options(fake({ data: { balances: { USD: 0, DIEM: null } } }))))
       .toMatchObject({ status: "partial", values: { balanceUsd: 0, balanceDiem: null, accessPermitted: null, nextEpochBegins: null } });
   });
-  it("keeps failures unknown, without retry or response/error detail", async () => {
+  it.each([
+    ["openalex", token],
+    ["venice", secondToken],
+  ])("keeps every %s HTTP failure unknown and excludes the sent key", async (provider, sentKey) => {
     for (const status of [401, 403, 429, 503, 302]) {
-      const fetcher = fake({ error: token }, status);
-      const result = await readProviderCredits("venice", options(fetcher));
+      const fetcher = fake({ error: sentKey }, status);
+      const result = await readProviderCredits(provider, options(fetcher));
       expect(result).toMatchObject({ status: "unknown", reason: status === 401 || status === 403 ? "access_denied" : "provider_unavailable",
         observedAt: null, values: null });
-      expect(JSON.stringify(result)).not.toContain(token);
       expect(fetcher).toHaveBeenCalledTimes(1);
+      expect(fetcher.mock.calls[0]?.[1]).toMatchObject({ headers: { Authorization: "Bearer " + sentKey } });
+      expect(JSON.stringify(result)).not.toContain(sentKey);
     }
-    const fetcher = vi.fn(async () => { throw new Error(token); });
-    const result = await readProviderCredits("openalex", { read: true, env, fetcher });
+    const fetcher = vi.fn(async () => { throw new Error(sentKey); });
+    const result = await readProviderCredits(provider, { read: true, env, fetcher });
     expect(result).toMatchObject({ status: "unknown", reason: "read_failed" });
-    expect(JSON.stringify(result)).not.toContain(token);
+    expect(JSON.stringify(result)).not.toContain(sentKey);
     expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+  it.each([
+    ["openalex", token, { ...openalex(), rate_limit: { extra: token } }],
+    ["venice", secondToken, { data: { extra: secondToken, balances: { internal: secondToken } } }],
+  ] as const)("refuses an all-null %s projection without a time of observation", async (provider, sentKey, payload) => {
+    const result = await readProviderCredits(provider, options(fake(payload)));
+    expect(result).toMatchObject({ status: "unknown", reason: "unrecognized_response", observedAt: null, values: null });
+    expect(JSON.stringify(result)).not.toContain(sentKey);
+  });
+  it.each([
+    ["openalex", token, '{"api_key":"' + token + '","rate_limit":{"daily_budget_usd":1e400,"daily_used_usd":0e-5}}', { dailyBudgetUsd: null, dailyUsedUsd: 0 }],
+    ["venice", secondToken, '{"data":{"balances":{"USD":1e400,"DIEM":0e-5}}}', { balanceUsd: null, balanceDiem: 0 }],
+  ] as const)("rejects overflow but preserves an exponent-form zero for %s", async (provider, sentKey, body, values) => {
+    const result = await readProviderCredits(provider, { read: true, env,
+      fetcher: async () => new Response(body, { headers: { "content-type": "application/json" } }) });
+    expect(result).toMatchObject({ status: "partial", values });
+    expect(JSON.stringify(result)).not.toContain(sentKey);
+  });
+  it("requests exactly an eight-second abort deadline", async () => {
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    try {
+      for (const [provider, payload] of [["openalex", openalex()], ["venice", venice()]] as const) {
+        timeout.mockClear();
+        const fetcher = fake(payload);
+        expect((await readProviderCredits(provider, options(fetcher))).status).toBe("observed");
+        expect(timeout).toHaveBeenCalledExactlyOnceWith(8_000);
+        expect(fetcher.mock.calls[0]?.[1]).toMatchObject({ signal: timeout.mock.results[0]?.value });
+      }
+    } finally {
+      timeout.mockRestore();
+    }
+  });
+  it.each([
+    ["openalex", token, openalex(), { api_key: token, rate_limit: { daily_budget_usd: 1, extra: token } }],
+    ["venice", secondToken, venice(), { data: { balances: { USD: 0, extra: secondToken } } }],
+  ] as const)("never emits the %s credential in complete, partial, malformed and refused results", async (provider, sentKey, complete, partial) => {
+    for (const [response, status] of [
+      [() => json(complete), "observed"], [() => json(partial), "partial"],
+      [() => new Response("{" + sentKey, { headers: { "content-type": "application/json" } }), "unknown"],
+      [() => new Response(sentKey, { headers: { "content-type": "text/plain" } }), "unknown"],
+      [() => json({ extra: sentKey, huge: "x".repeat(512 * 1024) }), "unknown"],
+      [() => json({ extra: sentKey }), "unknown"],
+    ] as const) {
+      const result = await readProviderCredits(provider, { read: true, env, fetcher: async () => response() });
+      expect(result.status).toBe(status);
+      expect(JSON.stringify(result)).not.toContain(sentKey);
+    }
+    for (const args of [
+      { read: false, env }, { read: true, env: {} },
+      { read: true, env: { ASKRIGOR_CREDIT_READ_OPENALEX_KEY: sentKey + "\n", ASKRIGOR_CREDIT_READ_VENICE_KEY: sentKey + "\n" } },
+    ]) {
+      const fetcher = vi.fn(async () => json(complete));
+      const result = await readProviderCredits(provider, { ...args, fetcher });
+      expect(result.status).toBe("unknown");
+      expect(JSON.stringify(result)).not.toContain(sentKey);
+      expect(fetcher).not.toHaveBeenCalled();
+    }
   });
   it.each([
     ["invalid JSON", () => new Response("{ " + token, { headers: { "content-type": "application/json" } })],
