@@ -72,7 +72,7 @@ type RegistrySearchPassed = (registry: RegistryCount["registry"], query: string)
 const FUNDER_STAKE_UNCLEAR = "The funder of ";
 const NO_INDEPENDENT_STUDY = "No study cited for ";
 const SEARCH_OUTCOME = {
-  found: "The search found a study reported as independent.",
+  found: "The search found a study reported as independent, but it is not among those cited.",
   none_found: "The search found no study shown to be independent.",
   not_searched: "No search for an independent study was done.",
 };
