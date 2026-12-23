@@ -172,7 +172,7 @@ export function readerListRow(e: GuidelineEntry,v:ReaderView) {
 export function readerRecommendation(e: GuidelineEntry, v: ReaderView): Line[] {
   const c = e.readerContext;
   return [
-    line(e.issuer + (c ? " is " + sentence(c.maker.text) : "."), c?.maker.refs ?? e.recommendationRefs),
+    line(e.issuer + (c ? " describes itself as " + sentence(c.maker.text) : "."), c?.maker.refs ?? e.recommendationRefs),
     line(v.advice, c?.advice.refs ?? e.recommendationRefs),
     line(e.issuer+"’s recommendation strength: "+e.strength.replace(/[.]$/u,"")+(c? " — "+sentence(c.strengthMeaning.text):"."), c?.strengthMeaning.refs ?? e.recommendationRefs),
     line(e.issuer+"’s certainty: "+sentence(e.certainty), e.recommendationRefs),

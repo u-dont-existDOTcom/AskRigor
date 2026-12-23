@@ -696,3 +696,11 @@ it("round 4 item 14: schema rejects missing or malformed payer judgments in read
     expect(guidelineSchema.safeParse(copy).success).toBe(false);
   }
 });
+
+it("round 4 item 15: maker self-descriptions are attributed, not endorsed",()=>{
+  for(const e of readGuidelines()){
+    const page=visibleText(renderMarkdown(e));
+    expect(page).toContain(e.issuer+" describes itself as");
+    expect(e.readerContext?.maker.refs.length).toBeGreaterThan(0);
+  }
+});
