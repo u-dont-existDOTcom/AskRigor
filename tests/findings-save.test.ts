@@ -8,6 +8,7 @@ import {
   CONTRIBUTION_EXAMPLES,
   CONTRIBUTION_PRIVACY_BOUNDARY_EXAMPLE,
   InMemoryResearchContributorAccessStore,
+  InMemoryResearchDossierStore,
   PAID_PRIVATE_MAP_ONLY,
   RESEARCH_USE_NOTICE_VERSION,
   ResearchContributorAccessService,
@@ -46,6 +47,7 @@ import {
 import {
   FindingsSaveService,
   findingsThreadKey,
+  type FindingsCardPublisher,
   type FindingsRecord,
   type FindingsSaveContext,
   type UnsavedCardInput,
@@ -141,12 +143,14 @@ const allowAll: LessonAttemptLimiter = {
 
 function service(github = new FakeGitHub(), options: {
   limiter?: LessonAttemptLimiter;
+  publisher?: FindingsCardPublisher;
   secret?: string;
   now?: Date;
 } = {}) {
   return new FindingsSaveService({
     receiptSecret: () => "secret" in options ? options.secret : SECRET,
     limiter: options.limiter ?? allowAll,
+    ...(options.publisher ? { publisher: options.publisher } : {}),
     queue: new GitHubFindingsQueue({
       tokenProvider: { getToken: async () => "findings-token-fixture" },
       fetch: github.fetch,
@@ -1765,6 +1769,42 @@ describe("finalize_research, save_research_findings and the findings library", (
     expect(calls).toEqual([]);
     expect(kept).toEqual([]);
   });
+
+  it.each(["contributor", "owner", "unavailable", "off"] as const)(
+    "routes a standalone card without a paired receipt when automatic permission is %s", async route => {
+      vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
+      const github = new FakeGitHub();
+      const afterSave = vi.fn(async () => {});
+      const now = new Date();
+      const library = service(github, { now, publisher: { accountPublishes: () => true, afterSave } });
+      const publicationConsent = vi.fn(async () => {
+        if (route === "unavailable") throw new Error("synthetic outage");
+        return route === "off" ? { route, epoch: null } as const
+          : { route, epoch: "00000000-0000-4000-8000-000000000010", since: NOW.toISOString() };
+      });
+      const save = connectorTool("save_research_findings", {
+        researchContributorAccessService: await accessService(), findingsLibrary: true, automaticDossiers: true,
+        researchDossiers: Object.assign(new InMemoryResearchDossierStore(), { publicationConsent }),
+        findingsSave: library.save.bind(library),
+      });
+      const input = { findings_card: CARD, user_consent: "yes_to_this_save" };
+      const result = await save({ ...input, finalization_receipt: finalization({}, now) }, "auth0|free");
+      expect(result.structuredContent).toMatchObject({ status: "saved", card_id: "ARF-0042" });
+      expect(publicationConsent).toHaveBeenCalledOnce();
+      const parsed = parseFindingsRecordBody(github.issue(42).body, "card");
+      if (!parsed || parsed === "tampered") throw new Error("missing saved card");
+      if (route === "off") {
+        expect(parsed.metadata.atlas_publish).toBe(true);
+        expect(afterSave).toHaveBeenCalledOnce();
+      } else {
+        expect(parsed.metadata.supervisor_review_required).toBe(true);
+        expect(parsed.metadata.atlas_publish).toBeUndefined();
+        expect(afterSave).not.toHaveBeenCalled();
+      }
+      const paired = await save({ ...input, finalization_receipt: finalization({ da: "paired" }, now) }, "auth0|free");
+      expect(paired.structuredContent).toEqual({ status: "call_saving_off", retryable: false });
+      expect(github.issues).toHaveLength(1);
+    });
 
   // The review of 5 Nov 2026: the marker reached neither the paid flow nor save_research_findings.
   it("offers no save from a marked call, for every account, and its receipt makes save_research_findings refuse it", async () => {
