@@ -158,6 +158,8 @@ import { geminiFinalCheckForAccount } from "./research-trial.js";
 export type McpToolCatalogProfile = "standard" | "gemini";
 
 export interface AskRigorMcpServerOptions {
+  /** Resolved after verified dev-account sign-in; defaults to the legacy delivery. */
+  relevantInstructions?: boolean;
   /** Standard registration with the trial publication, after the HTTP dev check. */
   leanCatalog?: boolean;
   /** The HTTP route resolves account-scoped modes before creating a request's server. */
@@ -998,6 +1000,11 @@ export function createAskRigorHttpServer(
         } else {
           const serverOptions = claudeSurface ? claudeMcpServerOptions(signIn) : mcpServerOptions(profile, signIn);
           if (leanSurface) serverOptions.leanCatalog = true;
+          // switch: relevant-instructions
+          // Request-local: never infer the account from an unverified client header or cached catalog.
+          serverOptions.relevantInstructions = process.env.ASKRIGOR_RELEVANT_INSTRUCTIONS === "dev" &&
+            signIn?.state === "accepted" && researchContributorAccessService !== undefined &&
+            leanAccount(request, researchContributorAccessService);
           // Each stateless Gemini request selects its catalog after bearer verification, including tools/list.
           if (geminiSurface) {
             serverOptions.geminiFinalCheckMode = geminiFinalCheckForRequest(request, researchContributorAccessService)
