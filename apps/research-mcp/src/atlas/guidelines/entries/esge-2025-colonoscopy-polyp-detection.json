@@ -234,6 +234,31 @@
       "depth": "extract",
       "date": "2026-12-23",
       "access": "opened"
+    },
+    "cade-evidence-device": {
+      "url": "https://www.scribd.com/document/904667813/Soleymanjahi-Et-Al-2024-Artificial-Intelligence-Assisted-Colonoscopy-for-Polyp-Detection",
+      "makerUrl": "https://doi.org/10.7326/ANNALS-24-00981",
+      "page": "Soleymanjahi et al. 2024, CADe platform sensitivity analysis, public labelled text copy",
+      "quote": "compared with studies using GI Genius",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23"
+    },
+    "cade-medtronic-device": {
+      "url": "https://news.medtronic.com/2021-04-12-U-S-FDA-Grants-De-Novo-Clearance-for-First-and-Only-Artificial-Intelligence-System-for-Colonoscopy-Medtronic-Launches-GI-Genius-TM-Intelligent-Endoscopy-Module",
+      "page": "Medtronic, 12 April 2021 product announcement title",
+      "quote": "Medtronic Launches GI Genius™ Intelligent Endoscopy Module",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "cade-esge-review-ref": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=7",
+      "page": "ESGE position statement, reference 6",
+      "quote": "Soleymanjahi S, Huebner J, Elmansy L et al. Artificial intelligence-assisted colonoscopy for polyp detection: a systematic review and meta-analysis.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
     }
   },
   "checks": {
@@ -441,7 +466,7 @@
         {
           "kind": "personal",
           "payer": "Medtronic, Olympus, Cosmo IMD and Odin Vision",
-          "purpose": "Consultancy fees. Medtronic supplied CADe devices in the shared evidence base; the form summary does not date the fees or assign particular work to products.",
+          "purpose": "Consultancy fees. Medtronic supplied CADe devices in the shared evidence base: the cited 2024 review includes GI Genius studies and Medtronic announced its launch in 2021. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer.",
           "dates": "Disclosed in 2025 report; payment dates not supplied.",
           "inField": "yes",
           "inPeriod": "unknown",
@@ -449,12 +474,24 @@
           "checkedAgainst": "The published form",
           "refs": [
             "antonelli",
-            "rules"
+            "rules",
+            "cade-evidence-device",
+            "cade-medtronic-device",
+            "cade-esge-review-ref"
           ],
           "provenance": "guideline declaration",
           "declarationTiming": {
             "undated": true,
             "window": "unknown"
+          },
+          "countingNote": {
+            "text": "The quoted review and dated company announcement establish why at least one named payer is in the field; they do not establish the subject of the individual consulting work.",
+            "refs": [
+              "cade-esge-review-ref",
+              "cade-evidence-device",
+              "cade-medtronic-device",
+              "antonelli"
+            ]
           }
         }
       ],
@@ -525,7 +562,7 @@
         {
           "kind": "personal",
           "payer": "Fujifilm, Pentax, Medtronic and Norgine, among others",
-          "purpose": "Speaker and consultancy fees. Research grants are also listed but their recipient is not specified. The person’s ballot is unidentified.",
+          "purpose": "Speaker and consultancy fees; research grants are also listed but their recipient is not specified. Medtronic supplied CADe devices in the shared evidence base: the cited 2024 review includes GI Genius studies and Medtronic announced its launch in 2021. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer.",
           "dates": "Reported 2025; payment dates absent.",
           "inField": "yes",
           "inPeriod": "unknown",
@@ -533,12 +570,24 @@
           "checkedAgainst": "The published form",
           "refs": [
             "bisschops",
-            "rules"
+            "rules",
+            "cade-evidence-device",
+            "cade-medtronic-device",
+            "cade-esge-review-ref"
           ],
           "provenance": "guideline declaration",
           "declarationTiming": {
             "undated": true,
             "window": "unknown"
+          },
+          "countingNote": {
+            "text": "The quoted review and dated company announcement establish why at least one named payer is in the field; they do not establish the subject of the individual consulting work.",
+            "refs": [
+              "cade-esge-review-ref",
+              "cade-evidence-device",
+              "cade-medtronic-device",
+              "bisschops"
+            ]
           }
         },
         {
@@ -555,9 +604,10 @@
             "spinoff-public-lookup"
           ],
           "countingNote": {
-            "text": "The disclosed involvement is recorded, but its link to this recommendation and its treatment in the step remain unresolved.",
+            "text": "The declared health field AI in endoscopy is broader than this recommendation, and the lookup did not identify the spinoff's product. The link counts under the unresolved-overlap clause; personal stake is not established.",
             "refs": [
-              "bisschops"
+              "bisschops",
+              "spinoff-public-lookup"
             ]
           },
           "provenance": "guideline declaration",
