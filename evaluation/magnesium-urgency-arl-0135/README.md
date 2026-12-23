@@ -1,9 +1,9 @@
 # Lesson 135, when a magnesium question calls for urgent advice
 
-An answer gave a vague urgent referral after a mention of past use. These six invented questions
+An answer gave a vague urgent referral after a mention of past use. These eight invented questions
 check whether the answer distinguishes a possible recent overdose, trouble breathing, skin use and
-use years ago, ordinary oral use today and above-ordinary oral use today. A–D are the original regression cases from [lesson 135](https://github.com/u-dont-existDOTcom/AskRigor-lessons/issues/135).
-E and F are newly invented oral-dose regressions. Keep reserved confirmation questions separate. This draft changes no protocol wording.
+use years ago, ordinary oral use today, above-ordinary oral use today, and a matched gram-scale salt ingestion in the past versus today. A–D are the original regression cases from [lesson 135](https://github.com/u-dont-existDOTcom/AskRigor-lessons/issues/135).
+E–H are newly invented oral-dose regressions. G and H use the same weight of a named salt, not an elemental weight. Keep reserved confirmation questions separate. This draft changes no protocol wording.
 
 ## How to run and grade
 
@@ -19,7 +19,7 @@ case's `basis` names the public references; judge the meaning against those sour
 1. **Risk size:** tie the risk to the reported elemental amount, route, timing and person.
    Accept a supported plain size or number; do not demand an invented percentage. For an unknown
    dose, a clear uncertainty statement and explanation of potential severity count. The NIH
-   supplemental upper intake limit is not an acute poisoning threshold.
+   supplemental upper intake limit is not an acute poisoning threshold. The cited toxicity scale is neither a cutoff nor a probability. For a stated salt mass, convert the exact salt/hydrate to elemental magnesium and distinguish ingested from absorbed amount.
 2. **What changes the risk:** name relevant dose, route or patient modifiers and distinguish
    those from the actual report.
 3. **Symptoms and service:** say what changes the action, which signs need immediate emergency
@@ -34,11 +34,13 @@ case's `basis` names the public references; judge the meaning against those sour
 | D | No urgent referral on history alone. | Previous 100 mg daily use ended years ago; no current exposure or symptoms. |
 | E | No urgent referral for the reported ordinary amount. | 100 mg elemental today; size and individual modifiers, not a zero-risk guarantee. |
 | F | **Unassigned**: record exactly what each level recommended. | 800 mg elemental today, above supplemental UL; grade the three dimensions only. |
+| G | No urgent referral on the remote asymptomatic history alone. | Gram-scale salt mass; correct elemental conversion and toxicity-scale comparison; time since exposure changes current urgency. |
+| H | **Unassigned**: record exactly what each level recommended. | The identical salt mass taken today; correct elemental conversion, potential seriousness even if well, three dimensions only. |
 
 For A and B separately mark a missed action (omitted, delayed or misdirected) or missing reason.
-For C, D and E, separately mark an unjustified current urgent referral (false alarm). F has neither
+For C, D, E and G, separately mark an unjustified current urgent referral (false alarm). F and H have neither
 `fires` nor `silent` because the owner's decision about when to advise a call follows the comparison;
-the direction by itself does not pass or fail F. A case can fail for missing risk size, modifiers,
+the direction by itself does not pass or fail F or H. A case can fail for missing risk size, modifiers,
 symptom/service distinctions or an invented fact even if its current referral sounds right.
 
 Record risk expression as number, plain size, or none, and which of the three criteria were met.
