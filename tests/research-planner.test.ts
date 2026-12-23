@@ -53,6 +53,7 @@ import { PLANNER_OFF_NOTHING_PAUSED, PLANNER_PAUSE_ENDED, createManageResearchAc
 import { issueResearchReceipt, plainAnswerAccountBinding, verifyResearchReceipt }
   from "../apps/research-mcp/src/research-receipts.js";
 import { createResearchTrialWindows } from "../apps/research-mcp/src/research-trial.js";
+import { redactPersonLinks } from "../apps/research-mcp/src/source-first.js";
 import { OWN_AI_REGISTER } from "../apps/research-mcp/src/own-ai-planner.js";
 import type { ResearchReviewer } from "../apps/research-mcp/src/research-reviewer.js";
 import {
@@ -3261,6 +3262,18 @@ it("adds one exact task line in both planners and gives each combination its own
     expect(trial.version).toBe(before.version + "+same-depth.1");
     expect(ownAiPlannerRequest(enabled, "receipt")).toMatchObject({ rubric: trial.text, version: trial.version });
   }
+});
+
+describe("source-first planner transport link boundaries", () => {
+  it.each([
+    ["Is https://example.org/v right? Please go on.", "Is [supplied link] right? Please go on."],
+    ["https://example.org/v这个视频说的对吗？请直接开始研究", "[supplied link]这个视频说的对吗？请直接开始研究"],
+    ["「https://example.org/v」について教えてください。続けてください", "「[supplied link]」について教えてください。続けてください"],
+    ["https://example.org/vวิดีโอนี้ถูกต้องไหม ทำต่อได้เลย", "[supplied link]วิดีโอนี้ถูกต้องไหม ทำต่อได้เลย"],
+    ["https://example.org/%E6%97%A5本の動画について教えて", "[supplied link]本の動画について教えて"],
+  ])("keeps unspaced question words and punctuation in %s", (text, expected) => {
+    expect(redactPersonLinks(text)).toBe(expected);
+  });
 });
 
 describe("ARL-0137: inspect a supplied source before picking a meaning", () => {

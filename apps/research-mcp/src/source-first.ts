@@ -84,7 +84,9 @@ export function sourceScreen(before: Prerequisite, resume?: { glossary: boolean 
 
 // Only a transport copy of the person's text is changed; registration and permission use the original.
 export function redactPersonLinks(text: string | undefined): string | undefined {
-  return text?.replace(/https?:\/\/[^\s<>"']+/giu,
+  // A readable non-ASCII path cannot be distinguished from adjoining unspaced prose.
+  // Consume the ASCII URL (including percent escapes), not the person's next words or closing quote.
+  return text?.replace(/https?:\/\/[\x21\x23-\x26\x28-\x3b\x3d\x3f-\x7e]+/gi,
     link => URL.canParse(link) ? "[supplied link]" : link);
 }
 

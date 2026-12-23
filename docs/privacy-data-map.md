@@ -3117,7 +3117,7 @@ the owner’s eligible development accounts can use the existing Claude API
 planner. At all levels it receives the fixed instructions and schema, date,
 question and clarifications, current target, revised quick answer and claims,
 and optional framing (likely question, premise doubts and redirecting
-questions). A list of messages can repeat the last reply separately. Registration and permission retain the original words; the planner’s copies of the question and latest reply replace parsable HTTP(S) links with a fixed placeholder.
+questions). A list of messages can repeat the last reply separately. Registration and permission retain the original words; the planner’s copies of the question and latest reply replace parsable HTTP(S) links with a fixed placeholder. A readable non-ASCII path pasted without a delimiter is indistinguishable from adjoining unspaced prose: the ASCII link prefix, including percent escapes, is removed, but the readable suffix stays; if it contains private material, leave source_words_checked unset and plan locally.
 Earlier menu history stays out at every level.
 
 Only `inspected` permits `later_inputs.source_glossary`, up to 400 characters
