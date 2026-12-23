@@ -131,13 +131,29 @@ jobs:
       - name: Build the workspace packages
         run: npm run build
 
+      # The standalone acceptance scripts do not enter Vitest's shared setup.
+      # Preload the same Node fence only for these tests, not CI setup/install.
       - name: Run the contributor access PostgreSQL acceptance
-        run: npm run contributor-access:postgres-acceptance
+        env:
+          NODE_OPTIONS: --require=${{ github.workspace }}/tests/helpers/no-outbound-network.cjs
+          npm_config_update_notifier: "false"
+        run: |
+          node -e 'if (!Object.hasOwn(fetch, Symbol.for("askrigor.tests.original-fetch-fence"))) process.exit(1); console.log("Node test outbound fence preloaded")'
+          npm run contributor-access:postgres-acceptance
 
       - name: Run the dossier publications PostgreSQL acceptance
-        run: npm run dossier-publications:postgres-acceptance
+        env:
+          NODE_OPTIONS: --require=${{ github.workspace }}/tests/helpers/no-outbound-network.cjs
+          npm_config_update_notifier: "false"
+        run: |
+          node -e 'if (!Object.hasOwn(fetch, Symbol.for("askrigor.tests.original-fetch-fence"))) process.exit(1); console.log("Node test outbound fence preloaded")'
+          npm run dossier-publications:postgres-acceptance
 
       - name: Run synthetic credit journal and restart acceptance
+        env:
+          NODE_OPTIONS: --require=${{ github.workspace }}/tests/helpers/no-outbound-network.cjs
+          npm_config_update_notifier: "false"
         run: |
+          node -e 'if (!Object.hasOwn(fetch, Symbol.for("askrigor.tests.original-fetch-fence"))) process.exit(1); console.log("Node test outbound fence preloaded")'
           docker pull postgres:17.6-alpine@sha256:747d5ed1fdeeb124b880fbe3d7c6557d2c4064ae41d6b6297d417882effce4be
           bash scripts/run-unified-credit-postgres-fixture.sh
