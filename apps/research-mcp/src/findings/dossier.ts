@@ -14,7 +14,7 @@ import { sourceIdentifierOf } from "../atlas/page-data.js";
 import { forumThreadDigest, publishedThreadOf } from "../forum-thread-links.js";
 import { discoveryQueryDigest, verifyResearchReceipt } from "../research-receipts.js";
 import { FINDING_CERTAINTIES, heldFindingsFromReceipt, holdsYouTubeReference } from "./card.js";
-import { dossierYouTubeSources, type YouTubeSource } from "./dossier-youtube.js";
+import { dossierYouTubeSources, YOUTUBE_SOURCES, type YouTubeSource } from "./dossier-youtube.js";
 import type { ResearchDossierDisposition } from "./dossier-disposition.js";
 import { DOSSIER_PRIVACY_PROBLEMS, dossierHasYouTubeReference, dossierPrivacyRule, type DossierPrivacyRule } from "./dossier-privacy.js";
 import {
@@ -141,6 +141,12 @@ const resultSchema = z.object({
   group_sizes: z.object({ option: count.min(1), comparator: count.min(1).optional() }).strict().optional(),
 }).strict();
 
+const youtubeUseSchema = z.union([
+  z.literal("none"),
+  z.array(z.enum(YOUTUBE_SOURCES)).min(1).max(YOUTUBE_SOURCES.length)
+    .refine(values => new Set(values).size === values.length),
+]).optional();
+
 const findingSchema = z.object({
   id: localId,
   claim: text(L.claim),
@@ -151,6 +157,8 @@ const findingSchema = z.object({
   rests_on: z.array(localId).min(1).max(L.restsOn),
   what_would_change_it: text(L.change),
   importance: z.enum(DOSSIER_IMPORTANCE),
+  // Any YouTube material, including material obtained outside AskRigor.
+  youtube_use: youtubeUseSchema,
   // As the findings card's own (owner answer 219b): required once this research read YouTube comments, and a finding
   // that draws on them refuses the whole dossier, which has no holding place for it (Codex's review, finding 3).
   draws_on_youtube_comments: z.boolean().optional(),
@@ -245,7 +253,8 @@ export const RESEARCH_DOSSIER_SHAPE = "later_inputs.research_dossier: {scope: pu
   "ratio or percent_change, from: [a, b]}, with calculated)}]; findings: [{id, claim, certainty, kind (helps, harms, " +
   "no_difference, mixed, not_known, correction, overlooked_option or tested_vs_sold), applies_to, form, rests_on " +
   "(study, result or search ids, or community), what_would_change_it, importance (decision_changing, important or " +
-  "context), draws_on_youtube_comments (required once this research read YouTube comments; true refuses the dossier), " +
+  'context), youtube_use ("none" or a nonempty array of distinct "search", "details", "claim", "comments"), ' +
+  "draws_on_youtube_comments (required once this research read YouTube comments; true refuses the dossier), " +
   "card_finding (required when this check held card findings apart: the place on the card, 1 for the first, of the card " +
   "finding this conclusion is, or none; a held one refuses the dossier)}]; " +
   "coverage: {benefits, harms, null_results, conflicts, mainstream_options, people_reports: each {status: entries, " +
@@ -332,6 +341,9 @@ const DOSSIER_CHECK_PROBLEMS = {
     "its studies' forms differ, leave the finding's form out",
   finding_without_backing: "a finding rests on at least one study or result read here, or on community; a search " +
     "alone backs only a not_known finding",
+  youtube_use_required: "give youtube_use as ‘none’ or a nonempty list of distinct source types",
+  youtube_material: "a conclusion draws on YouTube material",
+  youtube_mismatch: "The sources you declared disagree with the receipts or comment declaration",
   youtube_origin_undeclared: "once this research read YouTube comments, each finding says draws_on_youtube_comments, " +
     "true or false",
   youtube_comment_material: "a finding drawn from YouTube comments refuses the dossier, for good in this research",
@@ -443,6 +455,43 @@ function decimalsOf(value: number): number {
 
 // A complete Boolean operand only. In particular, a number continuing after a space or dash stays visible.
 const EUROPE_PMC_ID_OPERAND = /(?<=^|\(\s*|\b(?:AND|OR|NOT)\s+)EXT_ID:([1-9]\d{0,8})(?=\)*(?:\s*$|\s+(?:AND|OR|NOT)\b))/giu;
+
+// Only the AI decides what a conclusion used. Receipts require a declaration, and
+// categories can explain a mismatch. No category or missing receipt permits a use.
+function youtubeDeclarations(
+  findings: readonly unknown[], sources: ReadonlySet<YouTubeSource>, held: ReadonlySet<number>,
+): DossierProblem[] {
+  const problems: DossierProblem[] = [];
+  findings.forEach((raw, index) => {
+    if (!raw || typeof raw !== "object") return;
+    const finding = raw as Record<string, unknown>;
+    const at = `findings[${index}]`;
+    const path = `${at}.youtube_use`;
+    const use = youtubeUseSchema.safeParse(finding.youtube_use);
+    const flag = finding.draws_on_youtube_comments;
+    if (!use.success || (use.data === undefined && sources.size > 0)) {
+      problems.push({ path, rule: "youtube_use_required" });
+    } else if (use.data !== undefined) {
+      const listed = use.data === "none" ? [] : use.data;
+      if (listed.length > 0) problems.push({ path, rule: "youtube_material" });
+      if (listed.some(category => !sources.has(category)) ||
+          (typeof flag === "boolean" && flag !== listed.includes("comments"))) {
+        problems.push({ path, rule: "youtube_mismatch" });
+      }
+    }
+    if (flag === true) problems.push({ path: `${at}.draws_on_youtube_comments`, rule: "youtube_comment_material" });
+    if (typeof finding.card_finding === "number" && held.has(finding.card_finding)) {
+      problems.push({ path: `${at}.card_finding`, rule: "held_card_finding" });
+    }
+  });
+  return problems;
+}
+
+function youtubeMarks(problems: DossierProblem[]): DossierProblem[] {
+  return problems.filter(({ rule }) => rule === "youtube_reference" || rule === "youtube_material" ||
+    rule === "youtube_comment_material" || rule === "held_card_finding")
+    .map(problem => problem.rule === "youtube_material" ? { ...problem, rule: "youtube_reference" } : problem);
+}
 
 /** The exact checks; problems name a path and a rule, never a value. */
 export function checkResearchDossier(
@@ -656,6 +705,10 @@ export function checkResearchDossier(
   // none, and one that is a held finding is refused (Codex's final check: declared and bound, never matched by words).
   const heldPlaces = context.heldCardPlaces ?? new Set<number>();
   const declarationsDue = context.commentsRead || heldPlaces.size > 0;
+  const sources = context.youtubeSources ?? new Set<YouTubeSource>(context.commentsRead ? ["comments"] : []);
+  problems.push(...youtubeDeclarations(input.findings, sources, heldPlaces));
+  // Discard before the text screens, reader, digest, owner copy and storage.
+  input = { ...input, findings: input.findings.map(({ youtube_use: _use, ...finding }) => finding) };
 
   // Conclusions: what each rests on exists and was read; a positive or negative finding rests on a paper read here or on
   // people's reports, a search alone backing only what is not known; its form is listed and is its studies' form.
@@ -695,13 +748,10 @@ export function checkResearchDossier(
     if (!backing) problem(at, "finding_without_backing");
     if (declarationsDue && finding.draws_on_youtube_comments === undefined) {
       problem(`${at}.draws_on_youtube_comments`, "youtube_origin_undeclared");
-    } else if (finding.draws_on_youtube_comments === true) {
-      problem(`${at}.draws_on_youtube_comments`, "youtube_comment_material");
     }
     if (heldPlaces.size > 0) {
       const place = finding.card_finding;
       if (place === undefined) problem(`${at}.card_finding`, "card_finding_undeclared");
-      else if (place !== "none" && heldPlaces.has(place)) problem(`${at}.card_finding`, "held_card_finding");
       else if (place !== "none" && context.cardFindings !== undefined && place > context.cardFindings) {
         problem(`${at}.card_finding`, "unknown_reference");
       }
@@ -752,8 +802,7 @@ export function checkResearchDossier(
   }
   // Decide from all problems, before the response is shortened. Only the YouTube exclusion applies
   // to the whole research run. A fresh submission must still pass every check.
-  const finalCauses = problems.filter(({ rule }) => rule === "youtube_reference" ||
-    rule === "youtube_comment_material" || rule === "held_card_finding");
+  const finalCauses = youtubeMarks(problems);
   // A more specific field diagnostic can hide a second cause from the correction note.
   // Use the same complete set for finality and the private refusal stamp.
   for (const path of youtubePaths) {
@@ -973,7 +1022,11 @@ export const RESEARCH_DOSSIER_GUARDS = "Include all approved parts supplied by t
   "Preserve material benefits, harms, measured null results, conflicts and limits; describe missing work honestly. " +
   "Include no person's details, even reworded in the third person. Describe the ordinary-answer baseline afresh; never " +
   "copy the registered plain answer or the person's answer. Include nothing drawn from YouTube comments, and no video " +
-  `IDs or links. Declare origin truthfully. ${YOUTUBE_REFUSAL} ${PRIVACY_RECHECK}`;
+  "IDs or links. Declare YouTube material however obtained, including through other tools. If this research saw " +
+  "YouTube material, give youtube_use for every conclusion. Count a search snippet used as evidence as search, " +
+  "a title or description as details, a video claim as claim and comments as comments. If a result only led to " +
+  'an independently checked paper and the conclusion uses only that paper, give "none". Any use refuses the dossier. ' +
+  `Declare origin truthfully. ${YOUTUBE_REFUSAL} ${PRIVACY_RECHECK}`;
 
 /** The reminder at a check that is not ready, and after a passing one without a dossier (the same red team, item 2). */
 export const RESEARCH_DOSSIER_REMINDER = researchDossierReminder(false);
@@ -1040,13 +1093,28 @@ export async function saveResearchDossier(
 
   // Each problem by path and rule, and each rule's explanation once, in the disposition and in the note.
   const insufficient = (problems: DossierProblem[], reason = "checks_failed", final = false): ResearchDossierSaveOutcome => {
-    const shown = problems.slice(0, PROBLEMS_SHOWN);
+    // Keep one path for each declaration failure, even if other diagnostics fill the response.
+    const priority = new Map<string, DossierProblem>();
+    for (const problem of problems) {
+      if ((problem.path.endsWith(".youtube_use") || problem.rule === "held_card_finding" ||
+        problem.rule === "youtube_comment_material") && !priority.has(problem.rule)) priority.set(problem.rule, problem);
+    }
+    const shown = problems.length <= PROBLEMS_SHOWN ? problems :
+      [...new Set([...priority.values(), ...problems])].slice(0, PROBLEMS_SHOWN);
+    const declarationAdvice = final && (priority.has("youtube_material") || priority.has("held_card_finding") ||
+      priority.has("youtube_comment_material"))
+      ? "Dossier not saved. A conclusion uses YouTube material. Leave this dossier unsaved for this research."
+      : !final && priority.has("youtube_use_required")
+        ? "Dossier not saved. For each conclusion, set youtube_use to ‘none’ or list the YouTube source types used. " +
+          "Correct this only at the next final check already needed."
+        : undefined;
     return {
       disposition: { status: "insufficient", reason, problems: shown, explanations: dossierProblemExplanations(shown) },
       note: reason === "value_not_substantial"
         ? "Research dossier not saved: its value statement does not say it saves a reader substantial work."
-        : `Research dossier not saved, nothing of it was stored. ${problemsByRule(shown)}` +
+        : `${declarationAdvice ?? "Research dossier not saved, nothing of it was stored."} ${problemsByRule(shown)}` +
           (final ? ` ${YOUTUBE_REFUSAL}`
+            : declarationAdvice ? ""
             : problems.some(({ rule }) => Object.hasOwn(DOSSIER_PRIVACY_PROBLEMS, rule)) ? ` ${PRIVACY_RECHECK}`
             : " Correct them and send it again only with a final check already needed for this research; do not make " +
               "another check solely to repair it."),
@@ -1060,13 +1128,6 @@ export async function saveResearchDossier(
   }
   const parsed = (publicDossiers ? researchDossierInputSchema : RELEASED_RESEARCH_DOSSIER_INPUT_SCHEMA)
     .safeParse(request.dossier.value);
-  if (!parsed.success) {
-    return insufficient(parsed.error.issues.map((issue) => ({
-      path: issue.path.map((part, index) => typeof part === "number" ? `[${part}]` : `${index === 0 ? "" : "."}${String(part)}`)
-        .join("") || "research_dossier",
-      rule: "shape",
-    })));
-  }
   const target = receipt.claims.target;
   const answer = receipt.claims.answer;
   if (typeof target !== "string" || target === "" || typeof answer !== "string" || answer === "") {
@@ -1082,12 +1143,28 @@ export async function saveResearchDossier(
   const heldCardPlaces = new Set([...heldFindingsFromReceipt(receipt.claims.held, request.cardFindings ?? 5)]
     .map((index) => index + 1));
   const { privacyReading } = request;
-  const { problems, checked, final, refusalMarks } = checkResearchDossier(parsed.data, {
-    receipts, atlasSources, commentsRead: request.commentsRead, heldCardPlaces,
-    youtubeSources: request.youtubeSources ?? dossierYouTubeSources(receipts, target, request.commentsRead),
-    ...(privacyReading === undefined ? {} : { privacyReading }),
-    ...(request.cardFindings === undefined ? {} : { cardFindings: request.cardFindings }),
-  });
+  const youtubeSources = request.youtubeSources ?? dossierYouTubeSources(receipts, target, request.commentsRead);
+  // A malformed sibling must not change a final refusal into advice to try again.
+  const invalidShape = (error: z.ZodError, raw: unknown) => {
+    const findings = raw && typeof raw === "object" && "findings" in raw ? raw.findings : undefined;
+    const problems = youtubeDeclarations(Array.isArray(findings) ? findings.slice(0, L.findings) : [],
+      youtubeSources, heldCardPlaces);
+    const refusalMarks = youtubeMarks(problems);
+    for (const issue of error.issues) {
+      if (issue.path[0] === "findings" && issue.path[2] === "youtube_use" &&
+          typeof issue.path[1] === "number" && issue.path[1] < L.findings) continue;
+      const path = issue.path.map((part, index) => typeof part === "number" ? `[${part}]` :
+        `${index === 0 ? "" : "."}${String(part)}`).join("") || "research_dossier";
+      problems.push({ path, rule: "shape" });
+    }
+    return { problems, checked: undefined, final: refusalMarks.length > 0, refusalMarks };
+  };
+  const { problems, checked, final, refusalMarks } = !parsed.success ? invalidShape(parsed.error, request.dossier.value)
+    : checkResearchDossier(parsed.data, {
+      receipts, atlasSources, commentsRead: request.commentsRead, heldCardPlaces, youtubeSources,
+      ...(privacyReading === undefined ? {} : { privacyReading }),
+      ...(request.cardFindings === undefined ? {} : { cardFindings: request.cardFindings }),
+    });
   // The thread already binds the account and target. Keep the same thread-wide key
   // across fresh plain-answer registrations, omitted receipts and corrected answers.
   const runKey = createHmac("sha256", request.secret)

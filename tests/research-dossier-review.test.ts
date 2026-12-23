@@ -892,3 +892,71 @@ describe("P2 10: every save outcome of a dossier that was sent is said in the an
     }
   });
 });
+
+const SEARCH = receipt("youtube_search", { videos: ["fixture"], target: TARGET_DIGEST });
+const withSearch = { receipts: [...BASE_RECEIPTS, SEARCH] };
+const noneUsed = () => edited(value => {
+  for (const finding of value.findings) finding.youtube_use = "none";
+});
+const useAdvice = "Dossier not saved. A conclusion uses YouTube material. Leave this dossier unsaved for this research.";
+const missingAdvice = "Dossier not saved. For each conclusion, set youtube_use to ‘none’ or list the YouTube source types used. " +
+  "Correct this only at the next final check already needed.";
+const mismatch = "The sources you declared disagree with the receipts or comment declaration.";
+
+describe("YouTube material in a conclusion, however obtained", () => {
+  it("requires a declaration on the second conclusion even after the first says none", async () => {
+    const value = noneUsed();
+    delete value.findings[1].youtube_use;
+    const result = await saveResearchDossier(new InMemoryResearchDossierStore(), request(withSearch, value));
+    expect(result?.disposition?.status).toBe("insufficient");
+    expect(result?.disposition?.problems).toEqual([{ path: "findings[1].youtube_use", rule: "youtube_use_required" }]);
+    expect(result?.note).toContain(missingAdvice);
+    expect((await problemsOf(noneUsed(), withSearch))?.status).toBe("saved");
+  });
+
+  it("refuses a paper-backed conclusion that also used a signed snippet", async () => {
+    const value = noneUsed();
+    value.findings[1].youtube_use = ["search"];
+    value.findings[1].claim = "Un ensayo pequeño registró menos calambres.";
+    const result = await saveResearchDossier(new InMemoryResearchDossierStore(), request(withSearch, value));
+    expect(result?.disposition?.status).toBe("insufficient");
+    expect(result?.note).toContain(useAdvice);
+    expect(result?.note).not.toContain(mismatch);
+    expect(result?.note).not.toContain(missingAdvice);
+  });
+
+  it("recognizes a signed moment at zero claims without a mismatch", async () => {
+    const moment = receipt("youtube_video_claims", { video: "fixture", mode: "moment", n: 0 });
+    const value = noneUsed();
+    value.findings[0].youtube_use = ["details", "claim"];
+    const result = await saveResearchDossier(new InMemoryResearchDossierStore(),
+      request({ receipts: [...BASE_RECEIPTS, moment] }, value));
+    expect(result?.note).toContain(useAdvice);
+    expect(result?.note).not.toContain(mismatch);
+  });
+
+  it("accepts omission or none without receipts and refuses use through another tool", async () => {
+    expect((await problemsOf(dossier()))?.status).toBe("saved");
+    expect((await problemsOf(noneUsed()))?.status).toBe("saved");
+    const value = noneUsed();
+    value.findings[0].youtube_use = ["details"];
+    const result = await saveResearchDossier(new InMemoryResearchDossierStore(), request({}, value));
+    expect(result?.disposition?.status).toBe("insufficient");
+    expect(result?.note).toContain(useAdvice);
+    expect(result?.note).toContain(mismatch);
+  });
+
+  it.each([true, false])("refuses a contradictory comment flag of %s despite another malformed finding", async flag => {
+    const value = noneUsed();
+    value.findings[0].draws_on_youtube_comments = flag;
+    value.findings[0].youtube_use = flag ? "none" : ["comments"];
+    value.findings[1].youtube_use = [];
+    const result = await saveResearchDossier(new InMemoryResearchDossierStore(), request({
+      receipts: [...BASE_RECEIPTS, receipt("youtube_comments_read", { video: "fixture", records: 1 })],
+      commentsRead: true,
+    }, value));
+    expect(result?.note).toContain(mismatch);
+    expect(result?.note).toContain(useAdvice);
+    expect(result?.note).not.toContain("Correct this");
+  });
+});
