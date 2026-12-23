@@ -231,7 +231,7 @@ BEGIN
     ASSERT (SELECT state='unreviewed' FROM atlas_publications WHERE card_number=card AND finding_number=1),
       'a plan or saving change withdrew posted findings';
     IF i=1 THEN
-      UPDATE research_use_accounts SET findings_save=true WHERE account_key=account;
+      -- Remove without restoring saving. The pair must disappear with the page.
       SELECT * INTO STRICT consent FROM research_dossier_publication_consent(account);
       PERFORM 1 FROM set_research_dossier_publication_consent(account,false,'free-contributor-v7-2026-12-20',consent.epoch);
     ELSIF i=2 THEN

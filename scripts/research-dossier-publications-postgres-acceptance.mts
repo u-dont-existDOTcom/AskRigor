@@ -187,7 +187,7 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
       "set_research_dossier_publication_consent(text, boolean, text, uuid)": "askrigor_research_access",
       "research_dossier_publication_route(text, uuid)": "none",
       "sync_dossier_publication_grant()": "none",
-      "withdraw_automatic_dossier_copies()": "none",
+      "withdraw_automatic_dossier_copies(text)": "none",
       "inspect_own_research_dossier(text, text, integer)": "askrigor_research_access",
       "publish_own_research_dossier(text, uuid, jsonb, text[], text, text[], timestamptz, text)": "askrigor_research_access",
       "submit_research_dossier_publication(text, uuid, jsonb, text[], text, text[], timestamptz, text)": "none",
@@ -1651,14 +1651,32 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
     await service.setFindingsSave(ineligibleFirst.subject, true);
     assert(await dossiers.setPublicationConsent(ineligibleFirst.accountKey, true, SUPPLEMENT, null) === undefined,
       "FIRST_FORM_SURVIVED_SAVING_OFF");
-    const privateMode = await account("private");
-    const privateVersion = await probe("private", undefined, privateMode.accountKey);
-    const privateInput = await copy(privateMode.accountKey, privateVersion);
-    await admin.query(`UPDATE ${SCHEMA}.research_use_accounts
-      SET mode = 'PAID_PRIVATE', notice_version = NULL, agreement_json = '{}'::jsonb WHERE account_key = $1`,
-      [privateMode.accountKey]);
-    assert(await dossiers.publicationConsent(privateMode.accountKey) === undefined &&
-      (await publisher.publish(privateInput)).outcome === "account_refused", "PRIVATE_ACCOUNT_PUBLISHED");
+    for (const interruption of ["saving", "plan"]) {
+      const former = await account(`pause-${interruption}`);
+      const key = former.accountKey;
+      const priorEpoch = grantsForRuns.get(key)!.epoch;
+      const version = await probe(`pause-${interruption}`, undefined, key);
+      const input = await copy(key, version);
+      const shown = await publisher.publish(input);
+      assert(shown.outcome === "published" && shown.state === "shown", "PAUSE_SETUP_FAILED");
+      // Simulate completed anonymous verification of this unpaired page before the interruption.
+      await admin.query(`UPDATE ${SCHEMA}.dossier_publication_jobs SET stage = 'verified' WHERE version_id = $1`, [version]);
+      if (interruption === "saving") await service.setFindingsSave(former.subject, false);
+      else await admin.query(`UPDATE ${SCHEMA}.research_use_accounts
+        SET mode = 'PAID_PRIVATE', notice_version = NULL, agreement_json = '{}'::jsonb WHERE account_key = $1`, [key]);
+      const paused = await dossiers.publicationConsent(key);
+      assert(paused?.route === "off" && paused.withdrawalOnly && paused.epoch && paused.epoch !== priorEpoch &&
+        (await publisher.publish(input)).outcome === "account_refused", "PAUSED_ACCOUNT_PUBLISHED");
+      assert(await dossiers.setPublicationConsent(key, true, SUPPLEMENT, paused.epoch) === undefined &&
+        await dossiers.setPublicationConsent(key, false, SUPPLEMENT, priorEpoch) === undefined, "PAUSE_ALLOWED_STALE_WRITE");
+      assert((await dossiers.publicationStatus(key))[0]?.publicNumber === shown.publicNumber &&
+        (await pages.listShown({ publicNumbers: [shown.publicNumber], limit: 1 })).length === 1, "PAUSED_LINK_MISSING");
+      const removed = await dossiers.setPublicationConsent(key, false, SUPPLEMENT, paused.epoch);
+      assert(removed?.route === "off" && removed.withdrawalOnly && removed.epoch !== paused.epoch &&
+        (await dossiers.publicationStatus(key)).length === 0 &&
+        (await pages.listShown({ publicNumbers: [shown.publicNumber], limit: 1 })).length === 0 &&
+        (await review.inspect(shown.publicNumber))[0]?.state === "erased", "PAUSED_WITHDRAWAL_FAILED");
+    }
     checks.push("interrupting_saving_or_switching_to_private_invalidates_automatic_permission");
     return checks;
   } finally {

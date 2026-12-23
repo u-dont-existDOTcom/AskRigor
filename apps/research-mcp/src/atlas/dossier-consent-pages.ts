@@ -11,6 +11,21 @@ export const DOSSIER_CONSENT_NOTICE = DOSSIER_SUPPLEMENT_NOTICE_VERSION;
 export type DossierConsentStore = Pick<PostgresResearchDossierStore, "publicationConsent" | "setPublicationConsent"> &
   Partial<Pick<PostgresResearchDossierStore, "publicationStatus">>;
 
+/** Existing grants remain withdrawable when the operator pauses publication.
+ * Reject even an allow form minted on an instance that has not rolled back yet. */
+export function dossierConsentForMode(store: DossierConsentStore, automatic: boolean): DossierConsentStore {
+  if (automatic) return store;
+  return {
+    publicationConsent: async key => {
+      const current = await store.publicationConsent(key);
+      return current?.epoch ? { ...current, withdrawalOnly: true } : undefined;
+    },
+    setPublicationConsent: (key, enabled, notice, epoch) => enabled
+      ? Promise.resolve(undefined) : store.setPublicationConsent(key, false, notice, epoch),
+    ...(store.publicationStatus ? { publicationStatus: store.publicationStatus.bind(store) } : {}),
+  };
+}
+
 function recentStatus(item: OwnDossierStatus): SafeHtml {
   const valid = (item.stage === "verified" || item.stage === "card_pending") && item.publicNumber &&
     /^D-[1-9][0-9]{3,}$/u.test(item.publicNumber) && Number.isSafeInteger(item.version) && item.version! > 0;
@@ -46,7 +61,8 @@ export function dossierConsentSection(current: Consent | null | undefined, token
   const active = current.route !== "off";
   return html`<section aria-labelledby="dossier-sharing">
 <h2 id="dossier-sharing">Public research dossiers</h2>
-<p>Automatic publication is <strong>${active ? "on" : "off"}</strong>. This choice is separate from findings cards,
+<p>${active && current.withdrawalOnly ? "Publication is paused. Your permission is still on." :
+    html`Automatic publication is <strong>${active ? "on" : "off"}</strong>.`} This choice is separate from findings cards,
 the privacy level used for planning and your private research record.</p>
 <details open>
 <summary>Optional publication notice, version 7</summary>
@@ -66,7 +82,7 @@ A copy already accepted by supervisors can remain without a link to you. Finding
 For a correction or deletion request, email <a href="mailto:joel@askrigor.com">joel@askrigor.com</a> with the page link.</p>
 </details>
 ${current.route === "owner" ? html`<p>Your standing instruction covers all shareable research on this account.</p>` : ""}
-${!active ? html`<form method="post" action="${DOSSIER_CONSENT_PATH}" autocomplete="off">
+${!active && !current.withdrawalOnly ? html`<form method="post" action="${DOSSIER_CONSENT_PATH}" autocomplete="off">
 ${hiddenFields(token(purpose(current, "allow")), ACCOUNT_PATH)}
 <input type="hidden" name="notice" value="${DOSSIER_CONSENT_NOTICE}">
 <label><input type="checkbox" name="agree" value="yes" required> I agree to automatic publication of future eligible
@@ -80,8 +96,8 @@ ${hiddenFields(token(purpose(current, "withdraw")), ACCOUNT_PATH)}
 <input type="hidden" name="notice" value="${DOSSIER_CONSENT_NOTICE}">
 <button type="submit" name="decision" value="withdraw">${active ? "Withdraw permission" : "Remove unreviewed automatic dossiers"}</button>
 </form>` : ""}
-${active && recent === null ? html`<p>Publication status is temporarily unavailable. Reload to try again.</p>` :
-    active && recent?.length ? html`<h3>Recent publications and checks</h3><ul>${recent.map(recentStatus)}</ul>` : ""}
+${recent === null ? html`<p>Publication status is temporarily unavailable. Reload to try again.</p>` :
+    recent?.length ? html`<h3>Recent publications and checks</h3><ul>${recent.map(recentStatus)}</ul>` : ""}
 </section>`;
 }
 
@@ -95,7 +111,7 @@ export async function saveDossierConsent(store: DossierConsentStore, key: string
   if (enabled ? one("agree") !== "yes" : form.has("agree")) return "invalid";
   const current = await store.publicationConsent(key);
   if (!current || !validToken(purpose(current, decision), one("csrf"))) return "expired";
-  if (enabled ? current.route !== "off" : !canWithdraw(current)) return "invalid";
+  if (enabled ? current.withdrawalOnly || current.route !== "off" : !canWithdraw(current)) return "invalid";
   // A withdrawal or a new grant between this read and the write invalidates the old form inside the transaction too.
   const result = await store.setPublicationConsent(key, enabled, DOSSIER_CONSENT_NOTICE, current.epoch);
   return result && enabled === (result.route !== "off") ? "saved" : "changed";

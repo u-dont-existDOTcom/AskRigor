@@ -1,6 +1,7 @@
 SET search_path TO __SCHEMA__, public;
 
--- The authenticated account route gets only the last ten attempts in its own current grant.
+-- The authenticated account sees its last ten current attempts or earlier verified links.
+-- A retired job never authorizes a write or exposes an unverified public number.
 -- The trigger resets the verified state on every version or review change. A private number,
 -- unpublished public number, title or piece of somebody else's work never leaves this function.
 CREATE OR REPLACE FUNCTION own_dossier_publication_status(target_account_key text)
@@ -17,8 +18,10 @@ AS $function$
       ON p.version_id = v.version_id AND p.state = 'shown' AND p.erased_at IS NULL
       AND p.public_payload IS NOT NULL AND j.stage IN ('verified','card_pending')
    WHERE target_account_key ~ '^[a-f0-9]{64}$' AND d.account_key = target_account_key
-     AND d.erased_at IS NULL AND v.erased_at IS NULL AND NOT j.retired
-     AND research_dossier_publication_route(target_account_key, v.version_id) IS NOT NULL
+     AND d.erased_at IS NULL AND v.erased_at IS NULL
+     AND EXISTS (SELECT 1 FROM research_use_accounts a WHERE a.account_key = d.account_key AND a.status = 'ACTIVE')
+     AND ((NOT j.retired AND research_dossier_publication_route(target_account_key, v.version_id) IS NOT NULL)
+       OR (j.retired AND p.public_number IS NOT NULL))
    ORDER BY v.created_at DESC, v.version_id LIMIT 10;
 $function$;
 REVOKE ALL ON FUNCTION own_dossier_publication_status(text) FROM PUBLIC;

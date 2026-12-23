@@ -31,7 +31,7 @@ BEGIN
     DELETE FROM dossier_publication_jobs WHERE version_id = NEW.previous_version_id;
   ELSIF TG_TABLE_NAME = 'research_dossier_publication_grants' THEN
     -- Disabling future saves or switching plans is not an instruction to
-    -- unpublish earlier work. Retain only existing pairs, without runnable
+    -- unpublish earlier work. Retain verified links and existing pairs, without runnable
     -- work. An explicit withdrawal or full revocation also removes old pairs.
     IF TG_OP <> 'DELETE' AND EXISTS (
       SELECT 1 FROM research_use_accounts a WHERE a.account_key = OLD.account_key AND a.status <> 'REVOKED'
@@ -41,7 +41,7 @@ BEGIN
       UPDATE dossier_publication_jobs j SET retired = true, due_at = NULL, lease = NULL, lease_until = NULL
         FROM research_dossier_versions v, research_dossiers d
         WHERE j.version_id = v.version_id AND v.dossier_number = d.dossier_number AND d.account_key = OLD.account_key
-          AND cardinality(j.paired_publications) > 0;
+          AND (cardinality(j.paired_publications) > 0 OR j.stage IN ('verified','card_pending'));
       DELETE FROM dossier_publication_jobs j USING research_dossier_versions v, research_dossiers d
         WHERE j.version_id = v.version_id AND v.dossier_number = d.dossier_number AND d.account_key = OLD.account_key
           AND NOT j.retired;
@@ -56,6 +56,9 @@ BEGIN
     -- worker holding a lease for the previous page or label cannot acknowledge the new one.
     IF NEW.version_id IS NULL THEN
       IF TG_OP = 'UPDATE' THEN DELETE FROM dossier_publication_jobs WHERE version_id = OLD.version_id; END IF;
+    ELSIF EXISTS (SELECT 1 FROM dossier_publication_jobs WHERE version_id = NEW.version_id AND retired) THEN
+      -- A changed page invalidates the old link. A retired job must never run again.
+      UPDATE dossier_publication_jobs SET stage = 'held' WHERE version_id = NEW.version_id AND retired;
     ELSIF NEW.state IN ('shown', 'held') THEN
       UPDATE dossier_publication_jobs
          SET stage = CASE WHEN NEW.state = 'shown' THEN 'readback' ELSE 'held' END,

@@ -40,27 +40,81 @@ SELECT a.account_key, 'free-contributor-v7-2026-12-20', 'owner'
 ON CONFLICT (account_key) DO NOTHING;
 
 CREATE OR REPLACE FUNCTION research_dossier_publication_consent(target_account_key text)
-RETURNS TABLE (route text, epoch uuid, since timestamptz)
+RETURNS TABLE (route text, epoch uuid, since timestamptz, withdrawal_only boolean)
 LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path = __SCHEMA__, pg_catalog, pg_temp
 AS $function$
   SELECT CASE WHEN g.route = 'owner' AND o.account_key IS NOT NULL THEN 'owner'
-              WHEN g.route = 'contributor' THEN 'contributor' ELSE 'off' END, g.epoch, g.since
+              WHEN g.route = 'contributor' THEN 'contributor' ELSE 'off' END, g.epoch, g.since,
+         a.mode IS DISTINCT FROM 'FREE_CONTRIBUTOR' OR a.findings_save IS NOT TRUE
+           OR a.notice_version IS DISTINCT FROM 'free-contributor-v6-2026-11-15'
     FROM research_use_accounts a
     LEFT JOIN research_dossier_publication_grants g ON g.account_key = a.account_key
     LEFT JOIN research_dossier_owner_accounts o ON o.account_key = a.account_key
    WHERE target_account_key ~ '^[a-f0-9]{64}$' AND a.account_key = target_account_key
-     AND a.status = 'ACTIVE' AND a.mode = 'FREE_CONTRIBUTOR' AND a.findings_save IS TRUE
-     AND a.notice_version = 'free-contributor-v6-2026-11-15';
+     AND a.status = 'ACTIVE' AND (g.route = 'off' OR
+       (a.mode = 'FREE_CONTRIBUTOR' AND a.findings_save IS TRUE
+        AND a.notice_version = 'free-contributor-v6-2026-11-15'));
 $function$;
 REVOKE ALL ON FUNCTION research_dossier_publication_consent(text) FROM PUBLIC;
+
+-- Explicit withdrawal erases the unapproved public copies, including held ones.
+-- Accepted versions remain available without the contributor or connector link.
+-- A later opt-in cannot restore an old version. Account revocation already has
+-- 0040's own handler. Every update advances the public cache generation.
+CREATE OR REPLACE FUNCTION withdraw_automatic_dossier_copies(target_account_key text)
+RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = __SCHEMA__, pg_catalog, pg_temp
+AS $function$
+DECLARE
+  target_number text;
+  change_time timestamptz := clock_timestamp();
+BEGIN
+  FOR target_number IN
+    SELECT publication.public_number FROM research_dossier_publications publication
+      JOIN research_dossiers dossier ON dossier.dossier_number = publication.dossier_number
+     WHERE dossier.account_key = target_account_key
+     ORDER BY publication.public_number
+     FOR UPDATE OF publication
+  LOOP
+    INSERT INTO research_dossier_public_events (public_number, version_number, event, reason, happened_at)
+    SELECT copy.public_number, copy.version_number, 'erased', 'dossier_permission_withdrawn', change_time
+      FROM research_dossier_public_versions copy
+     WHERE copy.public_number = target_number AND copy.accepted_at IS NULL AND copy.erased_at IS NULL;
+    UPDATE research_dossier_public_versions copy
+       SET state = 'erased', public_payload = NULL, public_sha256 = NULL, topic_key = NULL, related_topic_keys = '{}',
+           topic_names = '{}', hold_reasons = '{}', conflicts_with = '{}', conflict_findings = '{}',
+           conflict_override_by = NULL, conflict_override_at = NULL, origin = '{}'::jsonb,
+           living_person_decided_by = NULL, living_person_decided_at = NULL, living_person_reason = NULL,
+           living_person_statement = NULL, living_person_stated_by = NULL, living_person_stated_at = NULL,
+           privacy_reading_outcome = NULL, privacy_reading_sha256 = NULL, privacy_reading_reason = NULL,
+           privacy_reading_path = NULL, privacy_reading_at = NULL, privacy_unavailable_reason = NULL,
+           privacy_unavailable_at = NULL,
+           revision_reason = NULL, erased_at = change_time,
+           decided_at = change_time, version_id = NULL, detached_at = change_time
+     WHERE copy.public_number = target_number AND copy.accepted_at IS NULL AND copy.erased_at IS NULL;
+    INSERT INTO research_dossier_public_events (public_number, version_number, event, reason, happened_at)
+    SELECT copy.public_number, copy.version_number, 'detached', 'dossier_permission_withdrawn', change_time
+      FROM research_dossier_public_versions copy
+     WHERE copy.public_number = target_number AND copy.version_id IS NOT NULL AND copy.erased_at IS NULL;
+    UPDATE research_dossier_public_versions copy
+       SET version_id = NULL, detached_at = change_time, origin = '{}'::jsonb
+     WHERE copy.public_number = target_number AND copy.version_id IS NOT NULL AND copy.erased_at IS NULL;
+    UPDATE research_dossier_publications SET dossier_number = NULL, detached_at = change_time
+     WHERE public_number = target_number;
+  END LOOP;
+  RETURN;
+END
+$function$;
+REVOKE ALL ON FUNCTION withdraw_automatic_dossier_copies(text) FROM PUBLIC;
 
 -- Serialize changes with append and submission. Validate the form's previously
 -- observed epoch even on re-enrollment so a stale form cannot restore a revoked yes.
 CREATE OR REPLACE FUNCTION set_research_dossier_publication_consent(
   target_account_key text, enabled boolean, supplement text, expected_epoch uuid
 )
-RETURNS TABLE (route text, epoch uuid, since timestamptz)
+RETURNS TABLE (route text, epoch uuid, since timestamptz, withdrawal_only boolean)
 LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = __SCHEMA__, pg_catalog, pg_temp
 AS $function$
@@ -71,7 +125,8 @@ BEGIN
   IF enabled IS NULL OR supplement IS DISTINCT FROM 'free-contributor-v7-2026-12-20' THEN RETURN; END IF;
   PERFORM 1 FROM research_use_accounts WHERE account_key = target_account_key FOR NO KEY UPDATE;
   SELECT * INTO prior FROM research_dossier_publication_consent(target_account_key);
-  IF NOT FOUND OR prior.epoch IS DISTINCT FROM expected_epoch THEN RETURN; END IF;
+  IF NOT FOUND OR prior.epoch IS DISTINCT FROM expected_epoch
+     OR (enabled AND prior.withdrawal_only) THEN RETURN; END IF;
   desired := CASE WHEN NOT enabled THEN 'off'
     WHEN EXISTS (SELECT 1 FROM research_dossier_owner_accounts WHERE account_key = target_account_key)
       THEN 'owner' ELSE 'contributor' END;
@@ -83,6 +138,9 @@ BEGIN
        SELECT 1 FROM research_dossier_publications publication JOIN research_dossiers d USING(dossier_number)
         WHERE d.account_key = target_account_key
      )) THEN
+    -- The account is locked. Remove copies before retiring their paired jobs.
+    -- Only an explicit choice does this, never the automatic pause on a plan change.
+    IF NOT enabled THEN PERFORM withdraw_automatic_dossier_copies(target_account_key); END IF;
     INSERT INTO research_dossier_publication_grants(account_key, notice_version, route)
       VALUES (target_account_key, supplement, desired)
     ON CONFLICT (account_key) DO UPDATE SET route = EXCLUDED.route,
@@ -114,6 +172,10 @@ BEGIN
   ELSE
     PERFORM 1 FROM research_use_accounts WHERE account_key = OLD.account_key FOR NO KEY UPDATE;
     IF TG_OP = 'DELETE' THEN
+      IF EXISTS (SELECT 1 FROM research_dossier_publication_grants
+        WHERE account_key = OLD.account_key AND route = 'owner') THEN
+        PERFORM withdraw_automatic_dossier_copies(OLD.account_key::text);
+      END IF;
       UPDATE research_dossier_publication_grants
          SET route = 'off', epoch = gen_random_uuid(), since = clock_timestamp()
        WHERE account_key = OLD.account_key AND route = 'owner';
@@ -144,68 +206,6 @@ CREATE TRIGGER research_dossiers_withdraw_permission
   FOR EACH ROW WHEN (NEW.status IS DISTINCT FROM 'ACTIVE' OR NEW.mode IS DISTINCT FROM 'FREE_CONTRIBUTOR'
     OR NEW.findings_save IS NOT TRUE OR NEW.notice_version IS DISTINCT FROM 'free-contributor-v6-2026-11-15')
   EXECUTE FUNCTION sync_dossier_publication_grant();
-
--- Explicit withdrawal erases the unapproved public copies, including held ones.
--- Accepted versions remain available without the contributor or connector link.
--- A later opt-in cannot restore an old version. Account revocation already has
--- 0040's own handler. Every update advances the public cache generation.
-CREATE OR REPLACE FUNCTION withdraw_automatic_dossier_copies()
-RETURNS trigger
-LANGUAGE plpgsql SECURITY DEFINER
-SET search_path = __SCHEMA__, pg_catalog, pg_temp
-AS $function$
-DECLARE
-  target_number text;
-  change_time timestamptz := clock_timestamp();
-BEGIN
-  IF NOT EXISTS (SELECT 1 FROM research_use_accounts a
-      WHERE a.account_key = OLD.account_key AND a.status = 'ACTIVE' AND a.mode = 'FREE_CONTRIBUTOR'
-        AND a.findings_save IS TRUE AND a.notice_version = 'free-contributor-v6-2026-11-15') THEN
-    RETURN NULL;
-  END IF;
-  FOR target_number IN
-    SELECT publication.public_number FROM research_dossier_publications publication
-      JOIN research_dossiers dossier ON dossier.dossier_number = publication.dossier_number
-     WHERE dossier.account_key = OLD.account_key
-     ORDER BY publication.public_number
-     FOR UPDATE OF publication
-  LOOP
-    INSERT INTO research_dossier_public_events (public_number, version_number, event, reason, happened_at)
-    SELECT copy.public_number, copy.version_number, 'erased', 'dossier_permission_withdrawn', change_time
-      FROM research_dossier_public_versions copy
-     WHERE copy.public_number = target_number AND copy.accepted_at IS NULL AND copy.erased_at IS NULL;
-    UPDATE research_dossier_public_versions copy
-       SET state = 'erased', public_payload = NULL, public_sha256 = NULL, topic_key = NULL, related_topic_keys = '{}',
-           topic_names = '{}', hold_reasons = '{}', conflicts_with = '{}', conflict_findings = '{}',
-           conflict_override_by = NULL, conflict_override_at = NULL, origin = '{}'::jsonb,
-           living_person_decided_by = NULL, living_person_decided_at = NULL, living_person_reason = NULL,
-           living_person_statement = NULL, living_person_stated_by = NULL, living_person_stated_at = NULL,
-           privacy_reading_outcome = NULL, privacy_reading_sha256 = NULL, privacy_reading_reason = NULL,
-           privacy_reading_path = NULL, privacy_reading_at = NULL, privacy_unavailable_reason = NULL,
-           privacy_unavailable_at = NULL,
-           revision_reason = NULL, erased_at = change_time,
-           decided_at = change_time, version_id = NULL, detached_at = change_time
-     WHERE copy.public_number = target_number AND copy.accepted_at IS NULL AND copy.erased_at IS NULL;
-    INSERT INTO research_dossier_public_events (public_number, version_number, event, reason, happened_at)
-    SELECT copy.public_number, copy.version_number, 'detached', 'dossier_permission_withdrawn', change_time
-      FROM research_dossier_public_versions copy
-     WHERE copy.public_number = target_number AND copy.version_id IS NOT NULL AND copy.erased_at IS NULL;
-    UPDATE research_dossier_public_versions copy
-       SET version_id = NULL, detached_at = change_time, origin = '{}'::jsonb
-     WHERE copy.public_number = target_number AND copy.version_id IS NOT NULL AND copy.erased_at IS NULL;
-    UPDATE research_dossier_publications SET dossier_number = NULL, detached_at = change_time
-     WHERE public_number = target_number;
-  END LOOP;
-  RETURN NULL;
-END
-$function$;
-REVOKE ALL ON FUNCTION withdraw_automatic_dossier_copies() FROM PUBLIC;
-
-DROP TRIGGER IF EXISTS withdraw_automatic_dossier_copies ON research_dossier_publication_grants;
-CREATE TRIGGER withdraw_automatic_dossier_copies
-  AFTER UPDATE OF route ON research_dossier_publication_grants
-  FOR EACH ROW WHEN (NEW.route = 'off')
-  EXECUTE FUNCTION withdraw_automatic_dossier_copies();
 
 -- The private server stamp is absent on archived versions, even when the account
 -- subsequently opts in. A grant is specific to one period, one account and the

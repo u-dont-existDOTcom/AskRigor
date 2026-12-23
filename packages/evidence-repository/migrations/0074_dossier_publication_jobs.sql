@@ -58,7 +58,7 @@ BEGIN
     DELETE FROM dossier_publication_jobs WHERE version_id = NEW.previous_version_id;
   ELSIF TG_TABLE_NAME = 'research_dossier_publication_grants' THEN
     -- Disabling future saves or switching plans is not an instruction to
-    -- unpublish earlier work. Retain only existing pairs, without runnable
+    -- unpublish earlier work. Retain verified links and existing pairs, without runnable
     -- work. An explicit withdrawal or full revocation also removes old pairs.
     IF TG_OP <> 'DELETE' AND EXISTS (
       SELECT 1 FROM research_use_accounts a WHERE a.account_key = OLD.account_key AND a.status <> 'REVOKED'
@@ -68,7 +68,7 @@ BEGIN
       UPDATE dossier_publication_jobs j SET retired = true, due_at = NULL, lease = NULL, lease_until = NULL
         FROM research_dossier_versions v, research_dossiers d
         WHERE j.version_id = v.version_id AND v.dossier_number = d.dossier_number AND d.account_key = OLD.account_key
-          AND cardinality(j.paired_publications) > 0;
+          AND (cardinality(j.paired_publications) > 0 OR j.stage IN ('verified','card_pending'));
       DELETE FROM dossier_publication_jobs j USING research_dossier_versions v, research_dossiers d
         WHERE j.version_id = v.version_id AND v.dossier_number = d.dossier_number AND d.account_key = OLD.account_key
           AND NOT j.retired;
@@ -83,6 +83,9 @@ BEGIN
     -- worker holding a lease for the previous page or label cannot acknowledge the new one.
     IF NEW.version_id IS NULL THEN
       IF TG_OP = 'UPDATE' THEN DELETE FROM dossier_publication_jobs WHERE version_id = OLD.version_id; END IF;
+    ELSIF EXISTS (SELECT 1 FROM dossier_publication_jobs WHERE version_id = NEW.version_id AND retired) THEN
+      -- A changed page invalidates the old link. A retired job must never run again.
+      UPDATE dossier_publication_jobs SET stage = 'held' WHERE version_id = NEW.version_id AND retired;
     ELSIF NEW.state IN ('shown', 'held') THEN
       UPDATE dossier_publication_jobs
          SET stage = CASE WHEN NEW.state = 'shown' THEN 'readback' ELSE 'held' END,
@@ -107,7 +110,7 @@ DROP TRIGGER IF EXISTS dossier_publication_append ON research_dossier_versions;
 CREATE TRIGGER dossier_publication_append AFTER INSERT ON research_dossier_versions
   FOR EACH ROW EXECUTE FUNCTION schedule_dossier_publication();
 -- Name order matters here as well. On withdrawal, handle public copies
--- before jobs, after withdraw_automatic_dossier_copies on the grant or
+-- before jobs, after explicit withdrawal of the copies or
 -- research_dossier_public_follow_private on a private event.
 DROP TRIGGER IF EXISTS withdraw_dossier_publication_jobs_after_grant ON research_dossier_publication_grants;
 CREATE TRIGGER withdraw_dossier_publication_jobs_after_grant AFTER UPDATE OF epoch OR DELETE ON research_dossier_publication_grants

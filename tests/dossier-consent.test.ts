@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { RESEARCH_USE_NOTICE_VERSION, researchAccountKeyForSubject } from "@askrigor/evidence-repository";
 import { freeUseNoticePage } from "../apps/research-mcp/src/account-terms/pages.js";
 import {
-  DOSSIER_CONSENT_NOTICE as notice, DOSSIER_CONSENT_PATH as path, type DossierConsentStore,
+  dossierConsentForMode, DOSSIER_CONSENT_NOTICE as notice, DOSSIER_CONSENT_PATH as path, type DossierConsentStore,
 } from "../apps/research-mcp/src/atlas/dossier-consent-pages.js";
 import { NOT_CHECKED_LABEL } from "../apps/research-mcp/src/atlas/page-data.js";
 import { ACCOUNT_PATH } from "../apps/research-mcp/src/atlas/pages.js";
@@ -129,6 +129,45 @@ describe("optional prospective dossier publication", () => {
     expect(setPublicationConsent).toHaveBeenCalledTimes(2);
   });
 
+  it.each(["saving stopped", "automatic mode rolled back"] as const)(
+    "keeps verified links and removal available when %s, without allowing enrollment", async reason => {
+      const setPublicationConsent = vi.fn(async () => off);
+      const store: DossierConsentStore = {
+        publicationConsent: async () => reason === "saving stopped"
+          ? { route: "off", epoch, withdrawalOnly: true } : on,
+        setPublicationConsent,
+        publicationStatus: async () => [
+          { started: "2026-12-20T12:00:00Z", stage: "verified", publicNumber: "D-8234", version: 3, paired: false },
+          { started: "2026-12-20T12:00:00Z", stage: "held", publicNumber: "D-8235", version: 1, paired: false },
+        ],
+      };
+      const f = await fixture({ researchDossierConsent: reason === "saving stopped"
+        ? store : dossierConsentForMode(store, false) });
+      const cookie = await f.signIn();
+      const { body } = await f.get(ACCOUNT_PATH, cookie);
+      expect(body).toContain('href="/atlas/dossiers/D-8234"');
+      expect(body).not.toContain("D-8235");
+      expect(body).not.toContain("Allow automatic publication");
+      expect(body).toContain(reason === "saving stopped" ? "Remove unreviewed" : "Publication is paused");
+      const csrf = tokenFor(body, path);
+      expect((await f.post(path, allow(csrf), { cookie })).status).toBe(403);
+      expect((await f.post(path, { csrf, notice, decision: "withdraw" }, { cookie })).status).toBe(303);
+      expect(setPublicationConsent).toHaveBeenCalledExactlyOnceWith(
+        researchAccountKeyForSubject(f.settings.identitySecret, SUBJECT), false, notice, epoch);
+    });
+
+  it("rejects a still-valid opt-in form after rollback, even with an eligible account", async () => {
+    const setPublicationConsent = vi.fn(async () => on);
+    const store: DossierConsentStore = { publicationConsent: async () => ({ ...off, epoch }), setPublicationConsent };
+    const f = await fixture({ researchDossierConsent: store });
+    const cookie = await f.signIn();
+    const csrf = tokenFor((await f.get(ACCOUNT_PATH, cookie)).body, path);
+    Object.assign(store, dossierConsentForMode({ ...store }, false));
+    expect((await f.get(ACCOUNT_PATH, cookie)).body).not.toContain("Allow automatic publication");
+    expect((await f.post(path, allow(csrf), { cookie })).status).toBe(400);
+    expect(setPublicationConsent).not.toHaveBeenCalled();
+  });
+
   it("removes earlier public copies after saving resumes without opting back in", async () => {
     let current: Permission | undefined = on;
     const rotated = "9724ea84-4c16-44cf-ba8e-f373d53176f4";
@@ -139,7 +178,7 @@ describe("optional prospective dossier publication", () => {
     const f = await fixture({ researchDossierConsent: { publicationConsent: async () => current, setPublicationConsent } });
     const cookie = await f.signIn();
     const before = tokenFor((await f.get(ACCOUNT_PATH, cookie)).body, path);
-    // The store returns no choice while findings saving is disabled. Restoring eligibility leaves the grant off.
+    // No choice is exposed if the account is unavailable. Restoring eligibility leaves the grant off.
     current = undefined;
     expect((await f.get(ACCOUNT_PATH, cookie)).body).not.toContain(path);
     current = { route: "off", epoch: rotated };

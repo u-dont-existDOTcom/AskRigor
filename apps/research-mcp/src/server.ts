@@ -155,6 +155,7 @@ import { announcingDossierPublisher } from "./atlas/change-signal.js";
 import { startDossierPublicationJobs } from "./findings/dossier-publication-jobs.js";
 import { recheckAutomaticDossier } from "./findings/dossier.js";
 import { atlasOrigin } from "./atlas/lookup-tool.js";
+import { dossierConsentForMode } from "./atlas/dossier-consent-pages.js";
 import { startDossierPrivacySweep } from "./atlas/dossier-review.js";
 import { createAtlasPagesHandlerFromEnv, type AtlasPagesHandler } from "./atlas/pages-http.js";
 import { atlasNewsFromEnv, type AtlasNewsOptions } from "./news/runtime.js";
@@ -619,7 +620,9 @@ export function createAskRigorHttpServer(
     ...(recordCapture === undefined ? {} : { flushResearchRecordFailures: (key: string) => recordCapture.flushFailures(key) }),
     // The public user count's two aggregates, on the research-access pool (ASKRIGOR_PUBLIC_USER_COUNTS; off by default).
     ...(researchAccessStore === undefined ? {} : { userCounts: researchAccessStore.userCounts() }),
-    ...(automaticDossiers && researchAccessStore ? { researchDossierConsent: researchAccessStore.dossierStore() } : {}),
+    ...(researchAccessStore ? {
+      researchDossierConsent: dossierConsentForMode(researchAccessStore.dossierStore(), automaticDossiers),
+    } : {}),
     ...(oauthResourceServer === undefined ? {} : { ownerSubjects: oauthResourceServer.reviewerSubjects }),
   });
   // Owner answer 419a: the free-use notice right after a person's first sign-in, between Auth0's post-login Action and
