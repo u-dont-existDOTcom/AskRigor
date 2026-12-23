@@ -134,9 +134,14 @@ it("a successful first provider steps down to nobody and refunds the unused wors
 });
 it("new disclosure names possible recipients only under separate switches", () => {
   expect(paidModelNotice("plan", {})).toBe("");
-  expect(paidModelNotice("review", { ASKRIGOR_PAID_MODEL_LIST: "on" })).toContain("Anthropic");
-  expect(paidModelNotice("review", { ASKRIGOR_PAID_MODEL_LIST: "on" })).not.toContain("OpenAI");
-  expect(paidModelNotice("additions", { ASKRIGOR_PAID_MODEL_LIST: "on", ASKRIGOR_PAID_OPENAI_FALLBACK: "on" })).toContain("OpenAI");
+  for (const kind of ["plan", "review", "additions"] as const) {
+    const first = paidModelNotice(kind, { ASKRIGOR_PAID_MODEL_LIST: "on" });
+    const both = paidModelNotice(kind, { ASKRIGOR_PAID_MODEL_LIST: "on", ASKRIGOR_PAID_OPENAI_FALLBACK: "on" });
+    expect(first).toContain("Anthropic may keep it under its own privacy terms.");
+    expect(first).not.toContain("OpenAI");
+    expect(both).toContain("OpenAI may keep it under its own privacy terms.");
+    for (const notice of [first, both]) expect(notice).not.toMatch(/30 days|zero retention|Opus|GPT-\d|Claude/i);
+  }
 });
 it("live-path fake provider errors, empty/cut-off and foreign-language non-refusals do not cross companies", async () => {
   const messages = [claude("max_tokens", plan), claude("end_turn", "Je ne peux pas répondre."),

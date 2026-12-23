@@ -405,6 +405,10 @@ describe("AskRigor public site", () => {
     expect(paid).toContain("only after the eligible Anthropic models explicitly refuse");
     expect(paid).toContain("the separate OpenAI fallback");
     expect(paid).toContain("remains off until the applicable OpenAI retention and notice are verified");
+    expect(paid).toContain("Anthropic may keep this material under its own privacy terms.");
+    expect(paid).toContain("OpenAI may keep this material under its own privacy terms.");
+    expect(paid).toContain("The new model-list route remains off until the applicable Anthropic retention and notice are verified");
+    expect(paid).not.toMatch(/30 days|zero retention|Opus|GPT-\d|Claude/i);
     expect(privacy.replace(paid, "").match(/Anthropic/gu)).toHaveLength(6);
     expect(privacy).toContain("AskRigor’s operator handles disputes with Claude, an AI model from Anthropic, which reads " +
       "disputes, with any link and email address given with them, for AskRigor’s owner.");
