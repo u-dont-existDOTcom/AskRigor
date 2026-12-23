@@ -288,7 +288,9 @@ describe("finalize_research reads each key study's figures check", () => {
     const old = issueResearchReceipt("study_audit",{id:A,url,fig:"consistent"},{secret:SECRET});
     const b = sign({id:B,url,vis:"discrepant",vlim:"5/A discrepant"});
     const shared = check([old,b]);
-    expect(shared.next_steps.join(" ")).toContain("visual_audit");
+    expect(shared.next_steps).toEqual([
+      `The study audit for ${A} covers text and numbers only. Revalidate with later_inputs.visual_audit on the exhausted document, obtaining material panels or recording failed acquisition. Pass its new receipt. For text-only research use the actual reading receipt, lead_only and full_text_read.`
+    ]);
     expect(shared.limits.filter(s=>s.includes("5/A discrepant"))).toHaveLength(1);
     expect(shared.limits.join(" ")).toContain("Paper 2018");
     const read = issueResearchReceipt("full_text_read",{id:A,doi:A,url},{secret:SECRET});

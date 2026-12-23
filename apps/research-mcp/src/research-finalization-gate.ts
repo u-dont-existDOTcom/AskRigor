@@ -3474,10 +3474,10 @@ export function finalizeResearch(
       [...fields.map((key) => text(claims[key])), ...list(claims.ids)]
         .some((value) => value !== "" && receiptIds.has(normalizeIdentifier(value))));
   };
-  const paperReceipts = (links: Parameters<typeof quoteCandidates>[0]): VerifiedReceipt[] => {
+  const paperReceipts = (links: Parameters<typeof quoteCandidates>[0], provenanceOnly = false): VerifiedReceipt[] => {
     const exact = new Set(receiptsFor(links.linkIds[0] ?? ""));
     return quoteCandidates(links).filter(receipt => !SOURCE_TEXT_KINDS.has(receipt.kind) ||
-      (exact.has(receipt) && !historical.has(receipt)));
+      (exact.has(receipt) && (provenanceOnly || !historical.has(receipt))));
   };
   // A forum thread read_forum_thread read: its verified forum_thread_read receipt signs the thread's comparable link,
   // so any link to the same thread matches it (#394's run, 3 Nov: r376-forum-500 and r376-later-phase lost a round each
@@ -3485,7 +3485,7 @@ export function finalizeResearch(
   const threadReadHere = (sourceId: string): boolean =>
     /^https?:\/\//iu.test(sourceId.trim()) && forumReadUrls.has(forumThreadDigest(sourceId));
   // What the sources check accepts as a key source's provenance, so no note asks for a source it would refuse.
-  const foundHere = (sourceId: string): boolean => paperReceipts(sourceLinks(sourceId)).length > 0 ||
+  const foundHere = (sourceId: string): boolean => paperReceipts(sourceLinks(sourceId), true).length > 0 ||
     checkedInAtlas(sourceId) || threadReadHere(sourceId);
   const keyLinks = input.key_sources.map((source) => sourceLinks(source.id));
   // How each key source was read, as this check verifies it, and which ones the draft cites, by a link its receipts tie
@@ -3507,11 +3507,14 @@ export function finalizeResearch(
       (threadRead && comparableUrl(link) === comparableUrl(source.id));
     const sourceReceipts = paperReceipts(keyLinks[index]!);
     const depth = restrictVisuals(id,source.answer_marker ?? source.id);
-    if (depth.missing && receiptsFor(id).some(r => historical.has(r)) &&
-        (source.status === "validated" || source.read_depth === "full_text_audited")) {
+    // An old signed audit proves provenance, not current visual-audit depth.
+    const historicalOnly = depth.missing && receiptsFor(id).some(r => historical.has(r));
+    const needsCurrentAudit = historicalOnly &&
+        (source.status === "validated" || source.read_depth === "full_text_audited");
+    if (needsCurrentAudit) {
       addBlockingStep("read_depth", "research", rule`The study audit for ${source.id} covers text and numbers only. Revalidate with later_inputs.visual_audit on the exhausted document, obtaining material panels or recording failed acquisition. Pass its new receipt. For text-only research use the actual reading receipt, lead_only and full_text_read.`);
     }
-    if (sourceReceipts.length === 0 && !checkedInAtlas(source.id) && !threadRead) {
+    if (paperReceipts(keyLinks[index]!, true).length === 0 && !checkedInAtlas(source.id) && !threadRead) {
       // A source no AskRigor tool can look up would otherwise hold the check until its round limit (case r329, 28 Oct).
       addBlockingStep("source_provenance", "research", joinRules(joinRules(rule`Key source ${source.id} has no receipt showing it was found or looked up in this research: pass its search-result, record, full-text, audit, lead, route-failure or forum-thread research_receipt `, "(resolve_doi looks up a DOI, fetch_pubmed_record a PMID, read_forum_thread reads a forum thread). A source no AskRigor tool can look up, such as a page "), "without a DOI that only your own search found, is not a key source: leave it out of key_sources, and say in the answer that AskRigor did not look it up."));
     }
@@ -3549,8 +3552,8 @@ export function finalizeResearch(
       // guess (the review of #421; such marks may be a pager's or a link to an adjacent topic, so the step names neither).
       addBlockingStep("read_depth", "declaration", joinRules(rule`Key source ${source.id}'s page marks a page before or `,
         "after it, so AskRigor counts it as part read: give read_depth partial_text."));
-    } else if ((source.read_depth === "full_text_audited" && !audited) ||
-               (source.read_depth === "full_text_read" && !read)) {
+    } else if (!needsCurrentAudit && ((source.read_depth === "full_text_audited" && !audited) ||
+               (source.read_depth === "full_text_read" && !read))) {
       const step = joinRules(joinRules(rule`Key source ${source.id} cannot support read_depth ${source.read_depth} with these receipts; `, rule`give read_depth ${read ? rule`full_text_read` : rule`partial_text or another lower value reflecting what was read`}, `), rule`or pass its matching research_receipt.`);
       if (source.read_depth === "full_text_read" && source.status === "lead_only" &&
           source.other_route === "read" && !threadRead && (isDoi(id) || isPmid(id) || isPmcid(id))) {
@@ -3608,6 +3611,7 @@ export function finalizeResearch(
     }
     // A thread AskRigor's reader read is a community source, cited by its link: no full text, audit or lead applies.
     if (threadRead) continue;
+    if (needsCurrentAudit) continue; // The single step above already gives the two ways to proceed.
     if (source.status === "lead_only" && source.read_depth === "full_text_read" && fullReads.length > 0 &&
         depth.missing && receiptsFor(id).some(r => historical.has(r))) {
       leadSources.push(source.id);
