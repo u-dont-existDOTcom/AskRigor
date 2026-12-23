@@ -1865,12 +1865,10 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
       // Owner answer 304a: words that came as a list of more than one message are keyed with the newest one, since
       // only such a call is judged for whether the person said to go on. The same words sent first as one text and
       // then as a list are two plans: the first was never asked about its newest message.
-      const baseHash = planKey(accountKey, source.asked === undefined
+      const hash = planKey(accountKey, source.asked === undefined
         ? [source.researchTarget, source.framing?.likely_question ?? null]
         : source.latestMessage === undefined ? source.asked : { asked: source.asked, latest: source.latestMessage },
       rulesOf(source));
-      const hash = snapshot === undefined ? baseHash : createHash("sha256").update(JSON.stringify([baseHash, snapshot.identity,
-        selectModelChain(snapshot.list, env, source.callerModel).openai?.id])).digest("hex");
       for (const [entry, cached] of cache) if (cached.until <= current) cache.delete(entry);
       for (const [entry, kept] of lanes) if (kept.until <= current) lanes.delete(entry);
       const cached = cache.get(hash);

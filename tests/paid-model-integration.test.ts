@@ -251,3 +251,14 @@ it("the real planner state file retains the outstanding hold across a reconstruc
     expect(JSON.parse(readFileSync(path, "utf8")).spent_usd).toBeCloseTo(0.016);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+it("a listed light plan still supplies its lane when the final check's target is reworded", async () => {
+  const f = setup(plan);
+  f.send.mockResolvedValue(claude("end_turn", { ...plan, lane: "light" }));
+  const planner = createResearchPlanner(f.deps);
+  expect((await planner.plan(source, "fixture-account")).planning).toMatchObject({ status: "planned", plan: { lane: "light" } });
+  expect(await planner.lane(source.asked, "fixture-account", "Reworded target about faces")).toBe("light");
+  expect(await planner.lane(source.asked, "other-account", "Reworded target about faces")).toBeUndefined();
+  expect(f.send).toHaveBeenCalledOnce();
+  expect(f.openSend).not.toHaveBeenCalled();
+});
