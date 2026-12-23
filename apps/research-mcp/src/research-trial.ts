@@ -53,6 +53,7 @@ export type ResearchTrialSwitch = keyof typeof RESEARCH_TRIAL_SWITCHES;
 export type ResearchSwitchModes = Readonly<Record<Exclude<ResearchTrialSwitch, "sameDepth">, ResearchSwitchMode> & {
   sameDepth?: ResearchSwitchMode;
   ownAiPlanner?: "off" | "trial";
+  panelAnswer?: "off" | "trial";
 }>;
 const SWITCH_NAMES = Object.keys(RESEARCH_TRIAL_SWITCHES) as ResearchTrialSwitch[];
 /** One value for each switch, by its name. */
@@ -79,13 +80,15 @@ export const researchTrialInputSchema = z.object({
   // Owner answer 497b (10 Dec 2026; plan-additions.ts): the own-AI arm with the paid planner's additions, the trial's third
   // arm. Optional, so every window set as before opens as before; left out, it is off.
   ownAiPlanAdditions: z.boolean().optional(),
+  // Owner, 23 Dec 2026: the panel trial uses this same window, off when left out.
+  panelAnswer: z.boolean().optional(),
   minutes: z.number().int().min(0).max(RESEARCH_TRIAL_MAX_MINUTES),
 }).strict();
 export type ResearchTrialInput = z.input<typeof researchTrialInputSchema>;
 
 /** An account's window while it runs: what it has on, and when it ends (milliseconds since the epoch). */
 export type ResearchTrialWindow = Readonly<Record<Exclude<ResearchTrialSwitch, "sameDepth">, boolean> & { sameDepth?: boolean; until: number; ownAiPlanner?: boolean;
-  ownAiPlanAdditions?: boolean }>;
+  ownAiPlanAdditions?: boolean; panelAnswer?: boolean }>;
 
 export interface ResearchTrialWindows {
   /** Opens or changes an account's window, or ends it with 0 minutes; the window that then runs, if any. */
@@ -107,7 +110,8 @@ export function createResearchTrialWindows(now: () => number = Date.now): Resear
     const { sameDepth, ...others } = eachSwitch((name) => window[name] ?? false);
     return { ...others, ...(window.sameDepth === undefined ? {} : { sameDepth }), until: window.until,
       ...(window.ownAiPlanner === undefined ? {} : { ownAiPlanner: window.ownAiPlanner }),
-      ...(window.ownAiPlanAdditions === undefined ? {} : { ownAiPlanAdditions: window.ownAiPlanAdditions }) };
+      ...(window.ownAiPlanAdditions === undefined ? {} : { ownAiPlanAdditions: window.ownAiPlanAdditions }),
+      ...(window.panelAnswer === undefined ? {} : { panelAnswer: window.panelAnswer }) };
   };
   return {
     set(accountKey, { minutes, ...settings }) {
@@ -128,7 +132,8 @@ export function createResearchTrialWindows(now: () => number = Date.now): Resear
       const { sameDepth, ...others } = eachSwitch((name) => settings[name] ?? false);
       const window = { ...others, ...(settings.sameDepth === undefined ? {} : { sameDepth }), until, started,
         ...(settings.ownAiPlanner === undefined ? {} : { ownAiPlanner: settings.ownAiPlanner }),
-        ...(settings.ownAiPlanAdditions === undefined ? {} : { ownAiPlanAdditions: settings.ownAiPlanAdditions }) };
+        ...(settings.ownAiPlanAdditions === undefined ? {} : { ownAiPlanAdditions: settings.ownAiPlanAdditions }),
+        ...(settings.panelAnswer === undefined ? {} : { panelAnswer: settings.panelAnswer }) };
       windows.set(account, window);
       // It leaves memory when it ends, also when no later call comes to find it over.
       const forget = setTimeout(() => {
@@ -159,7 +164,7 @@ const utcClock = (at: number): string => new Date(at).toISOString().slice(11, 16
 
 /** Whether the server lets a window decide anything: one of the switches is in mode trial. */
 export const trialOffered = (modes: ResearchSwitchModes): boolean =>
-  modes.ownAiPlanner === "trial" || SWITCH_NAMES.some((name) => modes[name] === "trial");
+  modes.ownAiPlanner === "trial" || modes.panelAnswer === "trial" || SWITCH_NAMES.some((name) => modes[name] === "trial");
 
 export function ownAiPlannerTrial(
   modes: ResearchSwitchModes, window: ResearchTrialWindow | undefined,

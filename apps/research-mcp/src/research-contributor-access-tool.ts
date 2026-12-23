@@ -1731,6 +1731,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             isError: true,
           };
         }
+        if (parsed.researchTrial?.panelAnswer === true && trial.modes.panelAnswer !== "trial") {
+          return accessError("invalid_request", "The checked-answer panel trial is off on this server. Nothing was changed.");
+        }
         if ((parsed.researchTrial?.ownAiPlanner === true || parsed.researchTrial?.ownAiPlanAdditions === true) &&
           trial.modes.ownAiPlanner !== "trial") {
           return accessError("invalid_request", "The own-AI planning trial is off on this server.");
