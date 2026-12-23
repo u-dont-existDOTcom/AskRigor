@@ -51,7 +51,7 @@ Owner answers 193a and 195a (29 October 2026) limited `finalize_research` to fiv
    registered for other words or after the research began, or one from another account), unless the person turned the
    note off.
 
-7. Every key source declares who paid in `later_inputs.key_sources[].funding`. Use `interested_party`, `lesser_tie`,
+7. Every key study declares who paid in `later_inputs.key_sources[].funding`. Use `interested_party`, `lesser_tie`,
    `no_stake_found`, `funder_stake_unclear`, `paper_doesnt_say` or `not_checked`. The last three show a limit naming
    the source. Both `paper_doesnt_say` and `no_stake_found` require `read_depth` of `full_text_read` or
    `full_text_audited`. Declare a known interested party or lesser tie even if another funder's stake is unclear.
@@ -180,8 +180,9 @@ The [strict runner](askrigor-strict-runner.md) still compares the delivered answ
 that integrity check is separate from wording a limit. A passing check does not certify that the AI acted
 on every note or completed the research method: the AI remains responsible for that work and its limits.
 
-For each entry in `later_inputs.key_sources`, give its normal source details, its `funding`, and any
+For each study in `later_inputs.key_sources`, give its normal source details, its `funding`, and any
 verbatim `funding_quote`. The server compares copied wording with stored text for that paper in any language.
+A forum thread whose read receipt is verified here needs no funding declaration and is excluded from study funding assessments.
 The AI declares the funding relationship. A quote mismatch is a note. If at least one key study is declared as
 `interested_party` or `lesser_tie`, the panel always shows how many of the key studies have each of these two
 declared values, independently of the recommendations, search and direction declarations. This count is not a judgment

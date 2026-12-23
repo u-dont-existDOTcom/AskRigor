@@ -160,6 +160,23 @@ describe("a community declared searched or read needs this call's receipt for it
     for (const one of quiet) expect(receiptNotes(check([one])), String(one.community)).toEqual([]);
   });
 
+  it.each([undefined, "not_checked", "no_stake_found", "paper_doesnt_say", "lesser_tie"])(
+    "exempts a verified forum thread from study funding declarations (%s)", funding => {
+      const words = "part of the text read";
+      const result = finalizeResearch({ ...input([], [read(THREAD)]),
+        key_sources: [...input([]).key_sources, { id: THREAD, status: "lead_only", funding,
+          read_depth: "partial_text", answer_marker: "Thread" }],
+        answer_draft: `${input([]).answer_draft}\n\n[Thread](${THREAD}) (${words}) describes the tea.`,
+        later_inputs: { source_reading: [{ source: DOI, reading: "full_text_audited", quote: AUDITED },
+          { source: THREAD, reading: "partial_text", quote: words }], funding_recommendations: [{
+          recommendation: "community observations", sources: [THREAD], independent_search: "not_searched" }] }
+      }, { secret: SECRET });
+      expect(result.next_steps).toEqual([]);
+      expect(result.status).toBe("ready");
+      expect(result.limits.join(" ")).not.toMatch(/Who paid|who paid|No study cited|The other trials/u);
+      expect(result.study_funding_count).toBeUndefined();
+    });
+
   // The third check of 5 Nov 2026: a thread key source with no read_depth took any reading, an audit among them. A
   // thread's read receipt is its verified reading: read to its end, the plain full reading; part-way, part of it; and
   // never a method audit or an abstract.

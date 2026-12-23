@@ -3487,7 +3487,7 @@ export function finalizeResearch(
     }
     const fundingNeedsFullRead = needsFullFundingRead(source.funding) &&
       source.read_depth !== "full_text_read" && source.read_depth !== "full_text_audited";
-    if (source.funding === undefined || fundingNeedsFullRead) {
+    if (!threadRead && (source.funding === undefined || fundingNeedsFullRead)) {
       const guidance = joinRules(rule`Give key_sources.funding for ${source.id}: ${FUNDING_STATUSES.join(", ")}.`,
         " Send the complete list in later_inputs.key_sources, with id and status for each source.");
       addBlockingStep("funding", "declaration", fundingNeedsFullRead
@@ -5327,6 +5327,7 @@ export function finalizeResearch(
           handles: [...new Set(reads.map(({ claims }) => text(claims.handle)).filter(Boolean))] };
       }),
     recommendations: input.funding_recommendations,
+    isForumThread: threadReadHere,
     normalizeId: normalizeIdentifier,
     textOf: options.fundingText,
     registrySearchPassed: (registry, query) => {

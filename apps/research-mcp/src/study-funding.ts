@@ -111,14 +111,16 @@ function containsFundingQuote({ blocks }: SourceLineDocument, quote: string): bo
 }
 
 export function checkStudyFunding({
-  sources, recommendations, normalizeId, textOf, registrySearchPassed
+  sources: allSources, recommendations, normalizeId, textOf, registrySearchPassed, isForumThread = () => false
 }: {
   sources: Source[];
   recommendations: Recommendations | undefined;
   normalizeId: (id: string) => string;
   textOf: ((handle: string) => SourceLineDocument | undefined) | undefined;
   registrySearchPassed: RegistrySearchPassed;
+  isForumThread?: (id: string) => boolean;
 }) {
+  const sources = allSources.filter(({ id }) => !isForumThread(id));
   const entries = new Map<string, FundingStatus>();
   const notes: string[] = [];
   const limits: string[] = [];
@@ -151,11 +153,13 @@ export function checkStudyFunding({
   const declarationCount = interested + lesser === 0 ? undefined :
     `Study funding declarations: ${interested} of ${sources.length} key studies by interested parties; ` +
     `${lesser} of ${sources.length} with a lesser tie.`;
-  const statusesFor = (ids: readonly string[]) => ids.map((id) => entries.get(normalizeId(id)) ?? "not_checked");
+  const statusesFor = (ids: readonly string[]) => ids.filter((id) => !isForumThread(id)).map((id) => entries.get(normalizeId(id)) ?? "not_checked");
   const againstInterest = new Set<string>();
 
   for (const recommendation of recommendations ?? []) {
-    const { recommendation: label, sources, against_interest, independent_search, registry_count } = recommendation;
+    const { recommendation: label, sources: cited, against_interest, independent_search, registry_count } = recommendation;
+    const sources = cited.filter((id) => !isForumThread(id));
+    if (cited.length > 0 && sources.length === 0) continue;
     const sourceIds = new Set(sources.map(normalizeId));
     const directionReadable = against_interest !== null && against_interest.every((id) => {
       const normalized = normalizeId(id);
