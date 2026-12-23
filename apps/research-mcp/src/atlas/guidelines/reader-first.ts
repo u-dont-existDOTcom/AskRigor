@@ -332,7 +332,8 @@ export function readerMeaning(e: GuidelineEntry,v:ReaderView) {
   const status=statusLines.join(" ");
   const setting=stepLinks(e,v.step);
   const blocks=list(setting.counted.map(m=>String(memberBlockNumber(e,m.p))));
-  const participationAssumed=setting.counted.some(m=>m.p.leftDiscussion==="unknown"&&m.p.decided==="unknown");
+  const unconfirmedParticipants=setting.counted.filter(m=>participated(m.p)&&m.p.leftDiscussion!=="no"&&!(m.p.decided==="yes"&&m.p.leftDecision==="no"));
+  const participationAssumed=unconfirmedParticipants.length>0;
   const timingAssumed=setting.counted.some(m=>m.ties.some(t=>countedByDate(t)));
   const overlapAssumed=setting.counted.some(m=>m.ties.some(t=>countedByVagueness(t)));
   const rule=v.step===1?(setting.payers.length?"A funder has a qualifying potential gain.":setting.leaders.length?"The step is set by a panel leader's direct link.":"The step is set by a majority of the decision group with direct links."):
@@ -342,7 +343,7 @@ export function readerMeaning(e: GuidelineEntry,v:ReaderView) {
   const basis=blocks?line("Numbered member records used for this step: "+blocks+".",setting.counted.flatMap(m=>m.ties.flatMap(t=>t.refs))):undefined;
   const selecting=setting.counted.flatMap(m=>m.ties);
   const rules=[
-    ...(participationAssumed?[line("AskRigor counts the listed member as taking part when the record does not identify an individual vote or withdrawal; actual participation is not established.",setting.counted.flatMap(m=>m.p.refs))]:[]),
+    ...(participationAssumed?[line("Actual participation is not established for "+count(unconfirmedParticipants.length,"member used for the result","members used for the result")+".",unconfirmedParticipants.flatMap(m=>m.p.refs)),line("AskRigor counts a listed member who could have decided as taking part.",e.coverage.roster.refs),line("Leaving the vote alone does not establish withdrawal from the discussion.",e.coverage.roster.refs)]:[]),
     ...(timingAssumed?[line("AskRigor assumes links reported for this guideline without dates fall in the years members were asked to report, unless other evidence rules this out.",selecting.filter(t=>countedByDate(t)).flatMap(t=>t.refs))]:[]),
     ...(overlapAssumed?[line("Under AskRigor’s rule, a reported company founding or set-up role counts as a direct link when the available records are too vague to rule out a connection to the advice; neither the product nor a financial stake is established by that assumption.",selecting.filter(t=>countedByVagueness(t)).flatMap(t=>t.refs))]:[]),
   ];
