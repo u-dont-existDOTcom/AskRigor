@@ -1198,3 +1198,9 @@ it("links the corroborating osteoporosis role and grants to the named public rec
     expect(page).toContain("https://reporter.nih.gov/quickSearch/K24AG066998");
   }
 });
+
+it("uses PubMed's spelling of the named ACOG collaborator", () => {
+  const e = readGuidelines().find(e => e.slug === "uspstf-osteoporosis-age-65-2025")!;
+  expect(e.sources["chelmow-acog-2021"]!.page).toContain("JoAnn V Pinkerton");
+  expect(renderMarkdown(e)).not.toContain("Jo Ann V. Pinkerton");
+});
