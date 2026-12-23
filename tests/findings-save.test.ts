@@ -11,9 +11,11 @@ import {
   PAID_PRIVATE_MAP_ONLY,
   RESEARCH_USE_NOTICE_VERSION,
   ResearchContributorAccessService,
+  researchAccountReference,
 // The package the tools import, so a refusal it throws is the class the tools recognize.
 } from "@askrigor/evidence-repository";
 
+import { createManageResearchAccessHandler } from "../apps/research-mcp/src/research-contributor-access-tool.js";
 import { accountPublicationProblems } from "../apps/research-mcp/src/atlas/publication.js";
 import { askrigorBuildCommitFromEnv } from "../apps/research-mcp/src/config.js";
 import {
@@ -1052,6 +1054,46 @@ describe("finalize_research, save_research_findings and the findings library", (
         expect(checked.structuredContent).not.toHaveProperty("owner_atlas_save");
         expect(resultText(checked)).not.toContain(reminder);
       });
+
+    it.each(["extra input", "GPT Action", "review unavailable", "paid private", "nondeveloper"])(
+      "blocks owner dossier access before reading the version for %s", async (condition) => {
+        const service = await accessService();
+        const who = condition === "paid private" ? "auth0|paid" : subject;
+        expect(await service.activeAccount(who)).toMatchObject({
+          mode: condition === "paid private" ? "PAID_PRIVATE" : "FREE_CONTRIBUTOR", findingsSave: true,
+        });
+        const inspectOwn = vi.fn(async () => null);
+        const publishOwn = vi.fn();
+        const manage = createManageResearchAccessHandler({
+          service, atlasReviewAvailable: condition !== "review unavailable",
+          allowedReviewerSubjects: new Set([who]),
+          devAccountKeys: () => new Set(condition === "nondeveloper" ? [] : [researchAccountReference(service.accountKeyForSubject(who))]),
+          ownerDossiers: { inspectOwn, publishOwn, conflictCandidates: vi.fn() },
+        });
+        const extra = { authInfo: { token: "synthetic-token", clientId: "synthetic-client", scopes,
+          expiresAt: Math.floor(Date.now() / 1_000) + 60, extra: { subject: who } },
+          ...(condition === "GPT Action" ? { surface: "action" as const } : {}) };
+        // Use valid selections for both calls so a missing guard reaches the private read.
+        for (const action of ["inspect_own_dossier", "publish_own_dossier"]) {
+          const ownerDossier = { number: "ARD-0042", version: 1, ...(action === "publish_own_dossier"
+            ? { sha256: "a".repeat(64), decision: "publish_reviewed" } : {}) };
+          const result = await manage({ action, ownerDossier,
+            ...(condition === "extra input" ? { findingsSave: true } : {}) }, extra);
+          expect(result.structuredContent).toMatchObject({ ok: false, error: { code: "invalid_request" } });
+          expect(inspectOwn).not.toHaveBeenCalled();
+          expect(publishOwn).not.toHaveBeenCalled();
+        }
+      });
+
+    it("omits owner dossier steps at inspect when only findings review is enabled", async () => {
+      const service = await accessService();
+      vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject(subject));
+      const manage = connectorTool("manage_research_access", { ...available, mcpSurface: "/mcp",
+        researchContributorAccessService: service, allowedReviewerSubjects: new Set([subject]) });
+      const result = await manage({ action: "inspect" }, subject, scopes);
+      expect(result.structuredContent?.settings_guidance).toContain("accept_finding");
+      expect(JSON.stringify(result)).not.toMatch(/inspect_own_dossier|publish_own_dossier/u);
+    });
 
     it("limits an explicit dossier decision to the owning reviewer and their inspected version", async () => {
       const service = await accessService();
