@@ -176,7 +176,7 @@ describe('owner-approved question 149: "149a" (2026-10-22)', () => {
     expect(follows).toBe(ruleXml(RULE.follows, plain(element(text, "Rule", "name", RULE.follows))));
   });
 
-  it("is in the core, which every research answer loads, and load_protocol serves it in the core on one page", async () => {
+  it("is in the historical core, which load_protocol can still replay by name on one page", async () => {
     expect(coreSectionNames("hrp")).toContain(RULE.section);
     // The server serves the current file; question 161's rule left the core as this layer made it.
     const bytes = await readFile(new URL("protocols/HRP_Full.xml", ROOT));
@@ -197,7 +197,9 @@ describe('owner-approved question 149: "149a" (2026-10-22)', () => {
       expect(served.structuredContent).toMatchObject({ ok: true, complete: true, text: canonical });
       const core = sections.filter(({ core }) => core)
         .map(({ byte_start, byte_end_exclusive }) => bytes.subarray(byte_start, byte_end_exclusive).toString("utf8")).join("\n\n");
-      const response = await client.callTool({ name: "load_protocol", arguments: { protocol: "hrp", section: "core" } });
+      // Replay the historical publication group explicitly. Startup now sends the routing rules alone.
+      const replay = sections.filter((section) => section.core).map(({ name }) => name).join(",");
+      const response = await client.callTool({ name: "load_protocol", arguments: { protocol: "hrp", section: replay } });
       expect(response.isError).not.toBe(true);
       expect(response.structuredContent).toMatchObject({ ok: true, complete: true, page_count: 1, text: core });
       expect(core.split(withoutIndentation(RULE_XML))).toHaveLength(2);

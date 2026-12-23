@@ -11,10 +11,11 @@ import {
   RESEARCH_USE_NOTICE_VERSION,
   ResearchContributorAccessService,
 } from "@askrigor/evidence-repository";
+import { narrowRegistration } from "./helpers/narrow-core-result.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { FINAL_CHECK_PANEL_RENDER_SOURCE } from "../apps/research-mcp/src/final-check-panel.js";
-import { HRP_CORE_ALREADY_HELD, HRP_CORE_LOAD_FIRST, HRP_CORE_NOT_SHOWN, hrpCoreDigest, hrpCoreReceiptUse }
+import { hrpCoreElsewhere, HRP_CORE_NOT_SHOWN, hrpCoreDigest, hrpCoreReceiptUse }
   from "../apps/research-mcp/src/hrp-core.js";
 import { currentHrpCore, registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
 import { finalizeResearch, plainAnswerClaimDigest, repeatedNotesLine, type FinalizeResearchInput, type FinalizeResearchOptions }
@@ -87,6 +88,12 @@ function panelLines(result: unknown): string[] {
 }
 
 describe("the final check's note on HRP's core (owner answer 412a, option c)", () => {
+  it("distinguishes a valid old handoff from one matching the current routing rule", () => {
+    const receipts = [plain({ hrp: DIGEST }), audit()];
+    expect(noted(run(receipts, true, { hrpCore: { account: ACCOUNT, digest: DIGEST } }))).toBe(0);
+    expect(noted(run(receipts, true, { hrpCore: { account: ACCOUNT, digest: "e".repeat(16) } }))).toBe(1);
+  });
+
   it("is given once for research with no receipt of it, and only while the switch holds for the account", () => {
     const result = run([plain(), audit()]);
     expect(noted(result)).toBe(1);
@@ -213,7 +220,7 @@ async function server(mode: string, options: Partial<RegisterToolsOptions> = {})
   const handlers = new Map<string, (input: unknown, extra?: unknown) => Promise<CallToolResult>>();
   registerTools({ registerTool: (name: string, _config: unknown, execute: (input: unknown, extra?: unknown) => Promise<CallToolResult>) => {
     handlers.set(name, execute);
-  }, registerResource: () => undefined } as unknown as McpServer, { mcpSurface: "/mcp", researchContributorAccessService: access,
+  }, registerResource: () => undefined } as unknown as McpServer, { relevantInstructions: true, mcpSurface: "/mcp", researchContributorAccessService: access,
     findingsLibrary: false, ...options });
   /** subject null: a call with no sign-in, whose account cannot be known. */
   const call = async (tool: string, given: Record<string, unknown>, subject: string | null = "auth0|person", chatGpt = false): Promise<Result> =>
@@ -244,7 +251,7 @@ const planner = (lane: string, before?: () => Promise<unknown>): ResearchPlanner
 
 describe("the plain answer's receipt signs HRP's core when its registration hands it over", () => {
   it("in the text, the fields and the menu's outline alike, and never when it is not handed over", async () => {
-    const core = (await currentHrpCore())!;
+    const core = (await currentHrpCore(true))!;
     const { call, register } = await server("on");
     const result = await register();
     const { research_receipt: receipt, hrp_core, menu_outline } = registered(result);
@@ -257,16 +264,16 @@ describe("the plain answer's receipt signs HRP's core when its registration hand
     // Held already, too long to carry it, or off: the receipt says nothing of it.
     expect(claimsOf(registered(await register({ hrpCoreHeld: hrpCoreDigest(core) })).research_receipt)).not.toHaveProperty("hrp");
     // A research target of 5,000 characters of three bytes each, in ChatGPT's result.
-    const loaded = await call("manage_research_access", { action: "register_plain_answer",
-      plainAnswer: { researchTarget: "足".repeat(5_000), text: CLAIMS[0], claims: CLAIMS } }, "auth0|person", true);
+    const loaded = await narrowRegistration(() => call("manage_research_access", { action: "register_plain_answer",
+      plainAnswer: { researchTarget: "足".repeat(5_000), text: CLAIMS[0], claims: CLAIMS } }, "auth0|person", true));
     expect(loaded.structuredContent).toMatchObject({ ok: true });
-    expect(texts(loaded)).toContain(HRP_CORE_LOAD_FIRST);
+    expect(texts(loaded)).toContain(hrpCoreElsewhere("load_it", false, true));
     expect(claimsOf(registered(loaded).research_receipt)).not.toHaveProperty("hrp");
     expect(claimsOf(registered(await (await server("off")).register()).research_receipt)).not.toHaveProperty("hrp");
   });
 
   it("in AskRigor's own menu and its mark, with an order from before the plan was made", async () => {
-    const core = (await currentHrpCore())!;
+    const core = (await currentHrpCore(true))!;
     const made: { slip?: string } = {};
     const { call, register } = await server("on", { researchPlanner: planner("research", async () => {
       made.slip = /rr1~protocol_core~\S+/u.exec(texts(await call("load_protocol", { protocol: "hrp", section: "core" })).join("\n"))![0];
@@ -296,7 +303,7 @@ describe("load_protocol's receipt for HRP's core", () => {
   const slipIn = (result: Result) => /rr1~protocol_core~\S+/u.exec(texts(result).join("\n"))?.[0];
 
   it("comes in its text alone, with HRP's core whole, while the switch holds for the account", async () => {
-    const core = (await currentHrpCore())!;
+    const core = (await currentHrpCore(true))!;
     const { call } = await server("on");
     const plainResult = await (await server("off")).call("load_protocol", { protocol: "hrp", section: "core" });
     vi.stubEnv("ASKRIGOR_HRP_CORE", "on");
@@ -310,7 +317,7 @@ describe("load_protocol's receipt for HRP's core", () => {
       `later_inputs.hrpCoreHeld "${hrpCoreDigest(core)}", so it is not sent again.`);
     const after = await call("manage_research_access", { action: "register_plain_answer", plainAnswer: { researchTarget: TARGET,
       text: CLAIMS[0], claims: CLAIMS }, later_inputs: { hrpCoreHeld: hrpCoreDigest(core) } });
-    expect(texts(after)).toContain(HRP_CORE_ALREADY_HELD);
+    expect(texts(after)).toContain(hrpCoreElsewhere("already_held", false, true));
     expect(result.structuredContent).toEqual(plainResult.structuredContent);
     // The exact bytes are the last text, as before, and everything else is as it was.
     expect(texts(result).at(-1)).toBe(core.text);
@@ -332,10 +339,10 @@ describe("load_protocol's receipt for HRP's core", () => {
     }
   });
 
-  it("does not sign the later page of core plus InstructionObligationLifecycle", async () => {
+  it("does not sign the later page of core plus two large sections", async () => {
     const { call } = await server("on");
-    const section = "core, InstructionObligationLifecycle";
-    const core = (await currentHrpCore())!;
+    const section = "core, OutputFormatting, ResearchOrchestrationAndModeSelectionGate";
+    const core = (await currentHrpCore(true))!;
     const first = await call("load_protocol", { protocol: "hrp", section, page: 1 });
     expect(first.structuredContent).toMatchObject({ next_page: 2, text: expect.stringContaining(core.text) });
     expect(claimsOf(slipIn(first)!)).toMatchObject({ hrp: hrpCoreDigest(core) });
@@ -389,7 +396,7 @@ describe("finalize_research with HRP's core handed over", () => {
     };
     const handed = registered(await register()).research_receipt;
     expect(await check([handed, receipt()])).toBe(false);
-    const held = registered(await register({ hrpCoreHeld: hrpCoreDigest((await currentHrpCore())!) })).research_receipt;
+    const held = registered(await register({ hrpCoreHeld: hrpCoreDigest((await currentHrpCore(true))!) })).research_receipt;
     expect(await check([held, receipt()])).toBe(true);
     // As the result says, the earlier registration's receipt goes with it.
     expect(await check([handed, held, receipt()])).toBe(false);
@@ -482,8 +489,8 @@ describe("finalize_research with HRP's core handed over", () => {
       { secret: SECRET });
     const { call, register } = await server("on", { researchPlanner: planner("research") });
     const target = `Whether ${"a walnut-leaf rinse lowers foot sweating in adults and ".repeat(90)}`.slice(0, 4_800).trim();
-    const made = registered(await register({ asked: "does the rinse work?" }, "auth0|dev",
-      { researchTarget: target, text: `${CLAIMS[0]} Cotton socks help.`, claims: CLAIMS }));
+    const made = registered(await narrowRegistration(() => register({ asked: "does the rinse work?" }, "auth0|dev",
+      { researchTarget: target, text: `${CLAIMS[0]} Cotton socks help.`, claims: CLAIMS })));
     expect(claimsOf(made.research_receipt)).toMatchObject({ core: "plan" });
     const planned = await call("manage_research_access", { action: "plan_research", later_inputs: made.planned_later_inputs! }, "auth0|dev");
     const given = (planned.structuredContent as { research_receipt?: string; hrp_core_status?: string });

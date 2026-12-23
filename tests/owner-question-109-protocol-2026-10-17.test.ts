@@ -461,7 +461,7 @@ describe('owner-approved question 109: "109a 110a 111a" (2026-10-17), with 113, 
     expect(core(now)).toBe(CORE_BYTES);
   });
 
-  it("load_protocol serves each new or moved rule and case by name and all of them in core, as exact canonical bytes", async () => {
+  it("load_protocol serves each new or moved rule and case by name and the historical core by name, as exact canonical bytes", async () => {
     const server = createAskRigorServer();
     const client = new Client({ name: "owner-question-109-test", version: "0.1.0" });
     const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
@@ -481,7 +481,9 @@ describe('owner-approved question 109: "109a 110a 111a" (2026-10-17), with 113, 
         expect(response.isError).not.toBe(true);
         expect(response.structuredContent).toMatchObject({ ok: true, complete: true, text: canonical });
       }
-      const response = await client.callTool({ name: "load_protocol", arguments: { protocol: "hrp", section: "core" } });
+      // Replay the historical publication group explicitly. Startup now sends the routing rules alone.
+      const replay = protocolSections("hrp", text).filter((section) => section.core).map(({ name }) => name).join(",");
+      const response = await client.callTool({ name: "load_protocol", arguments: { protocol: "hrp", section: replay } });
       expect(response.isError).not.toBe(true);
       const core = protocolSections("hrp", text).filter(({ core }) => core)
         .map(({ byte_start, byte_end_exclusive }) => bytes.subarray(byte_start, byte_end_exclusive).toString("utf8")).join("\n\n");
