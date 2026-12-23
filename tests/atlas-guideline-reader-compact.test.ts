@@ -164,7 +164,7 @@ it("list: scale and rows expose the facts, all method explanations stay folded",
   expect(READER_LIST_SCALE).toHaveLength(7);
   expect(before).toContain("Link found, not placed:");
   expect(before).toContain("No related link found:");
-  expect(before).not.toMatch(/reporting years|earlier positions|the mark|12 checks|comparison asks/iu);
+  expect(before).not.toMatch(/earlier positions|the mark|12 checks|comparison asks/iu);
   expect(preview).toContain("How these results are worked out");
   for(const e of entries){
     const row=readerListRow(e,guidelineView(e,e.checked));
@@ -448,5 +448,22 @@ it("review 6: every gap is one bullet under its recorded owner, and list rows co
     const gapSection=renderMarkdown(e).split("## What could not be checked")[1]!.split("## What would change the result")[0]!;
     expect((gapSection.replace(/<details\b[^>]*>[\s\S]*?<\/details>/gu,"").match(/<li>/gu)??[]).length).toBe(gaps.length);
     expect(row.gaps).toContain("Listed on the full page.");
+  }
+});
+
+import { readerAssumptionNames, READER_LIST_ASSUMPTIONS } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
+import { countedByDate, countedByVagueness } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
+it("review 7: list scale states the three rules, rows mark only counterfactual changes and name the link assumptions",()=>{
+  const entries=readGuidelines(), page=visibleText(renderPreviews(entries).get("README.md")!);
+  expect(READER_LIST_ASSUMPTIONS).toHaveLength(3);
+  for(const rule of READER_LIST_ASSUMPTIONS)expect(page).toContain(rule);
+  for(const e of entries){
+    const v=guidelineView(e,e.checked), row=readerListRow(e,v);
+    const changes=v.step!==v.withoutStep||v.result!==v.withoutResult;
+    expect(row.summary[0]!.text.includes("under assumptions")).toBe(changes);
+    const selected=stepLinks(e,v.step).counted.flatMap(m=>m.ties);
+    const names=readerAssumptionNames(e,v);
+    expect(names).toEqual(changes?[...(selected.some(t=>countedByDate(t))?["undated declarations"]:[]),...(selected.some(t=>countedByVagueness(t))?["uncertain company relevance"]:[])]:[]);
+    for(const name of names)expect(row.summary[0]!.text).toContain(name);
   }
 });

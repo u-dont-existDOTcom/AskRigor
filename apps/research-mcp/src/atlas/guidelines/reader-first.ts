@@ -72,7 +72,18 @@ export function participationFacts(ps: Member[], group: string): Line[] {
   ];
 }
 export { gapOwner };
-export function readerDecidingFact(e: GuidelineEntry,v:ReaderView): Line {
+export function readerAssumptionNames(e:GuidelineEntry,v:ReaderView) {
+  // The rules' existing counterfactual removes only the two link assumptions;
+  // decision participation is a separate rule, not a simulated result.
+  if(v.step===v.withoutStep&&v.result===v.withoutResult)return [];
+  const selected=stepLinks(e,v.step).counted.flatMap(m=>m.ties);
+  return [...(selected.some(t=>countedByDate(t))?["undated declarations"]:[]),...(selected.some(t=>countedByVagueness(t))?["uncertain company relevance"]:[])];
+}
+export function readerDecidingFact(e:GuidelineEntry,v:ReaderView):Line {
+  const fact=readerDecidingFactBase(e,v), assumptions=readerAssumptionNames(e,v);
+  return assumptions.length?line(fact.text.replace(/\.$/u,"")+"; under assumptions ("+list(assumptions)+").",fact.refs):fact;
+}
+function readerDecidingFactBase(e: GuidelineEntry,v:ReaderView): Line {
   const setting=stepLinks(e,v.step), counts=readerMemberCounts(e,v.step);
   const selected=setting.counted.flatMap(({p,ties})=>ties.map(t=>({p,t})));
   const all=links(e), ps=members(selected);
@@ -97,7 +108,7 @@ export function readerDecidingFact(e: GuidelineEntry,v:ReaderView): Line {
     const assumed=rows.some(({t})=>countedByDate(t)||countedByVagueness(t));
     const selectedCount=memberCount("listed members with these links",c.members,p=>ps.includes(p)).numerator;
     const clause=selectedCount!==c.numerator?"; "+selectedCount+" count for this step":v.step===4?"; all stayed out of discussion and decision":knownDiscussion===c.numerator?"; all joined the discussion":"";
-    return line(countScope(c)+(c.numerator===1?" has ":" have ")+(assumed?"links counted as ":"")+level+(assumed?" under assumptions":" links")+" ("+kinds+")"+clause+".",rows.flatMap(r=>[...r.p.refs,...r.t.refs]));
+    return line(countScope(c)+(c.numerator===1?" has ":" have ")+(assumed?"links counted as ":"")+level+(assumed?"":" links")+" ("+kinds+")"+clause+".",rows.flatMap(r=>[...r.p.refs,...r.t.refs]));
   }
   if(setting.payers.length) return line("A funder has a recorded indirect link.",setting.payers.flatMap(p=>p.refs));
   if(v.result==="Link found, not placed") return line(countScope(counts.recorded.listed)+(counts.recorded.listed.numerator===1?" has a recorded link":" have recorded links")+" that cannot yet set a step.",all.filter(r=>tieLevel(r.t)!=="none").flatMap(r=>r.t.refs));
@@ -133,6 +144,11 @@ export const READER_LIST_SCALE=[
   "Step 5 (least concern): complete records show no qualifying link.",
   "Link found, not placed: a link is recorded but the missing facts prevent assigning a step.",
   "No related link found: the records checked have not shown a qualifying link; incomplete records cannot establish step 5.",
+];
+export const READER_LIST_ASSUMPTIONS=[
+  "AskRigor counts links declared without dates as within the reporting years unless evidence rules them out.",
+  "AskRigor counts listed members as able to decide unless the record says otherwise.",
+  "AskRigor counts a health-company role as direct if it is too vague to rule out overlap with the advice and the record does not exclude a personal stake.",
 ];
 export function readerListRow(e: GuidelineEntry,v:ReaderView) {
   return {title:readerTitle(e),maker:e.issuer,year:e.publicationDate.slice(0,4),advice:v.advice,
