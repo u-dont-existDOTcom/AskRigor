@@ -63,7 +63,8 @@ For people aged 65 or over and those aged 50 to 64 at higher risk of falling, th
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
 <li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li>
-<li><a href="#src-member-clegg">Committee member list, p. 2</a></li></ul></details>
+<li><a href="#src-member-clegg">Committee member list, p. 2</a></li></ul></details><p><strong>This could be step 1 if the funder were found to benefit directly (the records do not establish this).</strong></p><details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li></ul></details>
 
 ## Whose links explain this step?
 

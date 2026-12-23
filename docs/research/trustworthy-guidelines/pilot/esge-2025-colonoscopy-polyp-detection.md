@@ -72,7 +72,14 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-nordicc-study">PubMed 36214590, trial abstract, Conclusions</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
-<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details><p><strong>This could be step 2 if any of the personal payment records for 3 panel members established a direct link (the records leave relevance to this advice and whether the payments fall within the reporting years unknown).</strong></p><details class="guideline-sources"><summary>Sources (7)</summary><ul>
+<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
+<li><a href="#src-names">p. 1, authors and affiliations</a></li>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
+<li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
+<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li></ul></details>
 
 ## Whose links explain this step?
 

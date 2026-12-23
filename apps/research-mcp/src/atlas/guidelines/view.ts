@@ -135,6 +135,69 @@ function tieLines(e: GuidelineEntry, p: Member, t: Tie): Line[] {
   if (t.countingNote) lines.push(line("AskRigor's note: " + t.countingNote.text, t.countingNote.refs));
   return lines;
 }
+// A possible direct link is not a finding: only unknown facts may be resolved in this
+// counterfactual, never a link recorded as outside the subject, reporting period or payer type.
+function unknownDirectTies(p: Member) {
+  return p.ties.filter(t => (t.kind === "study" || t.kind === "personal") && tieLevel(t) === "unknown" &&
+    t.inField !== "no" && (t.kind === "study" || (t.inPeriod !== "no" && t.industryPayer !== "no")));
+}
+function unknownFacts(ties: Tie[]) {
+  const facts = [
+    ties.some(t => t.inField === "unknown") && "relevance to this advice",
+    ties.some(t => t.kind === "personal" && t.inPeriod === "unknown") && "whether the payments fall within the reporting years",
+    ties.some(t => t.kind === "personal" && t.industryPayer === "unknown") && "whether the payer was a health company",
+  ].filter(Boolean) as string[];
+  return new Intl.ListFormat("en").format(facts);
+}
+function unknownLinkKind(ties: Tie[]) {
+  const kind = ties.every(t => t.kind === "personal") ? "personal payment record"
+    : ties.every(t => t.kind === "study") ? "study role record" : "personal payment and study role record";
+  return kind + (ties.length === 1 ? "" : "s");
+}
+function possibleHigherStep(e: GuidelineEntry, day: string, step: number): Line | undefined {
+  if (step < 2) return;
+  const candidates = e.people.filter(p => (p.chair || participated(p)) && unknownDirectTies(p).length &&
+    !p.ties.some(t => tieLevel(t) === "direct"));
+  const leaders = candidates.filter(p => p.chair);
+  const members = candidates.filter(p => !p.chair);
+  const funders = e.payers.filter(p => p.direct === "unknown");
+  // Derive on copies for display alone. Resolving several unknown member links can
+  // create a majority even when resolving any one would not change the current step.
+  const hypothetical = (group: Member[], resolveFunders = false) => derive({
+    ...e,
+    people: e.people.map(p => group.includes(p) ? { ...p, ties: p.ties.map(t =>
+      unknownDirectTies(p).includes(t) ? { ...t, inField: "yes" as const,
+        ...(t.kind === "personal" ? { inPeriod: "yes" as const, industryPayer: "yes" as const } : {}) } : t) } : p),
+    payers: e.payers.map(p => resolveFunders && funders.includes(p) ? { ...p, direct: "yes" as const } : p),
+  }, day).step;
+  const clauses: { step: number; condition: string; refs: string[] }[] = [];
+  if (funders.length) {
+    const n = hypothetical([], true);
+    if (n > 0 && n < step) clauses.push({ step: n, condition: funders.length === 1
+      ? "the funder were found to benefit directly (the records do not establish this)"
+      : "any of the funders with unknown direct benefit were found to benefit directly", refs: funders.flatMap(p => p.refs) });
+  }
+  for (const [group, role] of [[leaders, "panel leader"], [members, "panel member"]] as const) {
+    if (!group.length) continue;
+    const n = hypothetical(group);
+    if (n === 0 || n >= step) continue;
+    const ties = group.flatMap(unknownDirectTies);
+    const who = group.length === 1 ? (group[0]!.chair && /co-chair/iu.test(group[0]!.role) ? "the co-chair" : "one " + role) : group.length + " " + role + "s";
+    const records = ties.length === 1 ? "the " + unknownLinkKind(ties) : group.length === 1
+      ? "any of the " + ties.length + " " + unknownLinkKind(ties) : "any of the " + unknownLinkKind(ties);
+    const majority = role === "panel member" && n === 1;
+    const condition = majority
+      ? `enough of the ${unknownLinkKind(ties)} for ${who} established direct links to put more than half of those counted in the decision at a direct link`
+      : `${records} for ${who} established a direct link`;
+    clauses.push({ step: n, condition: condition + ` (the records leave ${unknownFacts(ties)} unknown)`,
+      refs: [...group.flatMap(p => p.refs), ...ties.flatMap(t => t.refs)] });
+  }
+  if (!clauses.length) return;
+  clauses.sort((a, b) => a.step - b.step);
+  return line("This could be " + clauses.map(c => `step ${c.step} if ${c.condition}`).join("; or ") + ".",
+    clauses.flatMap(c => c.refs));
+}
+
 // This register records the instruction, with no separate attendance or ballot record.
 function withdrawalInstruction(e: GuidelineEntry, p: Member) {
   return e.slug === "nice-falls-risk-prediction-2025" && p.leftDecision === "yes" && p.refs.includes("withdraw");
@@ -159,9 +222,12 @@ export function memberView(e: GuidelineEntry, p: Member) {
     : allUnknown
     ? "The record does not say whether this member joined the discussion or decision."
     : `Took part in deciding: ${decision}. Took part in the discussion: ${tookPart[p.leftDiscussion]}.`;
+  const unknown = p.chair ? unknownDirectTies(p) : [];
+  const unresolved = unknown.length && derive(e, e.checked).step > 1
+    ? [line(`The records leave ${unknownFacts(unknown)} unknown for ${unknown.length} ${unknownLinkKind(unknown)}; AskRigor has not counted an unconfirmed link as direct when setting the step.`, unknown.flatMap(t => t.refs))] : [];
   return { summary: `${name} — ${p.role} · ${paymentCount}`, lines: [line(participation + ` Counted in the decision for the scale: ${counted}.`, p.refs), line(p.recusal, p.refs), ...(p.notes ?? []).map(n => line(n.text, n.refs)),
     ...(register.length ? [line("The yearly totals include payments for any product. Some may fall outside the reporting period.")] : []),
-    ...register, ...p.ties.flatMap(t => tieLines(e, p, t))] };
+    ...register, ...unresolved, ...p.ties.flatMap(t => tieLines(e, p, t))] };
 }
 
 type Result = ReturnType<typeof derive>;
@@ -304,7 +370,7 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
     : reopened ? "Someone reported an error on this page. AskRigor is checking it again, so the mark is on hold." : "",
     advice: adviceSummary(e), gloss: e.wording && quoteGloss[e.slug], checks: rows,
     summary: countSentence(rows.map(r => r.outcome)),
-    ...stepEvidence(e, result.step), sections,
+    ...stepEvidence(e, result.step), possibleHigherStep: possibleHigherStep(e, day, result.step), sections,
     moneyCoverage: line(coverageText + (e.slug === "who-meningitis-gram-stain-2025" ? " " + c.money.reason : ""), c.money.refs), hasPayments: e.people.some(p => p.registerYears?.length || p.ties.some(t => payments(t).length)),
     dates: datesInWords(`Checked by AskRigor on ${e.checked}. Next check by ${e.recheckBy}.`),
     details: datesInWords(`${e.issuer} · ${e.edition} · Published ${e.publicationDate} · ${e.country} · ${end(e.language)} Last search for studies: ${end(e.lastSearch)}`),

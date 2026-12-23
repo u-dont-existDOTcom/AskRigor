@@ -68,7 +68,10 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 <li><a href="#src-less-author">PubMed 24988555, authors, Standaert</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details><p><strong>This could be step 1 if the funder were found to benefit directly (the records do not establish this); or step 2 if the personal payment record for one panel member established a direct link (the records leave relevance to this advice and whether the payments fall within the reporting years unknown).</strong></p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-funder">p. 8, Funding</a></li>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
+<li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li></ul></details>
 
 ## Whose links explain this step?
 

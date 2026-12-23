@@ -59,7 +59,9 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
 <li><a href="#src-trial">PDF p. 35</a></li>
 <li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
-<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details>
+<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details><p><strong>This could be step 1 if the personal payment record for one panel leader established a direct link (the records leave relevance to this advice, whether the payments fall within the reporting years, and whether the payer was a health company unknown).</strong></p><details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-afolabi">PDF p. 65</a></li>
+<li><a href="#src-chair">PDF p. 59</a></li></ul></details>
 
 ## Whose links explain this step?
 
@@ -89,6 +91,8 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li>WHO limited the recusal to recommendations on the PIPSICKLE intervention. It did not identify a transfusion recusal for this person.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-chair">PDF p. 59</a></li></ul></details></li>
+<li>The records leave relevance to this advice, whether the payments fall within the reporting years, and whether the payer was a health company unknown for 1 personal payment record; AskRigor has not counted an unconfirmed link as direct when setting the step.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-afolabi">PDF p. 65</a></li></ul></details></li>
 <li>Bosede Afolabi — paid to the person (money, travel, meals or gifts). Company, organisation or study: Payer not named in this summary. Dates: Declaration summarized in the 2025 edition; transaction date absent.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-chair">PDF p. 59</a></li></ul></details></li>

@@ -65,7 +65,7 @@ ${e.translation && html`<p>Translation by ${e.translation.by}: ${e.translation.t
     { title: "12 checks on how the advice was made", body: html`<p>${v.summary}</p><ol class="guideline-checks">${v.checks.map(c =>
       html`
 <li><strong>${c.outcome}</strong> — <em>${c.statement}</em> ${c.text}${guidelineSources(e, c.refs)}</li>`)}</ol>` },
-    { title: SCALE_TITLE, body: html`<p>${SCALE_INTRO}</p>${scale(v.step)}<p><strong>${v.headline.text}</strong></p>${guidelineSources(e, v.headline.refs)}` },
+    { title: SCALE_TITLE, body: html`<p>${SCALE_INTRO}</p>${scale(v.step)}<p><strong>${v.headline.text}</strong></p>${guidelineSources(e, v.headline.refs)}${v.possibleHigherStep ? html`<p><strong>${v.possibleHigherStep.text}</strong></p>${guidelineSources(e, v.possibleHigherStep.refs)}` : ""}` },
     { title: v.step === 0 ? "Why the records leave the step uncertain" : v.step === 5 ? "Whose records were checked?" : "Whose links explain this step?", body: html`${witnessList(e, v)}${mark(v)}` },
   ];
 }
@@ -78,7 +78,7 @@ export function renderGuidelineList(entries: readonly GuidelineEntry[], query: U
     html`<option value="${val}"${query.get(k) === val ? html` selected` : ""}>${val}</option>`)}</select></label> `)}
 <button type="submit">Filter</button></form><p>${filtered.length} recommendation${filtered.length === 1 ? "" : "s"}</p>
 ${filtered.map(e => { const v = guidelineView(e, day, reopened?.has(e.slug) ?? "unavailable"); return html`<article><h2><a href="${pathOf(e)}">${e.title}</a></h2>
-<p>${v.advice}</p><p>${v.summary}</p><p><strong>${stepTitle(v.step)}</strong></p>${mark(v)}</article>`; })}
+<p>${v.advice}</p><p>${v.summary}</p><p><strong>${stepTitle(v.step)}</strong></p>${v.possibleHigherStep ? html`<p>${v.possibleHigherStep.text}</p>` : ""}${mark(v)}</article>`; })}
 <h2>${COMPARISON_TITLE}</h2><p>${COMPARISON_NOTE}</p>
 <table><thead><tr>${COMPARISON_COLUMNS.map(h => html`<th scope="col">${h}</th>`)}</tr></thead><tbody>
 ${comparisons(filtered).map(([title, ...counts]) => html`<tr><th scope="row">${title}</th>${counts.map(n => html`<td>${n}</td>`)}</tr>`)}

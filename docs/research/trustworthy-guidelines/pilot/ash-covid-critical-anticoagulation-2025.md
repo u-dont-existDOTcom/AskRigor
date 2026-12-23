@@ -79,7 +79,13 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-may-form-17">Participant form, PDF p. 259</a></li>
 <li><a href="#src-form-16-274-7">ASH participant declaration, PDF p. 274</a></li>
 <li><a href="#src-may-date-17">Participant form, PDF p. 272</a></li>
-<li><a href="#src-dated-siegal">Participant form, PDF p. 252</a></li></ul></details>
+<li><a href="#src-dated-siegal">Participant form, PDF p. 252</a></li></ul></details><p><strong>This could be step 1 if any of the 3 personal payment records for the co-chair established a direct link (the records leave relevance to this advice unknown).</strong></p><details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-2">Participant form, PDF p. 32</a></li>
+<li><a href="#src-form-16-38-7">ASH participant declaration, PDF p. 38</a></li>
+<li><a href="#src-may-date-2">Participant form, PDF p. 44</a></li>
+<li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-label-kcentra">FDA label for Kcentra, indications and usage</a></li></ul></details>
 
 ## Whose links explain this step?
 
@@ -201,6 +207,9 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-label-kcentra">FDA label for Kcentra, indications and usage</a></li></ul></details></li>
 <li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 3 payments listed · USD 15,277.50 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-2-2024">CMS general payments, 2024, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-label-kcentra">FDA label for Kcentra, indications and usage</a></li></ul></details></li>
+<li>The records leave relevance to this advice unknown for 3 personal payment records; AskRigor has not counted an unconfirmed link as direct when setting the step.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-label-kcentra">FDA label for Kcentra, indications and usage</a></li></ul></details></li>
 <li>Adam Cuker — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Alexion.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-37-1">ASH participant declaration, PDF p. 37</a></li>

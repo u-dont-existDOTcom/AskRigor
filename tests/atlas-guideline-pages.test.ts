@@ -5,6 +5,7 @@ import { ABOUT, LINK_NOTE, OUTCOME, SCALE, SCALE_TITLE, UNKNOWN } from "../apps/
 import { CHECKS, guidelineSchema } from "../apps/research-mcp/src/atlas/guidelines/entry.js";
 import { derive, DISCLAIMER, INTRO, MARK, MARK_NOTE, MONEY_QUESTION, STEPS, STUDY_QUESTION } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
 import { readGuidelines } from "../apps/research-mcp/src/atlas/guidelines/catalog.js";
+import { memberView } from "../apps/research-mcp/src/atlas/guidelines/view.js";
 import { guidelineSubjects, renderGuideline, renderGuidelineDispute, renderGuidelineList } from "../apps/research-mcp/src/atlas/guideline-pages.js";
 import { escapeHtml } from "../apps/research-mcp/src/atlas/pages.js";
 import { createAtlasPagesHandler, type CreateAtlasPagesHandlerOptions } from "../apps/research-mcp/src/atlas/pages-http.js";
@@ -12,7 +13,7 @@ import { lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { runGuidelineReportsAdmin } from "../apps/research-mcp/src/atlas/person-claims-admin.js";
 import { previewDir, renderMarkdown, renderPreviews } from "../scripts/render-guideline-entries.mts";
 
-import { atStep, day, fixture, guidelineRequest, paymentsFixture, type PageRequest } from "./fixtures/atlas-guideline.js";
+import { atStep, day, fixture, guidelineRequest, payment, paymentsFixture, type PageRequest } from "./fixtures/atlas-guideline.js";
 
 // The page's text without its tags, for word checks in these tests. Taking tags out once can leave a new tag
 // behind ("<<b>i>" becomes "<i>"), so it repeats until nothing changes.
@@ -415,6 +416,72 @@ describe("the words and payment lists readers see", () => {
           expect(steps[i]![1]!.includes("This recommendation’s step")).toBe(step === i + 1);
         });
         expect(area.includes('<strong class="step-0">' + escapeHtml(UNKNOWN))).toBe(step === 0);
+      }
+    }
+  });
+
+  it("explains counterfactual direct links beside the assigned step without changing the step", () => {
+    const member = atStep(3); member.people[0]!.ties.push({ ...payment, inPeriod: "unknown" });
+    const leader = atStep(2); leader.people[1]!.ties.push({ ...payment, inField: "unknown" });
+    const funder = atStep(2); funder.payers[0]!.direct = "unknown";
+    const noRaise = atStep(2); noRaise.people[1]!.ties.push({ ...payment, inField: "no", inPeriod: "unknown" });
+    const recused = atStep(3);
+    recused.people.push({ ...recused.people[0]!, chair: false, leftDiscussion: "yes", leftDecision: "yes", decided: "no",
+      ties: [{ ...payment, inField: "unknown" }] });
+    for (const [entry, assigned, note] of [
+      [member, 3, "This could be step 2 if the personal payment record for one panel member established a direct link"],
+      [leader, 2, "This could be step 1 if the personal payment record for one panel leader established a direct link"],
+      [funder, 2, "This could be step 1 if the funder were found to benefit directly"],
+      [noRaise, 2, null], [recused, 3, null],
+    ] as const) {
+      const original = JSON.stringify(entry);
+      expect(derive(entry, day).step).toBe(assigned);
+      const previews = renderPreviews([entry]);
+      for (const page of [renderGuideline(entry, day, false), renderGuidelineList([entry], new URLSearchParams(), day, new Set()),
+        previews.get(entry.slug + ".md")!, previews.get("README.md")!]) {
+        expect(page.includes("This could be step")).toBe(note !== null);
+        if (note) expect(page).toContain(note);
+      }
+      expect(JSON.stringify(entry)).toBe(original);
+    }
+  });
+
+  it("includes a possible majority even when a single additional member could not raise the step", () => {
+    const e = atStep(2);
+    // Five listed decision-makers, one known direct link. Two unknown links could produce a majority.
+    for (let n = 0; n < 3; n++) e.people.push({ ...e.people[0]!, name: "Invented member " + n, chair: false,
+      ties: n < 2 ? [{ ...payment, inField: "unknown" }] : [] });
+    expect(derive(e, day).step).toBe(2);
+    const page = renderMarkdown(e);
+    expect(page).toContain("This could be step 1 if enough of the personal payment records for 2 panel members");
+    expect(page).toContain("more than half of those counted in the decision");
+  });
+
+  it("warns on exactly the six real pages where unresolved links could raise the displayed step", () => {
+    const expected: Record<string, [number, number]> = {
+      "ash-covid-critical-anticoagulation-2025": [2, 1], "bmj-2025-radicular-epidural-injection": [3, 1],
+      "esge-2025-colonoscopy-polyp-detection": [3, 2], "nice-falls-risk-prediction-2025": [2, 1],
+      "nice-pneumonia-early-discharge-2025": [2, 1], "who-sickle-cell-transfusion-2025": [2, 1],
+    };
+    const entries = readGuidelines();
+    for (const entry of entries) {
+      const pair = expected[entry.slug];
+      const step = derive(entry, day).step;
+      for (const page of [renderGuideline(entry, day, false), renderMarkdown(entry)]) {
+        const area = page.slice(page.indexOf(SCALE_TITLE), page.indexOf(stepHeading(step)));
+        expect(area.includes("This could be step"), entry.slug).toBe(!!pair);
+        if (pair) {
+          expect(step).toBe(pair[0]);
+          expect(area).toContain("This could be step " + pair[1]);
+        }
+        if (entry.slug === "ash-covid-critical-anticoagulation-2025") {
+          expect(area).toContain("3 personal payment records for the co-chair");
+          const chair = entry.people.find(p => p.name === "Adam Cuker")!;
+          const reason = memberView(entry, chair).lines.find(l => l.text.includes("AskRigor has not counted an unconfirmed link as direct"));
+          expect(reason?.text).toContain("relevance to this advice unknown for 3 personal payment records");
+          expect(reason?.refs).toContain("register-2-2020");
+          expect(page).toContain(escapeHtml(reason!.text));
+        }
       }
     }
   });

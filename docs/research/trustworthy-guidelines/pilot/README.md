@@ -26,6 +26,8 @@ Of the 12 things AskRigor looks for, the published record shows that 8 are true 
 
 **Step 2 · Direct link involving a panel member**
 
+This could be step 1 if any of the 3 personal payment records for the co-chair established a direct link (the records leave relevance to this advice unknown).
+
 ## [Using a computer to help find polyps during routine colonoscopy](<bmj-2025-colonoscopy-polyp-detection.md>)
 
 For adults who have agreed to a colonoscopy \[a camera examination of the large bowel\], BMJ Rapid Recommendations leans against routinely using a computer to help spot polyps \[small growths\].
@@ -42,6 +44,8 @@ Of the 12 things AskRigor looks for, the published record shows that 6 are true.
 
 **Step 3 · Indirect link to the recommendation**
 
+This could be step 1 if the funder were found to benefit directly (the records do not establish this); or step 2 if the personal payment record for one panel member established a direct link (the records leave relevance to this advice and whether the payments fall within the reporting years unknown).
+
 ## [Using a computer to help find polyps during screening and follow-up checks](<esge-2025-colonoscopy-polyp-detection.md>)
 
 The European Society of Gastrointestinal Endoscopy believes most well-informed patients who have already chosen a colonoscopy \[a camera examination of the large bowel\] for screening \[checking for signs of disease\] or follow-up checks would favour computer help to spot polyps \[small growths\].
@@ -49,6 +53,8 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 Of the 12 things AskRigor looks for, the published record shows that 5 are true. For 7, AskRigor can't tell from what was published. This count describes how the advice was made.
 
 **Step 3 · Indirect link to the recommendation**
+
+This could be step 2 if any of the personal payment records for 3 panel members established a direct link (the records leave relevance to this advice and whether the payments fall within the reporting years unknown).
 
 ## [Tools for predicting who is likely to fall](<nice-falls-risk-prediction-2025.md>)
 
@@ -58,6 +64,8 @@ Of the 12 things AskRigor looks for, the published record shows that 4 are true 
 
 **Step 2 · Direct link involving a panel member**
 
+This could be step 1 if the funder were found to benefit directly (the records do not establish this).
+
 ## [Early discharge to a virtual ward or hospital at home](<nice-pneumonia-early-discharge-2025.md>)
 
 The National Institute for Health and Care Excellence says to consider letting adults leave hospital early for a virtual ward or hospital at home \[services that provide hospital care at home\] if they are getting better but still need checks or treatment.
@@ -65,6 +73,8 @@ The National Institute for Health and Care Excellence says to consider letting a
 Of the 12 things AskRigor looks for, the published record shows that 6 are true and 2 are not true. For 4, AskRigor can't tell from what was published. This count describes how the advice was made.
 
 **Step 2 · Direct link involving a panel member**
+
+This could be step 1 if the funder were found to benefit directly (the records do not establish this).
 
 ## [Screening women of reproductive age for violence by a partner](<uspstf-intimate-partner-violence-screening-2025.md>)
 
@@ -97,6 +107,8 @@ The World Health Organization says to consider preventive blood transfusions \[g
 Of the 12 things AskRigor looks for, the published record shows that 7 are true and 2 are not true. For 3, AskRigor can't tell from what was published. This count describes how the advice was made.
 
 **Step 2 · Direct link involving a panel member**
+
+This could be step 1 if the personal payment record for one panel leader established a direct link (the records leave relevance to this advice, whether the payments fall within the reporting years, and whether the payer was a health company unknown).
 
 ## What would change under different rules?
 
