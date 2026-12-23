@@ -2,17 +2,20 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { modelListEnabled, parseModelList, type PaidModelList } from "./paid-model-policy.js";
 
-export type ModelListHealth = "off" | "ready" | "missing" | "invalid" | "retained_missing" | "retained_invalid" | "stale";
+export type ModelListHealth = "off" | "ready" | "missing" | "invalid" | "stale";
 export interface ModelSnapshot { list: PaidModelList; identity: string }
 export function createModelListLoader(env: NodeJS.ProcessEnv, read: (path: string) => string,
   log: (category: string) => void, now: () => number = Date.now) {
   let snapshot: ModelSnapshot | undefined;
   let state: ModelListHealth = "off";
-  let lastLogged: ModelListHealth | undefined;
-  function mark(next: ModelListHealth) {
+  let lastLogged: string | undefined;
+  let retained = false;
+  function mark(next: ModelListHealth, keepsSnapshot = false) {
     state = next;
-    if (lastLogged !== next && next !== "ready" && next !== "off") log("model_list_" + next);
-    lastLogged = next;
+    retained = keepsSnapshot;
+    const category = "model_list_" + next + (keepsSnapshot ? "_retained" : "");
+    if (lastLogged !== category && next !== "ready" && next !== "off") log(category);
+    lastLogged = category;
   }
   return {
     read(): ModelSnapshot | undefined {
@@ -22,17 +25,18 @@ export function createModelListLoader(env: NodeJS.ProcessEnv, read: (path: strin
       try {
         if (!path) throw new Error("missing");
         text = read(path);
-      } catch { mark(snapshot ? "retained_missing" : "missing"); return snapshot; }
+      } catch { mark("missing", snapshot !== undefined); return snapshot; }
       const list = Buffer.byteLength(text) <= 128_000 ? parseModelList(text) : undefined;
-      if (!list) { mark(snapshot ? "retained_invalid" : "invalid"); return snapshot; }
+      if (!list) { mark("invalid", snapshot !== undefined); return snapshot; }
       // A stale candidate is not promoted. Retain a previously approved in-memory snapshot, if any.
       const age = now() - Date.parse(list.last_checked_utc);
-      if (age < 0 || age > 14 * 86_400_000) { mark("stale"); return snapshot; }
+      if (age < 0 || age > 14 * 86_400_000) { mark("stale", snapshot !== undefined); return snapshot; }
       snapshot = { list, identity: createHash("sha256").update(text).digest("hex") };
       mark("ready");
       return snapshot;
     },
     health(): ModelListHealth { return state; },
+    retained(): boolean { return retained; },
   };
 }
 const processLoader = createModelListLoader(process.env, (path) => readFileSync(path, "utf8"),
@@ -41,7 +45,7 @@ export function modelListLoader(env: NodeJS.ProcessEnv, read: (path: string) => 
   log: (category: string) => void, now: () => number, useProcessLoader: boolean) {
   return useProcessLoader ? processLoader : createModelListLoader(env, read, log, now);
 }
-export function paidModelListHealth(): ModelListHealth {
+export function paidModelListHealth() {
   processLoader.read();
-  return processLoader.health();
+  return { status: processLoader.health(), retained: processLoader.retained() };
 }
