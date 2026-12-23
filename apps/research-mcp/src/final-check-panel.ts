@@ -1,3 +1,4 @@
+import { CORRECTION_REPORT_OFFER } from "./research-finalization-gate.js";
 import { CHECKED_DRAFT_MARKDOWN_SOURCE } from "./checked-draft-markdown.js";
 import { HEALTH_SCOPE_PANEL } from "./health-declaration.js";
 import { readFileSync } from "node:fs";
@@ -92,6 +93,7 @@ const COMPLETE_CHECKS_TIP = ${JSON.stringify(COMPLETE_CHECKS_TIP)};
 const CHECK_SCOPE = ${JSON.stringify(FINAL_CHECK_PANEL_SCOPE)};
 const DIFFERENCE_LEAD = ${JSON.stringify(FINAL_CHECK_PANEL_DIFFERENCE_LEAD)};
 const SAFETY_LIMIT_PREFIXES = ${JSON.stringify(SAFETY_LIMIT_PREFIXES)};
+const CORRECTION_REPORT_OFFER = ${JSON.stringify(CORRECTION_REPORT_OFFER)};
 const NO_COMPARISON = ${JSON.stringify(FINAL_CHECK_PANEL_NO_COMPARISON)};
 const SOURCE_LINES_LEAD = ${JSON.stringify(FINAL_CHECK_PANEL_SOURCE_LINES_LEAD)};
 const ANSWER_READING_LABELS = ${JSON.stringify(ANSWER_READING_LABELS)};
@@ -187,9 +189,15 @@ function renderFinalCheck(doc, structuredContent) {
     if (directional) node.setAttribute("dir", "auto");
     return node;
   };
-  const limits = Array.isArray(result.limits) ? result.limits.length : 0;
   let line = "AskRigor's final check could not run here.";
   const hasCheckedDraft = typeof result.checked_answer === "string" && result.checked_answer.trim() !== "";
+  const panelAnswer = result.panel_answer;
+  const panelTrial = hasCheckedDraft && (result.status === "ready" || result.status === "ready_with_limits") &&
+    panelAnswer?.state === "checked" && typeof panelAnswer.fingerprint === "string" &&
+    /^[0-9a-f]{64}$/.test(panelAnswer.fingerprint);
+  // The correction offer is also a gate limit. It belongs in chat, not in the panel's folded list.
+  const panelLimits = Array.isArray(result.limits) ? result.limits.filter(limit => !panelTrial || limit !== CORRECTION_REPORT_OFFER) : [];
+  const limits = panelLimits.length;
   if (result.status === "ready" || result.status === "ready_with_limits") {
     line = !hasCheckedDraft ? "AskRigor's final check result does not include a checked draft."
       : "\u2713 AskRigor checked a draft of this answer" +
@@ -223,10 +231,6 @@ function renderFinalCheck(doc, structuredContent) {
     return details;
   };
   // C uses one result field for both the visible answer and exact copy. Never a parallel text field.
-  const panelAnswer = result.panel_answer;
-  const panelTrial = hasCheckedDraft && (result.status === "ready" || result.status === "ready_with_limits") &&
-    panelAnswer?.state === "checked" && typeof panelAnswer.fingerprint === "string" &&
-    /^[0-9a-f]{64}$/.test(panelAnswer.fingerprint);
   if (panelTrial || panelAnswer?.state === "unchecked") {
     const fingerprint = typeof panelAnswer.fingerprint === "string" && /^[0-9a-f]{64}$/.test(panelAnswer.fingerprint)
       ? panelAnswer.fingerprint.slice(0, 12) : "not available";
@@ -255,7 +259,7 @@ function renderFinalCheck(doc, structuredContent) {
     appendText("pre", checkedText, raw);
   }
   const strings = (list) => Array.isArray(list) ? list.filter((entry) => typeof entry === "string") : [];
-  const safety = strings(result.limits).filter((limit) => SAFETY_LIMIT_PREFIXES.some((prefix) => limit.startsWith(prefix))).length;
+  const safety = strings(panelLimits).filter((limit) => SAFETY_LIMIT_PREFIXES.some((prefix) => limit.startsWith(prefix))).length;
   if (safety > 0) {
     const listed = result.status === "ready" || result.status === "ready_with_limits";
     appendText("p", "As reported, a model's safety rules limited " + (safety === 1 ? "one research step" : safety + " research steps") +
@@ -281,7 +285,7 @@ function renderFinalCheck(doc, structuredContent) {
     const sources = result.sources && typeof result.sources === "object" ? result.sources : {};
     const community = result.community && typeof result.community === "object" ? result.community : {};
     /* Owner answer 525.6a. Keep the server's count and the checked figures above the remaining folded limits. */
-    const countLine = strings(result.limits).find((limit) => limit.startsWith("Reading behind each side: benefits, "));
+    const countLine = strings(panelLimits).find((limit) => limit.startsWith("Reading behind each side: benefits, "));
     const figuresText = () => {
       const figures = answerFigures(result.checked_answer);
       const other = (noted ? ", apart from the quick-answer note's," : "") + " was added";
@@ -362,7 +366,7 @@ function renderFinalCheck(doc, structuredContent) {
     }
     if (folded > 0) {
       const list = create("ul");
-      for (const limit of strings(result.limits)) if (limit !== countLine) appendText("li", limit, list);
+      for (const limit of strings(panelLimits)) if (limit !== countLine) appendText("li", limit, list);
       checked.appendChild(list);
     }
     if (Array.isArray(result.audit_limit_reasons) && result.audit_limit_reasons.length > 0) {

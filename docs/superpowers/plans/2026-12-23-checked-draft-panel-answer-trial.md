@@ -28,16 +28,20 @@ The coordinator is the adjudicator, not the writing AI. Before looking at aggreg
 On a passing trial result, the following existing lines move from the chat answer to the visible section
 directly below the checked answer, separate from its fingerprinted bytes, when the result includes them:
 
-- Every `caveats` sentence as returned: the mobile notice, findings save offer, correction-report question and community-skip sentence, when applicable.
+- Every non-consent `caveats` sentence as returned, including the mobile notice and community-skip sentence, when applicable.
 - `reading_summary.sentence` (the reading comparison/counts).
 - `plain_answer_note` (the comparison with the quick answer).
 - `saved_line` (the findings/map save or other saved-result line).
 - `check_line` (the final check wording, including the caller-readings suffix if present).
 
-The `share_offer.line` does **not** move: whenever given, it always ends the chat as written after the three
-sentences, outside their count, or after the word-for-word accessibility fallback. Its existing consent
-steps remain unchanged. Record whether the fixed disclosures are visible without an extra tap and whether
-the share question is actually asked, as written, in both paired arms; these are not full-answer repetition.
+The findings save offer (including the combined map offer), correction-report question and
+`share_offer.line` do **not** move: ask each returned consent line as written at the end of the chat
+after the three sentences, outside their count, or after the word-for-word accessibility fallback.
+Show the proposed correction bug report from the checked draft and its preventing or missing rule in
+chat before its question, outside that count. The share question, when present, comes last. These
+questions do not appear in the panel disclosure or folded limits list. Existing consent steps remain
+unchanged. Record whether the fixed disclosures are visible without an extra tap and whether each
+returned consent line is actually asked, as written, in both paired arms; these are not full-answer repetition.
 
 ## Predeclared failure and report
 
@@ -48,7 +52,7 @@ Fail the trial if any of these occurs:
 - A long answer or table is truncated or unreadable on the actual phone. Check a 390 CSS px viewport as well; verify wrapping, every row and column reachable by scrolling, and text selectable.
 - The chat sentences contradict the panel, add a finding, number, caution or source not in it, omit its conclusion, or omit an urgent action. Fixed disclosures remain separate.
 - From the host's collapsed panel, its full checked answer is not reachable in one tap. An unavailable panel must use the word-for-word chat fallback and be recorded, not silently scored as a success.
-- A returned share question is omitted from chat, changed, or counted as one of the three sentences; required disclosures are hidden behind an additional fold.
+- A returned consent line is omitted from chat, changed, or counted as one of the three sentences; the proposed correction report is not shown first in chat; or required disclosures are hidden behind an additional fold.
 - Question 8's first check is represented as passed or its unchecked panel is mistaken for the current checked answer.
 
 The judge records whether unsupported single `*` or `_` emphasis, nested lists, wrapped list lines, or an unclosed link that leaves the rest of its block literal hurts readability. In the authorized live trial, verify whether each supported link actually opens inside the host frame, and report failures; the offline renderer cannot establish host behavior.

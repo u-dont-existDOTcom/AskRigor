@@ -77,7 +77,7 @@ import { openWorkFor } from "./open-work.js";
 import { FINAL_CHECK_PANEL_URI } from "./final-check-panel.js";
 import {
   checkedDraftPanelAnswerEnabled, checkedDraftPanelPayload, panelAnswerRuntimeSchema,
-  previousCheckedDraftPanel, uncheckedDraftPanelPayload
+  panelChatQuestions, previousCheckedDraftPanel, uncheckedDraftPanelPayload
 } from "./checked-draft-panel-answer.js";
 import { evidenceExplorerPanel, evidenceExplorerPanelSchema } from "./evidence-explorer.js";
 import type {
@@ -410,7 +410,8 @@ import {
   shortLookupDeclared,
   type FinalizeResearchInput,
   type FinalizeResearchOptions,
-  type FinalizeResearchOutput
+  CORRECTION_REPORT_OFFER,
+  type FinalizeResearchOutput,
 } from "./research-finalization-gate.js";
 import { lateComparisonSentences, lookUpComparisonSentences } from "./closing-comparison.js";
 import {
@@ -3852,6 +3853,7 @@ function defineResearchOperations(
         previousCheckedDraftPanel(checkedInput ?? rawInput, secret);
       const panelState = panelAnswer ?? ((panelTrialEnabled || earlierPanel) && (!passing || researchPending)
         ? uncheckedDraftPanelPayload(checkedInput?.answer_draft ?? rawInput.answer_draft, earlierPanel) : undefined);
+      const chatQuestions = panelAnswer === undefined ? [] : panelChatQuestions(result);
       const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit));
       const summary = `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
           `${result.limits.length} limit(s) to state; ${result.receipts_verified} receipt(s) verified.` +
@@ -3880,7 +3882,7 @@ function defineResearchOperations(
               `[${index + 1}] ${limit.replace(/\s+/gu, " ").trim()}`).join(" ")}`
             : result.limits.map((limit) => `\nLimit to include in your own words: ${limit}`).join("")) +
           // The sentences the answer shows as written under every status.
-          result.caveats
+          result.caveats.filter(caveat => !chatQuestions.includes(caveat))
             .map((caveat) => panelAnswer !== undefined ? `\nPanel disclosure (shown separately): ${caveat}` : `\nInclude as written, translated when the answer is not in English: ${caveat}`).join("") +
           result.must_report.map((lane) => `\nThe answer must report: ${lane}`).join("") +
           // W55 point 4: the readings' texts each give the bracket's form; the result says it once (onceBracketForm).
@@ -3945,6 +3947,10 @@ function defineResearchOperations(
           // AskRigor#359: one such answer opened with a confident verdict, so it also says at its start that it is
           // partial, and gives no ranking or verdict that a step still open could change.
           uncheckedAnswerInstructions(result) +
+          chatQuestions.map(line => (line === CORRECTION_REPORT_OFFER
+            ? "\nShow the proposed correction bug report from the checked draft, including its preventing rule or missing rule, in chat immediately before this question. "
+            : "\n") +
+            "Ask this consent line as written at the end of chat, after the three sentences and outside their count (or after the word-for-word fallback): " + line).join("") +
           (result.share_offer === undefined ? "" : panelAnswer !== undefined
             ? `\nAlways end the chat with this question as written, after the three sentences and outside their count (or after the word-for-word fallback): ${result.share_offer.line}\n${result.share_offer.on_yes}` :
             "\nAfter the check line or the unchecked line, end the answer with this question, as written (in the " +

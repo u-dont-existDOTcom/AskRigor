@@ -158,9 +158,11 @@ is collapsed; add no finding, number, caution or source absent from the panel. I
 open it, give the latest passing checked_answer word for word in chat, with the fixed disclosures separately. If an
 urgent action is absent from the checked draft, repair and recheck the draft; do not withhold urgent action when the
 check cannot pass. Required fixed disclosures are visible directly under the checked answer, not behind a fold.
-When a share offer is returned, always ask its question as written at the end of the chat, after the three
-sentences and outside their count (or after the word-for-word fallback); never put it in the disclosure list.
-The separate consent procedure is unchanged.
+Ask each returned findings save offer (including a combined map offer), correction-report question and
+share question as written at the end of chat, after the three sentences and outside their count (or after
+the word-for-word fallback). Show the proposed correction report from the checked draft and its preventing
+or missing rule in chat before its question, outside that count. If present, the share question comes last.
+Never put these consent lines in the disclosure or folded limits list; the existing consent procedures are unchanged.
 
 The formatted checked draft uses automatic direction per block, isolated link labels and table cells,
 left-to-right parsed host labels, wrapping text and a horizontally scrollable table. The raw fold

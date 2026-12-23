@@ -3,7 +3,7 @@ import { z } from "zod";
 import { PANEL_ANSWER_GUIDANCE } from "./final-check-messages.js";
 import { researchTargetDigest, verifyResearchReceipt } from "./research-receipts.js";
 import { readCheckRound, roundBinding } from "./check-rounds.js";
-import type { FinalizeResearchOutput } from "./research-finalization-gate.js";
+import { CORRECTION_REPORT_OFFER, findingsSaveOfferOf, type FinalizeResearchOutput } from "./research-finalization-gate.js";
 import { checkedDraftPanelAnswerModeFromEnv } from "./config.js";
 import { devFeatureEnabled } from "./research-trial.js";
 import { isChatGptCall } from "./tool-result.js";
@@ -74,6 +74,12 @@ export function uncheckedDraftPanelPayload(draft: unknown, earlier: boolean): z.
   };
 }
 
+/** Only the exact consent lines produced by this check belong in chat, never a punctuation heuristic. */
+export function panelChatQuestions(result: FinalizeResearchOutput): string[] {
+  const saveOffer = findingsSaveOfferOf(result);
+  return [...new Set(result.caveats.filter(line => line === saveOffer || line === CORRECTION_REPORT_OFFER))];
+}
+
 /** The checked_answer itself must be exactly the bytes covered by the existing receipt. */
 export function checkedDraftPanelPayload(result: FinalizeResearchOutput, secret: string | undefined): CheckedDraftPanelPayload | undefined {
   if (secret === undefined || (result.status !== "ready" && result.status !== "ready_with_limits") ||
@@ -81,10 +87,11 @@ export function checkedDraftPanelPayload(result: FinalizeResearchOutput, secret:
   const receipt = verifyResearchReceipt(result.finalization_receipt, { secret });
   const hash = createHash("sha256").update(result.checked_answer, "utf8").digest("hex");
   if (!receipt.ok || receipt.kind !== "finalization" || receipt.claims.answer !== hash) return;
+  const chatQuestions = panelChatQuestions(result);
   return {
     state: "checked", fingerprint: hash, checked_at: receipt.issued_at, guidance: PANEL_ANSWER_GUIDANCE,
     disclosures: [...new Set([
-      ...result.caveats, result.reading_summary?.sentence, result.plain_answer_note,
+      ...result.caveats.filter(line => !chatQuestions.includes(line)), result.reading_summary?.sentence, result.plain_answer_note,
       result.saved_line, result.check_line,
     ].filter((line): line is string => typeof line === "string" && line.trim() !== ""))],
   };

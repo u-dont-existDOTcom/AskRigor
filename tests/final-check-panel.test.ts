@@ -14,6 +14,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { atlasSourceDigest } from "../apps/research-mcp/src/atlas/reuse.js";
 import { carriedStateSchema, issueCarriedState, verifyCarriedState } from "../apps/research-mcp/src/carried-state.js";
 import { readCheckRound, roundBinding } from "../apps/research-mcp/src/check-rounds.js";
+import { findingsSaveOffer, findingsAndMapSaveOffer } from "../apps/research-mcp/src/findings/card.js";
 import { evidenceExplorerPanel } from "../apps/research-mcp/src/evidence-explorer.js";
 import {
   CHECK_FIT_GUIDANCE, CLOSING_QUESTIONS_GUIDANCE, COMPLETE_CHECKS_TIP, FINAL_CHECK_PANEL_DIFFERENCE_LEAD, FINAL_CHECK_PANEL_NO_COMPARISON, FINAL_CHECK_PANEL_SCOPE,
@@ -28,7 +29,7 @@ import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import { createResearchTrialWindows } from "../apps/research-mcp/src/research-trial.js";
 import { registerTools, type McpSurface, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
 import {
-  COMMUNITY_SKIP_LIMIT, backingRequestsOf, communitySkipCaveat, comparisonSentenceRequestsOf,
+  CORRECTION_REPORT_OFFER, COMMUNITY_SKIP_LIMIT, backingRequestsOf, communitySkipCaveat, comparisonSentenceRequestsOf,
   finalizeResearch as finalizeResearchUnwrapped, meaningJudgeSourceOf, newsPubmedFallbackRequestOf, newsRequestsOf,
   resolvedEvidenceOf, sourceLineRequestsOf, studyMapRequestsOf,
   type FinalizeResearchInput, type FinalizeResearchOptions, type FinalizeResearchOutput,
@@ -1075,7 +1076,7 @@ describe("evidence explorer switch and text fallback", () => {
   const withMainWordings = (wire: string) => W55_WORDINGS.reduce((out, [draft, main]) =>
     [2, 1].reduce((text, times) => text.replaceAll(escaped(draft, times), escaped(main, times)), out), wire);
 
-  async function connector(surface: McpSurface, secret = SECRET, register = registerTools, trial?: Partial<RegisterToolsOptions>) {
+  async function connector(surface: McpSurface, secret = SECRET, register = registerTools, trial?: Partial<RegisterToolsOptions>, paid = false) {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
     const judge = vi.fn(async (_bundle: MeaningJudgeBundle) => ({
@@ -1085,13 +1086,18 @@ describe("evidence explorer switch and text fallback", () => {
       ? { kind: "full_text", blocks: [{ text: AUDITED_SENTENCE, section: "Results" }] } : undefined);
     const abstract = vi.fn(async (pmid: string): Promise<SourceLineDocument | undefined> => pmid === ABSTRACT_PMID
       ? { kind: "abstract", blocks: [{ text: ABSTRACT_SENTENCE, section: "Results" }] } : undefined);
+    const store = new InMemoryResearchContributorAccessStore();
     const service = new ResearchContributorAccessService({
-      store: new InMemoryResearchContributorAccessStore(), identitySecret: Buffer.alloc(32, 9),
+      store, identitySecret: Buffer.alloc(32, 9),
     });
     for (const subject of ["dev", "dev2", "other"]) await service.acceptFreeContributor(subject, {
       noticeVersion: RESEARCH_USE_NOTICE_VERSION, eligibleDeidentifiedResearchContributionRequired: true,
       prohibitedPrivateAndRawContentExcluded: true, proposalReviewAndNoAuthorityAcknowledged: true, paidPrivateAlternativeAcknowledged: true,
     });
+    if (paid) {
+      vi.spyOn(store, "hasActivePrivateEntitlement").mockResolvedValue(true);
+      await service.activatePaidPrivate("dev"); // synthetic in-memory entitlement, no billing or external call
+    }
     const account = service.accountKeyForSubject("dev");
     vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", [account, service.accountKeyForSubject("dev2")].join(","));
     vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", secret);
@@ -1217,6 +1223,66 @@ describe("evidence explorer switch and text fallback", () => {
       expect((off.content[0] as { text: string }).text).toContain("After the check line or the unchecked line, end the answer with this question");
       expect((off.content[0] as { text: string }).text).toContain(SHARE_OFFER_LINE);
     } finally { rmSync(directory, { recursive: true, force: true }); }
+  });
+
+  it("keeps generated save and correction consent questions in chat, not either panel list", async () => {
+    const trial = { signIn: { state: "accepted" as const }, findingsLibrary: true };
+    const { finish, setPanelWindow } = await connector("/mcp", SECRET, registerTools, trial, true);
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
+    expect((await setPanelWindow()).structuredContent?.ok).toBe(true);
+    const finding = "The synthetic study found a difference.";
+    const change = "The earlier statement was wrong: the synthetic result differed.";
+    const report = "Correction report: carry the corrected result through the summary.";
+    const missingRule = "Carry corrections through all rendered forms.";
+    const input = withSourceReading({ ...fixture(), later_inputs: { ai_readings: "caller" },
+      answer_draft: [fixture().answer_draft, finding, change, report].join("\n\n"),
+      corrections: [{ retracted: "The result was identical.", change, report, by_user: true,
+        preventing_rule: "no_rule", missing_rule: missingRule }],
+      findings_card: { question: "What did the synthetic study find?", usual_answer: "The result is uncertain.",
+        findings: [{ claim: finding, answer_quote: finding, certainty: "moderate", applies_to: "Synthetic population",
+          sources: ["10.1000/depth"], why_not_usual: "Full methods audited.", tags: ["full_text_read"],
+          what_would_change_it: "A different audited result.", kind: "effect", subject: "Synthetic intervention",
+          subject_type: "practice", direction: "benefit", numbers: [] }],
+        public_value: { scope: "public", who_else: "Synthetic readers", what_it_changes: "The result differs." },
+        topic: { key: "synthetic-study", label: "Synthetic study" } },
+    }, { check: { secret: SECRET } });
+    const result = await finish(input, "dev", true);
+    const checked = result.structuredContent as FinalizeResearchOutput & {
+      panel_answer: NonNullable<ReturnType<typeof checkedDraftPanelPayload>> };
+    expect(checked.status, JSON.stringify(checked.next_steps)).toBe("ready_with_limits");
+    expect(checked.findings_card, JSON.stringify(checked.findings_card.problems)).toMatchObject({ status: "checked", beyond_quick_answer: 1 });
+    const work = { studies: 1, videos: 0, absences: 0, corrections: 0 };
+    expect(checked.research_map?.status).toBe("offered");
+    const saveOffer = findingsAndMapSaveOffer(work);
+    expect(checked.caveats).toEqual(expect.arrayContaining([saveOffer, CORRECTION_REPORT_OFFER]));
+    const summary = (result.content[0] as { text: string }).text;
+    for (const line of [saveOffer, CORRECTION_REPORT_OFFER]) {
+      expect(checked.panel_answer.disclosures).not.toContain(line);
+      expect(render(checked).textContent).not.toContain(line);
+      expect(summary).toContain("Ask this consent line as written at the end of chat, after the three sentences and outside their count (or after the word-for-word fallback): " + line);
+      expect(summary).not.toContain("Panel disclosure (shown separately): " + line);
+    }
+    expect(checked.limits).toContain(CORRECTION_REPORT_OFFER); // receipt and underlying gate unchanged
+    expect(summary).toContain("Show the proposed correction bug report from the checked draft, including its preventing rule or missing rule, in chat immediately before this question.");
+    expect(checked.checked_answer).toContain(report);
+    expect(checked.panel_answer.disclosures).toContain(communitySkipCaveat(input.not_relevant_reason!));
+    const cardOnly = finalizeResearch(input, { secret: SECRET, findings: "offer", checkedDraftPanelAnswer: true });
+    const cardOnlyOffer = findingsSaveOffer(work);
+    expect(cardOnly.caveats).toContain(cardOnlyOffer);
+    // Similar-looking text and punctuation are not a consent line. Keep them as disclosures.
+    cardOnly.caveats.push("What is still uncertain?", cardOnlyOffer + " Additional disclosure.");
+    const cardOnlyPanel = checkedDraftPanelPayload(cardOnly, SECRET)!;
+    expect(cardOnlyPanel.disclosures).not.toContain(cardOnlyOffer);
+    expect(cardOnlyPanel.disclosures).toEqual(expect.arrayContaining([
+      "What is still uncertain?", cardOnlyOffer + " Additional disclosure.",
+    ]));
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "off");
+    const off = await finish(input, "dev", true);
+    expect(off.structuredContent).not.toHaveProperty("panel_answer");
+    for (const line of [saveOffer, CORRECTION_REPORT_OFFER]) {
+      expect((off.content[0] as { text: string }).text).toContain("Include as written, translated when the answer is not in English: " + line);
+    }
+    expect(render(off.structuredContent).textContent).toContain(CORRECTION_REPORT_OFFER);
   });
 
   it("identifies successive panels and invalidates an earlier pass on a failed later check, even after the window ends", async () => {

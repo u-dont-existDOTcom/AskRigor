@@ -2119,6 +2119,12 @@ export interface FinalizeResearchOptions {
 export const CORRECTION_REPORT_OFFER = "May AskRigor send a bug report about this correction, or would you like to " +
   "clarify something first?";
 
+// Exact generated offer identity for the passing panel trial. No extra wire field or persisted state.
+const FINDINGS_SAVE_OFFERS = new WeakMap<FinalizeResearchOutput, string>();
+export function findingsSaveOfferOf(result: FinalizeResearchOutput): string | undefined {
+  return FINDINGS_SAVE_OFFERS.get(result);
+}
+
 export const MOBILE_NOTICE = "Mobile responses may be shorter and less intelligent than desktop web/app, even with " +
   "the same model and thinking level selected.";
 
@@ -5930,6 +5936,9 @@ export function finalizeResearch(
     output.round_token = checkRound.token;
   }
   const parsedOutput = finalizeResearchOutputSchema.parse(output);
+  if (options.checkedDraftPanelAnswer === true && saveOfferCaveat !== undefined && parsedOutput.caveats.includes(saveOfferCaveat)) {
+    FINDINGS_SAVE_OFFERS.set(parsedOutput, saveOfferCaveat);
+  }
   if (passed && draft !== undefined && explorer !== undefined && options.evidenceExplorer !== undefined) {
     const showComparison = output.plain_answer_note !== undefined;
     const sources = [
