@@ -1,7 +1,7 @@
 import type { GuidelineEntry, Member, Tie } from "./entry.js";
 import { derive, isEarlierStance, tieLevel, stepLinks, possibleLevels, dateAssumptionApplies, effectivePeriod, countedByDate, countedByVagueness, money, decisionGroup, participated } from "./derive.js";
 import { guidelineView, type Line } from "./view.js";
-import { SCALE, SCALE_INTRO, LINK_NOTE, OUTCOME, timingRuleCopy, ownershipRuleCopy, REPORTING_YEARS, methodNote } from "./reader-copy.js";
+import { SCALE, SCALE_INTRO, LINK_NOTE, OUTCOME, timingRuleCopy, ownershipRuleCopy, REPORTING_YEARS, methodNote, gapOwner, gapText, checkGaps } from "./reader-copy.js";
 
 // Reader-facing facts are assembled from entry fields; the long record remains available in full.
 const line = (text: string, refs: string[] = []): Line => ({ text, refs: [...new Set(refs)] });
@@ -38,8 +38,7 @@ function participationSummary(ps: Member[]) {
   ].filter(Boolean);
   return result.length ? result.join("; ") : "the records do not establish individual participation";
 }
-export const gapOwner = (e: GuidelineEntry, group: NonNullable<GuidelineEntry["recordGaps"]>[number]["group"]) =>
-  group === "maker" ? e.issuer + "’s published records" : group === "askrigor" ? "AskRigor’s checking" : "public payment-register coverage";
+export { gapOwner };
 export function readerSummary(e: GuidelineEntry, v: ReaderView): [Line, Line] {
   const setting = stepLinks(e, v.step);
   const rows = setting.counted.flatMap(({p,ties}) => ties.map(t => ({p,t})));
@@ -166,7 +165,7 @@ export const gapHeading = (e: GuidelineEntry, group: GapGroup) =>
 export function readerGaps(e: GuidelineEntry) {
   return (["maker","askrigor","no public register"] as const).flatMap(group=>{
     const gaps = (e.recordGaps??[]).filter(g=>g.group===group);
-    return gaps.length ? [{group, heading:gapHeading(e,group), lines:gaps.map(g=>line(g.text,g.refs))}] : [];
+    return gaps.length ? [{group, heading:gapHeading(e,group), lines:gaps.map(g=>line(gapText(e,g),g.refs))}] : [];
   });
 }
 
@@ -237,8 +236,9 @@ export function readerMoves(e: GuidelineEntry,v:ReaderView): ReaderMove[] {
     const evidence = rows.length ? " Records to resolve: "+count(members(rows).length,"member")+" with "+titlesFor(rows)+" ("+list(rows.map(({t})=>t.payer))+")." : "";
     const blocked = step===4 ? rows.filter(r=>uncertainRow(r) && futureLevels(r.t).includes("none")) : [];
     const block = blocked.length ? " A link whose date, relation or payer is unresolved may leave the present step unchanged but would block step 4 if it qualified and its member did not stay out of both." : "";
-    const owners = gaps.length ? " The open records are under "+list(gaps.map(g=>gapOwner(e,g.group)))+" (see the gaps above)." : "";
-    return {step,rows,...line("What would move it to step "+step+": "+what+evidence+block+owners,[...rows.flatMap(({p,t})=>[...p.refs,...t.refs]),...gaps.flatMap(g=>g.refs)])};
+    const relevant = gaps.filter(g=>!g.checks?.length || g.checks.some(k=>k==="first"||k==="second") || g.leader&&step===1 || g.funder&&step===1 || g.funderIndirect&&step===3);
+    const owners = relevant.length ? " Records missing: "+relevant.map(g=>gapText(e,g)).join(" ") : "";
+    return {step,rows,...line("What would move it to step "+step+": "+what+evidence+block+owners,[...rows.flatMap(({p,t})=>[...p.refs,...t.refs]),...relevant.flatMap(g=>g.refs)])};
   });
 }
 export const openStepSentence = (moves: ReaderMove[]) => moves.length ? "Fuller records could move it to "+list(moves.map(m=>"step "+m.step))+"." : "Fuller records could clarify the evidence, but the recorded facts leave no other step open.";

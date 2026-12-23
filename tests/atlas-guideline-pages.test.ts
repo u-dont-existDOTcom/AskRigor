@@ -1716,7 +1716,7 @@ it("shows every recorded gap once under its actual owner's heading", () => {
   for (const e of readGuidelines()) {
     const groups = readerGaps(e);
     for (const g of e.recordGaps??[]) {
-      const matches = groups.flatMap(group => group.lines.filter(l=>l.text===g.text && group.group===g.group));
+      const matches = groups.flatMap(group => group.lines.filter(l=>l.text.endsWith(": "+g.text) && group.group===g.group));
       expect(matches).toHaveLength(1);
       expect(matches[0]!.refs).toEqual([...new Set(g.refs)]);
     }
@@ -1742,5 +1742,20 @@ it("groups all twelve unchanged statements by their existing outcomes", () => {
     expect(groups.map(g=>g.label)).toEqual(["Not true","Can't tell","True"]);
     expect(groups.flatMap(g=>g.checks)).toHaveLength(12);
     for (const c of v.checks) expect(groups.find(g=>g.outcome===c.outcome)!.checks.includes(c)).toBe(true);
+  }
+});
+
+it("carries the same recorded owner of each check gap onto every entry's result", () => {
+  for (const e of readGuidelines()) {
+    const v=guidelineView(e,e.checked);
+    const keys=["first","second",...Object.keys(e.checks)];
+    for (let i=0;i<v.checks.length;i++) if(v.checks[i]!.outcome===OUTCOME.unknown) {
+      const tagged=(e.recordGaps??[]).filter(g=>g.checks?.includes(keys[i]!));
+      expect(tagged.length,e.slug+" "+keys[i]).toBeGreaterThan(0);
+      for(const g of tagged) {
+        const row=readerGaps(e).find(group=>group.group===g.group)!.lines.find(l=>l.text.endsWith(": "+g.text))!;
+        expect(v.checks[i]!.text).toContain(row.text);
+      }
+    }
   }
 });

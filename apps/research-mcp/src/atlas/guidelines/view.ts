@@ -1,7 +1,7 @@
 import { type CHECKS, type GuidelineEntry, type Member, type Tie } from "./entry.js";
 import { stepLinks, decisionGroup, decisionGroupWords, countedInDecision, countedByDate, countedByVagueness, dateAssumptionApplies, effectivePeriod, derive, isEarlierStance, money, participated, tieLevel, type Scenario } from "./derive.js";
 
-import { adviceSummary, countSentence, formCoverage, missingMoney, moneyStatement, OUTCOME, type Outcome, plainContext, plainRole, quoteGloss, readings, STATEMENTS, STUDY } from "./reader-copy.js";
+import { checkGaps, gapText,  adviceSummary, countSentence, formCoverage, missingMoney, moneyStatement, OUTCOME, type Outcome, plainContext, plainRole, quoteGloss, readings, STATEMENTS, STUDY } from "./reader-copy.js";
 
 const formatDay = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 export function datesInWords(text: string) {
@@ -253,9 +253,10 @@ type Result = ReturnType<typeof derive>;
 export type Check = Line & { statement: string; outcome: Outcome };
 const checkOutcome = (answer: Result["industry"]): Outcome => answer === "No" ? OUTCOME.met : answer === "Yes" ? OUTCOME.unmet : OUTCOME.unknown;
 function checks(e: GuidelineEntry, result: Result): Check[] {
+  const explainGap = (key:string,reason:string,refs:string[]) => { const gaps=checkGaps(e,key); return gaps.length ? line(reason+" "+gaps.map(g=>gapText(e,g)).join(" "),[...refs,...gaps.flatMap(g=>g.refs)]) : line(reason,refs); };
   const panelCheck = (statement: string, answer: Result["industry"], reason: string, refs: string[]): Check => ({
     statement, outcome: checkOutcome(answer),
-    ...line(reason, refs),
+    ...(answer !== "Yes" && answer !== "No" ? explainGap(statement===moneyStatement()?"first":"second",reason,refs) : line(reason,refs)),
   });
   const personal = e.people.flatMap(p => p.ties.filter(t => money(t) === "yes"));
   const studies = e.people.flatMap(p => p.ties.filter(t => t.kind === "study" && tieLevel(t) === "direct"));
@@ -285,7 +286,7 @@ function checks(e: GuidelineEntry, result: Result): Check[] {
           ? "The first condition is met: AHRQ, a US federal agency, is named as the funder. The second is not met. " + c.reason + " This result concerns its role in drafting, not a finding of commercial influence."
           : key === "funding" ? "Both conditions must be met for this check. " + c.reason : c.reason;
       return { statement, outcome: shown ? OUTCOME.met : c.status === "Falls short" ? OUTCOME.unmet : OUTCOME.unknown,
-        ...line((c.status === "Does not apply" ? "The record explains why this does not apply. " : "") + explanation, c.refs) };
+        ...(c.status==="Unclear" ? explainGap(key,explanation,c.refs) : line((c.status === "Does not apply" ? "The record explains why this does not apply. " : "") + explanation, c.refs)) };
     })];
 }
 

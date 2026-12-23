@@ -155,3 +155,8 @@ export const formCoverage: Record<string, string> = {
 // publications state or omit, and what this review itself could not establish.
 // The coverage facts and scale rules remain unchanged.
 
+
+// One owner label and one reason for each recorded gap, on every result surface.
+export const gapOwner = (e: GuidelineEntry, group: NonNullable<GuidelineEntry["recordGaps"]>[number]["group"]) => group === "maker" ? e.issuer + "’s published records" : group === "askrigor" ? "AskRigor’s checking" : "public payment-register coverage";
+export const gapText = (e: GuidelineEntry, g: NonNullable<GuidelineEntry["recordGaps"]>[number]) => gapOwner(e,g.group)+": "+g.text;
+export const checkGaps = (e: GuidelineEntry,key:string) => (e.recordGaps??[]).filter(g=>g.checks?.includes(key));

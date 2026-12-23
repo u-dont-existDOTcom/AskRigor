@@ -1114,7 +1114,11 @@
         "payer",
         "evidence"
       ],
-      "funder": true
+      "funder": true,
+      "checks": [
+        "first",
+        "second"
+      ]
     },
     {
       "group": "no public register",
@@ -1127,6 +1131,66 @@
         "declaration-window",
         "payer",
         "evidence"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "The supporting recommendation names the studies. AskRigor did not verify when the search ended.",
+      "refs": [
+        "evidence"
+      ],
+      "checks": [
+        "search"
+      ]
+    },
+    {
+      "group": "maker",
+      "text": "WHO published a summary. It does not show when every payment was made or how each relates to this test.",
+      "refs": [
+        "solomon"
+      ],
+      "checks": [
+        "interests"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "Only members of the group that wrote the guideline could vote. AskRigor could not tell who took part in this decision, how they voted or what agreement they reached.",
+      "refs": [
+        "vote"
+      ],
+      "checks": [
+        "voting"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "Both conditions must be met for this check. The guideline names one funder. AskRigor could not tell what the funder had the right to decide.",
+      "refs": [
+        "payer"
+      ],
+      "checks": [
+        "funding"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "WHO says it sent the advice to outsiders for comments. AskRigor could not verify whether anyone objected to the Gram stain advice or how the panel handled any objections.",
+      "refs": [
+        "outside"
+      ],
+      "checks": [
+        "review"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "The guideline says what would prompt an update. AskRigor could not tell when the search for studies of the test ended.",
+      "refs": [
+        "update"
+      ],
+      "checks": [
+        "currency"
       ]
     }
   ],

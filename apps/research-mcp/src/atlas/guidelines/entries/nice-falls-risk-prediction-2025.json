@@ -745,7 +745,76 @@
         "withdraw",
         "model"
       ],
-      "funder": true
+      "funder": true,
+      "checks": [
+        "first",
+        "second"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "Both conditions must be met for this check. NICE paid for the review. AskRigor could not find a full account of who developed the guideline and who had final approval.",
+      "refs": [
+        "fund"
+      ],
+      "checks": [
+        "funding"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "The committee discusses how well the tools separate people at higher and lower risk, the resources they take and how useful they are in care. It could not establish how many injuries use of the tools would change or the burden of putting people in the wrong risk group.",
+      "refs": [
+        "performance",
+        "prior"
+      ],
+      "checks": [
+        "outcomes"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "The list includes patients and carers. AskRigor could not tell how their views changed this advice.",
+      "refs": [
+        "roster",
+        "patient",
+        "carer"
+      ],
+      "checks": [
+        "values"
+      ]
+    },
+    {
+      "group": "maker",
+      "text": "NICE required one member to withdraw from the decision. It does not say who else could vote or whether a vote took place.",
+      "refs": [
+        "withdraw",
+        "minutes"
+      ],
+      "checks": [
+        "voting"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "The guideline describes the consultation. AskRigor could not find who gave final agreement to recommendation 1.1.1 or whether anyone disagreed.",
+      "refs": [
+        "minutes"
+      ],
+      "checks": [
+        "review"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "The edition and search dates are public. AskRigor could not find a date for the next review of the research.",
+      "refs": [
+        "rec",
+        "search"
+      ],
+      "checks": [
+        "currency"
+      ]
     }
   ],
   "issuerEarlierDirection": "same",

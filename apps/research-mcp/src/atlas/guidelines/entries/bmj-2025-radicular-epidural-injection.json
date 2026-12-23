@@ -1002,7 +1002,67 @@
         "less",
         "protocol"
       ],
-      "funder": true
+      "funder": true,
+      "checks": [
+        "first",
+        "second"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "The forms name people and distinguish payments to them from payments to their institutions. AskRigor could not establish the dates and years covered for all 22.",
+      "refs": [
+        "roster",
+        "summary",
+        "employer",
+        "patient"
+      ],
+      "checks": [
+        "interests"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "The guideline says how much agreement the panel needed. AskRigor could not find a list of who attended or stepped aside for this decision.",
+      "refs": [
+        "vote",
+        "roster"
+      ],
+      "checks": [
+        "voting"
+      ]
+    },
+    {
+      "group": "maker",
+      "text": "The source for the voting rule does not identify outside reviewers or objections.",
+      "refs": [
+        "vote"
+      ],
+      "checks": [
+        "review"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "The publisher’s responses page was not reached.",
+      "refs": [
+        "responses",
+        "vote"
+      ],
+      "checks": [
+        "review"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "AskRigor found when the review ended. It could not confirm a new search or a timetable from the publisher after the first edition.",
+      "refs": [
+        "review",
+        "rec"
+      ],
+      "checks": [
+        "currency"
+      ]
     }
   ],
   "earlierChecks": {

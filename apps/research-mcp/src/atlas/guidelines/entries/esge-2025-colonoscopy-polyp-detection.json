@@ -1278,7 +1278,10 @@
         "search"
       ],
       "leader": true,
-      "funder": true
+      "funder": true,
+      "checks": [
+        "interests"
+      ]
     },
     {
       "group": "askrigor",
@@ -1294,6 +1297,67 @@
         "search",
         "nordicc",
         "inputs"
+      ],
+      "checks": [
+        "first",
+        "second"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "The statement names all 23 authors as members and identifies several people who received fees. AskRigor could not find their dated forms, the years they were asked about or the name of the person leading the project.",
+      "refs": [
+        "roster",
+        "disclosures",
+        "rules"
+      ],
+      "checks": [
+        "interests"
+      ]
+    },
+    {
+      "group": "maker",
+      "text": "All members discussed the evidence on 17 December. The next day 19 votes were recorded, with 13 for and six against. The three without voting rights and the nonvoter were not identified by name.",
+      "refs": [
+        "discuss",
+        "vote",
+        "rules"
+      ],
+      "checks": [
+        "voting"
+      ]
+    },
+    {
+      "group": "maker",
+      "text": "The statement says which research was shared and who asked for the panel. It does not say who paid for or controlled the ESGE statement itself.",
+      "refs": [
+        "search",
+        "roster"
+      ],
+      "checks": [
+        "funding"
+      ]
+    },
+    {
+      "group": "maker",
+      "text": "The statement gives reasons from both sides of the vote. It does not say whether outsiders reviewed it or how the panel handled any objections from them.",
+      "refs": [
+        "vote",
+        "rec"
+      ],
+      "checks": [
+        "review"
+      ]
+    },
+    {
+      "group": "maker",
+      "text": "This statement replaces the 2022 advice. It promises future advice for other uses. It gives neither a date for checking this screening advice again nor a clear reason that would prompt a check.",
+      "refs": [
+        "prior",
+        "currency"
+      ],
+      "checks": [
+        "currency"
       ]
     }
   ],

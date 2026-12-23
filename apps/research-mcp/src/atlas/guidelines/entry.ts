@@ -42,6 +42,7 @@ const earlierStance = z.object({
 const recordGap = z.object({
   group: z.enum(["maker", "askrigor", "no public register"]),
   text, refs,
+  checks: z.array(z.string()).optional(),
   // The gap's consequences are recorded as facts, not inferred from its text.
   leader: z.boolean().optional(), funder: z.boolean().optional(),
   funderIndirect: z.boolean().optional(),

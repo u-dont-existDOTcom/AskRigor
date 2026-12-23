@@ -1075,7 +1075,53 @@
         "partial",
         "contribution"
       ],
-      "funder": true
+      "funder": true,
+      "checks": [
+        "first",
+        "second"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "Both conditions must be met for this check. NICE paid for the review. AskRigor could not find a full account of who developed the guideline and who had final approval.",
+      "refs": [
+        "fund"
+      ],
+      "checks": [
+        "funding"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "The record says who was excluded from writing the advice. That does not tell us who decided on the final wording or who stepped aside from the discussion.",
+      "refs": [
+        "partial",
+        "minutes"
+      ],
+      "checks": [
+        "voting"
+      ]
+    },
+    {
+      "group": "maker",
+      "text": "The committee considered comments from interested groups. The meeting record does not name everyone who made the final decision on this advice or say whether anyone disagreed.",
+      "refs": [
+        "minutes"
+      ],
+      "checks": [
+        "review"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "The edition and review date are public. AskRigor could not find a date for repeating the review.",
+      "refs": [
+        "rec",
+        "search"
+      ],
+      "checks": [
+        "currency"
+      ]
     }
   ],
   "earlierChecks": {

@@ -894,6 +894,10 @@
         "maker-draft",
         "hrp-department",
         "trialrole"
+      ],
+      "checks": [
+        "first",
+        "second"
       ]
     },
     {
@@ -910,6 +914,26 @@
         "maker-draft",
         "hrp-department",
         "trialrole"
+      ]
+    },
+    {
+      "group": "maker",
+      "text": "One payer is unnamed and some fees have no dates. That leaves AskRigor unable to classify the ties of every panel member.",
+      "refs": [
+        "member-joseph"
+      ],
+      "checks": [
+        "interests"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "The guideline names someone who stepped aside. AskRigor could not tell whether that included the discussion or exactly who attended the decision.",
+      "refs": [
+        "member-oteng-ntim"
+      ],
+      "checks": [
+        "voting"
       ]
     }
   ],

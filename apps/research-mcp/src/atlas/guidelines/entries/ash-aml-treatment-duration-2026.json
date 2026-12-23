@@ -11065,6 +11065,20 @@
         "outsidereview",
         "chua-role",
         "chua-study"
+      ],
+      "checks": [
+        "first",
+        "second"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "AskRigor found the updated edition and when the study search ended. It did not confirm a scheduled check or a record of monitoring this particular advice for new evidence.",
+      "refs": [
+        "search"
+      ],
+      "checks": [
+        "currency"
       ]
     }
   ],

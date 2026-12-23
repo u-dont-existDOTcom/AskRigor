@@ -947,6 +947,65 @@
         "fund",
         "approval",
         "search"
+      ],
+      "checks": [
+        "first",
+        "second",
+        "interests"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "The panel considered public comments. AskRigor could not tell who spoke for the people affected by this question or which priorities they were asked about.",
+      "refs": [
+        "comments"
+      ],
+      "checks": [
+        "values"
+      ]
+    },
+    {
+      "group": "maker",
+      "text": "The statement names the panel. It does not give every form date, every person’s interests or how every interest was handled.",
+      "refs": [
+        "disclosures",
+        "period"
+      ],
+      "checks": [
+        "interests"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice.",
+      "refs": [
+        "vote",
+        "disclosures"
+      ],
+      "checks": [
+        "voting"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "The statement explains how public comments changed the draft. AskRigor could not tell who was eligible to decide on this advice or whether anyone disagreed.",
+      "refs": [
+        "comments",
+        "vote"
+      ],
+      "checks": [
+        "review"
+      ]
+    },
+    {
+      "group": "maker",
+      "text": "The edition and the date when the evidence was checked for changes are public. The Task Force usually updates its advice every five years. That gives no date for the next review of this edition.",
+      "refs": [
+        "search",
+        "updates"
+      ],
+      "checks": [
+        "currency"
       ]
     }
   ],

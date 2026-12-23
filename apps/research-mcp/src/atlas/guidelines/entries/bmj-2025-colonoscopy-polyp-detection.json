@@ -525,7 +525,75 @@
         "byline",
         "model"
       ],
-      "funder": true
+      "funder": true,
+      "checks": [
+        "first",
+        "second"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "The editors describe their assessment and say members filed forms. AskRigor could not find individual forms showing which ties and dates they covered.",
+      "refs": [
+        "forms",
+        "panel"
+      ],
+      "checks": [
+        "interests"
+      ]
+    },
+    {
+      "group": "maker",
+      "text": "The guideline reports 22 votes but the published group sizes add up to 21.",
+      "refs": [
+        "vote",
+        "panel"
+      ],
+      "checks": [
+        "voting"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "AskRigor could not identify everyone responsible for the decision or who was excluded.",
+      "refs": [
+        "vote",
+        "panel"
+      ],
+      "checks": [
+        "voting"
+      ]
+    },
+    {
+      "group": "maker",
+      "text": "The publisher says Horizon Europe paid for the work and MAGIC helped with research methods. It does not say which decisions the funder controlled.",
+      "refs": [
+        "funder"
+      ],
+      "checks": [
+        "funding"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "The guideline reports the vote count: 13 against and 9 for. AskRigor could not confirm whether outside experts reviewed the advice or how the panel handled their comments.",
+      "refs": [
+        "vote"
+      ],
+      "checks": [
+        "review"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "The guideline describes how the makers watch for new evidence. PubMed lists a later correction to the review. AskRigor could not read the details or tell whether the panel checked its advice again.",
+      "refs": [
+        "updating",
+        "corr"
+      ],
+      "checks": [
+        "currency"
+      ]
     }
   ],
   "votingCount": 22,

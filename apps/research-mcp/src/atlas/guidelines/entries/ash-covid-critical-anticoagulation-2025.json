@@ -7098,6 +7098,23 @@
         "payer",
         "form-21-79-6",
         "trials"
+      ],
+      "checks": [
+        "first",
+        "second"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "The panel lists three patient representatives and says each patient’s circumstances matter. AskRigor could not confirm what research it used about patients’ preferences.",
+      "refs": [
+        "values",
+        "may-roster-1",
+        "may-roster-18",
+        "may-roster-20"
+      ],
+      "checks": [
+        "values"
       ]
     }
   ],
