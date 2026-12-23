@@ -26,6 +26,26 @@ For adults who have agreed to a colonoscopy \[a camera examination of the large 
 ## What could not be checked
 
 <ul>
+<li>Published material checked: The guideline reports 22 votes, but its list accounts for 21 people by role and does not identify all the voters.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
+<li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
+<li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
+<li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
+<li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li>
+<li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li>
+<li><a href="#src-cms2023">General payments, recipient profile 982796; records 1023316605, 1023316607</a></li>
+<li><a href="#src-cms2024">General payments, recipient profile 982796; record 1125110937</a></li></ul></details></li>
+<li>AskRigor’s checks: AskRigor could not obtain individual dated payment forms, the corrected review, the full CADILLAC trial report or a complete list of those deciding; it could not establish the identity of some register matches or finish matching all trial leaders to the panel.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
+<li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
+<li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
+<li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
+<li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li>
+<li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li>
+<li><a href="#src-cms2023">General payments, recipient profile 982796; records 1023316605, 1023316607</a></li>
+<li><a href="#src-cms2024">General payments, recipient profile 982796; record 1125110937</a></li></ul></details></li>
+<li>The records checked do not establish direct or indirect benefit for European Union, Horizon Europe.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li></ul></details></li>
 <li>Incomplete evidence about who was on the panel, payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
@@ -39,13 +59,15 @@ For adults who have agreed to a colonoscopy \[a camera examination of the large 
 
 ## Could money or research links have influenced the advice?
 
-<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part.</p><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion.</li><li>Step 3: Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace.</li><li>Step 4: Members with links sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong class="step-0">Can&#39;t tell from what was published. No step assigned.</strong></p><p><strong>The guideline reports 22 votes, but its list accounts for 21 people by role. AskRigor could not identify everyone on the panel or check their dated payment forms.</strong></p><details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part.</p><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion.</li><li>Step 3: Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace.</li><li>Step 4: Members with links sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong class="step-0">Can&#39;t tell from the records checked. No step assigned.</strong></p><p><strong>Published material checked: The guideline reports 22 votes, but its list accounts for 21 people by role and does not identify all the voters. AskRigor’s checks: AskRigor could not obtain individual dated payment forms, the corrected review, the full CADILLAC trial report or a complete list of those deciding; it could not establish the identity of some register matches or finish matching all trial leaders to the panel. The records checked do not establish direct or indirect benefit for European Union, Horizon Europe.</strong></p><details class="guideline-sources"><summary>Sources (8)</summary><ul>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
 <li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li>
-<li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li></ul></details>
+<li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li>
+<li><a href="#src-cms2023">General payments, recipient profile 982796; records 1023316605, 1023316607</a></li>
+<li><a href="#src-cms2024">General payments, recipient profile 982796; record 1125110937</a></li></ul></details>
 
 ## Why the records leave the step uncertain
 
@@ -53,12 +75,12 @@ For adults who have agreed to a colonoscopy \[a camera examination of the large 
 
 ## 12 checks on how the advice was made
 
-<p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from what was published means the records are not sufficient to tell. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the published record shows that 5 are true. For 7, AskRigor can&#39;t tell from what was published. This count describes how the advice was made.</p><ol class="guideline-checks">
-<li><strong>Can&#39;t tell from what was published</strong> — <em>The panel was free of personal payments from health companies during the years members had to report.</em> The article says the publisher checked members’ interests. AskRigor did not obtain individual disclosure forms or ballots and could not identify the whole panel.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 5 are true. For 7, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of personal payments from health companies during the years members had to report.</em> The article says the publisher checked members’ interests. AskRigor did not obtain individual disclosure forms or ballots and could not identify the whole panel.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from what was published</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> Both the model and the review list people who also wrote the article. AskRigor did not finish matching panel members against trial leaders.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> Both the model and the review list people who also wrote the article. AskRigor did not finish matching panel members against trial leaders.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
 <li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li></ul></details></li>
 <li><strong>True</strong> — <em>The guideline says who the advice is for and which choices the panel compared.</em> It says which adults the advice covers and compares routine colonoscopy with and without computer help.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
@@ -78,17 +100,17 @@ For adults who have agreed to a colonoscopy \[a camera examination of the large 
 <li><strong>True</strong> — <em>It explains how patients’ priorities shaped the advice.</em> The panel says few studies asked patients directly what they preferred. It explains how patient partners shaped its judgments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-patient">MAGIC v1.0, p. 21, values and preferences</a></li>
 <li><a href="#src-outcomes">MAGIC v1.0, p. 21, values and preferences</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from what was published</strong> — <em>It publishes the money links each panel member reported.</em> The editors describe their assessment and say members filed forms. AskRigor could not find individual forms showing which ties and dates they covered.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It publishes the money links each panel member reported.</em> The editors describe their assessment and say members filed forms. AskRigor could not find individual forms showing which ties and dates they covered.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from what was published</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The published group sizes add up to 21, but the guideline reports 22 votes. AskRigor could not identify everyone responsible for the decision or who was excluded.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The published group sizes add up to 21, but the guideline reports 22 votes. AskRigor could not identify everyone responsible for the decision or who was excluded.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from what was published</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> Both conditions must be met for this check. The publisher says Horizon Europe paid for the work and MAGIC helped with research methods. It does not say which decisions the funder controlled.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> Both conditions must be met for this check. The publisher says Horizon Europe paid for the work and MAGIC helped with research methods. It does not say which decisions the funder controlled.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from what was published</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> The guideline reports the vote count: 13 against and 9 for. AskRigor could not confirm whether outside experts reviewed the advice or how the panel handled their comments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> The guideline reports the vote count: 13 against and 9 for. AskRigor could not confirm whether outside experts reviewed the advice or how the panel handled their comments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from what was published</strong> — <em>It gives a plan for keeping the advice up to date.</em> The guideline describes how the makers watch for new evidence. PubMed lists a later correction to the review. AskRigor could not read the details or tell whether the panel checked its advice again.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It gives a plan for keeping the advice up to date.</em> The guideline describes how the makers watch for new evidence. PubMed lists a later correction to the review. AskRigor could not read the details or tell whether the panel checked its advice again.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-updating">MAGIC v1.0, p. 9, implementation</a></li>
 <li><a href="#src-corr">PubMed 40228302, correction notice title</a></li></ul></details></li></ol>
 
@@ -120,17 +142,17 @@ For adults who have agreed to a colonoscopy \[a camera examination of the large 
 
 <ul>
 <li>AskRigor could not read individual BMJ Rapid Recommendations forms or their dates for this edition. A general three-year rule does not show which years each person was asked about.</li>
-<li>Who was on the panel — Incomplete. The report lists 21 people by role and 22 votes. A name on the article does not establish that the person was on the panel.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Who was on the panel — Evidence incomplete. The report lists 21 people by role and 22 votes. A name on the article does not establish that the person was on the panel.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li></ul></details></li>
-<li>Members’ roles in studies — Incomplete. Both the model and the review list people who also wrote the article. AskRigor did not finish matching panel members against trial leaders.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Members’ roles in studies — Evidence incomplete. Both the model and the review list people who also wrote the article. AskRigor did not finish matching panel members against trial leaders.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
 <li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li></ul></details></li>
-<li>Members’ other links to the subject — Incomplete. AskRigor could not tell how much members earned from this procedure or what they had said about it before.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Members’ other links to the subject — Evidence incomplete. AskRigor could not tell how much members earned from this procedure or what they had said about it before.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li></ul></details></li>
-<li>Who funded or controlled the work — Incomplete. The grant and help with research methods are known. The records leave open who controlled the work and who might gain from this advice.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Who funded or controlled the work — Evidence incomplete. The grant and help with research methods are known. The records leave open who controlled the work and who might gain from this advice.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li></ul></details></li>
-<li>Payments in the three years before publication — Incomplete. The payment files cover only some US doctors.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Payments in the three years before publication — Evidence incomplete. The payment files cover only some US doctors.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-cms2023">General payments, recipient profile 982796; records 1023316605, 1023316607</a></li>
 <li><a href="#src-cms2024">General payments, recipient profile 982796; record 1125110937</a></li></ul></details></li></ul>
 

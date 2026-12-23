@@ -380,7 +380,7 @@ describe("the words and payment lists readers see", () => {
       expect(page).toContain("NICE required one member to withdraw from the decision. It does not say who else could vote or whether a vote took place.");
       expect(page).not.toContain("Took part in the vote?");
       expect(page).not.toContain("The member stepped aside from the decision.");
-      expect(page).toContain("<strong>Can&#39;t tell from what was published</strong> — <em>The panel was free of personal payments");
+      expect(page).toContain("<strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of personal payments");
       expect(page).toContain("Being counted does not establish who voted or how.");
       expect(page).not.toContain("Voted: No");
     }
@@ -438,13 +438,43 @@ describe("the words and payment lists readers see", () => {
         for (const row of rows) expect(labels).toContain(row[1]);
         const [met, unmet, unknown] = labels.map(label => rows.filter(row => row[1] === label).length);
         // The count is read back from the sentence a reader sees and compared with the labels on the 12 lines.
-        const sentence = area.match(/the published record shows that (none|\d+) (?:is|are) true(?: and (\d+) (?:is|are) not true)?\.(?: For (\d+), AskRigor can(?:'|&#39;)t tell from what was published\.)? This count describes how the advice was made\./u);
+        const sentence = area.match(/the records checked show that (none|\d+) (?:is|are) true(?: and (\d+) (?:is|are) not true)?\.(?: For (\d+), AskRigor can(?:'|&#39;)t tell from the records checked\.)? This count describes how the advice was made\./u);
         expect(sentence, "count sentence").not.toBeNull();
         expect([sentence![1] === "none" ? 0 : Number(sentence![1]), Number(sentence![2] ?? 0), Number(sentence![3] ?? 0)]).toEqual([met, unmet, unknown]);
         expect(unmet! + unknown!).toBe(derive(e, day).unmet.length);
         expect(area).not.toContain("This recommendation’s step");
       }
     }
+  });
+
+  it("separates publisher record limits from AskRigor coverage and access in gap and no-step text", () => {
+    const entries = readGuidelines();
+    for (const e of entries) {
+      const v = guidelineView(e, day);
+      const publish = v.readerEvidence.gaps.find(l => l.text.startsWith("Published material checked: "));
+      const access = v.readerEvidence.gaps.find(l => l.text.startsWith("AskRigor’s checks: "));
+      expect(publish, e.slug).toBeDefined();
+      expect(access, e.slug).toBeDefined();
+      for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
+        expect(page).toContain(escapeHtml(publish!.text));
+        expect(page).toContain(escapeHtml(access!.text));
+        expect(page).not.toContain("tell from what was published");
+        expect(page).not.toContain("— Complete.");
+      }
+      if (!v.step) {
+        expect(v.headline.text).toContain(publish!.text);
+        expect(v.headline.text).toContain(access!.text);
+      }
+    }
+    const us = entries.find(e => e.slug === "uspstf-osteoporosis-age-65-2025")!;
+    const v = guidelineView(us, day);
+    expect(v.headline.text).toContain("do not give all the form dates");
+    expect(v.headline.text).toContain("could not open the JAMA article");
+    expect(v.headline.text).toContain("13 clinicians in total across this and another Task Force statement");
+    expect(v.headline.text).toContain("did not cover all 18 members listed on this page");
+    const esge = guidelineView(entries.find(e => e.slug.startsWith("esge-"))!, day);
+    expect(esge.readerEvidence.gaps.find(l => l.text.startsWith("Published material checked:"))?.text).toContain("does not say who led the group");
+    expect(v.readerEvidence.gaps.some(l => l.text.includes("indirect benefit") && l.text.includes("AHRQ"))).toBe(true);
   });
 
   it("describes the WHO institutional funding record without inferring a number of payments", () => {
@@ -783,7 +813,7 @@ describe("the words and payment lists readers see", () => {
 
   it("explains the statements directly instead of reversing the answer to a question", () => {
     const entries = [atStep(3)];
-    const sentence = "True means the records support the statement. Not true means the records contradict it. Can't tell from what was published means the records are not sufficient to tell. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.";
+    const sentence = "True means the records support the statement. Not true means the records contradict it. Can't tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.";
     const previews = renderPreviews(entries);
     for (const page of [renderGuidelineList(entries, new URLSearchParams(), day, new Set()), previews.get("README.md")!, renderGuideline(entries[0]!, day, false), previews.get(entries[0]!.slug + ".md")!]) {
       expect(page.replaceAll("&#39;", "'")).toContain(sentence);

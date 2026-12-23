@@ -1,7 +1,7 @@
 import { type CHECKS, type GuidelineEntry, type Member, type Tie } from "./entry.js";
 import { countedInDecision, derive, participated, tieLevel, type Scenario } from "./derive.js";
 
-import { adviceSummary, countSentence, formCoverage, missingMoney, MONEY, OUTCOME, type Outcome, plainContext, plainRole, quoteGloss, readings, STATEMENTS, STUDY, unknownStep } from "./reader-copy.js";
+import { adviceSummary, countSentence, formCoverage, missingMoney, MONEY, OUTCOME, type Outcome, plainContext, plainRole, quoteGloss, readings, STATEMENTS, STUDY, sourceLimits } from "./reader-copy.js";
 
 const formatDay = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 export function datesInWords(text: string) {
@@ -339,10 +339,23 @@ function sharedUsSearchSummary(e: GuidelineEntry) {
   if (!e.slug.startsWith("uspstf-") || !e.gaps.some(g => g.startsWith(sharedUsSearch))) return "";
   return `AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all ${e.people.length} members listed on this page.`;
 }
+// Access and publication are separate, sourced limits, not implied by a
+// boolean coverage flag. Never infer absence from an unsuccessful search.
+function sourceGapLines(e: GuidelineEntry): Line[] {
+  const limits = sourceLimits[e.slug];
+  const refs = Object.values(e.coverage).flatMap(c => c.refs);
+  if (!limits) return [];
+  return [line("Published material checked: " + limits.published, refs),
+    line("AskRigor’s checks: " + limits.checked + (sharedUsSearchSummary(e) ? " " + sharedUsSearchSummary(e) : ""), refs)];
+}
+function benefitGaps(e: GuidelineEntry) {
+  return e.payers.filter(p => p.direct === "unknown" || p.indirect === "unknown").map(p => line(
+    `The records checked do not establish ${p.direct === "unknown" && p.indirect === "unknown" ? "direct or indirect benefit" : p.direct === "unknown" ? "direct benefit" : "indirect benefit"} for ${p.name}.`, p.refs));
+}
 function readerEvidence(e: GuidelineEntry) {
   const rows = memberTies(e);
   const known: Line[] = [];
-  const gaps: Line[] = [];
+  const gaps: Line[] = [...sourceGapLines(e), ...benefitGaps(e)];
   const groups = new Map<string, MemberTie[]>();
   // The subject is separate from the reporting period and payment recipient.
   // A record of related fees with unknown dates is still a known fact, not a proved direct link.
@@ -388,8 +401,6 @@ function readerEvidence(e: GuidelineEntry) {
   if (dated.length) gaps.push(line(`The records do not establish whether related payments or workplace support fell within the reporting years for ${roles(dated)}. These records have not established a direct link within the reporting years.`, dated.flatMap(r => r.tie.refs)));
   const payerUnknown = rows.filter(r => r.tie.kind === "personal" && r.tie.industryPayer === "unknown" && !r.tie.afterDecision && r.tie.inField !== "no" && r.tie.inPeriod !== "no");
   if (payerUnknown.length) gaps.push(line(`The records do not establish whether the payer was a health company for payment records for ${roles(payerUnknown)}.`, payerUnknown.flatMap(r => r.tie.refs)));
-  const sharedSearch = sharedUsSearchSummary(e);
-  if (sharedSearch) gaps.push(line(sharedSearch, e.coverage.money.refs));
   const missing = Object.entries(e.coverage).filter(([key, coverage]) => key !== "threeYears" && !coverage.complete);
   const names = { roster: "who was on the panel", money: "payments and reporting years", study: "roles in the studies used", wider: "other links to this subject", funders: "the funder’s role or benefit", threeYears: "three-year payment history" };
   if (missing.length) {
@@ -407,9 +418,10 @@ function stepEvidence(e: GuidelineEntry, step: number) {
   const refs = incomplete.flatMap(([, c]) => c.refs);
   if (step === 0) {
     const gaps = incomplete.map(([key]) => coverageNames[key as keyof typeof coverageNames].toLowerCase());
-    const reason = unknownStep[e.slug] ?? (gaps.length ? "The records leave gaps about " + new Intl.ListFormat("en").format(gaps) + "."
+    const limits = sourceGapLines(e);
+    const reason = limits.length ? [...limits, ...benefitGaps(e)].map(l => l.text).join(" ") : (gaps.length ? "The records leave gaps about " + new Intl.ListFormat("en").format(gaps) + "."
       : "The records do not establish a step for the listed members and funders.");
-    return { witnesses, headline: line(reason, refs) };
+    return { witnesses, headline: line(reason, [...refs, ...limits.flatMap(l => l.refs), ...benefitGaps(e).flatMap(l => l.refs)]) };
   }
   if (step === 5) return { witnesses, headline: line("The records checked show no qualifying link for any panel member or funder during the period covered.",
     Object.values(e.coverage).flatMap(c => c.refs)) };
@@ -496,10 +508,11 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
   const c = e.coverage;
   const coverageText = formCoverage[e.slug] ?? c.money.reason;
   const studyCoverage = rows[1]!;
+  const coverageLabel = (key: keyof typeof c) => !c[key].complete ? "Evidence incomplete" : key === "roster" ? "Named roster identified" : key === "funders" ? "Funder and role identified" : "Evidence for this coverage check recorded";
   const sections = [
     { title: "Who funded the guideline and what did they control?", lines: e.payers.map(p => line(`${p.name}. ${p.control} Gains directly if the advice is followed: ${words[p.direct]}. Could benefit indirectly if the advice is followed: ${words[p.indirect]}.`, p.refs)) },
     { title: "What AskRigor was able to check", lines: [line(e.period), ...Object.entries(c).filter(([key]) => key !== "money")
-      .map(([key, v]) => line(`${coverageNames[key as keyof typeof c]} — ${v.complete ? "Complete" : "Incomplete"}. ${key === "study" && e.slug === "nice-falls-risk-prediction-2025" ? studyCoverage.text : fundingWords(e, v.reason)}`, v.refs))] },
+      .map(([key, v]) => line(`${coverageNames[key as keyof typeof c]} — ${coverageLabel(key as keyof typeof c)}. ${key === "study" && e.slug === "nice-falls-risk-prediction-2025" ? studyCoverage.text : fundingWords(e, v.reason)}`, v.refs))] },
     { title: "Earlier advice and other links", lines: [line(`${e.issuer} had already given the same advice: ${words[e.issuerPrior.status]}. ${e.issuerPrior.reason}`, e.issuerPrior.refs), ...e.widerNotes.map(note =>
       e.slug === "bmj-2025-colonoscopy-polyp-detection" && note.refs.includes("registry-byline")
         ? line("Joseph C Anderson helped write the guideline article, which lists this coauthor’s workplaces as White River Junction VAMC and the University of Connecticut. CMS Open Payments (the US government register of payments from health companies) has food and drink entries for a gastroenterologist named Joseph Anderson, recorded in Windsor, Vermont, and Farmington, Connecticut. The entries name Lenvima and VIO3 APC3. AskRigor did not establish that the entries are this coauthor’s, and the documents do not establish that this author was on the decision panel, so these entries do not set the step.", note.refs)

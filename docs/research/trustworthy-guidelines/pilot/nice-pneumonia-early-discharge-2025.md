@@ -29,6 +29,26 @@ The National Institute for Health and Care Excellence says to consider letting a
 ## What could not be checked
 
 <ul>
+<li>Published material checked: The public interests list summarises the forms; some application dates and individual decision participation were not stated in the records checked.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><a href="#src-roster">Membership list, pp. 1–4; last reviewed 29 May 2025</a></li>
+<li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li>
+<li><a href="#src-register">Public interests register, p. 1</a></li>
+<li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
+<li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
+<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
+<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li>
+<li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li></ul></details></li>
+<li>AskRigor’s checks: AskRigor did not read all individual forms in full. It searched Disclosure UK for the listed names but could not cover every payment or verify every study role.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><a href="#src-roster">Membership list, pp. 1–4; last reviewed 29 May 2025</a></li>
+<li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li>
+<li><a href="#src-register">Public interests register, p. 1</a></li>
+<li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
+<li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
+<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
+<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li>
+<li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li></ul></details></li>
+<li>The records checked do not establish direct or indirect benefit for National Institute for Health and Care Excellence.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li></ul></details></li>
 <li>The records list personal payments for 2 panel members but do not establish whether they relate to this advice.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-uk-5752817">HCP search: Sumiah Al-Azeib, 2025, reference 5752817</a></li>
 <li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li>
@@ -63,7 +83,7 @@ The National Institute for Health and Care Excellence says to consider letting a
 
 ## 12 checks on how the advice was made
 
-<p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from what was published means the records are not sufficient to tell. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the published record shows that 6 are true and 2 are not true. For 4, AskRigor can&#39;t tell from what was published. This count describes how the advice was made.</p><ol class="guideline-checks">
+<p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 6 are true and 2 are not true. For 4, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
 <li><strong>Not true</strong> — <em>The panel was free of personal payments from health companies during the years members had to report.</em> The records identify at least one personal payment in those years from Syner-med.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-uk-4073935">HCP search: Avril Tucker, 2023, reference 4073935</a></li>
 <li><a href="#src-member-tucker">Committee member list, p. 3</a></li></ul></details></li>
@@ -88,14 +108,14 @@ The National Institute for Health and Care Excellence says to consider letting a
 <li><a href="#src-register">Public interests register, p. 1</a></li>
 <li><a href="#src-hay">Alastair Hay, declared September 2022, p. 10</a></li>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from what was published</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The record says who was excluded from writing the advice. That does not tell us who decided on the final wording or who stepped aside from the discussion.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The record says who was excluded from writing the advice. That does not tell us who decided on the final wording or who stepped aside from the discussion.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
 <li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from what was published</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> Both conditions must be met for this check. NICE paid for the review. AskRigor could not find a full account of who developed the guideline and who had final approval.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> Both conditions must be met for this check. NICE paid for the review. AskRigor could not find a full account of who developed the guideline and who had final approval.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from what was published</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> The committee considered comments from interested groups. The meeting record does not name everyone who made the final decision on this advice or say whether anyone disagreed.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> The committee considered comments from interested groups. The meeting record does not name everyone who made the final decision on this advice or say whether anyone disagreed.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from what was published</strong> — <em>It gives a plan for keeping the advice up to date.</em> The edition and review date are public. AskRigor could not find a date for repeating the review.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It gives a plan for keeping the advice up to date.</em> The edition and review date are public. AskRigor could not find a date for repeating the review.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-rec">Recommendation 1.2.10, September 2025</a></li>
 <li><a href="#src-search">Final review B, search methods, p. 6</a></li></ul></details></li></ol>
 
@@ -276,17 +296,17 @@ The National Institute for Health and Care Excellence says to consider letting a
 
 <ul>
 <li>Members reported ties from the 12 months before their first form when they applied. They updated the forms before and at meetings. Some application dates are missing from the published record.</li>
-<li>Who was on the panel — Complete. All 21 listed members are included here, among them the chair, three members representing the public and one invited member. The meeting minutes AskRigor read do not name everyone who decided recommendation 1.2.10.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Who was on the panel — Named roster identified. All 21 listed members are included here, among them the chair, three members representing the public and one invited member. The meeting minutes AskRigor read do not name everyone who decided recommendation 1.2.10.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-roster">Membership list, pp. 1–4; last reviewed 29 May 2025</a></li>
 <li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li></ul></details></li>
-<li>Members’ roles in studies — Incomplete. The trial record says a panel member helped substantially with the initial idea for the study and with gathering its data. NICE records that it included the study and excluded him from drafting the advice. AskRigor did not check all the other investigator and payer roles.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Members’ roles in studies — Evidence incomplete. The trial record says a panel member helped substantially with the initial idea for the study and with gathering its data. NICE records that it included the study and excluded him from drafting the advice. AskRigor did not check all the other investigator and payer roles.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
 <li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></li>
-<li>Members’ other links to the subject — Incomplete. The records do not show what share of each person’s income came from clinical work or what position each person had taken in public before.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Members’ other links to the subject — Evidence incomplete. The records do not show what share of each person’s income came from clinical work or what position each person had taken in public before.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register">Public interests register, p. 1</a></li></ul></details></li>
-<li>Who funded or controlled the work — Incomplete. The review names its funder. AskRigor could not tell who controlled the guideline as a whole.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Who funded or controlled the work — Evidence incomplete. The review names its funder. AskRigor could not tell who controlled the guideline as a whole.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li></ul></details></li>
-<li>Payments in the three years before publication — Incomplete. The forms use each person’s application date. They do not cover the same three years before publication for everyone.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Payments in the three years before publication — Evidence incomplete. The forms use each person’s application date. They do not cover the same three years before publication for everyone.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li></ul></details></li></ul>
 
 ### Earlier advice and other links

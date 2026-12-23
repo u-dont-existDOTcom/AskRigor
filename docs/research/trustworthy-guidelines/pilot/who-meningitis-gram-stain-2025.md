@@ -27,6 +27,26 @@ The World Health Organization advises a Gram stain \[a dye test for bacteria\] o
 ## What could not be checked
 
 <ul>
+<li>Published material checked: The list of interests gives years for company work, but not exact dates, signatures or enough information to establish its relevance to this test.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
+<li><a href="#src-chair">PDF p. 114</a></li>
+<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-declaration-window">PDF p. 2</a></li>
+<li><a href="#src-evidence">PDF p. 45</a></li>
+<li><a href="#src-earlier">p. 2, CSF investigations comparison</a></li>
+<li><a href="#src-payer">PDF p. 8</a></li></ul></details></li>
+<li>AskRigor’s checks: AskRigor could not open the PDF in WHO’s IRIS library; it read a free copy and the list of interests on NCBI Bookshelf. It could not obtain individual forms or ballots, check all payment and study links, or find a statement showing the funder’s powers.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
+<li><a href="#src-chair">PDF p. 114</a></li>
+<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-declaration-window">PDF p. 2</a></li>
+<li><a href="#src-evidence">PDF p. 45</a></li>
+<li><a href="#src-earlier">p. 2, CSF investigations comparison</a></li>
+<li><a href="#src-payer">PDF p. 8</a></li></ul></details></li>
+<li>The records checked do not establish direct or indirect benefit for French Ministry for Europe and Foreign Affairs.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-payer">PDF p. 8</a></li></ul></details></li>
 <li>The records list personal payments and workplace funding or support for one panel member but do not establish whether they relate to this advice.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
@@ -42,13 +62,15 @@ The World Health Organization advises a Gram stain \[a dye test for bacteria\] o
 
 ## Could money or research links have influenced the advice?
 
-<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part.</p><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion.</li><li>Step 3: Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace.</li><li>Step 4: Members with links sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong class="step-0">Can&#39;t tell from what was published. No step assigned.</strong></p><p><strong>The record gives years for paid company work but does not establish whether it fell within the reporting period or concerned this test. Other links to the studies and the funder’s role are also uncertain.</strong></p><details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part.</p><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion.</li><li>Step 3: Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace.</li><li>Step 4: Members with links sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong class="step-0">Can&#39;t tell from the records checked. No step assigned.</strong></p><p><strong>Published material checked: The list of interests gives years for company work, but not exact dates, signatures or enough information to establish its relevance to this test. AskRigor’s checks: AskRigor could not open the PDF in WHO’s IRIS library; it read a free copy and the list of interests on NCBI Bookshelf. It could not obtain individual forms or ballots, check all payment and study links, or find a statement showing the funder’s powers. The records checked do not establish direct or indirect benefit for French Ministry for Europe and Foreign Affairs.</strong></p><details class="guideline-sources"><summary>Sources (8)</summary><ul>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
 <li><a href="#src-evidence">PDF p. 45</a></li>
 <li><a href="#src-earlier">p. 2, CSF investigations comparison</a></li>
-<li><a href="#src-payer">PDF p. 8</a></li></ul></details>
+<li><a href="#src-payer">PDF p. 8</a></li>
+<li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
+<li><a href="#src-chair">PDF p. 114</a></li></ul></details>
 
 ## Why the records leave the step uncertain
 
@@ -56,18 +78,18 @@ The World Health Organization advises a Gram stain \[a dye test for bacteria\] o
 
 ## 12 checks on how the advice was made
 
-<p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from what was published means the records are not sufficient to tell. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the published record shows that 4 are true. For 8, AskRigor can&#39;t tell from what was published. This count describes how the advice was made.</p><ol class="guideline-checks">
-<li><strong>Can&#39;t tell from what was published</strong> — <em>The panel was free of personal payments from health companies during the years members had to report.</em> The records do not show whether advisory work in 2019 fell within the period members had to report.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 4 are true. For 8, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of personal payments from health companies during the years members had to report.</em> The records do not show whether advisory work in 2019 fell within the period members had to report.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
 <li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
 <li><a href="#src-chair">PDF p. 114</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from what was published</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> AskRigor could not identify every link between panel members and the people who ran or funded the studies of the test.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> AskRigor could not identify every link between panel members and the people who ran or funded the studies of the test.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-evidence">PDF p. 45</a></li></ul></details></li>
 <li><strong>True</strong> — <em>The guideline says who the advice is for and which choices the panel compared.</em> The recommendation says which sample to test, which test to use and who it is for.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-wording">PDF p. 45</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from what was published</strong> — <em>It explains how and when the panel looked for studies.</em> The supporting recommendation names the studies. AskRigor did not verify when the search ended.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It explains how and when the panel looked for studies.</em> The supporting recommendation names the studies. AskRigor did not verify when the search ended.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-evidence">PDF p. 45</a></li></ul></details></li>
 <li><strong>True</strong> — <em>It weighs benefits, harms and what the choices demand of patients.</em> In one study the test identified 85% of cases (95% confidence interval 55–96%) and correctly ruled out disease in 99% of people without it. WHO cautions that the test can give wrong results.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-evidence">PDF p. 45</a></li></ul></details></li>
@@ -75,15 +97,15 @@ The World Health Organization advises a Gram stain \[a dye test for bacteria\] o
 <li><a href="#src-grade">PDF p. 45</a></li></ul></details></li>
 <li><strong>True</strong> — <em>It explains how patients’ priorities shaped the advice.</em> The panel drew on a review of people’s experiences and views, including those of people affected by meningitis.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-values">PDF p. 39</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from what was published</strong> — <em>It publishes the money links each panel member reported.</em> WHO published a summary. It does not show when every payment was made or how each relates to this test.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It publishes the money links each panel member reported.</em> WHO published a summary. It does not show when every payment was made or how each relates to this test.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from what was published</strong> — <em>It says who could vote and who stepped aside from this decision.</em> Only members of the group that wrote the guideline could vote. AskRigor could not tell who took part in this decision, how they voted or what agreement they reached.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It says who could vote and who stepped aside from this decision.</em> Only members of the group that wrote the guideline could vote. AskRigor could not tell who took part in this decision, how they voted or what agreement they reached.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from what was published</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> Both conditions must be met for this check. The guideline names one funder. AskRigor could not tell what the funder had the right to decide.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> Both conditions must be met for this check. The guideline names one funder. AskRigor could not tell what the funder had the right to decide.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-payer">PDF p. 8</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from what was published</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> WHO says it sent the advice to outsiders for comments. AskRigor could not verify whether anyone objected to the Gram stain advice or how the panel handled any objections.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> WHO says it sent the advice to outsiders for comments. AskRigor could not verify whether anyone objected to the Gram stain advice or how the panel handled any objections.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-outside">PDF p. 41</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from what was published</strong> — <em>It gives a plan for keeping the advice up to date.</em> The guideline says what would prompt an update. AskRigor could not tell when the search for studies of the test ended.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It gives a plan for keeping the advice up to date.</em> The guideline says what would prompt an update. AskRigor could not tell when the search for studies of the test ended.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-update">PDF p. 94</a></li></ul></details></li></ol>
 
 ## The full record
@@ -305,16 +327,16 @@ The World Health Organization advises a Gram stain \[a dye test for bacteria\] o
 
 <ul>
 <li>WHO’s standard form asks about pay and support for a person’s research group over the past four years, and public statements over the past three. AskRigor could not find signed forms or individual signing dates in what was published.</li>
-<li>Who was on the panel — Complete. Annex 2 lists the 26 members who wrote the advice, including the group leaders. It lists the outside reviewers separately.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Who was on the panel — Named roster identified. Annex 2 lists the 26 members who wrote the advice, including the group leaders. It lists the outside reviewers separately.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
 <li><a href="#src-chair">PDF p. 114</a></li></ul></details></li>
-<li>Members’ roles in studies — Incomplete. AskRigor could not identify every link between panel members and the people who ran or funded the studies of the test.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Members’ roles in studies — Evidence incomplete. AskRigor could not identify every link between panel members and the people who ran or funded the studies of the test.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-evidence">PDF p. 45</a></li></ul></details></li>
-<li>Members’ other links to the subject — Incomplete. The publisher had given advice on this before. AskRigor could not find complete information about each member’s earlier views and earnings.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Members’ other links to the subject — Evidence incomplete. The publisher had given advice on this before. AskRigor could not find complete information about each member’s earlier views and earnings.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-earlier">p. 2, CSF investigations comparison</a></li></ul></details></li>
-<li>Who funded or controlled the work — Incomplete. The guideline names the ministry. AskRigor could not find a statement saying what it had the right to decide.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Who funded or controlled the work — Evidence incomplete. The guideline names the ministry. AskRigor could not find a statement saying what it had the right to decide.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-payer">PDF p. 8</a></li></ul></details></li>
-<li>Payments in the three years before publication — Incomplete. The older Siemens and GSK roles fall outside April 2022–April 2025. AskRigor could not find the dates of funding to the institute or check all payments for each person.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Payments in the three years before publication — Evidence incomplete. The older Siemens and GSK roles fall outside April 2022–April 2025. AskRigor could not find the dates of funding to the institute or check all payments for each person.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li></ul></details></li></ul>
 

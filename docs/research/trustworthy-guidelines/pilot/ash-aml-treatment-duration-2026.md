@@ -188,6 +188,37 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 ## What could not be checked
 
 <ul>
+<li>Published material checked: The forms do not always distinguish cash and goods or identify the product or research topic. Update dates may be reporting dates rather than payment dates.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
+<li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-fsa">2024 FSA company disclosure list</a></li>
+<li><a href="#src-abbvie-de">AbbVie Germany, FSA disclosure link, HTTP 403</a></li>
+<li><a href="#src-form-1-373-1">ASH participant declaration, PDF p. 373</a></li>
+<li><a href="#src-australian-register-march-2023">Medicines Australia (payments from drug companies to health professionals), AbbVie, March-2023</a></li>
+<li><a href="#src-chua-role">PDF p. 4</a></li>
+<li><a href="#src-chua-study">PDF p. 47</a></li>
+<li><a href="#src-clinic">PDF p. 20</a></li>
+<li><a href="#src-funder">Methods, printed p. 1901 (PDF p. 5)</a></li>
+<li><a href="#src-outsidereview">PDF p. 7</a></li>
+<li><a href="#src-direct-end">ASH participant declaration, PDF p. 116</a></li>
+<li><a href="#src-cms-garcia">2023 CMS general payments, record 997315679</a></li></ul></details></li>
+<li>AskRigor’s checks: AskRigor read all 21 forms, but checked only part of the external payment registers; a German company report refused access, and the Italian reports, research payments, ownership and every study role were not fully checked.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
+<li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-fsa">2024 FSA company disclosure list</a></li>
+<li><a href="#src-abbvie-de">AbbVie Germany, FSA disclosure link, HTTP 403</a></li>
+<li><a href="#src-form-1-373-1">ASH participant declaration, PDF p. 373</a></li>
+<li><a href="#src-australian-register-march-2023">Medicines Australia (payments from drug companies to health professionals), AbbVie, March-2023</a></li>
+<li><a href="#src-chua-role">PDF p. 4</a></li>
+<li><a href="#src-chua-study">PDF p. 47</a></li>
+<li><a href="#src-clinic">PDF p. 20</a></li>
+<li><a href="#src-funder">Methods, printed p. 1901 (PDF p. 5)</a></li>
+<li><a href="#src-outsidereview">PDF p. 7</a></li>
+<li><a href="#src-direct-end">ASH participant declaration, PDF p. 116</a></li>
+<li><a href="#src-cms-garcia">2023 CMS general payments, record 997315679</a></li></ul></details></li>
+<li>The records checked do not establish indirect benefit for American Society of Hematology.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-funder">Methods, printed p. 1901 (PDF p. 5)</a></li>
+<li><a href="#src-outsidereview">PDF p. 7</a></li></ul></details></li>
 <li>The records list personal payments, other reported links, and workplace funding or support for one panel leader and 17 panel members but do not establish whether they relate to this advice.<details class="guideline-sources"><summary>Sources (106)</summary><ul>
 <li><a href="#src-form-1-105-3">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-3">ASH participant declaration, PDF p. 116</a></li>
@@ -556,7 +587,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 
 ## 12 checks on how the advice was made
 
-<p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from what was published means the records are not sufficient to tell. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the published record shows that 8 are true and 3 are not true. For 1, AskRigor can&#39;t tell from what was published. This count describes how the advice was made.</p><ol class="guideline-checks">
+<p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 8 are true and 3 are not true. For 1, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
 <li><strong>Not true</strong> — <em>The panel was free of personal payments from health companies during the years members had to report.</em> The records identify at least one personal payment in those years from BMS/Celgene.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-form-1-105-1">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-1">ASH participant declaration, PDF p. 116</a></li>
@@ -587,7 +618,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-outsidereview">PDF p. 7</a></li></ul></details></li>
 <li><strong>True</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> The guideline describes how the public could comment and how the panel reviewed the final text.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-outsidereview">PDF p. 7</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from what was published</strong> — <em>It gives a plan for keeping the advice up to date.</em> AskRigor found the updated edition and when the study search ended. It did not confirm a scheduled check or a record of monitoring this particular advice for new evidence.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It gives a plan for keeping the advice up to date.</em> AskRigor found the updated edition and when the study search ended. It did not confirm a scheduled check or a record of monitoring this particular advice for new evidence.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-search">PDF p. 6</a></li></ul></details></li></ol>
 
 ## The full record
@@ -7205,18 +7236,18 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 
 <ul>
 <li>Each form asked about current ties and the previous 24 months. AskRigor included additions dated up to the November 2024 decision on recommendation 6. Later updates are shown separately and may describe earlier payments. The separate three-year check runs from 24 March 2023 to publication on 24 March 2026.</li>
-<li>Who was on the panel — Complete. Supplement 2 lists 20 panel members. The list beside it names the co-leader for research methods.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Who was on the panel — Named roster identified. Supplement 2 lists 20 panel members. The list beside it names the co-leader for research methods.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li></ul></details></li>
-<li>Members’ roles in studies — Incomplete. A record names someone who helped design one of the cohort studies used here. AskRigor did not check every investigator and funder against the panel list.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Members’ roles in studies — Evidence incomplete. A record names someone who helped design one of the cohort studies used here. AskRigor did not check every investigator and funder against the panel list.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-chua-role">PDF p. 4</a></li>
 <li><a href="#src-chua-study">PDF p. 47</a></li></ul></details></li>
-<li>Members’ other links to the subject — Incomplete. Clinicians shared their experience. The records do not show how much of each person’s income came from this treatment or everything they had said about it before.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Members’ other links to the subject — Evidence incomplete. Clinicians shared their experience. The records do not show how much of each person’s income came from this treatment or everything they had said about it before.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-clinic">PDF p. 20</a></li></ul></details></li>
-<li>Who funded or controlled the work — Complete. ASH paid for the work and guided panel formation and organizational approval. The panel developed the recommendations. ASH revised the document after public review without changing the recommendations. Its role in forming the panel goes beyond financial support.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Who funded or controlled the work — Funder and role identified. ASH paid for the work and guided panel formation and organizational approval. The panel developed the recommendations. ASH revised the document after public review without changing the recommendations. Its role in forming the panel goes beyond financial support.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-funder">Methods, printed p. 1901 (PDF p. 5)</a></li>
 <li><a href="#src-outsidereview">PDF p. 7</a></li></ul></details></li>
-<li>Payments in the three years before publication — Incomplete. Some records give dates. AskRigor could not check every member and payer for all three years.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Payments in the three years before publication — Evidence incomplete. Some records give dates. AskRigor could not check every member and payer for all three years.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-direct-end">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-cms-garcia">2023 CMS general payments, record 997315679</a></li></ul></details></li></ul>
 

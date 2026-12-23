@@ -37,6 +37,39 @@ The World Health Organization says to consider preventive blood transfusions \[g
 ## What could not be checked
 
 <ul>
+<li>Published material checked: The interests summary omits payers or dates for some fees; the named membership list does not say who attended each decision.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
+<li><a href="#src-chair">PDF p. 59</a></li>
+<li><a href="#src-member-bey">PDF p. 66</a></li>
+<li><a href="#src-member-afolabi">PDF p. 65</a></li>
+<li><a href="#src-member-joseph">PDF p. 66</a></li>
+<li><a href="#src-declaration-window">PDF p. 2</a></li>
+<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
+<li><a href="#src-older">PDF p. 34</a></li>
+<li><a href="#src-payer">PDF p. 7</a></li>
+<li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
+<li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
+<li><a href="#src-hrp-department">WHO SRH department overview</a></li></ul></details></li>
+<li>AskRigor’s checks: AskRigor could not find individual signed forms or open WHO’s separate evidence-to-decision explanation, match the non-US trial leader to a payment record, or verify every other investigator’s links to the panel.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
+<li><a href="#src-chair">PDF p. 59</a></li>
+<li><a href="#src-member-bey">PDF p. 66</a></li>
+<li><a href="#src-member-afolabi">PDF p. 65</a></li>
+<li><a href="#src-member-joseph">PDF p. 66</a></li>
+<li><a href="#src-declaration-window">PDF p. 2</a></li>
+<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
+<li><a href="#src-older">PDF p. 34</a></li>
+<li><a href="#src-payer">PDF p. 7</a></li>
+<li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
+<li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
+<li><a href="#src-hrp-department">WHO SRH department overview</a></li></ul></details></li>
+<li>The records checked do not establish indirect benefit for UNDP/UNFPA/UNICEF/WHO/World Bank human reproduction programme.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-payer">PDF p. 7</a></li>
+<li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
+<li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
+<li><a href="#src-hrp-department">WHO SRH department overview</a></li></ul></details></li>
+<li>The records checked do not establish indirect benefit for WHO Global Noncommunicable Diseases Platform.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-payer">PDF p. 7</a></li></ul></details></li>
+<li>The records checked do not establish indirect benefit for United States Agency for International Development.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-payer">PDF p. 7</a></li></ul></details></li>
 <li>The records list personal payments for one panel leader and One panel member but do not establish whether they relate to this advice.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
@@ -74,8 +107,8 @@ The World Health Organization says to consider preventive blood transfusions \[g
 
 ## 12 checks on how the advice was made
 
-<p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from what was published means the records are not sufficient to tell. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the published record shows that 7 are true and 2 are not true. For 3, AskRigor can&#39;t tell from what was published. This count describes how the advice was made.</p><ol class="guideline-checks">
-<li><strong>Can&#39;t tell from what was published</strong> — <em>The panel was free of personal payments from health companies during the years members had to report.</em> Some fees have no published payer or date.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 7 are true and 2 are not true. For 3, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of personal payments from health companies during the years members had to report.</em> Some fees have no published payer or date.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-member-joseph">PDF p. 66</a></li>
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
@@ -96,9 +129,9 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li><a href="#src-strength">PDF p. 27</a></li></ul></details></li>
 <li><strong>True</strong> — <em>It explains how patients’ priorities shaped the advice.</em> WHO used a qualitative review of how women and care providers described their experiences. The advice lists previous benefit to the woman as one criterion.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-values">PDF p. 24</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from what was published</strong> — <em>It publishes the money links each panel member reported.</em> One payer is unnamed and some fees have no dates. That leaves AskRigor unable to classify the ties of every panel member.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It publishes the money links each panel member reported.</em> One payer is unnamed and some fees have no dates. That leaves AskRigor unable to classify the ties of every panel member.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from what was published</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The guideline names someone who stepped aside. AskRigor could not tell whether that included the discussion or exactly who attended the decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The guideline names someone who stepped aside. AskRigor could not tell whether that included the discussion or exactly who attended the decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></li>
 <li><strong>Not true</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> Both conditions must be met for this check. WHO names three funding bodies and states that they did not influence content. The Human Reproduction Programme (HRP), co-sponsored by UNDP, UNFPA, UNICEF, WHO and the World Bank and hosted by WHO, sits in the WHO department that initiated the guideline and managed its development; a member of that department contributed substantially to drafting the final document. The maker-pays-for-its-own-guideline rule therefore applies: this was more than financial or administrative support. It does not show that a funder changed a recommendation.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-payer">PDF p. 7</a></li>
@@ -242,20 +275,20 @@ The World Health Organization says to consider preventive blood transfusions \[g
 
 <ul>
 <li>WHO’s standard form asks about pay and support for a person’s research group over the past four years, and public statements over the past three. AskRigor could not find signed forms or individual signing dates in what was published.</li>
-<li>Who was on the panel — Complete. Annexes 1 and 3 name the group leader, all the members and the community representative. The list does not say who attended each decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Who was on the panel — Named roster identified. Annexes 1 and 3 name the group leader, all the members and the community representative. The list does not say who attended each decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-chair">PDF p. 59</a></li>
 <li><a href="#src-member-bey">PDF p. 66</a></li></ul></details></li>
-<li>Members’ roles in studies — Incomplete. The TAPS2 records show a link between the study and the panel. AskRigor did not match all the other authors and investigators against the panel list.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Members’ roles in studies — Evidence incomplete. The TAPS2 records show a link between the study and the panel. AskRigor did not match all the other authors and investigators against the panel list.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li></ul></details></li>
-<li>Members’ other links to the subject — Incomplete. AskRigor found no record of income shares across the whole panel or a dated check of members’ earlier positions.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Members’ other links to the subject — Evidence incomplete. AskRigor found no record of income shares across the whole panel or a dated check of members’ earlier positions.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-bey">PDF p. 66</a></li>
 <li><a href="#src-older">PDF p. 34</a></li></ul></details></li>
-<li>Who funded or controlled the work — Complete. WHO names three funding bodies and states that they did not influence content. The Human Reproduction Programme (HRP), co-sponsored by UNDP, UNFPA, UNICEF, WHO and the World Bank and hosted by WHO, sits in the WHO department that initiated the guideline and managed its development; a member of that department contributed substantially to drafting the final document. The maker-pays-for-its-own-guideline rule therefore applies: this was more than financial or administrative support. It does not show that a funder changed a recommendation.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Who funded or controlled the work — Funder and role identified. WHO names three funding bodies and states that they did not influence content. The Human Reproduction Programme (HRP), co-sponsored by UNDP, UNFPA, UNICEF, WHO and the World Bank and hosted by WHO, sits in the WHO department that initiated the guideline and managed its development; a member of that department contributed substantially to drafting the final document. The maker-pays-for-its-own-guideline rule therefore applies: this was more than financial or administrative support. It does not show that a funder changed a recommendation.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-payer">PDF p. 7</a></li>
 <li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
 <li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
 <li><a href="#src-hrp-department">WHO SRH department overview</a></li></ul></details></li>
-<li>Payments in the three years before publication — Incomplete. AskRigor could not find dates for the fees.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Payments in the three years before publication — Evidence incomplete. AskRigor could not find dates for the fees.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li></ul>
 
 ### Earlier advice and other links

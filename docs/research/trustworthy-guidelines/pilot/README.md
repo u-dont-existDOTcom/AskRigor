@@ -2,7 +2,7 @@
 
 Each page looks at one recommendation. AskRigor checks how it was made, without judging the advice or telling you whether to follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A missing record does not show that no one was paid.
 
-The first two statements say the panel was free of personal payments from health companies during the years members had to report, and free of members with a role running or funding a study the panel used as direct evidence. True means the records support the statement. Not true means the records contradict it. Can't tell from what was published means the records are not sufficient to tell. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links. The other checks cover who the advice is for, the search for studies, benefits and harms, confidence in the evidence, patients’ priorities, reported payments, voting, funding, outside review and plans to update the advice.
+The first two statements say the panel was free of personal payments from health companies during the years members had to report, and free of members with a role running or funding a study the panel used as direct evidence. True means the records support the statement. Not true means the records contradict it. Can't tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links. The other checks cover who the advice is for, the search for studies, benefits and harms, confidence in the evidence, patients’ priorities, reported payments, voting, funding, outside review and plans to update the advice.
 
 A process and disclosure mark may appear on a recommendation. It means the recommendation passed AskRigor’s checks on how it was made and what was disclosed. It requires all 12 checks to be true, the original advice to be available to read and an assigned step of 3, 4 or 5. Step 2 requires a direct member link, so one of the first two checks cannot be true. Step 1 and no assigned step also rule out the mark. Other personal interests and the publisher’s earlier advice are recorded on each page but do not by themselves withhold the mark.
 
@@ -40,6 +40,12 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 
 **What could not be checked**
 
+- Published material checked: The forms do not always distinguish cash and goods or identify the product or research topic. Update dates may be reporting dates rather than payment dates.
+
+- AskRigor’s checks: AskRigor read all 21 forms, but checked only part of the external payment registers; a German company report refused access, and the Italian reports, research payments, ownership and every study role were not fully checked.
+
+- The records checked do not establish indirect benefit for American Society of Hematology.
+
 - The records list personal payments, other reported links, and workplace funding or support for one panel leader and 17 panel members but do not establish whether they relate to this advice.
 
 - The records do not establish whether related payments or workplace support fell within the reporting years for 2 panel members. These records have not established a direct link within the reporting years.
@@ -56,7 +62,7 @@ One panel leader received a personal payment from a health company linked to thi
 
 For the scale calculation only, AskRigor includes 20 of the 21 listed members in the assumed decision group; this is not a count of votes.
 
-Of the 12 checks, the published record shows that 8 are true and 3 are not true. For 1, AskRigor can't tell from what was published. This count describes how the advice was made.
+Of the 12 checks, the records checked show that 8 are true and 3 are not true. For 1, AskRigor can't tell from the records checked. This count describes how the advice was made.
 
 ## [Blood thinner doses for people critically ill with COVID-19](<ash-covid-critical-anticoagulation-2025.md>)
 
@@ -84,6 +90,12 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 
 **What could not be checked**
 
+- Published material checked: The Dutch and Swiss payment registers no longer supplied records covering the decision period for the members searched.
+
+- AskRigor’s checks: AskRigor read all 22 forms and checked US general payments, but did not verify research or ownership payments, early 2025 or individual payments in other countries, or match every trial investigator against the panel.
+
+- The records checked do not establish indirect benefit for American Society of Hematology.
+
 - The records list other reported links, personal payments, and workplace funding or support for 2 panel leaders and 10 panel members but do not establish whether they relate to this advice.
 
 - The records do not establish whether related payments or workplace support fell within the reporting years for one panel member. These records have not established a direct link within the reporting years.
@@ -102,7 +114,7 @@ For the scale calculation only, AskRigor includes 21 of the 22 listed members in
 
 This could be step 1 if any of the 3 personal payment records for one of the panel’s 3 leaders established a direct link (the records leave relevance to this advice unknown).
 
-Of the 12 checks, the published record shows that 8 are true and 2 are not true. For 2, AskRigor can't tell from what was published. This count describes how the advice was made.
+Of the 12 checks, the records checked show that 8 are true and 2 are not true. For 2, AskRigor can't tell from the records checked. This count describes how the advice was made.
 
 ## [Using a computer to help find polyps during routine colonoscopy](<bmj-2025-colonoscopy-polyp-detection.md>)
 
@@ -116,15 +128,21 @@ For adults who have agreed to a colonoscopy \[a camera examination of the large 
 
 **What could not be checked**
 
+- Published material checked: The guideline reports 22 votes, but its list accounts for 21 people by role and does not identify all the voters.
+
+- AskRigor’s checks: AskRigor could not obtain individual dated payment forms, the corrected review, the full CADILLAC trial report or a complete list of those deciding; it could not establish the identity of some register matches or finish matching all trial leaders to the panel.
+
+- The records checked do not establish direct or indirect benefit for European Union, Horizon Europe.
+
 - Incomplete evidence about who was on the panel, payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.
 
 - Decision participation: The published group sizes add up to 21, but the guideline reports 22 votes. AskRigor could not identify everyone responsible for the decision or who was excluded.
 
-**Can't tell from what was published. No step assigned.**
+**Can't tell from the records checked. No step assigned.**
 
-The guideline reports 22 votes, but its list accounts for 21 people by role. AskRigor could not identify everyone on the panel or check their dated payment forms.
+Published material checked: The guideline reports 22 votes, but its list accounts for 21 people by role and does not identify all the voters. AskRigor’s checks: AskRigor could not obtain individual dated payment forms, the corrected review, the full CADILLAC trial report or a complete list of those deciding; it could not establish the identity of some register matches or finish matching all trial leaders to the panel. The records checked do not establish direct or indirect benefit for European Union, Horizon Europe.
 
-Of the 12 checks, the published record shows that 5 are true. For 7, AskRigor can't tell from what was published. This count describes how the advice was made.
+Of the 12 checks, the records checked show that 5 are true. For 7, AskRigor can't tell from the records checked. This count describes how the advice was made.
 
 ## [Epidural injections for long-lasting pain from spinal nerves](<bmj-2025-radicular-epidural-injection.md>)
 
@@ -144,6 +162,12 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 
 **What could not be checked**
 
+- Published material checked: The public summaries do not give payment dates or reporting periods for everyone on the panel.
+
+- AskRigor’s checks: AskRigor did not obtain a record of participation in this decision or exact form dates, did not cover every person or kind of payment in the register, and could not verify all study roles or the funder’s benefit.
+
+- The records checked do not establish direct or indirect benefit for Chronic Pain Centre of Excellence for Canadian Veterans.
+
 - The records list workplace funding or support, other reported links, and personal payments for one panel leader and One panel member but do not establish whether they relate to this advice.
 
 - Incomplete evidence about payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.
@@ -158,7 +182,7 @@ For the scale calculation only, AskRigor includes 22 of the 22 listed members in
 
 This could be step 1 if the funder were found to benefit directly (the records do not establish this); or step 2 if the personal payment record for one panel member established a direct link (the records leave relevance to this advice and whether the payment falls within the reporting years unknown).
 
-Of the 12 checks, the published record shows that 6 are true. For 6, AskRigor can't tell from what was published. This count describes how the advice was made.
+Of the 12 checks, the records checked show that 6 are true. For 6, AskRigor can't tell from the records checked. This count describes how the advice was made.
 
 ## [Using a computer to help find polyps during screening and follow-up checks](<esge-2025-colonoscopy-polyp-detection.md>)
 
@@ -173,6 +197,10 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 - The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group.
 
 **What could not be checked**
+
+- Published material checked: The list names all 23 panel members but does not say who led the group or which 19 voted. The report names fees without their dates or reporting years and does not identify the funder of the statement.
+
+- AskRigor’s checks: AskRigor could not find individual forms or a dated copy of the form used at recruitment; it could not match a US physician to the US payment register or verify every role in the studies used directly.
 
 - The records list personal payments and other reported links for 2 panel members but do not establish whether they relate to this advice.
 
@@ -190,7 +218,7 @@ For the scale calculation only, AskRigor includes 23 of the 23 listed members in
 
 This could be step 2 if any of the personal payment records for 3 panel members established a direct link (for 2 of the 3 personal payment records, the only unresolved direct-link fact is whether the payments fall within the reporting years; for 1 of the 3 personal payment records, the unresolved direct-link facts are relevance to this advice and whether the payment falls within the reporting years). Of these 3 possible candidates, 2 have records already known to relate to the advice and 1 has only records whose relevance is unknown.
 
-Of the 12 checks, the published record shows that 5 are true. For 7, AskRigor can't tell from what was published. This count describes how the advice was made.
+Of the 12 checks, the records checked show that 5 are true. For 7, AskRigor can't tell from the records checked. This count describes how the advice was made.
 
 ## [Tools for predicting who is likely to fall](<nice-falls-risk-prediction-2025.md>)
 
@@ -206,6 +234,12 @@ For people aged 65 or over and those aged 50 to 64 at higher risk of falling, th
 
 **What could not be checked**
 
+- Published material checked: The public interests list summarises the forms; some application dates and individual decision participation were not stated in the records checked.
+
+- AskRigor’s checks: AskRigor did not read all individual forms in full. It searched Disclosure UK for the listed names but could not cover every payment or verify every study role.
+
+- The records checked do not establish direct or indirect benefit for National Institute for Health and Care Excellence.
+
 - Incomplete evidence about payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.
 
 - Decision participation: The record names one person who stepped aside. It does not say who else could take part or who actually did.
@@ -218,7 +252,7 @@ For the scale calculation only, AskRigor includes 14 of the 15 listed members in
 
 This could be step 1 if the funder were found to benefit directly (the records do not establish this).
 
-Of the 12 checks, the published record shows that 4 are true and 1 is not true. For 7, AskRigor can't tell from what was published. This count describes how the advice was made.
+Of the 12 checks, the records checked show that 4 are true and 1 is not true. For 7, AskRigor can't tell from the records checked. This count describes how the advice was made.
 
 ## [Early discharge to a virtual ward or hospital at home](<nice-pneumonia-early-discharge-2025.md>)
 
@@ -236,6 +270,12 @@ The National Institute for Health and Care Excellence says to consider letting a
 
 **What could not be checked**
 
+- Published material checked: The public interests list summarises the forms; some application dates and individual decision participation were not stated in the records checked.
+
+- AskRigor’s checks: AskRigor did not read all individual forms in full. It searched Disclosure UK for the listed names but could not cover every payment or verify every study role.
+
+- The records checked do not establish direct or indirect benefit for National Institute for Health and Care Excellence.
+
 - The records list personal payments for 2 panel members but do not establish whether they relate to this advice.
 
 - Incomplete evidence about payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.
@@ -250,7 +290,7 @@ For the scale calculation only, AskRigor includes 21 of the 21 listed members in
 
 This could be step 1 if the funder were found to benefit directly (the records do not establish this).
 
-Of the 12 checks, the published record shows that 6 are true and 2 are not true. For 4, AskRigor can't tell from what was published. This count describes how the advice was made.
+Of the 12 checks, the records checked show that 6 are true and 2 are not true. For 4, AskRigor can't tell from the records checked. This count describes how the advice was made.
 
 ## [Screening women of reproductive age for violence by a partner](<uspstf-intimate-partner-violence-screening-2025.md>)
 
@@ -268,17 +308,21 @@ The US Preventive Services Task Force recommends that health professionals check
 
 **What could not be checked**
 
-- AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all 17 members listed on this page.
+- Published material checked: The Task Force-hosted statement and review do not give all the form dates or identify who voted on this particular decision.
+
+- AskRigor’s checks: AskRigor could not open the JAMA article to look for individual journal forms; it reached the Task Force-hosted statement and review. It did not match every member against the people who ran or funded the studies, and did not recover an earlier topic-specific ballot or recusal list. AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all 17 members listed on this page.
+
+- The records checked do not establish indirect benefit for Agency for Healthcare Research and Quality (AHRQ).
 
 - Incomplete evidence about payments and reporting years, roles in the studies used, and other links to this subject.
 
 - Decision participation: The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice.
 
-**Can't tell from what was published. No step assigned.**
+**Can't tell from the records checked. No step assigned.**
 
-Missing form dates leave it unclear whether the payment records cover every member’s reporting period. AskRigor could not match every member to the people who ran or funded the studies.
+Published material checked: The Task Force-hosted statement and review do not give all the form dates or identify who voted on this particular decision. AskRigor’s checks: AskRigor could not open the JAMA article to look for individual journal forms; it reached the Task Force-hosted statement and review. It did not match every member against the people who ran or funded the studies, and did not recover an earlier topic-specific ballot or recusal list. AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all 17 members listed on this page. The records checked do not establish indirect benefit for Agency for Healthcare Research and Quality (AHRQ).
 
-Of the 12 checks, the published record shows that 4 are true and 1 is not true. For 7, AskRigor can't tell from what was published. This count describes how the advice was made.
+Of the 12 checks, the records checked show that 4 are true and 1 is not true. For 7, AskRigor can't tell from the records checked. This count describes how the advice was made.
 
 ## [Osteoporosis screening in women aged 65 or older](<uspstf-osteoporosis-age-65-2025.md>)
 
@@ -296,19 +340,23 @@ The US Preventive Services Task Force recommends checking women aged 65 or older
 
 **What could not be checked**
 
-- The records list other reported links for one panel member but do not establish whether they relate to this advice.
+- Published material checked: The Task Force-hosted statement and review do not give all the form dates or identify who voted on this particular decision.
 
-- AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all 18 members listed on this page.
+- AskRigor’s checks: AskRigor could not open the JAMA article to look for individual journal forms; it reached the Task Force-hosted statement and review. It did not match every member against the people who ran or funded the studies, and did not recover an earlier topic-specific ballot or recusal list. AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all 18 members listed on this page.
+
+- The records checked do not establish indirect benefit for Agency for Healthcare Research and Quality (AHRQ).
+
+- The records list other reported links for one panel member but do not establish whether they relate to this advice.
 
 - Incomplete evidence about payments and reporting years, roles in the studies used, and other links to this subject.
 
 - Decision participation: The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice.
 
-**Can't tell from what was published. No step assigned.**
+**Can't tell from the records checked. No step assigned.**
 
-Missing form dates leave it unclear whether the payment records cover every member’s reporting period. AskRigor could not match every member to the people who ran or funded the studies.
+Published material checked: The Task Force-hosted statement and review do not give all the form dates or identify who voted on this particular decision. AskRigor’s checks: AskRigor could not open the JAMA article to look for individual journal forms; it reached the Task Force-hosted statement and review. It did not match every member against the people who ran or funded the studies, and did not recover an earlier topic-specific ballot or recusal list. AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all 18 members listed on this page. The records checked do not establish indirect benefit for Agency for Healthcare Research and Quality (AHRQ).
 
-Of the 12 checks, the published record shows that 4 are true and 1 is not true. For 7, AskRigor can't tell from what was published. This count describes how the advice was made.
+Of the 12 checks, the records checked show that 4 are true and 1 is not true. For 7, AskRigor can't tell from the records checked. This count describes how the advice was made.
 
 ## [A Gram stain test on spinal fluid when acute meningitis is suspected](<who-meningitis-gram-stain-2025.md>)
 
@@ -326,17 +374,23 @@ The World Health Organization advises a Gram stain \[a dye test for bacteria\] o
 
 **What could not be checked**
 
+- Published material checked: The list of interests gives years for company work, but not exact dates, signatures or enough information to establish its relevance to this test.
+
+- AskRigor’s checks: AskRigor could not open the PDF in WHO’s IRIS library; it read a free copy and the list of interests on NCBI Bookshelf. It could not obtain individual forms or ballots, check all payment and study links, or find a statement showing the funder’s powers.
+
+- The records checked do not establish direct or indirect benefit for French Ministry for Europe and Foreign Affairs.
+
 - The records list personal payments and workplace funding or support for one panel member but do not establish whether they relate to this advice.
 
 - Incomplete evidence about payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.
 
 - Decision participation: Only members of the group that wrote the guideline could vote. AskRigor could not tell who took part in this decision, how they voted or what agreement they reached.
 
-**Can't tell from what was published. No step assigned.**
+**Can't tell from the records checked. No step assigned.**
 
-The record gives years for paid company work but does not establish whether it fell within the reporting period or concerned this test. Other links to the studies and the funder’s role are also uncertain.
+Published material checked: The list of interests gives years for company work, but not exact dates, signatures or enough information to establish its relevance to this test. AskRigor’s checks: AskRigor could not open the PDF in WHO’s IRIS library; it read a free copy and the list of interests on NCBI Bookshelf. It could not obtain individual forms or ballots, check all payment and study links, or find a statement showing the funder’s powers. The records checked do not establish direct or indirect benefit for French Ministry for Europe and Foreign Affairs.
 
-Of the 12 checks, the published record shows that 4 are true. For 8, AskRigor can't tell from what was published. This count describes how the advice was made.
+Of the 12 checks, the records checked show that 4 are true. For 8, AskRigor can't tell from the records checked. This count describes how the advice was made.
 
 ## [Preventive blood transfusions during pregnancy for people with sickle-cell disease](<who-sickle-cell-transfusion-2025.md>)
 
@@ -356,6 +410,16 @@ The World Health Organization says to consider preventive blood transfusions \[g
 
 **What could not be checked**
 
+- Published material checked: The interests summary omits payers or dates for some fees; the named membership list does not say who attended each decision.
+
+- AskRigor’s checks: AskRigor could not find individual signed forms or open WHO’s separate evidence-to-decision explanation, match the non-US trial leader to a payment record, or verify every other investigator’s links to the panel.
+
+- The records checked do not establish indirect benefit for UNDP/UNFPA/UNICEF/WHO/World Bank human reproduction programme.
+
+- The records checked do not establish indirect benefit for WHO Global Noncommunicable Diseases Platform.
+
+- The records checked do not establish indirect benefit for United States Agency for International Development.
+
 - The records list personal payments for one panel leader and One panel member but do not establish whether they relate to this advice.
 
 - The records do not establish whether the payer was a health company for payment records for one panel leader and One panel member.
@@ -372,7 +436,7 @@ For the scale calculation only, AskRigor includes 12 of the 13 listed members in
 
 This could be step 1 if the personal payment record for one panel leader established a direct link (the records leave relevance to this advice, whether the payment falls within the reporting years, and whether the payer was a health company unknown).
 
-Of the 12 checks, the published record shows that 7 are true and 2 are not true. For 3, AskRigor can't tell from what was published. This count describes how the advice was made.
+Of the 12 checks, the records checked show that 7 are true and 2 are not true. For 3, AskRigor can't tell from the records checked. This count describes how the advice was made.
 
 ## What would change under different rules?
 

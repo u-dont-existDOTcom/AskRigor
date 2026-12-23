@@ -34,6 +34,32 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 ## What could not be checked
 
 <ul>
+<li>Published material checked: The public summaries do not give payment dates or reporting periods for everyone on the panel.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
+<li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
+<li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
+<li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
+<li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
+<li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
+<li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li>
+<li><a href="#src-expert">p. 4, How the recommendations were created</a></li>
+<li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li>
+<li><a href="#src-funder">p. 8, Funding</a></li>
+<li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li></ul></details></li>
+<li>AskRigor’s checks: AskRigor did not obtain a record of participation in this decision or exact form dates, did not cover every person or kind of payment in the register, and could not verify all study roles or the funder’s benefit.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
+<li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
+<li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
+<li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
+<li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
+<li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
+<li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li>
+<li><a href="#src-expert">p. 4, How the recommendations were created</a></li>
+<li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li>
+<li><a href="#src-funder">p. 8, Funding</a></li>
+<li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li></ul></details></li>
+<li>The records checked do not establish direct or indirect benefit for Chronic Pain Centre of Excellence for Canadian Veterans.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-funder">p. 8, Funding</a></li></ul></details></li>
 <li>The records list workplace funding or support, other reported links, and personal payments for one panel leader and One panel member but do not establish whether they relate to this advice.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li>
@@ -77,13 +103,13 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 
 ## 12 checks on how the advice was made
 
-<p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from what was published means the records are not sufficient to tell. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the published record shows that 6 are true. For 6, AskRigor can&#39;t tell from what was published. This count describes how the advice was made.</p><ol class="guideline-checks">
-<li><strong>Can&#39;t tell from what was published</strong> — <em>The panel was free of personal payments from health companies during the years members had to report.</em> AskRigor relied on the article’s assurances and published summaries. It did not obtain individual disclosure forms or ballots. Payment dates and reporting periods are missing for some members.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 6 are true. For 6, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of personal payments from health companies during the years members had to report.</em> AskRigor relied on the article’s assurances and published summaries. It did not obtain individual disclosure forms or ballots. Payment dates and reporting periods are missing for some members.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from what was published</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> The form and the published study listing show that a member helped write the study. AskRigor could not verify that a panel member directed or ran the trial. It could not check every other study for links to the panel.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> The form and the published study listing show that a member helped write the study. AskRigor could not verify that a panel member directed or ran the trial. It could not check every other study for links to the panel.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li></ul></details></li>
@@ -103,21 +129,21 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 <li><a href="#src-value">p. 4, Patient and public involvement</a></li>
 <li><a href="#src-pref-used">p. 5, Patient values and preferences, reference 47</a></li>
 <li><a href="#src-preferences">Europe PMC full text, Acknowledgments</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from what was published</strong> — <em>It publishes the money links each panel member reported.</em> The forms name people and distinguish payments to them from payments to their institutions. AskRigor could not establish the dates and years covered for all 22.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It publishes the money links each panel member reported.</em> The forms name people and distinguish payments to them from payments to their institutions. AskRigor could not establish the dates and years covered for all 22.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-patient">Archive PDF p. 8, Gunderson</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from what was published</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The guideline says how much agreement the panel needed. AskRigor could not find a list of who attended or stepped aside for this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The guideline says how much agreement the panel needed. AskRigor could not find a list of who attended or stepped aside for this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
 <li><strong>True</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> Both conditions must be met for this check. The project names its sponsor and says it had no role in running the study, analysing the results, reviewing the paper or deciding to publish.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-funder">p. 8, Funding</a></li>
 <li><a href="#src-nma-fund">BMJ e079971, p. 13, Funding</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from what was published</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> The publisher’s responses page was not reached. The source for the voting rule does not identify outside reviewers or objections.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> The publisher’s responses page was not reached. The source for the voting rule does not identify outside reviewers or objections.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-responses">Publisher rapid responses; plain fetch refused</a></li>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from what was published</strong> — <em>It gives a plan for keeping the advice up to date.</em> AskRigor found when the review ended. It could not confirm a new search or a timetable from the publisher after the first edition.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It gives a plan for keeping the advice up to date.</em> AskRigor found when the review ended. It could not confirm a new search or a timetable from the publisher after the first edition.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li>
 <li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li></ul></details></li></ol>
 
@@ -284,18 +310,18 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 
 <ul>
 <li>The archived summaries do not say when people completed their forms or which years they covered. A rule from another edition cannot establish those dates.</li>
-<li>Who was on the panel — Complete. The acknowledgements name the 22 panel members and their groups.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Who was on the panel — Named roster identified. The acknowledgements name the 22 panel members and their groups.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>Members’ roles in studies — Incomplete. The form and the published study listing show that a member helped write the study. AskRigor could not verify that a panel member directed or ran the trial. It could not check every other study for links to the panel.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Members’ roles in studies — Evidence incomplete. The form and the published study listing show that a member helped write the study. AskRigor could not verify that a panel member directed or ran the trial. It could not check every other study for links to the panel.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li></ul></details></li>
-<li>Members’ other links to the subject — Incomplete. The records do not show how much members earned from clinical work or give a complete history of their positions on this exact question.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Members’ other links to the subject — Evidence incomplete. The records do not show how much members earned from clinical work or give a complete history of their positions on this exact question.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-expert">p. 4, How the recommendations were created</a></li>
 <li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li></ul></details></li>
-<li>Who funded or controlled the work — Incomplete. The source names the funder and explains its role. AskRigor could not independently establish whether the funder stood to gain from this advice.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Who funded or controlled the work — Evidence incomplete. The source names the funder and explains its role. AskRigor could not independently establish whether the funder stood to gain from this advice.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-funder">p. 8, Funding</a></li></ul></details></li>
-<li>Payments in the three years before publication — Incomplete. One matching US payment record gives a date. AskRigor could not trace all other payments for every member.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Payments in the three years before publication — Evidence incomplete. One matching US payment record gives a date. AskRigor could not trace all other payments for every member.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li></ul></details></li></ul>
 

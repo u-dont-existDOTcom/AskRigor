@@ -5,10 +5,10 @@ const PANEL = "The panel is the group responsible for developing the recommendat
 const PAYMENT = "A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A missing record does not show that no one was paid.";
 export const ABOUT = "AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. " + PANEL + " " + PAYMENT;
 export const LIST_ABOUT = "Each page looks at one recommendation. AskRigor checks how it was made, without judging the advice or telling you whether to follow it. " + PANEL + " " + PAYMENT;
-export const CHECK_RESULT_NOTE = "True means the records support the statement. Not true means the records contradict it. Can't tell from what was published means the records are not sufficient to tell. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.";
+export const CHECK_RESULT_NOTE = "True means the records support the statement. Not true means the records contradict it. Can't tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.";
 export const LIST_TWELVE = "The first two statements say the panel was free of personal payments from health companies during the years members had to report, and free of members with a role running or funding a study the panel used as direct evidence. " + CHECK_RESULT_NOTE + " The other checks cover who the advice is for, the search for studies, benefits and harms, confidence in the evidence, patients’ priorities, reported payments, voting, funding, outside review and plans to update the advice.";
 export const LINK_NOTE = "A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.";
-export const UNKNOWN = "Can't tell from what was published";
+export const UNKNOWN = "Can't tell from the records checked";
 // One set of words for each of the 12 lines and for the count above them, so the count can never
 // call a line "shown" that the line itself says falls short. The count sentence reuses these words.
 export const OUTCOME = { met: "True", unmet: "Not true", unknown: UNKNOWN } as const;
@@ -19,7 +19,7 @@ export function countSentence(outcomes: readonly string[]) {
   if (met + unmet + unknown !== outcomes.length) throw new Error("A line carries a result outside the three results.");
   const be = (n: number) => n === 1 ? "is" : "are";
   const shown = [`${met || "none"} ${be(met)} ${OUTCOME.met.toLowerCase()}`, ...(unmet ? [`${unmet} ${be(unmet)} ${OUTCOME.unmet.toLowerCase()}`] : [])];
-  return `Of the ${outcomes.length} checks, the published record shows that ${shown.join(" and ")}.` +
+  return `Of the ${outcomes.length} checks, the records checked show that ${shown.join(" and ")}.` +
     (unknown ? ` For ${unknown}, AskRigor ${OUTCOME.unknown.charAt(0).toLowerCase() + OUTCOME.unknown.slice(1)}.` : "") +
     ` This count describes how the advice was made.`;
 }
@@ -153,9 +153,48 @@ export const formCoverage: Record<string, string> = {
   "who-meningitis-gram-stain-2025": "AskRigor read the published summary of members’ interests. It did not find individual signed forms or signing dates.",
 };
 
-export const unknownStep: Record<string, string> = {
-  "bmj-2025-colonoscopy-polyp-detection": "The guideline reports 22 votes, but its list accounts for 21 people by role. AskRigor could not identify everyone on the panel or check their dated payment forms.",
-  "uspstf-intimate-partner-violence-screening-2025": "Missing form dates leave it unclear whether the payment records cover every member’s reporting period. AskRigor could not match every member to the people who ran or funded the studies.",
-  "uspstf-osteoporosis-age-65-2025": "Missing form dates leave it unclear whether the payment records cover every member’s reporting period. AskRigor could not match every member to the people who ran or funded the studies.",
-  "who-meningitis-gram-stain-2025": "The record gives years for paid company work but does not establish whether it fell within the reporting period or concerned this test. Other links to the studies and the funder’s role are also uncertain.",
+// Source-bound descriptions of two different limitations: what the reached
+// publications state or omit, and what this review itself could not establish.
+// The coverage facts and scale rules remain unchanged.
+const usLimits = {
+  published: "The Task Force-hosted statement and review do not give all the form dates or identify who voted on this particular decision.",
+  checked: "AskRigor could not open the JAMA article to look for individual journal forms; it reached the Task Force-hosted statement and review. It did not match every member against the people who ran or funded the studies, and did not recover an earlier topic-specific ballot or recusal list.",
+};
+const niceLimits = {
+  published: "The public interests list summarises the forms; some application dates and individual decision participation were not stated in the records checked.",
+  checked: "AskRigor did not read all individual forms in full. It searched Disclosure UK for the listed names but could not cover every payment or verify every study role.",
+};
+export const sourceLimits: Record<string, { published: string; checked: string }> = {
+  "ash-aml-treatment-duration-2026": {
+    published: "The forms do not always distinguish cash and goods or identify the product or research topic. Update dates may be reporting dates rather than payment dates.",
+    checked: "AskRigor read all 21 forms, but checked only part of the external payment registers; a German company report refused access, and the Italian reports, research payments, ownership and every study role were not fully checked.",
+  },
+  "ash-covid-critical-anticoagulation-2025": {
+    published: "The Dutch and Swiss payment registers no longer supplied records covering the decision period for the members searched.",
+    checked: "AskRigor read all 22 forms and checked US general payments, but did not verify research or ownership payments, early 2025 or individual payments in other countries, or match every trial investigator against the panel.",
+  },
+  "bmj-2025-colonoscopy-polyp-detection": {
+    published: "The guideline reports 22 votes, but its list accounts for 21 people by role and does not identify all the voters.",
+    checked: "AskRigor could not obtain individual dated payment forms, the corrected review, the full CADILLAC trial report or a complete list of those deciding; it could not establish the identity of some register matches or finish matching all trial leaders to the panel.",
+  },
+  "bmj-2025-radicular-epidural-injection": {
+    published: "The public summaries do not give payment dates or reporting periods for everyone on the panel.",
+    checked: "AskRigor did not obtain a record of participation in this decision or exact form dates, did not cover every person or kind of payment in the register, and could not verify all study roles or the funder’s benefit.",
+  },
+  "esge-2025-colonoscopy-polyp-detection": {
+    published: "The list names all 23 panel members but does not say who led the group or which 19 voted. The report names fees without their dates or reporting years and does not identify the funder of the statement.",
+    checked: "AskRigor could not find individual forms or a dated copy of the form used at recruitment; it could not match a US physician to the US payment register or verify every role in the studies used directly.",
+  },
+  "nice-falls-risk-prediction-2025": niceLimits,
+  "nice-pneumonia-early-discharge-2025": niceLimits,
+  "uspstf-intimate-partner-violence-screening-2025": usLimits,
+  "uspstf-osteoporosis-age-65-2025": usLimits,
+  "who-meningitis-gram-stain-2025": {
+    published: "The list of interests gives years for company work, but not exact dates, signatures or enough information to establish its relevance to this test.",
+    checked: "AskRigor could not open the PDF in WHO’s IRIS library; it read a free copy and the list of interests on NCBI Bookshelf. It could not obtain individual forms or ballots, check all payment and study links, or find a statement showing the funder’s powers.",
+  },
+  "who-sickle-cell-transfusion-2025": {
+    published: "The interests summary omits payers or dates for some fees; the named membership list does not say who attended each decision.",
+    checked: "AskRigor could not find individual signed forms or open WHO’s separate evidence-to-decision explanation, match the non-US trial leader to a payment record, or verify every other investigator’s links to the panel.",
+  },
 };

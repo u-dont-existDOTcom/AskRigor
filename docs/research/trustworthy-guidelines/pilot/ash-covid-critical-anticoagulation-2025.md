@@ -115,6 +115,48 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 ## What could not be checked
 
 <ul>
+<li>Published material checked: The Dutch and Swiss payment registers no longer supplied records covering the decision period for the members searched.<details class="guideline-sources"><summary>Sources (18)</summary><ul>
+<li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-roster-16">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-acknowledged-panel">Executive summary, PDF p. 11</a></li>
+<li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
+<li><a href="#src-may-form-8">Participant form, PDF p. 122</a></li>
+<li><a href="#src-dutch-retention">Veelgestelde vragen, retention</a></li>
+<li><a href="#src-swiss-retention">Key figures by company and calendar year</a></li>
+<li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li>
+<li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
+<li><a href="#src-trials">PDF p. 6</a></li>
+<li><a href="#src-prior">PDF p. 5</a></li>
+<li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
+<li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
+<li><a href="#src-payer">PDF p. 5</a></li>
+<li><a href="#src-form-16-307-5">ASH participant declaration, PDF p. 307</a></li></ul></details></li>
+<li>AskRigor’s checks: AskRigor read all 22 forms and checked US general payments, but did not verify research or ownership payments, early 2025 or individual payments in other countries, or match every trial investigator against the panel.<details class="guideline-sources"><summary>Sources (18)</summary><ul>
+<li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-roster-16">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-acknowledged-panel">Executive summary, PDF p. 11</a></li>
+<li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
+<li><a href="#src-may-form-8">Participant form, PDF p. 122</a></li>
+<li><a href="#src-dutch-retention">Veelgestelde vragen, retention</a></li>
+<li><a href="#src-swiss-retention">Key figures by company and calendar year</a></li>
+<li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li>
+<li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
+<li><a href="#src-trials">PDF p. 6</a></li>
+<li><a href="#src-prior">PDF p. 5</a></li>
+<li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
+<li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
+<li><a href="#src-payer">PDF p. 5</a></li>
+<li><a href="#src-form-16-307-5">ASH participant declaration, PDF p. 307</a></li></ul></details></li>
+<li>The records checked do not establish indirect benefit for American Society of Hematology.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
+<li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
+<li><a href="#src-payer">PDF p. 5</a></li></ul></details></li>
 <li>The records list other reported links, personal payments, and workplace funding or support for 2 panel leaders and 10 panel members but do not establish whether they relate to this advice.<details class="guideline-sources"><summary>Sources (61)</summary><ul>
 <li><a href="#src-form-21-41-1">ASH participant declaration, PDF p. 41</a></li>
 <li><a href="#src-form-21-33-2">ASH participant declaration, PDF p. 33</a></li>
@@ -269,10 +311,10 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 
 ## 12 checks on how the advice was made
 
-<p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from what was published means the records are not sufficient to tell. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the published record shows that 8 are true and 2 are not true. For 2, AskRigor can&#39;t tell from what was published. This count describes how the advice was made.</p><ol class="guideline-checks">
+<p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 8 are true and 2 are not true. For 2, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
 <li><strong>Not true</strong> — <em>The panel was free of personal payments from health companies during the years members had to report.</em> The records identify at least one personal payment in those years from PFIZER INC.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2019">CMS general payments, 2019, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from what was published</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> The recorded role leading the IMPACT trial was grounds for stepping aside. AskRigor did not establish whether the review for recommendation 1a included that trial. It did not match all the investigators of the three trials against the panel list.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> The recorded role leading the IMPACT trial was grounds for stepping aside. AskRigor did not establish whether the review for recommendation 1a included that trial. It did not match all the investigators of the three trials against the panel list.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
 <li><a href="#src-trials">PDF p. 6</a></li></ul></details></li>
 <li><strong>True</strong> — <em>The guideline says who the advice is for and which choices the panel compared.</em> The guideline defines critical illness, says who is excluded and compares two levels of blood thinning.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
@@ -283,7 +325,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-outcomes">PDF p. 7</a></li></ul></details></li>
 <li><strong>True</strong> — <em>It says how sure the panel is of the evidence and how strongly it advises.</em> The panel makes a conditional recommendation with very low certainty.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-wording">PDF p. 6</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from what was published</strong> — <em>It explains how patients’ priorities shaped the advice.</em> The panel lists three patient representatives and says each patient’s circumstances matter. AskRigor could not confirm what research it used about patients’ preferences.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It explains how patients’ priorities shaped the advice.</em> The panel lists three patient representatives and says each patient’s circumstances matter. AskRigor could not confirm what research it used about patients’ preferences.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-values">PDF p. 3</a></li>
 <li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-18">May 2021 panel roster, PDF p. 1</a></li>
@@ -4124,21 +4166,21 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 
 <ul>
 <li>The May 2021 forms ask about ties at the time of declaration and in the previous 24 months. They also ask for updates while people serve. For recommendation 1a, the cutoff is 7 April 2021. The separate three-year check covers 25 March 2022 to 25 March 2025.</li>
-<li>Who was on the panel — Complete. The May 2021 supplement lists 22 panel members. The executive summary thanks two former members separately. The chairs shown here are those at the April 2021 decision.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Who was on the panel — Named roster identified. The May 2021 supplement lists 22 panel members. The executive summary thanks two former members separately. The chairs shown here are those at the April 2021 decision.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-16">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-acknowledged-panel">Executive summary, PDF p. 11</a></li></ul></details></li>
-<li>Members’ roles in studies — Incomplete. The recorded role leading the IMPACT trial was grounds for stepping aside. AskRigor did not establish whether the review for recommendation 1a included that trial. It did not match all the investigators of the three trials against the panel list.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Members’ roles in studies — Evidence incomplete. The recorded role leading the IMPACT trial was grounds for stepping aside. AskRigor did not establish whether the review for recommendation 1a included that trial. It did not match all the investigators of the three trials against the panel list.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
 <li><a href="#src-trials">PDF p. 6</a></li></ul></details></li>
-<li>Members’ other links to the subject — Incomplete. AskRigor could not tell how much each person who decided earned from the treatment or what each had said before. The publisher had compared the same options before.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Members’ other links to the subject — Evidence incomplete. AskRigor could not tell how much each person who decided earned from the treatment or what each had said before. The publisher had compared the same options before.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-prior">PDF p. 5</a></li></ul></details></li>
-<li>Who funded or controlled the work — Complete. ASH funded the original guideline and composed its panel. The 2025 summary records final approval of the recommendations by ASH committees. Under the same rule used for self-funded guidelines, panel formation and final approval are more than financial support. This does not show that ASH changed a recommendation.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Who funded or controlled the work — Funder and role identified. ASH funded the original guideline and composed its panel. The 2025 summary records final approval of the recommendations by ASH committees. Under the same rule used for self-funded guidelines, panel formation and final approval are more than financial support. This does not show that ASH changed a recommendation.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
 <li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
 <li><a href="#src-payer">PDF p. 5</a></li></ul></details></li>
-<li>Payments in the three years before publication — Incomplete. The panel kept updating its forms for longer than three years. Some payments fall within these three years. AskRigor could not check the whole period.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Payments in the three years before publication — Evidence incomplete. The panel kept updating its forms for longer than three years. Some payments fall within these three years. AskRigor could not check the whole period.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-307-5">ASH participant declaration, PDF p. 307</a></li></ul></details></li></ul>
 
 ### Earlier advice and other links
