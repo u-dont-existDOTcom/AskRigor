@@ -409,6 +409,7 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
   // The state file is read once, here, as the planner reads its own: today's counts are taken up; another day's, and no
   // file that can be read, leave the day to start at zero; so does a file that is not as save() writes it or that names
   // a day still to come, with a line in the log, since the next change replaces it.
+  // List mode instead requires valid persisted state, even on the first call; a missing file could mean lost spend.
   let stateValid = !listed;
   if (stateFile !== undefined) {
     let text: string | undefined;

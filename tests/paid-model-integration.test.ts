@@ -164,3 +164,24 @@ it("live-path fake provider errors, empty/cut-off and foreign-language non-refus
   expect((await createResearchPlanner(timeout.deps).plan(source, "fixture-account")).planning).toEqual({ status: "skipped", reason: "timeout" });
   expect(timeout.openSend).not.toHaveBeenCalled();
 });
+
+it("list-mode planner, additions and reviewer cannot send or bootstrap zero spend from absent or malformed state", async () => {
+  const given = { asked: source.asked, researchTarget: source.researchTarget, answer: source.quickAnswer, callerModel: source.callerModel };
+  const paths = ["/fixture/planner-state", "/fixture/review-state"];
+  for (const bad of [undefined, "{malformed", JSON.stringify({ schema_version: 1, utc_day: "2027-01-01", spent_usd: 0, account_calls: {} })]) {
+    const f = setup(plan);
+    for (const path of paths) {
+      if (bad === undefined) f.files.delete(path);
+      else f.files.set(path, bad);
+    }
+    const planner = createResearchPlanner(f.deps);
+    const reviewer = createResearchReviewer(f.deps);
+    expect((await planner.plan(source, "fixture-account")).planning).toEqual({ status: "skipped", reason: "daily_budget" });
+    expect((await planner.addToPlan!(source, researchPlanOf(plan, 1)!, "fixture-account")).adding).toEqual({ status: "skipped", reason: "daily_budget" });
+    expect((await reviewer.review(given, "fixture-account")).reviewing).toEqual({ status: "skipped", reason: "daily_budget" });
+    expect(f.send).not.toHaveBeenCalled();
+    expect(f.openSend).not.toHaveBeenCalled();
+    for (const path of paths) expect(f.files.get(path)).toBe(bad);
+    expect(f.log.mock.calls.filter(([category]) => category === "paid_spend_state_unavailable")).toHaveLength(2);
+  }
+});
