@@ -558,6 +558,17 @@ describe("rechecking a verified false positive", () => {
       .map(rule => ({ rule, path: "open_trails[0]" })));
     expect(JSON.stringify(stamp)).not.toContain(text);
   });
+  it("orders prior privacy marks by rule and then path, independently of refusal order", async () => {
+    const store = new InMemoryResearchDossierStore();
+    const marks = [
+      { rule: "direct_identifier", path: "open_trails[0]" },
+      { rule: "direct_identifier", path: "open_trails[1]" },
+      { rule: "youtube_reference", path: "open_trails[0]" },
+    ];
+    const history = { accountKey: ACCOUNT, threadKey: "b".repeat(64), runKey: "c".repeat(64), at: new Date(0) };
+    expect(await store.privacyHistory({ ...history, marks: [...marks].reverse() })).toEqual(marks);
+    expect(await store.privacyHistory({ ...history, marks: [] })).toEqual(marks);
+  });
   it("records final declarations of comment material and held findings by rule and path alone", async () => {
     const store = new InMemoryResearchDossierStore();
     const value = edited(d => {
@@ -574,8 +585,8 @@ describe("rechecking a verified false positive", () => {
     await saveResearchDossier(store, request());
     const stamp = store.versionPayload(store.snapshot()[0]!.versionId)!.stamp as any;
     expect(stamp.prior_privacy_refusals).toEqual([
-      { rule: "youtube_comment_material", path: "findings[0].draws_on_youtube_comments" },
       { rule: "held_card_finding", path: "findings[1].card_finding" },
+      { rule: "youtube_comment_material", path: "findings[0].draws_on_youtube_comments" },
     ]);
   });
   it("keeps YouTube exclusions final even alongside a privacy flag", async () => {

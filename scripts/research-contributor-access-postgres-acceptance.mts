@@ -1776,8 +1776,9 @@ async function verifyResearchDossiers(context: {
     { rule: "held_card_finding", path: "findings[1].card_finding" },
     { rule: "youtube_comment_material", path: "findings[0].draws_on_youtube_comments" },
     { rule: "youtube_reference", path: "open_trails[0]" },
+    { rule: "youtube_reference", path: "open_trails[1]" },
   ];
-  const marked = await store.privacyHistory({ ...history, runKey: hex("final reasons"), marks: finalReasons });
+  const marked = await store.privacyHistory({ ...history, runKey: hex("final reasons"), marks: [...finalReasons].reverse() });
   assert(stableJson(marked) === stableJson(finalReasons), "DOSSIER_FINAL_YOUTUBE_REASONS_MISSING");
   const forget = new PostgresResearchDossierEraser({ connectionString: context.reviewUrl, schema: SCHEMA });
   try {

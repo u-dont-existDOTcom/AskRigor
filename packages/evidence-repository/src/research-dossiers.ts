@@ -120,7 +120,8 @@ export class PostgresResearchDossierStore implements ResearchDossierStore {
 
   async privacyHistory(input: PrivacyHistory): Promise<PrivacyMark[]> {
     const { rows } = await this.pool.query<PrivacyMark>(
-      `SELECT rule, path FROM ${this.schema}.dossier_privacy_history($1, $2, $3, $4::jsonb)`,
+      `SELECT rule, path FROM ${this.schema}.dossier_privacy_history($1, $2, $3, $4::jsonb)
+        ORDER BY rule COLLATE "C", path COLLATE "C"`,
       [input.accountKey, input.threadKey, input.runKey, JSON.stringify(input.marks.map(({ rule, path }) => ({ rule, path })))],
     );
     return rows;
@@ -275,7 +276,9 @@ export class InMemoryResearchDossierStore implements ResearchDossierStore, Resea
         { threadKey, runKey, rule, path, expires: at.getTime() + 86_400_000 });
     }
     return [...this.refusals.values()].filter((mark) => mark.threadKey === threadKey && mark.runKey === runKey)
-      .map(({ rule, path }) => ({ rule, path }));
+      .map(({ rule, path }) => ({ rule, path }))
+      // Rules and paths are ASCII. Match the database's C collation regardless of the process locale.
+      .sort((a, b) => a.rule !== b.rule ? (a.rule < b.rule ? -1 : 1) : a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
   }
 
   constructor(private readonly options: {
