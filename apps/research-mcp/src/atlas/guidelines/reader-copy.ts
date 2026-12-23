@@ -36,7 +36,7 @@ export const SCALE = [
   "No direct or indirect link found — complete records cover the panel and its funders.",
 ] as const;
 // The same complete definitions accompany the scale, list, and link table.
-export const DIRECT_LINK_DEFINITION = "Direct links include personal payments from companies selling related health products, health-company founding or ownership where related business and a personal stake are not ruled out (including vague declarations), and roles in studies used as direct evidence.";
+export const DIRECT_LINK_DEFINITION = "Direct links include personal payments from companies selling related health products, health-company founding or ownership where related business and a personal stake are not ruled out (including vague declarations), and running or funding a study the panel used as direct evidence.";
 export const INDIRECT_LINK_DEFINITION = "Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, related professional or research roles, earlier roles with no known view on this advice, and income from providing treatment.";
 export const SCALE_INTRO = "Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. Earlier positions are shown on their own line. "+DIRECT_LINK_DEFINITION+" "+INDIRECT_LINK_DEFINITION;
 export const METHOD_NOTE = "Broadcast and social media are not searched.";
