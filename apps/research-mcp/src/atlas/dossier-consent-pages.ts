@@ -13,7 +13,7 @@ export type DossierConsentStore = Pick<PostgresResearchDossierStore, "publicatio
 
 /** Existing grants remain withdrawable when the operator pauses publication.
  * Reject even an allow form minted on an instance that has not rolled back yet. */
-export function dossierConsentForMode(store: DossierConsentStore, mode: "automatic" | "owner" | "off"): DossierConsentStore {
+export function dossierConsentForMode(store: DossierConsentStore, mode: "automatic" | "owner" | "pages" | "off"): DossierConsentStore {
   if (mode === "automatic") return store;
   return {
     publicationConsent: async key => {
@@ -68,6 +68,7 @@ export function dossierConsentSection(current: Consent | null | undefined, token
   return html`<section aria-labelledby="dossier-sharing">
 <h2 id="dossier-sharing">Public research dossiers</h2>
 <p>${current.pausedMode === "owner" ? "Publication is paused for automatic dossiers. Explicit owner publication remains available." :
+    current.pausedMode === "pages" ? "Automatic publication is paused." :
     current.pausedMode === "off" ? "Dossier pages are off. Automatic publication is paused." :
     html`Automatic publication is <strong>${active ? "on" : "off"}</strong>.`} This choice is separate from findings cards,
 the privacy level used for planning and your private research record.</p>

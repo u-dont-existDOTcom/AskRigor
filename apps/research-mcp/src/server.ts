@@ -62,6 +62,7 @@ import {
   researchContributionReviewConfigFromEnv,
   researchDossiersEnabledFromEnv,
   publicDossiersEnabledFromEnv,
+  dossierPagesEnabledFromEnv,
   ownerDossiersEnabledFromEnv,
   automaticDossiersEnabledFromEnv,
   atlasShowSavedFindingsFromEnv,
@@ -622,7 +623,7 @@ export function createAskRigorHttpServer(
     ...(researchAccessStore === undefined ? {} : { userCounts: researchAccessStore.userCounts() }),
     ...(researchAccessStore ? {
       researchDossierConsent: dossierConsentForMode(researchAccessStore.dossierStore(),
-        automaticDossiers ? "automatic" : ownerDossiers ? "owner" : "off"),
+        automaticDossiers ? "automatic" : ownerDossiers ? "owner" : dossierPagesEnabledFromEnv() ? "pages" : "off"),
     } : {}),
     ...(oauthResourceServer === undefined ? {} : { ownerSubjects: oauthResourceServer.reviewerSubjects }),
   });

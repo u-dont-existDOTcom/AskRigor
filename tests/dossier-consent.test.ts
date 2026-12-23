@@ -1,6 +1,10 @@
 import { readFile } from "node:fs/promises";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { RESEARCH_USE_NOTICE_VERSION, researchAccountKeyForSubject } from "@askrigor/evidence-repository";
+import { PostgresResearchDossierStore, RESEARCH_USE_NOTICE_VERSION, researchAccountKeyForSubject } from "@askrigor/evidence-repository";
+import * as pages from "../apps/research-mcp/src/atlas/pages-http.js";
+import * as jobs from "../apps/research-mcp/src/findings/dossier-publication-jobs.js";
+import * as recording from "../apps/research-mcp/src/research-call-recording.js";
+import { createAskRigorHttpServer } from "../apps/research-mcp/src/server.js";
 import { freeUseNoticePage } from "../apps/research-mcp/src/account-terms/pages.js";
 import {
   dossierConsentForMode, DOSSIER_CONSENT_NOTICE as notice, DOSSIER_CONSENT_PATH as path, type DossierConsentStore,
@@ -18,6 +22,38 @@ const epoch = "6175cdaf-dc8d-4c53-a09c-41dee7575c33";
 const off: Permission = { route: "off", epoch: null };
 const on: Permission = { route: "contributor", epoch };
 const allow = (csrf: string) => ({ csrf, notice, decision: "allow", agree: "yes" });
+
+// Exercise the real HTTP server's mode selection, then serve its consent adapter on a signed-in fixture.
+// Only the database responses are invented. No worker or sweep runs.
+async function accountFromServer(mode: string, saving: boolean, permission: Permission) {
+  vi.stubEnv("ASKRIGOR_RESEARCH_ACCESS_ENABLED", "true");
+  vi.stubEnv("ASKRIGOR_RESEARCH_ACCESS_DATABASE_URL", "postgresql://127.0.0.1:1/synthetic");
+  vi.stubEnv("ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL", Buffer.alloc(32, 1).toString("base64url"));
+  vi.stubEnv("ASKRIGOR_RESEARCH_DOSSIERS", saving ? "enabled" : "disabled");
+  vi.stubEnv("ASKRIGOR_PUBLIC_DOSSIERS", mode);
+  const factory = vi.spyOn(pages, "createAtlasPagesHandlerFromEnv");
+  const sweep = vi.spyOn(recording, "startResearchCallRecordSweep").mockImplementation(() =>
+    setInterval(() => {}, 60000).unref());
+  const worker = vi.spyOn(jobs, "startDossierPublicationJobs").mockReturnValue({ stop: vi.fn() });
+  const consent = vi.spyOn(PostgresResearchDossierStore.prototype, "publicationConsent").mockResolvedValue(permission);
+  const status = vi.spyOn(PostgresResearchDossierStore.prototype, "publicationStatus").mockResolvedValue([]);
+  const set = vi.spyOn(PostgresResearchDossierStore.prototype, "setPublicationConsent").mockResolvedValue(undefined);
+  let server: ReturnType<typeof createAskRigorHttpServer> | undefined;
+  try {
+    server = createAskRigorHttpServer({ publicServerEnabled: true });
+    const researchDossierConsent = factory.mock.calls[0]?.[1]?.researchDossierConsent;
+    expect(researchDossierConsent).toBeDefined();
+    const f = await fixture({ researchDossierConsent });
+    const { body } = await f.get(ACCOUNT_PATH, await f.signIn());
+    expect(consent).toHaveBeenCalledOnce();
+    expect(set).not.toHaveBeenCalled();
+    return body;
+  } finally {
+    server?.close();
+    for (const spy of [factory, sweep, worker, consent, status, set]) spy.mockRestore();
+    vi.unstubAllEnvs();
+  }
+}
 
 describe("optional prospective dossier publication", () => {
   it("keeps v6 sign-in separate and links to the opt-in and withdrawal notice", async () => {
@@ -146,6 +182,15 @@ describe("optional prospective dossier publication", () => {
     expect((await f.post(path, withdraw, { cookie })).status).toBe(403);
     expect(setPublicationConsent).toHaveBeenCalledTimes(2);
   });
+
+  it.each([["enabled", true], ["automatic", false]] as const)(
+    "does not call dossier pages off in %s mode with private saving %s", async (mode, saving) => {
+      const body = await accountFromServer(mode, saving, { ...on, automaticHistory: true });
+      expect(body).not.toContain("Dossier pages are off");
+      expect(body).toContain("Automatic publication is paused");
+      expect(body).toContain("Withdraw permission");
+      expect(body).not.toContain("Allow automatic publication");
+    });
 
   it.each(["off", "owner"] as const)("hides pause-only and designation-only records in %s mode", async mode => {
     const setPublicationConsent = vi.fn(async () => off);

@@ -75,7 +75,7 @@ export interface DossierPublicationConsent {
   withdrawalOnly?: boolean;
   /** An actual opt-in or linked copies from the automatic route. */
   automaticHistory?: boolean;
-  pausedMode?: "owner" | "off";
+  pausedMode?: "owner" | "pages" | "off";
 }
 
 export interface ResearchDossierStore {
