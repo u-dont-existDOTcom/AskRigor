@@ -415,6 +415,7 @@ export function readerPanelFacts(e:GuidelineEntry,step:number):Line[] {
   if(!e.coverage.roster.complete)facts.unshift(line(e.coverage.roster.reason,e.coverage.roster.refs));
   if(e.votingRule?.tally) facts.splice(1,1,line("Decision ("+memberCount("listed members",e.people).denominator+" listed members): "+(e.votingRule.tally.for+e.votingRule.tally.against)+" votes recorded — "+e.votingRule.tally.for+" votes for the advice and "+e.votingRule.tally.against+" against; individual voters not named.",e.votingRule.tally.refs));
   else if(e.votingCount!==undefined) facts.push(line(count(e.votingCount,"vote")+" reported.",e.votingRule?.refs??e.coverage.roster.refs));
+  for(const p of e.people)if(p.draftingExclusion)facts.push(line(p.draftingExclusion.text,p.draftingExclusion.refs));
   if(e.votingRule){
     facts.push(line(e.votingRule.text,e.votingRule.refs));
     const affected=links(e).filter(({p})=>votingRuleApplies(e,p));

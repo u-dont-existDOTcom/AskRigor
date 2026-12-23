@@ -85,6 +85,8 @@ const member = z.object({
   name: text, role: text, chair: z.boolean(), decided: answer, leftDiscussion: answer, leftDecision: answer,
   registerSearch: z.object({status:z.enum(["searched","not covered","not searched"]),npi:z.string().regex(/^\d{10}$/u).optional(),refs:cited}).optional(),
   registerYears: z.array(z.string().regex(/^\d{4}$/u)).optional(),
+  // Drafting exclusion is not proof of withdrawal from discussion or final decision.
+  draftingExclusion: note.optional(),
   declarationRead: z.enum(["yes", "no", "none published"]), recusal: text, refs: cited, ties: z.array(interest),
   // A published declaration summary is distinct from reading the individual form or checking payment records.
   declarationStatement: z.object({ text, refs: cited }).optional(),
@@ -176,6 +178,7 @@ export const guidelineSchema = z.object({
   for (const p of entry.people) {
     verify(p.refs, true, true);
     if (p.registerSearch) verify(p.registerSearch.refs,true);
+    if (p.draftingExclusion) verify(p.draftingExclusion.refs, true, true);
     if (p.declarationStatement) verify(p.declarationStatement.refs, true, true);
     if (p.possibleEarlierRole) verify(p.possibleEarlierRole.refs, true, true);
     for (const n of p.notes ?? []) { verify(n.refs, true, true); verifyIdentityPlaces(n); }

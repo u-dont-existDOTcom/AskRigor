@@ -658,3 +658,13 @@ it("round 4 item 9: makers’ declarations and outside registers have distinct p
     }
   }
 });
+
+it("round 4 item 10: drafting exclusion appears beside actual participation, without changing eligibility",()=>{
+  for(const e of readGuidelines())for(const p of e.people.filter(p=>p.draftingExclusion)){
+    expect(p.leftDecision).toBe("unknown");
+    expect(p.leftDiscussion).toBe("unknown");
+    const v=guidelineView(e,e.checked), text=visibleText(renderMarkdown(e));
+    expect(text).toContain(p.draftingExclusion!.text);
+    expect(countedInDecision(p)).toBe(true);
+  }
+});
