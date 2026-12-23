@@ -377,89 +377,172 @@
       "quote": "Any physician, physician assistant, nurse practitioner, clinical nurse specialist, certified registered nurse anesthetist, anesthesiologist assistant, or certified nurse-midwife",
       "depth": "extract",
       "access": "indexed extract"
+    },
+    "process-comparator": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=3",
+      "page": "Position Statement PDF p. 3",
+      "quote": "Comparator: Colonoscopy without CADe;",
+      "depth": "full text",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-selection": {
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=39531400&retmode=xml",
+      "page": "PubMed abstract, Study selection",
+      "quote": "Published RCTs comparing CADe-enhanced and conventional colonoscopy.",
+      "depth": "abstract",
+      "access": "official index",
+      "date": "2026-12-23"
+    },
+    "process-balance": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=6",
+      "page": "Position Statement PDF p. 6",
+      "quote": "The majority of the ESGE panel considered the potential benefits of CADe in net benefits for CRC incidence and mortality to outweigh the potential harms and burdens of CADe",
+      "depth": "full text",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-certainty": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=4",
+      "page": "Position Statement PDF p. 4",
+      "quote": "the evidence for the primary outcomes of CRC incidence and mortality to be of low certainty, and thus recommendations as weak. The ESGE panel agrees with this judgment.",
+      "depth": "full text",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-assumptions": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=3",
+      "page": "Position Statement PDF p. 3",
+      "quote": "The BMJ panel did not find relevant studies on values and preferences for CADe in colonoscopy. Thus, the BMJ panel made the best inferences about what most patients would want, and the ESGE panel followed the same approach.",
+      "depth": "full text",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-grant": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=7",
+      "page": "Position Statement PDF p. 7",
+      "quote": "M. Bretthauer has received European Union Grants no. 101057099 and 101156165.",
+      "depth": "full text",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-tally": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=6",
+      "page": "Position Statement PDF p. 6",
+      "quote": "Six panel members (31.6%) voted against recommending CADe for colonoscopy, while 13 (68.4%) voted for recommending CADe for colonoscopy",
+      "depth": "full text",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-policy-update": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2020_a_1067_4657.pdf#page=4",
+      "page": "Publications Policy, p. 126, update of ESGE documents",
+      "quote": "The date scheduled for document revision will be stated in each ESGE document.",
+      "depth": "full text",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-maker": {
+      "url": "https://www.esge.com/use-of-cade-colonoscopy-in-colorectal-cancer-screening-and-surveillance-esge-ps",
+      "page": "ESGE statement page, summary",
+      "quote": "ESGE convened a panel of European experts for this Position Statement.",
+      "depth": "extract",
+      "access": "indexed extract",
+      "date": "2026-12-23"
     }
   },
   "checks": {
     "scope": {
       "status": "Documented",
-      "reason": "The advice covers only screening and follow-up checks. It compares using a detection aid during colonoscopy with usual colonoscopy.",
+      "reason": "The position statement specifies screening and polyp surveillance patients and compares colonoscopy with computer-aided detection against colonoscopy without it.",
       "refs": [
         "rec",
-        "scope"
+        "scope",
+        "process-comparator"
       ]
     },
     "search": {
       "status": "Documented",
-      "reason": "The group used the research gathered for the BMJ guideline and the systematic review linked to it. It describes the studies reviewed, how the search was set up and what information went into the model.",
+      "reason": "ESGE used the BMJ evidence process; the cited review abstract names the seven databases, February 2024 endpoint and the randomized comparison trials eligible for inclusion.",
       "refs": [
         "search",
         "review",
-        "inputs"
+        "process-selection"
       ]
     },
     "outcomes": {
       "status": "Documented",
-      "reason": "The evidence gives estimated effects on cancer, extra follow-up checks and harms from the procedure. They give the time periods and the uncertainty in those estimates.",
+      "reason": "The panel weighed modeled reductions in cancer incidence and mortality against overdiagnosis, surveillance burden and polyp-removal harms; the majority favored the potential benefits.",
       "refs": [
         "evidence",
-        "inputs"
+        "process-balance",
+        "rec"
       ]
     },
     "certainty": {
       "status": "Documented",
-      "reason": "The panel explains why its advice is weak. Both the effects estimated by the model and the burdens are uncertain.",
+      "reason": "ESGE endorses the BMJ panel’s low certainty in the primary outcomes and labels the advice weak; the outcome table also distinguishes very low certainty estimates.",
       "refs": [
-        "rec",
+        "process-certainty",
         "evidence"
       ]
     },
     "values": {
-      "status": "Documented",
-      "reason": "ESGE says that where direct studies were missing, it used the BMJ panel’s judgments about what patients preferred. ESGE had no new measurements of those preferences.",
+      "status": "Unclear",
+      "reason": "ESGE followed the BMJ panel’s approach of inferring preferences when direct studies were missing; AskRigor could not establish whether ESGE used actual patient or carer input to its own trade-off.",
       "refs": [
-        "values"
+        "process-assumptions",
+        "process-balance"
       ]
     },
     "interests": {
-      "status": "Unclear",
-      "reason": "The statement names all 23 authors as members and identifies several people who received fees. AskRigor could not find their dated forms, the years they were asked about or the name of the person leading the project.",
+      "status": "Documented",
+      "reason": "All 23 panel members are named authors; the conflict statement lists five members’ interests and says the remaining authors declared no relevant conflicts.",
       "refs": [
+        "names",
         "roster",
-        "disclosures",
-        "rules"
+        "antonelli",
+        "bisschops",
+        "process-grant",
+        "gralnek",
+        "pellise",
+        "disclosures"
       ]
     },
     "voting": {
       "status": "Unclear",
-      "reason": "All members discussed the evidence on 17 December. The next day 19 votes were recorded, with 13 for and six against. The three without voting rights and the nonvoter were not identified by name.",
+      "reason": "The statement reports 20 members entitled to vote, 19 votes cast and three excluded, but does not name the excluded members or the nonvoter; AskRigor cannot identify the eligible group.",
       "refs": [
-        "discuss",
+        "rules",
         "vote",
-        "rules"
+        "process-tally"
       ]
     },
     "funding": {
       "status": "Unclear",
-      "reason": "The statement says which research was shared and who asked for the panel. It does not say who paid for or controlled the ESGE statement itself.",
+      "reason": "The paper names research collaborators and discloses individual grants, but AskRigor could not establish who funded the statement itself or what control that funder had.",
       "refs": [
         "search",
+        "process-grant",
         "roster"
       ]
     },
     "review": {
       "status": "Unclear",
-      "reason": "The statement gives reasons from both sides of the vote. It does not say whether outsiders reviewed it or how the panel handled any objections from them.",
+      "reason": "The statement gives both sides of the vote and its result, but the documents read do not establish that outsiders reviewed the draft or how they did so.",
       "refs": [
-        "vote",
-        "rec"
+        "process-tally",
+        "vote"
       ]
     },
     "currency": {
       "status": "Unclear",
-      "reason": "This statement replaces the 2022 advice. It promises future advice for other uses. It gives neither a date for checking this screening advice again nor a clear reason that would prompt a check.",
+      "reason": "The paper promises future advice for other indications; it gives no scheduled review date for this recommendation and the general publications policy does not establish its specific update plan.",
       "refs": [
+        "currency",
+        "process-policy-update",
         "prior",
-        "currency"
+        "process-maker"
       ]
     }
   },
@@ -533,7 +616,12 @@
       "ties": [
         {
           "kind": "other",
-          "readerPayers": {"names": ["Research Council of Norway"], "moreUnnamed": true},
+          "readerPayers": {
+            "names": [
+              "Research Council of Norway"
+            ],
+            "moreUnnamed": true
+          },
           "payer": "Research Council of Norway and other funders identified by NordICC",
           "purpose": "Principal investigator of the NordICC screening trial. It supplied baseline effects for the model used in this recommendation; it did not randomise CADe versus no CADe.",
           "dates": "Trial report 2022; evidence considered December 2024.",
@@ -626,7 +714,15 @@
       "ties": [
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Medtronic", "Olympus", "Cosmo IMD", "Odin Vision"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Medtronic",
+              "Olympus",
+              "Cosmo IMD",
+              "Odin Vision"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Medtronic, Olympus, Cosmo IMD and Odin Vision",
           "relatedProductCompanies": [
             "Medtronic"
@@ -755,7 +851,15 @@
       "ties": [
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Fujifilm", "Pentax", "Medtronic", "Norgine"], "moreUnnamed": true},
+          "readerPayers": {
+            "names": [
+              "Fujifilm",
+              "Pentax",
+              "Medtronic",
+              "Norgine"
+            ],
+            "moreUnnamed": true
+          },
           "payer": "Fujifilm, Pentax, Medtronic and Norgine, among others",
           "relatedProductCompanies": [
             "Medtronic"
@@ -795,7 +899,10 @@
         },
         {
           "kind": "ownership",
-          "readerPayers": {"names": [], "moreUnnamed": true},
+          "readerPayers": {
+            "names": [],
+            "moreUnnamed": true
+          },
           "payer": "University spinoff concerning AI in endoscopy",
           "purpose": "The member reports involvement in setting up a university spinoff concerning AI in endoscopy. The disclosure does not specify an ownership stake, payment or link to the particular computer-assisted detection products or studies used for this advice.",
           "readerKind": "university company set-up in endoscopy AI (personal stake unknown)",
@@ -1039,7 +1146,13 @@
       "ties": [
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Olympus", "Mayoli"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Olympus",
+              "Mayoli"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Olympus and Mayoli",
           "purpose": "Speaking fees; the same statement identifies consulting through the member’s hospital as a separate relationship.",
           "dates": "Reported 2025; dates absent.",
@@ -1085,7 +1198,13 @@
         },
         {
           "kind": "other",
-          "readerPayers": {"names": ["Olympus", "Fujifilm"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Olympus",
+              "Fujifilm"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Olympus and Fujifilm",
           "purpose": "Consulting through the member’s hospital and material supplied by Fujifilm. Who received any consulting payment was not specified.",
           "dates": "Reported 2025; dates absent.",
@@ -1316,7 +1435,17 @@
       "ties": [
         {
           "kind": "other",
-          "readerPayers": {"names": ["Olympus", "Pentax", "Medtronic", "Motus GI", "ERGO GI", "ERBE"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Olympus",
+              "Pentax",
+              "Medtronic",
+              "Motus GI",
+              "ERGO GI",
+              "ERBE"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Olympus, Pentax, Medtronic, Motus GI, ERGO GI and ERBE",
           "purpose": "Collaboration disclosed without a description of personal payment.",
           "dates": "Reported 2025; dates absent.",
@@ -1341,7 +1470,9 @@
           "financialInterest": "unknown",
           "kindUnestablished": {
             "fact": "personal payment",
-            "readRefs": ["gralnek"],
+            "readRefs": [
+              "gralnek"
+            ],
             "settlingRecord": {
               "text": "A declaration or payment record naming the recipient would settle this.",
               "refs": []
@@ -1601,6 +1732,70 @@
         "currency"
       ],
       "short": "when or what would prompt the next review"
+    },
+    {
+      "group": "askrigor",
+      "text": "patient or carer input informing ESGE’s trade-off remains unconfirmed",
+      "short": "patient or carer input informing ESGE’s trade-off remains unconfirmed",
+      "checks": [
+        "values"
+      ],
+      "refs": [
+        "process-assumptions",
+        "process-balance"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "the identities of the three excluded members and the nonvoter remain unconfirmed",
+      "short": "the identities of the three excluded members and the nonvoter remain unconfirmed",
+      "checks": [
+        "voting"
+      ],
+      "refs": [
+        "rules",
+        "vote",
+        "process-tally"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "the statement’s funder and any role shaping the advice remain unconfirmed",
+      "short": "the statement’s funder and any role shaping the advice remain unconfirmed",
+      "checks": [
+        "funding"
+      ],
+      "refs": [
+        "search",
+        "process-grant",
+        "roster"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "outside review of this draft remains unconfirmed",
+      "short": "outside review of this draft remains unconfirmed",
+      "checks": [
+        "review"
+      ],
+      "refs": [
+        "process-tally",
+        "vote"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "the review interval or trigger for this particular recommendation remains unconfirmed",
+      "short": "the review interval or trigger for this particular recommendation remains unconfirmed",
+      "checks": [
+        "currency"
+      ],
+      "refs": [
+        "currency",
+        "process-policy-update",
+        "prior",
+        "process-maker"
+      ]
     }
   ],
   "votingCount": 19,
@@ -1675,6 +1870,9 @@
     "CADe": "computer-aided detection",
     "AI": "artificial intelligence"
   },
-  "readerNonCompanyPayers": ["Research Council of Norway"],
-  "unreadForms": "not obtained"
+  "readerNonCompanyPayers": [
+    "Research Council of Norway"
+  ],
+  "unreadForms": "not obtained",
+  "processCheckDate": "2026-12-23"
 }
