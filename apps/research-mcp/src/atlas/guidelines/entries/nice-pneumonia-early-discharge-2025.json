@@ -1,0 +1,938 @@
+{
+  "slug": "nice-pneumonia-early-discharge-2025",
+  "title": "Early discharge to a virtual ward or hospital at home",
+  "issuer": "National Institute for Health and Care Excellence",
+  "topic": "Community-acquired pneumonia",
+  "country": "England",
+  "edition": "NG250, recommendation 1.2.10",
+  "publicationDate": "2025-09-02",
+  "language": "English",
+  "url": "https://www.nice.org.uk/guidance/ng250/chapter/Recommendations",
+  "lastSearch": "21 October 2024. In evidence review B the reviewers updated their search for papers citing earlier studies.",
+  "wording": "Consider early discharge to a virtual ward or hospital at home service for adults on an inpatient ward whose clinical condition is improving but requires ongoing monitoring or treatment.",
+  "translation": null,
+  "population": "Adults recovering on a hospital ward from pneumonia caught outside hospital who still need monitoring or treatment.",
+  "strength": "“Consider”.",
+  "certainty": "The committee describes significant limitations in the evidence for home care.",
+  "recommendationRefs": [
+    "rec",
+    "rationale"
+  ],
+  "sources": {
+    "rec": {
+      "url": "https://www.nice.org.uk/guidance/ng250/chapter/Recommendations",
+      "page": "Recommendation 1.2.10, September 2025",
+      "quote": "Consider early discharge to a virtual ward or hospital at home service for adults on an inpatient ward whose clinical condition is improving but requires ongoing monitoring or treatment.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "roster": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/committee-member-list#page=1",
+      "page": "Membership list, pp. 1–4; last reviewed 29 May 2025",
+      "quote": "The Committee has 21 members in total",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "register": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=1",
+      "page": "Public interests register, p. 1",
+      "quote": "All interests have been signed off by the Chair and the NICE Developer Lead, except where otherwise stated",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "fund": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=43",
+      "page": "Final evidence review B, protocol, p. 43",
+      "quote": "receives funding from NICE",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "search": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=6",
+      "page": "Final review B, search methods, p. 6",
+      "quote": "These were updated on 21 October 2024",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "certainty": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=22",
+      "page": "Final review B, committee discussion, p. 22",
+      "quote": "they were not able to make strong recommendations in this area",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "values": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=23",
+      "page": "Final review B, patient satisfaction and place of care, p. 23",
+      "quote": "overall patient satisfaction with their care was significantly higher in patients treated at home",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "minutes": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/minutes-7#page=5",
+      "page": "Meeting 12, day 2, item 2, p. 5",
+      "quote": "Discussion on stakeholder comments and review of recommendations",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "hay": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=10",
+      "page": "Alastair Hay, declared September 2022, p. 10",
+      "quote": "Alastair Hay Committee member Non-financial professional and personal Senior Investigator on a primary care study funded by Pfizer to establish the community burden of vaccine preventable acute lower respiratory illness. The contract for the study is between Pfizer and the University of Bristol. No direct/indirect or personal payments are received for this research. 01/22 09/22 Non-specific Declare and participate Rationale: vaccines not within topic scope",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "partial": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=48",
+      "page": "Dan Wootton, declared January 2024, pp. 47–48",
+      "quote": "Study is included in the evidence review for review question 3.1. DW was excluded from drafting recommendations in this area.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "contribution": {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC3943804/fullTextXML",
+      "page": "Primary trial, Authors’ contributions, DW (Daniel G Wootton)",
+      "quote": "DW - made substantial contributions to the initial study concept, data acquisition and manuscript revision; and has given final approval of the version to be published.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "head": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=22",
+      "page": "Jennifer Head, pp. 21–22, November 2022 declaration",
+      "quote": "No payments or benefits in kind received. Declare and participate Rationale: Declaration was kept under review however no conflicts arose during guideline development.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "carole": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=36",
+      "page": "Carole Pitkeathley, June 2023 declaration, p. 36",
+      "quote": "Carole Pitkeathley Committee member Direct financial interest Patient and Public Voice Partner National Infection Prevention Control Programme Board. Paid NHSE honorarium 05/22 06/23 Non-specific Declare and participate Rationale: Not specific to the scope of the guideline",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "alan": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=40",
+      "page": "Alan Thomas, May 2023 declaration, p. 40",
+      "quote": "Alan Thomas Committee member Direct financial interest Lay Member NICE Acute Respiratory Infection Development Guideline Committee. Paid honorarium 05/23 05/23 11/23 Specific Declare and participate",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "lewis": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=3",
+      "page": "Tessa Lewis, declared November 2024, p. 3",
+      "quote": "Tessa Lewis Committee Chair Direct financial interest BMJ masterclass webinar, “Antimicrobial stewardship from the frontline – updates and opportunities” (honorarium agreed) 11/24 11/24 Non-specific Declare and participate Rationale: Not specific to the scope of the guideline",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "ward": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/committee-member-list#page=4",
+      "page": "Committee member list, p. 4",
+      "quote": "GP Caroline Ward Community Urgent Care GP, Oxford Health NHS Foundation Trust; GP, Virtual Acute Care Unit, Royal Berkshire NHS Foundation Trust.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "period": {
+      "url": "https://www.nice.org.uk/Media/Default/About/Who-we-are/Policies-and-procedures/declaration-of-interests-policy.pdf#page=8",
+      "page": "September 2022 policy, Declaring interests, p. 8",
+      "quote": "The initial declaration covers the preceding 12-month period.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-lewis": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/committee-member-list#page=2",
+      "page": "Committee member list, p. 2",
+      "quote": "Chair Tessa Lewis GPwER Frailty & locum GP : self-employed & Oxford Health NHS Trust Same Day Emergency Care (SDEC)",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-al-azeib": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/committee-member-list#page=2",
+      "page": "Committee member list, p. 2",
+      "quote": "Paediatric Pharmacist Sumiah Al- Azeib Lead Pharmacist Neonatology, Paediatrics and Women Medway NHS Foundation Trust",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-bandi": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/committee-member-list#page=2",
+      "page": "Committee member list, p. 2",
+      "quote": "Consultant Paediatrician Srini Bandi Consultant Paediatrician, Leicester Royal Infirmary",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-bewick": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/committee-member-list#page=2",
+      "page": "Committee member list, p. 2",
+      "quote": "Consultant Respiratory Physician Tom Bewick Consultant Respiratory Physician, University hospitals of Derby and Burton NHS Foundation Trust",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-furmedge": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/committee-member-list#page=2",
+      "page": "Committee member list, p. 2",
+      "quote": "Consultant Geriatrician Daniel Furmedge Consultant Physician Geriatric & General Internal Medicine, Guy’s & St Thomas’ NHS Foundation Trust, London",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-hay": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/committee-member-list#page=2",
+      "page": "Committee member list, p. 2",
+      "quote": "GP Alastair Hay General Practitioner, Concord Medical Centre, Bristol & Professor of Primary Care, University of Bristol",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-head": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/committee-member-list#page=2",
+      "page": "Committee member list, p. 2",
+      "quote": "Lay member Jennifer Head",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-horner": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/committee-member-list#page=2",
+      "page": "Committee member list, p. 2",
+      "quote": "Consultant in Emergency Medicine & Intensive Care Daniel Horner Consultant in Emergency and Intensive Care Medicine",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-howard": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/committee-member-list#page=3",
+      "page": "Committee member list, p. 3",
+      "quote": "Pharmacist Philip Howard (Prof) Regional Antimicrobial Resistance Prescribing Lead (Medicines and Pharmacy NHS England and NHS Improvement London: Leeds, North East and Yorkshire.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-lanzman": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/committee-member-list#page=3",
+      "page": "Committee member list, p. 3",
+      "quote": "Pharmacist with ITU experience Marisa Lanzman Consultant Pharmacist - Infection at Royal Free London NHS Foundation Trust",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-mcmaster": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/committee-member-list#page=3",
+      "page": "Committee member list, p. 3",
+      "quote": "Consultant in Paediatric Infectious diseases Paddy McMaster Consultant in Paediatric Infectious diseases, Manchester Foundation Trust, Oxford Road, Manchester",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-okafor": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/committee-member-list#page=3",
+      "page": "Committee member list, p. 3",
+      "quote": "Advanced Clinical Practitioner Joy Okafor Advanced Clinical Practitioner, Narborough road Surgery, Leicester",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-patel": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/committee-member-list#page=3",
+      "page": "Committee member list, p. 3",
+      "quote": "Consultant Microbiologist (Paediatrics) Mitul Patel (Dr) Consultant Microbiologist Birmingham Womens and Childrens NHS Foundation Trust",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-pitkeathley": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/committee-member-list#page=3",
+      "page": "Committee member list, p. 3",
+      "quote": "Lay member Carole Pitkeathley",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-thomas": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/committee-member-list#page=3",
+      "page": "Committee member list, p. 3",
+      "quote": "Advanced Nurse Practitioner Kathryn Thomas Advanced Clinical Practitioner, Royal Derby Hospital",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-thomas-alan": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/committee-member-list#page=3",
+      "page": "Committee member list, p. 3",
+      "quote": "Lay member Alan Thomas Until November 2024",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-tucker": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/committee-member-list#page=3",
+      "page": "Committee member list, p. 3",
+      "quote": "Pharmacist - Primary Care Antimicrobial Avril Tucker Principal Pharmacist for antimicrobial resistance and immunology at Cwm Taf Morgannwg University Health Board",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-ward": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/committee-member-list#page=4",
+      "page": "Committee member list, p. 4",
+      "quote": "GP Caroline Ward Community Urgent Care GP, Oxford Health NHS Foundation Trust; GP, Virtual Acute Care Unit, Royal Berkshire NHS Foundation Trust.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-williams": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/committee-member-list#page=4",
+      "page": "Committee member list, p. 4",
+      "quote": "Microbiologist Martin Williams Consultant in Medical Microbiology & Honorary Senior Clinical Lecturer for the University of Bristol. University Hospitals Bristol and Weston NHS Foundation Trust",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-wootton": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/committee-member-list#page=4",
+      "page": "Committee member list, p. 4",
+      "quote": "Consultant Respiratory Physician Dan Wootton NIHR Advanced Fellow and Senior Clinical Lecturer, Department of Clinical Infection, Immunology and Microbiology (CIMI), University of Liverpool and Honorary Consultant Respiratory Physician, NHS University Hospitals of Liverpool Group",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-hague": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/committee-member-list#page=4",
+      "page": "Committee member list, p. 4",
+      "quote": "Clinical Radiologist Saira Hague Consultant in Paediatric Radiology, Kings College Hospital NHS Foundation Trust",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "uk": {
+      "url": "https://search.disclosureuk.org.uk/",
+      "page": "UK Disclosure, health professional search; 2023–2025 download years",
+      "quote": "Healthcare Professional",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "uk-4073935": {
+      "url": "https://search.disclosureuk.org.uk/Public/View?groupId=89672&searchTypeEnum=HCP",
+      "page": "HCP search: Avril Tucker, 2023, reference 4073935",
+      "quote": "4073935 Syner-med 2023 £0.00 £165.40 £310.00 £5.30 £480.70",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "uk-5752817": {
+      "url": "https://search.disclosureuk.org.uk/Public/View?groupId=119195&searchTypeEnum=HCP",
+      "page": "HCP search: Sumiah Al-Azeib, 2025, reference 5752817",
+      "quote": "5752817 Fresenius-Kabi Ltd 2025 £0.00 £0.00 £0.00 £62.50 £62.50",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "rationale": {
+      "url": "https://www.nice.org.uk/guidance/ng250/chapter/Rationale-and-impact",
+      "page": "Community-acquired pneumonia: assessing severity and making decisions about place of care",
+      "quote": "Recommendations 1.2.3 and 1.2.9 to 1.2.11",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "head-start": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=21",
+      "page": "Public register p. 21, Jennifer Head, row continued on p. 22",
+      "quote": "Jennifer Head Committee member Direct financial Owner of a consultancy business, specialising in the commercialisation and marketing of innovative medical devices. No work has been conducted 11/19 11/22 Specific",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    }
+  },
+  "checks": {
+    "funding": {
+      "status": "Unclear",
+      "reason": "NICE paid for the review. AskRigor could not find a full account of who developed the guideline and who had final approval.",
+      "refs": [
+        "fund"
+      ]
+    },
+    "scope": {
+      "status": "Documented",
+      "reason": "The guideline identifies the group of recovering hospital patients the advice covers, the two alternative services and the monitoring those patients still need.",
+      "refs": [
+        "rec"
+      ]
+    },
+    "search": {
+      "status": "Documented",
+      "reason": "Final review B lists the databases, says another reviewer checked the search and describes how the search for papers citing earlier studies was updated.",
+      "refs": [
+        "search"
+      ]
+    },
+    "outcomes": {
+      "status": "Documented",
+      "reason": "Review B compares hospital and home care. It covers admissions, length of stay, deaths, patient satisfaction and areas of uncertainty.",
+      "refs": [
+        "values",
+        "certainty"
+      ]
+    },
+    "certainty": {
+      "status": "Documented",
+      "reason": "The panel says it used conditional wording because there were few studies and their results might not apply to virtual wards.",
+      "refs": [
+        "rec",
+        "certainty"
+      ]
+    },
+    "values": {
+      "status": "Documented",
+      "reason": "Review B separates satisfaction reported by patients in trials from the committee’s clinical experience.",
+      "refs": [
+        "values",
+        "certainty"
+      ]
+    },
+    "interests": {
+      "status": "Documented",
+      "reason": "The register gives the dates people reported their interests, names the recipients and says how the interests were handled. The member list includes people representing the public.",
+      "refs": [
+        "roster",
+        "register",
+        "hay",
+        "partial"
+      ]
+    },
+    "voting": {
+      "status": "Unclear",
+      "reason": "The record says who was excluded from writing the advice. That does not tell us who decided on the final wording or who stepped aside from the discussion.",
+      "refs": [
+        "partial",
+        "minutes"
+      ]
+    },
+    "review": {
+      "status": "Unclear",
+      "reason": "The committee considered comments from interested groups. The meeting record does not name everyone who made the final decision on this advice or say whether anyone disagreed.",
+      "refs": [
+        "minutes"
+      ]
+    },
+    "currency": {
+      "status": "Unclear",
+      "reason": "The edition and review date are public. AskRigor could not find a date for repeating the review.",
+      "refs": [
+        "rec",
+        "search"
+      ]
+    }
+  },
+  "period": "Members reported ties from the 12 months before their first form when they applied. They updated the forms before and at meetings. Some application dates are missing from the published record.",
+  "coverage": {
+    "money": {
+      "complete": false,
+      "reason": "AskRigor checked the public list of interests and the search results from Disclosure UK, a public list of payments reported by drug companies. It did not read every person’s whole form. Some application dates were unavailable.",
+      "refs": [
+        "register",
+        "period",
+        "uk"
+      ]
+    },
+    "wider": {
+      "complete": false,
+      "reason": "The records do not show what share of each person’s income came from clinical work or what position each person had taken in public before.",
+      "refs": [
+        "register"
+      ]
+    },
+    "funders": {
+      "complete": false,
+      "reason": "The review names its funder. AskRigor could not tell who controlled the guideline as a whole.",
+      "refs": [
+        "fund"
+      ]
+    },
+    "threeYears": {
+      "complete": false,
+      "reason": "The forms use each person’s application date. They do not cover the same three years before publication for everyone.",
+      "refs": [
+        "period"
+      ]
+    },
+    "roster": {
+      "complete": true,
+      "reason": "All 21 listed members are included here, among them the chair, three members representing the public and one invited member. The meeting minutes AskRigor read do not name everyone who decided recommendation 1.2.10.",
+      "refs": [
+        "roster",
+        "minutes"
+      ]
+    },
+    "study": {
+      "complete": false,
+      "reason": "The trial record says a panel member helped substantially with the initial idea for the study and with gathering its data. NICE records that it included the study and excluded him from drafting the advice. AskRigor did not check all the other investigator and payer roles.",
+      "refs": [
+        "partial",
+        "contribution"
+      ]
+    }
+  },
+  "people": [
+    {
+      "name": "Tessa Lewis",
+      "role": "Chair",
+      "chair": true,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-lewis",
+        "lewis"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Sumiah Al-Azeib",
+      "role": "Paediatric pharmacist",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-al-azeib"
+      ],
+      "ties": [
+        {
+          "kind": "personal",
+          "payer": "Fresenius-Kabi Ltd",
+          "purpose": "£62.50 contracted-services expenses; no service fee. The register gives a calendar year and does not establish payment before September publication.",
+          "dates": "2025; no day reported.",
+          "inField": "unknown",
+          "inPeriod": "unknown",
+          "inThreeYears": "unknown",
+          "checkedAgainst": "Disclosure UK and NICE’s member list and register. The name, pharmacist role and NHS employer match.",
+          "refs": [
+            "uk-5752817",
+            "member-al-azeib"
+          ],
+          "payments": [
+            {
+              "amount": "62.50",
+              "currency": "GBP"
+            }
+          ]
+        }
+      ],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Srini Bandi",
+      "role": "Consultant paediatrician",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-bandi"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Tom Bewick",
+      "role": "Consultant respiratory physician",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-bewick"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Daniel Furmedge",
+      "role": "Consultant geriatrician",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-furmedge"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Alastair Hay",
+      "role": "General practitioner",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-hay"
+      ],
+      "ties": [
+        {
+          "kind": "employer",
+          "payer": "Pfizer",
+          "purpose": "University of Bristol research contract on vaccine-preventable lower respiratory illness. The record says Hay received no personal payments.",
+          "dates": "January 2022; declared September 2022.",
+          "inField": "no",
+          "inPeriod": "yes",
+          "inThreeYears": "unknown",
+          "checkedAgainst": "The person’s form in NICE’s public register",
+          "refs": [
+            "hay"
+          ]
+        }
+      ],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Jennifer Head",
+      "role": "Lay member (member representing the public)",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-head",
+        "head",
+        "head-start"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Daniel Horner",
+      "role": "Emergency and intensive care consultant",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-horner"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Philip Howard",
+      "role": "Pharmacist",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-howard"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Marisa Lanzman",
+      "role": "Pharmacist with ITU experience (experience in an intensive care unit)",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-lanzman"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Paddy McMaster",
+      "role": "Consultant in paediatric infectious diseases",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-mcmaster"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Joy Okafor",
+      "role": "Advanced clinical practitioner",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-okafor"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Mitul Patel",
+      "role": "Consultant microbiologist",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-patel"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Carole Pitkeathley",
+      "role": "Lay member (member representing the public)",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-pitkeathley",
+        "carole"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Kathryn Thomas",
+      "role": "Advanced nurse practitioner",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-thomas"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Alan Thomas",
+      "role": "Lay member until November 2024 (member representing the public)",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-thomas-alan",
+        "alan"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Avril Tucker",
+      "role": "Primary care antimicrobial pharmacist",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-tucker"
+      ],
+      "ties": [
+        {
+          "kind": "personal",
+          "payer": "Syner-med",
+          "purpose": "£310 contracted-services fees plus travel and service expenses; the register does not identify the service or a home-care product.",
+          "dates": "2023; no day reported.",
+          "inField": "unknown",
+          "inPeriod": "yes",
+          "inThreeYears": "yes",
+          "checkedAgainst": "Disclosure UK and NICE’s member list and register. The name, pharmacist role and NHS employer match.",
+          "refs": [
+            "uk-4073935",
+            "member-tucker"
+          ],
+          "payments": [
+            {
+              "amount": "480.70",
+              "currency": "GBP"
+            }
+          ]
+        }
+      ],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Caroline Ward",
+      "role": "General practitioner",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-ward"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Martin Williams",
+      "role": "Microbiologist",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-williams"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Dan Wootton",
+      "role": "Consultant respiratory physician",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "Excluded from drafting the home-care recommendations. Leaving the discussion and final decision is not documented.",
+      "refs": [
+        "member-wootton",
+        "partial"
+      ],
+      "ties": [
+        {
+          "kind": "study",
+          "payer": "Study sponsors listed in evidence review B",
+          "purpose": "Contributed substantially to the early-discharge trial’s initial study concept and data acquisition. NICE included the study and excluded him from drafting these recommendations.",
+          "dates": "Study published 2014; declared January 2024.",
+          "inField": "yes",
+          "inPeriod": "yes",
+          "inThreeYears": "no",
+          "checkedAgainst": "The trial’s list of contributions and NICE’s public register of interests",
+          "refs": [
+            "partial",
+            "contribution"
+          ]
+        }
+      ],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Saira Hague",
+      "role": "Co-opted clinical radiologist (brought in as an additional panel member)",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-hague"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    }
+  ],
+  "payers": [
+    {
+      "name": "National Institute for Health and Care Excellence",
+      "control": "Funds the evidence review. The complete division of control over development was not established.",
+      "direct": "unknown",
+      "refs": [
+        "fund"
+      ]
+    }
+  ],
+  "issuerPrior": {
+    "status": "unknown",
+    "reason": "NICE labels this recommendation 2025. AskRigor could not establish what NICE had said before about this exact early-discharge service.",
+    "refs": [
+      "rec"
+    ]
+  },
+  "widerNotes": [
+    {
+      "text": "Caroline Ward’s roster entry names a virtual acute care role. It does not establish what share of her income came from early supported discharge.",
+      "refs": [
+        "ward"
+      ]
+    },
+    {
+      "text": "Jennifer Head disclosed device consultancy and reported no payment for respiratory-related work. Carole Pitkeathley and Alan Thomas reported public-sector committee honoraria. The chair reported an agreed BMJ webinar honorarium for antimicrobial stewardship. None of these entries identifies an industry payment for early discharge services.",
+      "refs": [
+        "head",
+        "carole",
+        "alan",
+        "lewis",
+        "head-start"
+      ]
+    },
+    {
+      "text": "The final HTML rationale explicitly includes 1.2.10. Evidence review B lists a different range of recommendation numbers in section 1.1.13, but discusses early supported discharge and the Collins trial.",
+      "refs": [
+        "rationale",
+        "partial",
+        "contribution"
+      ]
+    },
+    {
+      "text": "The UK register identifies two pharmacists by the same names and NHS employers as the roster. A similarly named pharmacist attached to a different employer was not attributed to the committee microbiologist.",
+      "refs": [
+        "uk",
+        "uk-4073935",
+        "uk-5752817"
+      ]
+    }
+  ],
+  "studies": [],
+  "gaps": [
+    "NICE’s public list summarises the interests people reported. AskRigor did not read the individual forms in full. Some application dates were unavailable.",
+    "AskRigor searched Disclosure UK for every published panel name. It returned records for 2023–2025. A missing result, a clinician with a similar name at another workplace or a record outside the requested dates cannot rule out company payments."
+  ],
+  "checked": "2026-12-12",
+  "recheckBy": "2027-03-12",
+  "minutes": 7.3,
+  "history": [
+    {
+      "date": "2026-12-12",
+      "text": "AskRigor first checked this advice and its public sources."
+    },
+    {
+      "date": "2026-12-12",
+      "text": "AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read."
+    }
+  ]
+}

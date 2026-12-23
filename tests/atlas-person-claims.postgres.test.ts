@@ -28,6 +28,7 @@ describe.skipIf(URL === undefined)("migration 0042 on PostgreSQL", () => {
       expect(await can("atlas_person_readings")).toBe(true);
       expect(await can("atlas_person_removals")).toBe(true);
       expect(await can("atlas_person_disputes")).toBe(false);
+      expect(await can("atlas_guideline_review_history")).toBe(false);
       expect(await can("atlas_person_removed_texts")).toBe(false);
       expect(await can("atlas_person_reading_spend")).toBe(false);
       // Round 3: the public history is the reader's; the owner's notices are not.
@@ -133,6 +134,34 @@ describe.skipIf(URL === undefined)("migration 0042 on PostgreSQL", () => {
       expect((await client.query("SELECT kind FROM list_atlas_person_notices(2)")).rows.map(({ kind }) => kind)).toEqual(["parked", "refusal"]);
       expect((await client.query("SELECT purge_atlas_person_disputes('2026-11-20T00:00:00Z') AS purged")).rows[0]).toEqual({ purged: 28 });
       expect((await client.query("SELECT count(*)::int AS n FROM atlas_person_disputes WHERE email IS NULL AND what_is_wrong IS NULL AND sentence = 'A sentence.'")).rows[0]).toEqual({ n: 28 });
+      // A recommendation reopens in the same private transaction as the legal notice. Resolving one
+      // number can never close a different slug, and retention also covers this subject kind.
+      const guid = await client.query(
+        `SELECT * FROM submit_atlas_person_dispute($1,'guideline','example-panel',$2,'wrong','queued',true,$3,
+          '{}'::text[],'{}'::text[],'An example.','Private message','https://example.org/source','writer@example.org',now() - interval '91 days',20,5,3,10,NULL,NULL)`,
+        ["guideline_test_once", key("sentence"), key("address")]);
+      expect(guid.rows[0]?.outcome).toBe("queued");
+      const num = guid.rows[0]!.dispute_number;
+      expect((await client.query("SELECT * FROM open_atlas_guideline_reviews()")).rows).toEqual([{ slug: "example-panel" }]);
+      expect((await client.query("SELECT kind FROM atlas_person_owner_notices WHERE dispute_number=$1", [num])).rows)
+        .toEqual([{ kind: "legal" }]);
+      await client.query("SELECT purge_atlas_person_disputes(now() - interval '90 days')");
+      expect((await client.query("SELECT what_is_wrong, source_link, email FROM list_atlas_guideline_disputes(0)")).rows)
+        .toEqual([{ what_is_wrong: "Private message", source_link: null, email: null }]);
+      expect((await client.query("SELECT resolve_atlas_guideline_dispute('other', $1, 'checked') AS done", [num])).rows[0])
+        .toEqual({ done: false });
+      expect((await client.query("SELECT resolve_atlas_guideline_dispute('example-panel', $1, 'checked') AS done", [num])).rows[0])
+        .toEqual({ done: true });
+      expect((await client.query("SELECT * FROM open_atlas_guideline_reviews()")).rows).toEqual([]);
+      expect((await client.query("SELECT change_atlas_guideline_dispute('example-panel', $1, false, 'New source') AS done", [num])).rows)
+        .toEqual([{ done: true }]);
+      expect((await client.query("SELECT * FROM open_atlas_guideline_reviews()")).rows).toEqual([{ slug: "example-panel" }]);
+      expect((await client.query("SELECT status, reason FROM atlas_guideline_review_history_for('example-panel')")).rows)
+        .toEqual([{ status: "closed", reason: "checked" }, { status: "reopened", reason: "New source" }]);
+      await client.query("SELECT resolve_atlas_guideline_dispute('example-panel', $1, 'Source checked again')", [num]);
+      await client.query("SELECT purge_atlas_person_disputes(now() + interval '1 day')");
+      expect((await client.query("SELECT what_is_wrong FROM atlas_person_disputes WHERE dispute_number=$1", [num])).rows[0])
+        .toEqual({ what_is_wrong: null });
     } finally {
       await client.end();
     }

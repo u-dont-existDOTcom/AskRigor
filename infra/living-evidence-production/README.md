@@ -1777,6 +1777,18 @@ rolling back to an image without the sweep, stop the writer and empty
 the nullable account preference column.
 
 
+### Guideline correction reports
+
+Run the existing operator command with the research review role. The list includes open and closed reports and may contain private messages and contact details. Use the exact slug and report number it returns. The final argument to close or reopen is the explanation readers will see in the recommendation’s history. Keep private submissions and contact details out of this public explanation.
+
+```sh
+node apps/research-mcp/dist/atlas/person-claims-admin.js guideline-list
+node apps/research-mcp/dist/atlas/person-claims-admin.js guideline-close <slug> <report-number> 'Public explanation of the source check'
+node apps/research-mcp/dist/atlas/person-claims-admin.js guideline-reopen <slug> <report-number> 'Public reason to recheck'
+```
+
+Each open report keeps its recommendation under review. Once all are closed the page can show any mark it otherwise earns. The queue keeps an open report’s message through the 90-day purge. The source link and email still expire.
+
 #### Sign-in diagnostics and full call log (owner decision, 5 December 2026)
 
 Before starting the writer, run migrations 0053_research_sign_in_diagnostics and 0054_research_full_call_log. Install

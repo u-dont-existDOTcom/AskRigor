@@ -108,3 +108,7 @@ Not done: keeping a page's text; looking any other line up in a page (source lin
 **Cards that fail on a technicality are kept privately for review, never published; rescuing one means rereading the paper and sending a corrected card through the final check.**\
 Why: the owner, 4 Nov: "so we don't lose findings on technicalities".\
 Decided: 4 Nov 2026 (owner answer 242a).
+
+<a id="atlas-guidelines"></a>
+
+**Atlas guideline recommendations. 8 December 2026, decision 477 (1c and 2b).** Show every checked recommendation in the pilot. A mark requires two documented whole-panel No answers about personal health industry payments in any field during the declaration period and running or funding a study weighed by the recommendation, plus ten documented process checks or reasoned exceptions. Show conflicts by recommendation, with a named and numbered five-step scale and a separate grey “Can't tell”. The owner wrote “everyone must decide for themself, and with their own chosen doctor, what tofollow” and “make sure we explain the COIs to people, not just like a check or no check”. Every step carries the medical-advice explanation alongside it. A red or grey step prevents the mark. Documented direct or indirect ties take their step even when other records are incomplete. A publisher-wide score, a mark from general disclosure assurances and a colour-only display were considered and declined. The threshold alternatives and publication remain for the owner after the [pilot previews](../research/trustworthy-guidelines/pilot/README.md).
