@@ -4,8 +4,7 @@ SET search_path TO __SCHEMA__, public;
 -- second copy of the dossier, a chat, a provider response, an account identifier or exception text.
 CREATE TABLE IF NOT EXISTS dossier_publication_jobs (
   version_id uuid PRIMARY KEY REFERENCES research_dossier_versions(version_id),
-  stage text NOT NULL CHECK (stage IN ('queued', 'retry', 'held', 'repair', 'readback', 'page_missing',
-    'card_pending', 'card_reviewed', 'verified')),
+  stage text NOT NULL,
   stage_at timestamptz NOT NULL DEFAULT statement_timestamp(),
   due_at timestamptz,
   attempts integer NOT NULL DEFAULT 0 CHECK (attempts >= 0),
@@ -13,6 +12,12 @@ CREATE TABLE IF NOT EXISTS dossier_publication_jobs (
   lease_until timestamptz,
   CHECK ((lease IS NULL) = (lease_until IS NULL))
 );
+-- Refresh the allowed stages when replaying this migration over an existing queue.
+ALTER TABLE dossier_publication_jobs DROP CONSTRAINT IF EXISTS dossier_publication_jobs_stage_check;
+ALTER TABLE dossier_publication_jobs ADD CONSTRAINT dossier_publication_jobs_stage_check
+  CHECK (stage IN ('queued', 'retry', 'held', 'repair', 'readback', 'page_missing',
+    'card_pending', 'card_reviewed', 'card_withdrawn', 'verified'));
+
 -- A finding can be committed before the worker acknowledges the pair. Keep its
 -- actual P numbers in the same transaction, independent of the job stage.
 ALTER TABLE dossier_publication_jobs
@@ -67,7 +72,7 @@ BEGIN
       UPDATE dossier_publication_jobs j SET retired = true, due_at = NULL, lease = NULL, lease_until = NULL
         FROM research_dossier_versions v, research_dossiers d
         WHERE j.version_id = v.version_id AND v.dossier_number = d.dossier_number AND d.account_key = OLD.account_key
-          AND (cardinality(j.paired_publications) > 0 OR j.stage IN ('verified','card_pending','card_reviewed'));
+          AND (cardinality(j.paired_publications) > 0 OR j.stage IN ('verified','card_pending','card_reviewed','card_withdrawn'));
       DELETE FROM dossier_publication_jobs j USING research_dossier_versions v, research_dossiers d
         WHERE j.version_id = v.version_id AND v.dossier_number = d.dossier_number AND d.account_key = OLD.account_key
           AND NOT j.retired;
@@ -170,7 +175,7 @@ CREATE OR REPLACE FUNCTION finish_dossier_publication_job(target uuid, ticket uu
 RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path = __SCHEMA__, pg_catalog, pg_temp
 AS $function$
 BEGIN
-  IF result IS NULL OR result NOT IN ('confirm','retry','held','repair','readback','page_missing','card_pending','card_reviewed','verified')
+  IF result IS NULL OR result NOT IN ('confirm','retry','held','repair','readback','page_missing','card_pending','card_reviewed','card_withdrawn','verified')
     THEN RETURN false; END IF;
   PERFORM 1 FROM dossier_publication_jobs j JOIN research_dossier_versions v ON v.version_id = j.version_id
     JOIN research_dossiers d ON d.dossier_number = v.dossier_number
@@ -178,15 +183,15 @@ BEGIN
       AND research_dossier_publication_route(d.account_key::text, target) IS NOT NULL
     FOR UPDATE OF j;
   IF NOT FOUND THEN RETURN false; END IF;
-  IF result IN ('verified','card_pending','card_reviewed') AND NOT EXISTS (
+  IF result IN ('verified','card_pending','card_reviewed','card_withdrawn') AND NOT EXISTS (
     SELECT 1 FROM research_dossier_public_versions p JOIN research_dossier_versions v USING (version_id)
       WHERE p.version_id = target AND p.state = 'shown' AND p.erased_at IS NULL
-        AND (result <> 'card_reviewed' OR v.card_number IS NOT NULL)) THEN RETURN false; END IF;
+        AND (result NOT IN ('card_reviewed','card_withdrawn') OR v.card_number IS NOT NULL)) THEN RETURN false; END IF;
   IF result = 'confirm' THEN RETURN true; END IF;
   UPDATE dossier_publication_jobs j SET lease = NULL, lease_until = NULL, stage = result,
     stage_at = CASE WHEN j.stage = result THEN j.stage_at ELSE statement_timestamp() END,
-    attempts = CASE WHEN result IN ('verified','card_reviewed') THEN 0 ELSE least(j.attempts + 1, 12) END,
-    due_at = CASE WHEN result IN ('held','repair','card_reviewed') THEN NULL
+    attempts = CASE WHEN result IN ('verified','card_reviewed','card_withdrawn') THEN 0 ELSE least(j.attempts + 1, 12) END,
+    due_at = CASE WHEN result IN ('held','repair','card_reviewed','card_withdrawn') THEN NULL
       WHEN result = 'verified' THEN statement_timestamp() + interval '1 day'
       WHEN result = 'readback' THEN statement_timestamp()
       ELSE statement_timestamp() + interval '1 minute' * least(360, (1 << least(j.attempts, 9))) END

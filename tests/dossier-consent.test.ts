@@ -120,6 +120,18 @@ describe("optional prospective dossier publication", () => {
     expect(body).not.toMatch(/findings still await|Associated findings verified|will check again/u);
   });
 
+  it("links the shown dossier and says checks stopped when findings were withdrawn", async () => {
+    const f = await fixture({ researchDossierConsent: {
+      publicationConsent: async () => on, setPublicationConsent: async () => off,
+      publicationStatus: async () => [{ started: "2026-12-20T12:00:00Z", stage: "card_withdrawn",
+        publicNumber: "D-8240", version: 1, paired: true }],
+    } });
+    const { body } = await f.get(ACCOUNT_PATH, await f.signIn());
+    expect(body).toContain('href="/atlas/dossiers/D-8240"');
+    expect(body).toContain("Automatic checks stopped because one or more associated findings were withdrawn.");
+    expect(body).not.toMatch(/findings still await|Associated findings verified|will check again/u);
+  });
+
   it("links a previously verified dossier without promising a retired findings check", async () => {
     const f = await fixture({ researchDossierConsent: {
       publicationConsent: async () => on, setPublicationConsent: async () => off,

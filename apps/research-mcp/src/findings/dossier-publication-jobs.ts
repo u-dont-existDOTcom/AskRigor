@@ -76,6 +76,7 @@ async function checkCard(options: DossierPublicationWorker, job: DossierPublicat
   if (result && result.status === "reviewed") return "card_reviewed";
   if (!result || result.status !== "published") return alert(result && result.status === "held" ? "card_held" : "card_pending");
   let held = result.held === true;
+  let withdrawn = false;
   const positions = new Set<number>();
   const publications = new Set<string>();
   for (const row of result.findings) {
@@ -84,6 +85,9 @@ async function checkCard(options: DossierPublicationWorker, job: DossierPublicat
         positions.has(row.findingNumber) || publications.has(row.publicationNumber)) return alert("card_pending");
     positions.add(row.findingNumber);
     publications.add(row.publicationNumber);
+    // The publisher has already restored any eligible correction. A withdrawal
+    // left in its reply has no public page to recheck. Still validate the rest.
+    if (row.state === "withdrawn") { withdrawn = true; continue; }
     if (row.state === "held") { held = true; continue; }
     if (row.state !== "unreviewed" && row.state !== "accepted" && row.state !== "edited") return alert("card_held");
     if (!await options.jobs.confirm(job) || !eligible(options)) return "card_pending";
@@ -94,6 +98,7 @@ async function checkCard(options: DossierPublicationWorker, job: DossierPublicat
     else if (page?.status !== "verified") return alert("finding_missing");
   }
   if (held) return alert("card_held");
+  if (withdrawn) return "card_withdrawn";
   return result.findings.length ? "verified" : alert("card_pending");
 }
 
@@ -194,7 +199,8 @@ export function startDossierPublicationJobs(options: DossierPublicationWorker, i
         if (!eligible(batch)) return;
         nextReport = Date.now() + 15 * 60_000;
         for (const { stage, count, oldestSeconds } of summaries) {
-          if (stage !== "verified" && stage !== "card_reviewed" && (stage === "repair" || stage === "page_missing" || oldestSeconds >= 900)) {
+          if (stage === "verified" || stage === "card_reviewed" || stage === "card_withdrawn") continue;
+          if (stage === "repair" || stage === "page_missing" || oldestSeconds >= 900) {
             alert({ stage, count, oldestSeconds });
           }
         }

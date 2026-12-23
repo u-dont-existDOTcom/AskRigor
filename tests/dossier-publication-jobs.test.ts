@@ -283,6 +283,39 @@ describe("server publication after the research client disconnects", () => {
       if (decided) expect(deps.onAlert).not.toHaveBeenCalled();
     });
 
+  it("ends checks for withdrawn findings when a held dossier is shown again", async () => {
+    const { deps, job, row } = scenario();
+    expect(await runDossierPublicationJob(deps)).toBe("verified");
+    job.publicState = "held";
+    job.holdReasons = ["owner_hold"];
+    expect(await runDossierPublicationJob(deps)).toBe("held");
+    job.publicState = "shown";
+    job.holdReasons = [];
+    const withdrawn = { ...row, state: "withdrawn" as const, withdrawnBecause: "card_replaced" as const };
+    deps.releaseCard.mockResolvedValue({ status: "published", findings: [withdrawn] });
+    expect(await runDossierPublicationJob(deps)).toBe("card_withdrawn");
+    expect(deps.jobs.finish).toHaveBeenLastCalledWith(job, "card_withdrawn");
+    expect(deps.verify).toHaveBeenCalledTimes(2);
+    expect(deps.verifyFinding).toHaveBeenCalledOnce();
+    expect(deps.onAlert).not.toHaveBeenCalled();
+    deps.releaseCard.mockResolvedValueOnce({ status: "published", findings: [withdrawn, { ...row, cardNumber: 9 }] });
+    expect(await runDossierPublicationJob(deps)).toBe("card_pending");
+    deps.jobs.finish.mockResolvedValueOnce(false);
+    expect(await runDossierPublicationJob(deps)).toBe("changed");
+  });
+
+  it("does not alert again for a job that ended with withdrawn findings", async () => {
+    vi.useFakeTimers();
+    const { deps } = scenario();
+    deps.jobs.claim.mockResolvedValue(null);
+    const runner = startDossierPublicationJobs({ ...deps, jobs: { ...deps.jobs,
+      summary: async () => [{ stage: "card_withdrawn", count: 1, oldestSeconds: 22000 }],
+    } });
+    await vi.advanceTimersByTimeAsync(1);
+    runner.stop();
+    expect(deps.onAlert).not.toHaveBeenCalled();
+  });
+
   it("keeps showing disabled, empty releases, and held findings pending without announcing them as public", async () => {
     const { deps, row } = scenario();
     deps.releaseCard.mockResolvedValueOnce({ status: "pending" })

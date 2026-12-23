@@ -76,7 +76,7 @@ DECLARE
     {"findingNumber":3,"state":"unreviewed","shownBy":"automatic_showing","published":{"claim":"independent"}}
   ]';
 BEGIN
-  FOR i IN 0..14 LOOP
+  FOR i IN 0..15 LOOP
     account := encode(sha256(convert_to(gen_random_uuid()::text, 'UTF8')), 'hex');
     id_key := repeat('c', 63) || to_hex(i);
     card := 84220 + i;
@@ -250,10 +250,20 @@ BEGIN
       END IF;
       ASSERT result.state='shown' AND result.outcome='published', 'dossier was not shown';
       page := result.public_number;
-      IF i=12 AND revision=2 THEN
-        -- Intervene after the new page is shown but before the worker can read it.
-        ASSERT EXISTS (SELECT 1 FROM atlas_publications WHERE card_number=card AND finding_number=1
-          AND state='withdrawn' AND dossier_withdrawal_marker IS NOT NULL), 'missing pre-readback marker';
+      IF i=15 OR (i=12 AND revision=2) THEN
+        IF i=15 THEN
+          -- Start with a verified page and visible pair. No correction in this case.
+          UPDATE dossier_publication_jobs SET due_at='-infinity' WHERE version_id=version;
+          ticket := gen_random_uuid();
+          SELECT * INTO STRICT job FROM claim_dossier_publication_job(ticket);
+          ASSERT job.version_id=version AND job.public_version=revision, 'wrong initial page';
+          PERFORM 1 FROM publish_verified_dossier_findings(version,ticket,revision,card,digest,drafts,clock_timestamp());
+          ASSERT finish_dossier_publication_job(version,ticket,'verified'), 'initial pair not verified';
+        ELSE
+          -- Intervene after the corrected page is shown but before the worker can read it.
+          ASSERT EXISTS (SELECT 1 FROM atlas_publications WHERE card_number=card AND finding_number=1
+            AND state='withdrawn' AND dossier_withdrawal_marker IS NOT NULL), 'missing pre-readback marker';
+        END IF;
         SELECT * INTO STRICT result FROM decide_research_dossier_publication(page,revision,'hold',NULL,
           '{}','read','{}',NULL,'{}',clock_timestamp());
         ASSERT result.state='held' AND NOT EXISTS (SELECT 1 FROM atlas_publications
@@ -295,17 +305,23 @@ BEGIN
           WHERE card_number=card AND finding_number=2), 'reviewed correction overrode a rejection';
         ASSERT (SELECT state='unreviewed' FROM atlas_publications WHERE card_number=card AND finding_number=3),
           'reviewed correction changed independent finding';
-      ELSIF i=12 AND revision=2 THEN
+      ELSIF i=15 OR (i=12 AND revision=2) THEN
+        ASSERT finish_dossier_publication_job(version,ticket,'card_withdrawn'), 'withdrawal not acknowledged';
+        ASSERT EXISTS (SELECT 1 FROM dossier_publication_jobs WHERE version_id=version AND stage='card_withdrawn'
+          AND due_at IS NULL AND lease IS NULL AND lease_until IS NULL), 'withdrawn pair still runnable';
+        ASSERT EXISTS (SELECT 1 FROM own_dossier_publication_status(account) s
+          WHERE s.public_number=page AND s.stage='card_withdrawn' AND s.paired), 'shown dossier link lost';
         ASSERT (SELECT count(*)=2 FROM atlas_publications WHERE card_number=card AND state='withdrawn'),
           'SHOW_REVIVED_MODERATED_PAIR';
         ASSERT (SELECT state='unreviewed' FROM atlas_publications WHERE card_number=card AND finding_number=3),
           'dossier hold withdrew independent finding';
+        EXIT;
       ELSE
         ASSERT (SELECT state='unreviewed' FROM atlas_publications WHERE card_number=card AND finding_number=1),
           'verified correction did not restore its finding';
       END IF;
     END LOOP;
-    IF i IN (12,13,14) THEN CONTINUE; END IF;
+    IF i IN (12,13,14,15) THEN CONTINUE; END IF;
     ASSERT (SELECT state='withdrawn' FROM atlas_publications WHERE card_number=card AND finding_number=2),
       'independent moderation was overridden';
     IF i=0 THEN

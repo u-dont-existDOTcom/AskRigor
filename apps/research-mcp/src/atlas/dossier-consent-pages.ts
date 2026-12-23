@@ -28,7 +28,8 @@ export function dossierConsentForMode(store: DossierConsentStore, mode: "automat
 }
 
 function recentStatus(item: OwnDossierStatus): SafeHtml {
-  const valid = ["verified", "card_pending", "card_reviewed", "retired_link", "retired_pending"].includes(item.stage) && item.publicNumber &&
+  const valid = ["verified", "card_pending", "card_reviewed", "card_withdrawn", "retired_link", "retired_pending"]
+    .includes(item.stage) && item.publicNumber &&
     /^D-[1-9][0-9]{3,}$/u.test(item.publicNumber) && Number.isSafeInteger(item.version) && item.version! > 0;
   const dossier = valid
     ? html`<a href="${dossierPagePath(item.publicNumber!)}">Public dossier ${item.publicNumber}, version ${item.version}</a>.`
@@ -43,6 +44,7 @@ function recentStatus(item: OwnDossierStatus): SafeHtml {
     ? "Automatic checks have stopped. This link was verified earlier and the page may have changed."
     : !item.paired ? "No findings card attached."
     : valid && item.stage === "card_reviewed" ? "Automatic checks ended after a review decision or closure of the findings card."
+    : valid && item.stage === "card_withdrawn" ? "Automatic checks stopped because one or more associated findings were withdrawn."
     : valid && item.stage === "verified" ? "Associated findings verified on the public site."
     : valid ? "Some findings still await checks or public confirmation."
     : "Associated findings await dossier clearance.";

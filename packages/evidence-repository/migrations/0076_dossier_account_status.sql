@@ -20,7 +20,7 @@ AS $function$
     JOIN dossier_publication_jobs j ON j.version_id = v.version_id
     LEFT JOIN research_dossier_public_versions p
       ON p.version_id = v.version_id AND p.state = 'shown' AND p.erased_at IS NULL
-      AND p.public_payload IS NOT NULL AND j.stage IN ('verified','card_pending','card_reviewed')
+      AND p.public_payload IS NOT NULL AND j.stage IN ('verified','card_pending','card_reviewed','card_withdrawn')
    WHERE target_account_key ~ '^[a-f0-9]{64}$' AND d.account_key = target_account_key
      AND d.erased_at IS NULL AND v.erased_at IS NULL
      AND EXISTS (SELECT 1 FROM research_use_accounts a WHERE a.account_key = d.account_key AND a.status = 'ACTIVE')
