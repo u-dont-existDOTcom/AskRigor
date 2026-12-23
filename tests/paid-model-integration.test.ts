@@ -139,9 +139,12 @@ it("off, unknown caller, malformed list, or misplaced provider never dispatches 
     }
   }
 });
-it("a successful first provider steps down to nobody and refunds the unused worst-case hold", async () => {
+it("a successful first provider steps down to nobody and refunds the unused estimated hold", async () => {
   const f = setup(plan);
-  f.send.mockResolvedValue(claude("end_turn", plan));
+  f.send.mockImplementation(async () => {
+    expect(JSON.parse(f.files.get("/fixture/planner-state")!).spent_usd).toBeCloseTo(2.68);
+    return claude("end_turn", plan);
+  });
   const result = await createResearchPlanner(f.deps).plan(source, "fixture-account");
   expect(result.planning.status).toBe("planned");
   expect(result.costUsd).toBeCloseTo(0.016);
@@ -372,4 +375,26 @@ it("list review honours its own provider file and workspace, with collision refu
   expect(createResearchReviewer(g.deps).enabled).toBe(false);
   expect(g.log).toHaveBeenCalledWith("paid_provider_files_invalid");
   expect(g.send).not.toHaveBeenCalled();
+});
+
+it("the same words cost no second plan within the hour after caller declaration or list change", async () => {
+  const f = setup(plan);
+  f.send.mockResolvedValue(claude("end_turn", plan));
+  let clock = time;
+  const planner = createResearchPlanner({ ...f.deps, now: () => clock });
+  const first = await planner.plan(source, "fixture-account");
+  expect(first.planning.status).toBe("planned");
+  expect(first.costUsd).toBeCloseTo(0.016);
+  f.files.set("/fixture/list", JSON.stringify({ ...policy(), benchmark: "invented-test-v2" }));
+  for (const callerModel of [undefined, { model: "unknown", effort: "high" }]) {
+    const again = await planner.plan({ ...source, callerModel, researchTarget: "Corrected cube target" }, "fixture-account");
+    expect(again).toMatchObject({ cached: true, costUsd: 0, planning: { status: "planned" } });
+  }
+  expect(f.send).toHaveBeenCalledOnce();
+  expect(f.openSend).not.toHaveBeenCalled();
+  expect(JSON.parse(f.files.get("/fixture/planner-state")!).spent_usd).toBeCloseTo(0.016);
+  clock += 60 * 60_000 + 1;
+  expect((await planner.plan(source, "fixture-account")).cached).toBe(false);
+  expect(f.send).toHaveBeenCalledTimes(2);
+  expect(JSON.parse(f.files.get("/fixture/planner-state")!).spent_usd).toBeCloseTo(0.032);
 });
