@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { providerAllowed, type ModelChain, type PaidModel, type PaidModelList, type PaidPrices } from "./paid-model-policy.js";
+import { SERVER_PRICE_CEILING, providerAllowed, type ModelChain, type PaidModel, type PaidModelList, type PaidPrices } from "./paid-model-policy.js";
 
 export type PaidReplyStatus = "answered" | "refusal" | "unreadable" | "error" | "timeout";
 export interface PaidReply {
@@ -30,7 +30,7 @@ function cost(prices: PaidPrices, usage: Usage): number {
 }
 function modelPrice(list: PaidModelList, model: unknown, provider: PaidModel["provider"]): PaidPrices {
   return list.models.find((entry) => entry.provider === provider &&
-    (entry.id === model || (typeof model === "string" && entry.names.includes(model))))?.prices ?? list.ceiling;
+    (entry.id === model || (typeof model === "string" && entry.names.includes(model))))?.prices ?? SERVER_PRICE_CEILING;
 }
 function claudeUsage(value: unknown): Usage | undefined {
   const u = asRecord(value);
@@ -46,7 +46,8 @@ export function claudeBill(message: Anthropic.Beta.BetaMessage, list: PaidModelL
   const iterations = asArray(message.usage?.iterations).map(asRecord).filter((item) =>
     item?.type === "message" || item?.type === "fallback_message");
   if (!iterations.length) return cost(modelPrice(list, message.model, "anthropic"), total);
-  let usd = total.searches * list.ceiling.search;
+  let usd = total.searches * Math.max(list.ceiling.search, ...iterations.map((iteration) =>
+    modelPrice(list, iteration?.model ?? message.model, "anthropic").search));
   for (const iteration of iterations) {
     const usage = claudeUsage(iteration);
     if (!usage) return undefined;
@@ -119,7 +120,8 @@ export const PAID_SEARCH_LIMIT = 2;
 export const PAID_OUTPUT_LIMIT = 8_000;
 export function chainReservation(chain: ModelChain): number {
   const models = [...chain.claudes, ...(chain.openai === undefined ? [] : [chain.openai])];
-  // Use the ceiling for unrecognized response model IDs too. The validated file cannot raise the server ceiling.
+  // Use the reviewed file ceiling for admission estimates. An unlisted answering model
+  // is settled at the server ceiling, so its actual charge can exceed this estimate.
   const p = chain.ceiling;
   return models.reduce((total, model) => total + (model.maxInputTokens *
     Math.max(p.input, p.cacheWrite, p.cacheRead) + PAID_OUTPUT_LIMIT * (model.provider === "anthropic" ? PAID_SEARCH_LIMIT + 1 : 1) * p.output) / 1e6 +

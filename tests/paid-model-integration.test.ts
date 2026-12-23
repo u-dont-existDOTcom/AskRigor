@@ -291,3 +291,17 @@ it("definite HTTP errors release the real hold; connection loss and timeout reta
     expect(f.openSend).not.toHaveBeenCalled();
   }
 });
+
+it("an unlisted answering model settles at the server ceiling rather than the lower file ceiling", async () => {
+  const f = setup(plan);
+  f.send.mockResolvedValue({ ...claude("end_turn", plan), model: "unlisted-fixture" });
+  expect((await createResearchPlanner(f.deps).plan(source, "fixture-account")).costUsd).toBeCloseTo(0.035);
+  expect(JSON.parse(f.files.get("/fixture/planner-state")!).spent_usd).toBeCloseTo(0.035);
+  const g = setup(plan);
+  g.openSend.mockImplementation(async () => {
+    const body = await open(plan).json();
+    return new Response(JSON.stringify({ ...body, model: "unlisted-second-fixture" }));
+  });
+  expect((await createResearchPlanner(g.deps).plan(source, "fixture-account")).costUsd).toBeCloseTo(0.066);
+  expect(JSON.parse(g.files.get("/fixture/planner-state")!).spent_usd).toBeCloseTo(0.066);
+});
