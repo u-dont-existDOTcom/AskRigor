@@ -1,6 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { effectMagnitudeNotes } from "../apps/research-mcp/src/effect-magnitude-review.js";
 import { registerTools } from "../apps/research-mcp/src/register-tools.js";
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { getProtocolManifest } from "@askrigor/protocol";
@@ -106,6 +107,50 @@ describe("owner bug #472: caller-declared effect magnitude (not a meaning judge)
     if (process.env.ASKRIGOR_PRINT_472_REGRESSION === "1") {
       console.log("472-UNCHANGED " + JSON.stringify(ordinary.structuredContent));
       console.log("472-ADVISORY " + JSON.stringify(advisory.structuredContent));
+    }
+  });
+
+  it.each([
+    ["inline source link", `${claim} ([study](https://doi.org/${doi})) ${magnitude} compared with controls.`,
+      `${claim} (study) ${magnitude} compared with controls.`, claim],
+    ["bold claim", `**${claim}** ${magnitude} compared with controls.`,
+      `${claim} ${magnitude} compared with controls.`, `**${claim}**`],
+    ["wrapped paragraph", `${claim}\n${magnitude} compared with controls.`,
+      `${claim} ${magnitude} compared with controls.`, claim],
+    ["bold and linked", `**${claim}** ([study](https://doi.org/${doi})) ${magnitude} compared with controls.`,
+      `${claim} (study) ${magnitude} compared with controls.`, `**${claim}**`],
+    ["table row", `| **${claim}** | ${magnitude} | compared with controls |`,
+      `${claim} ${magnitude} compared with controls`, `**${claim}**`],
+  ])("binds markdown and displayed copies of %s", (shape, markdown, displayed, markdownClaim) => {
+    const draft = shape === "table row" ? "| Outcome | Size | Comparator |\n| --- | --- | --- |\n" + markdown : markdown;
+    for (const [copiedPassage, copiedClaim] of [[markdown, markdownClaim], [displayed, claim]]) {
+      expect(effectMagnitudeNotes({ claims: [{ ...declaration.claims[0], claim: copiedClaim, passage: copiedPassage }] },
+        draft, [{ id: doi }], [{ source: doi, name: "Study", reading: "full_text_read", shown: true }])).toEqual([]);
+    }
+  });
+
+  it("normalizes every declared span, while leaving hidden and empty details unbound", () => {
+    const draft = `**${claim}** *${magnitude}* [compared with controls](https://doi.org/${doi}).`;
+    const check = (detail: string, comparator: string) => effectMagnitudeNotes({ claims: [{
+      ...declaration.claims[0], passage: draft, claim: `**${claim}**`, detail, comparator,
+    }] }, draft, [{ id: doi }], [{ source: doi, name: "Study", reading: "full_text_read", shown: true }]);
+    expect(check(`*${magnitude}*`, `[compared with controls](https://doi.org/${doi})`)).toEqual([]);
+    expect(check(magnitude, "compared with controls")).toEqual([]);
+    expect(check("https://doi.org/" + doi, "compared with controls")).toEqual([expect.stringContaining("detail")]);
+    expect(check("[ ](https://example.invalid)", "compared with controls")).toEqual([expect.stringContaining("detail")]);
+  });
+
+  it("does not bind across separate paragraphs or rows, quoted sources, code or hidden link targets", () => {
+    const short = `${claim} ${magnitude} compared with controls`;
+    const review = { claims: [{ ...declaration.claims[0], passage: short }] };
+    for (const draft of [
+      `${claim}\n\n${magnitude} compared with controls`,
+      `| Outcome | Size | Comparator |\n| --- | --- | --- |\n| ${claim} | | |\n| | ${magnitude} | compared with controls |`,
+      `> ${short}`, `\`\`\`\n${short}\n\`\`\``,
+      `[study](https://example.invalid/${encodeURIComponent(short)})`,
+    ]) {
+      expect(effectMagnitudeNotes(review, draft, [{ id: doi }],
+        [{ source: doi, name: "Study", reading: "full_text_read", shown: true }])).toEqual([expect.stringContaining("not bound")]);
     }
   });
 
