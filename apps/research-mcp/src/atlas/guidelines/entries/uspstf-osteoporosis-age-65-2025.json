@@ -289,6 +289,118 @@
       "access": "opened",
       "date": "2026-12-23",
       "memberRecord": "context"
+    },
+    "cms-coverage": {
+      "url": "https://www.cms.gov/files/document/open-payments-user-guide-covered-recipients.pdf#page=12",
+      "page": "CMS 2026 Open Payments covered recipient definition",
+      "date": "2026-12-23",
+      "quote": "Any physician, physician assistant, nurse practitioner, clinical nurse specialist, certified registered nurse anesthetist, anesthesiologist assistant, or certified nurse-midwife",
+      "depth": "extract",
+      "access": "indexed extract"
+    },
+    "ruiz-role": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/node/1066",
+      "page": "Task Force announcement January 2022",
+      "date": "2026-12-23",
+      "quote": "associate professor of clinical psychology in the Department of Psychology at the University of Arizona",
+      "depth": "extract",
+      "access": "indexed extract"
+    },
+    "underwood-role": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/about-uspstf/current-members/sandra-millon-underwood-rn-phd",
+      "page": "Task Force member biography",
+      "date": "2026-12-23",
+      "quote": "Sandra Millon Underwood, R.N., Ph.D., is a professor emerita in the College of Nursing",
+      "depth": "extract",
+      "access": "indexed extract"
+    },
+    "npi-1891887725": {
+      "url": "https://npiprofile.com/npi/1891887725",
+      "page": "Public NPI identity for 1891887725",
+      "date": "2026-12-23",
+      "quote": "JOHN B WONG MD",
+      "depth": "extract",
+      "access": "indexed extract"
+    },
+    "npi-1922192590": {
+      "url": "https://plaindoctor.com/provider/david-chelmow-2590",
+      "page": "Public NPI identity for 1922192590",
+      "date": "2026-12-23",
+      "quote": "David P. Chelmow, M.D.",
+      "depth": "extract",
+      "access": "indexed extract"
+    },
+    "npi-1295892149": {
+      "url": "https://guide.md/provider/tumaini-coker-1295892149/",
+      "page": "Public NPI identity for 1295892149",
+      "date": "2026-12-23",
+      "quote": "Tumaini R. Coker, M.D.",
+      "depth": "extract",
+      "access": "indexed extract"
+    },
+    "npi-1285625772": {
+      "url": "https://npiprofile.com/npi/1285625772",
+      "page": "Public NPI identity for 1285625772",
+      "date": "2026-12-23",
+      "quote": "CARLOS ROBERTO JAEN M.D.",
+      "depth": "extract",
+      "access": "indexed extract"
+    },
+    "npi-1477513349": {
+      "url": "https://npiprofile.com/npi/1477513349",
+      "page": "Public NPI identity for 1477513349",
+      "date": "2026-12-23",
+      "quote": "SEI J LEE MD",
+      "depth": "extract",
+      "access": "indexed extract"
+    },
+    "npi-1396734216": {
+      "url": "https://plaindoctor.com/provider/li-li-4216",
+      "page": "Public NPI identity for 1396734216",
+      "date": "2026-12-23",
+      "quote": "Li Li, MD",
+      "depth": "extract",
+      "access": "indexed extract"
+    },
+    "npi-1790704757": {
+      "url": "https://npiregistry.cms.hhs.gov/provider-view/1790704757",
+      "page": "Public NPI identity for 1790704757",
+      "date": "2026-12-23",
+      "quote": "CAROL MARIE MANGIONE md",
+      "depth": "extract",
+      "access": "official index"
+    },
+    "npi-1023086550": {
+      "url": "https://plaindoctor.com/provider/goutham-rao-6550",
+      "page": "Public NPI identity for 1023086550",
+      "date": "2026-12-23",
+      "quote": "Goutham Rao, MD",
+      "depth": "extract",
+      "access": "indexed extract"
+    },
+    "npi-1124061528": {
+      "url": "https://www.uhc.com/communityplan/alphadog/UHMO27HP0436432_003#page=133",
+      "page": "Public NPI identity for 1124061528",
+      "date": "2026-12-23",
+      "quote": "Stevermer, James J, MD",
+      "depth": "extract",
+      "access": "indexed extract"
+    },
+    "npi-1609824846": {
+      "url": "https://npiprofile.com/npi/1609824846",
+      "page": "Public NPI identity for 1609824846",
+      "date": "2026-12-23",
+      "quote": "JOEL TSEVAT M.D.",
+      "depth": "extract",
+      "access": "indexed extract"
+    },
+    "npi-1235174939": {
+      "url": "https://es.uhc.com/communityplan/communityplan/assets/plandocuments/2025/providerdirectories/en/2025-IN-Hamilton-H2001-067-000-PD-EN.pdf#page=127",
+      "page": "Public NPI identity for 1235174939",
+      "date": "2026-12-23",
+      "quote": "Wiehe, Sarah E, MD",
+      "depth": "extract",
+      "access": "indexed extract"
     }
   },
   "checks": {
@@ -439,7 +551,14 @@
         "chair"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "registerSearch": {
+        "status": "not searched",
+        "refs": [
+          "cms-research",
+          "roster-nicholson"
+        ]
+      }
     },
     {
       "name": "Michael Silverstein",
@@ -453,7 +572,14 @@
         "roster-nicholson"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "registerSearch": {
+        "status": "not searched",
+        "refs": [
+          "cms-research",
+          "roster-nicholson"
+        ]
+      }
     },
     {
       "name": "John B. Wong",
@@ -467,7 +593,16 @@
         "roster-nicholson"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "registerSearch": {
+        "status": "searched",
+        "npi": "1891887725",
+        "refs": [
+          "cms-research",
+          "npi-1891887725",
+          "roster-nicholson"
+        ]
+      }
     },
     {
       "name": "David Chelmow",
@@ -535,6 +670,15 @@
           "chelmow-acog-authors",
           "acog-screening-2021"
         ]
+      },
+      "registerSearch": {
+        "status": "searched",
+        "npi": "1922192590",
+        "refs": [
+          "cms-research",
+          "npi-1922192590",
+          "roster-nicholson"
+        ]
       }
     },
     {
@@ -549,7 +693,16 @@
         "roster-nicholson"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "registerSearch": {
+        "status": "searched",
+        "npi": "1295892149",
+        "refs": [
+          "cms-research",
+          "npi-1295892149",
+          "roster-nicholson"
+        ]
+      }
     },
     {
       "name": "Esa M. Davis",
@@ -563,7 +716,14 @@
         "roster-nicholson"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "registerSearch": {
+        "status": "not searched",
+        "refs": [
+          "cms-research",
+          "roster-nicholson"
+        ]
+      }
     },
     {
       "name": "Carlos Roberto Jaén",
@@ -577,7 +737,16 @@
         "roster-nicholson"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "registerSearch": {
+        "status": "searched",
+        "npi": "1285625772",
+        "refs": [
+          "cms-research",
+          "npi-1285625772",
+          "roster-nicholson"
+        ]
+      }
     },
     {
       "name": "Marie Krousel-Wood",
@@ -591,7 +760,14 @@
         "roster-nicholson"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "registerSearch": {
+        "status": "not searched",
+        "refs": [
+          "cms-research",
+          "roster-nicholson"
+        ]
+      }
     },
     {
       "name": "Sei Lee",
@@ -652,7 +828,16 @@
             "lee-nia-k24-profile"
           ]
         }
-      ]
+      ],
+      "registerSearch": {
+        "status": "searched",
+        "npi": "1477513349",
+        "refs": [
+          "cms-research",
+          "npi-1477513349",
+          "roster-nicholson"
+        ]
+      }
     },
     {
       "name": "Li Li",
@@ -703,7 +888,16 @@
             "cms-1188340607"
           ]
         }
-      ]
+      ],
+      "registerSearch": {
+        "status": "searched",
+        "npi": "1396734216",
+        "refs": [
+          "cms-research",
+          "npi-1396734216",
+          "roster-nicholson"
+        ]
+      }
     },
     {
       "name": "Carol M. Mangione",
@@ -717,7 +911,16 @@
         "roster-nicholson"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "registerSearch": {
+        "status": "searched",
+        "npi": "1790704757",
+        "refs": [
+          "cms-research",
+          "npi-1790704757",
+          "roster-nicholson"
+        ]
+      }
     },
     {
       "name": "Gbenga Ogedegbe",
@@ -731,7 +934,14 @@
         "roster-nicholson"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "registerSearch": {
+        "status": "not searched",
+        "refs": [
+          "cms-research",
+          "roster-nicholson"
+        ]
+      }
     },
     {
       "name": "Goutham Rao",
@@ -782,7 +992,16 @@
             "cms-1078127607"
           ]
         }
-      ]
+      ],
+      "registerSearch": {
+        "status": "searched",
+        "npi": "1023086550",
+        "refs": [
+          "cms-research",
+          "npi-1023086550",
+          "roster-nicholson"
+        ]
+      }
     },
     {
       "name": "John M. Ruiz",
@@ -796,7 +1015,15 @@
         "roster-nicholson"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "registerSearch": {
+        "status": "not covered",
+        "refs": [
+          "cms-coverage",
+          "ruiz-role",
+          "roster-nicholson"
+        ]
+      }
     },
     {
       "name": "James Stevermer",
@@ -810,7 +1037,16 @@
         "roster-nicholson"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "registerSearch": {
+        "status": "searched",
+        "npi": "1124061528",
+        "refs": [
+          "cms-research",
+          "npi-1124061528",
+          "roster-nicholson"
+        ]
+      }
     },
     {
       "name": "Joel Tsevat",
@@ -824,7 +1060,16 @@
         "roster-nicholson"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "registerSearch": {
+        "status": "searched",
+        "npi": "1609824846",
+        "refs": [
+          "cms-research",
+          "npi-1609824846",
+          "roster-nicholson"
+        ]
+      }
     },
     {
       "name": "Sandra Millon Underwood",
@@ -838,7 +1083,15 @@
         "roster-nicholson"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "registerSearch": {
+        "status": "not covered",
+        "refs": [
+          "cms-coverage",
+          "underwood-role",
+          "roster-nicholson"
+        ]
+      }
     },
     {
       "name": "Sarah Wiehe",
@@ -852,7 +1105,16 @@
         "roster-nicholson"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "registerSearch": {
+        "status": "searched",
+        "npi": "1235174939",
+        "refs": [
+          "cms-research",
+          "npi-1235174939",
+          "roster-nicholson"
+        ]
+      }
     }
   ],
   "payers": [
@@ -912,6 +1174,10 @@
     {
       "date": "2026-12-23",
       "text": "Checked the maker's identity and the meaning of its recommendation-strength term; this did not repeat the member, payment or study-link checks."
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Matched the stored search's 13 identifiers across the two Task Force statements to public NPI listings and the 18-member osteoporosis roster; checked CMS coverage rules and the two other professional roles. No new payment-register query was run."
     }
   ],
   "recordGaps": [
@@ -1006,6 +1272,29 @@
       ],
       "checks": [
         "currency"
+      ]
+    },
+    {
+      "group": "no public register",
+      "text": "The CMS register does not cover the two listed members in the recorded roles of clinical psychologist and registered nurse.",
+      "refs": [
+        "cms-coverage",
+        "ruiz-role",
+        "underwood-role"
+      ],
+      "checks": [
+        "first"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "The stored search identifiers omit five listed physicians. The search was for 2020–2025 general payments, research and ownership; it cannot establish completeness for any individual reporting window.",
+      "refs": [
+        "cms-research",
+        "roster-nicholson"
+      ],
+      "checks": [
+        "first"
       ]
     }
   ],

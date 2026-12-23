@@ -325,6 +325,7 @@ function roles(rows: MemberTie[]) {
 const sharedUsSearch = "AskRigor checked US records of general payments, research payments and ownership for 13 clinicians named across these two Task Force statements, for 2020–2025.";
 function sharedUsSearchSummary(e: GuidelineEntry) {
   if (!e.slug.startsWith("uspstf-") || !e.gaps.some(g => g.startsWith(sharedUsSearch))) return "";
+  if(e.people.some(p=>p.registerSearch)) return `AskRigor searched for ${e.people.filter(p=>p.registerSearch?.status==="searched").length} of ${e.people.length} members; the register does not cover ${e.people.filter(p=>p.registerSearch?.status==="not covered").length} in their recorded roles; ${e.people.filter(p=>p.registerSearch?.status==="not searched").length} were not searched.`;
   return `AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all ${e.people.length} members listed on this page.`;
 }
 // Access and publication are separate, sourced limits, not implied by a

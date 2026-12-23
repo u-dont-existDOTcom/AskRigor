@@ -1012,7 +1012,7 @@ describe("the words and payment lists readers see", () => {
     const entries = readGuidelines().filter(e => e.slug.startsWith("uspstf-"));
     expect(entries).toHaveLength(2);
     for (const e of entries) {
-      const explanation = `AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all ${e.people.length} members listed on this page.`;
+      const explanation = e.slug.startsWith("uspstf-osteoporosis") ? "AskRigor searched for 11 of 18 members; the register does not cover 2 in their recorded roles; 5 were not searched." : `AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all ${e.people.length} members listed on this page.`;
       for (const page of [renderMarkdown(e), renderGuideline(e, day, false)]) {
         expect(page).toContain(escapeHtml(explanation));
         expect(page.slice(0, page.indexOf(SCALE_TITLE))).toContain(escapeHtml(explanation));
@@ -1825,4 +1825,13 @@ it("records company product evidence separately from unresolved disclosed fee da
     for(const c of tie.companyProductChecks!) expect(c.refs.every(id=>tie.refs.includes(id))).toBe(true);
   }
   expect(derive(e,e.checked).step).toBe(2);
+});
+
+it("reconstructs osteoporosis register scope from stored identifiers, not payment hits",()=>{
+  const e=readGuidelines().find(e=>e.slug.startsWith("uspstf-osteoporosis"))!;
+  expect(e.people.map(p=>p.registerSearch?.status).filter(s=>s==="searched")).toHaveLength(11);
+  expect(e.people.map(p=>p.registerSearch?.status).filter(s=>s==="not covered")).toHaveLength(2);
+  expect(e.people.map(p=>p.registerSearch?.status).filter(s=>s==="not searched")).toHaveLength(5);
+  for(const p of e.people.filter(p=>p.registerSearch?.status==="searched")) expect(e.sources["cms-research"]!.url).toContain(p.registerSearch!.npi);
+  expect(readerChecked(e).some(l=>l.text.includes("searched for 11 of 18"))).toBe(true);
 });

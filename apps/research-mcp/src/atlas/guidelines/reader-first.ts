@@ -96,8 +96,10 @@ export function readerChecked(e: GuidelineEntry): Line[] {
     const details = [...descriptions].map(([label,n])=>n + " × " + label);
     return line(g.label + ": " + list(details) + ".", g.refs);
   });
+  const register=e.people.filter(p=>p.registerSearch);
+  const registerLine=register.length?line("CMS Open Payments: searched for "+register.filter(p=>p.registerSearch?.status==="searched").length+" of "+e.people.length+" listed members; the register does not cover "+register.filter(p=>p.registerSearch?.status==="not covered").length+" in their recorded roles; "+register.filter(p=>p.registerSearch?.status==="not searched").length+" were not searched.",register.flatMap(p=>p.registerSearch!.refs)):undefined;
   const forms = e.people.filter(p=>p.declarationRead==="yes").length;
-  return [line(`${forms} of ${count(e.people.length,"listed individual declaration")} ${e.people.length===1?"was":"were"} read in full.`,e.people.filter(p=>p.declarationRead==="yes").flatMap(p=>p.refs)), ...groups,
+  return [line(`${forms} of ${count(e.people.length,"listed individual declaration")} ${e.people.length===1?"was":"were"} read in full.`,e.people.filter(p=>p.declarationRead==="yes").flatMap(p=>p.refs)), ...groups,...(registerLine?[registerLine]:[]),
     line("AskRigor did not judge whether the advice is right or whether you should follow it.")];
 }
 
