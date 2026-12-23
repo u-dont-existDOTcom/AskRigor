@@ -1458,7 +1458,7 @@ function stepSink(addStep: (kind: NextStepKind, ...steps: RuleInput[]) => void, 
 // the user gets, so it cannot hold one back; the answer says itself that the check has not passed, and why, from the
 // kinds of step still open.
 export const UNCHECKED_LINE_START = "AskRigor's final check has not passed";
-const CHECK_LINE = "Checked with AskRigor's final check.";
+const CHECK_LINE = "AskRigor checked a draft of this answer.";
 /**
  * Owner answer 310a: what a passing check line adds when the caller made the AI readings, so the person reading the
  * answer knows which part ran where.
@@ -1468,7 +1468,7 @@ export const CALLER_READINGS_CHECK_LINE = " Its rule checks ran on AskRigor's se
 /** The second reading's reason on a call that leaves the AI readings to its caller. */
 export const SECOND_READING_LEFT_TO_CALLER = "left_to_caller";
 // Owner answer 205a: the answer states only the limits that matter for the person, so the line points to none.
-const LIMITED_CHECK_LINE = "Checked with AskRigor's final check, with the limits it found.";
+const LIMITED_CHECK_LINE = "AskRigor checked a draft of this answer, with the limits it found.";
 const UNCHECKED_ANSWER_KINDS: ReadonlySet<NextStepKind> =
   new Set(["declaration", "answer_draft", "carried_state", "second_reading", "tool_list"]);
 
@@ -5696,9 +5696,11 @@ export function finalizeResearch(
     } })
   };
   output.round = { number: checkRound.round, limit: CHECK_ROUND_LIMIT };
-  if (status === "ready") output.check_line = CHECK_LINE + (callerReads ? CALLER_READINGS_CHECK_LINE : "");
-  else if (status === "ready_with_limits") {
-    output.check_line = LIMITED_CHECK_LINE + (callerReads ? CALLER_READINGS_CHECK_LINE : "");
+  if (passed) {
+    if (draft !== undefined) {
+      output.check_line = (status === "ready" ? CHECK_LINE : LIMITED_CHECK_LINE) +
+        (callerReads ? CALLER_READINGS_CHECK_LINE : "");
+    }
   } else if (checkRound === undefined) output.unchecked_line = uncheckedLine(stepKinds);
   else {
     // A stopped check's research the next turn can do is unfinished; the research it could not do kept failing.

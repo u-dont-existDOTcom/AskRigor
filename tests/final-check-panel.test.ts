@@ -353,11 +353,16 @@ describe.each(["/mcp", "/mcp/claude"] as const)("final check panel on %s", (mcpS
       });
       expect(verifyCarriedState(output.carry_forward!, { secret: SECRET })).toEqual({ ok: true, state: output.carried });
       expect(result.structuredContent).toMatchObject({
-        status: "ready_with_limits", check_line: "Checked with AskRigor's final check, with the limits it found.",
+        status: "ready_with_limits", check_line: "AskRigor checked a draft of this answer, with the limits it found.",
         checked_answer: input.answer_draft,
         next_steps: [], limits: [communitySkipCaveat(input.not_relevant_reason!)], sources: { validated: ["10.1000/depth"], lead_only: [] },
       });
       expect(builtContent(result)).toEqual([{ type: "text", text: expect.stringContaining("Research finalization: ready_with_limits; 0 next step(s), 1 limit(s) to state;") }]);
+      expect(builtContent(result)[0]).toMatchObject({ text: expect.stringContaining(
+        "End the answer with this line, as written (in the answer's language when the answer is not in English): " +
+        "AskRigor checked a draft of this answer, with the limits it found.") });
+      expect(render(result.structuredContent).children[0]!.textContent).toBe(
+        "\u2713 AskRigor checked a draft of this answer, with 1 limit below. The answer in the chat may be worded differently.");
       // The panel draws from the structured result; nothing is sent only for it.
       expect(result._meta).toBeUndefined();
     } finally { await client.close(); await server.close(); }
@@ -387,12 +392,16 @@ describe("the exact checked answer (owner answer 187)", () => {
     expect(blank).toMatchObject({ status: "not_ready", answer_checked: false });
     let open = finalizeResearch(fixture({ receipts: [] }), { secret: SECRET });
     expect(open.status).toBe("not_ready");
-    for (const result of [missing, unavailable, invalid, blank, open]) expect(result).not.toHaveProperty("checked_answer");
+    for (const result of [missing, unavailable, invalid, blank, open]) {
+      expect(result).not.toHaveProperty("checked_answer");
+      expect(result).not.toHaveProperty("check_line");
+    }
     for (let round = 2; round <= 3; round += 1) {
       open = finalizeResearch(fixture({ receipts: [], round_token: open.round_token }), { secret: SECRET });
     }
     expect(open.status).toBe("stopped");
     expect(open).not.toHaveProperty("checked_answer");
+    expect(open).not.toHaveProperty("check_line");
   });
 });
 
@@ -964,6 +973,28 @@ describe("evidence explorer switch and text fallback", () => {
     return { ...result, content: [{ ...first, text: lines.join("\n") }, ...result.content.slice(1)] };
   }
 
+  // Owner approval 23 Dec: adjust only the base result's old closing instruction and check_line field, including
+  // the text-only transport's exact JSON copy. Do not rewrite the submitted draft or any saved evaluation record.
+  function withCheckedDraftWording(result: CallToolResult): CallToolResult {
+    const check = result.structuredContent;
+    const oldLine = check?.check_line;
+    if (typeof oldLine !== "string") return result;
+    const oldStart = check?.status === "ready" ? "Checked with AskRigor's final check."
+      : check?.status === "ready_with_limits" ? "Checked with AskRigor's final check, with the limits it found." : undefined;
+    if (oldStart === undefined || !oldLine.startsWith(oldStart)) return result;
+    const newStart = check?.status === "ready" ? "AskRigor checked a draft of this answer."
+      : "AskRigor checked a draft of this answer, with the limits it found.";
+    const line = newStart + oldLine.slice(oldStart.length);
+    const structured = { ...check, check_line: line };
+    const instruction = "End the answer with this line, as written (in the answer's language when the answer is not in English): ";
+    return { ...result, structuredContent: structured, content: result.content.map((block) => {
+      if (block.type !== "text") return block;
+      if (block.text === JSON.stringify(check)) return { ...block, text: JSON.stringify(structured) };
+      return { ...block, text: block.text.split("\n").map((text) => text === instruction + oldLine
+        ? instruction + line : text).join("\n") };
+    }) };
+  }
+
   function withoutPanel(result: CallToolResult, field = "evidence_explorer"): CallToolResult {
     const { [field]: _panel, ...check } = result.structuredContent ?? {};
     const structuredText = JSON.stringify(result.structuredContent);
@@ -1088,7 +1119,7 @@ describe("evidence explorer switch and text fallback", () => {
       baseline.fullText.mockClear();
       baseline.abstract.mockClear();
       const result = await baseline.finish(call, "dev");
-      const base = { result: withCheckFitGuidance(result), judge: baseline.judge.mock.calls, fullText: baseline.fullText.mock.calls,
+      const base = { result: withCheckedDraftWording(withCheckFitGuidance(result)), judge: baseline.judge.mock.calls, fullText: baseline.fullText.mock.calls,
         abstract: baseline.abstract.mock.calls };
       const first = off!.result.content[0];
       expect(first?.type === "text" ? first.text.split("\n") : []).toEqual(
@@ -1448,7 +1479,7 @@ describe("rendered final check result", () => {
     const notes = ["A source type was dropped.", "<script>A field was unknown.</script>"];
     const root = render({ status: "ready", notes });
     expect(root.children.map(({ tagName }) => tagName)).toEqual(["p", "details", "details"]);
-    expect(root.children[0]!.textContent).toBe("\u2713 Checked by AskRigor's final check.");
+    expect(root.children[0]!.textContent).toBe("AskRigor's final check result does not include a checked draft.");
     expect(fold(root, "Notes for the AI").textContent).toBe(`Notes for the AI (2)${notes.join("")}`);
     expect(fold(root, "Notes for the AI").all("li").map(({ textContent }) => textContent)).toEqual(notes);
     expect(root.all("script")).toEqual([]);
@@ -1475,10 +1506,10 @@ describe("rendered final check result", () => {
   });
 
   it.each([
-    [{ status: "ready" }, "\u2713 Checked by AskRigor's final check.", "What AskRigor checked"],
-    [{ status: "ready_with_limits", limits: ["a", "b", "c"] }, "\u2713 Checked by AskRigor's final check, with 3 limits below.",
+    [{ status: "ready" }, "AskRigor's final check result does not include a checked draft.", "What AskRigor checked"],
+    [{ status: "ready_with_limits", limits: ["a", "b", "c"] }, "AskRigor's final check result does not include a checked draft.",
       "What AskRigor checked, and this answer's 3 limits"],
-    [{ status: "ready_with_limits", limits: ["a"] }, "\u2713 Checked by AskRigor's final check, with 1 limit below.",
+    [{ status: "ready_with_limits", limits: ["a"] }, "AskRigor's final check result does not include a checked draft.",
       "What AskRigor checked, and this answer's 1 limit"],
     [{ status: "not_ready", next_steps: ["a", "b", "c"] }, "AskRigor's final check asked for more work on this draft.", undefined],
     [{ status: "receipts_unavailable" }, "AskRigor's final check could not run here.", undefined],
@@ -1495,6 +1526,24 @@ describe("rendered final check result", () => {
       ...(result?.status === "ready_with_limits" ? [["ul", result.limits.join("")]] : []),
     ]);
   });
+
+  it.each([
+    ["ready", [], "\u2713 AskRigor checked a draft of this answer. The answer in the chat may be worded differently."],
+    ["ready_with_limits", ["a"], "\u2713 AskRigor checked a draft of this answer, with 1 limit below. The answer in the chat may be worded differently."],
+    ["ready_with_limits", ["a", "b", "c"], "\u2713 AskRigor checked a draft of this answer, with 3 limits below. The answer in the chat may be worded differently."],
+  ])("names a checked draft only on a passing result with text: %s %j", (status, limits, line) => {
+    expect(render({ status, limits, checked_answer: "Exact draft." }).children[0]!.textContent).toBe(line);
+    for (const checked_answer of [undefined, null, "", " \n", 7, ["text"], { text: "text" }]) {
+      expect(render({ status, limits, checked_answer }).children[0]!.textContent)
+        .toBe("AskRigor's final check result does not include a checked draft.");
+    }
+  });
+
+  it.each(["not_ready", "stopped", "receipts_unavailable", "unknown"])(
+    "does not claim a passed draft check for %s even if draft text is present", (status) => {
+      const root = render({ status, checked_answer: "A draft that did not pass." });
+      expect(root.children[0]!.textContent).not.toContain("AskRigor checked a draft");
+    });
 
   // Owner answer 217b (2 Nov): "people can unfold if they want to see how the answer is different (and it should briefly
   // explain why it's different)". The panel never repeats the checked answer.
@@ -1617,7 +1666,7 @@ describe("rendered final check result", () => {
       next_steps: ["A step for the model."], sources: { validated: ["10.1000/one"], lead_only: ["PMID 42"] },
       community: { communities_searched: ["Community"] }, findings_card: { status: "checked", problems: [] },
     });
-    expect(root.textContent).toBe("\u2713 Checked by AskRigor's final check, with 2 limits below." +
+    expect(root.textContent).toBe("AskRigor's final check result does not include a checked draft." +
       "What AskRigor checked, and this answer's 2 limits" + FINAL_CHECK_PANEL_SCOPE + COUNTS(1, 1, 1) + "onetwo");
     expect(root.all("script")).toEqual([]);
   });
@@ -1628,7 +1677,7 @@ describe("rendered final check result", () => {
     render({ status: "stopped", stopped: { could_not: [{ step: "an earlier step" }] } }, doc);
     render({ status: "ready" }, doc);
     expect(doc.root.children.map(({ tagName }) => tagName)).toEqual(["p", "details"]);
-    expect(doc.root.children[0]!.textContent).toBe("\u2713 Checked by AskRigor's final check.");
+    expect(doc.root.children[0]!.textContent).toBe("AskRigor's final check result does not include a checked draft.");
     for (const earlier of ["an earlier draft", "an earlier note", "an earlier step"]) {
       expect(doc.root.textContent).not.toContain(earlier);
     }
@@ -1646,7 +1695,7 @@ describe("rendered final check result", () => {
     await runInNewContext(FINAL_CHECK_PANEL_RENDER_SOURCE + FINAL_CHECK_PANEL_BOOTSTRAP_SOURCE, { document: doc, App: TestApp });
     expect(doc.root.textContent).toBe("Waiting for AskRigor's final check");
     app!.ontoolresult!({ structuredContent: { status: "ready" }, content: [{ type: "text", text: "Ignored prose" }] });
-    expect(doc.root.children[0]!.textContent).toBe("\u2713 Checked by AskRigor's final check.");
+    expect(doc.root.children[0]!.textContent).toBe("AskRigor's final check result does not include a checked draft.");
     expect(doc.root.textContent).not.toContain("Ignored prose");
   });
 

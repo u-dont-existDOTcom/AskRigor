@@ -122,8 +122,12 @@ repeats three or more verbatim
 (whitespace and straight/curly quotes normalized), and asks the AI to add any omitted limit that matters and check
 the draft again. Under a check that has not passed, the panel shows no limits, so each
 stays a `Limit to include in your own words` line and the answer states them all. Their absence, translation or
-rewording in the draft does not create a step either way. A passing check's line with limits reads "Checked with
-AskRigor's final check, with the limits it found.", since the answer may state only some of them.
+rewording in the draft does not create a step either way. After a pass with a draft the answer's closing line is
+"AskRigor checked a draft of this answer." or "AskRigor checked a draft of this answer, with the limits it found.".
+The panel's verdict is "✓ AskRigor checked a draft of this answer." or "✓ AskRigor checked a draft of this answer,
+with N limits below." In both cases the panel adds "The answer in the chat may be worded differently." Only a
+passing result with a draft gets that verdict and closing line; a result with no checked draft to display makes no
+claim about the chat answer. The caller-readings sentence still follows the closing line when applicable.
 
 Under every check status, `caveats` holds only sentences the answer shows as written: the mobile notice, the
 findings save offer, the correction-report question (owner question 78) and the community-skip sentence (owner

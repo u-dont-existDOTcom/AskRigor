@@ -357,7 +357,7 @@ describe("the panel", () => {
     const sentence = "AskRigor read 1 study in full and checked its methods, and 1 more only as an abstract.";
     expect(passed.reading_summary?.sentence).toBe(sentence);
     expect(render(passed).children.slice(0, 2).map(({ tagName, textContent }) => [tagName, textContent]))
-      .toEqual([["p", expect.stringContaining("Checked by AskRigor's final check")], ["p", sentence]]);
+      .toEqual([["p", expect.stringContaining("AskRigor checked a draft of this answer")], ["p", sentence]]);
     const blocked = check({ receipts: [AUDIT, COHORT_RECORD], later_inputs: {} });
     expect(blocked.status).toBe("not_ready");
     expect(render(blocked).children[1]?.textContent).toBe(sentence);

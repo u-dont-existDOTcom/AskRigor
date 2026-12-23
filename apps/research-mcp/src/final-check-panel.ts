@@ -179,9 +179,12 @@ function renderFinalCheck(doc, structuredContent) {
   root.replaceChildren();
   const limits = Array.isArray(result.limits) ? result.limits.length : 0;
   let line = "AskRigor's final check could not run here.";
-  if (result.status === "ready") line = "\u2713 Checked by AskRigor's final check.";
-  if (result.status === "ready_with_limits") {
-    line = "\u2713 Checked by AskRigor's final check, with " + limits + (limits === 1 ? " limit below." : " limits below.");
+  const hasCheckedDraft = typeof result.checked_answer === "string" && result.checked_answer.trim() !== "";
+  if (result.status === "ready" || result.status === "ready_with_limits") {
+    line = !hasCheckedDraft ? "AskRigor's final check result does not include a checked draft."
+      : "\u2713 AskRigor checked a draft of this answer" +
+        (result.status === "ready" ? "." : ", with " + limits + (limits === 1 ? " limit below." : " limits below.")) +
+        " The answer in the chat may be worded differently.";
   }
   if (result.status === "not_ready") line = "AskRigor's final check asked for more work on this draft.";
   if (result.status === "stopped") {
