@@ -86,8 +86,14 @@ export function readerAssumptionNames(e:GuidelineEntry,v:ReaderView) {
 }
 export function readerDecidingFact(e:GuidelineEntry,v:ReaderView):Line {
   const fact=readerDecidingFactBase(e,v), assumptions=readerAssumptionNames(e,v);
-  const unknownParticipation=stepLinks(e,v.step).counted.some(({p})=>p.leftDiscussion!=="no"&&!(p.decided==="yes"&&p.leftDecision==="no")&&countedInDecision(p));
-  return assumptions.length?line(fact.text.replace(/\.$/u,"")+"; under assumptions ("+list(assumptions)+(unknownParticipation?"; decision participation also assumed":"")+").",fact.refs):fact;
+  const setting=stepLinks(e,v.step), counts=readerMemberCounts(e,v.step,setting);
+  const shown=setting.payers.length&&v.step===1?[]:setting.counted.length?
+    counts[v.step===1||v.step===2?"direct":v.step===3?"indirect":"qualifying"].listed.members:
+    v.result==="Link found, not placed"?counts.recorded.listed.members:[];
+  const other=memberCount("members with other recorded links",e.people,p=>!shown.includes(p)&&p.ties.some(t=>!isEarlierStance(t)));
+  const unknownParticipation=setting.counted.some(({p})=>p.leftDiscussion!=="no"&&!(p.decided==="yes"&&p.leftDecision==="no")&&countedInDecision(p));
+  const withAssumptions=assumptions.length?fact.text.replace(/\.$/u,"")+"; under assumptions ("+list(assumptions)+(unknownParticipation?"; decision participation also assumed":"") +").":fact.text;
+  return line(withAssumptions+(other.numerator?" "+count(other.numerator,"other member")+(other.numerator===1?" has":" have")+" recorded links.":""),[...fact.refs,...other.members.flatMap(p=>p.ties.filter(t=>!isEarlierStance(t)).flatMap(t=>t.refs))]);
 }
 function readerDecidingFactBase(e: GuidelineEntry,v:ReaderView): Line {
   const setting=stepLinks(e,v.step), counts=readerMemberCounts(e,v.step,setting);
