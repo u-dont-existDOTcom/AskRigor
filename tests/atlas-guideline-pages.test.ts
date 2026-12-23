@@ -11,7 +11,7 @@ import { escapeHtml } from "../apps/research-mcp/src/atlas/pages.js";
 import { createAtlasPagesHandler, type CreateAtlasPagesHandlerOptions } from "../apps/research-mcp/src/atlas/pages-http.js";
 import { lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { runGuidelineReportsAdmin } from "../apps/research-mcp/src/atlas/person-claims-admin.js";
-import { readerSummary, readerRecommendation, readerReadGroups, readerChecked, readerFacts, readerTally, readerGaps, readerMeaning, readerMoves, futureLevels, openStepSentence, readerChecks, readerLinkReasons } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
+import { readerSummary, readerRecommendation, readerReadGroups, readerChecked, readerFacts, readerTally, participationFacts, readerGaps, readerMeaning, readerMoves, futureLevels, openStepSentence, readerChecks, readerLinkReasons } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
 import { previewDir, renderMarkdown, renderPreviews } from "../scripts/render-guideline-entries.mts";
 
 import { atStep, day, fixture, guidelineRequest, payment, paymentsFixture, type PageRequest } from "./fixtures/atlas-guideline.js";
@@ -1859,5 +1859,13 @@ it("partitions the roster into disjoint member rows and displays each link only 
     expect(rows.every(r=>r.rows.length===1&&r.fields!.length>=4)).toBe(true);
     for(const p of e.people) for(const t of p.ties.filter(t=>t.kind!=="earlier stance"))
       expect(rows.filter(r=>r.rows[0]!.p===p&&r.rows[0]!.t===t)).toHaveLength(1);
+  }
+});
+
+it("B1: participation states the size and identity of its group for every entry",()=>{
+  for(const e of readGuidelines()){
+    const groups=[e.people,readerTally(e).declared,readerTally(e).outside];
+    for(const group of groups) for(const row of participationFacts(group,"listed member"))
+      expect(row.text).toContain(group.length+" listed member");
   }
 });

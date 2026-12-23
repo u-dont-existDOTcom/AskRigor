@@ -25,18 +25,25 @@ const linkKind = (t: Tie) => t.readerKind ?? (t.kind === "personal" ? "personal 
 const linkSubject = (t: Tie) => t.kind === "study" ? "" : t.inField === "yes" ? " about this advice" :
   t.inField === "no" ? " about a different subject" : " whose relation to this advice was not established";
 const titlesFor = (rows: LinkRow[]) => list(rows.map(({t}) => linkKind(t) + linkSubject(t)));
+export function participationFacts(ps: Member[], group: string): Line[] {
+  if (!ps.length) return [];
+  const discussed=ps.filter(p=>p.leftDiscussion==="no").length;
+  const withdrawn=ps.filter(p=>p.leftDiscussion==="yes").length;
+  const decided=ps.filter(p=>p.decided==="yes"&&p.leftDecision==="no").length;
+  const excluded=ps.filter(p=>p.leftDecision==="yes").length;
+  const scope=count(ps.length,group,group.replace("member","members"));
+  const refs=ps.flatMap(p=>p.refs);
+  return [
+    line("Discussion among the "+scope+": "+discussed+" recorded as participating.",refs),
+    ...(withdrawn?[line("Discussion among the "+scope+": "+withdrawn+" recorded as staying out.",refs)]:[]),
+    ...(discussed+withdrawn<ps.length?[line("Discussion among the "+scope+": the record does not identify participation for "+(ps.length-discussed-withdrawn)+".",refs)]:[]),
+    line("Decision among the "+scope+": "+decided+" individually recorded as deciding.",refs),
+    ...(excluded?[line("Decision among the "+scope+": "+excluded+" recorded as staying out.",refs)]:[]),
+    ...(decided+excluded<ps.length?[line("Decision among the "+scope+": who voted is not recorded for "+(ps.length-decided-excluded)+".",refs)]:[]),
+  ];
+}
 function participationSummary(ps: Member[]) {
-  if (!ps.length) return "the record identifies no member in this group";
-  const discussed = ps.filter(p => p.leftDiscussion === "no").length;
-  const decided = ps.filter(p => p.decided === "yes" && p.leftDecision === "no").length;
-  const out = ps.filter(p => p.leftDiscussion === "yes" && p.leftDecision === "yes").length;
-  const result = [
-    discussed ? count(discussed, "member") + " took part in discussion" : "",
-    decided ? count(decided, "member") + " took part in the decision" : "",
-    out ? count(out, "member") + " stayed out of both" : "",
-    ps.some(p => p.leftDiscussion === "unknown" || p.leftDecision === "unknown") ? "individual participation was not fully established" : "",
-  ].filter(Boolean);
-  return result.length ? result.join("; ") : "the records do not establish individual participation";
+  return participationFacts(ps,"member with links").map(l=>l.text).join(" ");
 }
 export { gapOwner };
 export function readerSummary(e: GuidelineEntry, v: ReaderView): [Line, Line] {
