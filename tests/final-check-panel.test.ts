@@ -427,6 +427,10 @@ describe("the exact checked answer (owner answer 187)", () => {
     const invalid = finalizeResearch({ answer_draft: "private draft" }, { secret: SECRET });
     const blank = finalizeResearch(fixture({ answer_draft: " \t\r\n " }), { secret: SECRET });
     expect(blank).toMatchObject({ status: "not_ready", answer_checked: false });
+    const blankPanel = render(blank);
+    expect(blankPanel.textContent).not.toContain("AskRigor checked a draft of this answer");
+    expect(blankPanel.textContent).not.toContain("The draft AskRigor checked, word for word");
+    expect(blankPanel.all("pre")).toEqual([]);
     let open = finalizeResearch(fixture({ receipts: [] }), { secret: SECRET });
     expect(open.status).toBe("not_ready");
     for (const result of [missing, unavailable, invalid, blank, open]) {
@@ -1233,6 +1237,22 @@ describe("evidence explorer switch and text fallback", () => {
       round_token: firstOutput.round_token, receipts: [firstOutput.finalization_receipt!] }, "dev", true);
     expect(unrelated.structuredContent).toMatchObject({ panel_answer: { state: "unchecked", earlier_panel: false } });
     expect((unrelated.content[0] as { text: string }).text).toContain(POSSIBLE_EARLIER_PANEL_WARNING);
+  });
+
+  it.each([undefined, " \t\r\n "])("rejects a missing or whitespace-only draft (%j) on the tool wire", async (draft) => {
+    const { finish } = await connector("/mcp");
+    const result = await finish(fixture({ answer_draft: draft }), "dev");
+    const checked = result.structuredContent as FinalizeResearchOutput;
+    const summary = (result.content[0] as { text: string }).text;
+    expect(checked).toMatchObject({ status: "not_ready", answer_checked: false, next_step_kinds: ["input_invalid"] });
+    expect(checked.next_steps[0]).toContain("The final check needs usable answer_draft");
+    expect(checked).not.toHaveProperty("checked_answer");
+    expect(checked).not.toHaveProperty("check_line");
+    expect(summary).toContain("AskRigor's final check has not passed: the check could not run.");
+    expect(summary).not.toContain("AskRigor checked a draft of this answer");
+    const panel = render(checked);
+    expect(panel.textContent).not.toContain("AskRigor checked a draft of this answer");
+    expect(panel.all("pre")).toEqual([]);
   });
 
   it.each(["/mcp", "/mcp/claude", "/mcp/gemini"] satisfies McpSurface[])("scopes the runtime data to the owner on %s", async (surface) => {
