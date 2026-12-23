@@ -526,7 +526,7 @@
       ]
     }
   },
-  "period": "WHO’s form asks about payments and research-group support in the past four years and public statements in the past three. The methods say forms were requested at invitation and signed before participation; WHO consulted on membership in May 2023 and the first meeting was that month. A 2015 payment could fall within four years only on a form signed from that payment date through its fourth anniversary in 2019, not a 2023 form. Individual signing dates were not found.",
+  "period": "WHO’s form asks about payments and research-group support in the past four years and public statements in the past three. The methods say forms were requested at invitation and signed before participation; WHO consulted on membership in May 2023 and the first meeting was that month. Individual signing dates were not found.",
   "periodRefs": ["declaration-window", "period-invitation", "period-meetings", "period-consultation"],
   "coverage": {
     "roster": {
@@ -990,7 +990,11 @@
               "solomon"
             ]
           },
-          "missingDate": "form date"
+          "missingDate": "form date",
+          "readerReportingNote": {
+            "text": "The declaration gives years, so unlike the same member’s undated workplace funding, the missing-date rule does not apply. The form asks about four years; its signing date and the payment months are unpublished, so the records do not establish whether 2019 falls within those years. Separately, the link’s relation to Gram stain advice is not established.",
+            "refs": ["solomon", "institution", "declaration-window", "period-invitation", "period-meetings"]
+          }
         },
         {
           "kind": "employer",
@@ -1035,7 +1039,11 @@
             "undated": false,
             "window": "unknown"
           },
-          "readerDescription": "Ebola vaccine programme advice."
+          "readerDescription": "Ebola vaccine programme advice.",
+          "readerReportingNote": {
+            "text": "Four years back from a form signed for the guideline group formed in 2023 cannot reach 2015.",
+            "refs": ["vaccine-advice", "declaration-window", "period-invitation", "period-consultation"]
+          }
         }
       ],
       "declarationRead": "no"

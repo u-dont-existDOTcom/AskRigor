@@ -68,6 +68,7 @@ const interest = z.object({
   payer: text, purpose: text,
   // Short plain description of a link for the reader overview, supported by its existing refs.
   readerDescription: text.optional(), readerKind: text.optional(),
+  readerReportingNote: z.object({text,refs:cited}).optional(),
   relatedProductCompanies: z.array(text).optional(),
   namedCompanies: z.array(text).optional(),
   // A researcher identifies actual organization names and whether the record leaves additional payers unnamed.
@@ -220,6 +221,7 @@ export const guidelineSchema = z.object({
         if (!kind) problem("Member link source needs a record classification: " + id);
         if (kind === "outside" && !matched.has(id)) problem("External member record needs a cited identity match beyond the name: " + id);
       }
+      if (tie.readerReportingNote) verify(tie.readerReportingNote.refs,true,true);
       if (tie.kindUnestablished) {
         verify(tie.kindUnestablished.readRefs, true, true);
         verify(tie.kindUnestablished.settlingRecord.refs);

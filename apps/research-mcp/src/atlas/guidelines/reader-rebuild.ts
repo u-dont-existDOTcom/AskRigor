@@ -165,6 +165,9 @@ function kindWords(t:Tie,level:string) {
   if(t.kind==="practice")return "income from providing the treatment";
   return "other recorded work or relationships";
 }
+function reportingNote(t:Tie):Line[] {
+  return t.readerReportingNote?[readerLine(t.readerReportingNote.text,t.readerReportingNote.refs)]:[];
+}
 function kindUncertainty(t:Tie):Line[] {
   const fact=t.kindUnestablished;
   if(!fact)return [];
@@ -179,7 +182,7 @@ export function readerLinkNotes(e:GuidelineEntry,v:ReaderView,rows:EvidenceRow[]
   return rows.flatMap(r=>{
     const counted=records.filter(record=>sameRecord(r,record));
     const undated=counted.some(m=>m.undated),vague=counted.some(m=>m.vague);
-    const kindNotes=kindUncertainty(r.t);
+    const kindNotes=[...kindUncertainty(r.t),...reportingNote(r.t)];
     if(!undated&&!vague)return kindNotes;
     const {t}=r;
     const mark=readerList(linkMarks({undated,vague}));
@@ -190,7 +193,7 @@ export function readerLinkNotes(e:GuidelineEntry,v:ReaderView,rows:EvidenceRow[]
   });
 }
 function compactLinkNotes(e:GuidelineEntry,v:ReaderView,rows:EvidenceRow[]) {
-  if(rows.some(r=>r.t.kindUnestablished))return readerLinkNotes(e,v,rows);
+  if(rows.some(r=>r.t.kindUnestablished||r.t.readerReportingNote))return readerLinkNotes(e,v,rows);
   const notes=readerLinkNotes(e,v,rows);
   // Marks with distinct sources/window/ownership facts remain distinct. For
   // multi-link groups of the same kind, the exact count accompanies the mark.
@@ -257,7 +260,7 @@ export function firstReporting(e:GuidelineEntry,v:ReaderView):Line[] {
   const rules:Line[]=[];
   const roster=e.coverage.roster.refs;
   if(v.stepCounted.some(r=>r.undated)||v.industryCounted.some(r=>r.undated))
-    rules.push(readerLine("AskRigor counts a link declared without dates within the years members had to report unless the records rule that out. Dated outside records need evidence of overlap with those years.",[...v.stepCounted.flatMap(r=>r.refs),...v.industryCounted.flatMap(r=>r.refs)]));
+    rules.push(readerLine("AskRigor counts a link declared without dates within the years members had to report unless the records rule that out. Dated links need evidence of overlap with those years.",[...v.stepCounted.flatMap(r=>r.refs),...v.industryCounted.flatMap(r=>r.refs)]));
   if(selected.some(p=>countedInDecision(p)&&!(p.decided==="yes"&&p.leftDecision==="no")&&(v.step===1||p.leftDiscussion!=="no")))
     rules.push(readerLine("A listed member with decision participation unknown counts as able to decide, not as known to have voted.",roster));
   if(selected.some(p=>p.leftDecision==="yes"&&p.leftDiscussion!=="yes"))
@@ -296,7 +299,7 @@ export function firstWho(e:GuidelineEntry,v:ReaderView):Line[] {
     add(p+" of "+e.people.length+" "+(e.coverage.roster.complete?"listed":"identified")+" members "+(p===1?"has a link":"have links")+" AskRigor could not place.",unresolved);
     for(const g of groupsFor(e,v,unresolved)) {
       const l=groupDescription(e,g,undefined,true);
-      out.push(readerLine(l.text+possibleWords(e,v,g.rows),l.refs),...g.rows.flatMap(r=>kindUncertainty(r.t)));
+      out.push(readerLine(l.text+possibleWords(e,v,g.rows),l.refs),...g.rows.flatMap(r=>[...kindUncertainty(r.t),...reportingNote(r.t)]));
     }
   } else if(!selected.payers.length) {
     if(e.people.length)add("For "+(e.people.length===1?"the identified member":"the "+e.people.length+" members checked")+", the records show no direct or indirect link.");
@@ -323,7 +326,7 @@ export function firstWho(e:GuidelineEntry,v:ReaderView):Line[] {
     if(other.some(r=>countedPeople.includes(r.p)))add("Some other links involve the result-setting members.");
     if(grouped.length<=3)for(const [i,g] of grouped.entries()){
       const l=groupDescription(e,g,undefined,true);
-      out.push(readerLine((i===0?"Other recorded links: ":"")+l.text+(g.outcome.level==="unknown"?possibleWords(e,v,g.rows):""),l.refs));
+      out.push(readerLine((i===0?"Other recorded links: ":"")+l.text+(g.outcome.level==="unknown"?possibleWords(e,v,g.rows):""),l.refs),...g.rows.flatMap(r=>reportingNote(r.t)));
     }else{
       const classes=["direct","indirect","unknown","none"] as const;
       const items=classes.flatMap(k=>{
@@ -334,6 +337,7 @@ export function firstWho(e:GuidelineEntry,v:ReaderView):Line[] {
       add("Other recorded links: "+items.join("; ")+".",other);
     }
     out.push(...other.flatMap(r=>kindUncertainty(r.t)));
+    if(grouped.length>3)out.push(...other.flatMap(r=>reportingNote(r.t)));
   } else if(setting.length||unresolved.length)add("No other links are recorded.");
   const checkOnly=all.filter(r=>v.industryCounted.some(m=>sameRecord(r,m))&&!setting.some(x=>x.p===r.p&&x.t===r.t));
   if(checkOnly.length)out.push(readerLine("Other links counted under the first check’s date rule:",refs(checkOnly)),...compactLinkNotes(e,v,checkOnly));

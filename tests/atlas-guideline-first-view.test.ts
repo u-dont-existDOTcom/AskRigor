@@ -304,3 +304,22 @@ it("No step names the absence of an identified panel in the result; other unnumb
     }
   }
 });
+
+it("Dated declared links and undated workplace support retain their different timing treatment",()=>{
+  const e=readGuidelines().find(e=>e.slug==="who-meningitis-gram-stain-2025")!;
+  const p=e.people[23]!, [dated,undated,old]=p.ties;
+  expect(dated!.declarationTiming?.undated).toBe(false);
+  expect(dated!.missingDate).toBe("form date");
+  expect(undated!.declarationTiming?.undated).toBe(true);
+  expect(tieLevel(dated!)).toBe("unknown");
+  expect(tieLevel(undated!)).toBe("indirect");
+  expect(tieLevel(old!)).toBe("none");
+  for(const entry of readGuidelines()){
+    const v=guidelineView(entry,entry.checked);
+    const text=firstWho(entry,v).map(l=>l.text).join(" ");
+    for(const person of entry.people)for(const t of person.ties)if(t.readerReportingNote){
+      expect(text).toContain(t.readerReportingNote.text);
+      expect(readerLinkNotes(entry,v,[{p:person,t}]).map(l=>l.text)).toContain(t.readerReportingNote.text);
+    }
+  }
+});
