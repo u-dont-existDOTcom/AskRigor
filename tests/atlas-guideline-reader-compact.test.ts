@@ -704,3 +704,9 @@ it("round 4 item 15: maker self-descriptions are attributed, not endorsed",()=>{
     expect(e.readerContext?.maker.refs.length).toBeGreaterThan(0);
   }
 });
+
+it("round 4 item 16: the scope reason stands without its folded quotation",()=>{
+  for(const e of readGuidelines())expect(e.checks.scope.reason).not.toMatch(/in the quotation|\[\.\.\.\]|\[…\]/u);
+  const e=readGuidelines().find(e=>e.slug==="bmj-2025-radicular-epidural-injection")!;
+  expect(e.checks.scope.reason).toContain("This entry covers those injections");
+});

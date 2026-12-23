@@ -285,7 +285,7 @@
   "checks": {
     "scope": {
       "status": "Documented",
-      "reason": "The edition names chronic radicular pain (long-lasting pain from a spinal nerve root) and the specific epidural procedure. The […] in the quotation marks where a separate procedure on the dorsal nerve root was left out.",
+      "reason": "The edition identifies chronic radicular pain (long-lasting pain from a spinal nerve root) and epidural injections of a numbing medicine, steroids or both. This entry covers those injections, not the separate procedure on the dorsal nerve root.",
       "refs": [
         "rec",
         "population"
