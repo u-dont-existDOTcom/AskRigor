@@ -1672,7 +1672,7 @@
       "checks": [
         "values"
       ],
-      "short": "unestablished patient preferences"
+      "short": "how the panel obtained patient preferences"
     },
     {
       "group": "maker",
@@ -1696,7 +1696,7 @@
       "checks": [
         "voting"
       ],
-      "short": "unestablished voting and withdrawal record"
+      "short": "identities of voters and members who stepped aside"
     },
     {
       "group": "askrigor",
@@ -1732,7 +1732,7 @@
       "checks": [
         "first"
       ],
-      "short": "two members outside CMS coverage"
+      "short": "two members outside CMS coverage as clinical psychologist and registered nurse"
     },
     {
       "group": "askrigor",

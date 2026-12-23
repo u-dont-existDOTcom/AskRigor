@@ -101,10 +101,10 @@ const LINK_REASONS = {
   notHealth: ["none", "Not counted: payer is not a health company."],
   dateOutside: ["unknown", "Not placed: outside-record overlap with reporting years missing."],
   dateDeclared: ["unknown", "Not placed: reporting-year overlap not established."],
-  dateForm: ["unknown", "Not placed: member’s form date missing; overlap unknown."],
-  dateDecision: ["unknown", "Not placed: decision date missing; overlap unknown."],
+  dateForm: ["unknown", "Not placed: member’s form date missing; reporting-year overlap unknown."],
+  dateDecision: ["unknown", "Not placed: exact decision date missing; reporting-year overlap unknown."],
   dateReporting: ["unknown", "Not placed: reporting years missing; outside-record overlap unknown."],
-  dateLink: ["unknown", "Not placed: exact link date missing; overlap unknown."],
+  dateLink: ["unknown", "Not placed: exact link date missing; reporting-year overlap unknown."],
   healthUnknown: ["unknown", "Not placed: payer’s health-company status not established."],
   noStake: ["indirect", "Indirect: health-company role without a personal stake."],
   otherHealthField: ["indirect", "Indirect: company role in another health field."],
@@ -114,7 +114,7 @@ const LINK_REASONS = {
   studyEvidence: ["direct", "Direct: role running or funding evidence study."],
   studyUnknown: ["unknown", "Not placed: study’s use as evidence not established."],
   studyOther: ["none", "Not counted: study not used as evidence."],
-  personalRelated: ["direct", "Direct: related-product health-company payment."],
+  personalRelated: ["direct", "Direct: personal fee from a related-product company."],
   personalOther: ["indirect", "Indirect: health-company payment, different subject."],
   workplace: ["indirect", "Indirect: workplace support, not personal payment."],
   productUnknown: ["unknown", "Not placed: payer’s related-product status not established."],
@@ -173,9 +173,9 @@ export function linkOutcome(e: GuidelineEntry, p: Member, t: Tie, step: number) 
     : !step ? "no-step" : !participated(p) && !p.chair ? "not-participating" : "other-link";
   const suffix = selected ? "; sets step" : use === "no-step" ? "; no step established" :
     use === "not-participating" ? "; not used: participation absent or unestablished" :
-    use === "other-link" ? "; another link controls" : "";
-  const dateSentence = assumedDate ? "; undated declaration treated as in-period" : "";
-  return {code:[reason,use,timing].join(":"),level,selected,reason,timing,assumedDate,assumedOverlap:countedByVagueness(t),
+    use === "other-link" ? "; does not set step" : "";
+  const dateSentence = assumedDate ? "; undated declaration assumed within reporting years" : "";
+  return {code:[reason,use,timing,money(t)].join(":"),level,selected,reason,timing,assumedDate,assumedOverlap:countedByVagueness(t),
     money:money(t),sentence:base.slice(0,-1)+dateSentence+suffix+"."};
 }
 

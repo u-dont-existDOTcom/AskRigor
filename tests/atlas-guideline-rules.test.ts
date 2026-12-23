@@ -72,7 +72,7 @@ describe("the guideline panel answers and five interests steps", () => {
     const page = renderGuideline(e, day, false);
     expect(page).toContain("The record does not say whether the member took part in the final decision.");
     expect(page).not.toContain(escapeHtml("Counted in the decision for the scale: Yes"));
-    expect(page).toContain("It does not establish who voted.");
+    expect(page).toContain("decision participation unknown");
     Object.assign(e.people[0]!, { leftDecision: "yes", leftDiscussion: "yes" });
     expect(derive(e, day).step).toBe(4);
   });
@@ -277,7 +277,8 @@ describe("guideline pages, report status and pilot switch", () => {
     const first = fixture();
     const second = { ...first, slug: "another-invented-panel", title: "Another invented recommendation" };
     const page = renderGuidelineList([first, second], new URLSearchParams(), day, new Set([second.slug]));
-    const [beforeSecond, afterSecond] = page.split(second.title);
+    const details=page.slice(page.indexOf("How these results are worked out"));
+    const [beforeSecond, afterSecond] = details.split(second.title);
     expect(beforeSecond).toContain(MARK);
     expect(beforeSecond).not.toContain("Someone reported an error on this page");
     expect(afterSecond).toContain("Someone reported an error on this page");
@@ -295,9 +296,8 @@ describe("guideline pages, report status and pilot switch", () => {
       const check = output.indexOf(STATEMENTS.search, lead);
       expect(check).toBeGreaterThan(lead);
       const tie = output.indexOf(payment.purpose);
-      expect(tie).toBeGreaterThan(output.indexOf("What the records show"));
-      expect(tie).toBeLessThan(output.indexOf("What this means"));
-      expect(tie).toBeLessThan(output.indexOf("The full record"));
+      expect(output.indexOf("guideline-link-table")).toBeLessThan(output.indexOf("<summary>More detail</summary>"));
+      expect(tie).toBeGreaterThan(output.indexOf("<summary>More detail</summary>"));
       expect(output).not.toContain("Mark withheld");
     }
   });

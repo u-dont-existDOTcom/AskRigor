@@ -654,7 +654,13 @@
               "antonelli"
             ]
           },
-          "readerDescription": "Consultancy fees from several companies; Medtronic’s GI Genius spots colorectal polyps. The summary does not assign individual fees to particular products."
+          "readerDescription": "Consultancy fees from several companies; Medtronic’s GI Genius spots colorectal polyps. The summary does not assign individual fees to particular products.",
+          "namedCompanies": [
+            "Medtronic",
+            "Olympus",
+            "Cosmo IMD",
+            "Odin Vision"
+          ]
         }
       ],
       "declarationRead": "no",
@@ -776,13 +782,19 @@
               "bisschops"
             ]
           },
-          "readerDescription": "Speaking and consultancy fees; grants were also reported, but the recipient of the grants is not specified. Medtronic sells GI Genius. The summary does not assign individual fees to particular products."
+          "readerDescription": "Speaking and consultancy fees; grants were also reported, but the recipient of the grants is not specified. Medtronic sells GI Genius. The summary does not assign individual fees to particular products.",
+          "namedCompanies": [
+            "Fujifilm",
+            "Pentax",
+            "Medtronic",
+            "Norgine"
+          ]
         },
         {
           "kind": "ownership",
           "payer": "University spinoff concerning AI in endoscopy",
           "purpose": "The member reports involvement in setting up a university spinoff concerning AI in endoscopy. The disclosure does not specify an ownership stake, payment or link to the particular computer-assisted detection products or studies used for this advice.",
-          "readerKind": "involvement in setting up a university company (personal stake not established)",
+          "readerKind": "university company set-up in endoscopy AI (personal stake unknown)",
           "dates": "Reported in 2025; dates not given.",
           "inField": "unknown",
           "inPeriod": "unknown",
@@ -1116,7 +1128,8 @@
               ]
             }
           ],
-          "readerDescription": "Olympus announced ENDO-AID for colon lesion detection in October 2020. Fujifilm announced the CAD EYE polyp detection launch in April 2020. The declaration does not identify dates or the particular products involved. The company’s product is established where noted, but the actual subject of the hospital work, material or collaborations is not identified."
+          "readerDescription": "Olympus announced ENDO-AID for colon lesion detection in October 2020. Fujifilm announced the CAD EYE polyp detection launch in April 2020. The declaration does not identify dates or the particular products involved. The company’s product is established where noted, but the actual subject of the hospital work, material or collaborations is not identified.",
+          "readerKind": "hospital consulting and supplied material"
         }
       ],
       "declarationRead": "no",
@@ -1376,7 +1389,8 @@
               ]
             }
           ],
-          "readerDescription": "Olympus announced ENDO-AID for colon lesion detection in October 2020. Pentax’s September 2020 catalog lists Discovery; its product page describes computer-aided detection. Medtronic announced GI Genius for detection in April 2021. Read the indexed 2020 Pure-Vu instructions, for bowel cleansing, not computer polyp detection. A separate system was not established. Searched the exact company name with endoscopy and polyp detection, including ergogi.com; results did not identify a company product page. The declaration names the company but not the product. Checked the indexed ERBE endoscopy brochure, which describes electrosurgery and polyp removal. A computer polyp-detection system was not established. The declaration does not identify dates or the particular products involved. The company’s product is established where noted, but the actual subject of the hospital work, material or collaborations is not identified."
+          "readerDescription": "Olympus announced ENDO-AID for colon lesion detection in October 2020. Pentax’s September 2020 catalog lists Discovery; its product page describes computer-aided detection. Medtronic announced GI Genius for detection in April 2021. Read the indexed 2020 Pure-Vu instructions, for bowel cleansing, not computer polyp detection. A separate system was not established. Searched the exact company name with endoscopy and polyp detection, including ergogi.com; results did not identify a company product page. The declaration names the company but not the product. Checked the indexed ERBE endoscopy brochure, which describes electrosurgery and polyp removal. A computer polyp-detection system was not established. The declaration does not identify dates or the particular products involved. The company’s product is established where noted, but the actual subject of the hospital work, material or collaborations is not identified.",
+          "readerKind": "reported collaboration"
         }
       ],
       "declarationRead": "no",
@@ -1487,7 +1501,7 @@
       "checks": [
         "interests"
       ],
-      "short": "unidentified leader, voters, funder and fee dates"
+      "short": "leader, voter identities, funder, fee dates and reporting years unknown"
     },
     {
       "group": "askrigor",
@@ -1535,7 +1549,7 @@
       "checks": [
         "voting"
       ],
-      "short": "unestablished voting and withdrawal record"
+      "short": "identities of nonvoters and voters unknown"
     },
     {
       "group": "maker",
@@ -1547,7 +1561,7 @@
       "checks": [
         "funding"
       ],
-      "short": "unestablished funder role"
+      "short": "who funded or controlled the statement"
     },
     {
       "group": "maker",
@@ -1559,7 +1573,7 @@
       "checks": [
         "review"
       ],
-      "short": "unestablished outside review or final agreement"
+      "short": "outside review and handling outside objections"
     },
     {
       "group": "maker",

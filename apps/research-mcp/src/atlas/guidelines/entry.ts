@@ -63,6 +63,7 @@ const interest = z.object({
   // Short plain description of a link for the reader overview, supported by its existing refs.
   readerDescription: text.optional(), readerKind: text.optional(),
   relatedProductCompanies: z.array(text).optional(),
+  namedCompanies: z.array(text).optional(),
   companyProductChecks: z.array(z.object({company:text,status:answer,text,refs:cited})).optional(),
   // Verbatim form language is source-bound, separate from the editorial description.
   declarationQuote: z.object({ text, refs: cited }).optional(), countingNote: note.optional(), dates: text, inField: answer, inPeriod: answer, inThreeYears: answer,

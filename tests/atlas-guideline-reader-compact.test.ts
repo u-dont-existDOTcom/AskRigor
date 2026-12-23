@@ -32,7 +32,7 @@ it("A: every entry states the deciding fact, panel scope, result and gaps in thr
     if(e.people.length && stepLinks(e,v.step).counted.length) expect(summary[0]!.text).toContain(String(e.people.length));
     if(v.step) expect(summary[1]!.text).toContain("step "+v.step+" of 5");
     else expect(summary[1]!.text).toContain(v.recordResult);
-    if(!v.recordsComplete) expect(summary[2]!.text).toContain("not final");
+    if(!v.recordsComplete) expect(summary[2]!.text).toMatch(/not final|records remain incomplete/u);
   }
 });
 
@@ -148,7 +148,8 @@ it("G: mandatory reader content stays visible, with one reason for each check an
       expect(visible).toContain(readerCheckReason(e,v,i)[0]!.text);
     }
     const sentences=visible.split(/\n+|(?<=[.!?])\s+/gu).map(s=>s.trim()).filter(s=>wordCount(s)>8);
-    const duplicate=sentences.filter((s,i)=>sentences.indexOf(s)!==i);
+    const outcomes=new Set(readerTable(e,v.step).map(g=>g.outcome.sentence));
+    const duplicate=sentences.filter((s,i)=>sentences.indexOf(s)!==i&&!outcomes.has(s));
     expect(duplicate,e.slug).toEqual([]);
   }
 });
@@ -212,8 +213,8 @@ it("small 3: the participation assumption is stated under the result, or the act
     const v=guidelineView(e,e.checked), m=readerMeaning(e,v), visible=visibleText(renderMarkdown(e));
     const selected=stepLinks(e,v.step).counted;
     const needs=selected.some(({p})=>p.leftDiscussion!=="no"&&!(p.decided==="yes"&&p.leftDecision==="no")&&p.decided!=="no"&&p.leftDecision!=="yes");
-    if(needs&&!e.votingRule)expect(m.rules.some(l=>l.text.includes("AskRigor assumes each could"))).toBe(true);
-    if(e.votingRule)expect(m.rules.every(l=>!l.text.includes("AskRigor assumes each could"))).toBe(true);
+    if(needs&&!e.votingRule)expect(m.rules.some(l=>l.text.includes("AskRigor assumes each listed member could"))).toBe(true);
+    if(e.votingRule)expect(m.rules.every(l=>!l.text.includes("AskRigor assumes each listed member could"))).toBe(true);
     for(const l of m.rules)expect(visible.indexOf(l.text)).toBeLessThan(visible.indexOf("What the guideline says"));
     expect(visible).not.toContain("a member eligible to count in the decision");
   }
@@ -320,4 +321,25 @@ it("small 10: every identity note's place or institution is literally supported 
       }
     }
   }
+});
+
+// Frozen before the compact-reader round: the display changes must not change any of these judgments.
+const preCompactResults = [
+  {"slug":"ash-aml-treatment-duration-2026","step":1,"result":"step","complete":false,"open":[],"moves":[],"without":[1,"step","Yes"],"mark":false,"checks":["Not true","Not true","True","True","True","True","True","True","True","Not true","True","Can't tell from the records checked"],"counted":[0,1,4,6,7,8,10,11,16,17,18,19],"gaps":[["maker",null],["askrigor",["first","second"]],["askrigor",["currency"]]]},
+  {"slug":"ash-covid-critical-anticoagulation-2025","step":2,"result":"step","complete":false,"open":[1],"moves":[1],"without":[2,"step","Yes"],"mark":false,"checks":["Not true","Can't tell from the records checked","True","True","True","True","Can't tell from the records checked","True","True","Not true","True","True"],"counted":[6,8,15,17],"gaps":[["maker",null],["askrigor",["first","second"]],["askrigor",["values"]]]},
+  {"slug":"bmj-2025-colonoscopy-polyp-detection","step":0,"result":"No related link found","complete":false,"open":[1,2,3],"moves":[1,2,3,4,5],"without":[0,"No related link found","Can't tell"],"mark":false,"checks":["Can't tell from the records checked","Can't tell from the records checked","True","True","True","True","True","Can't tell from the records checked","Can't tell from the records checked","Can't tell from the records checked","Can't tell from the records checked","Can't tell from the records checked"],"counted":[],"gaps":[["maker",null],["askrigor",["first","second"]],["askrigor",["interests"]],["maker",["voting"]],["askrigor",["voting"]],["maker",["funding"]],["askrigor",["review"]],["askrigor",["currency"]]]},
+  {"slug":"bmj-2025-radicular-epidural-injection","step":3,"result":"step","complete":false,"open":[1,2],"moves":[1,2,4,5],"without":[0,"Link found, not placed","Can't tell"],"mark":false,"checks":["Not true","Can't tell from the records checked","True","True","True","True","True","Can't tell from the records checked","Can't tell from the records checked","True","Can't tell from the records checked","Can't tell from the records checked"],"counted":[9,12,17],"gaps":[["maker",null],["askrigor",["first","second"]],["askrigor",["interests"]],["askrigor",["voting"]],["maker",["review"]],["askrigor",["review"]],["askrigor",["currency"]]]},
+  {"slug":"esge-2025-colonoscopy-polyp-detection","step":2,"result":"step","complete":false,"open":[1],"moves":[1,3,5],"without":[0,"Link found, not placed","Can't tell"],"mark":false,"checks":["Not true","Can't tell from the records checked","True","True","True","True","True","Can't tell from the records checked","Can't tell from the records checked","Can't tell from the records checked","Can't tell from the records checked","Can't tell from the records checked"],"counted":[2,6,14],"gaps":[["maker",["interests"]],["askrigor",["first","second"]],["askrigor",["interests"]],["maker",["voting"]],["maker",["funding"]],["maker",["review"]],["maker",["currency"]]]},
+  {"slug":"nice-falls-risk-prediction-2025","step":2,"result":"step","complete":false,"open":[1],"moves":[1,3,4],"without":[2,"step","Can't tell"],"mark":false,"checks":["Can't tell from the records checked","Not true","True","True","Can't tell from the records checked","True","Can't tell from the records checked","True","Can't tell from the records checked","Can't tell from the records checked","Can't tell from the records checked","Can't tell from the records checked"],"counted":[11],"gaps":[["maker",null],["askrigor",["first","second"]],["askrigor",["funding"]],["askrigor",["outcomes"]],["askrigor",["values"]],["maker",["voting"]],["askrigor",["review"]],["askrigor",["currency"]]]},
+  {"slug":"nice-pneumonia-early-discharge-2025","step":2,"result":"step","complete":false,"open":[1],"moves":[1,3,4],"without":[2,"step","Yes"],"mark":false,"checks":["Not true","Not true","True","True","True","True","True","True","Can't tell from the records checked","Can't tell from the records checked","Can't tell from the records checked","Can't tell from the records checked"],"counted":[19],"gaps":[["maker",null],["askrigor",["first","second"]],["askrigor",["funding"]],["askrigor",["voting"]],["maker",["review"]],["askrigor",["currency"]]]},
+  {"slug":"uspstf-intimate-partner-violence-screening-2025","step":0,"result":"Link found, not placed","complete":false,"open":[1,2,3],"moves":[1,2,3,4,5],"without":[0,"Link found, not placed","Can't tell"],"mark":false,"checks":["Can't tell from the records checked","Can't tell from the records checked","True","True","True","True","Can't tell from the records checked","Can't tell from the records checked","Can't tell from the records checked","Not true","Can't tell from the records checked","Can't tell from the records checked"],"counted":[],"gaps":[["maker",null],["askrigor",["first","second","interests"]],["askrigor",["values"]],["maker",["interests"]],["askrigor",["voting"]],["askrigor",["review"]],["maker",["currency"]]]},
+  {"slug":"uspstf-osteoporosis-age-65-2025","step":3,"result":"step","complete":false,"open":[1,2],"moves":[1,2,4,5],"without":[0,"Link found, not placed","Can't tell"],"mark":false,"checks":["Can't tell from the records checked","Can't tell from the records checked","True","True","True","True","Can't tell from the records checked","Can't tell from the records checked","Can't tell from the records checked","Not true","Can't tell from the records checked","Can't tell from the records checked"],"counted":[3],"gaps":[["maker",null],["askrigor",["first","second","interests"]],["askrigor",["values"]],["maker",["interests"]],["askrigor",["voting"]],["askrigor",["review"]],["maker",["currency"]],["no public register",["first"]],["askrigor",["first"]]]},
+  {"slug":"who-meningitis-gram-stain-2025","step":3,"result":"step","complete":false,"open":[1,2],"moves":[1,2,4,5],"without":[0,"Link found, not placed","Can't tell"],"mark":false,"checks":["Can't tell from the records checked","Can't tell from the records checked","True","Can't tell from the records checked","True","True","True","Can't tell from the records checked","Can't tell from the records checked","Can't tell from the records checked","Can't tell from the records checked","Can't tell from the records checked"],"counted":[23],"gaps":[["maker",null],["askrigor",["first","second"]],["no public register",null],["askrigor",["search"]],["maker",["interests"]],["askrigor",["voting"]],["askrigor",["funding"]],["askrigor",["review"]],["askrigor",["currency"]]]},
+  {"slug":"who-sickle-cell-transfusion-2025","step":2,"result":"step","complete":false,"open":[1],"moves":[1,3,4],"without":[2,"step","Can't tell"],"mark":false,"checks":["Can't tell from the records checked","Not true","True","True","True","True","True","Can't tell from the records checked","Can't tell from the records checked","Not true","True","True"],"counted":[11],"gaps":[["maker",null],["askrigor",["first","second"]],["no public register",null],["maker",["interests"]],["askrigor",["voting"]]]},
+];
+it("preserves the exact pre-round judgments, open moves, gap ownership and counted member indexes",()=>{
+  expect(readGuidelines().map(e=>{
+    const d=derive(e,e.checked),v=guidelineView(e,e.checked);
+    return {slug:e.slug,step:d.step,result:d.result,complete:d.recordsComplete,open:d.openSteps,moves:readerMeaning(e,v).moves.map(m=>m.step),without:[d.withoutStep,d.withoutResult,d.withoutIndustry],mark:d.mark,checks:v.checks.map(c=>c.outcome),counted:stepLinks(e,d.step).counted.map(m=>e.people.indexOf(m.p)),gaps:e.recordGaps?.map(g=>[g.group,g.checks??null])};
+  })).toEqual(preCompactResults);
 });

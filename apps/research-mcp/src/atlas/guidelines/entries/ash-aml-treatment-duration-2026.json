@@ -11416,7 +11416,7 @@
         "outsidereview"
       ],
       "funderIndirect": true,
-      "short": "unspecified goods, product or topic"
+      "short": "forms sometimes omit cash or goods, product or research topic"
     },
     {
       "group": "askrigor",
@@ -11448,7 +11448,7 @@
       "checks": [
         "currency"
       ],
-      "short": "unestablished next review"
+      "short": "no date or trigger for reviewing this recommendation"
     }
   ],
   "issuerEarlierDirection": "same",
