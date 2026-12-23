@@ -151,6 +151,18 @@ describe("finalize_research product review requirement", () => {
     expect(invalid.next_steps).toEqual([]);
   });
 
+  it("flags two matching review counts instead of counting the same reviews twice", () => {
+    const corpus = REVIEWS.review_corpora![0]!;
+    const target = { community: REVIEW_SITE.name, product: corpus.product, target: 20 };
+    const result = checked(packageFor({
+      ...withReviews({ review_corpora: [corpus, { ...corpus }] }), review_reading_targets: [target],
+    }));
+    expect(advisoryNotes(result)).toContain(
+      `Give one combined written-review count for ${target.product} in ${target.community} so a review is counted once.`);
+    expect(result.limits.join(" ")).not.toContain("24 were reported read");
+    expect(result.next_steps).toEqual([]);
+  });
+
   it("blocks the EGCG regression when Reddit and forums omit buyer reviews", () => {
     const result = checked(packageFor());
     expect(result.status).toBe("ready_with_limits");

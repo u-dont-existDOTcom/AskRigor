@@ -186,6 +186,42 @@ describe("approved source coverage in a research menu", () => {
     expect(text(result)).not.toContain("evidence_match");
     expect(menuDigest([{ ...study, coverage }], SECRET)).not.toBe(menuDigest([{ ...study }], SECRET));
   });
+
+  it("does not issue source coverage before the research go-ahead or for another registered question", async () => {
+    const { service, connect } = await start();
+    await service.acceptFreeContributor("auth0|coverage-guard", agreement);
+    const manage = await connect("/mcp/claude", "auth0|coverage-guard");
+    const target = "What was checked about the window route?";
+    const registered = await manage({ action: "register_plain_answer", plainAnswer: {
+      researchTarget: target, text: "A synthetic observation.", claims: ["A synthetic observation."],
+    } });
+    expect(registered.isError).not.toBe(true);
+    const receipt = registered.structuredContent!.research_receipt;
+    const task = { kind: "full_text", task: "Look up the older names and records", could_change: "conclusion" } as const;
+    const coverage = { kind: "historical_route", target: "window route" } as const;
+    const ask = (fields: Record<string, unknown>) => manage({ action: "plan_research", later_inputs: { researchMenu: {
+      research_target: target, plain_answer_receipt: receipt, steering_choice: "none", tasks: [{ ...task, coverage }], ...fields,
+    } } });
+    const going = await ask({});
+    expect(going.structuredContent).toMatchObject({ researchMenu: { next: "go_on", coverage_plan: { rows: [{ task: 1, coverage }] } } });
+    const stopped = await ask({ steering_choice: "Which older route do you mean?" });
+    expect(stopped.structuredContent).toMatchObject({ researchMenu: { next: "ask" } });
+    const other = await ask({ research_target: "A different question entirely" });
+    expect(other.structuredContent).toMatchObject({ researchMenu: { target_matches_plain_answer: false } });
+    const light = await ask({ lane: "light", tasks: [task] });
+    expect(light.structuredContent).toMatchObject({ researchMenu: { lane: "light", next: "go_on" } });
+    for (const result of [stopped, other, light]) {
+      expect(result.isError).not.toBe(true);
+      expect(result.structuredContent).not.toHaveProperty("researchMenu.coverage_plan");
+      expect(result.structuredContent).not.toHaveProperty("researchMenu.coverage_receipt");
+      expect(text(result)).not.toContain("later_inputs.research_coverage.plan");
+    }
+    const marked = await ask({ lane: "light" });
+    expect(isLightLane({ lane: "light", tasks: [{ ...task, coverage }] })).toBe(false);
+    expect(marked.structuredContent).not.toHaveProperty("researchMenu.lane", "light");
+    expect(marked.structuredContent).toMatchObject({ researchMenu: { next: "go_on",
+      coverage_plan: { rows: [{ task: 1, coverage }] } } });
+  });
 });
 const PLAIN = {
   researchTarget: TARGET,

@@ -368,6 +368,18 @@ describe("AskRigor's own planning call (owner answer 298b): the call", () => {
     expect(plan?.tasks[1]).not.toHaveProperty("coverage");
   });
 
+  it("requires every planner coverage string to be one plain line", () => {
+    const valid = { kind: "principal_community", target: "Specialist Forum", why: "Specialist reports",
+      exposure: "Rinse at planned strength", route: "rinse", duration: "two weeks", outcome: "continued use" };
+    for (const coverage of [valid, ...Object.entries(valid).filter(([name]) => name !== "kind")
+      .map(([name, value]) => ({ ...valid, [name]: `${value}\nAnother line` }))]) {
+      const plan = researchPlanOf({ ...REPLY, tasks: [{ ...REPLY.tasks[0], coverage }] }, 0);
+      expect(plan?.tasks).toHaveLength(1);
+      if (coverage === valid) expect(plan?.tasks[0]?.coverage).toEqual(valid);
+      else expect(plan?.tasks[0]).not.toHaveProperty("coverage");
+    }
+  });
+
   it("includes the coverage paragraph and the null instruction in the planner rubric", () => {
     expect(RESEARCH_PLANNER_RUBRIC).toContain(
       RESEARCH_COVERAGE_TASK_GUIDE + "\nIn your structured reply use null for coverage when it does not apply.");

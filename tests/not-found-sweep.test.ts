@@ -201,6 +201,66 @@ describe("covering the source plan in the final check", () => {
     expect(incomplete.limits).toContain(limit);
   });
 
+  it("binds the plan proof to the question as well as its account and rows", () => {
+    const plan = planResearchCoverage([{ coverage: { kind: "historical_route", target: "leaf infusion" } }],
+      TARGET, "", SECRET)!;
+    const declaration = { research_coverage: { plan, results: [] } };
+    expect(check({}, declaration).limits).not.toContain("The search coverage plan could not be matched to this research.");
+    const copied = check({ research_target: "Another question about the same leaves" }, declaration);
+    expect(copied.limits).toContain("The search coverage plan could not be matched to this research.");
+  });
+
+  it("requires the declared answer quote to appear in the draft even with a recorded search", () => {
+    const plan = planResearchCoverage([{ coverage: { kind: "historical_route", target: "leaf infusion" } }],
+      TARGET, "", SECRET)!;
+    const query = "leaf infusion archive";
+    const answer_quote = "The archive describes the older route.";
+    const results = [{ task: 1, source: "historical_terms", state: "searched", query, answer_quote }];
+    const base = { receipts: [...input().receipts, searched(query)] };
+    const limit = "The plan still leaves older names and terms open for leaf infusion.";
+    expect(check(base, { research_coverage: { plan, results } }).limits).toContain(limit);
+    expect(check({ ...base, answer_draft: `${input().answer_draft}\n\n${answer_quote}` },
+      { research_coverage: { plan, results } }).limits).not.toContain(limit);
+  });
+
+  it("flags a source of the wrong kind and distinguishes declared external links from missing searches", () => {
+    const plan = planResearchCoverage([{ coverage: { kind: "historical_route", target: "leaf infusion" } }],
+      TARGET, "", SECRET)!;
+    const query = "leaf infusion archive";
+    const answer_quote = "The archive describes the older route.";
+    const entry = { task: 1, source: "historical_terms", state: "searched", query, answer_quote };
+    const report = (results: unknown[]) => check({ answer_draft: `${input().answer_draft}\n\n${answer_quote}` },
+      { research_coverage: { plan, results } });
+    const limit = "The plan still leaves older names and terms open for leaf infusion.";
+    expect(report([entry]).limits).toContain(limit);
+    expect(report([{ ...entry, link: "https://example.org/archive" }]).limits).not.toContain(limit);
+    const wrong = report([{ ...entry, source: "maker", link: "https://example.org/maker" }]);
+    expect(advisoryNotes(wrong)).toContain("The search for maker records does not match a source planned for task 1.");
+    expect(wrong.limits).toContain(limit);
+  });
+
+  it("requires the principal community's actual query and a read or declared empty search", () => {
+    const coverage = { kind: "principal_community", target: "Specialist Forum", why: "Specialist reports",
+      exposure: "Rinse at the planned strength", route: "rinse", duration: "two weeks", outcome: "continued use" } as const;
+    const plan = planResearchCoverage([{ coverage }], TARGET, "", SECRET)!;
+    const query = "rinse two weeks";
+    const answer_quote = "The search did not establish a matching outcome.";
+    const report = (queries: string[], threads_read: { url: string }[], matching_reports = 0, access_boundary?: string) =>
+      check({ answer_draft: `${input().answer_draft}\n\n${answer_quote}`, community_searches: [{
+        community: "Specialist Forum", platform: "forum", queries, threads_read, url: "https://forum.example/",
+        ...(access_boundary === undefined ? {} : { access_boundary }),
+      }] }, { research_coverage: { plan, results: [{
+        task: 1, source: "community", state: "searched", query, answer_quote, matching_reports,
+      }] } });
+    const threads = [{ url: "https://forum.example/thread" }];
+    const limit = "The plan still leaves the principal community open for Specialist Forum.";
+    expect(report([query], threads, 1).limits).not.toContain(limit);
+    expect(report(["another query"], threads, 1).limits).toContain(limit);
+    expect(report([query], [], 0).limits).toContain(limit);
+    expect(report([query], [], 0, "no_relevant_results").limits).not.toContain(limit);
+    expect(report([query], [], 1, "no_relevant_results").limits).toContain(limit);
+  });
+
   it("keeps a general forum from closing the declared specialist forum or changing its exposure scope", () => {
     const coverage = { kind: "principal_community", target: "近接法の会", why: "専門の掲示板", exposure: "窓への配置",
       route: "間接", duration: "三か月", outcome: "継続使用" } as const;
