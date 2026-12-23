@@ -76,12 +76,12 @@ const SEARCH_OUTCOME = {
   none_found: "The search found no study shown to be independent.",
   not_searched: "No search for an independent study was done.",
 };
-const TRIALS_NOT_COUNTED = "No trial count backed by a matching registry search receipt was reported for ";
+const TRIALS_NOT_COUNTED = "No count of trials run by interested parties was reported for ";
 const TRIALS_COUNTED = "The reported trial count for ";
 const TRIAL_COUNTS_DONT_ADD_UP = "The four trial counts don't add up for ";
 const FUNDING_DIRECTION_UNREADABLE = "The direction of the result for ";
 const FUNDING_COUNT_UNREADABLE = "The trial count supplied for ";
-const TRIAL_SEARCH_UNMATCHED = "No verified registry search receipt matched the exact query for ";
+const TRIAL_SEARCH_UNMATCHED = "The count of trials run by ";
 
 function describeRegistryCount(count: RegistryCount | "not_counted", label: string, searchPassed: RegistrySearchPassed): string[] {
   if (count === "not_counted") return [TRIALS_NOT_COUNTED + label + "."];
@@ -89,8 +89,7 @@ function describeRegistryCount(count: RegistryCount | "not_counted", label: stri
   const remainder = found - with_results - ended_without_results - set_aside;
   const arithmetic = remainder >= 0 ? [] : [TRIAL_COUNTS_DONT_ADD_UP + label + "."];
   if (!searchPassed(registry, search_query)) return [
-    TRIALS_NOT_COUNTED + label + ".",
-    TRIAL_SEARCH_UNMATCHED + label + ".",
+    TRIAL_SEARCH_UNMATCHED + party + " for " + label + " could not be checked against the registry search.",
     ...arithmetic,
   ];
   const report = TRIALS_COUNTED + party + " in ClinicalTrials.gov is " +

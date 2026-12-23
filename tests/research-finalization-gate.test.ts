@@ -4591,7 +4591,7 @@ describe("funding declarations at the final check", () => {
     expect(checked.round).toEqual(baseline.round);
     expect(checked.limits).toContain(noIndependent + " All the cited studies were by parties who gain from the result. " +
       "The search found no study shown to be independent.");
-    expect(checked.limits).toContain("No trial count backed by a matching registry search receipt was reported for the invented option.");
+    expect(checked.limits).toContain("No count of trials run by interested parties was reported for the invented option.");
     expect(new Set(looked)).toEqual(new Set(["invented-paper-text"]));
     expect(checked.notes?.join(" ")).not.toContain("funding quote");
     expect(JSON.stringify(checked)).not.toContain(funding_quote);
@@ -4622,7 +4622,7 @@ describe("funding declarations at the final check", () => {
     expect(checked.limits.join(" ")).toContain("A party that gains from the result was behind at least one cited study.");
     expect(checked.limits.join(" ")).toContain(noIndependent);
     expect(checked.limits.join(" ")).toContain("The search found no study shown to be independent.");
-    expect(checked.limits).toContain("No trial count backed by a matching registry search receipt was reported for the invented option.");
+    expect(checked.limits).toContain("No count of trials run by interested parties was reported for the invented option.");
     expect(checked.limits.join(" ")).not.toMatch(/authors those parties pay|cannot confirm|did not confirm/u);
   });
 
@@ -4639,7 +4639,7 @@ describe("funding declarations at the final check", () => {
     const summary = checked.limits.find((limit) => limit.includes(noIndependent));
     expect(summary).toContain(wording);
     expect(summary).not.toContain("All the cited studies were by parties who gain");
-    expect(checked.limits.includes("No trial count backed by a matching registry search receipt was reported for the invented option.")).toBe(hasLead);
+    expect(checked.limits.includes("No count of trials run by interested parties was reported for the invented option.")).toBe(hasLead);
   });
 
   it("R7: strips funding fields from the outside judge and replaces panel-only limits", () => {
@@ -4651,7 +4651,7 @@ describe("funding declarations at the final check", () => {
       expect(key).not.toHaveProperty("funding");
       expect(key).not.toHaveProperty("funding_quote");
     }
-    const fundingIndex = checked.limits.indexOf("No trial count backed by a matching registry search receipt was reported for the invented option.");
+    const fundingIndex = checked.limits.indexOf("No count of trials run by interested parties was reported for the invented option.");
     expect(fundingIndex).toBeGreaterThanOrEqual(0);
     expect(judge.limits[fundingIndex]).toBe("A study funding limit shown in the panel.");
     expect(JSON.stringify(judge)).not.toContain(quote);
@@ -4661,7 +4661,7 @@ describe("funding declarations at the final check", () => {
     const input = { ...request, key_sources: [{ ...request.key_sources[0]!, funding: "interested_party" }],
       later_inputs: { funding_recommendations: [conclusion] } };
     const plain = finalizeResearchRaw(input, options);
-    const index = plain.limits.indexOf("No trial count backed by a matching registry search receipt was reported for the invented option.");
+    const index = plain.limits.indexOf("No count of trials run by interested parties was reported for the invented option.");
     expect(index).toBeGreaterThanOrEqual(0);
     const judgment: MeaningJudgment = { status: "ran", sourceLines: [], youtube: [], comparison: [],
       limits: [{ limit: index + 1, why: "Synthetic funding verdict." }], standalone: [] };
@@ -4679,7 +4679,7 @@ describe("funding declarations at the final check", () => {
       later_inputs: { funding_recommendations: [{ ...conclusion, sources: [source, id] }] } };
     const plain = finalizeResearchRaw(input, options);
     const fundingLimits = plain.limits.filter((limit) => limit.includes("who gain from the result") ||
-      limit.includes("Who paid") || limit.startsWith("No trial count backed by"));
+      limit.includes("Who paid") || limit.startsWith("No count of trials run by interested parties") || limit.startsWith("The count of trials run by"));
     expect(fundingLimits.length).toBeGreaterThanOrEqual(3);
     const copied = finalizeResearchRaw({ ...input, answer_draft: input.answer_draft + " " + fundingLimits.join(" ") }, options);
     expect(copied.status).toMatch(/^ready/u);
@@ -4743,7 +4743,7 @@ describe("funding declarations at the final check", () => {
     expect(checked.limits).toContain("The direction of the result for the invented option could not be read from the declaration.");
     expect(checked.limits.join(" ")).toContain(noIndependent);
     expect(checked.limits.join(" ")).toContain("All the cited studies were by parties who gain from the result.");
-    expect(checked.limits).toContain("No trial count backed by a matching registry search receipt was reported for the invented option.");
+    expect(checked.limits).toContain("No count of trials run by interested parties was reported for the invented option.");
   });
 
   it("keeps the independence and trial-count limits when an unchecked cited study is named against interest", () => {
@@ -4752,7 +4752,7 @@ describe("funding declarations at the final check", () => {
     expect(checked.next_steps).toEqual([]);
     expect(checked.limits).toContain("The direction of the result for the invented option could not be read from the declaration.");
     expect(checked.limits.join(" ")).toContain(noIndependent);
-    expect(checked.limits).toContain("No trial count backed by a matching registry search receipt was reported for the invented option.");
+    expect(checked.limits).toContain("No count of trials run by interested parties was reported for the invented option.");
   });
 
   it("keeps the funding assessment but omits an unreadable trial count", () => {
@@ -4761,7 +4761,7 @@ describe("funding declarations at the final check", () => {
     expect(checked.next_steps).toEqual([]);
     expect(checked.limits).toContain("The trial count supplied for the invented option could not be verified.");
     expect(checked.limits.join(" ")).toContain("All the cited studies were by parties who gain from the result.");
-    expect(checked.limits.join(" ")).not.toContain("No trial count backed by");
+    expect(checked.limits.join(" ")).not.toContain("No count of trials run by interested parties");
   });
 
   it.each(["paper_doesnt_say", "no_stake_found"])("refuses %s from an abstract and shows the unchecked limit", (funding) => {
@@ -4790,7 +4790,7 @@ describe("funding declarations at the final check", () => {
     expect(defaulted.next_steps).toEqual(full.next_steps);
     expect(defaulted.notes).toEqual(full.notes);
     expect(defaulted.limits).toEqual(full.limits);
-    expect(defaulted.limits).toContain("No trial count backed by a matching registry search receipt was reported for the invented option.");
+    expect(defaulted.limits).toContain("No count of trials run by interested parties was reported for the invented option.");
     const { independent_search: _search, ...noSearch } = conclusion;
     const missing = run(noSearch);
     expect(missing.notes).toContain("funding_recommendations[0]: dropped as a whole, since its required " +
@@ -4869,8 +4869,9 @@ describe("funding declarations at the final check", () => {
     for (const registry of [registryReceipt(search_query.toLowerCase()), registryReceipt(search_query, "pubmed")]) {
       const unmatched = finish(registry);
       expect(unmatched.next_steps).toEqual([]);
-      expect(unmatched.limits).toContain("No trial count backed by a matching registry search receipt was reported for the invented option.");
-      expect(unmatched.limits).toContain("No verified registry search receipt matched the exact query for the invented option.");
+      expect(unmatched.limits).toContain("The count of trials run by Example Party for the invented option could not be checked against the registry search.");
+      expect(unmatched.limits.join(" ")).not.toContain("registry search receipt");
+      expect(unmatched.limits).not.toContain("No count of trials run by interested parties was reported for the invented option.");
       expect(unmatched.limits.join(" ")).not.toContain("The reported trial count");
     }
     const remainder = finish(registryReceipt(search_query), { ...registry_count, set_aside: 1 });

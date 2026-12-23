@@ -19,7 +19,7 @@ describe("declared direction of study funding", () => {
       expect(result.limits.join(" ")).toContain("direction of the result");
       if (status !== "no_stake_found") {
         expect(result.limits.join(" ")).toContain("No study cited for synthetic recommendation was shown to be independent.");
-        expect(result.limits).toContain("No trial count backed by a matching registry search receipt was reported for synthetic recommendation.");
+        expect(result.limits).toContain("No count of trials run by interested parties was reported for synthetic recommendation.");
       }
     });
   it.each(["interested_party", "lesser_tie"] as const)("recognizes a declared %s result against interest", status => {
@@ -66,8 +66,20 @@ it("small 3: names each unverified trial count rather than collapsing two recomm
   const result = checkStudyFunding({ sources: [source("a", "interested_party")],
     recommendations: [recommendation(["a"]), { ...recommendation(["a"]), recommendation: "another option" }],
     normalizeId: id => id, textOf: undefined, registrySearchPassed: () => false });
-  expect(result.limits.filter(limit => limit.startsWith("No trial count backed by"))).toEqual([
-    "No trial count backed by a matching registry search receipt was reported for synthetic recommendation.",
-    "No trial count backed by a matching registry search receipt was reported for another option.",
+  expect(result.limits.filter(limit => limit.startsWith("No count of trials run by interested parties"))).toEqual([
+    "No count of trials run by interested parties was reported for synthetic recommendation.",
+    "No count of trials run by interested parties was reported for another option.",
   ]);
+});
+
+it("keeps an uncheckable declared trial count panel-only and identifies the party", () => {
+  const result = checkStudyFunding({ sources: [source("a", "interested_party")],
+    recommendations: [{ ...recommendation(["a"]), registry_count: { registry: "ctgov", search_query: "invented query",
+      party: "Synthetic sponsor", found: 4, with_results: 2, ended_without_results: 1, set_aside: 1 } }],
+    normalizeId: id => id, textOf: undefined, registrySearchPassed: () => false });
+  expect(result.notes).toEqual([]);
+  const message = "The count of trials run by Synthetic sponsor for synthetic recommendation could not be checked against the registry search.";
+  expect(result.limits).toContain(message);
+  expect(isFundingLimit(message)).toBe(true);
+  expect(result.limits.join(" ")).not.toContain("receipt");
 });
