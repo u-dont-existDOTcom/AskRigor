@@ -2,7 +2,13 @@
 
 ## In short
 
-<p>4 of 22 listed panel members have direct links (company payments).<details class="guideline-sources"><summary>Sources (29)</summary><ul>
+<p>5 of 22 listed panel members have direct links (fees); 4 count for this step.<details class="guideline-sources"><summary>Sources (34)</summary><ul>
+<li><a href="#src-may-roster-5">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-5">Participant form, PDF p. 78</a></li>
+<li><a href="#src-form-16-75-7">ASH participant declaration, PDF p. 75</a></li>
+<li><a href="#src-may-date-5">Participant form, PDF p. 90</a></li>
+<li><a href="#src-form-21-82-3">ASH participant declaration, PDF p. 82</a></li>
+<li><a href="#src-form-21-127-1">ASH participant declaration, PDF p. 127</a></li>
 <li><a href="#src-may-roster-6">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-6">Participant form, PDF p. 93</a></li>
 <li><a href="#src-form-16-92-7">ASH participant declaration, PDF p. 92</a></li>
@@ -16,7 +22,6 @@
 <li><a href="#src-may-date-8">Participant form, PDF p. 134</a></li>
 <li><a href="#src-acknowledged-panel">Executive summary, PDF p. 11</a></li>
 <li><a href="#src-form-21-126-1">ASH participant declaration, PDF p. 126</a></li>
-<li><a href="#src-form-21-127-1">ASH participant declaration, PDF p. 127</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
 <li><a href="#src-form-16-233-7">ASH participant declaration, PDF p. 233</a></li>
@@ -240,8 +245,8 @@
 <li><a href="#src-may-roster-21">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-21">Participant form, PDF p. 319</a></li>
 <li><a href="#src-form-16-309-7">ASH participant declaration, PDF p. 309</a></li>
-<li><a href="#src-may-date-21">Participant form, PDF p. 331</a></li></ul></details></p><ul>
-<li>Advice and evidence: 1 document read in part and 1 document read in full; to identify the advice and studies used.<details class="guideline-sources"><summary>Sources (138)</summary><ul>
+<li><a href="#src-may-date-21">Participant form, PDF p. 331</a></li></ul></details></p><p>Document counts group sources, not individual forms.</p><ul>
+<li>Advice and evidence: 1 document read in part and 1 document read in full; to identify advice and evidence.<details class="guideline-sources"><summary>Sources (138)</summary><ul>
 <li><a href="#src-wording">PDF p. 6</a></li>
 <li><a href="#src-trials">PDF p. 6</a></li>
 <li><a href="#src-acknowledged-panel">Executive summary, PDF p. 11</a></li>
@@ -380,7 +385,7 @@
 <li><a href="#src-form-21-261-1">ASH participant declaration, PDF p. 261</a></li>
 <li><a href="#src-form-21-292-2">ASH participant declaration, PDF p. 292</a></li>
 <li><a href="#src-form-21-323-1">ASH participant declaration, PDF p. 323</a></li></ul></details></li>
-<li>Panel and interests: 1 document read in full; to identify members and what they reported.<details class="guideline-sources"><summary>Sources (47)</summary><ul>
+<li>Panel and interests: 1 document read in full; to identify members’ reported interests.<details class="guideline-sources"><summary>Sources (47)</summary><ul>
 <li><a href="#src-form-16-19-7">ASH participant declaration, PDF p. 19</a></li>
 <li><a href="#src-form-16-38-7">ASH participant declaration, PDF p. 38</a></li>
 <li><a href="#src-form-16-58-7">ASH participant declaration, PDF p. 58</a></li>
@@ -428,7 +433,7 @@
 <li><a href="#src-form-16-307-7">ASH participant declaration, PDF p. 307</a></li>
 <li><a href="#src-form-16-307-8">ASH participant declaration, PDF pp. 307–308</a></li>
 <li><a href="#src-dated-nieuwlaat">Participant form, PDF p. 629</a></li></ul></details></li>
-<li>Outside member records: 12 documents read in part; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (69)</summary><ul>
+<li>Outside member records: 12 documents read in part; to check outside links.<details class="guideline-sources"><summary>Sources (69)</summary><ul>
 <li><a href="#src-dutch-retention">Veelgestelde vragen, retention</a></li>
 <li><a href="#src-swiss-retention">Key figures by company and calendar year</a></li>
 <li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
@@ -498,15 +503,15 @@
 <li><a href="#src-register-7-2024">CMS general payments, 2024, Daniel Griffin (includes payment record numbers)</a></li>
 <li><a href="#src-label-pradaxa">FDA label for Pradaxa, indications and usage</a></li>
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li></ul></details></li>
-<li>Process and funding: 1 document read in part; to check how the advice was made and funded.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Process and funding: 1 document read in part; to check process and funding.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
 <li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li></ul></details></li>
-<li>Maker and wording: 2 documents read in part; to explain who made the advice and its meaning.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Maker and wording: 2 documents read in part; to explain maker and wording.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-reader-maker">About ASH, Who We Are</a></li>
 <li><a href="#src-reader-strength">Interpretation of strong and conditional recommendations, p. 4</a></li></ul></details></li>
 <li>Other material: 1 document seen only as a search-engine extract; to check other cited facts.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-ash-2021-direction">May 2021 update, Recommendation 1a</a></li></ul></details></li></ul><details><summary>Documents read and why (19)</summary><ul>
-<li>PDF p. 6 — read in part; to identify the advice and studies used.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
+<li>PDF p. 6 — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
 <li><a href="#src-wording">PDF p. 6</a></li>
 <li><a href="#src-trials">PDF p. 6</a></li>
 <li><a href="#src-acknowledged-panel">Executive summary, PDF p. 11</a></li>
@@ -517,7 +522,7 @@
 <li><a href="#src-public">PDF p. 6</a></li>
 <li><a href="#src-currency">PDF p. 2</a></li>
 <li><a href="#src-prior">PDF p. 5</a></li></ul></details></li>
-<li>ASH participant declaration, PDF p. 79 — read in full; to identify the advice and studies used.<details class="guideline-sources"><summary>Sources (128)</summary><ul>
+<li>ASH participant declaration, PDF p. 79 — read in full; to identify advice and evidence.<details class="guideline-sources"><summary>Sources (128)</summary><ul>
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
@@ -646,7 +651,7 @@
 <li><a href="#src-form-21-261-1">ASH participant declaration, PDF p. 261</a></li>
 <li><a href="#src-form-21-292-2">ASH participant declaration, PDF p. 292</a></li>
 <li><a href="#src-form-21-323-1">ASH participant declaration, PDF p. 323</a></li></ul></details></li>
-<li>ASH participant declaration, PDF p. 19 — read in full; to identify members and what they reported.<details class="guideline-sources"><summary>Sources (47)</summary><ul>
+<li>ASH participant declaration, PDF p. 19 — read in full; to identify members’ reported interests.<details class="guideline-sources"><summary>Sources (47)</summary><ul>
 <li><a href="#src-form-16-19-7">ASH participant declaration, PDF p. 19</a></li>
 <li><a href="#src-form-16-38-7">ASH participant declaration, PDF p. 38</a></li>
 <li><a href="#src-form-16-58-7">ASH participant declaration, PDF p. 58</a></li>
@@ -694,15 +699,15 @@
 <li><a href="#src-form-16-307-7">ASH participant declaration, PDF p. 307</a></li>
 <li><a href="#src-form-16-307-8">ASH participant declaration, PDF pp. 307–308</a></li>
 <li><a href="#src-dated-nieuwlaat">Participant form, PDF p. 629</a></li></ul></details></li>
-<li>Veelgestelde vragen, retention — read in part; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Veelgestelde vragen, retention — read in part; to check outside links.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-dutch-retention">Veelgestelde vragen, retention</a></li></ul></details></li>
-<li>Key figures by company and calendar year — read in part; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Key figures by company and calendar year — read in part; to check outside links.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-swiss-retention">Key figures by company and calendar year</a></li></ul></details></li>
-<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check outside links.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-register-4-2020">CMS general payments, 2020, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-register-5-2020">CMS general payments, 2020, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
-<li>2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row — read in part; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (34)</summary><ul>
+<li>2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row — read in part; to check outside links.<details class="guideline-sources"><summary>Sources (34)</summary><ul>
 <li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-602495079">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602495079; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-602495083">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602495083; professional payment fields projected from the row</a></li>
@@ -737,7 +742,7 @@
 <li><a href="#src-archive-2018-615394953">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 615394953; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-618245407">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 618245407; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-618245409">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 618245409; professional payment fields projected from the row</a></li></ul></details></li>
-<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
+<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check outside links.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
 <li><a href="#src-register-2-2019">CMS general payments, 2019, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-register-5-2019">CMS general payments, 2019, Maria DeSancho (includes payment record numbers)</a></li>
@@ -745,42 +750,42 @@
 <li><a href="#src-register-7-2019">CMS general payments, 2019, Daniel Griffin (includes payment record numbers)</a></li>
 <li><a href="#src-register-11-2019">CMS general payments, 2019, Reem Mustafa (includes payment record numbers)</a></li>
 <li><a href="#src-register-15-2019">CMS general payments, 2019, Kristen Sanfilippo (includes payment record numbers)</a></li></ul></details></li>
-<li>FDA label for Kcentra, indications and usage — read in part; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>FDA label for Kcentra, indications and usage — read in part; to check outside links.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-label-kcentra">FDA label for Kcentra, indications and usage</a></li></ul></details></li>
-<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check outside links.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-register-2-2021">CMS general payments, 2021, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li>
 <li><a href="#src-register-13-2021">CMS general payments, 2021, Ashok Pai (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check outside links.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-2-2022">CMS general payments, 2022, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-register-5-2022">CMS general payments, 2022, Maria DeSancho (includes payment record numbers)</a></li>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, David Diuguid (includes payment record numbers)</a></li>
 <li><a href="#src-register-7-2022">CMS general payments, 2022, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check outside links.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, David Diuguid (includes payment record numbers)</a></li>
 <li><a href="#src-register-7-2023">CMS general payments, 2023, Daniel Griffin (includes payment record numbers)</a></li>
 <li><a href="#src-register-13-2023">CMS general payments, 2023, Ashok Pai (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check outside links.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-2-2024">CMS general payments, 2024, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-register-5-2024">CMS general payments, 2024, Maria DeSancho (includes payment record numbers)</a></li>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, David Diuguid (includes payment record numbers)</a></li>
 <li><a href="#src-register-7-2024">CMS general payments, 2024, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
-<li>FDA label for Pradaxa, indications and usage — read in part; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>FDA label for Pradaxa, indications and usage — read in part; to check outside links.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-label-pradaxa">FDA label for Pradaxa, indications and usage</a></li></ul></details></li>
-<li>FDA label for Xarelto, indications and usage — read in part; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>FDA label for Xarelto, indications and usage — read in part; to check outside links.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li></ul></details></li>
-<li>Original guideline, PDF p. 6, funding — read in part; to check how the advice was made and funded.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Original guideline, PDF p. 6, funding — read in part; to check process and funding.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
 <li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li></ul></details></li>
-<li>About ASH, Who We Are — read in part; to explain who made the advice and its meaning.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>About ASH, Who We Are — read in part; to explain maker and wording.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-reader-maker">About ASH, Who We Are</a></li></ul></details></li>
-<li>Interpretation of strong and conditional recommendations, p. 4 — read in part; to explain who made the advice and its meaning.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Interpretation of strong and conditional recommendations, p. 4 — read in part; to explain maker and wording.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-reader-strength">Interpretation of strong and conditional recommendations, p. 4</a></li></ul></details></li>
 <li>May 2021 update, Recommendation 1a — seen only as a search-engine extract; to check other cited facts.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-ash-2021-direction">May 2021 update, Recommendation 1a</a></li></ul></details></li></ul></details>
@@ -894,7 +899,7 @@
 <li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li>
 <li><a href="#src-form-16-307-5">ASH participant declaration, PDF p. 307</a></li></ul></details></p>
-<table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Related-product companies; counts of other named records</th><th scope="col">Outcome</th></tr></thead><tbody><tr id="link-A"><th scope="row">A</th><td>7</td><td>workplace funding</td><td>Individual form; timing stated</td><td>13 others</td><td>Indirect: workplace support, not personal payment; does not set step.<details class="guideline-sources"><summary>Sources (15)</summary><ul>
+<p>Direct links include personal fees from related-product companies, qualifying company founding or ownership roles, and roles running or funding evidence studies.</p><p>Indirect links include health-company fees about other products, workplace funding, unrelated company roles or roles without stakes, and related work such as society or research roles.</p><p>Form means individual interest form; payments are personal; counts describe recorded relationships.</p><table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Related companies and other payer counts</th><th scope="col">Outcome</th></tr></thead><tbody><tr id="link-A"><th scope="row">A</th><td>7</td><td>workplace funding</td><td>Form</td><td>10 companies, unrelated links; 3 payers, product unknown</td><td>Indirect: the funding went to the workplace; it does not set the step.<details class="guideline-sources"><summary>Sources (15)</summary><ul>
 <li><a href="#src-form-21-7-1">ASH participant declaration, PDF p. 7</a></li>
 <li><a href="#src-form-21-7-2">ASH participant declaration, PDF p. 7</a></li>
 <li><a href="#src-form-21-37-1">ASH participant declaration, PDF p. 37</a></li>
@@ -909,11 +914,11 @@
 <li><a href="#src-form-21-216-1">ASH participant declaration, PDF p. 216</a></li>
 <li><a href="#src-form-21-233-1">ASH participant declaration, PDF p. 233</a></li>
 <li><a href="#src-form-21-234-0">ASH participant declaration, PDF p. 234</a></li>
-<li><a href="#src-form-21-265-1">ASH participant declaration, PDF p. 265</a></li></ul></details></td></tr><tr id="link-B"><th scope="row">B</th><td>3</td><td>earlier role, direction unestablished</td><td>Individual form; timing stated</td><td>3 others</td><td>Not placed: role’s connection to advice not established.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-form-21-265-1">ASH participant declaration, PDF p. 265</a></li></ul></details></td></tr><tr id="link-B"><th scope="row">B</th><td>3</td><td>earlier role, direction unestablished</td><td>Form</td><td>3 non-company payers</td><td>Not placed: the role’s relevance to the advice is not established.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-form-21-41-1">ASH participant declaration, PDF p. 41</a></li>
 <li><a href="#src-form-21-33-2">ASH participant declaration, PDF p. 33</a></li>
 <li><a href="#src-form-21-160-1">ASH participant declaration, PDF p. 160</a></li>
-<li><a href="#src-form-21-227-9">ASH participant declaration, PDF p. 227</a></li></ul></details></td></tr><tr id="link-C"><th scope="row">C</th><td>3</td><td>personal payments</td><td>Individual form; timing stated</td><td>Fresenius Kabi; Pfizer Pharmaceuticals; 2 others</td><td>Not counted: after the decision.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><a href="#src-form-21-227-9">ASH participant declaration, PDF p. 227</a></li></ul></details></td></tr><tr id="link-C"><th scope="row">C</th><td>3</td><td>payments</td><td>Form</td><td>Fresenius Kabi; Pfizer Pharmaceuticals; 2 payers, product unknown</td><td>Not counted: this link came after the decision.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
 <li><a href="#src-form-16-36-3">ASH participant declaration, PDF p. 36</a></li>
 <li><a href="#src-form-16-229-8">ASH participant declaration, PDF p. 229</a></li>
 <li><a href="#src-form-16-307-5">ASH participant declaration, PDF p. 307</a></li>
@@ -921,13 +926,13 @@
 <li><a href="#src-form-16-307-6">ASH participant declaration, PDF p. 307</a></li>
 <li><a href="#src-form-16-307-2">ASH participant declaration, PDF p. 307</a></li>
 <li><a href="#src-form-16-307-7">ASH participant declaration, PDF p. 307</a></li>
-<li><a href="#src-form-16-307-8">ASH participant declaration, PDF pp. 307–308</a></li></ul></details></td></tr><tr id="link-D"><th scope="row">D</th><td>4</td><td>personal payments</td><td>Register; timing stated</td><td>7 others</td><td>Indirect: health-company payment, different subject; does not set step.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li><a href="#src-form-16-307-8">ASH participant declaration, PDF pp. 307–308</a></li></ul></details></td></tr><tr id="link-D"><th scope="row">D</th><td>4</td><td>payments</td><td>Register</td><td>7 companies, unrelated products</td><td>Indirect: the health-company payment concerns another subject; it does not set the step.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register-2-2019">CMS general payments, 2019, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-register-2-2021">CMS general payments, 2021, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-register-6-2019">CMS general payments, 2019, David Diuguid (includes payment record numbers)</a></li>
-<li><a href="#src-register-11-2019">CMS general payments, 2019, Reem Mustafa (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-E"><th scope="row">E</th><td>7</td><td>personal payments</td><td>Register; timing stated</td><td>15 others</td><td>Not placed: payer’s related-product status not established.<details class="guideline-sources"><summary>Sources (32)</summary><ul>
+<li><a href="#src-register-11-2019">CMS general payments, 2019, Reem Mustafa (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-E"><th scope="row">E</th><td>7</td><td>payments</td><td>Register</td><td>15 payers, product unknown</td><td>Not placed: the payer’s related-product status is not established.<details class="guideline-sources"><summary>Sources (32)</summary><ul>
 <li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-label-kcentra">FDA label for Kcentra, indications and usage</a></li>
 <li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li>
@@ -959,7 +964,7 @@
 <li><a href="#src-archive-2018-562358767">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562358767; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-562487235">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562487235; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-618245407">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 618245407; professional payment fields projected from the row</a></li>
-<li><a href="#src-archive-2018-618245409">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 618245409; professional payment fields projected from the row</a></li></ul></details></td></tr><tr id="link-F"><th scope="row">F</th><td>6</td><td>personal payments</td><td>Register; timing stated</td><td>26 others</td><td>Not counted: after the decision.<details class="guideline-sources"><summary>Sources (21)</summary><ul>
+<li><a href="#src-archive-2018-618245409">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 618245409; professional payment fields projected from the row</a></li></ul></details></td></tr><tr id="link-F"><th scope="row">F</th><td>6</td><td>payments</td><td>Register</td><td>11 companies, unrelated products; 15 payers, product unknown</td><td>Not counted: this link came after the decision.<details class="guideline-sources"><summary>Sources (21)</summary><ul>
 <li><a href="#src-register-2-2022">CMS general payments, 2022, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-register-2-2024">CMS general payments, 2024, Adam Cuker (includes payment record numbers)</a></li>
@@ -980,42 +985,42 @@
 <li><a href="#src-register-7-2023">CMS general payments, 2023, Daniel Griffin (includes payment record numbers)</a></li>
 <li><a href="#src-register-7-2024">CMS general payments, 2024, Daniel Griffin (includes payment record numbers)</a></li>
 <li><a href="#src-register-13-2021">CMS general payments, 2021, Ashok Pai (includes payment record numbers)</a></li>
-<li><a href="#src-register-13-2023">CMS general payments, 2023, Ashok Pai (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-G"><th scope="row">G</th><td>2</td><td>other relationships</td><td>Register; timing stated</td><td>2 others</td><td>Not counted: after the decision.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li><a href="#src-register-13-2023">CMS general payments, 2023, Ashok Pai (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-G"><th scope="row">G</th><td>2</td><td>other relationships</td><td>Register</td><td>1 company, unrelated links; 1 payer, product unknown</td><td>Not counted: this link came after the decision.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-2-2022">CMS general payments, 2022, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-label-kcentra">FDA label for Kcentra, indications and usage</a></li>
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-register-7-2022">CMS general payments, 2022, Daniel Griffin (includes payment record numbers)</a></li>
-<li><a href="#src-register-7-2023">CMS general payments, 2023, Daniel Griffin (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-H"><th scope="row">H</th><td>5</td><td>personal payments</td><td>Register; timing stated</td><td>Janssen Pharmaceuticals, Inc; 4 others</td><td>Not counted: outside the reporting years.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
+<li><a href="#src-register-7-2023">CMS general payments, 2023, Daniel Griffin (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-H"><th scope="row">H</th><td>5</td><td>payments</td><td>Register</td><td>Janssen Pharmaceuticals, Inc; 4 payers, product unknown</td><td>Not counted: this link falls outside the reporting years.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
 <li><a href="#src-archive-2018-602495079">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602495079; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-602495083">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602495083; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-583167705">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583167705; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-549089299">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549089299; professional payment fields projected from the row</a></li>
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li>
 <li><a href="#src-archive-2018-602513203">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602513203; professional payment fields projected from the row</a></li>
-<li><a href="#src-archive-2018-615394953">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 615394953; professional payment fields projected from the row</a></li></ul></details></td></tr><tr id="link-I"><th scope="row">I</th><td>1</td><td>personal payments</td><td>Individual form; timing stated</td><td>1 other</td><td>Not counted: payer is not a health company.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-narrative-42">Participant form, PDF p. 42</a></li></ul></details></td></tr><tr id="link-J"><th scope="row">J</th><td>2</td><td>other relationships</td><td>Individual form; timing stated</td><td>3 others</td><td>Indirect: in-period related role; does not set step.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li><a href="#src-archive-2018-615394953">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 615394953; professional payment fields projected from the row</a></li></ul></details></td></tr><tr id="link-I"><th scope="row">I</th><td>1</td><td>payments</td><td>Form</td><td>1 company, unrelated products</td><td>Not counted: the payer is not a health company.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-narrative-42">Participant form, PDF p. 42</a></li></ul></details></td></tr><tr id="link-J"><th scope="row">J</th><td>2</td><td>other relationships</td><td>Form</td><td>2 payers, product unknown; 2 records, payer unnamed</td><td>Indirect: this related role falls within reporting years; it does not set the step.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-21-48-2">ASH participant declaration, PDF p. 48</a></li>
 <li><a href="#src-expert-fee-1">Participant form, PDF p. 232</a></li>
 <li><a href="#src-form-21-227-0">ASH participant declaration, PDF p. 227</a></li>
 <li><a href="#src-expert-fee-2">Participant form, PDF p. 232</a></li>
 <li><a href="#src-form-21-227-1">ASH participant declaration, PDF p. 227</a></li>
-<li><a href="#src-form-21-228-2">ASH participant declaration, PDF p. 228</a></li></ul></details></td></tr><tr id="link-K"><th scope="row">K</th><td>2</td><td>other relationships</td><td>Individual form; timing stated</td><td>2 others</td><td>Not counted: work concerns another subject.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-form-21-228-2">ASH participant declaration, PDF p. 228</a></li></ul></details></td></tr><tr id="link-K"><th scope="row">K</th><td>2</td><td>other relationships</td><td>Form</td><td>2 companies, unrelated links</td><td>Not counted: this work concerns another subject.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-form-21-48-3">ASH participant declaration, PDF p. 48</a></li>
 <li><a href="#src-form-21-171-1">ASH participant declaration, PDF p. 171</a></li>
 <li><a href="#src-form-21-167-0">ASH participant declaration, PDF p. 167</a></li>
-<li><a href="#src-form-16-160-3">ASH participant declaration, PDF p. 160</a></li></ul></details></td></tr><tr id="link-L"><th scope="row">L</th><td>3</td><td>other relationships</td><td>Individual form; timing stated</td><td>3 others</td><td>Not placed: role’s connection to advice not established.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-form-16-160-3">ASH participant declaration, PDF p. 160</a></li></ul></details></td></tr><tr id="link-L"><th scope="row">L</th><td>3</td><td>other relationships</td><td>Form</td><td>3 payers, product unknown</td><td>Not placed: the role’s relevance to the advice is not established.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-form-16-54-5">ASH participant declaration, PDF p. 54</a></li>
 <li><a href="#src-form-21-48-3">ASH participant declaration, PDF p. 48</a></li>
 <li><a href="#src-form-16-124-2">ASH participant declaration, PDF p. 124</a></li>
-<li><a href="#src-form-21-250-1">ASH participant declaration, PDF p. 250</a></li></ul></details></td></tr><tr id="link-M"><th scope="row">M</th><td>1</td><td>other relationships</td><td>Individual form; timing unresolved</td><td>1 other</td><td>Not placed: exact link date missing; reporting-year overlap unknown.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-form-21-48-4">ASH participant declaration, PDF pp. 48–49</a></li></ul></details></td></tr><tr id="link-N"><th scope="row">N</th><td>5</td><td>other relationships</td><td>Individual form; timing stated</td><td>9 others</td><td>Not counted: after the decision.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
+<li><a href="#src-form-21-250-1">ASH participant declaration, PDF p. 250</a></li></ul></details></td></tr><tr id="link-M"><th scope="row">M</th><td>1</td><td>other relationships</td><td>Form</td><td>1 non-company payer</td><td>Not placed: the link date is missing, so reporting-year coverage is unknown.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-48-4">ASH participant declaration, PDF pp. 48–49</a></li></ul></details></td></tr><tr id="link-N"><th scope="row">N</th><td>5</td><td>other relationships</td><td>Form</td><td>5 companies, unrelated links; 4 payers, product unknown</td><td>Not counted: this link came after the decision.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
 <li><a href="#src-form-16-55-3">ASH participant declaration, PDF p. 55</a></li>
 <li><a href="#src-form-16-55-7">ASH participant declaration, PDF p. 55</a></li>
 <li><a href="#src-form-16-56-2">ASH participant declaration, PDF p. 56</a></li>
 <li><a href="#src-form-16-74-4">ASH participant declaration, PDF p. 74</a></li>
 <li><a href="#src-form-16-125-3">ASH participant declaration, PDF p. 125</a></li>
 <li><a href="#src-form-16-231-2">ASH participant declaration, PDF p. 231</a></li>
-<li><a href="#src-form-16-307-8">ASH participant declaration, PDF pp. 307–308</a></li></ul></details></td></tr><tr id="link-O"><th scope="row">O</th><td>4</td><td>personal payments</td><td>Individual form; timing stated</td><td>8 others</td><td>Not placed: payer’s related-product status not established.<details class="guideline-sources"><summary>Sources (12)</summary><ul>
+<li><a href="#src-form-16-307-8">ASH participant declaration, PDF pp. 307–308</a></li></ul></details></td></tr><tr id="link-O"><th scope="row">O</th><td>4</td><td>payments</td><td>Form</td><td>8 payers, product unknown</td><td>Not placed: the payer’s related-product status is not established.<details class="guideline-sources"><summary>Sources (12)</summary><ul>
 <li><a href="#src-form-21-67-1">ASH participant declaration, PDF p. 67</a></li>
 <li><a href="#src-form-21-67-3">ASH participant declaration, PDF p. 67</a></li>
 <li><a href="#src-form-21-67-4">ASH participant declaration, PDF p. 67</a></li>
@@ -1027,44 +1032,44 @@
 <li><a href="#src-form-21-231-4">ASH participant declaration, PDF p. 231</a></li>
 <li><a href="#src-form-21-231-8">ASH participant declaration, PDF p. 231</a></li>
 <li><a href="#src-form-21-264-2">ASH participant declaration, PDF p. 264</a></li>
-<li><a href="#src-form-21-264-3">ASH participant declaration, PDF p. 264</a></li></ul></details></td></tr><tr id="link-P"><th scope="row">P</th><td>2</td><td>personal payments</td><td>Individual form; timing stated</td><td>2 others</td><td>Not placed: payer’s health-company status not established.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-21-264-3">ASH participant declaration, PDF p. 264</a></li></ul></details></td></tr><tr id="link-P"><th scope="row">P</th><td>2</td><td>payments</td><td>Form</td><td>2 payers, product unknown</td><td>Not placed: the payer’s health-company status is not established.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-21-67-2">ASH participant declaration, PDF p. 67</a></li>
-<li><a href="#src-form-21-228-1">ASH participant declaration, PDF p. 228</a></li></ul></details></td></tr><tr id="link-Q"><th scope="row">Q</th><td>1</td><td>other relationships</td><td>Individual form; timing stated</td><td>1 other</td><td>Not counted: outside the reporting years.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-narrative-73">Participant form, PDF p. 73</a></li></ul></details></td></tr><tr id="link-R"><th scope="row">R</th><td>1</td><td>personal payments</td><td>Individual form; timing stated</td><td>Sanofi Genzyme</td><td>Direct: personal fee from a related-product company; not used: participation absent or unestablished.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-21-228-1">ASH participant declaration, PDF p. 228</a></li></ul></details></td></tr><tr id="link-Q"><th scope="row">Q</th><td>1</td><td>other relationships</td><td>Form</td><td>1 payer, product unknown</td><td>Not counted: this link falls outside the reporting years.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-narrative-73">Participant form, PDF p. 73</a></li></ul></details></td></tr><tr id="link-R"><th scope="row">R</th><td>1</td><td>payments</td><td>Form</td><td>Sanofi Genzyme</td><td>Direct: the member received a fee from a related-product company; participation is absent or unestablished.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-21-82-3">ASH participant declaration, PDF p. 82</a></li>
-<li><a href="#src-form-21-127-1">ASH participant declaration, PDF p. 127</a></li></ul></details></td></tr><tr id="link-S"><th scope="row">S</th><td>1</td><td>related research roles</td><td>Individual form; timing stated</td><td>1 other</td><td>Indirect: in-period related role; not used: participation absent or unestablished.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-form-21-127-1">ASH participant declaration, PDF p. 127</a></li></ul></details></td></tr><tr id="link-S"><th scope="row">S</th><td>1</td><td>related research roles</td><td>Form</td><td>1 record, payer unnamed</td><td>Indirect: this related role falls within reporting years; participation is absent or unestablished.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
 <li><a href="#src-form-16-75-7">ASH participant declaration, PDF p. 75</a></li>
-<li><a href="#src-trials">PDF p. 6</a></li></ul></details></td></tr><tr id="link-T"><th scope="row">T</th><td>1</td><td>personal payments</td><td>Register; timing stated</td><td>1 other</td><td>Indirect: health-company payment, different subject; not used: participation absent or unestablished.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-register-5-2019">CMS general payments, 2019, Maria DeSancho (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-U"><th scope="row">U</th><td>2</td><td>personal payments</td><td>Register; timing stated</td><td>Janssen Pharmaceuticals, Inc; Janssen Scientific Affairs, LLC; PFIZER INC.</td><td>Direct: personal fee from a related-product company; sets step.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
+<li><a href="#src-trials">PDF p. 6</a></li></ul></details></td></tr><tr id="link-T"><th scope="row">T</th><td>1</td><td>payments</td><td>Register</td><td>1 company, unrelated products</td><td>Indirect: the health-company payment concerns another subject; participation is absent or unestablished.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-5-2019">CMS general payments, 2019, Maria DeSancho (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-U"><th scope="row">U</th><td>2</td><td>payments</td><td>Register</td><td>Janssen Pharmaceuticals, Inc; Janssen Scientific Affairs, LLC; Pfizer</td><td>Direct: the member received a fee from a related-product company; this link sets the step.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
 <li><a href="#src-register-6-2019">CMS general payments, 2019, David Diuguid (includes payment record numbers)</a></li>
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li>
 <li><a href="#src-archive-2018-549089303">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549089303; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-549450977">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549450977; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-549356217">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549356217; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-610376491">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 610376491; professional payment fields projected from the row</a></li>
-<li><a href="#src-form-21-231-9">ASH participant declaration, PDF p. 231</a></li></ul></details></td></tr><tr id="link-V"><th scope="row">V</th><td>3</td><td>personal payments</td><td>Individual form; timing stated</td><td>Sanofi; Pfizer; BMS-Pfizer</td><td>Direct: personal fee from a related-product company; sets step.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li><a href="#src-form-21-231-9">ASH participant declaration, PDF p. 231</a></li></ul></details></td></tr><tr id="link-V"><th scope="row">V</th><td>3</td><td>payments</td><td>Form</td><td>Sanofi; Pfizer; BMS-Pfizer</td><td>Direct: the member received a fee from a related-product company; this link sets the step.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-21-126-1">ASH participant declaration, PDF p. 126</a></li>
 <li><a href="#src-form-21-127-1">ASH participant declaration, PDF p. 127</a></li>
 <li><a href="#src-form-21-231-9">ASH participant declaration, PDF p. 231</a></li>
 <li><a href="#src-form-21-231-10">ASH participant declaration, PDF p. 231</a></li>
 <li><a href="#src-form-21-264-1">ASH participant declaration, PDF p. 264</a></li>
-<li><a href="#src-form-16-307-6">ASH participant declaration, PDF p. 307</a></li></ul></details></td></tr><tr id="link-W"><th scope="row">W</th><td>1</td><td>earlier role, direction unestablished</td><td>Individual form; timing stated</td><td>1 other</td><td>Indirect: in-period related role; does not set step.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-form-21-137-2">ASH participant declaration, PDF p. 137</a></li></ul></details></td></tr><tr id="link-X"><th scope="row">X</th><td>3</td><td>personal payments</td><td>Individual form; timing stated</td><td>5 others</td><td>Indirect: health-company payment, different subject; does not set step.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
+<li><a href="#src-form-16-307-6">ASH participant declaration, PDF p. 307</a></li></ul></details></td></tr><tr id="link-W"><th scope="row">W</th><td>1</td><td>earlier role, direction unestablished</td><td>Form</td><td>1 non-company payer</td><td>Indirect: this related role falls within reporting years; it does not set the step.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-137-2">ASH participant declaration, PDF p. 137</a></li></ul></details></td></tr><tr id="link-X"><th scope="row">X</th><td>3</td><td>payments</td><td>Form</td><td>5 companies, unrelated products</td><td>Indirect: the health-company payment concerns another subject; it does not set the step.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
 <li><a href="#src-form-21-231-1">ASH participant declaration, PDF p. 231</a></li>
 <li><a href="#src-form-21-231-5">ASH participant declaration, PDF p. 231</a></li>
 <li><a href="#src-form-21-228-4">ASH participant declaration, PDF p. 228</a></li>
 <li><a href="#src-form-21-231-6">ASH participant declaration, PDF p. 231</a></li>
 <li><a href="#src-form-21-231-7">ASH participant declaration, PDF p. 231</a></li>
 <li><a href="#src-form-21-292-2">ASH participant declaration, PDF p. 292</a></li>
-<li><a href="#src-form-21-323-1">ASH participant declaration, PDF p. 323</a></li></ul></details></td></tr><tr id="link-Y"><th scope="row">Y</th><td>1</td><td>workplace funding</td><td>Individual form; timing unresolved</td><td>1 other</td><td>Not placed: exact link date missing; reporting-year overlap unknown.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-form-16-230-4">ASH participant declaration, PDF p. 230</a></li></ul></details></td></tr><tr id="link-Z"><th scope="row">Z</th><td>1</td><td>other relationships</td><td>Register; timing stated</td><td>1 other</td><td>Indirect: in-period related role; does not set step.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-form-21-323-1">ASH participant declaration, PDF p. 323</a></li></ul></details></td></tr><tr id="link-Y"><th scope="row">Y</th><td>1</td><td>workplace funding</td><td>Form</td><td>1 payer, product unknown</td><td>Not placed: the link date is missing, so reporting-year coverage is unknown.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-16-230-4">ASH participant declaration, PDF p. 230</a></li></ul></details></td></tr><tr id="link-Z"><th scope="row">Z</th><td>1</td><td>other relationships</td><td>Register</td><td>1 payer, product unknown</td><td>Indirect: this related role falls within reporting years; it does not set the step.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-archive-2018-610380293">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 610380293; professional payment fields projected from the row</a></li>
-<li><a href="#src-form-21-231-9">ASH participant declaration, PDF p. 231</a></li></ul></details></td></tr><tr id="link-AA"><th scope="row">AA</th><td>1</td><td>workplace funding</td><td>Individual form; timing stated</td><td>1 other</td><td>Not counted: payer is not a health company.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-form-21-260-8">ASH participant declaration, PDF p. 260</a></li></ul></details></td></tr><tr id="link-AB"><th scope="row">AB</th><td>1</td><td>workplace funding</td><td>Individual form; timing stated</td><td>3 others</td><td>Not placed: payer’s health-company status not established.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-form-21-231-9">ASH participant declaration, PDF p. 231</a></li></ul></details></td></tr><tr id="link-AA"><th scope="row">AA</th><td>1</td><td>workplace funding</td><td>Form</td><td>1 non-company payer</td><td>Not counted: the payer is not a health company.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-21-260-8">ASH participant declaration, PDF p. 260</a></li></ul></details></td></tr><tr id="link-AB"><th scope="row">AB</th><td>1</td><td>workplace funding</td><td>Form</td><td>1 payer, product unknown; 2 records, payer unnamed</td><td>Not placed: the payer’s health-company status is not established.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-form-21-261-0">ASH participant declaration, PDF p. 261</a></li>
 <li><a href="#src-form-21-261-1">ASH participant declaration, PDF p. 261</a></li>
-<li><a href="#src-form-16-268-2">ASH participant declaration, PDF pp. 268–269</a></li></ul></details></td></tr><tr id="link-AC"><th scope="row">AC</th><td>1</td><td>workplace funding</td><td>Individual form; timing stated</td><td>4 others</td><td>Not counted: after the decision.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><a href="#src-form-16-268-2">ASH participant declaration, PDF pp. 268–269</a></li></ul></details></td></tr><tr id="link-AC"><th scope="row">AC</th><td>1</td><td>workplace funding</td><td>Form</td><td>2 payers, product unknown; 2 records, payer unnamed</td><td>Not counted: this link came after the decision.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
 <li><a href="#src-form-16-269-2">ASH participant declaration, PDF p. 269</a></li>
 <li><a href="#src-form-16-271-3">ASH participant declaration, PDF pp. 271–272</a></li>
 <li><a href="#src-form-16-272-3">ASH participant declaration, PDF p. 272</a></li>
@@ -1072,8 +1077,8 @@
 <li><a href="#src-form-16-273-2">ASH participant declaration, PDF p. 273</a></li>
 <li><a href="#src-form-16-273-3">ASH participant declaration, PDF p. 273</a></li>
 <li><a href="#src-form-16-273-4">ASH participant declaration, PDF p. 273</a></li>
-<li><a href="#src-form-16-273-5">ASH participant declaration, PDF p. 273</a></li></ul></details></td></tr><tr id="link-AD"><th scope="row">AD</th><td>1</td><td>personal payments</td><td>Individual form; timing unresolved</td><td>1 other</td><td>Not placed: exact link date missing; reporting-year overlap unknown.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-form-16-289-5">ASH participant declaration, PDF p. 289</a></li></ul></details></td></tr></tbody></table><p>A member can appear in more than one row. The tally counts each member once.</p>
+<li><a href="#src-form-16-273-5">ASH participant declaration, PDF p. 273</a></li></ul></details></td></tr><tr id="link-AD"><th scope="row">AD</th><td>1</td><td>payments</td><td>Form</td><td>1 company, unrelated products</td><td>Not placed: the link date is missing, so reporting-year coverage is unknown.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-16-289-5">ASH participant declaration, PDF p. 289</a></li></ul></details></td></tr></tbody></table><p>A member can appear in several rows; the tally counts each once.</p>
 
 
 ## Panel discussion and decision
@@ -1254,7 +1259,8 @@
 
 ## What could not be checked
 
-<h3>What American Society of Hematology’s published records leave unresolved</h3><p>different decision and form dates.<details class="guideline-sources"><summary>Sources (14)</summary><ul>
+<p><strong>American Society of Hematology’s published records do not say:</strong></p><ul>
+<li>one common decision and form date<details class="guideline-sources"><summary>Sources (14)</summary><ul>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-16">May 2021 panel roster, PDF p. 1</a></li>
@@ -1268,7 +1274,8 @@
 <li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li>
 <li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
 <li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
-<li><a href="#src-payer">PDF p. 5</a></li></ul></details></p><h3>What AskRigor did not obtain or check</h3><p>unavailable Dutch and Swiss records; partial other register and study checks; unestablished patient preferences.<details class="guideline-sources"><summary>Sources (19)</summary><ul>
+<li><a href="#src-payer">PDF p. 5</a></li></ul></details></li></ul><p><strong>AskRigor did not obtain or check:</strong></p><ul>
+<li>Dutch and Swiss payment records, all other register records or trial roles<details class="guideline-sources"><summary>Sources (16)</summary><ul>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-16">May 2021 panel roster, PDF p. 1</a></li>
@@ -1284,10 +1291,12 @@
 <li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
 <li><a href="#src-payer">PDF p. 5</a></li>
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
-<li><a href="#src-trials">PDF p. 6</a></li>
+<li><a href="#src-trials">PDF p. 6</a></li></ul></details></li>
+<li>the research used on patient preferences<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-values">PDF p. 3</a></li>
+<li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-18">May 2021 panel roster, PDF p. 1</a></li>
-<li><a href="#src-may-roster-20">May 2021 panel roster, PDF p. 1</a></li></ul></details></p>
+<li><a href="#src-may-roster-20">May 2021 panel roster, PDF p. 1</a></li></ul></details></li></ul>
 
 ## What would change the result
 
@@ -1760,14 +1769,14 @@
 
 ## The 12 checks
 
-<p>The 12 checks do not determine that step: two concern member links; ten concern how American Society of Hematology made and reported its advice.</p><ol class="guideline-checks"><li><strong>Not true</strong> — The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. A personal payment from a health company is established by row U.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
+<p>The 12 checks do not determine the step: two concern member links, ten the making and reporting of advice.</p><ol class="guideline-checks"><li><strong>Not true</strong> — The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. A personal payment from a health company is established by row U.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
 <li><a href="#src-register-6-2019">CMS general payments, 2019, David Diuguid (includes payment record numbers)</a></li>
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li>
 <li><a href="#src-archive-2018-549089303">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549089303; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-549450977">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549450977; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-549356217">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549356217; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-610376491">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 610376491; professional payment fields projected from the row</a></li>
-<li><a href="#src-form-21-231-9">ASH participant declaration, PDF p. 231</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — The panel was free of members with a role running or funding a study used as direct evidence for this recommendation. The recorded role leading the IMPACT (trial of blood thinning in critically ill patients) trial was grounds for stepping aside. AskRigor did not establish whether the review for recommendation 1a included that trial. It did not match all the investigators of the three trials against the panel list.<details class="guideline-sources"><summary>Sources (16)</summary><ul>
+<li><a href="#src-form-21-231-9">ASH participant declaration, PDF p. 231</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — The panel was free of members with a role running or funding a study used as direct evidence for this recommendation. The IMPACT (trial of blood thinning in critically ill patients) trial leader stepped aside for that role. AskRigor did not establish whether the recommendation 1a review included it or match every investigator of all three trials to the panel.<details class="guideline-sources"><summary>Sources (16)</summary><ul>
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
 <li><a href="#src-trials">PDF p. 6</a></li>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
@@ -1783,25 +1792,25 @@
 <li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li>
 <li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
 <li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
-<li><a href="#src-payer">PDF p. 5</a></li></ul></details></li><li><strong>True</strong> — The guideline says who the advice is for and which choices the panel compared. The guideline defines critical illness, says who is excluded and compares two levels of blood thinning.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-wording">PDF p. 6</a></li></ul></details></li><li><strong>True</strong> — It explains how and when the panel looked for studies. The guideline links recommendation 1a to a dated search for comparison studies and to the trials it used.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-search">PDF p. 5</a></li></ul></details></li><li><strong>True</strong> — It weighs benefits, harms and what the choices demand of patients. The estimates for deaths, clots and bleeding are uncertain, both as counts and as relative changes. The estimate was 16 fewer deaths per 1,000, with a range from 85 fewer to 67 more.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-outcomes">PDF p. 7</a></li></ul></details></li><li><strong>True</strong> — It says how sure the panel is of the evidence and how strongly it advises. The panel makes a conditional recommendation with very low certainty.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-wording">PDF p. 6</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — It explains how patients’ priorities shaped the advice. The panel lists three patient representatives and says each patient’s circumstances matter. AskRigor could not confirm what research it used about patients’ preferences.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-payer">PDF p. 5</a></li></ul></details></li><li><strong>True</strong> — The guideline says who the advice is for and which choices the panel compared. Defines critical illness and exclusions; compares two blood thinner doses.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-wording">PDF p. 6</a></li></ul></details></li><li><strong>True</strong> — It explains how and when the panel looked for studies. Recommendation 1a links to a dated search and the comparison trials used.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-search">PDF p. 5</a></li></ul></details></li><li><strong>True</strong> — It weighs benefits, harms and what the choices demand of patients. Death, clot and bleeding estimates are uncertain in absolute and relative terms: 16 fewer deaths per 1,000, ranging from 85 fewer to 67 more.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-outcomes">PDF p. 7</a></li></ul></details></li><li><strong>True</strong> — It says how sure the panel is of the evidence and how strongly it advises. Conditional recommendation with very low certainty.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-wording">PDF p. 6</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — It explains how patients’ priorities shaped the advice. Three patient representatives are listed; individual circumstances matter, but AskRigor could not confirm research on preferences.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-values">PDF p. 3</a></li>
 <li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-18">May 2021 panel roster, PDF p. 1</a></li>
-<li><a href="#src-may-roster-20">May 2021 panel roster, PDF p. 1</a></li></ul></details></li><li><strong>True</strong> — It publishes the money links each panel member reported. The society publishes members’ forms and updates and says how it handled one person stepping aside. This page distinguishes ties before and after the April 2021 decision.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-may-roster-20">May 2021 panel roster, PDF p. 1</a></li></ul></details></li><li><strong>True</strong> — It publishes the money links each panel member reported. The society publishes members’ forms, updates and one withdrawal; this page separates ties before and after the April 2021 decision.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
 <li><a href="#src-form-16-75-7">ASH participant declaration, PDF p. 75</a></li>
-<li><a href="#src-form-21-82-2">ASH participant declaration, PDF p. 82</a></li></ul></details></li><li><strong>True</strong> — It says who could vote and who stepped aside from this decision. The April 2021 update lists the panel and records a withdrawal from one decision. Later forms say who took part in recommendation 1a. AskRigor could not find individual votes for everyone on the list.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-form-21-82-2">ASH participant declaration, PDF p. 82</a></li></ul></details></li><li><strong>True</strong> — It says who could vote and who stepped aside from this decision. The April 2021 update lists the panel and one withdrawal; later forms identify participants in recommendation 1a. Individual votes are incomplete.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
 <li><a href="#src-form-16-75-7">ASH participant declaration, PDF p. 75</a></li>
-<li><a href="#src-form-16-38-7">ASH participant declaration, PDF p. 38</a></li></ul></details></li><li><strong>Not true</strong> — It names the funder and shows that the funder did not shape the advice. Both conditions must be met for this check. ASH (American Society of Hematology) funded the original guideline and composed its panel. The 2025 summary records final approval of the recommendations by ASH committees. Under the same rule used for self-funded guidelines, panel formation and final approval are more than financial support. This does not show that ASH changed a recommendation.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-form-16-38-7">ASH participant declaration, PDF p. 38</a></li></ul></details></li><li><strong>Not true</strong> — It names the funder and shows that the funder did not shape the advice. Both conditions must be met for this check. ASH funded the guideline, formed its panel and gave final approval through committees in 2025. Under the self-funded guideline rule this goes beyond funding; it does not show ASH changed advice.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
 <li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
-<li><a href="#src-payer">PDF p. 5</a></li></ul></details></li><li><strong>True</strong> — It shows how people outside the panel reviewed the advice and how disagreements were handled. People with an interest in the advice could comment on the final draft. The guideline says what the panel did with the one response.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-public">PDF p. 6</a></li></ul></details></li><li><strong>True</strong> — It gives a plan for keeping the advice up to date. The panel updated its comparison of the studies through June 2023. Its final summary says the ongoing updates have ended.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-payer">PDF p. 5</a></li></ul></details></li><li><strong>True</strong> — It shows how people outside the panel reviewed the advice and how disagreements were handled. Interested people could comment on the final draft; the guideline reports how the panel handled the one response.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-public">PDF p. 6</a></li></ul></details></li><li><strong>True</strong> — It gives a plan for keeping the advice up to date. The panel updated the study comparison through June 2023; its final summary says ongoing updates ended.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-currency">PDF p. 2</a></li></ul></details></li></ol>
 
 <details><summary>More detail</summary>
@@ -1972,7 +1981,7 @@
 <li><a href="#src-payer">PDF p. 5</a></li>
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
 <li><a href="#src-trials">PDF p. 6</a></li></ul></details></li>
-<li>Not checked by AskRigor or could not be opened: The panel lists three patient representatives and says each patient’s circumstances matter. AskRigor could not confirm what research it used about patients’ preferences.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Not checked by AskRigor or could not be opened: Three patient representatives are listed; individual circumstances matter, but AskRigor could not confirm research on preferences.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-values">PDF p. 3</a></li>
 <li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-18">May 2021 panel roster, PDF p. 1</a></li>
@@ -2052,7 +2061,7 @@
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
 <li><a href="#src-trials">PDF p. 6</a></li>
 <li><a href="#src-prior">PDF p. 5</a></li></ul></details></li>
-<li>Decision participation: The April 2021 update lists the panel and records a withdrawal from one decision. Later forms say who took part in recommendation 1a. AskRigor could not find individual votes for everyone on the list.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Decision participation: The April 2021 update lists the panel and one withdrawal; later forms identify participants in recommendation 1a. Individual votes are incomplete.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
 <li><a href="#src-form-16-75-7">ASH participant declaration, PDF p. 75</a></li>
 <li><a href="#src-form-16-38-7">ASH participant declaration, PDF p. 38</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean a personal payment from a health company related to the advice, a qualifying company founding or ownership link, or helping run or fund a study the panel used as direct evidence. Earlier positions are shown on their own line. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>4 members with qualifying personal payments from health companies count for this step. The record shows that 3 took part in the decision. Known related personal payment records from health companies: 6 people; 5 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Counting each person once gives 5 distinct people with direct links. 4 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><details class="guideline-sources"><summary>Sources (34)</summary><ul>
@@ -2139,7 +2148,7 @@
 <li><a href="#src-dated-siegal">Participant form, PDF p. 252</a></li></ul></details></li></ul></details><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p></section><section><h3>12 checks on how the advice was made</h3><p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 8 are true and 2 are not true. For 2, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
 <li><strong>Not true</strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</em> The records identify at least one personal payment in those years from PFIZER INC.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2019">CMS general payments, 2019, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> The recorded role leading the IMPACT trial was grounds for stepping aside. AskRigor did not establish whether the review for recommendation 1a included that trial. It did not match all the investigators of the three trials against the panel list. AskRigor’s checking: unavailable Dutch and Swiss records; partial other register and study checks.<details class="guideline-sources"><summary>Sources (16)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> The IMPACT trial leader stepped aside for that role. AskRigor did not establish whether the recommendation 1a review included it or match every investigator of all three trials to the panel. AskRigor’s checking: Dutch and Swiss payment records, all other register records or trial roles.<details class="guideline-sources"><summary>Sources (16)</summary><ul>
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
 <li><a href="#src-trials">PDF p. 6</a></li>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
@@ -2156,34 +2165,34 @@
 <li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
 <li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
 <li><a href="#src-payer">PDF p. 5</a></li></ul></details></li>
-<li><strong>True</strong> — <em>The guideline says who the advice is for and which choices the panel compared.</em> The guideline defines critical illness, says who is excluded and compares two levels of blood thinning.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>True</strong> — <em>The guideline says who the advice is for and which choices the panel compared.</em> Defines critical illness and exclusions; compares two blood thinner doses.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-wording">PDF p. 6</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It explains how and when the panel looked for studies.</em> The guideline links recommendation 1a to a dated search for comparison studies and to the trials it used.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>True</strong> — <em>It explains how and when the panel looked for studies.</em> Recommendation 1a links to a dated search and the comparison trials used.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-search">PDF p. 5</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It weighs benefits, harms and what the choices demand of patients.</em> The estimates for deaths, clots and bleeding are uncertain, both as counts and as relative changes. The estimate was 16 fewer deaths per 1,000, with a range from 85 fewer to 67 more.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>True</strong> — <em>It weighs benefits, harms and what the choices demand of patients.</em> Death, clot and bleeding estimates are uncertain in absolute and relative terms: 16 fewer deaths per 1,000, ranging from 85 fewer to 67 more.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-outcomes">PDF p. 7</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It says how sure the panel is of the evidence and how strongly it advises.</em> The panel makes a conditional recommendation with very low certainty.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>True</strong> — <em>It says how sure the panel is of the evidence and how strongly it advises.</em> Conditional recommendation with very low certainty.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-wording">PDF p. 6</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It explains how patients’ priorities shaped the advice.</em> The panel lists three patient representatives and says each patient’s circumstances matter. AskRigor could not confirm what research it used about patients’ preferences. AskRigor’s checking: unestablished patient preferences.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It explains how patients’ priorities shaped the advice.</em> Three patient representatives are listed; individual circumstances matter, but AskRigor could not confirm research on preferences. AskRigor’s checking: the research used on patient preferences.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-values">PDF p. 3</a></li>
 <li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-18">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-20">May 2021 panel roster, PDF p. 1</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It publishes the money links each panel member reported.</em> The society publishes members’ forms and updates and says how it handled one person stepping aside. This page distinguishes ties before and after the April 2021 decision.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><strong>True</strong> — <em>It publishes the money links each panel member reported.</em> The society publishes members’ forms, updates and one withdrawal; this page separates ties before and after the April 2021 decision.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
 <li><a href="#src-form-16-75-7">ASH participant declaration, PDF p. 75</a></li>
 <li><a href="#src-form-21-82-2">ASH participant declaration, PDF p. 82</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The April 2021 update lists the panel and records a withdrawal from one decision. Later forms say who took part in recommendation 1a. AskRigor could not find individual votes for everyone on the list.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><strong>True</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The April 2021 update lists the panel and one withdrawal; later forms identify participants in recommendation 1a. Individual votes are incomplete.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
 <li><a href="#src-form-16-75-7">ASH participant declaration, PDF p. 75</a></li>
 <li><a href="#src-form-16-38-7">ASH participant declaration, PDF p. 38</a></li></ul></details></li>
-<li><strong>Not true</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> Both conditions must be met for this check. ASH funded the original guideline and composed its panel. The 2025 summary records final approval of the recommendations by ASH committees. Under the same rule used for self-funded guidelines, panel formation and final approval are more than financial support. This does not show that ASH changed a recommendation.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><strong>Not true</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> Both conditions must be met for this check. ASH funded the guideline, formed its panel and gave final approval through committees in 2025. Under the self-funded guideline rule this goes beyond funding; it does not show ASH changed advice.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
 <li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
 <li><a href="#src-payer">PDF p. 5</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> People with an interest in the advice could comment on the final draft. The guideline says what the panel did with the one response.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>True</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> Interested people could comment on the final draft; the guideline reports how the panel handled the one response.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-public">PDF p. 6</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It gives a plan for keeping the advice up to date.</em> The panel updated its comparison of the studies through June 2023. Its final summary says the ongoing updates have ended.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>True</strong> — <em>It gives a plan for keeping the advice up to date.</em> The panel updated the study comparison through June 2023; its final summary says ongoing updates ended.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-currency">PDF p. 2</a></li></ul></details></li></ol></section>
 <section><h3>The full record</h3><section><h4>About this recommendation</h4><p>American Society of Hematology · March 2025 final executive summary, recommendation 1a · Published 25 March 2025 · United States · English. Last search for studies: June 2023 for comparative studies. The framework for question 1a was updated in November 2023.</p><p>This covers people critically ill with COVID-19 without a suspected or confirmed blood clot in a vein or another medical reason to take blood thinners. The suggestion is conditional and the panel has very little confidence in the evidence.</p><p>Checked by AskRigor on 23 December 2026. Next check by 12 March 2027. </p><p><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf">Original guideline</a></p></section><section><h4>Every panel member and their reported links</h4><p>AskRigor read all 22 forms from that time in full. For US clinicians it could identify, it checked general payments in CMS Open Payments, the US government register of payments from health companies, including the archived 2018 file. The Dutch register of financial ties in health care removes records after three years. The Swiss industry index of company payments shows the last three reporting years. Neither source supplied records for members for this decision. AskRigor found no other accessible register covering a member it could identify during the decision period.</p><details class="guideline-sources"><summary>Sources (7)</summary><ul>
 <li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
@@ -6874,12 +6883,12 @@
 <li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-16">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-acknowledged-panel">Executive summary, PDF p. 11</a></li></ul></details></li>
-<li>Members’ roles in studies — Evidence incomplete. The recorded role leading the IMPACT trial was grounds for stepping aside. AskRigor did not establish whether the review for recommendation 1a included that trial. It did not match all the investigators of the three trials against the panel list.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Members’ roles in studies — Evidence incomplete. The IMPACT trial leader stepped aside for that role. AskRigor did not establish whether the recommendation 1a review included it or match every investigator of all three trials to the panel.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
 <li><a href="#src-trials">PDF p. 6</a></li></ul></details></li>
 <li>Members’ other links to the subject — Evidence incomplete. AskRigor could not tell how much each person who decided earned from the treatment or what each had said before. The publisher had compared the same options before.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-prior">PDF p. 5</a></li></ul></details></li>
-<li>Who funded or controlled the work — Funder and role identified. ASH funded the original guideline and composed its panel. The 2025 summary records final approval of the recommendations by ASH committees. Under the same rule used for self-funded guidelines, panel formation and final approval are more than financial support. This does not show that ASH changed a recommendation.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Who funded or controlled the work — Funder and role identified. ASH funded the guideline, formed its panel and gave final approval through committees in 2025. Under the self-funded guideline rule this goes beyond funding; it does not show ASH changed advice.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
 <li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
 <li><a href="#src-payer">PDF p. 5</a></li></ul></details></li></ul></section><section><h4>Earlier advice and other links</h4><ul>

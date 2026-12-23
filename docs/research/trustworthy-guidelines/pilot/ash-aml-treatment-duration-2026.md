@@ -2,89 +2,169 @@
 
 ## In short
 
-<p>12 of 21 listed panel members have direct links, including a panel leader; 12 of 20 counted for the decision have direct links.<details class="guideline-sources"><summary>Sources (125)</summary><ul>
-<li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
-<li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
-<li><a href="#src-signed-form-0">Participant form, PDF p. 102</a></li>
-<li><a href="#src-form-date-0">Participant form, PDF p. 114</a></li>
+<p>13 of 21 listed panel members have direct links, including a panel leader; 12 of 20 listed members counted for the decision have direct links.<details class="guideline-sources"><summary>Sources (215)</summary><ul>
 <li><a href="#src-form-1-105-1">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-1">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li>
 <li><a href="#src-form-1-105-2">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-2">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li>
+<li><a href="#src-form-1-105-3">ASH participant declaration, PDF p. 105</a></li>
+<li><a href="#src-form-1-116-3">ASH participant declaration, PDF p. 116</a></li>
+<li><a href="#src-form-1-105-4">ASH participant declaration, PDF p. 105</a></li>
+<li><a href="#src-form-1-105-5">ASH participant declaration, PDF p. 105</a></li>
+<li><a href="#src-form-1-105-6">ASH participant declaration, PDF p. 105</a></li>
+<li><a href="#src-form-1-105-7">ASH participant declaration, PDF p. 105</a></li>
+<li><a href="#src-form-1-105-8">ASH participant declaration, PDF p. 105</a></li>
+<li><a href="#src-form-1-105-9">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-105-10">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-154-4">ASH participant declaration, PDF p. 154</a></li>
+<li><a href="#src-form-1-105-11">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-105-12">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-236-1">ASH participant declaration, PDF p. 236</a></li>
+<li><a href="#src-form-1-105-13">ASH participant declaration, PDF p. 105</a></li>
+<li><a href="#src-form-1-107-1">ASH participant declaration, PDF p. 107</a></li>
+<li><a href="#src-form-1-107-2">ASH participant declaration, PDF p. 107</a></li>
 <li><a href="#src-form-1-116-4">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li>
+<li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li>
+<li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li>
+<li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
-<li><a href="#src-member-1">Panel and methodology roster, PDF p. 99</a></li>
-<li><a href="#src-form-1-133-4">ASH participant declaration, PDF p. 133</a></li>
-<li><a href="#src-signed-form-1">Participant form, PDF p. 118</a></li>
-<li><a href="#src-form-date-1">Participant form, PDF p. 130</a></li>
+<li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
+<li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li>
+<li><a href="#src-form-1-121-1">ASH participant declaration, PDF p. 121</a></li>
+<li><a href="#src-form-1-123-1">ASH participant declaration, PDF p. 123</a></li>
+<li><a href="#src-form-1-123-2">ASH participant declaration, PDF p. 123</a></li>
+<li><a href="#src-form-1-122-1">ASH participant declaration, PDF p. 122</a></li>
 <li><a href="#src-form-1-132-1">ASH participant declaration, PDF p. 132</a></li>
+<li><a href="#src-form-1-132-2">ASH participant declaration, PDF p. 132</a></li>
+<li><a href="#src-register-1-2021">CMS general payments, 2021, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-register-1-2022">CMS general payments, 2022, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li>
+<li><a href="#src-register-1-2023">CMS general payments, 2023, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-register-1-2024">CMS general payments, 2024, Andrew Artz (includes payment record numbers)</a></li>
-<li><a href="#src-member-4">Panel and methodology roster, PDF p. 99</a></li>
-<li><a href="#src-form-1-185-4">ASH participant declaration, PDF p. 185</a></li>
-<li><a href="#src-signed-form-4">Participant form, PDF p. 169</a></li>
-<li><a href="#src-form-date-4">Participant form, PDF p. 181</a></li>
-<li><a href="#src-form-1-172-1">ASH participant declaration, PDF p. 172</a></li>
+<li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
+<li><a href="#src-chua-study">PDF p. 47</a></li>
+<li><a href="#src-chua-role">PDF p. 4</a></li>
+<li><a href="#src-chua-recuse">ASH participant declaration, PDF p. 168</a></li>
+<li><a href="#src-form-1-154-2">ASH participant declaration, PDF p. 154</a></li>
+<li><a href="#src-form-1-154-3">ASH participant declaration, PDF p. 154</a></li>
+<li><a href="#src-form-1-155-2">ASH participant declaration, PDF p. 155</a></li>
+<li><a href="#src-form-1-154-5">ASH participant declaration, PDF p. 154</a></li>
+<li><a href="#src-form-1-154-6">ASH participant declaration, PDF p. 154</a></li>
+<li><a href="#src-form-1-154-7">ASH participant declaration, PDF p. 154</a></li>
 <li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li>
+<li><a href="#src-form-1-155-1">ASH participant declaration, PDF p. 155</a></li>
+<li><a href="#src-form-1-157-2">ASH participant declaration, PDF p. 157</a></li>
+<li><a href="#src-form-1-157-3">ASH participant declaration, PDF p. 157</a></li>
+<li><a href="#src-form-1-167-1">ASH participant declaration, PDF p. 167</a></li>
+<li><a href="#src-australian-register-march-2023">Medicines Australia (payments from drug companies to health professionals), AbbVie, March-2023</a></li>
+<li><a href="#src-australian-practice">Participant form, PDF p. 151</a></li>
+<li><a href="#src-hospital-address">Northern Hospital Epping, contact details</a></li>
+<li><a href="#src-australian-register-september-2022">Medicines Australia (payments from drug companies to health professionals), AstraZeneca Australia, September-2022</a></li>
+<li><a href="#src-form-1-172-1">ASH participant declaration, PDF p. 172</a></li>
+<li><a href="#src-form-1-172-2">ASH participant declaration, PDF p. 172</a></li>
 <li><a href="#src-form-1-172-3">ASH participant declaration, PDF p. 172</a></li>
 <li><a href="#src-form-1-242-1">ASH participant declaration, PDF p. 242</a></li>
 <li><a href="#src-form-1-172-4">ASH participant declaration, PDF p. 172</a></li>
-<li><a href="#src-form-1-155-2">ASH participant declaration, PDF p. 155</a></li>
 <li><a href="#src-form-1-172-5">ASH participant declaration, PDF p. 172</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li>
+<li><a href="#src-form-1-172-6">ASH participant declaration, PDF p. 172</a></li>
+<li><a href="#src-form-1-174-1">ASH participant declaration, PDF p. 174</a></li>
+<li><a href="#src-form-1-174-2">ASH participant declaration, PDF p. 174</a></li>
+<li><a href="#src-form-1-174-3">ASH participant declaration, PDF p. 174</a></li>
+<li><a href="#src-form-1-183-1">ASH participant declaration, PDF p. 183</a></li>
+<li><a href="#src-form-1-183-2">ASH participant declaration, PDF p. 183</a></li>
 <li><a href="#src-form-1-183-3">ASH participant declaration, PDF p. 183</a></li>
-<li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
-<li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
-<li><a href="#src-signed-form-6">Participant form, PDF p. 203</a></li>
-<li><a href="#src-form-date-6">Participant form, PDF p. 215</a></li>
+<li><a href="#src-form-1-183-4">ASH participant declaration, PDF p. 183</a></li>
+<li><a href="#src-form-1-183-5">ASH participant declaration, PDF p. 183</a></li>
+<li><a href="#src-form-1-183-6">ASH participant declaration, PDF p. 183</a></li>
+<li><a href="#src-form-1-183-7">ASH participant declaration, PDF pp. 183–184</a></li>
+<li><a href="#src-form-1-184-2">ASH participant declaration, PDF p. 184</a></li>
+<li><a href="#src-form-1-184-3">ASH participant declaration, PDF p. 184</a></li>
+<li><a href="#src-form-1-184-4">ASH participant declaration, PDF p. 184</a></li>
 <li><a href="#src-form-1-206-1">ASH participant declaration, PDF p. 206</a></li>
+<li><a href="#src-form-1-206-2">ASH participant declaration, PDF p. 206</a></li>
+<li><a href="#src-form-1-206-3">ASH participant declaration, PDF p. 206</a></li>
 <li><a href="#src-form-1-206-4">ASH participant declaration, PDF p. 206</a></li>
+<li><a href="#src-form-1-206-5">ASH participant declaration, PDF p. 206</a></li>
+<li><a href="#src-fletcher-end">Participant form, PDF p. 217</a></li>
 <li><a href="#src-form-1-206-6">ASH participant declaration, PDF p. 206</a></li>
+<li><a href="#src-form-1-206-7">ASH participant declaration, PDF p. 206</a></li>
+<li><a href="#src-form-1-206-8">ASH participant declaration, PDF p. 206</a></li>
 <li><a href="#src-form-1-206-9">ASH participant declaration, PDF p. 206</a></li>
 <li><a href="#src-form-1-224-1">ASH participant declaration, PDF p. 224</a></li>
+<li><a href="#src-form-1-208-1">ASH participant declaration, PDF p. 208</a></li>
+<li><a href="#src-form-1-208-2">ASH participant declaration, PDF p. 208</a></li>
+<li><a href="#src-form-1-208-3">ASH participant declaration, PDF p. 208</a></li>
+<li><a href="#src-form-1-217-1">ASH participant declaration, PDF p. 217</a></li>
+<li><a href="#src-form-1-217-3">ASH participant declaration, PDF p. 217</a></li>
+<li><a href="#src-form-1-217-4">ASH participant declaration, PDF p. 217</a></li>
+<li><a href="#src-form-1-217-5">ASH participant declaration, PDF p. 217</a></li>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
-<li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li>
-<li><a href="#src-member-7">Panel and methodology roster, PDF p. 99</a></li>
-<li><a href="#src-form-1-237-4">ASH participant declaration, PDF p. 237</a></li>
-<li><a href="#src-signed-form-7">Participant form, PDF p. 219</a></li>
-<li><a href="#src-form-date-7">Participant form, PDF p. 233</a></li>
-<li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
-<li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
-<li><a href="#src-signed-form-8">Participant form, PDF p. 238</a></li>
-<li><a href="#src-form-date-8">Participant form, PDF p. 252</a></li>
+<li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
+<li><a href="#src-form-1-222-1">ASH participant declaration, PDF p. 222</a></li>
+<li><a href="#src-form-1-224-2">ASH participant declaration, PDF p. 224</a></li>
+<li><a href="#src-form-1-236-3">ASH participant declaration, PDF p. 236</a></li>
+<li><a href="#src-form-1-236-6">ASH participant declaration, PDF p. 236</a></li>
+<li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li>
+<li><a href="#src-form-1-241-1">ASH participant declaration, PDF p. 241</a></li>
+<li><a href="#src-form-1-241-2">ASH participant declaration, PDF p. 241</a></li>
+<li><a href="#src-form-1-241-3">ASH participant declaration, PDF p. 241</a></li>
+<li><a href="#src-form-1-241-4">ASH participant declaration, PDF p. 241</a></li>
+<li><a href="#src-form-1-241-5">ASH participant declaration, PDF p. 241</a></li>
 <li><a href="#src-form-1-241-6">ASH participant declaration, PDF p. 241</a></li>
 <li><a href="#src-form-1-241-7">ASH participant declaration, PDF p. 241</a></li>
 <li><a href="#src-form-1-241-8">ASH participant declaration, PDF p. 241</a></li>
 <li><a href="#src-form-1-241-9">ASH participant declaration, PDF p. 241</a></li>
+<li><a href="#src-form-1-244-1">ASH participant declaration, PDF p. 244</a></li>
+<li><a href="#src-form-1-244-2">ASH participant declaration, PDF p. 244</a></li>
+<li><a href="#src-form-1-244-3">ASH participant declaration, PDF p. 244</a></li>
+<li><a href="#src-form-1-244-4">ASH participant declaration, PDF p. 244</a></li>
+<li><a href="#src-form-1-244-5">ASH participant declaration, PDF p. 244</a></li>
+<li><a href="#src-form-1-244-6">ASH participant declaration, PDF p. 244</a></li>
+<li><a href="#src-form-1-244-7">ASH participant declaration, PDF p. 244</a></li>
+<li><a href="#src-form-1-244-8">ASH participant declaration, PDF p. 244</a></li>
+<li><a href="#src-form-1-244-9">ASH participant declaration, PDF pp. 244–245</a></li>
+<li><a href="#src-form-1-245-2">ASH participant declaration, PDF p. 245</a></li>
+<li><a href="#src-form-1-245-3">ASH participant declaration, PDF p. 245</a></li>
+<li><a href="#src-form-1-245-4">ASH participant declaration, PDF p. 245</a></li>
+<li><a href="#src-form-1-245-5">ASH participant declaration, PDF p. 245</a></li>
+<li><a href="#src-form-1-245-6">ASH participant declaration, PDF p. 245</a></li>
+<li><a href="#src-form-1-242-3">ASH participant declaration, PDF p. 242</a></li>
+<li><a href="#src-form-1-242-4">ASH participant declaration, PDF p. 242</a></li>
+<li><a href="#src-form-1-242-5">ASH participant declaration, PDF p. 242</a></li>
+<li><a href="#src-form-1-242-6">ASH participant declaration, PDF p. 242</a></li>
+<li><a href="#src-form-1-243-1">ASH participant declaration, PDF p. 243</a></li>
+<li><a href="#src-form-1-243-2">ASH participant declaration, PDF p. 243</a></li>
+<li><a href="#src-form-1-254-1">ASH participant declaration, PDF p. 254</a></li>
+<li><a href="#src-form-1-254-2">ASH participant declaration, PDF p. 254</a></li>
+<li><a href="#src-form-1-254-3">ASH participant declaration, PDF p. 254</a></li>
+<li><a href="#src-form-1-254-4">ASH participant declaration, PDF p. 254</a></li>
 <li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li>
-<li><a href="#src-member-10">Panel and methodology roster, PDF p. 99</a></li>
-<li><a href="#src-form-1-287-4">ASH participant declaration, PDF p. 287</a></li>
-<li><a href="#src-signed-form-10">Participant form, PDF p. 272</a></li>
-<li><a href="#src-form-date-10">Participant form, PDF p. 284</a></li>
+<li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li>
+<li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
+<li><a href="#src-label-revuforj">FDA label for Revuforj, indications and usage</a></li>
 <li><a href="#src-form-1-275-1">ASH participant declaration, PDF p. 275</a></li>
 <li><a href="#src-form-1-275-2">ASH participant declaration, PDF p. 275</a></li>
+<li><a href="#src-form-1-275-3">ASH participant declaration, PDF p. 275</a></li>
+<li><a href="#src-form-1-275-4">ASH participant declaration, PDF p. 275</a></li>
+<li><a href="#src-form-1-275-5">ASH participant declaration, PDF p. 275</a></li>
 <li><a href="#src-form-1-275-6">ASH participant declaration, PDF p. 275</a></li>
 <li><a href="#src-form-1-275-7">ASH participant declaration, PDF p. 275</a></li>
-<li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
-<li><a href="#src-form-1-303-4">ASH participant declaration, PDF p. 303</a></li>
-<li><a href="#src-signed-form-11">Participant form, PDF p. 288</a></li>
-<li><a href="#src-form-date-11">Participant form, PDF p. 300</a></li>
+<li><a href="#src-form-1-286-1">ASH participant declaration, PDF p. 286</a></li>
+<li><a href="#src-form-1-286-2">ASH participant declaration, PDF p. 286</a></li>
 <li><a href="#src-form-1-291-1">ASH participant declaration, PDF p. 291</a></li>
+<li><a href="#src-form-1-291-2">ASH participant declaration, PDF p. 291</a></li>
 <li><a href="#src-form-1-291-3">ASH participant declaration, PDF p. 291</a></li>
 <li><a href="#src-form-1-291-4">ASH participant declaration, PDF p. 291</a></li>
 <li><a href="#src-form-1-291-5">ASH participant declaration, PDF p. 291</a></li>
+<li><a href="#src-form-1-291-6">ASH participant declaration, PDF p. 291</a></li>
 <li><a href="#src-form-1-291-7">ASH participant declaration, PDF p. 291</a></li>
 <li><a href="#src-form-1-291-8">ASH participant declaration, PDF p. 291</a></li>
 <li><a href="#src-form-1-291-9">ASH participant declaration, PDF p. 291</a></li>
@@ -93,40 +173,50 @@
 <li><a href="#src-form-1-291-12">ASH participant declaration, PDF p. 291</a></li>
 <li><a href="#src-label-vyxeos">FDA label for Vyxeos, indications and usage</a></li>
 <li><a href="#src-form-1-291-13">ASH participant declaration, PDF p. 291</a></li>
+<li><a href="#src-form-1-293-1">ASH participant declaration, PDF p. 293</a></li>
+<li><a href="#src-form-1-293-2">ASH participant declaration, PDF p. 293</a></li>
+<li><a href="#src-form-1-293-3">ASH participant declaration, PDF p. 293</a></li>
+<li><a href="#src-form-1-293-4">ASH participant declaration, PDF p. 293</a></li>
+<li><a href="#src-form-1-292-1">ASH participant declaration, PDF p. 292</a></li>
 <li><a href="#src-form-1-302-1">ASH participant declaration, PDF p. 302</a></li>
+<li><a href="#src-form-1-302-2">ASH participant declaration, PDF p. 302</a></li>
+<li><a href="#src-form-1-302-3">ASH participant declaration, PDF p. 302</a></li>
+<li><a href="#src-form-1-302-4">ASH participant declaration, PDF p. 302</a></li>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li>
+<li><a href="#src-label-rydapt">FDA label for Rydapt, indications and usage</a></li>
 <li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-register-11-2023">CMS general payments, 2023, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-register-11-2024">CMS general payments, 2024, Jeffrey Lancet (includes payment record numbers)</a></li>
-<li><a href="#src-member-16">Panel and methodology roster, PDF p. 99</a></li>
-<li><a href="#src-form-1-386-4">ASH participant declaration, PDF p. 386</a></li>
-<li><a href="#src-signed-form-16">Participant form, PDF p. 370</a></li>
-<li><a href="#src-form-date-16">Participant form, PDF p. 383</a></li>
+<li><a href="#src-register-11-2025">CMS general payments, 2025, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-form-1-373-1">ASH participant declaration, PDF p. 373</a></li>
 <li><a href="#src-form-1-373-2">ASH participant declaration, PDF p. 373</a></li>
+<li><a href="#src-form-1-373-3">ASH participant declaration, PDF p. 373</a></li>
 <li><a href="#src-form-1-373-4">ASH participant declaration, PDF p. 373</a></li>
 <li><a href="#src-form-1-373-5">ASH participant declaration, PDF p. 373</a></li>
 <li><a href="#src-form-1-373-6">ASH participant declaration, PDF p. 373</a></li>
 <li><a href="#src-form-1-375-4">ASH participant declaration, PDF pp. 375–376</a></li>
 <li><a href="#src-form-1-373-7">ASH participant declaration, PDF p. 373</a></li>
-<li><a href="#src-member-17">Panel and methodology roster, PDF p. 99</a></li>
-<li><a href="#src-form-1-403-4">ASH participant declaration, PDF p. 403</a></li>
-<li><a href="#src-signed-form-17">Participant form, PDF p. 387</a></li>
-<li><a href="#src-form-date-17">Participant form, PDF p. 400</a></li>
+<li><a href="#src-form-1-373-8">ASH participant declaration, PDF p. 373</a></li>
+<li><a href="#src-form-1-375-1">ASH participant declaration, PDF p. 375</a></li>
+<li><a href="#src-form-1-375-2">ASH participant declaration, PDF p. 375</a></li>
+<li><a href="#src-form-1-375-3">ASH participant declaration, PDF p. 375</a></li>
+<li><a href="#src-form-1-376-2">ASH participant declaration, PDF p. 376</a></li>
 <li><a href="#src-form-1-390-2">ASH participant declaration, PDF p. 390</a></li>
+<li><a href="#src-form-1-392-1">ASH participant declaration, PDF p. 392</a></li>
 <li><a href="#src-register-17-2023">CMS general payments, 2023, Mohamed L. Sorror (includes payment record numbers)</a></li>
-<li><a href="#src-member-18">Panel and methodology roster, PDF p. 99</a></li>
-<li><a href="#src-form-1-419-4">ASH participant declaration, PDF p. 419</a></li>
-<li><a href="#src-signed-form-18">Participant form, PDF p. 404</a></li>
-<li><a href="#src-form-date-18">Participant form, PDF p. 416</a></li>
+<li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li>
+<li><a href="#src-register-17-2025">CMS general payments, 2025, Mohamed L. Sorror (includes payment record numbers)</a></li>
+<li><a href="#src-form-1-407-1">ASH participant declaration, PDF p. 407</a></li>
+<li><a href="#src-form-1-407-2">ASH participant declaration, PDF p. 407</a></li>
 <li><a href="#src-form-1-407-3">ASH participant declaration, PDF p. 407</a></li>
+<li><a href="#src-form-1-407-4">ASH participant declaration, PDF p. 407</a></li>
+<li><a href="#src-form-1-407-5">ASH participant declaration, PDF p. 407</a></li>
 <li><a href="#src-form-1-407-6">ASH participant declaration, PDF p. 407</a></li>
 <li><a href="#src-form-1-407-7">ASH participant declaration, PDF p. 407</a></li>
-<li><a href="#src-member-19">Panel and methodology roster, PDF p. 99</a></li>
-<li><a href="#src-form-1-435-4">ASH participant declaration, PDF p. 435</a></li>
-<li><a href="#src-signed-form-19">Participant form, PDF p. 420</a></li>
-<li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-form-1-422-2">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
+<li><a href="#src-humana-ownership-business">2024 impact report, Medicare members</a></li>
+<li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details></p><p>AskRigor’s result: step 1 of 5; step 1 is the most concern and step 5 the least.<details class="guideline-sources"><summary>Sources (156)</summary><ul>
 <li><a href="#src-form-1-105-1">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-1">ASH participant declaration, PDF p. 116</a></li>
@@ -454,7 +544,7 @@
 <li><a href="#src-form-1-407-7">ASH participant declaration, PDF p. 407</a></li>
 <li><a href="#src-chua-study">PDF p. 47</a></li>
 <li><a href="#src-chua-role">PDF p. 4</a></li>
-<li><a href="#src-chua-recuse">ASH participant declaration, PDF p. 168</a></li></ul></details></p><p>Links setting the step: rows A, G, and W; 12 distinct members across these rows.<details class="guideline-sources"><summary>Sources (78)</summary><ul>
+<li><a href="#src-chua-recuse">ASH participant declaration, PDF p. 168</a></li></ul></details></p><p>Links setting the step: rows A, G, and V; 12 distinct members across these rows.<details class="guideline-sources"><summary>Sources (78)</summary><ul>
 <li><a href="#src-form-1-105-1">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-1">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li>
@@ -533,9 +623,9 @@
 <li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details></p>
-<p>The decision count includes eligible listed members whose individual decision participation is unknown.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<p>The decision count includes eligible members whose votes are unknown.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
-<li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li></ul></details></p><p>AskRigor treats undated declarations as within the reporting years unless contrary evidence rules them out (row W).<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li></ul></details></p><p>AskRigor treats undated declarations as within the reporting years unless contrary evidence rules them out (row V).<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details></p><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
@@ -639,8 +729,8 @@
 <li><a href="#src-signed-form-19">Participant form, PDF p. 420</a></li>
 <li><a href="#src-member-20">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-signed-form-20">Participant form, PDF p. 437</a></li>
-<li><a href="#src-form-date-20">Participant form, PDF p. 449</a></li></ul></details></p><ul>
-<li>Advice and evidence: 2 documents read in part and 1 document read in full; to identify the advice and studies used.<details class="guideline-sources"><summary>Sources (289)</summary><ul>
+<li><a href="#src-form-date-20">Participant form, PDF p. 449</a></li></ul></details></p><p>Document counts group sources, not individual forms.</p><ul>
+<li>Advice and evidence: 2 documents read in part and 1 document read in full; to identify advice and evidence.<details class="guideline-sources"><summary>Sources (289)</summary><ul>
 <li><a href="#src-wording">PDF p. 3</a></li>
 <li><a href="#src-role">PDF p. 5</a></li>
 <li><a href="#src-funder">Methods, printed p. 1901 (PDF p. 5)</a></li>
@@ -930,7 +1020,7 @@
 <li><a href="#src-australian-practice">Participant form, PDF p. 151</a></li>
 <li><a href="#src-direct-end">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-platzbecker-update">Participant form, PDF p. 385</a></li></ul></details></li>
-<li>Panel and interests: 7 documents read in part; to identify members and what they reported.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
+<li>Panel and interests: 7 documents read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
 <li><a href="#src-field">FDA approval package, p. 1</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li>
@@ -938,7 +1028,7 @@
 <li><a href="#src-label-revuforj">FDA label for Revuforj, indications and usage</a></li>
 <li><a href="#src-humana-ownership-business">2024 impact report, Medicare members</a></li>
 <li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details></li>
-<li>Outside member records: 11 documents read in part; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (53)</summary><ul>
+<li>Outside member records: 11 documents read in part; to check outside links.<details class="guideline-sources"><summary>Sources (53)</summary><ul>
 <li><a href="#src-fsa">2024 FSA company disclosure list</a></li>
 <li><a href="#src-australian-register-march-2023">Medicines Australia (payments from drug companies to health professionals), AbbVie, March-2023</a></li>
 <li><a href="#src-australian-register-september-2022">Medicines Australia (payments from drug companies to health professionals), AstraZeneca Australia, September-2022</a></li>
@@ -992,7 +1082,7 @@
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li>
 <li><a href="#src-hospital-address">Northern Hospital Epping, contact details</a></li>
 <li><a href="#src-label-rydapt">FDA label for Rydapt, indications and usage</a></li></ul></details></li>
-<li>Maker and wording: 2 documents read in part; to explain who made the advice and its meaning.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Maker and wording: 2 documents read in part; to explain maker and wording.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-reader-maker">About ASH, Who We Are</a></li>
 <li><a href="#src-reader-strength">Interpretation of strong and conditional recommendations, p. 4</a></li></ul></details></li>
 <li>Other material: 2 documents read in part; to check other cited facts.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
@@ -1009,7 +1099,7 @@
 <li><a href="#src-article-affiliation-14">ASH 2026 guideline, author affiliations, Kah Poh Loh, affiliation 14</a></li>
 <li><a href="#src-article-affiliation-2">ASH 2026 guideline, author affiliations, Ryan Mattison, affiliation 2</a></li>
 <li><a href="#src-article-affiliation-18">ASH 2026 guideline, author affiliations, Mohamed L. Sorror, affiliation 18</a></li></ul></details></li></ul><details><summary>Documents read and why (25)</summary><ul>
-<li>PDF p. 3 — read in part; to identify the advice and studies used.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
+<li>PDF p. 3 — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
 <li><a href="#src-wording">PDF p. 3</a></li>
 <li><a href="#src-role">PDF p. 5</a></li>
 <li><a href="#src-funder">Methods, printed p. 1901 (PDF p. 5)</a></li>
@@ -1019,9 +1109,9 @@
 <li><a href="#src-values">PDF p. 20</a></li>
 <li><a href="#src-prior">PDF p. 6</a></li>
 <li><a href="#src-clinic">PDF p. 20</a></li></ul></details></li>
-<li>PDF p. 4 — read in part; to identify the advice and studies used.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>PDF p. 4 — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-chua-role">PDF p. 4</a></li></ul></details></li>
-<li>PDF p. 47 — read in full; to identify the advice and studies used.<details class="guideline-sources"><summary>Sources (279)</summary><ul>
+<li>PDF p. 47 — read in full; to identify advice and evidence.<details class="guideline-sources"><summary>Sources (279)</summary><ul>
 <li><a href="#src-chua-study">PDF p. 47</a></li>
 <li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li>
@@ -1301,26 +1391,26 @@
 <li><a href="#src-australian-practice">Participant form, PDF p. 151</a></li>
 <li><a href="#src-direct-end">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-platzbecker-update">Participant form, PDF p. 385</a></li></ul></details></li>
-<li>FDA approval package, p. 1 — read in part; to identify members and what they reported.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>FDA approval package, p. 1 — read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-field">FDA approval package, p. 1</a></li></ul></details></li>
-<li>FDA label for Vanflyta, indications and usage — read in part; to identify members and what they reported.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>FDA label for Vanflyta, indications and usage — read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li>
-<li>FDA label for Tibsovo, indications and usage — read in part; to identify members and what they reported.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>FDA label for Tibsovo, indications and usage — read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li>
-<li>FDA label for Vyxeos, indications and usage — read in part; to identify members and what they reported.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>FDA label for Vyxeos, indications and usage — read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-label-vyxeos">FDA label for Vyxeos, indications and usage</a></li></ul></details></li>
-<li>FDA label for Revuforj, indications and usage — read in part; to identify members and what they reported.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>FDA label for Revuforj, indications and usage — read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-label-revuforj">FDA label for Revuforj, indications and usage</a></li></ul></details></li>
-<li>2024 impact report, Medicare members — read in part; to identify members and what they reported.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>2024 impact report, Medicare members — read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-humana-ownership-business">2024 impact report, Medicare members</a></li></ul></details></li>
-<li>J&amp;J trial NCT05453903, study and start date — read in part; to identify members and what they reported.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>J&amp;J trial NCT05453903, study and start date — read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details></li>
-<li>2024 FSA company disclosure list — read in part; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>2024 FSA company disclosure list — read in part; to check outside links.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-fsa">2024 FSA company disclosure list</a></li></ul></details></li>
-<li>Medicines Australia, healthcare professional payments, AbbVie, March-2023 — read in part; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Medicines Australia, healthcare professional payments, AbbVie, March-2023 — read in part; to check outside links.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-australian-register-march-2023">Medicines Australia (payments from drug companies to health professionals), AbbVie, March-2023</a></li>
 <li><a href="#src-australian-register-september-2022">Medicines Australia (payments from drug companies to health professionals), AstraZeneca Australia, September-2022</a></li></ul></details></li>
-<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
+<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check outside links.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-register-1-2021">CMS general payments, 2021, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-register-2-2021">CMS general payments, 2021, Maria R. Baer (includes payment record numbers)</a></li>
@@ -1328,7 +1418,7 @@
 <li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-register-12-2021">CMS general payments, 2021, Kah Poh Loh (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check outside links.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-register-1-2022">CMS general payments, 2022, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-register-2-2022">CMS general payments, 2022, Maria R. Baer (includes payment record numbers)</a></li>
@@ -1337,7 +1427,7 @@
 <li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-register-15-2022">CMS general payments, 2022, Ryan Mattison (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
+<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check outside links.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-register-1-2023">CMS general payments, 2023, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Maria R. Baer (includes payment record numbers)</a></li>
@@ -1349,7 +1439,7 @@
 <li><a href="#src-register-15-2023">CMS general payments, 2023, Ryan Mattison (includes payment record numbers)</a></li>
 <li><a href="#src-register-17-2023">CMS general payments, 2023, Mohamed L. Sorror (includes payment record numbers)</a></li>
 <li><a href="#src-cms-garcia">2023 CMS general payments, record 997315679</a></li></ul></details></li>
-<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
+<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check outside links.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-register-1-2024">CMS general payments, 2024, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-register-2-2024">CMS general payments, 2024, Maria R. Baer (includes payment record numbers)</a></li>
@@ -1359,7 +1449,7 @@
 <li><a href="#src-register-11-2024">CMS general payments, 2024, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-register-12-2024">CMS general payments, 2024, Kah Poh Loh (includes payment record numbers)</a></li>
 <li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
+<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check outside links.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-register-2-2025">CMS general payments, 2025, Maria R. Baer (includes payment record numbers)</a></li>
@@ -1371,17 +1461,17 @@
 <li><a href="#src-register-12-2025">CMS general payments, 2025, Kah Poh Loh (includes payment record numbers)</a></li>
 <li><a href="#src-register-15-2025">CMS general payments, 2025, Ryan Mattison (includes payment record numbers)</a></li>
 <li><a href="#src-register-17-2025">CMS general payments, 2025, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></li>
-<li>FDA label for Xospata, indications and usage — read in part; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>FDA label for Xospata, indications and usage — read in part; to check outside links.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></li>
-<li>FDA label for Venclexta, indications and usage — read in part; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>FDA label for Venclexta, indications and usage — read in part; to check outside links.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
-<li>Northern Hospital Epping, contact details — read in part; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Northern Hospital Epping, contact details — read in part; to check outside links.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-hospital-address">Northern Hospital Epping, contact details</a></li></ul></details></li>
-<li>FDA label for Rydapt, indications and usage — read in part; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>FDA label for Rydapt, indications and usage — read in part; to check outside links.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-label-rydapt">FDA label for Rydapt, indications and usage</a></li></ul></details></li>
-<li>About ASH, Who We Are — read in part; to explain who made the advice and its meaning.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>About ASH, Who We Are — read in part; to explain maker and wording.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-reader-maker">About ASH, Who We Are</a></li></ul></details></li>
-<li>Interpretation of strong and conditional recommendations, p. 4 — read in part; to explain who made the advice and its meaning.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Interpretation of strong and conditional recommendations, p. 4 — read in part; to explain maker and wording.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-reader-strength">Interpretation of strong and conditional recommendations, p. 4</a></li></ul></details></li>
 <li>2020 ASH guideline, Recommendation 5, PDF p. 13 — read in part; to check other cited facts.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-older">2020 ASH guideline, Recommendation 5, PDF p. 13</a></li></ul></details></li>
@@ -1505,7 +1595,7 @@
 <li><a href="#src-australian-register-march-2023">Medicines Australia (payments from drug companies to health professionals), AbbVie, March-2023</a></li>
 <li><a href="#src-direct-end">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-cms-garcia">2023 CMS general payments, record 997315679</a></li></ul></details></p>
-<table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Related-product companies; counts of other named records</th><th scope="col">Outcome</th></tr></thead><tbody><tr id="link-A"><th scope="row">A</th><td>11</td><td>personal payments</td><td>Individual form; timing stated</td><td>BMS/Celgene; Novartis; ER Squibb; Stemline; Daichi Sankyo; 17 more related companies</td><td>Direct: personal fee from a related-product company; sets step.<details class="guideline-sources"><summary>Sources (59)</summary><ul>
+<p>Direct links include personal fees from related-product companies, qualifying company founding or ownership roles, and roles running or funding evidence studies.</p><p>Indirect links include health-company fees about other products, workplace funding, unrelated company roles or roles without stakes, and related work such as society or research roles.</p><p>Form means individual interest form; payments are personal; counts describe recorded relationships.</p><table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Related companies and other payer counts</th><th scope="col">Outcome</th></tr></thead><tbody><tr id="link-A"><th scope="row">A</th><td>11</td><td>payments</td><td>Form</td><td>Bristol Myers Squibb; Celgene; Novartis; ER Squibb; Stemline; 14 more related companies</td><td>Direct: the member received a fee from a related-product company; this link sets the step.<details class="guideline-sources"><summary>Sources (59)</summary><ul>
 <li><a href="#src-form-1-105-1">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-1">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li>
@@ -1564,7 +1654,7 @@
 <li><a href="#src-form-1-390-2">ASH participant declaration, PDF p. 390</a></li>
 <li><a href="#src-form-1-407-3">ASH participant declaration, PDF p. 407</a></li>
 <li><a href="#src-form-1-407-6">ASH participant declaration, PDF p. 407</a></li>
-<li><a href="#src-form-1-407-7">ASH participant declaration, PDF p. 407</a></li></ul></details></td></tr><tr id="link-B"><th scope="row">B</th><td>11</td><td>personal payments</td><td>Individual form; timing stated</td><td>25 others</td><td>Not placed: payer’s related-product status not established.<details class="guideline-sources"><summary>Sources (34)</summary><ul>
+<li><a href="#src-form-1-407-7">ASH participant declaration, PDF p. 407</a></li></ul></details></td></tr><tr id="link-B"><th scope="row">B</th><td>11</td><td>payments</td><td>Form</td><td>25 payers, product unknown</td><td>Not placed: the payer’s related-product status is not established.<details class="guideline-sources"><summary>Sources (34)</summary><ul>
 <li><a href="#src-form-1-105-3">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-3">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-form-1-105-4">ASH participant declaration, PDF p. 105</a></li>
@@ -1598,7 +1688,7 @@
 <li><a href="#src-form-1-357-1">ASH participant declaration, PDF p. 357</a></li>
 <li><a href="#src-form-1-373-3">ASH participant declaration, PDF p. 373</a></li>
 <li><a href="#src-form-1-407-4">ASH participant declaration, PDF p. 407</a></li>
-<li><a href="#src-form-1-407-5">ASH participant declaration, PDF p. 407</a></li></ul></details></td></tr><tr id="link-C"><th scope="row">C</th><td>13</td><td>workplace funding</td><td>Individual form; timing stated</td><td>31 others</td><td>Indirect: workplace support, not personal payment; does not set step.<details class="guideline-sources"><summary>Sources (50)</summary><ul>
+<li><a href="#src-form-1-407-5">ASH participant declaration, PDF p. 407</a></li></ul></details></td></tr><tr id="link-C"><th scope="row">C</th><td>13</td><td>workplace funding</td><td>Form</td><td>13 companies, unrelated links; 16 payers, product unknown</td><td>Indirect: the funding went to the workplace; it does not set the step.<details class="guideline-sources"><summary>Sources (50)</summary><ul>
 <li><a href="#src-form-1-107-1">ASH participant declaration, PDF p. 107</a></li>
 <li><a href="#src-form-1-107-2">ASH participant declaration, PDF p. 107</a></li>
 <li><a href="#src-form-1-123-1">ASH participant declaration, PDF p. 123</a></li>
@@ -1648,7 +1738,7 @@
 <li><a href="#src-form-1-375-3">ASH participant declaration, PDF p. 375</a></li>
 <li><a href="#src-form-1-375-4">ASH participant declaration, PDF pp. 375–376</a></li>
 <li><a href="#src-form-1-376-2">ASH participant declaration, PDF p. 376</a></li>
-<li><a href="#src-form-1-392-1">ASH participant declaration, PDF p. 392</a></li></ul></details></td></tr><tr id="link-D"><th scope="row">D</th><td>11</td><td>personal payments</td><td>Register; timing stated</td><td>38 others</td><td>Not placed: payer’s related-product status not established.<details class="guideline-sources"><summary>Sources (31)</summary><ul>
+<li><a href="#src-form-1-392-1">ASH participant declaration, PDF p. 392</a></li></ul></details></td></tr><tr id="link-D"><th scope="row">D</th><td>11</td><td>payments</td><td>Register</td><td>36 payers, product unknown</td><td>Not placed: the payer’s related-product status is not established.<details class="guideline-sources"><summary>Sources (31)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li>
@@ -1679,7 +1769,7 @@
 <li><a href="#src-register-15-2022">CMS general payments, 2022, Ryan Mattison (includes payment record numbers)</a></li>
 <li><a href="#src-register-15-2023">CMS general payments, 2023, Ryan Mattison (includes payment record numbers)</a></li>
 <li><a href="#src-register-17-2023">CMS general payments, 2023, Mohamed L. Sorror (includes payment record numbers)</a></li>
-<li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-E"><th scope="row">E</th><td>8</td><td>personal payments</td><td>Register; timing stated</td><td>Servier Pharmaceuticals LLC; Celgene Corporation; Novartis Pharmaceuticals Corporation; 8 others</td><td>Not counted: outside the reporting years.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
+<li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-E"><th scope="row">E</th><td>8</td><td>payments</td><td>Register</td><td>Servier Pharmaceuticals; Celgene; Novartis Pharmaceuticals Corporation; 8 payers, product unknown</td><td>Not counted: this link falls outside the reporting years.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-register-1-2021">CMS general payments, 2021, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-register-2-2021">CMS general payments, 2021, Maria R. Baer (includes payment record numbers)</a></li>
@@ -1690,7 +1780,7 @@
 <li><a href="#src-field">FDA approval package, p. 1</a></li>
 <li><a href="#src-label-rydapt">FDA label for Rydapt, indications and usage</a></li>
 <li><a href="#src-register-12-2021">CMS general payments, 2021, Kah Poh Loh (includes payment record numbers)</a></li>
-<li><a href="#src-register-15-2022">CMS general payments, 2022, Ryan Mattison (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-F"><th scope="row">F</th><td>11</td><td>personal payments</td><td>Register; timing stated</td><td>Daiichi Sankyo Inc.; Astellas Pharma US Inc; ABBVIE INC.; Genentech, Inc.; Syndax Pharmaceuticals, Inc.; 1 more related companies; 25 others</td><td>Not counted: after the decision.<details class="guideline-sources"><summary>Sources (21)</summary><ul>
+<li><a href="#src-register-15-2022">CMS general payments, 2022, Ryan Mattison (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-F"><th scope="row">F</th><td>11</td><td>payments</td><td>Register</td><td>Daiichi Sankyo; Astellas Pharma US Inc; AbbVie; Genentech; Genentech USA, Inc.; 1 more related company; 24 payers, product unknown</td><td>Not counted: this link came after the decision.<details class="guideline-sources"><summary>Sources (21)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
@@ -1711,7 +1801,7 @@
 <li><a href="#src-register-12-2024">CMS general payments, 2024, Kah Poh Loh (includes payment record numbers)</a></li>
 <li><a href="#src-register-12-2025">CMS general payments, 2025, Kah Poh Loh (includes payment record numbers)</a></li>
 <li><a href="#src-register-15-2025">CMS general payments, 2025, Ryan Mattison (includes payment record numbers)</a></li>
-<li><a href="#src-register-17-2025">CMS general payments, 2025, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-G"><th scope="row">G</th><td>6</td><td>personal payments</td><td>Register; timing stated</td><td>Daiichi Sankyo Inc.; ABBVIE INC.; SERVIER PHARMACEUTICALS LLC; Astellas Pharma US Inc; Celgene Corporation; 5 more related companies</td><td>Direct: personal fee from a related-product company; sets step.<details class="guideline-sources"><summary>Sources (20)</summary><ul>
+<li><a href="#src-register-17-2025">CMS general payments, 2025, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-G"><th scope="row">G</th><td>6</td><td>payments</td><td>Register</td><td>Daiichi Sankyo; AbbVie; Servier Pharmaceuticals; Astellas Pharma US Inc; Celgene; 3 more related companies</td><td>Direct: the member received a fee from a related-product company; this link sets the step.<details class="guideline-sources"><summary>Sources (20)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li>
 <li><a href="#src-register-1-2022">CMS general payments, 2022, Andrew Artz (includes payment record numbers)</a></li>
@@ -1731,7 +1821,7 @@
 <li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-register-11-2023">CMS general payments, 2023, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-register-11-2024">CMS general payments, 2024, Jeffrey Lancet (includes payment record numbers)</a></li>
-<li><a href="#src-register-17-2023">CMS general payments, 2023, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-H"><th scope="row">H</th><td>4</td><td>other relationships</td><td>Individual form; timing stated</td><td>10 others</td><td>Not placed: role’s connection to advice not established.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
+<li><a href="#src-register-17-2023">CMS general payments, 2023, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-H"><th scope="row">H</th><td>4</td><td>other relationships</td><td>Form</td><td>10 payers, product unknown</td><td>Not placed: the role’s relevance to the advice is not established.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
 <li><a href="#src-form-1-122-1">ASH participant declaration, PDF p. 122</a></li>
 <li><a href="#src-form-1-242-3">ASH participant declaration, PDF p. 242</a></li>
 <li><a href="#src-form-1-242-4">ASH participant declaration, PDF p. 242</a></li>
@@ -1741,7 +1831,7 @@
 <li><a href="#src-form-1-243-2">ASH participant declaration, PDF p. 243</a></li>
 <li><a href="#src-form-1-292-1">ASH participant declaration, PDF p. 292</a></li>
 <li><a href="#src-form-1-324-1">ASH participant declaration, PDF p. 324</a></li>
-<li><a href="#src-form-1-324-2">ASH participant declaration, PDF p. 324</a></li></ul></details></td></tr><tr id="link-I"><th scope="row">I</th><td>6</td><td>personal payments</td><td>Individual form; timing stated</td><td>Daiichi Sankyo; Abbvie; BMS; Pfizer; Servier; 2 more related companies; 3 others</td><td>Not counted: after the decision.<details class="guideline-sources"><summary>Sources (20)</summary><ul>
+<li><a href="#src-form-1-324-2">ASH participant declaration, PDF p. 324</a></li></ul></details></td></tr><tr id="link-I"><th scope="row">I</th><td>6</td><td>payments</td><td>Form</td><td>Daiichi Sankyo; AbbVie; Pfizer; Bristol Myers Squibb; Servier; 1 more related company; 2 companies, unrelated products; 1 record, payer unnamed</td><td>Not counted: this link came after the decision.<details class="guideline-sources"><summary>Sources (20)</summary><ul>
 <li><a href="#src-form-1-132-2">ASH participant declaration, PDF p. 132</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li>
 <li><a href="#src-form-1-183-5">ASH participant declaration, PDF p. 183</a></li>
@@ -1761,21 +1851,21 @@
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li>
 <li><a href="#src-form-1-302-3">ASH participant declaration, PDF p. 302</a></li>
 <li><a href="#src-label-revuforj">FDA label for Revuforj, indications and usage</a></li>
-<li><a href="#src-form-1-302-4">ASH participant declaration, PDF p. 302</a></li></ul></details></td></tr><tr id="link-J"><th scope="row">J</th><td>1</td><td>study roles</td><td>Individual form; timing stated</td><td>1 other</td><td>Direct: role running or funding evidence study; not a leader or counted for the decision.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-form-1-302-4">ASH participant declaration, PDF p. 302</a></li></ul></details></td></tr><tr id="link-J"><th scope="row">J</th><td>1</td><td>study roles</td><td>Form</td><td>1 record, payer unnamed</td><td>Direct: the member runs or funds a study used as evidence; this member did not lead the panel and was not counted in the decision.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-chua-study">PDF p. 47</a></li>
 <li><a href="#src-chua-role">PDF p. 4</a></li>
-<li><a href="#src-chua-recuse">ASH participant declaration, PDF p. 168</a></li></ul></details></td></tr><tr id="link-K"><th scope="row">K</th><td>1</td><td>personal payments</td><td>Individual form; timing stated</td><td>Pfizer; Bristol Myers Squibb; AbbVie; Limbic Digital Media (with funding by Pfizer)</td><td>Direct: personal fee from a related-product company; not a leader or counted for the decision.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li><a href="#src-chua-recuse">ASH participant declaration, PDF p. 168</a></li></ul></details></td></tr><tr id="link-K"><th scope="row">K</th><td>1</td><td>payments</td><td>Form</td><td>Pfizer; Bristol Myers Squibb; AbbVie; 1 payer, product unknown</td><td>Direct: the member received a fee from a related-product company; this member did not lead the panel and was not counted in the decision.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-154-3">ASH participant declaration, PDF p. 154</a></li>
 <li><a href="#src-form-1-155-2">ASH participant declaration, PDF p. 155</a></li>
 <li><a href="#src-form-1-154-4">ASH participant declaration, PDF p. 154</a></li>
 <li><a href="#src-form-1-154-5">ASH participant declaration, PDF p. 154</a></li>
 <li><a href="#src-form-1-154-7">ASH participant declaration, PDF p. 154</a></li>
-<li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></td></tr><tr id="link-L"><th scope="row">L</th><td>1</td><td>personal payments</td><td>Register; timing stated</td><td>AbbVie</td><td>Direct: personal fee from a related-product company; not a leader or counted for the decision.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></td></tr><tr id="link-L"><th scope="row">L</th><td>1</td><td>payments</td><td>Register</td><td>AbbVie</td><td>Direct: the member received a fee from a related-product company; this member did not lead the panel and was not counted in the decision.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-australian-register-march-2023">Medicines Australia (payments from drug companies to health professionals), AbbVie, March-2023</a></li>
 <li><a href="#src-australian-practice">Participant form, PDF p. 151</a></li>
 <li><a href="#src-hospital-address">Northern Hospital Epping, contact details</a></li>
 <li><a href="#src-form-1-154-7">ASH participant declaration, PDF p. 154</a></li>
-<li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></td></tr><tr id="link-M"><th scope="row">M</th><td>4</td><td>personal payments</td><td>Individual form; timing stated</td><td>7 others</td><td>Indirect: health-company payment, different subject; does not set step.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></td></tr><tr id="link-M"><th scope="row">M</th><td>4</td><td>payments</td><td>Form</td><td>7 companies, unrelated products</td><td>Indirect: the health-company payment concerns another subject; it does not set the step.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
 <li><a href="#src-form-1-183-1">ASH participant declaration, PDF p. 183</a></li>
 <li><a href="#src-form-1-183-2">ASH participant declaration, PDF p. 183</a></li>
 <li><a href="#src-form-1-183-4">ASH participant declaration, PDF p. 183</a></li>
@@ -1783,35 +1873,34 @@
 <li><a href="#src-form-1-241-5">ASH participant declaration, PDF p. 241</a></li>
 <li><a href="#src-form-1-323-1">ASH participant declaration, PDF p. 323</a></li>
 <li><a href="#src-form-1-340-1">ASH participant declaration, PDF p. 340</a></li>
-<li><a href="#src-form-1-340-2">ASH participant declaration, PDF p. 340</a></li></ul></details></td></tr><tr id="link-N"><th scope="row">N</th><td>2</td><td>related research roles and other relationships</td><td>Individual form; timing stated</td><td>3 others</td><td>Indirect: in-period related role; does not set step.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-form-1-340-2">ASH participant declaration, PDF p. 340</a></li></ul></details></td></tr><tr id="link-N"><th scope="row">N</th><td>2</td><td>related research roles and other relationships</td><td>Form</td><td>2 payers, product unknown; 1 record, payer unnamed</td><td>Indirect: this related role falls within reporting years; it does not set the step.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-form-1-201-1">ASH participant declaration, PDF p. 201</a></li>
 <li><a href="#src-form-1-254-1">ASH participant declaration, PDF p. 254</a></li>
-<li><a href="#src-form-1-254-2">ASH participant declaration, PDF p. 254</a></li></ul></details></td></tr><tr id="link-O"><th scope="row">O</th><td>1</td><td>related research roles</td><td>Individual form; timing stated</td><td>1 other</td><td>Not counted: after the decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-form-1-201-2">ASH participant declaration, PDF p. 201</a></li></ul></details></td></tr><tr id="link-P"><th scope="row">P</th><td>2</td><td>other relationships</td><td>Individual form; timing stated</td><td>3 others</td><td>Not counted: work concerns another subject.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-form-1-254-2">ASH participant declaration, PDF p. 254</a></li></ul></details></td></tr><tr id="link-O"><th scope="row">O</th><td>1</td><td>related research roles</td><td>Form</td><td>1 payer, product unknown</td><td>Not counted: this link came after the decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-201-2">ASH participant declaration, PDF p. 201</a></li></ul></details></td></tr><tr id="link-P"><th scope="row">P</th><td>2</td><td>other relationships</td><td>Form</td><td>3 companies, unrelated links</td><td>Not counted: this work concerns another subject.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-form-1-217-1">ASH participant declaration, PDF p. 217</a></li>
 <li><a href="#src-form-1-335-1">ASH participant declaration, PDF p. 335</a></li>
-<li><a href="#src-form-1-335-2">ASH participant declaration, PDF p. 335</a></li></ul></details></td></tr><tr id="link-Q"><th scope="row">Q</th><td>2</td><td>personal payments</td><td>Individual form; timing unresolved</td><td>AbbVie; BMS; Abbvie; Novartis</td><td>Not placed: exact link date missing; reporting-year overlap unknown.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
+<li><a href="#src-form-1-335-2">ASH participant declaration, PDF p. 335</a></li></ul></details></td></tr><tr id="link-Q"><th scope="row">Q</th><td>2</td><td>payments</td><td>Form</td><td>AbbVie; Bristol Myers Squibb; Novartis</td><td>Not placed: the link date is missing, so reporting-year coverage is unknown.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
 <li><a href="#src-form-1-217-3">ASH participant declaration, PDF p. 217</a></li>
 <li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li>
 <li><a href="#src-form-1-217-4">ASH participant declaration, PDF p. 217</a></li>
 <li><a href="#src-form-1-154-4">ASH participant declaration, PDF p. 154</a></li>
-<li><a href="#src-form-1-407-1">ASH participant declaration, PDF p. 407</a></li>
-<li><a href="#src-form-1-407-2">ASH participant declaration, PDF p. 407</a></li>
-<li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li></ul></details></td></tr><tr id="link-R"><th scope="row">R</th><td>1</td><td>personal payments</td><td>Individual form; timing unresolved</td><td>Novartis</td><td>Not placed: exact decision date missing; reporting-year overlap unknown.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-217-5">ASH participant declaration, PDF p. 217</a></li>
-<li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li></ul></details></td></tr><tr id="link-S"><th scope="row">S</th><td>1</td><td>personal payments</td><td>Individual form; timing stated</td><td>1 other</td><td>Not counted: payer is not a health company.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-form-1-222-1">ASH participant declaration, PDF p. 222</a></li></ul></details></td></tr><tr id="link-T"><th scope="row">T</th><td>2</td><td>personal payments</td><td>Individual form; timing stated</td><td>4 others</td><td>Not placed: payer’s health-company status not established.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li>
+<li><a href="#src-form-1-407-1">ASH participant declaration, PDF p. 407</a></li>
+<li><a href="#src-form-1-407-2">ASH participant declaration, PDF p. 407</a></li></ul></details></td></tr><tr id="link-R"><th scope="row">R</th><td>1</td><td>payments</td><td>Form</td><td>1 non-company payer</td><td>Not counted: the payer is not a health company.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-form-1-222-1">ASH participant declaration, PDF p. 222</a></li></ul></details></td></tr><tr id="link-S"><th scope="row">S</th><td>2</td><td>payments</td><td>Form</td><td>4 payers, product unknown</td><td>Not placed: the payer’s health-company status is not established.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-form-1-241-1">ASH participant declaration, PDF p. 241</a></li>
 <li><a href="#src-form-1-241-2">ASH participant declaration, PDF p. 241</a></li>
 <li><a href="#src-form-1-241-4">ASH participant declaration, PDF p. 241</a></li>
-<li><a href="#src-form-1-373-8">ASH participant declaration, PDF p. 373</a></li></ul></details></td></tr><tr id="link-U"><th scope="row">U</th><td>1</td><td>personal payments</td><td>Register; timing unresolved</td><td>1 other</td><td>Not placed: exact decision date missing; reporting-year overlap unknown.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-V"><th scope="row">V</th><td>1</td><td>company roles</td><td>Individual form; undated</td><td>1 other</td><td>Indirect: company role in another health field; undated declaration assumed within reporting years; does not set step.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-form-1-373-8">ASH participant declaration, PDF p. 373</a></li></ul></details></td></tr><tr id="link-T"><th scope="row">T</th><td>1</td><td>payments</td><td>Register</td><td>1 payer, product unknown</td><td>Not placed: the day of the decision is not published, so AskRigor cannot tell whether this record came before or after it.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-U"><th scope="row">U</th><td>1</td><td>company roles</td><td>Form</td><td>1 company, unrelated links</td><td>Indirect: the company works in another health field; AskRigor counts this undated declaration within reporting years; it does not set the step.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-form-1-422-2">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
-<li><a href="#src-humana-ownership-business">2024 impact report, Medicare members</a></li></ul></details></td></tr><tr id="link-W"><th scope="row">W</th><td>1</td><td>company roles</td><td>Individual form; undated</td><td>1 other</td><td>Direct: related company founding or ownership role; undated declaration assumed within reporting years; sets step.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-humana-ownership-business">2024 impact report, Medicare members</a></li></ul></details></td></tr><tr id="link-V"><th scope="row">V</th><td>1</td><td>company roles</td><td>Form</td><td>Johnson &amp; Johnson</td><td>Direct: the member has a founding or ownership role in a related company; AskRigor counts this undated declaration within reporting years; this link sets the step.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
-<li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details></td></tr></tbody></table><p>A member can appear in more than one row. The tally counts each member once.</p>
+<li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details></td></tr></tbody></table><p>A member can appear in several rows; the tally counts each once.</p>
 
 
 ## Panel discussion and decision
@@ -1988,7 +2077,8 @@
 
 ## What could not be checked
 
-<h3>What American Society of Hematology’s published records leave unresolved</h3><p>forms sometimes omit cash or goods, product or research topic.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<p><strong>American Society of Hematology’s published records do not say:</strong></p><ul>
+<li>whether payments were cash or goods, or the product or research topic in every form<details class="guideline-sources"><summary>Sources (8)</summary><ul>
 <li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-fsa">2024 FSA company disclosure list</a></li>
@@ -1996,7 +2086,8 @@
 <li><a href="#src-form-1-373-1">ASH participant declaration, PDF p. 373</a></li>
 <li><a href="#src-australian-register-march-2023">Medicines Australia (payments from drug companies to health professionals), AbbVie, March-2023</a></li>
 <li><a href="#src-funder">Methods, printed p. 1901 (PDF p. 5)</a></li>
-<li><a href="#src-outsidereview">PDF p. 7</a></li></ul></details></p><h3>What AskRigor did not obtain or check</h3><p>incomplete register, ownership, and study checks; no date or trigger for reviewing this recommendation.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
+<li><a href="#src-outsidereview">PDF p. 7</a></li></ul></details></li></ul><p><strong>AskRigor did not obtain or check:</strong></p><ul>
+<li>all register, ownership and study records (including inaccessible German and partial Italian records)<details class="guideline-sources"><summary>Sources (10)</summary><ul>
 <li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-fsa">2024 FSA company disclosure list</a></li>
@@ -2006,8 +2097,9 @@
 <li><a href="#src-funder">Methods, printed p. 1901 (PDF p. 5)</a></li>
 <li><a href="#src-outsidereview">PDF p. 7</a></li>
 <li><a href="#src-chua-role">PDF p. 4</a></li>
-<li><a href="#src-chua-study">PDF p. 47</a></li>
-<li><a href="#src-search">PDF p. 6</a></li></ul></details></p>
+<li><a href="#src-chua-study">PDF p. 47</a></li></ul></details></li>
+<li>a scheduled review date or trigger<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-search">PDF p. 6</a></li></ul></details></li></ul>
 
 ## What would change the result
 
@@ -2169,7 +2261,7 @@
 <li><a href="#src-chua-study">PDF p. 47</a></li>
 <li><a href="#src-chua-role">PDF p. 4</a></li>
 <li><a href="#src-chua-recuse">ASH participant declaration, PDF p. 168</a></li></ul></details></li>
-<li>Step 2 is not open on the recorded facts: a leader’s direct link remains (row A).<details class="guideline-sources"><summary>Sources (262)</summary><ul>
+<li>Step 2 is not open on the recorded facts: a leader’s direct link and a direct-link majority remain (rows A and G).<details class="guideline-sources"><summary>Sources (262)</summary><ul>
 <li><a href="#src-form-1-105-1">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-1">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li>
@@ -2432,7 +2524,7 @@
 <li><a href="#src-form-1-407-5">ASH participant declaration, PDF p. 407</a></li>
 <li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li></ul></details></li>
-<li>Step 3 is not open on the recorded facts: a leader’s direct link remains (row A).<details class="guideline-sources"><summary>Sources (262)</summary><ul>
+<li>Step 3 is not open on the recorded facts: a leader’s direct link and a direct-link majority remain (rows A and G).<details class="guideline-sources"><summary>Sources (262)</summary><ul>
 <li><a href="#src-form-1-105-1">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-1">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li>
@@ -2695,7 +2787,7 @@
 <li><a href="#src-form-1-407-5">ASH participant declaration, PDF p. 407</a></li>
 <li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li></ul></details></li>
-<li>Step 4 is not open on the recorded facts: a leader’s direct link remains (row A).<details class="guideline-sources"><summary>Sources (262)</summary><ul>
+<li>Step 4 is not open on the recorded facts: a leader’s direct link and a direct-link majority remain (rows A and G).<details class="guideline-sources"><summary>Sources (262)</summary><ul>
 <li><a href="#src-form-1-105-1">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-1">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li>
@@ -2958,7 +3050,7 @@
 <li><a href="#src-form-1-407-5">ASH participant declaration, PDF p. 407</a></li>
 <li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li></ul></details></li>
-<li>Step 5 is not open on the recorded facts: a leader’s direct link remains (row A).<details class="guideline-sources"><summary>Sources (262)</summary><ul>
+<li>Step 5 is not open on the recorded facts: a leader’s direct link and a direct-link majority remain (rows A and G).<details class="guideline-sources"><summary>Sources (262)</summary><ul>
 <li><a href="#src-form-1-105-1">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-1">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li>
@@ -3224,7 +3316,7 @@
 
 ## The 12 checks
 
-<p>The 12 checks do not determine that step: two concern member links; ten concern how American Society of Hematology made and reported its advice.</p><ol class="guideline-checks"><li><strong>Not true</strong> — The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. A personal payment from a health company is established by row A.<details class="guideline-sources"><summary>Sources (59)</summary><ul>
+<p>The 12 checks do not determine the step: two concern member links, ten the making and reporting of advice.</p><ol class="guideline-checks"><li><strong>Not true</strong> — The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. A personal payment from a health company is established by row A.<details class="guideline-sources"><summary>Sources (59)</summary><ul>
 <li><a href="#src-form-1-105-1">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-1">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li>
@@ -3296,7 +3388,7 @@
 <li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-chua-recuse">ASH participant declaration, PDF p. 168</a></li>
 <li><a href="#src-form-1-116-1">ASH participant declaration, PDF p. 116</a></li></ul></details></li><li><strong>True</strong> — It says who could vote and who stepped aside from this decision. The list of participants names the person who stepped aside. The article distinguishes discussing the research from judging it and discussing the advice.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-role">PDF p. 5</a></li></ul></details></li><li><strong>Not true</strong> — It names the funder and shows that the funder did not shape the advice. Both conditions must be met for this check. ASH (American Society of Hematology) paid for the work and guided panel formation and organizational approval. The panel developed the recommendations. ASH revised the document after public review without changing the recommendations. Its role in forming the panel goes beyond financial support.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-role">PDF p. 5</a></li></ul></details></li><li><strong>Not true</strong> — It names the funder and shows that the funder did not shape the advice. Both conditions must be met for this check. ASH paid for the work and guided panel formation and organizational approval. The panel developed the recommendations. ASH revised the document after public review without changing the recommendations. Its role in forming the panel goes beyond financial support.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-funder">Methods, printed p. 1901 (PDF p. 5)</a></li>
 <li><a href="#src-outsidereview">PDF p. 7</a></li></ul></details></li><li><strong>True</strong> — It shows how people outside the panel reviewed the advice and how disagreements were handled. The guideline describes how the public could comment and how the panel reviewed the final text.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-outsidereview">PDF p. 7</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — It gives a plan for keeping the advice up to date. AskRigor found the updated edition and when the study search ended. It did not confirm a scheduled check or a record of monitoring this particular advice for new evidence.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
@@ -3941,7 +4033,7 @@
 <li><a href="#src-outsidereview">PDF p. 7</a></li></ul></details></li>
 <li><strong>True</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> The guideline describes how the public could comment and how the panel reviewed the final text.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-outsidereview">PDF p. 7</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It gives a plan for keeping the advice up to date.</em> AskRigor found the updated edition and when the study search ended. It did not confirm a scheduled check or a record of monitoring this particular advice for new evidence. AskRigor’s checking: no date or trigger for reviewing this recommendation.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It gives a plan for keeping the advice up to date.</em> AskRigor found the updated edition and when the study search ended. It did not confirm a scheduled check or a record of monitoring this particular advice for new evidence. AskRigor’s checking: a scheduled review date or trigger.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-search">PDF p. 6</a></li></ul></details></li></ol></section>
 <section><h3>The full record</h3><section><h4>About this recommendation</h4><p>American Society of Hematology · 2025 guideline, March 2026 journal issue, recommendation 6 · Published 24 March 2026 · United States · English. Last search for studies: 16 February 2024. Panel members could also suggest later studies that met the same rules.</p><p>This covers older adults whose blood cancer responded to the initial treatment and the treatment after remission described above. The panel makes a conditional suggestion and has very little confidence in the evidence.</p><p>Checked by AskRigor on 23 December 2026. Next check by 12 March 2027. </p><p><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf">Original guideline</a></p></section><section><h4>Every panel member and their reported links</h4><p>AskRigor read all 21 panel forms. For people it could identify, it checked CMS Open Payments, the US government register of payments from health companies, and Medicines Australia’s list of payments from drug companies to health professionals. Germany’s FSA directory of company payment reports lists a relevant AbbVie report, but the company page refused access (HTTP 403). AskRigor also checked five German BMS and Jazz reports. It did not check the Italian company reports in full.</p><details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>

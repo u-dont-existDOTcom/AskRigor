@@ -2,7 +2,7 @@
 
 ## In short
 
-<p>1 of 18 listed panel members has links counted as indirect under assumptions (society guideline roles).<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<p>1 of 18 listed panel members has indirect links (society guideline roles); under assumptions (undated declarations).<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
 <li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
@@ -83,8 +83,8 @@
 <li><a href="#src-cms-965334923">General payments, reporting year 2022, record 965334923</a></li>
 <li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
-<li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></p><ul>
-<li>Advice and evidence: 2 documents read in part; to identify the advice and studies used.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
+<li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></p><p>Document counts group sources, not individual forms.</p><ul>
+<li>Advice and evidence: 2 documents read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
 <li><a href="#src-rec">Final statement, Recommendation, p. E1</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
@@ -98,7 +98,7 @@
 <li><a href="#src-prior">Clinician summary, p. E4</a></li>
 <li><a href="#src-wiehe-affiliation">USPSTF member affiliations, p. E9, Wiehe</a></li>
 <li><a href="#src-search">Evidence report, Methods, p. E2</a></li></ul></details></li>
-<li>Panel and interests: 4 documents read in part, 1 document read as a study summary, and 2 documents seen only as a search-engine extract; to identify members and what they reported.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
+<li>Panel and interests: 4 documents read in part, 1 document read as a study summary, and 2 documents seen only as a search-engine extract; to identify members’ reported interests.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
 <li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li>
@@ -109,7 +109,7 @@
 <li><a href="#src-lee-nia-k24">NIH RePORTER indexed current award title, K24AG066998 (checked December 2026; not the full award record)</a></li>
 <li><a href="#src-lee-nia-r01">NIH RePORTER indexed award title, R01AG079982 (not the full award record)</a></li>
 <li><a href="#src-lee-nia-k24-profile">UCSF researcher profile, NIH K24AG066998</a></li></ul></details></li>
-<li>Outside member records: 4 documents read in part and 2 documents seen only as a search-engine extract; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
+<li>Outside member records: 4 documents read in part and 2 documents seen only as a search-engine extract; to check outside links.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
 <li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
 <li><a href="#src-cms-1188340607">General payments, reporting year 2025, record 1188340607</a></li>
 <li><a href="#src-cms-965334923">General payments, reporting year 2022, record 965334923</a></li>
@@ -117,7 +117,7 @@
 <li><a href="#src-bio-li">USPSTF appointment announcement, 12 January 2021</a></li>
 <li><a href="#src-identity-bio-9">Task Force biography, member affiliation and specialty</a></li>
 <li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></li>
-<li>Maker and wording: 2 documents read in part; to explain who made the advice and its meaning.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Maker and wording: 2 documents read in part; to explain maker and wording.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-reader-maker">About USPSTF, who we are</a></li>
 <li><a href="#src-reader-strength">USPSTF Grade Definitions, Grade B</a></li></ul></details></li>
 <li>Other material: 16 documents read in part, 11 documents seen only as a search-engine extract, and 1 document read as a study summary; to check other cited facts.<details class="guideline-sources"><summary>Sources (30)</summary><ul>
@@ -151,7 +151,7 @@
 <li><a href="#src-identity-bio-14">Task Force biography, member affiliation and specialty</a></li>
 <li><a href="#src-identity-bio-15">Task Force biography, member affiliation and specialty</a></li>
 <li><a href="#src-identity-bio-17">Task Force biography, member affiliation and specialty</a></li></ul></details></li></ul><details><summary>Documents read and why (45)</summary><ul>
-<li>Final statement, Recommendation, p. E1 — read in part; to identify the advice and studies used.<details class="guideline-sources"><summary>Sources (12)</summary><ul>
+<li>Final statement, Recommendation, p. E1 — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Sources (12)</summary><ul>
 <li><a href="#src-rec">Final statement, Recommendation, p. E1</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
@@ -164,41 +164,41 @@
 <li><a href="#src-comments">Response to public comment, p. E8</a></li>
 <li><a href="#src-prior">Clinician summary, p. E4</a></li>
 <li><a href="#src-wiehe-affiliation">USPSTF member affiliations, p. E9, Wiehe</a></li></ul></details></li>
-<li>Evidence report, Methods, p. E2 — read in part; to identify the advice and studies used.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Evidence report, Methods, p. E2 — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-search">Evidence report, Methods, p. E2</a></li></ul></details></li>
-<li>Procedure manual 2023, §7.4, PDF p. 53 — read in part; to identify members and what they reported.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Procedure manual 2023, §7.4, PDF p. 53 — read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
 <li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li></ul></details></li>
-<li>Announcement dated 12 March 2025 — read in part; to identify members and what they reported.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Announcement dated 12 March 2025 — read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></li>
-<li>PubMed 34412075, committee author and collaborators (the member, Catherine T Witkop and JoAnn V Pinkerton), September 2021 — read as study summaries; to identify members and what they reported.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>PubMed 34412075, committee author and collaborators (the member, Catherine T Witkop and JoAnn V Pinkerton), September 2021 — read as study summaries; to identify members’ reported interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
 <li><a href="#src-chelmow-acog-authors">PubMed 34412075, author list</a></li></ul></details></li>
-<li>USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline — read in part; to identify members and what they reported.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline — read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-acog-screening-2021">USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline</a></li></ul></details></li>
-<li>NIH RePORTER indexed current award title, K24AG066998 (checked December 2026; not the full award record) — seen only as a search-engine extract; to identify members and what they reported.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>NIH RePORTER indexed current award title, K24AG066998 (checked December 2026; not the full award record) — seen only as a search-engine extract; to identify members’ reported interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-lee-nia-k24">NIH RePORTER indexed current award title, K24AG066998 (checked December 2026; not the full award record)</a></li></ul></details></li>
-<li>NIH RePORTER indexed award title, R01AG079982 (not the full award record) — seen only as a search-engine extract; to identify members and what they reported.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>NIH RePORTER indexed award title, R01AG079982 (not the full award record) — seen only as a search-engine extract; to identify members’ reported interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-lee-nia-r01">NIH RePORTER indexed award title, R01AG079982 (not the full award record)</a></li></ul></details></li>
-<li>UCSF researcher profile, NIH K24AG066998 — read in part; to identify members and what they reported.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>UCSF researcher profile, NIH K24AG066998 — read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-lee-nia-k24-profile">UCSF researcher profile, NIH K24AG066998</a></li></ul></details></li>
-<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check outside links.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li></ul></details></li>
-<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check outside links.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-cms-1188340607">General payments, reporting year 2025, record 1188340607</a></li></ul></details></li>
-<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check outside links.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-cms-965334923">General payments, reporting year 2022, record 965334923</a></li></ul></details></li>
-<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check outside links.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li></ul></details></li>
-<li>USPSTF appointment announcement, 12 January 2021 — seen only as a search-engine extract; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>USPSTF appointment announcement, 12 January 2021 — seen only as a search-engine extract; to check outside links.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-bio-li">USPSTF appointment announcement, 12 January 2021</a></li>
 <li><a href="#src-identity-bio-9">Task Force biography, member affiliation and specialty</a></li></ul></details></li>
-<li>USPSTF member biography, the member — seen only as a search-engine extract; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>USPSTF member biography, the member — seen only as a search-engine extract; to check outside links.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></li>
-<li>About USPSTF, who we are — read in part; to explain who made the advice and its meaning.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>About USPSTF, who we are — read in part; to explain maker and wording.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-reader-maker">About USPSTF, who we are</a></li></ul></details></li>
-<li>USPSTF Grade Definitions, Grade B — read in part; to explain who made the advice and its meaning.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>USPSTF Grade Definitions, Grade B — read in part; to explain maker and wording.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-reader-strength">USPSTF Grade Definitions, Grade B</a></li></ul></details></li>
 <li>Public disclosures page, November 2026 meeting, inspected for 2025 topics — read in part; to check other cited facts.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-public-disclosures">Public disclosures page, November 2026 meeting, inspected for 2025 topics</a></li></ul></details></li>
@@ -297,6 +297,26 @@
 <li>14 members without a link in the records read.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
 <li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></li>
+<li>Of these 14 members, the US register was searched for 7; 2 not covered; 5 not searched.<details class="guideline-sources"><summary>Sources (19)</summary><ul>
+<li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
+<li><a href="#src-npi-1891887725">Official NPI registry, selected name, primary practice city/state and taxonomy fields for 1891887725</a></li>
+<li><a href="#src-identity-bio-2">Task Force biography, member affiliation and specialty</a></li>
+<li><a href="#src-npi-1295892149">Official NPI registry, selected name, primary practice city/state and taxonomy fields for 1295892149</a></li>
+<li><a href="#src-identity-bio-4">Task Force biography, member affiliation and specialty</a></li>
+<li><a href="#src-npi-1285625772">Official NPI registry, selected name, primary practice city/state and taxonomy fields for 1285625772</a></li>
+<li><a href="#src-identity-bio-6">Task Force biography, member affiliation and specialty</a></li>
+<li><a href="#src-npi-1790704757">Official NPI registry, selected name, primary practice city/state and taxonomy fields for 1790704757</a></li>
+<li><a href="#src-identity-bio-10">Task Force biography, member affiliation and specialty</a></li>
+<li><a href="#src-cms-coverage">CMS 2026 Open Payments covered recipient definition</a></li>
+<li><a href="#src-ruiz-role">Task Force announcement January 2022</a></li>
+<li><a href="#src-npi-1124061528">Official NPI registry, selected name, primary practice city/state and taxonomy fields for 1124061528</a></li>
+<li><a href="#src-identity-bio-14">Task Force biography, member affiliation and specialty</a></li>
+<li><a href="#src-npi-1609824846">Official NPI registry, selected name, primary practice city/state and taxonomy fields for 1609824846</a></li>
+<li><a href="#src-identity-bio-15">Task Force biography, member affiliation and specialty</a></li>
+<li><a href="#src-underwood-role">Task Force member biography</a></li>
+<li><a href="#src-npi-1235174939">Official NPI registry, selected name, primary practice city/state and taxonomy fields for 1235174939</a></li>
+<li><a href="#src-identity-bio-17">Task Force biography, member affiliation and specialty</a></li></ul></details></li>
 <li>Finding no link for a member does not mean every record was checked.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
@@ -311,20 +331,20 @@
 <li><a href="#src-cms-1188340607">General payments, reporting year 2025, record 1188340607</a></li>
 <li><a href="#src-cms-965334923">General payments, reporting year 2022, record 965334923</a></li>
 <li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li></ul></details></p>
-<table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Related-product companies; counts of other named records</th><th scope="col">Outcome</th></tr></thead><tbody><tr id="link-A"><th scope="row">A</th><td>1</td><td>society guideline offices: Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists</td><td>Published summary; undated</td><td>1 other</td><td>Indirect: in-period related role; undated declaration assumed within reporting years; sets step.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<p>Direct links include personal fees from related-product companies, qualifying company founding or ownership roles, and roles running or funding evidence studies.</p><p>Indirect links include health-company fees about other products, workplace funding, unrelated company roles or roles without stakes, and related work such as society or research roles.</p><p>Form means individual interest form; payments are personal; counts describe recorded relationships.</p><table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Related companies and other payer counts</th><th scope="col">Outcome</th></tr></thead><tbody><tr id="link-A"><th scope="row">A</th><td>1</td><td>society guideline offices: Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists</td><td>Published summary</td><td>1 non-company payer</td><td>Indirect: this related role falls within reporting years; AskRigor counts this undated declaration within reporting years; this link sets the step.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
 <li><a href="#src-chelmow-acog-authors">PubMed 34412075, author list</a></li>
-<li><a href="#src-acog-screening-2021">USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline</a></li></ul></details></td></tr><tr id="link-B"><th scope="row">B</th><td>1</td><td>other relationships</td><td>Published summary; undated</td><td>1 other</td><td>Not counted: work concerns another subject.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-acog-screening-2021">USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline</a></li></ul></details></td></tr><tr id="link-B"><th scope="row">B</th><td>1</td><td>other relationships</td><td>Published summary; undated</td><td>1 non-company payer</td><td>Not counted: this work concerns another subject.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-lee">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-lee-nia-k24">NIH RePORTER indexed current award title, K24AG066998 (checked December 2026; not the full award record)</a></li>
 <li><a href="#src-lee-nia-r01">NIH RePORTER indexed award title, R01AG079982 (not the full award record)</a></li>
-<li><a href="#src-lee-nia-k24-profile">UCSF researcher profile, NIH K24AG066998</a></li></ul></details></td></tr><tr id="link-C"><th scope="row">C</th><td>2</td><td>personal payments</td><td>Register; timing unresolved</td><td>2 others</td><td>Not placed: member’s form date missing; reporting-year overlap unknown.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li><a href="#src-lee-nia-k24-profile">UCSF researcher profile, NIH K24AG066998</a></li></ul></details></td></tr><tr id="link-C"><th scope="row">C</th><td>2</td><td>payments</td><td>Register</td><td>2 companies, unrelated products</td><td>Not placed: the form date is missing, obscuring its reporting period.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-cms-1188340607">General payments, reporting year 2025, record 1188340607</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-bio-li">USPSTF appointment announcement, 12 January 2021</a></li>
 <li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
-<li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></td></tr></tbody></table><p>A member can appear in more than one row. The tally counts each member once.</p>
+<li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></td></tr></tbody></table><p>A member can appear in several rows; the tally counts each once.</p>
 
 
 ## Panel discussion and decision
@@ -339,7 +359,8 @@
 
 ## What could not be checked
 
-<h3>What US Preventive Services Task Force’s published records leave unresolved</h3><p>missing form dates and voter identities; incomplete member-interest records; unestablished next review.<details class="guideline-sources"><summary>Sources (12)</summary><ul>
+<p><strong>US Preventive Services Task Force’s published records do not say:</strong></p><ul>
+<li>every form date or who voted on this decision<details class="guideline-sources"><summary>Sources (10)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
@@ -349,9 +370,14 @@
 <li><a href="#src-cms-965334923">General payments, reporting year 2022, record 965334923</a></li>
 <li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
 <li><a href="#src-fund">Role of the funder/sponsor, p. E9</a></li>
-<li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li>
+<li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li></ul></details></li>
+<li>every form date, every interest or how each was handled<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
+<li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li></ul></details></li>
+<li>the next review date for this edition<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-search">Evidence report, Methods, p. E2</a></li>
-<li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li></ul></details></p><h3>What AskRigor did not obtain or check</h3><p>unobtained individual forms, incomplete study and ballot checks; how the panel obtained patient preferences; identities of voters and members who stepped aside; unestablished outside review or final agreement; five listed physicians not searched.<details class="guideline-sources"><summary>Sources (18)</summary><ul>
+<li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li></ul></details></li></ul><p><strong>AskRigor did not obtain or check:</strong></p><ul>
+<li>individual forms, all study links or decision and withdrawal records<details class="guideline-sources"><summary>Sources (17)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
@@ -368,11 +394,21 @@
 <li><a href="#src-jama-cdn">JAMA public minimal article text, disclosure paragraph</a></li>
 <li><a href="#src-jama-abstract">JAMA abstract route redirected to full article</a></li>
 <li><a href="#src-jama-pubmed">PubMed article index</a></li>
-<li><a href="#src-public-disclosures">Public disclosures page, November 2026 meeting, inspected for 2025 topics</a></li>
-<li><a href="#src-comments">Response to public comment, p. E8</a></li></ul></details></p><h3>What the public payment register does not cover</h3><p>two members outside CMS (US government payment register) coverage as clinical psychologist and registered nurse.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-public-disclosures">Public disclosures page, November 2026 meeting, inspected for 2025 topics</a></li></ul></details></li>
+<li>who spoke for affected patients or what priorities they were asked about<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-comments">Response to public comment, p. E8</a></li></ul></details></li>
+<li>the final voter and withdrawal list<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li></ul></details></li>
+<li>how outside reviewers’ disagreements were handled<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-comments">Response to public comment, p. E8</a></li></ul></details></li>
+<li>register records for five listed physicians<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul><p><strong>The US payment register does not cover:</strong></p><ul>
+<li>the two members in clinical psychologist and registered nurse roles<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-cms-coverage">CMS 2026 Open Payments covered recipient definition</a></li>
 <li><a href="#src-ruiz-role">Task Force announcement January 2022</a></li>
-<li><a href="#src-underwood-role">Task Force member biography</a></li></ul></details></p>
+<li><a href="#src-underwood-role">Task Force member biography</a></li></ul></details></li></ul>
 
 ## What would change the result
 
@@ -482,7 +518,7 @@
 
 ## The 12 checks
 
-<p>The 12 checks do not determine that step: two concern member links; ten concern how US Preventive Services Task Force made and reported its advice.</p><ol class="guideline-checks"><li><strong>Can&#39;t tell</strong> — The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. Even payments about other products can count for this check. The records cannot establish that payments or qualifying stakes were absent: row C remains unresolved.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<p>The 12 checks do not determine the step: two concern member links, ten the making and reporting of advice.</p><ol class="guideline-checks"><li><strong>Can&#39;t tell</strong> — The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. Even payments about other products can count for this check. The records cannot establish that payments or qualifying stakes were absent: row C remains unresolved.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-cms-1188340607">General payments, reporting year 2025, record 1188340607</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-bio-li">USPSTF appointment announcement, 12 January 2021</a></li>
@@ -697,7 +733,7 @@
 <li><a href="#src-chelmow-acog-authors">PubMed 34412075, author list</a></li>
 <li><a href="#src-acog-screening-2021">USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline</a></li>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p></section><section><h3>12 checks on how the advice was made</h3><p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 4 are true and 1 is not true. For 7, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</em> The panel’s article summarises what members reported, but the dates do not show whether the records cover every member’s reporting period. AskRigor’s checking: unobtained individual forms, incomplete study and ballot checks; public payment-register coverage: two members outside CMS coverage as clinical psychologist and registered nurse; AskRigor’s checking: five listed physicians not searched.<details class="guideline-sources"><summary>Sources (20)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</em> The panel’s article summarises what members reported, but the dates do not show whether the records cover every member’s reporting period. AskRigor’s checking: individual forms, all study links or decision and withdrawal records; public payment-register coverage: the two members in clinical psychologist and registered nurse roles; AskRigor’s checking: register records for five listed physicians.<details class="guideline-sources"><summary>Sources (20)</summary><ul>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
 <li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
@@ -718,7 +754,7 @@
 <li><a href="#src-cms-coverage">CMS 2026 Open Payments covered recipient definition</a></li>
 <li><a href="#src-ruiz-role">Task Force announcement January 2022</a></li>
 <li><a href="#src-underwood-role">Task Force member biography</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> AskRigor could not match every panel member against the people who ran or paid for the studies. AskRigor’s checking: unobtained individual forms, incomplete study and ballot checks.<details class="guideline-sources"><summary>Sources (17)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> AskRigor could not match every panel member against the people who ran or paid for the studies. AskRigor’s checking: individual forms, all study links or decision and withdrawal records.<details class="guideline-sources"><summary>Sources (17)</summary><ul>
 <li><a href="#src-search">Evidence report, Methods, p. E2</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
@@ -747,9 +783,9 @@
 <li><strong>True</strong> — <em>It says how sure the panel is of the evidence and how strongly it advises.</em> The panel gives a grade and says how sure it is about the balance of benefits and harms.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-rec">Final statement, Recommendation, p. E1</a></li>
 <li><a href="#src-certainty">Final statement, Assessment of magnitude of net benefit, p. E2</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It explains how patients’ priorities shaped the advice.</em> The panel considered public comments. AskRigor could not tell who spoke for the people affected by this question or which priorities they were asked about. AskRigor’s checking: how the panel obtained patient preferences.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It explains how patients’ priorities shaped the advice.</em> The panel considered public comments. AskRigor could not tell who spoke for the people affected by this question or which priorities they were asked about. AskRigor’s checking: who spoke for affected patients or what priorities they were asked about.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-comments">Response to public comment, p. E8</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It publishes the money links each panel member reported.</em> The statement names the panel. It does not give every form date, every person’s interests or how every interest was handled. AskRigor’s checking: unobtained individual forms, incomplete study and ballot checks; US Preventive Services Task Force’s published records: incomplete member-interest records.<details class="guideline-sources"><summary>Sources (17)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It publishes the money links each panel member reported.</em> The statement names the panel. It does not give every form date, every person’s interests or how every interest was handled. AskRigor’s checking: individual forms, all study links or decision and withdrawal records; US Preventive Services Task Force’s published records: every form date, every interest or how each was handled.<details class="guideline-sources"><summary>Sources (17)</summary><ul>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
@@ -767,15 +803,15 @@
 <li><a href="#src-jama-abstract">JAMA abstract route redirected to full article</a></li>
 <li><a href="#src-jama-pubmed">PubMed article index</a></li>
 <li><a href="#src-public-disclosures">Public disclosures page, November 2026 meeting, inspected for 2025 topics</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice. AskRigor’s checking: identities of voters and members who stepped aside.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice. AskRigor’s checking: the final voter and withdrawal list.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li></ul></details></li>
 <li><strong>Not true</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> The first condition is met: AHRQ, a US federal agency, is named as the funder. The second is not met. AHRQ supported operations and commissioned the evidence review. It helped develop and write the statement but had no role in final approval. Its drafting role goes beyond financial support. This result concerns its role in drafting, not a finding of commercial influence.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-fund">Role of the funder/sponsor, p. E9</a></li>
 <li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> The statement reports public comments, including a request to specify a screening interval. AskRigor could not establish how outside reviewers’ disagreements were handled. AskRigor’s checking: unestablished outside review or final agreement.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> The statement reports public comments, including a request to specify a screening interval. AskRigor could not establish how outside reviewers’ disagreements were handled. AskRigor’s checking: how outside reviewers’ disagreements were handled.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-comments">Response to public comment, p. E8</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It gives a plan for keeping the advice up to date.</em> The edition and the date when the evidence was checked for changes are public. The Task Force usually updates its advice every five years. That gives no date for the next review of this edition. US Preventive Services Task Force’s published records: unestablished next review.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It gives a plan for keeping the advice up to date.</em> The edition and the date when the evidence was checked for changes are public. The Task Force usually updates its advice every five years. That gives no date for the next review of this edition. US Preventive Services Task Force’s published records: the next review date for this edition.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-search">Evidence report, Methods, p. E2</a></li>
 <li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li></ul></details></li></ol></section>
 <section><h3>The full record</h3><section><h4>About this recommendation</h4><p>US Preventive Services Task Force · 2025 final recommendation statement · Published 14 January 2025 · United States · English. Last search for studies: 31 July 2024, when the reviewers last looked for new studies.</p><p>This covers women aged 65 or older without known osteoporosis or a previous fragility fracture [a broken bone from a minor injury]. The panel gives this a B grade: it is moderately confident that, on balance, the benefit is moderate.</p><p>Checked by AskRigor on 23 December 2026. Next check by 12 March 2027. </p><p><a href="https://www.uspreventiveservicestaskforce.org/home/getfilebytoken/hhrqMCEgbsBMJ_Ppbcp4yJ">Original guideline</a></p></section><section><h4>Every panel member and their reported links</h4><p>The article summarises what members reported. AskRigor searched part of CMS Open Payments, the US government register of payments from health companies. Taken together, these records do not show whether every member was covered up to the date of their form.</p><details class="guideline-sources"><summary>Sources (6)</summary><ul>

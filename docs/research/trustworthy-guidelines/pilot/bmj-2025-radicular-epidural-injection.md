@@ -2,7 +2,7 @@
 
 ## In short
 
-<p>3 of 22 listed panel members have links counted as indirect under assumptions (workplace funding and payments about other products).<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<p>3 of 22 listed panel members have indirect links (workplace funding and payments about other products); under assumptions (undated declarations).<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li>
 <li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li>
@@ -51,7 +51,7 @@
 
 ## What the guideline says
 
-<p>BMJ Rapid Recommendations is a guideline collaboration between a medical journal and the nonprofit research programme MAGIC (nonprofit research programme).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<p>BMJ Rapid Recommendations is a guideline collaboration between a medical journal and the nonprofit research programme MAGIC.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-reader-maker">BMJ Rapid Recommendations</a></li></ul></details></p><p>BMJ Rapid Recommendations advises against epidural injections [injections into the space around the spinal nerves] of a local anaesthetic [numbing medicine], a steroid [medicine that reduces inflammation], or both together.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li>
 <li><a href="#src-population">p. 3, scope and population</a></li>
@@ -71,8 +71,8 @@
 <li><a href="#src-methods-chair">MAGIC v1.0, p. 26, guideline team</a></li>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li>
 <li><a href="#src-trainee">Archival PDF p. 8, Arnav Agarwal (COI summary continues on p. 9)</a></li>
-<li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li></ul></details></p><ul>
-<li>Advice and evidence: 4 documents read in part and 1 document read as a study summary; to identify the advice and studies used.<details class="guideline-sources"><summary>Sources (23)</summary><ul>
+<li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li></ul></details></p><p>Document counts group sources, not individual forms.</p><ul>
+<li>Advice and evidence: 4 documents read in part and 1 document read as a study summary; to identify advice and evidence.<details class="guideline-sources"><summary>Sources (23)</summary><ul>
 <li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li>
 <li><a href="#src-methods-chair">MAGIC v1.0, p. 26, guideline team</a></li>
 <li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li>
@@ -96,20 +96,20 @@
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-patient">Archive PDF p. 8, Gunderson</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li></ul></details></li>
-<li>Panel and interests: 1 document read in part; to identify members and what they reported.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Panel and interests: 1 document read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-less-author">PubMed 24988555, author list</a></li></ul></details></li>
-<li>Outside member records: 1 document read in part; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Outside member records: 1 document read in part; to check outside links.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li></ul></details></li>
-<li>Process and funding: 1 document read in part; to check how the advice was made and funded.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Process and funding: 1 document read in part; to check process and funding.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-preferences">Europe PMC full text, Acknowledgments</a></li></ul></details></li>
-<li>Maker and wording: 2 documents read in part; to explain who made the advice and its meaning.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Maker and wording: 2 documents read in part; to explain maker and wording.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-reader-maker">BMJ Rapid Recommendations</a></li>
 <li><a href="#src-reader-strength">BMJ Best Practice, GRADE recommendations</a></li></ul></details></li></ul><details><summary>Documents read and why (10)</summary><ul>
-<li>MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet — read in part; to identify the advice and studies used.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li>
 <li><a href="#src-methods-chair">MAGIC v1.0, p. 26, guideline team</a></li>
 <li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li></ul></details></li>
-<li>p. 3, scope and population — read in part; to identify the advice and studies used.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li>p. 3, scope and population — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
 <li><a href="#src-population">p. 3, scope and population</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li>
@@ -118,11 +118,11 @@
 <li><a href="#src-value">p. 4, Patient and public involvement</a></li>
 <li><a href="#src-pref-used">p. 5, Patient values and preferences, reference 47</a></li>
 <li><a href="#src-expert">p. 4, How the recommendations were created</a></li></ul></details></li>
-<li>BMJ e079971 p. 1 (archive PDF p. 2), abstract — read in part; to identify the advice and studies used.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>BMJ e079971 p. 1 (archive PDF p. 2), abstract — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li>
 <li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li>
 <li><a href="#src-nma-fund">BMJ e079971, p. 13, Funding</a></li></ul></details></li>
-<li>Archive PDF p. 7, Standaert, previously published opinions — read in part; to identify the advice and studies used.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li>Archive PDF p. 7, Standaert, previously published opinions — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-trainee">Archival PDF p. 8, Arnav Agarwal (COI summary continues on p. 9)</a></li>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li>
@@ -131,17 +131,17 @@
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-patient">Archive PDF p. 8, Gunderson</a></li></ul></details></li>
-<li>PubMed 24988555, abstract, Conclusions — read as study summaries; to identify the advice and studies used.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>PubMed 24988555, abstract, Conclusions — read as study summaries; to identify advice and evidence.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li></ul></details></li>
-<li>PubMed 24988555, author list — read in part; to identify members and what they reported.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>PubMed 24988555, author list — read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-less-author">PubMed 24988555, author list</a></li></ul></details></li>
-<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check member links outside the published interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (US government register of payments from health companies) — read in part; to check outside links.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li></ul></details></li>
-<li>Europe PMC full text, Acknowledgments — read in part; to check how the advice was made and funded.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Europe PMC full text, Acknowledgments — read in part; to check process and funding.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-preferences">Europe PMC full text, Acknowledgments</a></li></ul></details></li>
-<li>BMJ Rapid Recommendations — read in part; to explain who made the advice and its meaning.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>BMJ Rapid Recommendations — read in part; to explain maker and wording.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-reader-maker">BMJ Rapid Recommendations</a></li></ul></details></li>
-<li>BMJ Best Practice, GRADE recommendations — read in part; to explain who made the advice and its meaning.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>BMJ Best Practice, GRADE recommendations — read in part; to explain maker and wording.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-reader-strength">BMJ Best Practice, GRADE recommendations</a></li></ul></details></li></ul></details>
 
 ## What the records show
@@ -167,17 +167,17 @@
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li></ul></details></p>
-<table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Related-product companies; counts of other named records</th><th scope="col">Outcome</th></tr></thead><tbody><tr id="link-A"><th scope="row">A</th><td>2</td><td>workplace funding</td><td>Published summary; undated</td><td>2 others</td><td>Indirect: workplace support, not personal payment; undated declaration assumed within reporting years; sets step.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<p>Direct links include personal fees from related-product companies, qualifying company founding or ownership roles, and roles running or funding evidence studies.</p><p>Indirect links include health-company fees about other products, workplace funding, unrelated company roles or roles without stakes, and related work such as society or research roles.</p><p>Form means individual interest form; payments are personal; counts describe recorded relationships.</p><table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Related companies and other payer counts</th><th scope="col">Outcome</th></tr></thead><tbody><tr id="link-A"><th scope="row">A</th><td>2</td><td>workplace funding</td><td>Published summary</td><td>2 companies, unrelated links</td><td>Indirect: the funding went to the workplace; AskRigor counts this undated declaration within reporting years; this link sets the step.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li>
-<li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li></ul></details></td></tr><tr id="link-B"><th scope="row">B</th><td>1</td><td>study authorship</td><td>Published summary; timing stated</td><td>1 other</td><td>Not counted: outside the reporting years.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li></ul></details></td></tr><tr id="link-B"><th scope="row">B</th><td>1</td><td>study authorship</td><td>Published summary</td><td>1 non-company payer</td><td>Not counted: this link falls outside the reporting years.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less-author">PubMed 24988555, author list</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
-<li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li></ul></details></td></tr><tr id="link-C"><th scope="row">C</th><td>1</td><td>earlier role, direction unestablished</td><td>Published summary; timing stated</td><td>1 other</td><td>Not counted: outside the reporting years.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li></ul></details></td></tr><tr id="link-D"><th scope="row">D</th><td>1</td><td>personal payments</td><td>Register; timing unresolved</td><td>1 other</td><td>Not placed: member’s form date missing; reporting-year overlap unknown.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li></ul></details></td></tr><tr id="link-C"><th scope="row">C</th><td>1</td><td>earlier role, direction unestablished</td><td>Published summary</td><td>1 record, payer unnamed</td><td>Not counted: this link falls outside the reporting years.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li></ul></details></td></tr><tr id="link-D"><th scope="row">D</th><td>1</td><td>payments</td><td>Register</td><td>1 payer, product unknown</td><td>Not placed: the form date is missing, obscuring its reporting period.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></td></tr><tr id="link-E"><th scope="row">E</th><td>1</td><td>personal payments</td><td>Published summary; undated</td><td>1 other</td><td>Indirect: health-company payment, different subject; undated declaration assumed within reporting years; sets step.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></td></tr></tbody></table><p>A member can appear in more than one row. The tally counts each member once.</p>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></td></tr><tr id="link-E"><th scope="row">E</th><td>1</td><td>payments</td><td>Published summary</td><td>1 company, unrelated products</td><td>Indirect: the health-company payment concerns another subject; AskRigor counts this undated declaration within reporting years; this link sets the step.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></td></tr></tbody></table><p>A member can appear in several rows; the tally counts each once.</p>
 
 
 ## Panel discussion and decision
@@ -198,13 +198,16 @@
 
 ## What could not be checked
 
-<h3>What BMJ Rapid Recommendations’s published records leave unresolved</h3><p>missing payment dates and reporting years; unestablished outside review or final agreement.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<p><strong>BMJ Rapid Recommendations’s published records do not say:</strong></p><ul>
+<li>every payment date or reporting period<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
-<li><a href="#src-funder">p. 8, Funding</a></li>
-<li><a href="#src-vote">p. 4, How the recommendations were created</a></li></ul></details></p><h3>What AskRigor did not obtain or check</h3><p>missing attendance and form dates; incomplete register, study and funder checks; incomplete member-interest records; unestablished voting and withdrawal record; unestablished outside review or final agreement; unestablished next review.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
+<li><a href="#src-funder">p. 8, Funding</a></li></ul></details></li>
+<li>who reviewed the advice from outside or what objections they raised<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-vote">p. 4, How the recommendations were created</a></li></ul></details></li></ul><p><strong>AskRigor did not obtain or check:</strong></p><ul>
+<li>individual attendance records, exact form dates, all register records, study roles or funder benefit<details class="guideline-sources"><summary>Sources (8)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
@@ -212,12 +215,21 @@
 <li><a href="#src-funder">p. 8, Funding</a></li>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
-<li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li>
-<li><a href="#src-patient">Archive PDF p. 8, Gunderson</a></li>
+<li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li></ul></details></li>
+<li>dates and reporting years for all 22 members’ forms<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
+<li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
+<li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
+<li><a href="#src-patient">Archive PDF p. 8, Gunderson</a></li></ul></details></li>
+<li>who attended or stepped aside for this decision<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
+<li>the publisher’s responses page<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-responses">Publisher rapid responses; plain fetch refused</a></li>
+<li><a href="#src-vote">p. 4, How the recommendations were created</a></li></ul></details></li>
+<li>a new search or timetable after the first edition<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li>
-<li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li></ul></details></p>
+<li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li></ul></details></li></ul>
 
 ## What would change the result
 
@@ -275,7 +287,7 @@
 
 ## The 12 checks
 
-<p>The 12 checks do not determine that step: two concern member links; ten concern how BMJ Rapid Recommendations made and reported its advice.</p><ol class="guideline-checks"><li><strong>Not true</strong> — The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. A personal payment from a health company counts under the undated-declaration rule: row E.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<p>The 12 checks do not determine the step: two concern member links, ten the making and reporting of advice.</p><ol class="guideline-checks"><li><strong>Not true</strong> — The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. A personal payment from a health company counts under the undated-declaration rule: row E.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></li><li><strong>Can&#39;t tell</strong> — The panel was free of members with a role running or funding a study used as direct evidence for this recommendation. The form and the published study listing show that a member helped write the study. AskRigor could not verify that a panel member directed or ran the trial. It could not check every other study for links to the panel.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
@@ -437,7 +449,7 @@
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></li>
 <li>Without those links, the first check would answer Can&#39;t tell from the records checked: the remaining records do not establish whether the whole panel was free of such payments or stakes during the reporting years.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></li></ul></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> The form and the published study listing show that a member helped write the study. AskRigor could not verify that a panel member directed or ran the trial. It could not check every other study for links to the panel. AskRigor’s checking: missing attendance and form dates; incomplete register, study and funder checks.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> The form and the published study listing show that a member helped write the study. AskRigor could not verify that a panel member directed or ran the trial. It could not check every other study for links to the panel. AskRigor’s checking: individual attendance records, exact form dates, all register records, study roles or funder benefit.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li>
@@ -462,21 +474,21 @@
 <li><a href="#src-value">p. 4, Patient and public involvement</a></li>
 <li><a href="#src-pref-used">p. 5, Patient values and preferences, reference 47</a></li>
 <li><a href="#src-preferences">Europe PMC full text, Acknowledgments</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It publishes the money links each panel member reported.</em> The forms name people and distinguish payments to them from payments to their institutions. AskRigor could not establish the dates and years covered for all 22. AskRigor’s checking: incomplete member-interest records.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It publishes the money links each panel member reported.</em> The forms name people and distinguish payments to them from payments to their institutions. AskRigor could not establish the dates and years covered for all 22. AskRigor’s checking: dates and reporting years for all 22 members’ forms.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-patient">Archive PDF p. 8, Gunderson</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The guideline says how much agreement the panel needed. AskRigor could not find a list of who attended or stepped aside for this decision. AskRigor’s checking: unestablished voting and withdrawal record.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The guideline says how much agreement the panel needed. AskRigor could not find a list of who attended or stepped aside for this decision. AskRigor’s checking: who attended or stepped aside for this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
 <li><strong>True</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> Both conditions must be met for this check. The project names its sponsor and says it had no role in running the study, analysing the results, reviewing the paper or deciding to publish.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-funder">p. 8, Funding</a></li>
 <li><a href="#src-nma-fund">BMJ e079971, p. 13, Funding</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> The publisher’s responses page was not reached. The source for the voting rule does not identify outside reviewers or objections. BMJ Rapid Recommendations’s published records: unestablished outside review or final agreement; AskRigor’s checking: unestablished outside review or final agreement.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> The publisher’s responses page was not reached. The source for the voting rule does not identify outside reviewers or objections. BMJ Rapid Recommendations’s published records: who reviewed the advice from outside or what objections they raised; AskRigor’s checking: the publisher’s responses page.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-responses">Publisher rapid responses; plain fetch refused</a></li>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It gives a plan for keeping the advice up to date.</em> AskRigor found when the review ended. It could not confirm a new search or a timetable from the publisher after the first edition. AskRigor’s checking: unestablished next review.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It gives a plan for keeping the advice up to date.</em> AskRigor found when the review ended. It could not confirm a new search or a timetable from the publisher after the first edition. AskRigor’s checking: a new search or timetable after the first edition.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li>
 <li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li></ul></details></li></ol></section>
 <section><h3>The full record</h3><section><h4>About this recommendation</h4><p>BMJ Rapid Recommendations · BMJ 388:e079970, MAGIC v1.0 · Published 19 February 2025 · International · English. Last search for studies: 24 January 2023 (systematic review of trials).</p><p>This covers adults with pain from spinal nerves lasting at least three months. It excludes cancer, infection and inflammatory joint disease [conditions that cause swollen or painful joints]. The panel advises strongly against the injections. Compared with a simulated injection, its confidence in the evidence for pain relief was moderate for a numbing medicine and a steroid together, and low for either alone.</p><p>Checked by AskRigor on 23 December 2026. Next check by 12 March 2027. </p><p><a href="https://s3.amazonaws.com/files.magicapp.org/guideline/eb7af789-0b9f-4bd2-89cc-d615b47d5d75/published_guideline_9722-1_0.pdf">Original guideline</a></p></section><section><h4>Every panel member and their reported links</h4><p>The public summaries do not give payment dates or a reporting period for everyone on the panel.</p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
