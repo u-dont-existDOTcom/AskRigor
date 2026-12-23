@@ -2,7 +2,7 @@
 
 ## What the guideline says
 
-For people aged 65 or over and those aged 50 to 64 at higher risk of falling, the National Institute for Health and Care Excellence advises against using a prediction tool to estimate how likely they are to fall. The guideline separately describes how to assess individual risk factors.
+For people aged 65 or over and those aged 50 to 64 at higher risk of falling, the National Institute for Health and Care Excellence advises against using a prediction tool \[a calculation or checklist that estimates risk\] to estimate how likely they are to fall. The guideline separately describes how to assess individual risk factors.
 
 > Do not use falls risk prediction tools to predict a person's risk of falling.
 
@@ -15,13 +15,13 @@ For people aged 65 or over and those aged 50 to 64 at higher risk of falling, th
 
 ## 12 checks on how the advice was made
 
-<p>Of the 12 things AskRigor looks for, the published record shows that 4 are true and 1 is not true. For 7, AskRigor can&#39;t tell from what was published. This count describes how the advice was made.</p><ol class="guideline-checks">
-<li><strong>Can&#39;t tell from what was published</strong> — <em>No panel member received a personal payment from a health company during the years they had to report.</em> Some dates when members joined are missing, so the records do not cover everyone’s reporting period.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<p>Of the 12 checks, the published record shows that 4 are true and 1 is not true. For 7, AskRigor can&#39;t tell from what was published. This count describes how the advice was made.</p><ol class="guideline-checks">
+<li><strong>Can&#39;t tell from what was published</strong> — <em>The panel was free of personal payments from health companies during the years members had to report.</em> Some dates when members joined are missing, so the records do not cover everyone’s reporting period.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-register">Public interests register, cover, January 2025</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
 <li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li></ul></details></li>
-<li><strong>Not true</strong> — <em>Everyone who helped run or fund a study used as direct evidence for this recommendation was outside the panel.</em> One panel member did have a study role. That member led work on a tool the panel assessed. AskRigor could not check every other member’s study roles.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><strong>Not true</strong> — <em>No panel member had a role running or funding a study used as direct evidence for this recommendation.</em> One panel member did have a study role. That member led work on a tool the panel assessed. AskRigor could not check every other member’s study roles.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
 <li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></li>
@@ -57,9 +57,9 @@ For people aged 65 or over and those aged 50 to 64 at higher risk of falling, th
 <li><a href="#src-rec">Recommendation 1.1.1, p. 5</a></li>
 <li><a href="#src-search">Final evidence review D, appendix B, pp. 52–59</a></li></ul></details></li></ol>
 
-## Could money or research links have influenced this advice?
+## Could money or research links have influenced the advice?
 
-<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part.</p><ol class="guideline-scale"><li>Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Direct link involving a panel member — a member with a direct link counted in the decision, or sat out the decision but may have joined the discussion. <strong class="step-2">This recommendation’s step</strong></li><li>Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace.</li><li>Members with links sat out both the discussion and the decision — none of them led the panel.</li><li>No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>NICE required one member with a direct link to a study to withdraw from the decision. The record does not show whether the member left the discussion.</strong></p><details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part.</p><ol class="guideline-scale"><li>Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. <strong class="step-2">This recommendation’s step</strong></li><li>Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace.</li><li>Members with links sat out both the discussion and the decision — none of them led the panel.</li><li>No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>NICE required one member with a direct link to a study to withdraw from the decision. The record does not show whether the member left the discussion.</strong></p><details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
 <li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li>

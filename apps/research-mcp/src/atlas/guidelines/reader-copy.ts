@@ -5,7 +5,7 @@ const PANEL = "The panel is the group responsible for developing the recommendat
 const PAYMENT = "A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. A missing record does not show that no one was paid.";
 export const ABOUT = "AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. " + PANEL + " " + PAYMENT;
 export const LIST_ABOUT = "Each page looks at one recommendation. AskRigor checks how it was made, without judging the advice or telling you whether to follow it. " + PANEL + " " + PAYMENT;
-export const LIST_TWELVE = "The first two statements are true if no member received a personal payment during the years they had to report and no member helped run or fund a study the panel used as direct evidence. The other checks cover who the advice is for, the search for studies, benefits and harms, confidence in the evidence, patients’ priorities, reported payments, voting, funding, outside review and plans to update the advice.";
+export const LIST_TWELVE = "The first two checks ask whether any member received a personal payment from a health company during the years they had to report, or helped run or fund a study the panel used as direct evidence. Both checks need the records to support an answer of no. The other checks cover who the advice is for, the search for studies, benefits and harms, confidence in the evidence, patients’ priorities, reported payments, voting, funding, outside review and plans to update the advice.";
 export const LINK_NOTE = "A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.";
 export const UNKNOWN = "Can't tell from what was published";
 // One set of words for each of the 12 lines and for the count above them, so the count can never
@@ -18,14 +18,14 @@ export function countSentence(outcomes: readonly string[]) {
   if (met + unmet + unknown !== outcomes.length) throw new Error("A line carries a result outside the three results.");
   const be = (n: number) => n === 1 ? "is" : "are";
   const shown = [`${met || "none"} ${be(met)} ${OUTCOME.met.toLowerCase()}`, ...(unmet ? [`${unmet} ${be(unmet)} ${OUTCOME.unmet.toLowerCase()}`] : [])];
-  return `Of the ${outcomes.length} things AskRigor looks for, the published record shows that ${shown.join(" and ")}.` +
+  return `Of the ${outcomes.length} checks, the published record shows that ${shown.join(" and ")}.` +
     (unknown ? ` For ${unknown}, AskRigor ${OUTCOME.unknown.charAt(0).toLowerCase() + OUTCOME.unknown.slice(1)}.` : "") +
     ` This count describes how the advice was made.`;
 }
-export const SCALE_TITLE = "Could money or research links have influenced this advice?";
+export const SCALE_TITLE = "Could money or research links have influenced the advice?";
 export const SCALE = [
   "Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.",
-  "Direct link involving a panel member — a member with a direct link counted in the decision, or sat out the decision but may have joined the discussion.",
+  "Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion.",
   "Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace.",
   "Members with links sat out both the discussion and the decision — none of them led the panel.",
   "No relevant link found in the records checked — the records cover the panel and its funders.",
@@ -43,8 +43,8 @@ export const STATEMENTS: Record<keyof typeof CHECKS, string> = {
   review: "It shows how people outside the panel reviewed the advice and how disagreements were handled.",
   currency: "It gives a plan for keeping the advice up to date.",
 };
-export const MONEY = "No panel member received a personal payment from a health company during the years they had to report.";
-export const STUDY = "Everyone who helped run or fund a study used as direct evidence for this recommendation was outside the panel.";
+export const MONEY = "The panel was free of personal payments from health companies during the years members had to report.";
+export const STUDY = "No panel member had a role running or funding a study used as direct evidence for this recommendation.";
 
 // Each sentence is also the complete recommendation summary used on the list.
 const advice: Record<string, string> = {
@@ -53,7 +53,7 @@ const advice: Record<string, string> = {
   "bmj-2025-colonoscopy-polyp-detection": "For adults who have agreed to a colonoscopy [a camera examination of the large bowel], BMJ Rapid Recommendations leans against routinely using a computer to help spot polyps [small growths].",
   "bmj-2025-radicular-epidural-injection": "BMJ Rapid Recommendations advises against epidural injections [injections into the space around the spinal nerves] of a local anaesthetic [numbing medicine], a steroid [medicine that reduces inflammation], or both together.",
   "esge-2025-colonoscopy-polyp-detection": "The European Society of Gastrointestinal Endoscopy believes most well-informed patients who have already chosen a colonoscopy [a camera examination of the large bowel] for screening [checking for signs of disease] or follow-up checks would favour computer help to spot polyps [small growths].",
-  "nice-falls-risk-prediction-2025": "For people aged 65 or over and those aged 50 to 64 at higher risk of falling, the National Institute for Health and Care Excellence advises against using a prediction tool to estimate how likely they are to fall. The guideline separately describes how to assess individual risk factors.",
+  "nice-falls-risk-prediction-2025": "For people aged 65 or over and those aged 50 to 64 at higher risk of falling, the National Institute for Health and Care Excellence advises against using a prediction tool [a calculation or checklist that estimates risk] to estimate how likely they are to fall. The guideline separately describes how to assess individual risk factors.",
   "nice-pneumonia-early-discharge-2025": "The National Institute for Health and Care Excellence says to consider letting adults leave hospital early for a virtual ward or hospital at home [services that provide hospital care at home] if they are getting better but still need checks or treatment.",
   "uspstf-intimate-partner-violence-screening-2025": "The US Preventive Services Task Force recommends that health professionals check for violence by a partner in women of reproductive age [the years when pregnancy is possible], including during pregnancy and after giving birth.",
   "uspstf-osteoporosis-age-65-2025": "The US Preventive Services Task Force recommends checking women aged 65 or older for osteoporosis [a condition that weakens bones] to prevent broken bones.",

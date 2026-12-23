@@ -311,12 +311,13 @@ describe("the words and payment lists readers see", () => {
       expect(index).toContain("**" + selected.replace("&#39;", "'") + "**");
       for (const page of [list, index]) {
         expect(page).toContain("without judging the advice or telling you whether to follow it.");
-        expect(page).toContain("no member received a personal payment");
-        expect(page).toContain("no member helped run or fund a study the panel used as direct evidence");
+        expect(page).toContain("any member received a personal payment from a health company");
+        expect(page).toContain("helped run or fund a study the panel used as direct evidence");
       }
       for (const page of [renderGuideline(entry, day, false), previews.get(entry.slug + ".md")!, list, index]) {
         expect(page).toContain("The panel is the group responsible for developing the recommendation.");
         expect(page).toContain("Step 1 means the most concern and step 5 the least.");
+        expect(page).toContain("a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw");
         expect(page).toContain("Two checks cover payments and study roles.");
         expect(page).toContain("paid the member directly");
         expect(page).toContain("meals or travel");
@@ -326,7 +327,7 @@ describe("the words and payment lists readers see", () => {
       }
       for (const page of [renderGuideline(entry, day, false), previews.get(entry.slug + ".md")!]) {
         expect(page).toContain(stepHeading(n));
-        expect(page).toContain("Everyone who helped run or fund a study used as direct evidence for this recommendation was outside the panel.");
+        expect(page).toContain("No panel member had a role running or funding a study used as direct evidence for this recommendation.");
         expect(page).not.toContain("0 people or funders.");
         expect(page).toContain("This count describes how the advice was made.");
         expect(page).toContain("A missing record does not show that no one was paid.");
@@ -340,13 +341,14 @@ describe("the words and payment lists readers see", () => {
       const opening = page.slice(0, page.indexOf("What did AskRigor check?"));
       expect(opening).toContain("people aged 65 or over and those aged 50 to 64 at higher risk of falling");
       expect(opening).toContain("assess individual risk factors");
+      expect(opening).toContain("a calculation or checklist that estimates risk");
       expect(page).toContain("One panel member did have a study role.");
       expect(page).toContain("NICE required this member to withdraw from the decision.");
       expect(page).toContain("The register does not show whether a vote took place.");
       expect(page).toContain("NICE required one member to withdraw from the decision. It does not say who else could vote or whether a vote took place.");
       expect(page).not.toContain("Took part in the vote?");
       expect(page).not.toContain("The member stepped aside from the decision.");
-      expect(page).toContain("<strong>Can&#39;t tell from what was published</strong> — <em>No panel member");
+      expect(page).toContain("<strong>Can&#39;t tell from what was published</strong> — <em>The panel was free of personal payments");
       expect(page).toContain("Being counted does not establish who voted or how.");
       expect(page).not.toContain("Voted: No");
     }
@@ -490,7 +492,7 @@ describe("the words and payment lists readers see", () => {
     const entries = readGuidelines();
     for (const page of [renderGuidelineList(entries, new URLSearchParams(), day, new Set()), renderPreviews(entries).get("README.md")!]) {
       expect(page.split('class="guideline-scale"')).toHaveLength(2);
-      expect(page.match(/Of the 12 things AskRigor looks for/gu)).toHaveLength(entries.length);
+      expect(page.match(/Of the 12 checks/gu)).toHaveLength(entries.length);
       for (const e of entries) {
         expect(page).toContain(e.title);
         for (const person of e.people) expect(textOf(page)).not.toContain(person.name);
@@ -554,7 +556,7 @@ describe("the words and payment lists readers see", () => {
   ])("attributes a found payment to the checked records for %s", (slug, payer) => {
     const e = readGuidelines().find(e => e.slug === slug)!;
     for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
-      const check = page.match(/<li><strong>Not true<\/strong> — <em>No panel member received a personal payment[^<]*<\/em> ([^<]+)/u);
+      const check = page.match(/<li><strong>Not true<\/strong> — <em>The panel was free of personal payments from health companies during the years members had to report\.<\/em> ([^<]+)/u);
       expect(check?.[1]).toBe(`The records identify at least one personal payment in those years from ${payer}.`);
       expect(page).not.toContain("At least one member received a personal payment in those years");
     }
