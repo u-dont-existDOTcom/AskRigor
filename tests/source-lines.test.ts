@@ -829,6 +829,9 @@ describe("the finalize_research tool", () => {
     expect(fullText).toHaveBeenCalledWith(HANDLE);
     expect((body.notes as string[]).join(" ")).toContain("wasn't found word for word in stored source text");
     expect(text).toContain("Study funding limits for the panel.");
+    // Small 1: panel-only funding limits cannot increase the number the AI is asked to state.
+    const limits = body.limits as string[];
+    expect(text).toContain(`${limits.length - 2} limit(s) to state; 2 study funding limit(s) for the panel;`);
     const limit = "No study cited for the synthetic option was shown to be independent.";
     expect(text).toContain(limit);
     expect(text).not.toMatch(/\[\d+\] No study cited for the synthetic option/u);

@@ -3836,7 +3836,9 @@ function defineResearchOperations(
       const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit) && !isFundingLimit(limit));
       const fundingLimits = result.limits.filter(isFundingLimit);
       const summary = `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
-          `${result.limits.length} limit(s) to state; ${result.receipts_verified} receipt(s) verified.` +
+          `${result.limits.length - fundingLimits.length} limit(s) to state; ` +
+          (fundingLimits.length === 0 ? "" : `${fundingLimits.length} study funding limit(s) for the panel; `) +
+          `${result.receipts_verified} receipt(s) verified.` +
           `\n${FINAL_CHECK_RUNTIME_DESCRIPTION}` +
           (result.study_funding_count === undefined ? "" : `\n${result.study_funding_count} (For the panel; no further check.)`) +
           (fundingLimits.length === 0 ? "" :
