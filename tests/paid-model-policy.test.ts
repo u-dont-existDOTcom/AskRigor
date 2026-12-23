@@ -61,3 +61,27 @@ it("never attempts OpenAI first, with the switch off, or without a lower compara
   expect(selectModelChain(list, { ASKRIGOR_PAID_OPENAI_FALLBACK: "on" }, undefined).claudes).toHaveLength(2);
   expect(selectModelChain(list, { ASKRIGOR_PAID_OPENAI_FALLBACK: "on" }, weak).openai?.id).toBe("openai-fixture");
 });
+
+import { createModelListLoader } from "../apps/research-mcp/src/paid-model-settings.js";
+it("a bad startup admits nothing, while reload failure retains only the process snapshot and reports a category", () => {
+  let file: string | undefined;
+  const logs: string[] = [];
+  const loader = createModelListLoader({ ASKRIGOR_PAID_MODEL_LIST: "on", ASKRIGOR_PAID_MODEL_LIST_FILE: "/fixture/list" },
+    () => { if (!file) throw Error("not available"); return file; }, (line) => logs.push(line), () => Date.parse("2026-12-23T22:00:00Z"));
+  expect(loader.read()).toBeUndefined();
+  expect(loader.health()).toBe("missing");
+  file = "{}";
+  expect(loader.read()).toBeUndefined();
+  expect(loader.health()).toBe("invalid");
+  file = JSON.stringify(fixtureList());
+  const first = loader.read();
+  expect(first).toBeDefined();
+  expect(loader.health()).toBe("ready");
+  file = "broken";
+  expect(loader.read()).toEqual(first);
+  expect(loader.health()).toBe("retained_invalid");
+  file = undefined;
+  expect(loader.read()).toEqual(first);
+  expect(loader.health()).toBe("retained_missing");
+  expect(logs).toEqual(["model_list_missing", "model_list_invalid", "model_list_retained_invalid", "model_list_retained_missing"]);
+});

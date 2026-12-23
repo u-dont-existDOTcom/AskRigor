@@ -1,3 +1,4 @@
+import { paidModelListHealth } from "./paid-model-settings.js";
 import { isChatGptCall } from "./tool-result.js";
 import {
   createServer,
@@ -715,7 +716,8 @@ export function createAskRigorHttpServer(
 
     if (request.method === "GET" && pathname === "/healthz") {
       response.writeHead(200, { "content-type": "application/json" });
-      response.end(JSON.stringify(HEALTH_PAYLOAD));
+      const paidModels = paidModelListHealth();
+      response.end(JSON.stringify(paidModels === "off" ? HEALTH_PAYLOAD : { ...HEALTH_PAYLOAD, paid_model_list: paidModels }));
       return;
     }
 

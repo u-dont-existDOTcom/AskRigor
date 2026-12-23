@@ -1436,6 +1436,11 @@
   ],
   "configuration": [
     {
+      "setting": "ASKRIGOR_PAID_MODEL_LIST_FILE",
+      "what": "Read-only reviewed paid model policy JSON; no private authentication material.",
+      "code": ["apps/research-mcp/src/paid-model-settings.ts#createModelListLoader"]
+    },
+    {
       "setting": "ASKRIGOR_ACTIONS_API_KEY",
       "what": "key of the Action routes",
       "code": [
