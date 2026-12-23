@@ -8,7 +8,7 @@
     "to": {
       "version": "20.6.58",
       "revisionDate": "2026-12-23",
-      "sha256": "8f1c3e66a2a4662dab2aa7e4c5a653cc23517cb165671bac449bbc0551f64815"
+      "sha256": "0b9ed903d2c71feeed8f643e0855b08bcceb53f09559b5c3323f77c3ae99e055"
     },
     "edits": [
       [
@@ -106,6 +106,10 @@
       [
         "A result found only by those it favours is a lead: less than confirmed, more than none. Say so beside it. A fair test against its backers counts more than a neutral one.",
         "A result found only by those it favours is a lead: less than confirmed, more than none. Say so beside it. A fair test against its backers counts more than a neutral one.\nSay who paid for each key study, any author's tie to a party with a stake in its result, and funding or author payments from companies in the same field (WhoHasAStake)."
+      ],
+      [
+        "   Owner decision of 23 December 2026: for a separate study that would have confirmed a lead but for a lesser tie\n   to a party that does not gain from the result, weigh that study before advising; two new cases distinguish ties\n   to other companies from ties to the interested party itself.",
+        "   The owner decided to add the sentence on 23 December 2026 after a second model challenged it.\n   Claude supplied the revised wording; both wordings are held for the owner's release decision.\n   The new sentence concerns separate studies that would have confirmed a lead but for a lesser tie to a party\n   that does not gain from the result. Two new cases distinguish ties to other companies from ties to the interested party itself."
       ]
     ]
   }
