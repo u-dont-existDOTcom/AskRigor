@@ -40,7 +40,7 @@ export function renderPreviews(entries: GuidelineEntry[]): Map<string, string> {
   const files = new Map(entries.map(e => [e.slug + ".md", renderMarkdown(e)]));
   const rows = entries.map(e => ({ e, v: guidelineView(e, e.checked) }));
   const note = markListNote(rows.map(r => r.v));
-  const index = ["# " + PAGE_LIST, LIST_ABOUT, REPORTING_YEARS, LIST_TWELVE, METHOD_NOTE, MARK_RULE + (note ? " " + note : ""), "## " + SCALE_TITLE, SCALE_INTRO, scale().value,
+  const index = ["# " + PAGE_LIST, listAboutCopy(), REPORTING_YEARS, listTwelveCopy(), METHOD_NOTE, MARK_RULE + (note ? " " + note : ""), "## " + SCALE_TITLE, SCALE_INTRO, scale().value,
     ...rows.flatMap(({ e, v }) => ["## " + link(e.title, e.slug + ".md"), md(v.advice), md(v.reportingPeriod.text), "**Links the records show**", ...v.readerEvidence.known.map(l => "- " + md(l.text)),
         "**What could not be checked**", ...v.readerEvidence.gaps.map(l => "- " + md(l.text)),
         "**What the records show:** " + md(v.step ? stepTitle(v.step) : v.recordResult) + " | **How complete the records are:** " + md(v.completeness), md(v.headline.text), ...v.listAssumptionLines.map(l => "- " + md(l.text)), ...v.listUnplacedLines.map(l => "- " + md(l.text)), "**Earlier positions**", ...v.listEarlierLines.map(l => "- " + md(l.text) + l.refs.map(id => " [Source](<" + e.slug + ".md#src-" + id + ">)").join("")), ...(v.decisionAssumption ? [v.decisionAssumption] : []),

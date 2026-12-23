@@ -599,7 +599,7 @@
           "payer": "Pfizer Global Medical Grants",
           "purpose": "Unrestricted support for basic research, attributed to the institution. The form reports no personal payment and describes the research as unrelated to the article.",
           "dates": "Reported in 2025 edition; payment dates not supplied.",
-          "inField": "unknown",
+          "inField": "no",
           "inPeriod": "unknown",
           "inThreeYears": "unknown",
           "checkedAgainst": "The published form",

@@ -17,7 +17,7 @@ const words = { yes: "Yes", no: "No", unknown: "Can't tell" };
 const tookPart = { yes: "No", no: "Yes", unknown: "Can't tell" };
 const otherFunding = (t: Tie) => t.kind === "other" && !!t.payments?.length;
 const tieKinds = { personal: "paid to the person (money, travel, meals or gifts)",
-  employer: "paid to the person's employer (for example for a study the person runs)",
+  employer: "paid to the person's workplace or research organisation (for example for a study the person runs)",
   study: "linked to a study this advice rests on", practice: "earns income from doing the treatment",
   position: "had already spoken or written about this in public", other: "other link to the subject",
   ownership: "ownership interest", "earlier stance": "earlier position" };
@@ -99,7 +99,7 @@ function tieLines(e: GuidelineEntry, p: Member, t: Tie): Line[] {
   const quote = e.sources[id]?.quote;
   const form = t.checkedAgainst === "The participant’s ASH declaration of interests";
   const register = t.checkedAgainst.startsWith("CMS Open Payments");
-  const kind = otherFunding(t) ? "other reported funding or payment record" : t.kind === "study" && t.inField !== "yes" ? "linked to a study" : tieKinds[t.kind];
+  const kind = otherFunding(t) ? "other reported funding or payment record" : t.kind === "study" && t.inField !== "yes" ? "linked to a study" : t.kind === "earlier stance" && !isEarlierStance(t) ? tieKinds.other : tieKinds[t.kind];
   const refs = [...t.refs, ...p.refs];
   // Transaction dates from the US register are month/day/year. Free-form declarations can use
   // other conventions, so preserve their spelling inside the quotation.
@@ -145,7 +145,7 @@ function tieLines(e: GuidelineEntry, p: Member, t: Tie): Line[] {
   const payer = t.industryPayer ? `Paid by a health company: ${words[t.industryPayer]}. ` : "";
   lines.push(line(`${payer}${t.kind === "ownership" ? "" : `About the same illness or treatment: ${words[t.inField]}. `}Within the reporting period: ${dateAssumptionApplies(t) ? "Assumed yes (dates not published)" : words[effectivePeriod(t)]}. ` +
     (t.afterDecision ? "This link began after the panel decided on the advice. " : "") + `AskRigor checked: ${end(source)}`, t.refs));
-  if (t.provenance) lines.push(line("Record origin: " + t.provenance + ".", t.refs));
+  lines.push(line("Record origin: " + t.provenance + ".", t.refs));
   if (countedByDate(t)) lines.push(line("Counted because the dates were not published.", t.refs));
   if (t.declarationTiming?.window === "wider" || t.declarationTiming?.window === "past decision") lines.push(line("The statement’s window extends beyond the reporting years or decision.", t.refs));
   if (t.declarationTiming?.cleared) lines.push(line("Not counted: " + (t.declarationTiming.cleared.register ?? t.declarationTiming.cleared.reason) + ".", t.declarationTiming.cleared.refs));
@@ -294,7 +294,7 @@ function sharedUsSearchSummary(e: GuidelineEntry) {
 // Access and publication are separate, sourced limits, not implied by a
 // boolean coverage flag. Never infer absence from an unsuccessful search.
 function sourceGapLines(e: GuidelineEntry): Line[] {
-  const label = { maker: "Not published by the guideline maker", askrigor: "Not checked by AskRigor or could not be opened", "no public register": "No public payment register covers the member" };
+  const label = { maker: "Not published by the guideline maker", askrigor: "Not checked by AskRigor or could not be opened", "no public register": "Outside public payment register coverage" };
   return (e.recordGaps ?? []).map(g => line(label[g.group] + ": " + g.text + (g.group === "askrigor" && sharedUsSearchSummary(e) ? " " + sharedUsSearchSummary(e) : ""), g.refs));
 }
 function benefitGaps(e: GuidelineEntry) {
@@ -466,7 +466,7 @@ const coverageNames = { roster: "Who was on the panel", money: "Company payments
 export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean | "unavailable" = false) {
   const result = derive(e, day);
   const rows = checks(e, result);
-  const groupLabels = { maker: "the guideline maker", askrigor: "AskRigor", "no public register": "no public register covers the member" };
+  const groupLabels = { maker: "the guideline maker", askrigor: "AskRigor", "no public register": "outside public payment register coverage" };
   const groups = [...new Set((e.recordGaps ?? []).map(g => groupLabels[g.group]))];
   const completeness = result.recordsComplete ? "Records complete" : "Records incomplete" + (groups.length ? " — gaps: " + groups.join("; ") : "");
   const recordResult = result.step ? "Step " + result.step : result.result + (!e.coverage.roster.complete && e.people.length ? " among " + e.people.length + " identified members" : "");

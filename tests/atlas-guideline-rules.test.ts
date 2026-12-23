@@ -363,6 +363,7 @@ describe("the four guideline method decisions (invented records)", () => {
     const optOut = structuredClone(e);
     // The untrusted raw input tries to assert register clearance despite an opt-out.
     const raw = optOut.people[0]!.ties[0]!.declarationTiming!.cleared!;
+    expect(guidelineSchema.safeParse(optOut).success).toBe(true);
     expect(guidelineSchema.safeParse({ ...optOut, people: [{ ...optOut.people[0], ties: [{ ...cleared, declarationTiming: { ...cleared.declarationTiming, cleared: { ...raw, mandatory: false } } }] }, ...optOut.people.slice(1)] }).success).toBe(false);
     e.people[0]!.ties = [declared]; // an opt-out search supplies no qualifying clearance
     expect(derive(e, day)).toMatchObject({ step: 2, industry: "Yes" });
@@ -410,8 +411,9 @@ describe("the four guideline method decisions (invented records)", () => {
     for (const p of e.people) p.ties.push(earlier);
     e.earlierChecks = { checked: [{ text: "Earlier invented edition", refs: ["record"] }], notChecked: [{ text: "Individual opinions", refs: [] }] };
     expect(derive(e, day)).toMatchObject({ step: 5, recordsComplete: true, mark: true });
-    expect(renderMarkdown(e)).toContain("Earlier positions");
-    expect(renderMarkdown(e)).toContain("earlier edition");
+    expect(renderMarkdown(e)).toContain("Leader: Invented Lea Bov.");
+    expect(renderMarkdown(e)).toContain("2 of 2 members counted in the decision held earlier positions (earlier edition).");
+    expect(renderMarkdown(e)).toContain("earlier edition, same recommendation");
     e.people[0]!.ties.push({ ...payment, kind: "other", purpose: "Invented society office; no stance stated." });
     expect(derive(e, day).step).toBe(3);
   });
@@ -526,4 +528,11 @@ it("isolates each of the six extensions in both positions", () => {
     expect(tieLevel({ ...vague, ownership: { ...vague.ownership, healthCompany: "yes" } })).toBe("direct");
     expect(tieLevel(owned)).toBe("direct");
   });
+});
+
+it("requires a recorded provenance for every link", () => {
+  const e = fixture(); e.people[0]!.ties.push(payment);
+  expect(guidelineSchema.safeParse(e).success).toBe(true);
+  const { provenance: _, ...missing } = payment;
+  expect(guidelineSchema.safeParse({ ...e, people: [{ ...e.people[0], ties: [missing] }, ...e.people.slice(1)] }).success).toBe(false);
 });

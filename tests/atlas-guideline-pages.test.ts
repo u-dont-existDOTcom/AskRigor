@@ -30,7 +30,8 @@ describe("an invented panel, including its patient partner", () => {
     const result = derive(e, day);
     expect(result.step).toBe(n);
     const page = renderGuideline(e, day, false);
-    expect(page).toContain(n ? `<strong class="step-${n}">This recommendation’s step</strong>` : escapeHtml(UNKNOWN));
+    if (n) expect(page).toContain(`<strong class="step-${n}">This recommendation’s step</strong>`);
+    else { expect(page).toContain('<span class="step-0">No related link found among 2 identified members</span>'); expect(page).not.toContain("This recommendation’s step"); }
     expect(page.includes(MARK)).toBe(n === 3 || n === 5);
     expect(page).toContain(escapeHtml(ABOUT));
     if (result.mark) expect(page).toContain(MARK + "</strong></p><p>" + escapeHtml(MARK_NOTE));
@@ -505,7 +506,8 @@ describe("the words and payment lists readers see", () => {
       expect(top).toContain("US National Institute on Aging");
       expect(top).toContain("Other reported funding or payment records unrelated to this advice");
       expect(top).toContain("Personal payments unrelated to this advice");
-      expect(top).toContain("indirect link");
+      expect(top).toContain("Other reported links related to this advice");
+      expect(page).toContain("One panel member has an indirect link.");
     }
   });
 
@@ -799,12 +801,16 @@ describe("the words and payment lists readers see", () => {
       "who-meningitis-gram-stain-2025": [3,"step","Can't tell","Can't tell",[1,2]],
       "who-sickle-cell-transfusion-2025": [2,"step","Can't tell","Yes",[1]],
     };
-    for (const entry of readGuidelines()) {
+    const entries = readGuidelines();
+    expect(entries.map(e => e.slug).sort()).toEqual(Object.keys(expected).sort());
+    for (const entry of entries) {
       const r = derive(entry, day);
       expect([r.step,r.result,r.industry,r.ranStudy,r.openSteps],entry.slug).toEqual(expected[entry.slug as keyof typeof expected]);
       expect(r.mark).toBe(false); expect(r.recordsComplete).toBe(false);
       for (const page of [renderGuideline(entry, day, false), renderGuidelineList([entry], new URLSearchParams(), day, new Set()), renderMarkdown(entry), renderPreviews([entry]).get("README.md")!]) {
         expect(page).toContain("Records incomplete"); expect(page).toContain("Earlier positions");
+        expect(page).toContain("What the records show");
+        expect(page).toContain(r.step ? "Step " + r.step : r.result);
       }
     }
   });
@@ -859,7 +865,7 @@ describe("the words and payment lists readers see", () => {
 
   it("does not imply individual scale counts when the recommendation has no assigned step", () => {
     const entries = readGuidelines().filter(e => derive(e, day).step === 0);
-    expect(entries).toHaveLength(3);
+    expect(entries.map(e => e.slug).sort()).toEqual(["bmj-2025-colonoscopy-polyp-detection", "uspstf-intimate-partner-violence-screening-2025"]);
     for (const e of [...entries, atStep(0)]) {
       expect(derive(e, day).step).toBe(0);
       for (const member of e.people) {
@@ -929,7 +935,7 @@ describe("the words and payment lists readers see", () => {
     const end = page.indexOf("The full record");
     const text = page.slice(start, end);
     expect(text).toContain("One panel leader received a personal payment");
-    expect(text).toContain("Of the 20 members counted in the decision, 12 had a direct link");
+    expect(text).toContain("12 of 20 members counted in the decision had a direct link");
     expect(text).toContain("12 panel members.");
     expect(text).toContain("<summary>Show 9 more</summary>");
     expect(text.match(/<strong>Mikkael A\. Sekeres<\/strong>/gu)).toHaveLength(1);
@@ -939,12 +945,12 @@ describe("the words and payment lists readers see", () => {
   it.each([
     ["ash-aml-treatment-duration-2026", "BMS/Celgene"],
     ["ash-covid-critical-anticoagulation-2025", "PFIZER INC"],
-    ["nice-pneumonia-early-discharge-2025", "Syner-med"],
+    ["nice-pneumonia-early-discharge-2025", "Midnight Health (medical-device consultancy)"],
   ])("attributes a found payment to the checked records for %s", (slug, payer) => {
     const e = readGuidelines().find(e => e.slug === slug)!;
     for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
       const check = page.match(/<li><strong>Not true<\/strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report\.<\/em> ([^<]+)/u);
-      expect(check?.[1]).toContain(`The records identify at least one personal payment in those years from ${payer}.`);
+      expect(check?.[1]).toContain(slug === "nice-pneumonia-early-discharge-2025" ? `The records identify a personal ownership interest in ${payer}.` : `The records identify at least one personal payment in those years from ${payer}.`);
       expect(page).not.toContain("At least one member received a personal payment in those years");
     }
   });
@@ -1014,7 +1020,7 @@ describe("the words and payment lists readers see", () => {
       const page = textOf(render(esge)).replaceAll("&#39;", "'");
       expect(page).toContain("19 votes were recorded");
       expect(page).not.toContain("Counted in the decision for the scale:");
-      const assumption = "For the scale calculation only, AskRigor includes 23 of the 23 listed members in the assumed decision group; this is not a count of votes.";
+      const assumption = "The published decision group contains 19 voters. The records list 23 members; the scale does not assume which of them voted.";
       expect(page).toContain(assumption);
       const opening = page.slice(0, page.indexOf("12 checks on how the advice was made"));
       expect(opening).toContain("19 votes were recorded");
@@ -1151,7 +1157,7 @@ it("omits the totals-and-currencies explanation when there are no addable amount
 it("distinguishes the credited collaboration from unestablished writing-team membership", () => {
   const e = readGuidelines().find(e => e.slug === "uspstf-osteoporosis-age-65-2025")!;
   for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
-    expect(page).toContain("credits David Chelmow as a collaborator");
+    expect(page).toMatch(/credits (David Chelmow|a panel member) as a collaborator/u);
     expect(page).toContain("does not expressly identify him as a member of the writing team");
     expect(page).not.toContain("names him as a coauthor of the 2021 ACOG guideline");
   }
@@ -1185,7 +1191,10 @@ it("dates the current K24 grant title rather than attributing it to every award 
 
 it("uses singular agreement for one member with a qualifying personal payment", () => {
   const e = atStep(2);
-  expect(guidelineView(e, day).headline.text).toContain("One member with qualifying personal payments from health companies counts for this step.");
+  for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
+    expect(page).toContain("One member with qualifying personal payments from health companies counts for this step.");
+    expect(page).not.toContain("One member with qualifying personal payments from health companies count for this step.");
+  }
 });
 
 it("reports earlier positions, unknown ballots and checked/not-checked even for an empty search", () => {

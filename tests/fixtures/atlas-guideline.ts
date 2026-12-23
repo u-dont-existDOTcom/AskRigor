@@ -22,7 +22,7 @@ export function fixture(): GuidelineEntry {
     checked: day, recheckBy: "2027-01-01", minutes: 4, history: [{ date: day, text: "Initial check." }],
   });
 }
-export const payment: Tie = { kind: "personal", payer: "Invented Co", purpose: "Advice on the studied product.",
+export const payment: Tie = { kind: "personal", provenance: "guideline declaration", payer: "Invented Co", purpose: "Advice on the studied product.",
   dates: "July 2026", inField: "yes", inPeriod: "yes", inThreeYears: "yes", checkedAgainst: "Person’s form", refs: ["record"] };
 export function atStep(n: number) {
   const e = fixture();

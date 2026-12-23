@@ -1064,7 +1064,7 @@
     },
     {
       "group": "askrigor",
-      "text": "AskRigor could not open WHO IRIS; it read a copy and the NCBI interest list. It did not recover individual forms, ballots, all payment and study links or the funder’s powers. The US register does not cover this entire international panel; coverage for members outside its jurisdiction was not established.",
+      "text": "AskRigor could not open WHO IRIS; it read a copy and the NCBI interest list. It did not recover individual forms, ballots, all payment and study links or the funder’s powers. Coverage by payment registers for members outside US jurisdiction was not established.",
       "refs": [
         "register",
         "chair",
@@ -1075,6 +1075,19 @@
         "evidence"
       ],
       "funder": true
+    },
+    {
+      "group": "no public register",
+      "text": "The US public payment register does not cover members outside its jurisdiction. This does not establish the absence of a register in another country.",
+      "refs": [
+        "register",
+        "chair",
+        "solomon",
+        "institution",
+        "declaration-window",
+        "payer",
+        "evidence"
+      ]
     }
   ],
   "issuerEarlierDirection": "same",

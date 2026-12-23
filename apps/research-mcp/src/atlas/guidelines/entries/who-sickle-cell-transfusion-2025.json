@@ -833,7 +833,23 @@
     },
     {
       "group": "askrigor",
-      "text": "AskRigor could not obtain individual forms or open the evidence-to-decision explanation; it did not match the trial leader to a payment register or verify every other investigator’s links. The US register does not cover this entire international panel; coverage for members outside its jurisdiction was not established.",
+      "text": "AskRigor could not obtain individual forms or open the evidence-to-decision explanation; it did not match the trial leader to a payment register or verify every other investigator’s links. Coverage by payment registers for members outside US jurisdiction was not established.",
+      "refs": [
+        "chair",
+        "member-bey",
+        "member-afolabi",
+        "member-joseph",
+        "declaration-window",
+        "payer",
+        "maker-role",
+        "maker-draft",
+        "hrp-department",
+        "trialrole"
+      ]
+    },
+    {
+      "group": "no public register",
+      "text": "The US public payment register does not cover members outside its jurisdiction. This does not establish the absence of a register in another country.",
       "refs": [
         "chair",
         "member-bey",
