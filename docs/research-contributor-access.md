@@ -758,7 +758,7 @@ owner's ChatGPT runs had left that judgment to the person's AI, and it went wron
   read across all its doses or groups. Bug report #445 (13 November 2026): a first answer on a solvent's harm to
   children led with a cell study and a mouse study, and the trials and case series in people came only after the
   person challenged it.
-- **It never blocks.** Off, over its budget, over the account's calls for the day, timed out, refused, failed or
+- **It never blocks.** Off, over its shared daily budget, timed out, refused, failed or
   unreadable, the result is the one every account gets, and the AI screens and plans as before, with one sentence
   after the first text and `research_plan_not_used` naming why. At a day's limit the sentence asks the AI to tell
   the person so in one line, and `next_step` carries it too. A planner that throws, rejects or never settles is a
@@ -768,20 +768,20 @@ owner's ChatGPT runs had left that judgment to the person's AI, and it went wron
   with no answer from the API, keeps what was held; one the API answered with an error status costs nothing. So
   the cap is passed only by a call that costs more than USD 0.12 (the dearest measured: USD 0.094), and its reply
   is limited to 8,000 output tokens. A refusal's category, as the API names it, is logged as a class.
-- **Across a restart.** The day's spend and each account's count were numbers in process memory only, so a release
-  or restart started both again and the cap could be passed on such a day. With
+- **Across a restart.** The day's spend was in process memory only, so a release
+  or restart started it again and the cap could be passed on such a day. With
   `ASKRIGOR_RESEARCH_PLANNER_STATE_FILE` naming a file, the planner reads it once after the server starts and
   replaces it whole after every change. It holds the UTC day, the day's spend in USD with what is held for running
-  calls, and each account's count under the first 16 hex characters of the SHA-256 of its account key: never the
-  key itself, a question or a plan. A call that was running when the server stopped keeps the USD 0.12 held for
-  it, as one that timed out does. A file for another day, or one that is missing, unreadable or not as the planner
+  calls, and an empty `account_calls: {}` compatibility field for one release so the previous strict schema can
+  read shared spend after rollback. No per-account counts, key, question or plan are stored. A call that was running
+  when the server stopped keeps the USD 0.12 held for it, as one that timed out does. A file for another day, or one that is missing, unreadable or not as the planner
   writes it, starts the day at zero; for one from a later day or of another form the log says
-  `state_file_malformed`. A write that fails is logged once (`state_write_failed`) and the counts go on in memory,
+  `state_file_malformed`. A write that fails is logged once (`state_write_failed`) and the shared spend continues in memory,
   so it never fails a registration. Without the setting nothing is read or written.
 - **Settings.** Off unless `ASKRIGOR_RESEARCH_PLANNER=on`, with the key read from the file
   `ASKRIGOR_RESEARCH_PLANNER_KEY_FILE` names (a read-only mounted secret), `ASKRIGOR_RESEARCH_PLANNER_WORKSPACE_ID`
   for an organization-scoped key, and optional `_MODEL` (`claude-opus-5-5` by default), `_EFFORT` (`low`, `medium`
-  or `high`; `low` by default), `_DAILY_CAP_USD` (3 by default), `_ACCOUNT_DAILY_CALLS` (10 by default),
+  or `high`; `low` by default), `_DAILY_CAP_USD` (3 by default),
   `_TIMEOUT_SECONDS` (45 by default, at most 120) and `_STATE_FILE` (none by default). Its daily cap and the
   meaning judge's together may not pass the owner's USD 3 a day, or it stays off. A request the model's safety
   classifiers decline is answered by Anthropic's default fallback model in the same call
@@ -811,7 +811,7 @@ owner's ChatGPT runs had left that judgment to the person's AI, and it went wron
   unless the AI passes the person's words. Starting a pause forgets what the hour kept of the account's plans and
   lanes, and registrations are numbered in the order they begin, so no research registered during or after the pause
   takes a plan made before it, even a final check waiting on a plan still being made; research registered before it
-  keeps its own plan, but not its light lane: a menu handed over before the pause goes as research while it runs. A paused registration costs nothing and counts nothing toward the account's calls for the day.
+  keeps its own plan, but not its light lane: a menu handed over before the pause goes as research while it runs. A paused registration costs nothing.
   Learn mode's setting can still be changed. Set again while it runs, a pause keeps its start and ends at most two
   hours after it. `inspect` says nothing of a pause: every AI calls it before research, so a "without" chat told of a
   test would be a third condition (Fable's recheck, 21 Nov). The pause's own result gives its end
@@ -1138,19 +1138,19 @@ status, next steps, receipts and findings card are the same with it as without i
   change the conclusion, and whether that work is starting now or waits for the person's go-ahead.
 - **Not for a light look-up** (owner answer 302). When the planning call's plan for the same account's same words,
   held for the hour in process memory, put the question in the light lane, the final check makes no review call and
-  adds no note, and none of the account's reviews for the day is used. The final check is asked for the person's
+  adds no note, and spends none of the shared review budget. The final check is asked for the person's
   words with their later messages added, so the words may no longer be the plan's: the lane of the last plan made
   within the hour for the account's same research target then decides, compared as the final check compares a
   research target (case and spacing ignored). With other words and another research target there is no such plan,
   and the draft is reviewed as before. A light plan's registration does not ask for the person's words at the final
   check, since no review will read them. A light menu whose task the person gave no time is not a light look-up: it
   gets what any menu with nothing to do gets.
-- **It never blocks.** Off, over its budget, over the account's calls for the day, timed out, refused, failed or
+- **It never blocks.** Off, over its shared daily budget, timed out, refused, failed or
   unreadable, the check stands as it is, with a note that the review did not run and why in plain words.
 - **The cap and settings.** Off unless `ASKRIGOR_RESEARCH_REVIEWER=on`, with the key read from the file
   `ASKRIGOR_RESEARCH_REVIEWER_KEY_FILE` names, or `ASKRIGOR_RESEARCH_PLANNER_KEY_FILE`'s when that is not set;
   `ASKRIGOR_RESEARCH_REVIEWER_WORKSPACE_ID`, or the planner's; and optional `_MODEL` (`claude-opus-5-5` by default),
-  `_EFFORT` (`medium` by default), `_DAILY_CAP_USD` (3 by default), `_ACCOUNT_DAILY_CALLS` (10 by default),
+  `_EFFORT` (`medium` by default), `_DAILY_CAP_USD` (3 by default),
   `_TIMEOUT_SECONDS` (60 by default, at most 120) and `_STATE_FILE` (none by default; the same form as the planner's,
   in its own file). Settings that are not valid are logged as a class and leave it off. Its daily cap with the
   meaning judge's and the planner's, each while it is on, may not pass the owner's USD 7 a day for all three, or it

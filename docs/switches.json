@@ -42,7 +42,7 @@
       "owner_answer": "Owner answer 298b, 13 Nov 2026 (docs/design-decisions/research.md#research-planner)",
       "since": "docs/audits/2026-11-13-research-planner-production-release.md#planner-settings",
       "finished": "yes",
-      "paid": "6 to 9 US cents and 10 to 22 seconds a plan on the test questions (docs/design-decisions/research.md#research-planner); the shared USD budget remains. The previous daily cap of 20 plans per account is retired (docs/audits/2026-11-13-research-planner-production-release.md#planner-settings)",
+      "paid": "6 to 9 US cents and 10 to 22 seconds a plan on the test questions (docs/design-decisions/research.md#research-planner); the shared USD budget remains (the recorded release setting was USD 1.5 a day; current settings are not asserted here). The previous daily cap of 20 plans per account is retired (docs/audits/2026-11-13-research-planner-production-release.md#planner-settings)",
       "next_step": "The owner's question whether it goes to every account, which needs a spend ceiling and the notice to say the question goes to Anthropic (docs/design-decisions/research.md#research-planner).",
       "next_step_due": "awaiting owner date",
       "code": [

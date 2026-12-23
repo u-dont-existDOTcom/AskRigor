@@ -333,6 +333,7 @@ export function atlasFeatureRows(account: AtlasResearchAccount, server: AtlasSer
   const scoutLeft = server.aiBudgetLeftNanoUsd;
   const videoLeft = server.videoSecondsLeft;
   const cap = server.meaningJudge.dailyCapUsd;
+  // switch: own-ai-planner
   const callerOwned = server.callerOwnedAi && account.devAccount;
   const remainingReadings = [
     ["meaning judge", server.meaningJudge],

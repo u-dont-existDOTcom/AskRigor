@@ -5,8 +5,12 @@
 **Remove daily call limits per account for the planner and reviewer.**
 The shared spending limits still apply, including the reservation for a request already in progress.
 The planner also reserves funds for plan additions. Both services read older state files and keep
-the day's spend, discarding account counters before validation. New writes omit the counters.
-Provider limits and subscription allowances remain in effect. Draft #650, 7 December 2026.
+the day's spend, discarding account counters before validation. For one release, new writes retain
+an empty `account_calls: {}` field solely for rollback to the previous strict schema.
+Provider limits and subscription allowances remain in effect. The owner, 8 December 2026, 19:46 UTC:
+"sometimes my limit was used up which it should be fixed now with one of the prs that fixed that limit and moved the reviewer to local cli".
+Both paid calls serve only the owner's development accounts today; the per-account limit must be decided again
+before either serves any other account.
 
 <a id="own-ai-planner-dev"></a>
 

@@ -53,10 +53,10 @@ with `ASKRIGOR_OWN_AI_PLANNER=dev`; with `off` (the default) or `trial` the serv
 Gemini route keeps AskRigor's own final readings in every mode:
 
 - Development-account planning is caller-owned by default. The invoking app should prefer an authenticated local Claude, Codex or Gemini CLI where available; otherwise it uses its own subscription-backed AI and tools.
-- With `dev`, the server makes no paid model API inference call for a dev account's plan or final readings, and does not fall back to one.
-- All three final AI readings (draft review, second reading and meaning judge) are caller-owned by default for development accounts. Deterministic finalization checks and signed receipts remain server-side.
+- With `dev`, caller-owned planning and the three caller-owned final readings outside Gemini make no server-paid model API call or fallback. The Gemini route's server readings where supported and separately configured dossier checks remain under their shared caps.
+- All three final AI readings (draft review, second reading and meaning judge) are caller-owned by default for development accounts outside the Gemini route. Deterministic finalization checks and signed receipts remain server-side.
 - There are no AskRigor per-account daily planner/reviewer call ceilings. Provider-owned quotas and subscription allowances remain unchanged.
-- If learn mode is enabled, the server includes the latest 20 structured menu choices and reasons in the caller-owned planning instruction and binds that exact history into the registration digest. A changed history invalidates the old registration; turning learn mode off deletes stored choices and sends no history.
+- If learn mode is enabled, the server includes the latest 20 structured menu choices and reasons in the caller-owned planning instruction and binds that exact history into the registration digest. A changed history invalidates the old registration; turning learn mode off deletes only AskRigor's stored choices and sends no history; the app/chat/provider may retain copies already returned.
 - Keep the published MCP tool names and schemas unchanged. Do not add a paid API fallback.
 
 Claude's follow-up should publish/integrate the existing Runner branch, implement authenticated local-CLI orchestration and P47 receipt binding against this contract, add fake-runner tests, and return the exact commit/PR handoff. Do not merge, deploy or spend without the owner's separate authorization.
