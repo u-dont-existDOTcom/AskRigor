@@ -1,5 +1,4 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { z } from "zod";
@@ -44,7 +43,17 @@ export function atlasQuickAnswerLogEntry(input: unknown): string {
     "", "```json", JSON.stringify(result.data, null, 2), "```", ""].join("\n");
 }
 
-if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+function invokedAsMain(): boolean {
+  if (process.argv[1] === undefined) return false;
+  try {
+    return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1]);
+  } catch {
+    // An importing host can have no resolvable entry file (e.g. an eval).
+    return false;
+  }
+}
+
+if (invokedAsMain()) {
   try {
     process.stdout.write(atlasQuickAnswerLogEntry(JSON.parse(readFileSync(0, "utf8"))));
   } catch (error) {

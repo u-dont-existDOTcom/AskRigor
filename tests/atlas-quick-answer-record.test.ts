@@ -1,3 +1,8 @@
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, symlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import { atlasQuickAnswerLogEntry } from "../scripts/record-atlas-quick-answer.mjs";
@@ -20,6 +25,28 @@ const fixture = {
 };
 
 describe("the private Atlas quick-answer record", () => {
+  it("rejects invalid input with the same error and exit status directly and through a symlink", () => {
+    const script = fileURLToPath(new URL("../scripts/record-atlas-quick-answer.mts", import.meta.url));
+    const folder = mkdtempSync(join(tmpdir(), "atlas-quick-answer-"));
+    try {
+      const link = join(folder, "record.mts");
+      symlinkSync(script, link);
+      for (const entry of [script, link]) {
+        const invalid = spawnSync(process.execPath, ["--import", "tsx", entry], { input: "{}", encoding: "utf8" });
+        expect(invalid.error).toBeUndefined();
+        expect(invalid.status, entry).toBe(1);
+        expect(invalid.stdout).toBe("");
+        expect(invalid.stderr).toBe("Invalid quick-answer record fields: date, finding, question, baseline.\n");
+        const valid = spawnSync(process.execPath, ["--import", "tsx", entry], { input: JSON.stringify(fixture), encoding: "utf8" });
+        expect(valid.status, entry).toBe(0);
+        expect(valid.stderr).toBe("");
+        expect(valid.stdout).toBe(atlasQuickAnswerLogEntry(fixture));
+      }
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  });
+
   it("preserves the real question, full answer and comparison passage verbatim", () => {
     const log = atlasQuickAnswerLogEntry(fixture);
     const [, json] = log.split("```json\n");
