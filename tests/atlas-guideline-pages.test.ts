@@ -2070,3 +2070,18 @@ it("reader result explicitly distinguishes counted assumptions from established 
     if(v.step===2||v.step===3) expect(m.why.text).toContain("step");
   }
 });
+
+
+it("reader distinguishes unrecorded links from a completed check and explains reporting years before the first link",()=>{
+  for(const e of readGuidelines()){
+    const tally=readerTally(e),v=guidelineView(e,e.checked);
+    if(tally.none.length&&(!e.coverage.money.complete||!e.coverage.study.complete))
+      expect(tally.lines.some(l=>l.text.includes("not a finding"))).toBe(true);
+    for(const page of [renderGuideline(e,e.checked,false),renderMarkdown(e)]){
+      const records=page.indexOf("What the records show"), period=page.indexOf(escapeHtml(v.reportingPeriod.text),records);
+      const first=page.indexOf("Member with a recorded link 1",records);
+      expect(period>records).toBe(true);
+      if(first>=0)expect(period<first).toBe(true);
+    }
+  }
+});

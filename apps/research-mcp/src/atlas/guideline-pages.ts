@@ -137,10 +137,10 @@ ${e.translation && html`<p>Translation by ${e.translation.by}: ${e.translation.t
   ];
 }
 const visibleItem = (e: GuidelineEntry, l: Line) => item(e,{...l,text:anonymousText(e,l.text)});
-function visibleFacts(e: GuidelineEntry) {
+function visibleFacts(e: GuidelineEntry, v: View) {
   const facts=readerFacts(e);
   const tally=readerTally(e);
-  return html`<ul>${tally.lines.map(l=>visibleItem(e,l))}</ul>
+  return html`<ul>${tally.lines.map(l=>visibleItem(e,l))}</ul><p>${REPORTING_YEARS.replace("the guideline maker",e.issuer)}</p><p>${v.reportingPeriod.text}${guidelineSources(e,v.reportingPeriod.refs)}</p>
 ${e.people.filter(p=>facts.some(f=>f.rows.some(r=>r.p===p))).map((p,i)=>html`<section class="guideline-member-facts"><h3>Member with a recorded link ${i+1}</h3>
 ${facts.filter(f=>f.rows.some(r=>r.p===p)).map(f=>html`<p><strong>${f.text}</strong>${guidelineSources(e,f.refs)}</p><ul>${f.fields?.map(l=>visibleItem(e,l))}${f.quotations?.map(l=>html`<li>${l.record}: <q>${anonymousText(e,l.text)}</q>${guidelineSources(e,l.refs)}</li>`)}</ul>`)}</section>`)}
 <ul>${facts.filter(f=>!f.rows.length).map(l=>visibleItem(e,l))}</ul>`;
@@ -152,13 +152,13 @@ export function readerFirstSections(e: GuidelineEntry, v: View) {
     { title: "In short", body: html`${readerSummary(e,v).map(l=>html`<p>${anonymousText(e,l.text)}${guidelineSources(e,l.refs)}</p>`)}` },
     { title: "What the guideline says", body: html`${readerRecommendation(e,v).map(l=>html`<p>${anonymousText(e,l.text)}${guidelineSources(e,l.refs)}</p>`)}` },
     { title: "What AskRigor checked", body: html`<ul>${readerChecked(e).map(l=>visibleItem(e,l))}</ul><details><summary>Read-access counts</summary><ul>${readerAccessCounts(e).map(l=>visibleItem(e,l))}</ul></details>` },
-    { title: "What the records show", body: visibleFacts(e) },
+    { title: "What the records show", body: visibleFacts(e,v) },
     { title: "What could not be checked", body: html`${readerGaps(e).map(g=>html`<h3>${g.heading}</h3><ul>${g.lines.map(l=>visibleItem(e,l))}</ul>`)}` },
     { title: "What this means", body: html`${meaning.statusLines.map(t=>html`<p>${t}</p>`)}
 <p>${meaning.why.text}${guidelineSources(e,meaning.why.refs)}</p>${meaning.basis?html`<p>${meaning.basis.text}${guidelineSources(e,meaning.basis.refs)}</p>`:""}
 ${meaning.rules.map(l=>html`<p>${l.text}${guidelineSources(e,l.refs)}</p>`)}
 <ul>${meaning.steps.map(l=>visibleItem(e,l))}${meaning.assumptions.filter(l=>l.text.startsWith("Without those links")).map(l=>visibleItem(e,l))}</ul><p>${readerScaleIntro}</p>${scale(v.step||undefined)}
-<details><summary>How the step is worked out</summary>${readerDefinitions.map(t=>html`<p>${t}</p>`)}<p>${v.reportingPeriod.text}</p>${guidelineSources(e,v.reportingPeriod.refs)}
+<details><summary>How the step is worked out</summary>${readerDefinitions.map(t=>html`<p>${t}</p>`)}
 ${readerParticipationRule(e,v).map(l=>html`<p>${l.text}${guidelineSources(e,l.refs)}</p>`)}
 <ul>${readerLinkReasons(e).map(l=>visibleItem(e,l))}</ul>${meaning.assumptions.some(l=>!l.text.startsWith("Without those links"))?html`<p>Assumptions for this step</p><ul>${meaning.assumptions.filter(l=>!l.text.startsWith("Without those links")).map(l=>visibleItem(e,l))}</ul>`:""}</details><p>${LINK_NOTE}</p>${mark(v)}` },
     { title: "The 12 checks", body: html`<p>${READER_CHECKS_INTRO(e)}</p>${checked.map(g=>html`<h3>${g.label} (${g.checks.length})</h3>${g.outcome==="True"?html`<p>${g.checks.map(c=>c.statement).join(" · ")}</p>`:html`<ul>${g.checks.map(c=>html`${html`<li><strong>${c.statement}</strong><ul>${readerCheckReason(e,v,v.checks.indexOf(c)).map(l=>visibleItem(e,l))}</ul></li>`}${c===v.checks[0]&&v.checkAssumptionLines.length?html`<p>Assumptions for the first check</p><ul>${v.listCheckAssumptionLines.map(l=>visibleItem(e,l))}</ul>`:""}`)}</ul>`}`)}` },

@@ -157,7 +157,8 @@ export function readerTally(e: GuidelineEntry) {
   return {declared,outside,none,lines:[
     line(count(declared.length,"member")+" with a reported link in "+(declared.length===0?"the available interest records":declared.every(p=>p.declarationRead==="yes")?"individual forms":e.issuer+"’s published summary of interests")+".",declared.flatMap(p=>p.refs)),
     line(count(outside.length,"more member")+" with a link found only in another public record.",outside.flatMap(p=>p.refs)),
-    line(count(none.length,"member")+" with no link recorded.",none.flatMap(p=>p.refs)),
+    line(count(none.length,"member")+" with no link recorded in the material AskRigor read.",none.flatMap(p=>p.refs)),
+    ...(none.length&&(!e.coverage.money.complete||!e.coverage.study.complete)?[line("This is not a finding that those "+count(none.length,"member")+" were fully checked.",[...e.coverage.money.refs,...e.coverage.study.refs])]:[]),
   ]};
 }
 export function readerMemberScope(e: GuidelineEntry, ps: Member[]) {
@@ -176,7 +177,7 @@ export function readerUse(e: GuidelineEntry,p:Member,t:Tie,step:number) {
   const selected=stepLinks(e,step).counted.some(m=>m.p===p&&m.ties.includes(t));
   const level=tieLevel(t);
   if(selected) return "Used for the result"+(countedByDate(t)?" on the assumption that the undated reported link falls inside the reporting years":"")+".";
-  if(level==="unknown") return "Unresolved: "+(effectivePeriod(t)==="unknown"?"the reporting-year overlap is not established":t.industryPayer==="unknown"?"the payer's health-company status is not established":"the records do not establish the kind of qualifying relationship")+".";
+  if(level==="unknown") return "Unresolved: "+(effectivePeriod(t)==="unknown"?"the records do not show whether the link falls in the years members had to report":t.industryPayer==="unknown"?"the payer's health-company status is not established":"the records do not establish whether this relationship meets the rules for a direct or indirect link")+".";
   if(level==="none") return "Not used: "+(t.afterDecision?"the record is after the decision":effectivePeriod(t)==="no"?"the link is outside the reporting years":t.inField==="no"&&t.industryPayer==="no"?"the payer is not a health company and the work concerns a different subject":t.industryPayer==="no"?"the payer is not a health company and no qualifying related role is established":t.inField==="no"?"the recorded work is outside the subject of this advice":"the link does not meet the relationship rule")+".";
   if(!participated(p)&&step!==4&&!p.chair) return "Not used for the present result: participation is not established or the member stayed out.";
   return "Not used for the present result: a different qualifying link determines the result.";
