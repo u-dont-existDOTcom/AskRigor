@@ -142,7 +142,7 @@ function visibleFacts(e: GuidelineEntry) {
   const tally=readerTally(e);
   return html`<ul>${tally.lines.map(l=>visibleItem(e,l))}</ul>
 ${e.people.filter(p=>facts.some(f=>f.rows.some(r=>r.p===p))).map((p,i)=>html`<section class="guideline-member-facts"><h3>Member with a recorded link ${i+1}</h3>
-${facts.filter(f=>f.rows.some(r=>r.p===p)).map(f=>html`<p><strong>${f.text}</strong>${guidelineSources(e,f.refs)}</p><ul>${f.fields?.map(l=>visibleItem(e,l))}${f.quotations?.map(l=>html`<li>Quoted record: <q>${anonymousText(e,l.text)}</q>${guidelineSources(e,l.refs)}</li>`)}</ul>`)}</section>`)}
+${facts.filter(f=>f.rows.some(r=>r.p===p)).map(f=>html`<p><strong>${f.text}</strong>${guidelineSources(e,f.refs)}</p><ul>${f.fields?.map(l=>visibleItem(e,l))}${f.quotations?.map(l=>html`<li>${l.record}: <q>${anonymousText(e,l.text)}</q>${guidelineSources(e,l.refs)}</li>`)}</ul>`)}</section>`)}
 <ul>${facts.filter(f=>!f.rows.length).map(l=>visibleItem(e,l))}</ul>`;
 }
 export function readerFirstSections(e: GuidelineEntry, v: View) {

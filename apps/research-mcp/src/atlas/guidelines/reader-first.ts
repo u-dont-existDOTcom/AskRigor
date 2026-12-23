@@ -105,20 +105,25 @@ export function readerChecked(e: GuidelineEntry): Line[] {
   });
   const register=e.people.filter(p=>p.registerSearch);
   const registerLine=register.length?line("CMS Open Payments: searched for "+register.filter(p=>p.registerSearch?.status==="searched").length+" of "+e.people.length+" listed members; the register does not cover "+register.filter(p=>p.registerSearch?.status==="not covered").length+" in their recorded roles; "+register.filter(p=>p.registerSearch?.status==="not searched").length+" were not searched.",register.flatMap(p=>p.registerSearch!.refs)):undefined;
-  const forms = e.people.filter(p=>p.declarationRead==="yes").length;
-  return [line(`${forms} of ${count(e.people.length,"listed individual declaration")} ${e.people.length===1?"was":"were"} read in full.`,e.people.filter(p=>p.declarationRead==="yes").flatMap(p=>p.refs)), ...groups,...(registerLine?[registerLine]:[]),
+  return [readerDeclarationRead(e), ...groups,...(registerLine?[registerLine]:[]),
     line("AskRigor did not judge whether the advice is right or whether you should follow it.")];
 }
 
-export type ReaderFact = Line & { rows: LinkRow[]; fields?: Line[]; quotations?: Line[] };
-const basisLabel = (p: Member,t: Tie) => t.provenance === "guideline declaration" ? p.declarationRead === "yes" ? "Individual interest form" : "Published summary of interests" : t.provenance === "register" ? "Public register or other official record" : "Other public record";
+export function readerDeclarationRead(e: GuidelineEntry): Line {
+  const forms=e.people.filter(p=>p.declarationRead==="yes").length;
+  const summary=e.people.some(p=>p.declarationStatement||p.ties.some(t=>t.provenance==="guideline declaration"&&p.declarationRead!=="yes"));
+  return line((summary?e.issuer+" published a summary of interests that AskRigor read. ":"")+
+    forms+" of "+e.people.length+" listed individual interest forms were read in full.",[...e.coverage.money.refs,...e.people.flatMap(p=>p.refs)]);
+}
+export type ReaderFact = Line & { rows: LinkRow[]; fields?: Line[]; quotations?: (Line & {record: string})[] };
+const basisLabel = (p: Member,t: Tie) => t.provenance === "guideline declaration" ? p.declarationRead === "yes" ? "Individual interest form" : "Published summary of interests" : t.provenance === "register" && t.kind!=="study" ? "Public register" : "Other public record";
 export const anonymousText = (e: GuidelineEntry, text: string) => e.people.reduce((s,p)=>s.replaceAll(p.name,"the member"),text);
 export function readerTally(e: GuidelineEntry) {
   const declared = e.people.filter(p=>p.ties.some(t=>!isEarlierStance(t)&&t.provenance==="guideline declaration"));
   const outside = e.people.filter(p=>!declared.includes(p)&&p.ties.some(t=>!isEarlierStance(t)));
   const none = e.people.filter(p=>!declared.includes(p)&&!outside.includes(p));
   return {declared,outside,none,lines:[
-    line(count(declared.length,"member")+" with a reported link in "+(declared.every(p=>p.declarationRead==="yes")?"individual forms":"published interest records")+".",declared.flatMap(p=>p.refs)),
+    line(count(declared.length,"member")+" with a reported link in "+(declared.length&&declared.every(p=>p.declarationRead==="yes")?"individual forms":e.issuer+"’s published summary of interests")+".",declared.flatMap(p=>p.refs)),
     line(count(outside.length,"more member")+" with a link found only in another public record.",outside.flatMap(p=>p.refs)),
     line(count(none.length,"member")+" with no link recorded.",none.flatMap(p=>p.refs)),
   ]};
@@ -137,7 +142,7 @@ export function readerFacts(e: GuidelineEntry): ReaderFact[] {
       ...(t.payments??[]).map(payment=>line("Listed amount: "+(payment.amount===null?"not stated":(payment.currency??"currency unknown")+" "+payment.amount)+".",t.refs)),
     ];
     const quote=t.declarationQuote;
-    const quotations=quote&&!e.people.some(p=>quote.text.includes(p.name))&&!/\b(?:direct|indirect|step|counted|placed)\b/iu.test(quote.text)?[line(quote.text,quote.refs)]:[];
+    const quotations=quote&&!e.people.some(p=>quote.text.includes(p.name))&&!/\b(?:direct|indirect|step|counted|placed)\b/iu.test(quote.text)?[{...line(quote.text,quote.refs),record:basisLabel(p,t)}]:[];
     facts.push({...fact(anonymousText(e,t.payer),t.refs,[{p,t}]),fields,quotations});
   }
   for(const row of participationFacts(e.people,"listed member")) facts.push(fact(row.text,row.refs));

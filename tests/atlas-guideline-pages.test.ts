@@ -11,7 +11,7 @@ import { escapeHtml } from "../apps/research-mcp/src/atlas/pages.js";
 import { createAtlasPagesHandler, type CreateAtlasPagesHandlerOptions } from "../apps/research-mcp/src/atlas/pages-http.js";
 import { lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { runGuidelineReportsAdmin } from "../apps/research-mcp/src/atlas/person-claims-admin.js";
-import { readerSummary, readerRecommendation, readerReadGroups, readerChecked, readerFacts, readerTally, participationFacts, readerGaps, readerMeaning, readerMoves, futureLevels, openStepSentence, readerChecks, readerLinkReasons } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
+import { readerSummary, readerRecommendation, readerReadGroups, readerChecked, readerFacts, readerTally, participationFacts, readerDeclarationRead, readerGaps, readerMeaning, readerMoves, futureLevels, openStepSentence, readerChecks, readerLinkReasons } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
 import { previewDir, renderMarkdown, renderPreviews } from "../scripts/render-guideline-entries.mts";
 
 import { atStep, day, fixture, guidelineRequest, payment, paymentsFixture, type PageRequest } from "./fixtures/atlas-guideline.js";
@@ -1886,5 +1886,20 @@ it("B3: names stay inside closed details, including first-check assumptions, on 
   for(const e of readGuidelines()) for(const page of [renderGuideline(e,e.checked,false),renderMarkdown(e)]){
     const shown=page.slice(0,page.indexOf("<summary>More detail</summary>")).replace(/<details[\s\S]*?<\/details>/gu,"");
     for(const p of e.people) expect(shown.includes(escapeHtml(p.name)),e.slug).toBe(false);
+  }
+});
+
+it("B4: individual forms and summaries are distinguished throughout every entry",()=>{
+  for(const e of readGuidelines()){
+    const read=readerDeclarationRead(e);
+    expect(read.text).toContain(e.people.filter(p=>p.declarationRead==="yes").length+" of "+e.people.length);
+    for(const f of readerFacts(e).filter(f=>f.rows.length)){
+      const {p,t}=f.rows[0]!;
+      if(t.provenance==="guideline declaration") {
+        const record=p.declarationRead==="yes"?"Individual interest form":"Published summary of interests";
+        expect(f.fields![0]!.text).toContain(record);
+        for(const quote of f.quotations??[]) expect(quote.record).toBe(record);
+      }
+    }
   }
 });
