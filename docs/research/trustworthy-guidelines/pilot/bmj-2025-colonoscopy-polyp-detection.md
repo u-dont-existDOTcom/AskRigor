@@ -178,7 +178,7 @@ For adults who have agreed to a colonoscopy \[a camera examination of the large 
 ### When AskRigor checked this page
 
 <ul>
-<li>12 December 2026 — AskRigor first reviewed this edition for the Atlas pilot. The pilot scheduled the next check.</li>
+<li>12 December 2026 — AskRigor first reviewed this edition and scheduled the next check.</li>
 <li>12 December 2026 — AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read.</li></ul>
 
 ### Every source

@@ -4,6 +4,8 @@ Each page looks at one recommendation. AskRigor checks how it was made, without 
 
 The first two statements say the panel was free of personal payments from health companies during the years members had to report, and free of members with a role running or funding a study the panel used as direct evidence. True means the records support the statement. Not true means the records contradict it. Can't tell from what was published means the records are not sufficient to tell. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links. The other checks cover who the advice is for, the search for studies, benefits and harms, confidence in the evidence, patients’ priorities, reported payments, voting, funding, outside review and plans to update the advice.
 
+A process and disclosure mark may appear on a recommendation. It means the recommendation passed AskRigor’s checks on how it was made and what was disclosed. It requires all 12 checks to be true, the original advice to be available to read and an assigned step of 3, 4 or 5. Step 2 requires a direct member link, so one of the first two checks cannot be true. Step 1 and no assigned step also rule out the mark. Other personal interests and the publisher’s earlier advice are recorded on each page but do not by themselves withhold the mark.
+
 ## Could money or research links have influenced the advice?
 
 Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part.
@@ -354,7 +356,7 @@ Of the 12 checks, the published record shows that 7 are true and 2 are not true.
 
 ## What would change under different rules?
 
-The mark means the recommendation passed AskRigor’s checks on how it was made and what was disclosed. It requires all 12 checks to be true, the original advice to be available to read and an assigned step of 3, 4 or 5. Step 2 requires a direct member link, so one of the first two checks cannot be true. Step 1 and no assigned step also rule out the mark. Other personal interests and the publisher’s earlier advice are recorded on each page but do not by themselves withhold the mark. Each row changes one rule at a time. The change columns count recommendations whose final mark or step changes, not changes to each individual check or link. A zero in a change column does not mean there was no workplace funding or that no individual check changed. The last column counts recommendations where either set of rules leaves a question about links or the step unanswered.
+This comparison asks what would change if one calculation rule changed, not which recommendation is better. Each row changes one rule at a time. The change columns count recommendations whose final mark or step changes, not changes to each individual check or link. A zero in a change column does not mean there was no workplace funding or that no individual check changed. The last column counts recommendations where either set of rules leaves a question about links or the step unanswered.
 
 | Rule changed | Mark changes | Step changes | Mark, step or both change | Information missing under either rule |
 | --- | ---: | ---: | ---: | ---: |

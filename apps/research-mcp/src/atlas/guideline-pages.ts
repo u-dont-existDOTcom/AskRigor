@@ -5,7 +5,7 @@ import { PERSON_DISPUTE_LINK } from "./person-claims.js";
 import type { GuidelineEntry } from "./guidelines/entry.js";
 import { MARK, MARK_NOTE, MISSING_WORDING } from "./guidelines/derive.js";
 import { ABOUT, CHECK_RESULT_NOTE, LINK_NOTE, LIST_ABOUT, LIST_TWELVE, SCALE, SCALE_INTRO, SCALE_TITLE, UNKNOWN } from "./guidelines/reader-copy.js";
-import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, datesInWords, EMPTY_SECTION, guidelineView, memberView, OVERDUE, PAGE_LIST, pathOf, PEOPLE_NOTE, sourceAccess, sourceDepth, sourceLead, TOTALS_NOTE, type Line } from "./guidelines/view.js";
+import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, datesInWords, EMPTY_SECTION, guidelineView, memberView, MARK_RULE, OVERDUE, PAGE_LIST, pathOf, PEOPLE_NOTE, sourceAccess, sourceDepth, sourceLead, TOTALS_NOTE, type Line } from "./guidelines/view.js";
 
 const frame = (title: string, body: ReturnType<typeof html>) => page({ title: title + " | AskRigor Atlas",
   description: "How the guideline advice was made and who was paid.", path: null, noindex: true, noReferrer: true, body: html`<div class="guideline-preview">${body}</div>` });
@@ -80,12 +80,28 @@ function sourceQuotation(e: GuidelineEntry, id: string, quote: string) {
 }
 export function recordSections(e: GuidelineEntry, v: View) {
   const money = v.moneyCoverage;
-  const members = e.people.map(p => memberView(e, p, v.step));
+  const members = e.people.map(p => ({ person: p, ...memberView(e, p, v.step) }));
+  // The two leading member lines carry participation and withdrawal evidence.
+  // Consolidate identical pairs, retaining which people and original sources they cover.
+  const groups = new Map<string, typeof members>();
+  const participationKey = (m: typeof members[number]) => JSON.stringify(m.lines.slice(0, 2).map(l => l.text));
+  for (const m of members) {
+    const key = participationKey(m);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key)!.push(m);
+  }
+  const shared = [...groups.values()].filter(group => group.length > 1);
+  const sharedRecord = html`${shared.map(group => html`<p><strong>${group.length === members.length
+    ? `All ${group.length} listed members share this participation record.`
+    : `${group.length} listed members share this participation record: ${group.map(m => m.person.name).join(", ")}.`}</strong></p>
+<ul>${group[0]!.lines.slice(0, 2).map((l, i) => item(e, { text: l.text, refs: group.flatMap(m => m.lines[i]!.refs) }))}</ul>`)}`;
   return [
     { title: "About this recommendation", body: html`<p>${v.details}</p><p>${v.applicability}</p><p>${v.dates} ${v.overdue ? OVERDUE : ""}</p><p><a href="${e.url}">Original guideline</a></p>` },
     { title: e.coverage.roster.complete ? "Every panel member and their reported links" : "Panel members AskRigor could identify, and their reported links", body: html`<p>${money.text}</p>${guidelineSources(e, money.refs)}
-<p>${PEOPLE_NOTE}</p>${v.hasPayments ? html`<p>${TOTALS_NOTE}</p>` : ""}${members.length ? members.map(m =>
-      html`<details><summary>${m.summary}</summary><ul>${m.lines.map(l => item(e, l))}</ul></details>`) : html`<p>${EMPTY_SECTION}</p>`}` },
+<p>${PEOPLE_NOTE}</p>${v.hasPayments ? html`<p>${TOTALS_NOTE}</p>` : ""}${sharedRecord}${members.length ? members.map(m => {
+      const grouped = groups.get(participationKey(m))!.length > 1;
+      return html`<details><summary>${m.summary}</summary><ul>${grouped ? item(e, {text: "See the shared participation record above.", refs: m.person.refs}) : ""}${m.lines.slice(grouped ? 2 : 0).map(l => item(e, l))}</ul></details>`;
+    }) : html`<p>${EMPTY_SECTION}</p>`}` },
     ...v.sections.filter(s => s.lines.length).map(s => ({ title: s.title, body: html`<ul>${s.lines.map(l => item(e, l))}</ul>` })),
     { title: "Every source", body: html`<ul>${Object.entries(e.sources).map(([id,s]) => html`
 <li id="src-${id}"><a href="${s.url}">${sourceLabel(s.page)}</a>${s.makerUrl ? html` · <a href="${s.makerUrl}">Publisher’s source</a>` : ""} · ${sourceAccess[s.access]} · ${sourceDepth[s.depth]} · checked ${datesInWords(s.date)}${s.quote === null ? "" : sourceQuotation(e, id, s.quote)}</li>`)}</ul>` },
@@ -108,7 +124,7 @@ ${e.translation && html`<p>Translation by ${e.translation.by}: ${e.translation.t
 export function renderGuidelineList(entries: readonly GuidelineEntry[], query: URLSearchParams, day: string,
   reopened: ReadonlySet<string> | undefined) {
   const filtered = entries.filter(e => categories.every(k => !query.get(k) || e[k] === query.get(k)));
-  return frame(PAGE_LIST, html`<h1>${PAGE_LIST}</h1><p>${LIST_ABOUT}</p><p>${LIST_TWELVE}</p><h2>${SCALE_TITLE}</h2><p>${SCALE_INTRO}</p>${scale()}
+  return frame(PAGE_LIST, html`<h1>${PAGE_LIST}</h1><p>${LIST_ABOUT}</p><p>${LIST_TWELVE}</p><p>${MARK_RULE}</p><h2>${SCALE_TITLE}</h2><p>${SCALE_INTRO}</p>${scale()}
 <form action="/atlas/guidelines" method="get">${categories.map(k => html`<label>${labels[k]} <select name="${k}">
 <option value="">All</option>${[...new Set(entries.map(e => e[k]))].sort().map(val =>
     html`<option value="${val}"${query.get(k) === val ? html` selected` : ""}>${val}</option>`)}</select></label> `)}

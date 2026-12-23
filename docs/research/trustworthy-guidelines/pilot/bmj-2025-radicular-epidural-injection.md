@@ -132,28 +132,27 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details>
-<p>AskRigor counts a listed member in the decision unless the record says they did not take part. Being counted does not establish who voted or how. Where no vote is recorded, do not infer one from this count.</p><p>The totals include listed payments to people and workplaces, including goods and research support. A payment record may represent more than one actual payment, for example a form entry that names several fees or grants. A register and a form can describe the same link. Only amounts given are added, separately for each currency.</p><details><summary>Jasmeer Singh Virdee — Patient partner · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Janet Gunderson — Patient partner · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Gary Foster — Patient partner · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Conrad Heegsma — Patient partner · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Jason W Busse — Methodologist, methods co-chair, oversaw consensus (a research methods expert who helped lead that work and oversaw how the group reached agreement) · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<p>AskRigor counts a listed member in the decision unless the record says they did not take part. Being counted does not establish who voted or how. Where no vote is recorded, do not infer one from this count.</p><p>The totals include listed payments to people and workplaces, including goods and research support. A payment record may represent more than one actual payment, for example a form entry that names several fees or grants. A register and a form can describe the same link. Only amounts given are added, separately for each currency.</p><p><strong>21 listed members share this participation record: Jasmeer Singh Virdee, Janet Gunderson, Gary Foster, Conrad Heegsma, Jason W Busse, Thomas Agoritsas, Gordon H Guyatt, Xiaoqin Wang, Behnam Sadeghirad, Per O Vandvik, Reed A C Siemieniuk, Stéphane Genevay, Christopher J Standaert, Kevin Carneiro, Jason Friedrich, Manuela Ferreira, Hilde Verbeke, Jens Ivar Brox, Hong Xiao, Matteo Coen, Caroline Samer.</strong></p>
+<ul>
+<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-methods-chair">MAGIC v1.0, p. 26, guideline team</a></li>
-<li><a href="#src-vote">p. 4, How the recommendations were created</a></li></ul></details></li>
-<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-vote">p. 4, How the recommendations were created</a></li>
+<li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
+<li><a href="#src-methods-chair">MAGIC v1.0, p. 26, guideline team</a></li>
+<li><a href="#src-vote">p. 4, How the recommendations were created</a></li>
+<li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li></ul></details></li></ul><details><summary>Jasmeer Singh Virdee — Patient partner · company payments: not fully checked</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Janet Gunderson — Patient partner · company payments: not fully checked</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Gary Foster — Patient partner · company payments: not fully checked</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Conrad Heegsma — Patient partner · company payments: not fully checked</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Jason W Busse — Methodologist, methods co-chair, oversaw consensus (a research methods expert who helped lead that work and oversaw how the group reached agreement) · company payments: not fully checked</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-methods-chair">MAGIC v1.0, p. 26, guideline team</a></li>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li></ul></details></li></ul></details><details><summary>Arnav Agarwal — Methodologist; methods trainee co-chair (a research methods expert who shared the lead while in training) · company payments: not fully checked</summary><ul>
@@ -163,23 +162,14 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 <li>The appendix gives the trainee co-chair role. Recommendation-specific authority, attendance and withdrawal are not stated.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-trainee">Archival PDF p. 8, Arnav Agarwal (COI summary continues on p. 9)</a></li></ul></details></li></ul></details><details><summary>Thomas Agoritsas — Methodologist, oversaw consensus (a research methods expert who oversaw how the group reached agreement) · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
-<li><a href="#src-vote">p. 4, How the recommendations were created</a></li></ul></details></li>
-<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li></ul></details></li></ul></details><details><summary>Gordon H Guyatt — Methodologist (research methods expert) · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Xiaoqin Wang — Methodologist (research methods expert) · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Behnam Sadeghirad — Methodologist (research methods expert) · 1 payment record listed · 1 record with amount unknown</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
 <li>Behnam Sadeghirad — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: PIPRA AG and CADTH. Dates: Reported in 2025 edition; dates absent.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li>
@@ -192,18 +182,11 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Can&#39;t tell. AskRigor checked: The published form.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li></ul></details></li></ul></details><details><summary>Per O Vandvik — Methodologist (research methods expert) · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Reed A C Siemieniuk — Methodologist (research methods expert) · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Stéphane Genevay — Clinical expert, clinical co-chair · 1 payment record listed · 1 record with amount unknown</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
-<li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li></ul></details></li>
-<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li></ul></details></li>
 <li>Stéphane Genevay — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Pfizer Global Medical Grants. Dates: Reported in 2025 edition; payment dates not supplied.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
@@ -218,9 +201,7 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Can&#39;t tell. AskRigor checked: The published form.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li></ul></details></li></ul></details><details><summary>Christopher J Standaert — Clinical expert · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
 <li>Christopher J Standaert — other link to the subject. Company, organisation or study: AHRQ funded the trial. Dates: Trial report 3 July 2014.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
@@ -240,13 +221,9 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 <li><a href="#src-less-author">PubMed 24988555, authors, Standaert</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li></ul></details></li></ul></details><details><summary>Kevin Carneiro — Clinical expert · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Jason Friedrich — Clinical expert · 2 payment records listed · USD 291.23 (US Dollar)</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
 <li>Jason Friedrich — had already spoken or written about this in public. Company, organisation or study: No payer identified for the cited article. Dates: 2010.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li>
@@ -272,13 +249,9 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Can&#39;t tell. AskRigor checked: CMS Open Payments and the author’s public form.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Manuela Ferreira — Clinical expert · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Hilde Verbeke — Clinical expert · 1 payment record listed · 1 record with amount unknown</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
 <li>Hilde Verbeke — paid to the person (money, travel, meals or gifts). Company, organisation or study: Grünenthal. Dates: Reported in 2025 edition; dates absent.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
@@ -291,21 +264,13 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Can&#39;t tell. AskRigor checked: The published form.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></li></ul></details><details><summary>Jens Ivar Brox — Clinical expert · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Hong Xiao — Clinical expert · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Matteo Coen — Clinical expert · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Caroline Samer — Clinical expert · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details>
 
 ### Who funded the guideline and what did they control?
@@ -365,7 +330,7 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 ### When AskRigor checked this page
 
 <ul>
-<li>12 December 2026 — AskRigor first reviewed this edition for the Atlas pilot. The pilot scheduled the next check.</li>
+<li>12 December 2026 — AskRigor first reviewed this edition and scheduled the next check.</li>
 <li>12 December 2026 — AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read.</li></ul>
 
 ### Every source

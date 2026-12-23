@@ -536,6 +536,41 @@ describe("the words and payment lists readers see", () => {
     }
   });
 
+  it("introduces the mark and the optional rule comparison before presenting their results", () => {
+    const entries = readGuidelines();
+    const title = escapeHtml(entries[0]!.title);
+    for (const page of [renderGuidelineList(entries, new URLSearchParams(), day, new Set()), renderPreviews(entries).get("README.md")!]) {
+      const mark = "A process and disclosure mark may appear on a recommendation.";
+      const tableExplanation = "This comparison asks what would change if one calculation rule changed, not which recommendation is better.";
+      expect(page).toContain(mark);
+      expect(page.indexOf(mark)).toBeLessThan(page.indexOf(title));
+      expect(page).toContain(tableExplanation);
+      expect(page.indexOf(tableExplanation)).toBeLessThan(page.indexOf("Rule changed"));
+    }
+  });
+
+  it("shows shared participation records once with their scope, sources and individual exceptions", () => {
+    const esge = readGuidelines().find(e => e.slug.startsWith("esge-"))!;
+    const who = readGuidelines().find(e => e.slug.startsWith("who-meningitis"))!;
+    for (const e of [esge, who]) {
+      const shared = e.people.find(p => e.people.filter(x => x.recusal === p.recusal).length > 1)!;
+      const count = e.people.filter(p => p.recusal === shared.recusal).length;
+      for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
+        const section = page.slice(page.indexOf("Every panel member and their reported links"), page.indexOf("Who funded the guideline and what did they control?"));
+        expect(section.split(escapeHtml(shared.recusal))).toHaveLength(2);
+        expect(section).toContain(count === e.people.length ? `All ${count} listed members share this participation record.` : `${count} listed members share this participation record:`);
+        for (const p of e.people) {
+          expect(section).toContain(escapeHtml(p.name));
+          for (const ref of p.refs) expect(section).toContain('#src-' + ref);
+        }
+        const exceptions = e.people.filter(p => p.recusal !== shared.recusal);
+        for (const exception of exceptions) expect(section).toContain(escapeHtml(exception.recusal));
+        expect(page).not.toContain("Atlas pilot");
+        expect(page).not.toContain("For the pilot,");
+      }
+    }
+  });
+
   it("shows all five steps in order, with only the assigned step marked or a separate unknown line", () => {
     for (const e of [...readGuidelines(), ...[0,1,2,3,4,5].map(atStep)]) {
       const { step } = derive(e, day);

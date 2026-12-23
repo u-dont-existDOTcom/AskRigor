@@ -121,11 +121,40 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-member-joseph">PDF p. 66</a></li>
 <li><a href="#src-declaration-window">PDF p. 2</a></li></ul></details>
-<p>AskRigor counts a listed member in the decision unless the record says they did not take part. Being counted does not establish who voted or how. Where no vote is recorded, do not infer one from this count.</p><p>The totals include listed payments to people and workplaces, including goods and research support. A payment record may represent more than one actual payment, for example a form entry that names several fees or grants. A register and a form can describe the same link. Only amounts given are added, separately for each currency.</p><details><summary>Bosede Afolabi — Content expert and end user (obstetrics) · 1 payment record listed · 1 record with amount unknown</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<p>AskRigor counts a listed member in the decision unless the record says they did not take part. Being counted does not establish who voted or how. Where no vote is recorded, do not infer one from this count.</p><p>The totals include listed payments to people and workplaces, including goods and research support. A payment record may represent more than one actual payment, for example a form entry that names several fees or grants. A register and a form can describe the same link. Only amounts given are added, separately for each currency.</p><p><strong>2 listed members share this participation record: Bosede Afolabi, Ochuwa Babah.</strong></p>
+<ul>
+<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
-<li><a href="#src-chair">PDF p. 59</a></li></ul></details></li>
-<li>WHO limited the recusal to recommendations on the PIPSICKLE intervention. It did not identify a transfusion recusal for this person.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-chair">PDF p. 59</a></li>
+<li><a href="#src-member-babah">PDF p. 66</a></li></ul></details></li>
+<li>WHO limited the recusal to recommendations on the PIPSICKLE intervention. It did not identify a transfusion recusal for this person.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-member-afolabi">PDF p. 65</a></li>
+<li><a href="#src-chair">PDF p. 59</a></li>
+<li><a href="#src-member-babah">PDF p. 66</a></li></ul></details></li></ul><p><strong>10 listed members share this participation record: Tamima Aldughaishi, Eugenia Vicky Asare, Monika Asnani, Lea Kilenga Bey, Harriet Birungi, Rodolfo Cançado, John Ehiri, Laure Joseph, Isaac Odame, Wendy Pollock.</strong></p>
+<ul>
+<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
+<li><a href="#src-member-aldughaishi">PDF p. 65</a></li>
+<li><a href="#src-member-asare">PDF p. 65</a></li>
+<li><a href="#src-member-asnani">PDF p. 65</a></li>
+<li><a href="#src-member-bey">PDF p. 66</a></li>
+<li><a href="#src-member-birungi">PDF p. 66</a></li>
+<li><a href="#src-member-cançado">PDF p. 66</a></li>
+<li><a href="#src-member-ehiri">PDF p. 66</a></li>
+<li><a href="#src-member-joseph">PDF p. 66</a></li>
+<li><a href="#src-member-odame">PDF p. 66</a></li>
+<li><a href="#src-member-pollock">PDF p. 67</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
+<li><a href="#src-member-aldughaishi">PDF p. 65</a></li>
+<li><a href="#src-member-asare">PDF p. 65</a></li>
+<li><a href="#src-member-asnani">PDF p. 65</a></li>
+<li><a href="#src-member-bey">PDF p. 66</a></li>
+<li><a href="#src-member-birungi">PDF p. 66</a></li>
+<li><a href="#src-member-cançado">PDF p. 66</a></li>
+<li><a href="#src-member-ehiri">PDF p. 66</a></li>
+<li><a href="#src-member-joseph">PDF p. 66</a></li>
+<li><a href="#src-member-odame">PDF p. 66</a></li>
+<li><a href="#src-member-pollock">PDF p. 67</a></li></ul></details></li></ul><details><summary>Bosede Afolabi — Content expert and end user (obstetrics) · 1 payment record listed · 1 record with amount unknown</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-chair">PDF p. 59</a></li></ul></details></li>
 <li>The records leave relevance to this advice, whether the payment falls within the reporting years, and whether the payer was a health company unknown for 1 personal payment record; AskRigor has not counted an unconfirmed link as direct when setting the step.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
@@ -141,41 +170,23 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li><a href="#src-member-afolabi">PDF p. 65</a></li></ul></details></li>
 <li>Paid by a health company: Can&#39;t tell. About the same illness or treatment: Can&#39;t tell. Within the reporting period: Can&#39;t tell. AskRigor checked: The publisher’s record of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li></ul></details></li></ul></details><details><summary>Tamima Aldughaishi — Obstetrics panel member · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-aldughaishi">PDF p. 65</a></li></ul></details></li>
-<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-aldughaishi">PDF p. 65</a></li></ul></details></li></ul></details><details><summary>Eugenia Vicky Asare — Haematology panel member · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-asare">PDF p. 65</a></li></ul></details></li>
-<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-asare">PDF p. 65</a></li></ul></details></li></ul></details><details><summary>Monika Asnani — Public health panel member · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-asnani">PDF p. 65</a></li></ul></details></li>
-<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-asnani">PDF p. 65</a></li></ul></details></li></ul></details><details><summary>Ochuwa Babah — Obstetrics panel member · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-babah">PDF p. 66</a></li></ul></details></li>
-<li>WHO limited the recusal to recommendations on the PIPSICKLE intervention. It did not identify a transfusion recusal for this person.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-babah">PDF p. 66</a></li></ul></details></li></ul></details><details><summary>Lea Kilenga Bey — Community and stakeholder perspective · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-bey">PDF p. 66</a></li></ul></details></li>
-<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-bey">PDF p. 66</a></li></ul></details></li></ul></details><details><summary>Harriet Birungi — Gender and rights panel member · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-birungi">PDF p. 66</a></li></ul></details></li>
-<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-birungi">PDF p. 66</a></li></ul></details></li></ul></details><details><summary>Rodolfo Cançado — Obstetrics panel member as listed in the register · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-cançado">PDF p. 66</a></li></ul></details></li>
-<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-cançado">PDF p. 66</a></li></ul></details></li></ul></details><details><summary>John Ehiri — Public health panel member · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-ehiri">PDF p. 66</a></li></ul></details></li>
-<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-ehiri">PDF p. 66</a></li></ul></details></li></ul></details><details><summary>Laure Joseph — Haematology panel member · 1 payment record listed · 1 record with amount unknown</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
-<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
 <li>Laure Joseph — paid to the person (money, travel, meals or gifts). Company, organisation or study: Payer not named in this summary. Dates: Declaration summarized in the 2025 edition; transaction date absent.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
@@ -187,9 +198,7 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
 <li>Paid by a health company: Can&#39;t tell. About the same illness or treatment: Can&#39;t tell. Within the reporting period: Can&#39;t tell. AskRigor checked: The publisher’s record of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li></ul></details><details><summary>Isaac Odame — Haematology panel member · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-odame">PDF p. 66</a></li></ul></details></li>
-<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-odame">PDF p. 66</a></li></ul></details></li></ul></details><details><summary>Eugene Oteng-Ntim — Obstetrics panel member · company payments: not fully checked</summary><ul>
 <li>Took part in deciding: No. Took part in the discussion: Can&#39;t tell.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></li>
@@ -212,9 +221,7 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li><a href="#src-trial">PDF p. 35</a></li>
 <li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
 <li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></li></ul></details><details><summary>Wendy Pollock — Obstetrics panel member · company payments: not fully checked</summary><ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-pollock">PDF p. 67</a></li></ul></details></li>
-<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-pollock">PDF p. 67</a></li></ul></details></li></ul></details>
 
 ### Who funded the guideline and what did they control?
@@ -284,7 +291,7 @@ The World Health Organization says to consider preventive blood transfusions \[g
 ### When AskRigor checked this page
 
 <ul>
-<li>12 December 2026 — For the pilot, AskRigor first checked the public advice and selected supporting records.</li>
+<li>12 December 2026 — AskRigor first checked the public advice and selected supporting records.</li>
 <li>12 December 2026 — AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read.</li></ul>
 
 ### Every source
