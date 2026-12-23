@@ -18,7 +18,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 ## 12 checks on how the advice was made
 
 <p>Of the 12 things AskRigor looks for, the published record shows that 8 are true and 2 are not true. For 2, AskRigor can&#39;t tell from what was published. This count describes how the advice was made.</p><ol class="guideline-checks">
-<li><strong>Not true</strong> — <em>No panel member received a personal payment from a health company during the years they had to report.</em> At least one member received a personal payment in those years from PFIZER INC.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>Not true</strong> — <em>No panel member received a personal payment from a health company during the years they had to report.</em> The records identify at least one personal payment in those years from PFIZER INC.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2019">CMS general payments, 2019, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
 <li><strong>Can&#39;t tell from what was published</strong> — <em>Everyone who helped run or fund a study used as direct evidence for this recommendation was outside the panel.</em> The recorded role leading the IMPACT trial was grounds for stepping aside. AskRigor did not establish whether the review for recommendation 1a included that trial. It did not match all the investigators of the three trials against the panel list.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>

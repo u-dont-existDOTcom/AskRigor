@@ -454,6 +454,19 @@ describe("the words and payment lists readers see", () => {
     expect(text).not.toContain("<strong>Chong Chyn Chua</strong>");
   });
 
+  it.each([
+    ["ash-aml-treatment-duration-2026", "BMS/Celgene"],
+    ["ash-covid-critical-anticoagulation-2025", "PFIZER INC"],
+    ["nice-pneumonia-early-discharge-2025", "Syner-med"],
+  ])("attributes a found payment to the checked records for %s", (slug, payer) => {
+    const e = readGuidelines().find(e => e.slug === slug)!;
+    for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
+      const check = page.match(/<li><strong>Not true<\/strong> — <em>No panel member received a personal payment[^<]*<\/em> ([^<]+)/u);
+      expect(check?.[1]).toBe(`The records identify at least one personal payment in those years from ${payer}.`);
+      expect(page).not.toContain("At least one member received a personal payment in those years");
+    }
+  });
+
   it("keeps form and register words verbatim and separates each line’s source links", () => {
     const entries = readGuidelines();
     const aml = entries.find(e => e.slug === "ash-aml-treatment-duration-2026")!;

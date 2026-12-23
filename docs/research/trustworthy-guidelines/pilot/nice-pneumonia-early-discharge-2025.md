@@ -17,7 +17,7 @@ The National Institute for Health and Care Excellence says to consider letting a
 ## 12 checks on how the advice was made
 
 <p>Of the 12 things AskRigor looks for, the published record shows that 6 are true and 2 are not true. For 4, AskRigor can&#39;t tell from what was published. This count describes how the advice was made.</p><ol class="guideline-checks">
-<li><strong>Not true</strong> — <em>No panel member received a personal payment from a health company during the years they had to report.</em> At least one member received a personal payment in those years from Syner-med.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Not true</strong> — <em>No panel member received a personal payment from a health company during the years they had to report.</em> The records identify at least one personal payment in those years from Syner-med.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-uk-4073935">HCP search: Avril Tucker, 2023, reference 4073935</a></li>
 <li><a href="#src-member-tucker">Committee member list, p. 3</a></li></ul></details></li>
 <li><strong>Not true</strong> — <em>Everyone who helped run or fund a study used as direct evidence for this recommendation was outside the panel.</em> The trial record says a panel member helped substantially with the initial idea for the study and with gathering its data. NICE records that it included the study and excluded him from drafting the advice. AskRigor did not check all the other investigator and payer roles. AskRigor counts this role as a study link.<details class="guideline-sources"><summary>Sources (2)</summary><ul>

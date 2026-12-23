@@ -175,7 +175,7 @@ function checks(e: GuidelineEntry, result: Result): Check[] {
     (t.industryPayer ?? "yes") === "yes"));
   const studies = e.people.flatMap(p => p.ties.filter(t => t.kind === "study" && tieLevel(t) === "direct"));
   const c = e.coverage;
-  const moneyReason = result.industry === "Yes" ? `At least one member received a personal payment in those years from ${end(personal[0]!.payer)}`
+  const moneyReason = result.industry === "Yes" ? `The records identify at least one personal payment in those years from ${end(personal[0]!.payer)}`
     : result.industry === "No" ? "The declarations checked for the whole panel show no such payment."
     : missingMoney[e.slug] ?? (!c.roster.complete ? "The list of members is incomplete, so the records cannot answer for everyone." : c.money.reason);
   let studyReason = c.study.reason;

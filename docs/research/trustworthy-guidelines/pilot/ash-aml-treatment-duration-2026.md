@@ -18,7 +18,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 ## 12 checks on how the advice was made
 
 <p>Of the 12 things AskRigor looks for, the published record shows that 8 are true and 3 are not true. For 1, AskRigor can&#39;t tell from what was published. This count describes how the advice was made.</p><ol class="guideline-checks">
-<li><strong>Not true</strong> — <em>No panel member received a personal payment from a health company during the years they had to report.</em> At least one member received a personal payment in those years from BMS/Celgene.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><strong>Not true</strong> — <em>No panel member received a personal payment from a health company during the years they had to report.</em> The records identify at least one personal payment in those years from BMS/Celgene.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-form-1-105-1">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-1">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li></ul></details></li>
