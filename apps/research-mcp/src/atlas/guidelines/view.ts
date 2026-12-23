@@ -1,5 +1,5 @@
 import { type CHECKS, type GuidelineEntry, type Member, type Tie } from "./entry.js";
-import { countedInDecision, countedByDate, countedByVagueness, dateAssumptionApplies, effectivePeriod, derive, METHOD_EXTENSIONS, participated, tieLevel, type Scenario } from "./derive.js";
+import { decisionGroup, decisionGroupWords, countedInDecision, countedByDate, countedByVagueness, dateAssumptionApplies, effectivePeriod, derive, METHOD_EXTENSIONS, participated, tieLevel, type Scenario } from "./derive.js";
 
 import { adviceSummary, countSentence, formCoverage, missingMoney, MONEY, OUTCOME, type Outcome, plainContext, plainRole, quoteGloss, readings, STATEMENTS, STUDY } from "./reader-copy.js";
 
@@ -390,9 +390,8 @@ function stepEvidence(e: GuidelineEntry, step: number) {
   }) })).filter(m => m.ties.length);
   const leaders = members.filter(m => m.p.chair);
   const payers = e.payers.filter(p => step === 1 ? p.direct === "yes" : step === 3 && p.indirect === "yes");
-  const deciders = e.people.filter(countedInDecision).length;
-  const linkedDeciders = members.filter(m => countedInDecision(m.p));
-  const majority = step === 1 && e.coverage.roster.complete && linkedDeciders.length > deciders / 2;
+  const linkedGroup = decisionGroup(e, p => members.some(m => m.p === p));
+  const majority = step === 1 && e.coverage.roster.complete && linkedGroup.minimum > linkedGroup.total / 2;
   const counted = step === 1 ? members.filter(m => m.p.chair || (majority && countedInDecision(m.p)))
     : step === 4 ? members : members.filter(m => participated(m.p));
   for (const { p, ties } of counted) {
@@ -415,7 +414,7 @@ function stepEvidence(e: GuidelineEntry, step: number) {
       (leaders.every(m => m.ties.some(t => t.kind === "personal")) ? " received a personal payment from a health company linked to this advice."
         : (leaders.length === 1 ? " has" : " have") + " a direct link to a company or study."));
     if (payers.length) reasons.push(howMany(payers.length, "funder") + (payers.length === 1 ? " stands" : " stand") + " to gain directly.");
-    if (majority) reasons.push(`Of the ${deciders} members counted in the decision, ${linkedDeciders.length} had a direct link to a company or study.`);
+    if (majority) reasons.push(decisionGroupWords(linkedGroup) + " had a direct link to a company or study.");
     reason = reasons.join(" ");
   } else if (step === 4) reason = howMany(n, "member") + " with a link stepped aside from both the discussion and the decision.";
   else if (step === 2 && n === 1 && counted[0]!.p.leftDecision === "yes") {
@@ -478,10 +477,10 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
   const earlier = e.people.flatMap(p => p.ties.filter(t => t.kind === "earlier stance" && (METHOD_EXTENSIONS.countSameBodyEarlierEdition || t.earlierStance?.kind !== "earlier edition")).map(t => ({ p, t })));
   const earlierPeople = [...new Set(earlier.map(({p}) => p))];
   const leaders = earlierPeople.filter(p => p.chair);
-  const countEarlier = earlierPeople.filter(countedInDecision).length;
-  const countDeciders = e.votingCount ?? e.people.filter(countedInDecision).length;
+  const earlierGroup = decisionGroup(e, p => earlierPeople.includes(p));
+  const decision = decisionGroup(e, () => true);
   const earlierLines = [
-    ...(leaders.length || (countDeciders && countEarlier > countDeciders / 2) ? [line((leaders.length ? "Leader: " + leaders.map(p => p.name).join(", ") + ". " : "") + countEarlier + " of " + countDeciders + " members counted in the decision held earlier positions (" + [...new Set(earlier.map(({t}) => t.earlierStance!.kind))].join(", ") + ").", earlier.flatMap(({ t }) => t.refs))] : []),
+    ...(leaders.length || (earlierGroup.total && earlierGroup.minimum > earlierGroup.total / 2) ? [line((leaders.length ? "Leader: " + leaders.map(p => p.name).join(", ") + ". " : "") + decisionGroupWords(earlierGroup) + " held earlier positions (" + [...new Set(earlier.map(({t}) => t.earlierStance!.kind))].join(", ") + ").", earlier.flatMap(({ t }) => t.refs))] : []),
     line(earlierPeople.length + " member" + (earlierPeople.length === 1 ? "" : "s") + " with an established earlier position." + (!e.people.some(p => p.chair) ? " Leader not identified." : leaders.length ? " A leader held one." : " No leader with a recorded earlier position."), earlier.flatMap(({t}) => t.refs)),
     ...earlier.map(({p,t}) => line(p.name + " — " + t.earlierStance!.kind + ", " + t.earlierStance!.direction + " recommendation. " + participation(e,p) + " " + t.purpose, t.refs)),
     ...(e.issuerEarlierDirection ? [line(e.issuer + " — earlier recommendation, " + e.issuerEarlierDirection + " direction. " + e.issuerPrior.reason, e.issuerPrior.refs)] : []),
@@ -514,7 +513,7 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
     advice: adviceSummary(e), gloss: e.wording && quoteGloss[e.slug], checks: rows,
     summary: countSentence(rows.map(r => r.outcome)), readerEvidence: readerEvidence(e),
     reportingPeriod: line("Reporting years for this recommendation: " + e.period, [...c.money.refs, ...c.threeYears.refs]),
-    decisionAssumption: result.step > 0 ? `For the scale calculation only, AskRigor includes ${e.people.filter(countedInDecision).length} of the ${e.people.length} listed members in the assumed decision group; this is not a count of votes.` : "",
+    decisionAssumption: result.step > 0 ? e.votingCount !== undefined ? `The published decision group contains ${decision.total} voters. The records list ${e.people.length} members; the scale does not assume which of them voted.` : `For the scale calculation only, AskRigor includes ${decision.listed} of the ${e.people.length} listed members in the assumed decision group${decision.missing ? `, plus ${decision.missing} unidentified members` : ""}; this is not a count of votes.` : "",
     ...stepEvidence(e, result.step), possibleHigherStep: result.openSteps.length ? line("The gaps leave open worse " + (result.openSteps.length === 1 ? "step " : "steps ") + result.openSteps.join(", ") + ".", (e.recordGaps ?? []).flatMap(g => g.refs)) : undefined, sections,
     moneyCoverage: line(coverageText + (e.slug === "who-meningitis-gram-stain-2025" ? " " + fundingWords(e, c.money.reason) : ""), c.money.refs), hasPayments: e.people.some(p => p.registerYears?.length || p.ties.some(t => payments(t).length)), hasPaymentAmounts: e.people.some(p => p.ties.some(t => payments(t).some(row => row.amount !== null && row.currency !== null))),
     dates: datesInWords(`Checked by AskRigor on ${e.checked}. Next check by ${e.recheckBy}.`),

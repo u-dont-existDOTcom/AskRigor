@@ -119,6 +119,23 @@ export const countedInDecision = (p: Member) => p.decided !== "no" && p.leftDeci
 // A documented withdrawal from the vote alone does not remove a stake from the discussion.
 export const participated = (p: Member) => countedInDecision(p) || (p.leftDecision === "yes" && !recused(p));
 
+// A published unnamed vote count constrains the decision group but does not
+// identify its members. Use possible membership bounds, not the listed count
+// as a numerator over a smaller published number of votes.
+export function decisionGroup(e: GuidelineEntry, matches: (p: Member) => boolean, includeMissing = false) {
+  const listed = e.people.filter(countedInDecision);
+  const matching = listed.filter(matches).length;
+  const missing = (e.recordGaps ?? []).reduce((n, g) => Math.max(n, g.unidentifiedMembers ?? 0), 0);
+  const total = e.votingCount ?? listed.length + missing;
+  const minimum = e.votingCount === undefined ? matching : Math.min(matching, Math.max(0, total - (listed.length - matching + missing)));
+  const maximum = Math.min(total, matching + (includeMissing ? missing : 0));
+  return { listed: listed.length, matching, missing, total, minimum, maximum };
+}
+export function decisionGroupWords(group: ReturnType<typeof decisionGroup>) {
+  return (group.minimum === group.maximum ? String(group.minimum) : `between ${group.minimum} and ${group.maximum}`) +
+    " of " + group.total + " members counted in the decision";
+}
+
 function recordsComplete(e: GuidelineEntry, scenario: Scenario) {
   const c = e.coverage;
   return c.roster.complete && e.people.some(countedInDecision) &&
@@ -135,9 +152,9 @@ function interests(e: GuidelineEntry, scenario: Scenario) {
   if (e.payers.some(p => p.direct === "yes")) return at(1, "a funder gains directly if the advice is followed");
   if (direct.some(m => m.person.chair)) return at(1, "a panel leader had a direct link to the research");
   const c = e.coverage;
-  const decided = members.filter(m => countedInDecision(m.person));
+  const group = decisionGroup(e, p => direct.some(m => m.person === p));
   const knownDeciders = c.roster.complete;
-  if (knownDeciders && direct.filter(m => countedInDecision(m.person)).length > decided.length / 2) return at(1, "more than half of those counted in the decision had a direct link to a company or study");
+  if (knownDeciders && group.minimum > group.total / 2) return at(1, "more than half of those counted in the decision had a direct link to a company or study");
   if (direct.some(m => participated(m.person))) {
     const voterWasPaid = direct.some(({ person }) => person.decided === "yes" && person.leftDecision === "no" &&
       person.ties.some(t => t.kind === "personal" && tieLevel(t, scenario) === "direct"));
@@ -200,16 +217,15 @@ function resultDetails(e: GuidelineEntry, scenario: Scenario, step: number) {
     unplaced.some(t => t.reason) ? "No step" : "No related link found";
   const gaps = e.recordGaps ?? [];
   const candidateDirect = (person: Member) => person.ties.some(t => tieLevel(t, scenario) === "direct" || possibleLevels(t, scenario).includes("direct"));
-  const directOrUnresolved = e.people.filter(p => countedInDecision(p) && (candidateDirect(p) || p.declarationRead !== "yes")).length;
-  const denominator = e.votingCount ?? e.people.filter(countedInDecision).length;
-  const missingMembers = gaps.reduce((n, g) => Math.max(n, g.unidentifiedMembers ?? 0), 0);
+  const group = decisionGroup(e, p => candidateDirect(p) || p.declarationRead !== "yes", true);
+  const missingMembers = group.missing;
   const open: number[] = [];
   const worse = (n: number) => !step || n < step;
   if (!complete && step !== 1) {
     if (worse(1) && (gaps.some(g => g.leader || g.funder) || !e.people.some(p => p.chair) ||
       !e.payers.length || e.payers.some(p => p.direct === "unknown") ||
       e.people.some(p => p.chair && (p.declarationRead !== "yes" || p.ties.some(t => possibleLevels(t, scenario).includes("direct")))) ||
-      directOrUnresolved + missingMembers > denominator / 2)) open.push(1);
+      group.maximum > group.total / 2)) open.push(1);
     if (worse(2) && (missingMembers > 0 || !e.coverage.roster.complete ||
       e.people.some(p => participated(p) && (p.declarationRead !== "yes" || p.ties.some(t => possibleLevels(t, scenario).includes("direct")))))) open.push(2);
     if (worse(3) && (gaps.some(g => g.funderIndirect) || e.payers.some(p => p.indirect === "unknown") ||

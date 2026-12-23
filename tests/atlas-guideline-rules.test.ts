@@ -2,7 +2,7 @@ import { ABOUT, SCALE_TITLE, STATEMENTS } from "../apps/research-mcp/src/atlas/g
 import { describe, expect, it, vi } from "vitest";
 import { InMemoryAtlasPersonClaims } from "@askrigor/evidence-repository";
 import * as catalog from "../apps/research-mcp/src/atlas/guidelines/catalog.js";
-import { derive, countedByDate, countedByVagueness, tieLevel, MARK } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
+import { derive, decisionGroup, decisionGroupWords, countedByDate, countedByVagueness, tieLevel, MARK } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
 import { guidelineSchema } from "../apps/research-mcp/src/atlas/guidelines/entry.js";
 import { renderGuideline, renderGuidelineList } from "../apps/research-mcp/src/atlas/guideline-pages.js";
 import { createAtlasPagesHandler, createAtlasPagesHandlerFromEnv } from "../apps/research-mcp/src/atlas/pages-http.js";
@@ -466,4 +466,18 @@ it.each(["incomplete", "leader", "not deciding"] as const)("reports known unplac
   expect(result.unplaced[0]!.reason.length).toBeGreaterThan(0);
   expect(renderMarkdown(e)).toContain("Link found, not placed");
   expect(renderMarkdown(e)).not.toContain("No related link found");
+});
+
+it("uses one bounded decision group for unidentified members and unnamed ballots", () => {
+  const e = fixture(), template = e.people[0]!;
+  e.people = Array.from({length: 23}, (_, i) => ({ ...template, name: "Invented voter " + i, chair: i === 0,
+    ties: i < 21 ? [{ ...payment, kind: "earlier stance" as const, earlierStance: {kind: "other guideline" as const, direction: "same" as const} }] : [] }));
+  e.votingCount = 19;
+  const group = decisionGroup(e, p => p.ties.length > 0);
+  expect(group).toMatchObject({minimum:17, maximum:19, total:19});
+  expect(decisionGroupWords(group)).toBe("between 17 and 19 of 19 members counted in the decision");
+  expect(renderMarkdown(e)).toContain("between 17 and 19 of 19 members counted in the decision");
+  expect(renderMarkdown(e)).not.toContain("21 of 19 members");
+  delete e.votingCount; e.recordGaps = [{ group: "maker", text: "Five members not named", refs: ["record"], unidentifiedMembers: 5 }];
+  expect(decisionGroup(e, p => p.ties.length > 0, true)).toMatchObject({minimum:21, maximum:26, total:28});
 });
