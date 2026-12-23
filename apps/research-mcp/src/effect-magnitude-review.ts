@@ -130,7 +130,11 @@ export function effectMagnitudeNotes(raw: unknown, draft: string, keySources: re
       const withDetail = bindings.filter(binding => copiedForms(detail, binding.row)
         .some(text => binding.passage.includes(text) && !binding.claim.includes(text)));
       if (!withDetail.length) {
-        problems.push("declared detail is not distinct from the directional claim within the displayed passage.");
+        const detailInPassage = bindings.some(binding => copiedForms(detail, binding.row)
+          .some(text => binding.passage.includes(text)));
+        problems.push(detailInPassage
+          ? "declared detail is not distinct from the directional claim within the displayed passage."
+          : "declared detail is not in the displayed passage.");
       }
       if (item.state === "quantified") {
         const comparator = item.comparator;

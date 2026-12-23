@@ -155,6 +155,18 @@ describe("owner bug #472: caller-declared effect magnitude (not a meaning judge)
     expect(check("[ ](https://example.invalid)", "compared with controls")).toEqual([expect.stringContaining("detail")]);
   });
 
+  it("distinguishes absent detail from detail already inside the directional claim", () => {
+    const check = (detail: string) => effectMagnitudeNotes({ claims: [{ ...declaration.claims[0], detail }] },
+      passage, [{ id: doi }], [{ source: doi, name: "Study", reading: "full_text_read", shown: true }]);
+    expect(check("a different magnitude")).toEqual([
+      "Effect magnitude review: claim 1: declared detail is not in the displayed passage.",
+    ]);
+    expect(check(claim)).toEqual([
+      "Effect magnitude review: claim 1: declared detail is not distinct from the directional claim within the displayed passage.",
+    ]);
+    expect(check(magnitude)).toEqual([]);
+  });
+
   it("does not bind across separate paragraphs or rows, quoted sources, code or hidden link targets", () => {
     const short = `${claim} ${magnitude} compared with controls`;
     const review = { claims: [{ ...declaration.claims[0], passage: short }] };
