@@ -1,4 +1,4 @@
-import { FUNDING_DECLARATION_GUIDANCE } from "../apps/research-mcp/src/study-funding.js";
+import { FUNDING_INPUT_GUIDANCE } from "../apps/research-mcp/src/study-funding.js";
 import { execFile } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -1006,12 +1006,12 @@ describe("evidence explorer switch and text fallback", () => {
   // Use the same transformation for W55's exact wording pairs; the full runtime description changed in both
   // lanes, so its funding-normalized form must be matched before removing the older W55 difference.
   const withBaseFundingWordings = (text: string) => baseFundingGuidance !== undefined
-    ? text.replaceAll(FUNDING_DECLARATION_GUIDANCE, baseFundingGuidance)
+    ? text.replaceAll(FUNDING_INPUT_GUIDANCE, baseFundingGuidance)
     : text.replaceAll("Only seven checks can return", "Only six checks can return")
       .replaceAll("the seven blocking checks", "the six blocking checks")
       .replaceAll("a pass covers the seven checks", "a pass covers the six checks")
       .replaceAll("The seven checks that can stop an answer still apply.", "The six checks that can stop an answer still apply.")
-      .replaceAll(`); and each key source declares who paid. ${FUNDING_DECLARATION_GUIDANCE} All other diagnostics`,
+      .replaceAll(`); and each key source declares who paid. ${FUNDING_INPUT_GUIDANCE} All other diagnostics`,
         "). All other diagnostics");
   const withMainWordings = (wire: string) => W55_WORDINGS.reduce((out, [draft, main]) =>
     [2, 1].reduce((text, times) => text.replaceAll(escaped(withBaseFundingWordings(draft), times),

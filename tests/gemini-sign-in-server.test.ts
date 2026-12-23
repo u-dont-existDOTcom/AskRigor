@@ -191,6 +191,18 @@ const FUNDING_GUIDANCE_631 =
   "Use funder_stake_unclear only when a named funder's link to the question is unresolved and no other tie determines " +
   "the study's classification. State the unresolved link beside the source in either case.";
 
+const R9_FUNDING_GUIDANCE = FUNDING_GUIDANCE_631.replace("with each source's read_depth and funding:",
+  "with read_depth and each key study's funding:") +
+  " A forum thread already read here needs no funding declaration." +
+  " A re-analysis or pooled review does not change who had a stake in the underlying studies. For each recommendation " +
+  "or main conclusion give later_inputs.funding_recommendations with {recommendation: short label in the answer's " +
+  "language, sources: supporting key_sources ids, against_interest: ids from sources whose results go against their " +
+  "backers' stake, independent_search: found, none_found or not_searched, registry_count: not_counted or " +
+  "{registry: ctgov, search_query: exact query, party, found, with_results, ended_without_results, set_aside}}. " +
+  "Count ended_without_results only for trials ended over two years ago with neither posted results nor a paper. " +
+  "Pass the registry search receipt in receipts. Give an empty list if there are no recommendations or main conclusions. " +
+  "Funding quote notes and evidence limits need no further call.";
+
 function replaceOneWireText(wire: string, before: string, after: string): string {
   // Operate on the exact raw SSE JSON bytes, including JSON escaping; do not reserialize the envelope.
   const encoded = (text: string) => JSON.stringify(text).slice(1, -1);
@@ -200,6 +212,7 @@ function replaceOneWireText(wire: string, before: string, after: string): string
 }
 
 function expectLegacyFundingWire(wire: string, mainDigest: string, fundingDigest: string, mode?: string): void {
+  wire = replaceOneWireText(wire, R9_FUNDING_GUIDANCE, FUNDING_GUIDANCE_631);
   let mainWire = replaceOneWireText(wire, "Only seven checks can return", "Only six checks can return");
   mainWire = replaceOneWireText(mainWire, "the seven blocking checks", "the six blocking checks");
   mainWire = replaceOneWireText(mainWire,

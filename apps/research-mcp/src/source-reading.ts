@@ -1,4 +1,4 @@
-import { FUNDING_INPUT_GUIDANCE } from "./study-funding.js";
+import { FUNDING_INPUT_GUIDANCE, FUNDING_READING_POINTER } from "./study-funding.js";
 import { z } from "zod";
 
 import { rule, type CheckRule } from "./check-rules.js";
@@ -380,7 +380,8 @@ export function readingResultNote(when: string, reading: AnswerReading, finalChe
     "finalize_research, from its first call, an entry in later_inputs.source_reading as {source, reading, quote}: " +
     `source this study's id as key_sources gives it, reading ${reading}, and quote those words as answer_draft has ` +
     "them. The final check holds back an answer that cites this study as a key source without saying how it was " +
-    `read. ${BRACKET_FORM} ` + FUNDING_INPUT_GUIDANCE;
+    `read. ${BRACKET_FORM} ` + (when === READING_RESULT_WHEN.fullText || when === READING_RESULT_WHEN.audit
+      ? FUNDING_INPUT_GUIDANCE : FUNDING_READING_POINTER);
 }
 
 /**

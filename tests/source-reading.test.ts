@@ -1,5 +1,5 @@
 import { withFixtureFunding } from "./helpers/source-reading.js";
-import { FUNDING_INPUT_GUIDANCE } from "../apps/research-mcp/src/study-funding.js";
+import { FUNDING_INPUT_GUIDANCE, FUNDING_READING_POINTER } from "../apps/research-mcp/src/study-funding.js";
 import { runInNewContext } from "node:vm";
 
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -792,7 +792,7 @@ describe("the tools that read a paper name its words before the first final chec
     "later_inputs.source_reading as {source, reading, quote}: source this study's id as key_sources gives it, reading " +
     `${readingOf(label)}, ` +
     "and quote those words as answer_draft has them. The final check holds back an answer that cites this study as a " +
-    `key source without saying how it was read. ${BRACKET_FORM} ${FUNDING_INPUT_GUIDANCE}`;
+    `key source without saying how it was read. ${BRACKET_FORM} ${when === READING_RESULT_WHEN.record ? FUNDING_READING_POINTER : FUNDING_INPUT_GUIDANCE}`;
 
   it("words each reading tool's sentence", () => {
     expect(readingResultNote(READING_RESULT_WHEN.record, "abstract_only")).toBe(say("If the answer cites this study " +

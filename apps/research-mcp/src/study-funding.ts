@@ -46,9 +46,11 @@ export const UNCLEAR_FUNDER_GUIDANCE = "Declare a known interested party or less
   "the study's classification. State the unresolved link beside the source in either case.";
 
 export const FUNDING_DECLARATION_GUIDANCE = "On the first finalize_research call give the key_sources list in " +
-  "later_inputs.key_sources, with each source's read_depth and funding: " + FUNDING_STATUSES.join(", ") +
+  "later_inputs.key_sources, with read_depth and each key study's funding: " + FUNDING_STATUSES.join(", ") +
   ". Use paper_doesnt_say or no_stake_found only with a full read, and include funding_quote with the paper's exact words when available. " +
-  UNCLEAR_FUNDER_GUIDANCE;
+  UNCLEAR_FUNDER_GUIDANCE + " A forum thread already read here needs no funding declaration.";
+
+export const FUNDING_READING_POINTER = "Declare who paid for key studies; finalize_research gives the funding fields.";
 
 export const FUNDING_INPUT_GUIDANCE = FUNDING_DECLARATION_GUIDANCE +
   " A re-analysis or pooled review does not change who had a stake in the underlying studies. For each recommendation " +
