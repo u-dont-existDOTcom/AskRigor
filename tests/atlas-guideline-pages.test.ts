@@ -11,7 +11,7 @@ import { escapeHtml } from "../apps/research-mcp/src/atlas/pages.js";
 import { createAtlasPagesHandler, type CreateAtlasPagesHandlerOptions } from "../apps/research-mcp/src/atlas/pages-http.js";
 import { lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { runGuidelineReportsAdmin } from "../apps/research-mcp/src/atlas/person-claims-admin.js";
-import { readerSummary, readerRecommendation, readerReadGroups, readerChecked, readerFacts, readerTally, participationFacts, readerDeclarationRead, readerMemberScope, memberBlockNumber, readerGaps, readerMeaning, readerMoves, futureLevels, openStepSentence, readerChecks, readerLinkReasons } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
+import { readerSummary, readerRecommendation, readerReadGroups, readerChecked, readerFacts, readerTally, participationFacts, readerDeclarationRead, readerMemberScope, readerParticipationRule, memberBlockNumber, readerGaps, readerMeaning, readerMoves, futureLevels, openStepSentence, readerChecks, readerLinkReasons } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
 import { previewDir, renderMarkdown, renderPreviews } from "../scripts/render-guideline-entries.mts";
 
 import { atStep, day, fixture, guidelineRequest, payment, paymentsFixture, type PageRequest } from "./fixtures/atlas-guideline.js";
@@ -1915,5 +1915,18 @@ it("B5: later groups use member blocks or explicitly identify their share of the
       expect(scope.declared<=tally.declared.length&&scope.outside<=tally.outside.length).toBe(true);
     }
     for(const move of readerMoves(e,v)) for(const r of move.rows) expect(move.text).toContain(String(memberBlockNumber(e,r.p)));
+  }
+});
+
+it("B6: an actual voting rule replaces the generic decision-group assumption",()=>{
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked), rows=readerFacts(e);
+    const rule=readerParticipationRule(e,v);
+    if(e.votingRule){
+      expect(rule).toHaveLength(0);
+      expect(rows.some(r=>r.text===e.votingRule!.text)).toBe(true);
+      expect(rows.some(r=>r.text.includes("cannot be matched"))).toBe(true);
+      expect(rows.some(r=>r.text.includes("joined the discussion"))).toBe(true);
+    } else expect(rule.length).toBeGreaterThan(0);
   }
 });

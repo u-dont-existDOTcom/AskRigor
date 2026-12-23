@@ -160,7 +160,11 @@ export function readerFacts(e: GuidelineEntry): ReaderFact[] {
   for(const row of participationFacts(e.people,"listed member")) facts.push(fact(row.text,row.refs));
   if(e.votingCount!==undefined) facts.push(fact(count(e.votingCount,"vote")+" reported.",e.votingRule?.refs??e.coverage.roster.refs));
   if(e.votingRule?.tally) facts.push(fact(e.votingRule.tally.for+" votes for the advice and "+e.votingRule.tally.against+" against.",e.votingRule.tally.refs));
-  if (e.votingRule) facts.push(fact(e.votingRule.text,e.votingRule.refs));
+  if (e.votingRule) {
+    facts.push(fact(e.votingRule.text,e.votingRule.refs));
+    facts.push(fact("The unnamed members without voting rights cannot be matched to the members with links.",e.votingRule.refs));
+    facts.push(fact("The result includes qualifying links of members who joined the discussion, even when the member's vote is not known.",e.votingRule.refs));
+  }
   for (const p of e.payers) facts.push(fact("Guideline funder: "+p.name+". "+sentence(p.control),p.refs));
   return facts;
 }
@@ -264,10 +268,16 @@ export const readerScaleIntro = "Step 1 is the most concern and step 5 the least
 export const readerDefinitions = [
   "A direct link is a personal payment from a health company whose product relates to the advice, a qualifying company founding or ownership link, or a role running or funding a study used as evidence for the advice.",
   "An indirect link can be a payment from a health company about something else, company funding paid to a member’s workplace, ownership in a different health field, a related society or research role not used as direct evidence, an earlier role or text whose position on this exact advice is not established, or a recorded interest in providing the treatment. An indirect link matters because a person's other work and funding can shape how they approach the question; it weighs less than a direct link.",
-  "AskRigor counts a listed member as taking part unless the records say otherwise. Leaving a decision alone does not establish withdrawal from the discussion.",
   ownershipRuleCopy(), REPORTING_YEARS+" "+timingRuleCopy(),
 ];
 
+export function readerParticipationRule(e: GuidelineEntry,v: ReaderView) {
+  return e.votingRule ? [] : [
+    line("AskRigor treats a listed member as taking part unless the records say otherwise.",e.coverage.roster.refs),
+    line("Leaving a decision alone does not establish withdrawal from the discussion.",e.coverage.roster.refs),
+    ...(v.decisionAssumption?[line(v.decisionAssumption,e.coverage.roster.refs)]:[]),
+  ];
+}
 export function readerChecks(v: ReaderView) {
   return [OUTCOME.unmet,OUTCOME.unknown,OUTCOME.met].map(outcome=>({
     outcome,
