@@ -43,27 +43,39 @@ export function participationFacts(ps: Member[], group: string): Line[] {
   ];
 }
 export { gapOwner };
-export function readerSummary(e: GuidelineEntry,v:ReaderView):Line[] {
+export function readerDecidingFact(e: GuidelineEntry,v:ReaderView): Line {
   const setting=stepLinks(e,v.step);
   const rows=setting.counted.flatMap(({p,ties})=>ties.map(t=>({p,t})));
-  const pending=links(e).filter(({t})=>v.step?tieLevel(t)==="unknown":tieLevel(t)!=="none");
-  const shown=rows.length?rows:pending;
-  const ps=members(shown);
-  const tally=readerTally(e);
-  const scope=readerMemberScope(e,ps);
-  const parts=[...(scope.declared?[scope.declared+" of the "+tally.declared.length+" members with links in reported interests"]:[]),
-    ...(scope.outside?[scope.outside+" of the "+tally.outside.length+" members with links found only outside those records"]:[])];
-  const first=ps.length?line((rows.length?"The result uses ":"AskRigor found, but did not use, ")+list(shown.map(({t})=>linkKind(t)))+" involving "+list(parts)+".",shown.flatMap(({t})=>t.refs)):
-    setting.payers.length?line("A funder has a recorded potential financial gain.",setting.payers.flatMap(p=>p.refs)):
-    line(e.people.length?"The available records establish no qualifying member link.":"AskRigor could not identify any panel member.",e.coverage.roster.refs);
-  const discussed=ps.filter(p=>p.leftDiscussion==="no").length;
-  const withdrawn=ps.filter(p=>p.leftDiscussion==="yes").length;
-  const participation=ps.length?(discussed?line("Of these "+count(ps.length,"member")+", "+discussed+(discussed===1?" was":" were")+" recorded as participating in the discussion of the advice.",ps.flatMap(p=>p.refs)):
-    line(withdrawn===ps.length?"The records show "+(ps.length===1?"this member":"these "+ps.length+" members")+" stayed out of discussion.":"The records do not establish participation in discussion for "+(ps.length===1?"this member":"these "+ps.length+" members")+".",ps.flatMap(p=>p.refs))):undefined;
+  const pending=links(e).filter(({t})=>tieLevel(t)!=="none");
+  const ps=members(rows);
+  const panel=e.coverage.roster.complete ? e.people.length+" listed panel members" :
+    e.people.length+" identified members (full panel size unknown)";
+  const scope=ps.length+" of "+panel;
+  const refs=rows.flatMap(r=>[...r.p.refs,...r.t.refs]);
+  if(v.step===1&&setting.payers.length) return line("A funder stands to gain directly from the advice.",setting.payers.flatMap(p=>p.refs));
+  if(v.step===1&&setting.majority) return line(scope+" have direct links counted for a majority of the decision group.",refs);
+  if(v.step===1&&setting.leaders.length) return line(count(setting.leaders.length,"panel leader")+" with a direct link among "+panel+".",refs);
+  if(ps.length){
+    const direct=v.step===2, indirect=v.step===3;
+    const kinds=list(rows.map(({t})=>t.kind==="personal"?"company payments":t.kind==="ownership"?"company founding or ownership roles":t.kind==="study"?"study roles":t.kind==="employer"?"workplace funding":t.kind==="other"?"related roles or relationships":t.kind==="practice"?"treatment income":"related roles"));
+    const knownDiscussion=ps.filter(p=>p.leftDiscussion==="no").length;
+    const clause=v.step===4?"; all stayed out of discussion and decision":knownDiscussion===ps.length?"; all joined the discussion":"";
+    return line(scope+" have "+(direct?"direct":indirect?"indirect":"qualifying")+" links ("+kinds+")"+clause+".",refs);
+  }
+  if(setting.payers.length) return line("A funder has a recorded indirect link.",setting.payers.flatMap(p=>p.refs));
+  if(v.result==="Link found, not placed") return line(members(pending).length+" of "+panel+" have recorded links that cannot yet set a step.",pending.flatMap(r=>r.t.refs));
+  if(!e.people.length) return line("AskRigor could not identify the panel.",e.coverage.roster.refs);
+  return line((v.step===5?"No qualifying link was found among ":"No qualifying link is established among ")+panel+".",e.coverage.roster.refs);
+}
+export function readerResultSentence(v:ReaderView) {
+  return v.step ? "AskRigor’s result: step "+v.step+" of 5; step 1 is the most concern and step 5 the least." :
+    "AskRigor’s result: "+v.recordResult+"; no step is assigned.";
+}
+export function readerSummary(e: GuidelineEntry,v:ReaderView):Line[] {
   const gaps=e.recordGaps??[];
   const owners=list(gaps.map(g=>gapOwner(e,g.group)));
-  const completeness=line(v.recordsComplete?"The records meet AskRigor’s requirements for completeness.":"The records are incomplete"+(owners?" because of gaps in "+owners:"")+".",gaps.flatMap(g=>g.refs));
-  return [first,...(participation?[participation]:[]),completeness];
+  return [readerDecidingFact(e,v),line(readerResultSentence(v),v.headline.refs),
+    line(v.recordsComplete?"The records meet AskRigor’s requirements for completeness.":"The result is not final because of gaps in "+(owners||"the available records")+".",gaps.flatMap(g=>g.refs))];
 }
 export function readerListRow(e: GuidelineEntry,v:ReaderView) {
   return {title:readerTitle(e),maker:e.issuer,advice:v.advice,summary:readerSummary(e,v),result:v.step?"Step "+v.step+": "+SCALE[v.step-1]!.split(" — ")[0]:v.recordResult};

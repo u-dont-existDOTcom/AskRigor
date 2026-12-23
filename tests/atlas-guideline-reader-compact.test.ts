@@ -21,3 +21,17 @@ describe("compact reader: one rules-owned outcome per link", () => {
     }
   });
 });
+
+import { readerSummary } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
+import { guidelineView } from "../apps/research-mcp/src/atlas/guidelines/view.js";
+it("A: every entry states the deciding fact, panel scope, result and gaps in three lines",()=>{
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked), summary=readerSummary(e,v);
+    expect(summary).toHaveLength(3);
+    expect(summary[0]!.text).not.toMatch(/^The result uses/u);
+    if(e.people.length && stepLinks(e,v.step).counted.length) expect(summary[0]!.text).toContain(String(e.people.length));
+    if(v.step) expect(summary[1]!.text).toContain("step "+v.step+" of 5");
+    else expect(summary[1]!.text).toContain(v.recordResult);
+    if(!v.recordsComplete) expect(summary[2]!.text).toContain("not final");
+  }
+});
