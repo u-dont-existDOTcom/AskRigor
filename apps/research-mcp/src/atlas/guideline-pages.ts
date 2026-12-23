@@ -27,7 +27,7 @@ const labels = { topic: "Topic", issuer: "Who published the advice", country: "C
 const NO_STEP = UNKNOWN + ". No step assigned.";
 export const stepTitle = (n: number) => n ? `Step ${n} · ${SCALE[n - 1]!.split(" — ")[0]}` : NO_STEP;
 export function scale(selected?: number) {
-  return html`<ol class="guideline-scale">${SCALE.map((label, i) => html`<li>${label}${selected === i + 1
+  return html`<ol class="guideline-scale">${SCALE.map((label, i) => html`<li>Step ${i + 1}: ${label}${selected === i + 1
     ? html` <strong class="step-${i + 1}">This recommendation’s step</strong>` : ""}</li>`)}</ol>${selected === 0 ? html`<p><strong class="step-0">${NO_STEP}</strong></p>` : ""}`;
 }
 type View = ReturnType<typeof guidelineView>;
@@ -165,6 +165,7 @@ export const GUIDELINE_CSS = `
 .guideline-source-record { border: 1px solid currentColor; padding: .55rem; margin-block: .65rem; }
 .guideline-source-record dt { font-weight: 600; }
 .guideline-source-record dd { margin: 0 0 .4rem; }
+.guideline-scale { list-style: none; padding-inline-start: 0; }
 .guideline-scale strong, .guideline-preview .step-0 { display: inline-block; padding: .05em .45em; color: #111; }
 .step-0 { background: #bbb; } .step-1 { background: #df706c; } .step-2 { background: #ffa650; }
 .step-3 { background: #edd765; } .step-4 { background: #b5d992; } .step-5 { background: #68ae85; }

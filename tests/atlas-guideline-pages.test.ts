@@ -505,10 +505,13 @@ describe("the words and payment lists readers see", () => {
         const steps = [...list.matchAll(/<li>([\s\S]*?)<\/li>/gu)];
         expect(steps).toHaveLength(5);
         SCALE.forEach((label, i) => {
-          expect(steps[i]![1]).toContain(escapeHtml(label));
+          expect(steps[i]![1]).toContain(`Step ${i + 1}: ${escapeHtml(label)}`);
           expect(steps[i]![1]!.includes("This recommendation’s step")).toBe(step === i + 1);
         });
         expect(area.includes('<strong class="step-0">' + escapeHtml(UNKNOWN))).toBe(step === 0);
+      }
+      for (const list of [renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
+        SCALE.forEach((label, i) => expect(list).toContain(`<li>Step ${i + 1}: ${escapeHtml(label)}`));
       }
     }
   });
