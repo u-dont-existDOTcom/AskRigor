@@ -101,10 +101,53 @@ it("E: participation and voting facts are separate from link table rows",()=>{
   for(const e of readGuidelines()){
     const v=guidelineView(e,e.checked), panel=readerPanelFacts(e,v.step);
     if(e.people.length){
-      expect(panel.some(l=>l.text.startsWith("Discussion among"))).toBe(true);
-      expect(panel.some(l=>l.text.startsWith("Decision among"))).toBe(true);
+      expect(panel.some(l=>l.text.startsWith("Discussion ("))).toBe(true);
+      expect(panel.some(l=>l.text.startsWith("Decision ("))).toBe(true);
     }
     if(e.votingRule)expect(panel.filter(l=>l.text===e.votingRule!.text)).toHaveLength(1);
     expect(panel.every(l=>!l.text.includes("member blocks"))).toBe(true);
+  }
+});
+
+import { renderMarkdown } from "../scripts/render-guideline-entries.mts";
+import { readerCheckReason, readerShortGaps } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
+// Actual closed-fold projection of generated preview markup. Source-reference
+// summary labels are deliberately excluded from the reading budget.
+function visibleText(markup:string):string {
+  const before=markup.split('<details><summary>More detail</summary>')[0]!;
+  let depth=0, summary=false, source=false;
+  let text="";
+  for(const part of before.split(/(<[^>]*>)/gu)){
+    if(part.startsWith("<details")){depth++;if(depth===1)source=part.includes('class="guideline-sources"');continue;}
+    if(part==="</details>"){depth--;if(!depth)source=false;continue;}
+    if(part==="<summary>"){summary=depth===1;continue;}
+    if(part==="</summary>"){if(summary&&!source)text+="\n";summary=false;continue;}
+    if(depth&&(!summary||source))continue;
+    if(/^<\/?(?:p|li|h[1-4]|section|tr|td|th|ul|ol)\b/u.test(part))text+="\n";
+    else if(!part.startsWith("<"))text+=part.replaceAll("&amp;","&").replaceAll("&quot;",'"').replaceAll("&#39;","'").replaceAll("&lt;","<").replaceAll("&gt;",">");
+  }
+  return text.split("\n").map(l=>l.replace(/\s+/gu," ").trim()).filter(Boolean).join("\n");
+}
+const wordCount=(s:string)=>(s.match(/[\p{L}\p{N}]+(?:[’'-][\p{L}\p{N}]+)*/gu)??[]).length;
+it("G: mandatory reader content stays visible, with one reason for each check and no long repeated sentence",()=>{
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked), preview=renderMarkdown(e), visible=visibleText(preview);
+    for(const label of ["In short","Why this result","What the records show","What could not be checked","What would change the result","The 12 checks"])expect(visible).toContain(label);
+    expect(visible).toContain(readerSummary(e,v)[1]!.text);
+    for(const g of readerShortGaps(e)){
+      expect(visible).toContain(g.heading);
+      for(const l of g.lines)expect(visible).toContain(l.text);
+    }
+    const meaning=readerMeaning(e,v);
+    for(const l of [...meaning.rules,...meaning.steps])expect(visible).toContain(l.text);
+    for(const g of readerTable(e,v.step))expect(visible).toContain(g.outcome.sentence);
+    for(const [i,c] of v.checks.entries()){
+      expect(visible).toContain(c.statement);
+      expect(readerCheckReason(e,v,i)).toHaveLength(1);
+      expect(visible).toContain(readerCheckReason(e,v,i)[0]!.text);
+    }
+    const sentences=visible.split(/\n+|(?<=[.!?])\s+/gu).map(s=>s.trim()).filter(s=>wordCount(s)>8);
+    const duplicate=sentences.filter((s,i)=>sentences.indexOf(s)!==i);
+    expect(duplicate,e.slug).toEqual([]);
   }
 });

@@ -3,7 +3,7 @@ import { html, page } from "./pages.js";
 import { disputeForm } from "./person-dispute-pages.js";
 import { PERSON_DISPUTE_LINK } from "./person-claims.js";
 import type { GuidelineEntry } from "./guidelines/entry.js";
-import { anonymousText, readerTitle, readerListRow, readerSummary, readerRecommendation, readerChecked, readerDocumentRows, readerDeclarationRead, readerRegisterCoverage, readerFacts, readerPanelFacts, readerTable, readerTally, readerGaps, readerMeaning, readerScaleIntro, readerDefinitions, readerParticipationRule, readerChecks, readerCheckReason, readerLinkReasons, READER_CHECKS_INTRO } from "./guidelines/reader-first.js";
+import { anonymousText, readerTitle, readerListRow, readerSummary, readerRecommendation, readerChecked, readerDocumentRows, readerDeclarationRead, readerRegisterCoverage, readerFacts, readerPanelFacts, readerTable, readerTally, readerGaps, readerShortGaps, readerMeaning, readerScaleIntro, readerDefinitions, readerParticipationRule, readerChecks, readerCheckReason, readerLinkReasons, READER_CHECKS_INTRO } from "./guidelines/reader-first.js";
 import { MARK, MARK_NOTE, MISSING_WORDING } from "./guidelines/derive.js";
 import { aboutCopy, CHECK_RESULT_NOTE, LINK_NOTE, listAboutCopy, listTwelveCopy, REPORTING_YEARS, timingRuleCopy, ownershipRuleCopy, SCALE, SCALE_INTRO, SCALE_TITLE, UNKNOWN, methodNote } from "./guidelines/reader-copy.js";
 import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, datesInWords, EMPTY_SECTION, guidelineView, memberView, registerPaymentGroups, markExplanation, OVERDUE, PAGE_LIST, pathOf, sourceAccess, sourceDepth, sourceLead, votingRuleApplies, TOTALS_NOTE, type Line } from "./guidelines/view.js";
@@ -140,27 +140,23 @@ const visibleItem = (e: GuidelineEntry, l: Line) => item(e,{...l,text:anonymousT
 function visibleFacts(e: GuidelineEntry, v: View) {
   const table=readerTable(e,v.step), tally=readerTally(e);
   return html`<ul>${tally.lines.map(l=>visibleItem(e,l))}</ul><p>${REPORTING_YEARS.replace("the guideline maker",e.issuer)}</p><p>${v.reportingPeriod.text}${guidelineSources(e,v.reportingPeriod.refs)}</p>
-${table.length?html`<table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Related-product companies and other records</th><th scope="col">Outcome</th></tr></thead><tbody>${table.map(r=>html`<tr id="link-${r.letter}"><th scope="row">${r.letter}</th><td>${r.members}</td><td>${r.kind}</td><td>${r.source}; ${r.timing}</td><td>${anonymousText(e,r.companyText)}</td><td>${r.outcome.sentence}${guidelineSources(e,r.refs)}</td></tr>`)}</tbody></table><p>A member can appear in more than one row. The tally counts each member once.</p>`:html`<p>No recorded member links to group.</p>`}
+${table.length?html`<table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Related-product companies; other named records (count)</th><th scope="col">Outcome</th></tr></thead><tbody>${table.map(r=>html`<tr id="link-${r.letter}"><th scope="row">${r.letter}</th><td>${r.members}</td><td>${r.kind}</td><td>${r.source}; ${r.timing}</td><td>${anonymousText(e,r.companyText)}</td><td>${r.outcome.sentence}${guidelineSources(e,r.refs)}</td></tr>`)}</tbody></table><p>A member can appear in more than one row. The tally counts each member once.</p>`:html`<p>No recorded member links to group.</p>`}
 `;
 }
 export function readerFirstSections(e: GuidelineEntry, v: View) {
-  const meaning = readerMeaning(e,v);
-  const checked = readerChecks(v);
+  const meaning=readerMeaning(e,v);
+  const paragraph=(l:Line)=>html`<p>${anonymousText(e,l.text)}${guidelineSources(e,l.refs)}</p>`;
   return [
-    { title: "In short", body: html`${readerSummary(e,v).map(l=>html`<p>${anonymousText(e,l.text)}${guidelineSources(e,l.refs)}</p>`)}` },
-    { title: "What the guideline says", body: html`${readerRecommendation(e,v).map(l=>html`<p>${anonymousText(e,l.text)}${guidelineSources(e,l.refs)}</p>`)}` },
-    { title: "What AskRigor checked", body: html`<p>Checked ${datesInWords(e.checked)}.</p><p>${readerDeclarationRead(e).text}</p><ul>${readerChecked(e).map(l=>visibleItem(e,l))}</ul><details><summary>Documents read and why (${readerDocumentRows(e).length})</summary><ul>${readerDocumentRows(e).map(l=>visibleItem(e,l))}${readerRegisterCoverage(e).map(l=>visibleItem(e,l))}</ul></details>` },
-    { title: "What the records show", body: visibleFacts(e,v) },
-    { title: "Panel discussion, decision and funding", body: html`<ul>${readerPanelFacts(e,v.step).map(l=>visibleItem(e,l))}</ul>` },
-    { title: "What could not be checked", body: html`${readerGaps(e).map(g=>html`<h3>${g.heading}</h3><ul>${g.lines.map(l=>visibleItem(e,l))}</ul>`)}` },
-    { title: "What this means", body: html`${meaning.statusLines.map(t=>html`<p>${t}</p>`)}
-<p>${meaning.why.text}${guidelineSources(e,meaning.why.refs)}</p>${meaning.basis?html`<p>${meaning.basis.text}${guidelineSources(e,meaning.basis.refs)}</p>`:""}
-${meaning.rules.map(l=>html`<p>${l.text}${guidelineSources(e,l.refs)}</p>`)}
-<ul>${meaning.steps.map(l=>visibleItem(e,l))}${meaning.assumptions.filter(l=>l.text.startsWith("Without those links")).map(l=>visibleItem(e,l))}</ul><p>${readerScaleIntro}</p>${scale(v.step||undefined)}
-<details><summary>How the step is worked out</summary>${readerDefinitions.map(t=>html`<p>${t}</p>`)}<p>${v.reportingPeriod.text}</p>${guidelineSources(e,v.reportingPeriod.refs)}
-${readerParticipationRule(e,v).map(l=>html`<p>${l.text}${guidelineSources(e,l.refs)}</p>`)}
-${meaning.assumptions.some(l=>!l.text.startsWith("Without those links"))?html`<p>Assumptions for this step</p><ul>${meaning.assumptions.filter(l=>!l.text.startsWith("Without those links")).map(l=>visibleItem(e,l))}</ul>`:""}</details><p>${LINK_NOTE}</p>${mark(v)}` },
-    { title: "The 12 checks", body: html`<p>${READER_CHECKS_INTRO(e)}</p>${checked.map(g=>html`<h3>${g.label} (${g.checks.length})</h3>${g.outcome==="True"?html`<p>${g.checks.map(c=>c.statement).join(" · ")}</p>`:html`<ul>${g.checks.map(c=>html`${html`<li><strong>${c.statement}</strong><ul>${readerCheckReason(e,v,v.checks.indexOf(c)).map(l=>visibleItem(e,l))}</ul></li>`}${c===v.checks[0]&&v.checkAssumptionLines.length?html`<p>Assumptions for the first check</p><ul>${v.listCheckAssumptionLines.map(l=>visibleItem(e,l))}</ul>`:""}`)}</ul>`}`)}` },
+    { title:"In short", body:html`${readerSummary(e,v).map(paragraph)}` },
+    { title:"Why this result", body:html`${paragraph(meaning.why)}${meaning.basis?paragraph(meaning.basis):""}
+${meaning.rules.map(paragraph)}${meaning.assumptions.filter(l=>l.text.startsWith("Without those links")).map(paragraph)}<p>${LINK_NOTE}</p>` },
+    { title:"What the guideline says", body:html`${readerRecommendation(e,v).map(paragraph)}` },
+    { title:"What AskRigor checked", body:html`<p>Checked ${datesInWords(e.checked)}.</p>${paragraph(readerDeclarationRead(e))}<ul>${readerChecked(e).map(l=>visibleItem(e,l))}</ul><details><summary>Documents read and why (${readerDocumentRows(e).length})</summary><ul>${readerDocumentRows(e).map(l=>visibleItem(e,l))}${readerRegisterCoverage(e).map(l=>visibleItem(e,l))}</ul></details>` },
+    { title:"What the records show", body:visibleFacts(e,v) },
+    { title:"Panel discussion and decision", body:html`<ul>${readerPanelFacts(e,v.step).map(l=>visibleItem(e,l))}</ul>` },
+    { title:"What could not be checked", body:html`${readerShortGaps(e).map(g=>html`<h3>${g.heading}</h3><p>${g.lines.map((l,i)=>html`${i?"; ":""}${anonymousText(e,l.text)}${guidelineSources(e,l.refs)}`)}</p>`)}` },
+    { title:"What would change the result", body:html`<ul>${meaning.steps.map(l=>visibleItem(e,l))}</ul><details><summary>How the step is worked out</summary><p>${readerScaleIntro}</p>${scale(v.step||undefined)}${readerDefinitions.map(t=>html`<p>${t}</p>`)}</details>` },
+    { title:"The 12 checks", body:html`<p>${READER_CHECKS_INTRO(e)}</p><ol class="guideline-checks">${v.checks.map((c,i)=>html`<li><strong>${c.outcome=== "Can't tell from the records checked"?"Can't tell":c.outcome}</strong> — ${c.statement} ${readerCheckReason(e,v,i).map(l=>html`${anonymousText(e,l.text)}${guidelineSources(e,l.refs)}`)}</li>`)}</ol>${mark(v)}` },
   ];
 }
 export function moreDetail(e: GuidelineEntry,v: View) {

@@ -94,31 +94,31 @@ export function isEarlierStance(t: Tie) {
 // The classifier owns both the level and the reason. Reader copy never reinterprets
 // a missing field independently of the branch that actually classified the link.
 const LINK_REASONS = {
-  afterDecision: ["none", "Not counted: the link is after the decision."],
+  afterDecision: ["none", "Not counted: after the decision."],
   earlier: ["none", "Earlier position, shown separately; not a step-setting link."],
   researchExcluded: ["none", "Not counted under the alternative rule excluding related research roles."],
-  outsideYears: ["none", "Not counted: the link is outside the reporting years."],
-  notHealth: ["none", "Not counted: the record identifies no health-company link under this rule."],
-  dateOutside: ["unknown", "Not placed: an outside record must establish overlap with the reporting years; that overlap is missing."],
-  dateDeclared: ["unknown", "Not placed: whether the reported link falls in the reporting years is not established."],
+  outsideYears: ["none", "Not counted: outside the reporting years."],
+  notHealth: ["none", "Not counted: payer is not a health company."],
+  dateOutside: ["unknown", "Not placed: outside-record overlap with reporting years missing."],
+  dateDeclared: ["unknown", "Not placed: reporting-year overlap not established."],
   dateForm: ["unknown", "Not placed: the payment is dated, but the member’s form date is missing, so overlap with the reporting years is not established."],
-  healthUnknown: ["unknown", "Not placed: whether the payer is a health company is not established."],
-  noStake: ["indirect", "Indirect link: a health-company role known to carry no personal stake."],
-  otherHealthField: ["indirect", "Indirect link: a company role in a different health field."],
-  ownershipRelated: ["direct", "Direct link: a company founding or ownership role related to the advice."],
+  healthUnknown: ["unknown", "Not placed: payer’s health-company status not established."],
+  noStake: ["indirect", "Indirect: health-company role without a personal stake."],
+  otherHealthField: ["indirect", "Indirect: company role in another health field."],
+  ownershipRelated: ["direct", "Direct: related company founding or ownership role."],
   ownershipVague: ["direct", "Direct link under the overlap rule: the recorded health-company role is too vague to rule out overlap with the advice; a personal stake is not established."],
   ownershipUnknown: ["unknown", "Not placed: whether the company’s business overlaps the advice is missing."],
-  studyEvidence: ["direct", "Direct link: a role running or funding a study used as evidence."],
-  studyUnknown: ["unknown", "Not placed: whether the study was used as evidence is not established."],
-  studyOther: ["none", "Not counted: the study was not used as evidence."],
-  personalRelated: ["direct", "Direct link: personal payment from a health company selling a product related to the advice."],
-  personalOther: ["indirect", "Indirect link: a personal payment from a health company about a different subject."],
-  workplace: ["indirect", "Indirect link: health-company support to the member’s workplace, not a personal payment."],
-  productUnknown: ["unknown", "Not placed: whether the payer sells a product related to the advice is not established."],
-  personalUnknown: ["unknown", "Not placed: whether the member was paid personally is not established."],
-  otherSubject: ["none", "Not counted: the recorded work concerns another subject."],
-  roleRelated: ["indirect", "Indirect link: a recorded role or relationship related to the advice in the reporting years."],
-  roleUnknown: ["unknown", "Not placed: whether the recorded role relates to the advice is not established."],
+  studyEvidence: ["direct", "Direct: role running or funding evidence study."],
+  studyUnknown: ["unknown", "Not placed: study’s use as evidence not established."],
+  studyOther: ["none", "Not counted: study not used as evidence."],
+  personalRelated: ["direct", "Direct: related-product health-company payment."],
+  personalOther: ["indirect", "Indirect: health-company payment, different subject."],
+  workplace: ["indirect", "Indirect: workplace support, not personal payment."],
+  productUnknown: ["unknown", "Not placed: payer’s related-product status not established."],
+  personalUnknown: ["unknown", "Not placed: whether personal payment occurred not established."],
+  otherSubject: ["none", "Not counted: work concerns another subject."],
+  roleRelated: ["indirect", "Indirect: in-period related role."],
+  roleUnknown: ["unknown", "Not placed: role’s connection to advice not established."],
 } as const;
 type LinkReason = keyof typeof LINK_REASONS;
 function linkReason(t: Tie, scenario: Scenario = "record"): LinkReason {
@@ -168,12 +168,12 @@ export function linkOutcome(e: GuidelineEntry, p: Member, t: Tie, step: number) 
   const timing = assumedDate ? "declared-undated" : t.provenance === "guideline declaration" ? "declared" : "outside-record";
   const use = selected ? "used" : level === "unknown" ? "not-placed" : level === "none" ? "not-counted"
     : !step ? "no-step" : !participated(p) && !p.chair ? "not-participating" : "other-link";
-  const suffix = selected ? " Used for this step." : use === "no-step" ? " No step is established." :
-    use === "not-participating" ? " Not used for this step because participation is not established or the member stayed out." :
-    use === "other-link" ? " Not used for this step; another link determines it." : "";
-  const dateSentence = assumedDate ? " The undated reported link counts in the reporting years under AskRigor’s rule." : "";
+  const suffix = selected ? "; sets step" : use === "no-step" ? "; no step established" :
+    use === "not-participating" ? "; not used: participation absent or unestablished" :
+    use === "other-link" ? "; another link controls" : "";
+  const dateSentence = assumedDate ? "; undated declaration treated as in-period" : "";
   return {code:[reason,use,timing].join(":"),level,selected,reason,timing,assumedDate,assumedOverlap:countedByVagueness(t),
-    money:money(t),sentence:base+dateSentence+suffix};
+    money:money(t),sentence:base.slice(0,-1)+dateSentence+suffix+"."};
 }
 
 function panelAnswer(facts: Fact[], complete: boolean) {
