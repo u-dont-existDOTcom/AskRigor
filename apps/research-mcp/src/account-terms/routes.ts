@@ -145,7 +145,7 @@ export function createAccountTermsRoutes(options: AccountTermsOptions): AccountT
     // Accept for an earlier notice: shown again with the current one, the token still unused.
     if (result.kind === "show_again") {
       return write(response, 200, noticePage({ token: token!, state: visit.state, noticeVersion: RESEARCH_USE_NOTICE_VERSION,
-        changed: true }));
+        changed: true, learningOff: result.learningOff }));
     }
     if (result.kind === "answered_otherwise") return write(response, 409, answeredPage());
     await goBack(response, visit, result.answer, secret, result.checkboxChoiceNotSaved);

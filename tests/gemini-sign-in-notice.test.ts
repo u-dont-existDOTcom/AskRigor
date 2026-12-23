@@ -344,6 +344,27 @@ describe("Gemini's sign-in: AskRigor's free-use notice before Allow (owner answe
       noticeAcceptedBy: "PERSON_SIGN_IN_PAGE", status: "ACTIVE", mode: "FREE_CONTRIBUTOR" });
   });
 
+  it("keeps the explicit learning opt-out when an earlier notice is shown again", async () => {
+    const { store, answers, browser, service } = await start();
+    await service.acceptFreeContributor(PERSON, AGREEMENT);
+    const key = service.accountKeyForSubject(PERSON);
+    expect(await service.setConversationLearning(key, false)).toBe(true);
+    await store.saveAccount(accountOf(service, PERSON, { noticeVersion: V5 as never }));
+    const snapshot = store.allAccounts();
+    const notice = await begin(browser);
+    expect(notice.html).toContain("Learning from your follow-up questions stays off.");
+    const again = await answer(browser, notice.html, "accept", {
+      notice_version: V5, learning_offer: "v2", conversation_learning: "true",
+    });
+    expect(again.html).toContain('class="changed"');
+    expect(again.html).toContain("Learning from your follow-up questions stays off.");
+    expect(again.html).not.toContain('name="conversation_learning"');
+    expect(store.allAccounts()).toEqual(snapshot);
+    expect(answers.size).toBe(0);
+    expect(isConsentPage((await answer(browser, again.html, "accept")).html)).toBe(true);
+    await expect(service.conversationLearningEnabled(key)).resolves.toBe(false);
+  });
+
   it("records a yes only for the notice shown: an Accept for another version shows the current one again, its token unused", async () => {
     const { store, answers, browser } = await start();
     const notice = await begin(browser);

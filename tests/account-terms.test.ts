@@ -483,7 +483,7 @@ describe("AskRigor's terms page at sign-in (owner answer 419a)", () => {
     });
 
   it("keeps a prior opt-out through a later notice, even if a checked form for it comes back", async () => {
-    const { base, store, service } = await start();
+    const { base, store, service, answers } = await start();
     await service.acceptFreeContributor(PERSON, AGREEMENT);
     const key = service.accountKeyForSubject(PERSON);
     expect(await service.setConversationLearning(key, false)).toBe(true);
@@ -492,6 +492,14 @@ describe("AskRigor's terms page at sign-in (owner answer 419a)", () => {
     const notice = await visit(base, { session_token: token, state: STATE });
     expect(notice.body).toContain("Learning from your follow-up questions stays off.");
     expect(notice.body).not.toContain('name="conversation_learning"');
+    const snapshot = store.allAccounts();
+    const again = await post(base, { session_token: token, state: STATE, notice_version: V5,
+      decision: "accept", learning_offer: "v2", conversation_learning: "true" });
+    expect(again.body).toContain('class="changed"');
+    expect(again.body).toContain("Learning from your follow-up questions stays off.");
+    expect(again.body).not.toContain('name="conversation_learning"');
+    expect(store.allAccounts()).toEqual(snapshot);
+    expect(answers.size).toBe(0);
     const page = await post(base, { session_token: token, state: STATE, notice_version: RESEARCH_USE_NOTICE_VERSION,
       decision: "accept", learning_offer: "v2", conversation_learning: "true" });
     expect((await answerOf(page.body)).payload).toMatchObject({ accepted: true });

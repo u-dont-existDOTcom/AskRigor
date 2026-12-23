@@ -92,7 +92,7 @@ export async function recordedNoticeAnswer(access: AccountTermsAccess, subject: 
 
 export type NoticeDecisionResult =
   /** Accept for a notice version other than the current one: nothing recorded and the token unused; show the current one. */
-  | { kind: "show_again" }
+  | { kind: "show_again"; learningOff: boolean }
   /** The token was used for the other answer: nothing changes, and the step does not go on from here. */
   | { kind: "answered_otherwise" }
   /** The step's answer: accepted (and what is recorded), declined, or not recorded with a reason. */
@@ -118,7 +118,16 @@ export async function decideNotice(input: {
   const { subject, decision, access } = input;
   // A yes counts only for the notice the person was shown, as accept_free_contributor refuses an earlier version's: the
   // page is shown again with the current notice, and the token stays unused.
-  if (decision === "accept" && input.noticeVersionShown !== RESEARCH_USE_NOTICE_VERSION) return { kind: "show_again" };
+  if (decision === "accept" && input.noticeVersionShown !== RESEARCH_USE_NOTICE_VERSION) {
+    // Read the latest choice without consuming the form token. A store outage still shows the current
+    // notice unchecked, never preselected; do not claim an explicit opt-out unless we read one.
+    let learningOff = false;
+    try {
+      const { account } = await access.readSignInNotice(subject);
+      learningOff = account?.conversationLearning === false;
+    } catch { /* The stale form records nothing. */ }
+    return { kind: "show_again", learningOff };
+  }
   let claim: TermsPageClaim;
   try {
     claim = await input.answers.claim(input.tokenSha256, decision, input.usableUntil, input.now);

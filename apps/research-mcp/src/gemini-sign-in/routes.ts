@@ -237,7 +237,7 @@ export function createGeminiSignInRoutes(
     });
     if (result.kind === "show_again") {
       show(response, 200, noticeStepPage({ uid, formToken: token, noticeVersion: RESEARCH_USE_NOTICE_VERSION,
-        changed: true }));
+        changed: true, learningOff: result.learningOff }));
       note("notice", "shown_again");
       return;
     }
