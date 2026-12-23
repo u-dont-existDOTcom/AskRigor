@@ -294,10 +294,11 @@ export function readerRowCompanies(e:GuidelineEntry,rows:LinkRow[]) {
   const names=new Map<string,{name:string;status:Status}>();
   let unnamed=0,additional=false;
   for(const {t} of rows){
-    const raw=t.namedCompanies??t.companyProductChecks?.map(c=>c.company)??[t.payer];
-    if(t.payer.includes("among others"))additional=true;
+    const record=t.readerPayers;
+    if(!record)continue;
+    const raw=record.names;
+    if(record.moreUnnamed){if(raw.length)additional=true;else unnamed++;}
     for(const n of raw){
-      if(/(?:not (?:named|stated|classified|identified)|unnamed|no (?:company specified|payer identified)|listed in evidence review|institutions organizing|IMPACT study|university spinoff)/iu.test(n)){unnamed++;continue}
       const name=readerPayerName(e,n),key=readerPayerKey(name);
       const check=t.companyProductChecks?.find(c=>c.company===n)?.status;
       const related=t.relatedProductCompanies?.includes(n)||check==="yes"||
@@ -395,7 +396,7 @@ export function readerFacts(e: GuidelineEntry): ReaderFact[] {
     const fields=[
       line("Record: "+basisLabel(e,p,t)+".",t.refs),
       line("Recorded relationship: "+sentence(anonymousText(e,t.companyProductChecks?.length?t.purpose:t.readerDescription??t.purpose)),t.refs),
-      ...(t.kind==="personal"&&t.inField==="yes"&&(t.industryPayer??"yes")==="yes"?[line(t.payer.includes(",")||t.payer.includes(" and ")?"At least one listed payer is a company that sells a product this advice is about.":"The payment comes from a company that sells a product this advice is about.",t.refs)]:[]),
+      ...(t.kind==="personal"&&t.inField==="yes"&&(t.industryPayer??"yes")==="yes"?[line((t.readerPayers?.names.length??0)>1||t.readerPayers?.moreUnnamed===true?"At least one listed payer is a company that sells a product this advice is about.":"The payment comes from a company that sells a product this advice is about.",t.refs)]:[]),
       ...(t.companyProductChecks??[]).map(c=>line("Product check: "+sentence(c.company+": "+c.text),c.refs)),
       line("Timing: "+sentence(t.kind==="employer"?t.dates.replace("dates of payments absent","dates of funding absent"):t.dates),t.refs),
       line(readerUse(e,p,t,step,setting),t.refs),

@@ -510,6 +510,7 @@
       "ties": [
         {
           "kind": "personal",
+          "readerPayers": {"names": [], "moreUnnamed": true},
           "payer": "Payer not named in this summary",
           "purpose": "Conference speaking honorarium",
           "dates": "Declaration summarized in the 2025 edition; transaction date absent",
@@ -662,6 +663,7 @@
       "ties": [
         {
           "kind": "personal",
+          "readerPayers": {"names": [], "moreUnnamed": true},
           "payer": "Payer not named in this summary",
           "purpose": "Consulting honoraria and conference travel",
           "dates": "Declaration summarized in the 2025 edition; transaction date absent",
@@ -716,6 +718,7 @@
       "ties": [
         {
           "kind": "study",
+          "readerPayers": {"names": ["National Institute for Health and Care Research"], "moreUnnamed": false},
           "payer": "National Institute for Health and Care Research",
           "purpose": "Chief investigator of the TAPS2 exchange-transfusion feasibility trial weighed by WHO.",
           "dates": "Trial published in 2024",

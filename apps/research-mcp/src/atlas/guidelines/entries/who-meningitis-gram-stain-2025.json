@@ -766,6 +766,7 @@
       "ties": [
         {
           "kind": "other",
+          "readerPayers": {"names": ["Community Care Network of Kansas"], "moreUnnamed": false},
           "payer": "Community Care Network of Kansas",
           "purpose": "Training talk on immunization for a nonprofit.",
           "dates": "June 2022",
@@ -942,6 +943,7 @@
       "ties": [
         {
           "kind": "personal",
+          "readerPayers": {"names": ["Siemens"], "moreUnnamed": false},
           "payer": "Siemens",
           "purpose": "Diagnostics advisory work; whether products intersected specifically with Gram stain was not established.",
           "dates": "2018 and 2019; months absent",
@@ -967,6 +969,7 @@
         },
         {
           "kind": "employer",
+          "readerPayers": {"names": ["Innova", "CSL Seqirus", "Aviva", "DAM Health"], "moreUnnamed": false},
           "payer": "Innova, CSL Seqirus, Aviva and DAM Health",
           "purpose": "Funding to The Pandemic Institute, of which the member was unpaid director.",
           "dates": "Director since September 2021; dates of payments absent",
@@ -991,6 +994,7 @@
         },
         {
           "kind": "personal",
+          "readerPayers": {"names": ["GSK"], "moreUnnamed": false},
           "payer": "GSK",
           "purpose": "Ebola vaccine programme advice.",
           "dates": "2015",

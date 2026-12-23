@@ -64,6 +64,10 @@ const interest = z.object({
   readerDescription: text.optional(), readerKind: text.optional(),
   relatedProductCompanies: z.array(text).optional(),
   namedCompanies: z.array(text).optional(),
+  // A researcher identifies actual organization names and whether the record leaves additional payers unnamed.
+  readerPayers: z.object({names:z.array(text), moreUnnamed:z.boolean()}).superRefine((v,ctx)=>{
+    if(new Set(v.names).size!==v.names.length)ctx.addIssue({code:"custom",message:"Duplicate reader payer name"});
+  }).optional(),
   companyProductChecks: z.array(z.object({company:text,status:answer,text,refs:cited})).optional(),
   // Verbatim form language is source-bound, separate from the editorial description.
   declarationQuote: z.object({ text, refs: cited }).optional(), countingNote: note.optional(), dates: text, inField: answer, inPeriod: answer, inThreeYears: answer,
@@ -195,6 +199,7 @@ export const guidelineSchema = z.object({
       }
     }
     for (const tie of p.ties) {
+      if(entry.readerContext&&!tie.readerPayers)problem("Reader link needs explicit organizations and unnamed-payer flag");
       verify(tie.refs, true, true);
       if (tie.declarationQuote) {
         verify(tie.declarationQuote.refs, true, true);

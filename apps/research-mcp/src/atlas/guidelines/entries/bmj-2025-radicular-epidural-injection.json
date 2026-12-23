@@ -562,6 +562,7 @@
       "ties": [
         {
           "kind": "employer",
+          "readerPayers": {"names": ["PIPRA AG", "CADTH"], "moreUnnamed": false},
           "payer": "PIPRA AG and CADTH",
           "purpose": "The disclosure identifies institutional contract research and specifically describes PIPRA’s postoperative delirium model.",
           "dates": "Reported in 2025 edition; dates absent.",
@@ -625,6 +626,7 @@
       "ties": [
         {
           "kind": "employer",
+          "readerPayers": {"names": ["Pfizer Global Medical Grants"], "moreUnnamed": false},
           "payer": "Pfizer Global Medical Grants",
           "purpose": "Unrestricted support for basic research, attributed to the institution. The form reports no personal payment and describes the research as unrelated to the article.",
           "dates": "Reported in 2025 edition; payment dates not supplied.",
@@ -659,6 +661,7 @@
       "ties": [
         {
           "kind": "other",
+          "readerPayers": {"names": ["AHRQ"], "moreUnnamed": false},
           "payer": "AHRQ funded the trial",
           "purpose": "Reported coauthor of a trial of epidural steroid injections for spinal stenosis. Leadership and operational responsibility for the trial could not be confirmed.",
           "dates": "Trial report 3 July 2014.",
@@ -728,6 +731,7 @@
       "ties": [
         {
           "kind": "position",
+          "readerPayers": {"names": [], "moreUnnamed": true},
           "payer": "No payer identified for the cited article",
           "purpose": "The disclosure lists a 2010 article about indications and risks of lumbar epidural steroid injections under previously published opinions. Its population alignment with this exact recommendation was not verified.",
           "dates": "2010",
@@ -748,6 +752,7 @@
         },
         {
           "kind": "personal",
+          "readerPayers": {"names": ["MML US, Inc."], "moreUnnamed": false},
           "payer": "MML US, Inc.",
           "purpose": "CMS Open Payments (the US government register of payments from health companies) lists two food-and-beverage transfers for ReActiv8 ($113.77 and $177.46). The register names the rehabilitation specialty and Aurora. Its pain-management category alone does not establish relevance to this radicular intervention.",
           "dates": "19 April and 13 October 2022",
@@ -819,6 +824,7 @@
       "ties": [
         {
           "kind": "personal",
+          "readerPayers": {"names": ["Grünenthal"], "moreUnnamed": false},
           "payer": "Grünenthal",
           "purpose": "Conference travel, hotel costs and registration. The declaration reports sponsorship and describes the patch as unrelated to the article.",
           "dates": "Reported in 2025 edition; dates absent.",
@@ -1119,8 +1125,6 @@
     "BMJ": "medical journal",
     "MAGIC": "nonprofit research programme"
   },
-  "readerNonCompanyPayers": [
-    "AHRQ funded the trial"
-  ],
+  "readerNonCompanyPayers": ["AHRQ", "CADTH"],
   "unreadForms": "not obtained"
 }

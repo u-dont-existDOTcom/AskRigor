@@ -533,6 +533,7 @@
       "ties": [
         {
           "kind": "other",
+          "readerPayers": {"names": ["Research Council of Norway"], "moreUnnamed": true},
           "payer": "Research Council of Norway and other funders identified by NordICC",
           "purpose": "Principal investigator of the NordICC screening trial. It supplied baseline effects for the model used in this recommendation; it did not randomise CADe versus no CADe.",
           "dates": "Trial report 2022; evidence considered December 2024.",
@@ -625,6 +626,7 @@
       "ties": [
         {
           "kind": "personal",
+          "readerPayers": {"names": ["Medtronic", "Olympus", "Cosmo IMD", "Odin Vision"], "moreUnnamed": false},
           "payer": "Medtronic, Olympus, Cosmo IMD and Odin Vision",
           "relatedProductCompanies": [
             "Medtronic"
@@ -753,6 +755,7 @@
       "ties": [
         {
           "kind": "personal",
+          "readerPayers": {"names": ["Fujifilm", "Pentax", "Medtronic", "Norgine"], "moreUnnamed": true},
           "payer": "Fujifilm, Pentax, Medtronic and Norgine, among others",
           "relatedProductCompanies": [
             "Medtronic"
@@ -792,6 +795,7 @@
         },
         {
           "kind": "ownership",
+          "readerPayers": {"names": [], "moreUnnamed": true},
           "payer": "University spinoff concerning AI in endoscopy",
           "purpose": "The member reports involvement in setting up a university spinoff concerning AI in endoscopy. The disclosure does not specify an ownership stake, payment or link to the particular computer-assisted detection products or studies used for this advice.",
           "readerKind": "university company set-up in endoscopy AI (personal stake unknown)",
@@ -1035,6 +1039,7 @@
       "ties": [
         {
           "kind": "personal",
+          "readerPayers": {"names": ["Olympus", "Mayoli"], "moreUnnamed": false},
           "payer": "Olympus and Mayoli",
           "purpose": "Speaking fees; the same statement identifies consulting through the member’s hospital as a separate relationship.",
           "dates": "Reported 2025; dates absent.",
@@ -1080,6 +1085,7 @@
         },
         {
           "kind": "other",
+          "readerPayers": {"names": ["Olympus", "Fujifilm"], "moreUnnamed": false},
           "payer": "Olympus and Fujifilm",
           "purpose": "Consulting through the member’s hospital and material supplied by Fujifilm. Who received any consulting payment was not specified.",
           "dates": "Reported 2025; dates absent.",
@@ -1310,6 +1316,7 @@
       "ties": [
         {
           "kind": "other",
+          "readerPayers": {"names": ["Olympus", "Pentax", "Medtronic", "Motus GI", "ERGO GI", "ERBE"], "moreUnnamed": false},
           "payer": "Olympus, Pentax, Medtronic, Motus GI, ERGO GI and ERBE",
           "purpose": "Collaboration disclosed without a description of personal payment.",
           "dates": "Reported 2025; dates absent.",
@@ -1660,8 +1667,6 @@
     "CADe": "computer-aided detection",
     "AI": "artificial intelligence"
   },
-  "readerNonCompanyPayers": [
-    "Research Council of Norway and other funders identified by NordICC"
-  ],
+  "readerNonCompanyPayers": ["Research Council of Norway"],
   "unreadForms": "not obtained"
 }

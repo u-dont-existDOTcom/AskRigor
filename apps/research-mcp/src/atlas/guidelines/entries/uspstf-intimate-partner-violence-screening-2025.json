@@ -461,6 +461,7 @@
       "ties": [
         {
           "kind": "personal",
+          "readerPayers": {"names": ["Abbott Laboratories"], "moreUnnamed": false},
           "payer": "Abbott Laboratories",
           "purpose": "CMS reports food and beverage, $92.60 for FREESTYLE LIBRE 3. The listed product is a glucose sensor, outside this screening question.",
           "dates": "11/08/2024",
@@ -567,6 +568,7 @@
       "ties": [
         {
           "kind": "other",
+          "readerPayers": {"names": ["US National Institute on Aging"], "moreUnnamed": false},
           "payer": "US National Institute on Aging",
           "purpose": "Public research grants reported outside the submitted work.",
           "dates": "At publication; the declaration does not give a payment date.",
@@ -621,6 +623,7 @@
       "ties": [
         {
           "kind": "personal",
+          "readerPayers": {"names": ["Janssen Pharmaceuticals, Inc"], "moreUnnamed": false},
           "payer": "Janssen Pharmaceuticals, Inc",
           "purpose": "CMS reports food and beverage, $18.10 for XARELTO. The listed product is an anticoagulant, outside this screening question.",
           "dates": "01/16/2024",

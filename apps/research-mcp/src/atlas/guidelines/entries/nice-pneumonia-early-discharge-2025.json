@@ -550,6 +550,7 @@
       "ties": [
         {
           "kind": "personal",
+          "readerPayers": {"names": ["Fresenius-Kabi Ltd"], "moreUnnamed": false},
           "payer": "Fresenius-Kabi Ltd",
           "purpose": "£62.50 contracted-services expenses; no service fee. The register gives a calendar year and does not establish payment before September publication.",
           "dates": "2025; no day reported.",
@@ -650,6 +651,7 @@
       "ties": [
         {
           "kind": "employer",
+          "readerPayers": {"names": ["Pfizer"], "moreUnnamed": false},
           "payer": "Pfizer",
           "purpose": "University of Bristol research contract on vaccine-preventable lower respiratory illness. The record says Hay received no personal payments.",
           "dates": "January 2022; declared September 2022.",
@@ -687,6 +689,7 @@
         {
           "kind": "ownership",
           "provenance": "guideline declaration",
+          "readerPayers": {"names": [], "moreUnnamed": true},
           "payer": "Unnamed consultancy specialising in commercialisation and marketing of innovative medical devices",
           "purpose": "NICE’s pneumonia register declares ownership of a consultancy specialising in commercialisation and marketing of innovative medical devices. It reports no work for respiratory-related products or companies since formation, and no payments or benefits in kind.",
           "dates": "Interest arose November 2019; register reviewed November 2022.",
@@ -857,6 +860,7 @@
       "ties": [
         {
           "kind": "personal",
+          "readerPayers": {"names": ["Syner-med"], "moreUnnamed": false},
           "payer": "Syner-med",
           "purpose": "£310 contracted-services fees plus travel and service expenses; the register does not identify the service or a home-care product.",
           "dates": "2023; no day reported.",
@@ -943,6 +947,7 @@
       "ties": [
         {
           "kind": "study",
+          "readerPayers": {"names": [], "moreUnnamed": true},
           "payer": "Study sponsors listed in evidence review B",
           "purpose": "Contributed substantially to the early-discharge trial’s initial study concept and data acquisition. NICE included the study and excluded the member from drafting these recommendations.",
           "dates": "Study published 2014; declared January 2024.",

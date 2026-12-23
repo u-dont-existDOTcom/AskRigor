@@ -602,6 +602,7 @@
       "ties": [
         {
           "kind": "study",
+          "readerPayers": {"names": ["National Institute for Health Research Health Technology Assessment programme"], "moreUnnamed": false},
           "payer": "National Institute for Health Research Health Technology Assessment programme",
           "purpose": "Led development of the electronic falls prediction model evaluated by this recommendation.",
           "dates": "Work began 1 October 2019; paper in 2024.",

@@ -672,3 +672,27 @@ it("round 4 item 13: each disputed gap fact is stored once with all relevant che
   expect(gap.refs.sort()).toEqual(omitted.flatMap(t=>t.refs).sort());
   expect(gap.short).toContain("two fee links");
 });
+
+it("round 4 item 14: company names and unnamed payers come exclusively from explicit link fields",()=>{
+  for(const e of readGuidelines())for(const p of e.people)for(const t of p.ties){
+    expect(t.readerPayers).toBeDefined();
+    const before=readerRowCompanies(e,[{p,t}]);
+    const after=readerRowCompanies(e,[{p,t:{...t,payer:"Unrelated placeholder not named among others"}}]);
+    expect(after).toEqual(before);
+    const names=[...before.related,...before.unrelated,...before.unknown,...before.nonCompany,...before.nonHealth].map(readerPayerKey);
+    expect(new Set(names)).toEqual(new Set(t.readerPayers!.names.map(n=>readerPayerKey(readerPayerName(e,n)))));
+    expect(before.unnamed).toBe(t.readerPayers!.moreUnnamed&&!t.readerPayers!.names.length?1:0);
+    expect(before.additional).toBe(t.readerPayers!.moreUnnamed&&!!t.readerPayers!.names.length);
+  }
+});
+
+import { guidelineSchema } from "../apps/research-mcp/src/atlas/guidelines/entry.js";
+it("round 4 item 14: schema rejects missing or malformed payer judgments in reader entries",()=>{
+  const e=readGuidelines().find(e=>e.people.some(p=>p.ties.length))!;
+  for(const invalid of [undefined,{names:["one","one"],moreUnnamed:false},{names:["one"],moreUnnamed:"unknown"}]){
+    const copy=structuredClone(e);
+    const p=copy.people.find(p=>p.ties.length)!;
+    (p.ties[0] as {readerPayers:unknown}).readerPayers=invalid;
+    expect(guidelineSchema.safeParse(copy).success).toBe(false);
+  }
+});
