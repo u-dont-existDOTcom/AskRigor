@@ -154,7 +154,11 @@ export function checkStudyFunding({
   for (const recommendation of recommendations ?? []) {
     const { recommendation: label, sources, against_interest, independent_search, registry_count } = recommendation;
     const sourceIds = new Set(sources.map(normalizeId));
-    const directionReadable = against_interest !== null && against_interest.every((id) => sourceIds.has(normalizeId(id)));
+    const directionReadable = against_interest !== null && against_interest.every((id) => {
+      const normalized = normalizeId(id);
+      const status = entries.get(normalized);
+      return sourceIds.has(normalized) && (status === "interested_party" || status === "lesser_tie");
+    });
     if (!directionReadable) {
       notes.push(`The direction of the result for ${label} could not be read from the declaration.`);
     }
