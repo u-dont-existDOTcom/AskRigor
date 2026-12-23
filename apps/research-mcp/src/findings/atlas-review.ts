@@ -1,5 +1,5 @@
 import { atlasBasisSchema } from "../atlas/reuse.js";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 
 import {
   ATLAS_CARD_DECISIONS,
@@ -88,7 +88,7 @@ import {
   type AtlasPublicationRequest,
   type AtlasPublicationResult,
 } from "../atlas/publication-review.js";
-import { callerMadeAiReadings, canonicalResearchOf, reconcileCardPublications, researchKeeping } from "../atlas/publication.js";
+import { AtlasCardPublisher, callerMadeAiReadings, canonicalResearchOf, reconcileCardPublications, researchKeeping } from "../atlas/publication.js";
 import {
   ATLAS_PARTICIPATION_ACTIONS,
   ATLAS_PARTICIPATION_ERROR_CODES,
@@ -171,8 +171,9 @@ import {
   type AtlasLinkState,
 } from "./acceptance-checks.js";
 import { forgetCard, type CardForgetReport } from "./atlas-forget.js";
-import { FINDING_CERTAINTIES, PUBLIC_VALUE_SCOPES, topicKeyText, type StoredFinding } from "./card.js";
+import { FINDING_CERTAINTIES, PUBLIC_VALUE_SCOPES, canonicalJson, topicKeyText, type StoredFinding } from "./card.js";
 import {
+  REVIEWED_LABEL,
   decisionDate,
   findingsCardNumber,
   findingsCardSha256,
@@ -184,9 +185,9 @@ import {
   type FindingsDecisionMarker,
 } from "./github-findings-review.js";
 import { storedClaimStrength } from "../atlas/strength.js";
-import { publicFindingsCardId } from "./github-findings.js";
+import { PENDING_REVIEW_LABEL, publicFindingsCardId } from "./github-findings.js";
 import { moveYouTubeFindings, type YouTubeFindingsMoveReport } from "./held-youtube-move.js";
-import type { FindingsRecord, FindingsStamp, ProtocolIdentity } from "./service.js";
+import type { FindingsRecord, FindingsStamp, PendingPairedCard, ProtocolIdentity } from "./service.js";
 import {
   ATLAS_RETRACTION_SEVERITY,
   checkAtlasSources,
@@ -1264,6 +1265,53 @@ export class AtlasReview {
   constructor(private readonly deps: AtlasReviewDependencies) {
     this.now = deps.now ?? (() => new Date());
     this.newIntentId = deps.newIntentId ?? (() => randomUUID());
+  }
+
+  findPendingPairedCard(binding: Omit<PendingPairedCard, "safety">): Promise<number | undefined> {
+    return this.deps.inbox.findPendingPairedCard?.(binding) ?? Promise.resolve(undefined);
+  }
+
+  /** A server job releases only the exact stored card after anonymous verification, without a review decision. */
+  async releasePairedCard(job: import("@askrigor/evidence-repository").DossierPublicationJob,
+    payload: Record<string, unknown>, showOnPages: boolean): Promise<import("./dossier-publication-jobs.js").PairedCardRelease | false> {
+    if (!showOnPages) return { status: "pending" };
+    const store = this.deps.publications;
+    const stamp = payload.stamp as Record<string, unknown> | undefined;
+    if (!store || !job.cardNumber || !job.cardSha256 || !job.publicVersion || job.publicState !== "shown" ||
+        stamp?.card_number !== job.cardNumber || stamp.card_sha256 !== job.cardSha256 ||
+        stamp.publication_epoch !== job.publicationEpoch) return false;
+    const read = await this.deps.inbox.readCard(job.cardNumber);
+    if (read.status !== "found" || read.card.number !== job.cardNumber ||
+        read.card.record.card_sha256 !== job.cardSha256 || read.card.marks.paidPrivate ||
+        (stamp.card_record_sha256 !== undefined &&
+          createHash("sha256").update(canonicalJson(read.card.record)).digest("hex") !== stamp.card_record_sha256)) return false;
+    const card = read.card;
+    // A decision or closure ends automated release. A label or lock alone can still be reversed.
+    if (card.state === "closed" || card.decisions.length > 0) return { status: "reviewed" };
+    if (card.state !== "open" || isSetAside(card.labels) || card.locked || card.labels.includes(REVIEWED_LABEL) ||
+        (stamp.card_record_sha256 !== undefined && (!card.labels.includes(PENDING_REVIEW_LABEL) ||
+          !card.marks.supervisorReviewRequired || card.occurrences.length > 0))) return { status: "held" };
+    // Missing signed safety positions means every item waits for the existing quick-answer check.
+    const safety = stamp.card_safety_findings;
+    if (safety !== undefined && (!Array.isArray(safety) || !safety.every((n) =>
+      Number.isInteger(n) && n > 0 && n <= card.record.card.findings.length))) return false;
+    let findings: readonly AtlasPublicationView[] = [];
+    const omitted = new Set<number>();
+    await new AtlasCardPublisher({ store, showOnPages, now: this.now }).afterSave({
+      record: card.record, issueNumber: job.cardNumber, kind: "created", setAside: false, replacedCards: [],
+      account: { mode: "FREE_CONTRIBUTOR", noticeVersion: job.noticeVersion },
+      verifiedDossier: { versionId: job.versionId, lease: job.lease, publicVersion: job.publicVersion },
+      ...(Array.isArray(safety) ? { safetyClaimFindings: safety } : {}),
+      onNotPublished: (rows) => { for (const row of rows) omitted.add(row.findingNumber); },
+      onPublished: (rows) => { findings = rows; },
+    });
+    const expected = card.record.card.findings.flatMap((_, i) => omitted.has(i + 1) ? [] : [i + 1]);
+    if (!expected.length) return { status: "held" };
+    if (findings.length !== expected.length || !expected.every((n) => findings.some((row) =>
+      row.findingNumber === n && row.cardNumber === job.cardNumber && row.cardSha256 === job.cardSha256))) {
+      return { status: "pending" };
+    }
+    return { status: "published", findings, held: omitted.size > 0 };
   }
 
   /** Runs one findings action; it never throws, and never writes canonical evidence. */

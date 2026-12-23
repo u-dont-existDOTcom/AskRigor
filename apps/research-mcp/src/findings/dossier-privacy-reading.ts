@@ -8,7 +8,7 @@ import { z } from "zod";
  * prices, and answers pass, or refuse with a reason from a fixed list and the field's path, never words of the text.
  * With the setting on, a dossier is saved only after a pass: a refusal, and a reading that cannot be made (the planner
  * off, a text too long for one call, the day's cap reached, a timeout, an error, a declined or unreadable reply), keep
- * it unsaved. Nothing is retried.
+ * it unsaved. Prospective automatic work retries a timeout or transport error once under the same cap.
  */
 export const DOSSIER_PRIVACY_READING_MODEL = "claude-haiku-5-5";
 

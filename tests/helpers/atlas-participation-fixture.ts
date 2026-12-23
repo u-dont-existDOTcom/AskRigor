@@ -167,6 +167,7 @@ export async function fixture(options: {
   features?: AtlasParticipationRuntime["features"];
   failedSearches?: AtlasParticipationRuntime["failedSearches"];
   fullCallLog?: AtlasParticipationRuntime["fullCallLog"];
+  researchDossierConsent?: AtlasParticipationRuntime["researchDossierConsent"];
   researchRecord?: AtlasParticipationRuntime["researchRecord"];
 } = {}): Promise<Fixture> {
   const published = await publications();
@@ -204,6 +205,7 @@ export async function fixture(options: {
           ...(options.features === undefined ? {} : { features: options.features }),
           failedSearches: options.failedSearches,
           fullCallLog: options.fullCallLog,
+          researchDossierConsent: options.researchDossierConsent,
           researchRecord: options.researchRecord,
         },
       }),

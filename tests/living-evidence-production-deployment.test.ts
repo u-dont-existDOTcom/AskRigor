@@ -295,8 +295,8 @@ describe("production living-evidence deployment", () => {
     // 0022's five moderation functions (decision 171), and since then 0024's, 0025's, 0026's, 0027's and 0030's,
     // 0037's dossier erasure (AskRigor#477 stage 1), 0040's eleven dossier publication functions (stage 2), 0041's
     // showing that records how, 0042's sixteen person-claim functions (Atlas Release B) and 0043's three news functions
-    // (Atlas news, stage 1), plus 0060’s lookup by digest and position.
-    expect(provision.match(/GRANT EXECUTE ON FUNCTION/gu)).toHaveLength(71);
+    // (Atlas news, stage 1), plus 0060’s lookup by digest and position and 0075’s two paired publication functions.
+    expect(provision.match(/GRANT EXECUTE ON FUNCTION/gu)).toHaveLength(73);
     expect(migration).toContain("ADD COLUMN IF NOT EXISTS failure_code text");
     expect(migration).toContain("ADD COLUMN IF NOT EXISTS failed_at timestamptz");
     expect(migration).toContain("(status = 'FAILED' AND completed_at IS NULL");
@@ -684,7 +684,9 @@ describe("production living-evidence deployment", () => {
     // With the three contribution functions, migration 0019's six (owner answer 173), 0037's dossier erasure, 0040's
     // eleven dossier publication functions (AskRigor#477 stage 2), 0041's showing, 0042's sixteen person-claim
     // functions (Atlas Release B) and 0043's three news functions.
-    expect(granted).toHaveLength(71);
+    expect(granted).toContain("lock_verified_dossier_card");
+    expect(granted).toContain("publish_verified_dossier_findings");
+    expect(granted).toHaveLength(73);
     // Each grant names the function's exact signature, as the migration's REVOKE does.
     const signature = (text: string, prefix: string) => {
       const start = text.indexOf(prefix) + prefix.length;
@@ -972,13 +974,17 @@ describe("production living-evidence deployment", () => {
     }
     // With the pending-withdrawal function, migration 0022's nine participation functions (decision 171, 4E),
     // migration 0037's three dossier functions (AskRigor#477 stage 1), 0040's two (stage 2) and migration 0043's news
-    // staging, plus the four diagnostic log grants and six private research record functions (0053–0055).
+    // staging, plus the four diagnostic log grants and six private research record functions (0053–0055),
+    // two exact-version owner actions, two consent, three job and one account status function.
     expect(granted(access).filter((name) => name.includes("research_record"))).toEqual([
       "append_research_record", "set_research_record_preference", "note_research_record_failure",
       "list_research_record", "read_research_record_steps", "delete_research_record",
     ]);
     expect(access).toContain("GRANT EXECUTE ON FUNCTION living_evidence.append_research_full_call_log(text,boolean,timestamptz,integer,text,text,text,text,text,jsonb,text,integer,uuid)");
-    expect(granted(access)).toHaveLength(34);
+    expect(granted(access)).toEqual(expect.arrayContaining(["research_dossier_publication_consent", "set_research_dossier_publication_consent", "claim_dossier_publication_job", "finish_dossier_publication_job", "dossier_publication_job_status"]));
+    expect(granted(access)).toContain("own_dossier_publication_status");
+    expect(granted(access)).toContain("bind_pending_dossier_card");
+    expect(granted(access)).toHaveLength(41);
     expect(access).not.toContain("purge");
     // Owner answer 173: nothing purges the held YouTube findings. The one purge the review role holds is Release B's
     // deletion of dispute texts after 90 days, which the privacy notice promises (migration 0042); it touches no held row.
@@ -1108,9 +1114,10 @@ describe("production living-evidence deployment", () => {
     }
     // With the pending-withdrawal function, migration 0019's hold of YouTube findings (owner answer 173), migration
     // 0037's three dossier functions (AskRigor#477 stage 1), 0040's two (stage 2) and migration 0043's news staging
-    // (Atlas news, stage 1), plus the four diagnostic log grants and six private research record functions (0053–0055).
-    expect(access.match(/GRANT EXECUTE ON FUNCTION/gu)).toHaveLength(38);
-    expect(access.match(/GRANT EXECUTE ON FUNCTION[^;]+TO askrigor_research_access;/gu)).toHaveLength(34);
+    // (Atlas news, stage 1), plus the four diagnostic log grants and six private research record functions (0053–0055),
+    // two exact-version owner actions, two consent, three job and one account status function.
+    expect(access.match(/GRANT EXECUTE ON FUNCTION/gu)).toHaveLength(45);
+    expect(access.match(/GRANT EXECUTE ON FUNCTION[^;]+TO askrigor_research_access;/gu)).toHaveLength(41);
     expect(access.match(/GRANT EXECUTE ON FUNCTION[^;]+TO askrigor_error_log_reader;/gu)).toHaveLength(4);
     expect(access).not.toMatch(/GRANT[^;]*atlas_(?:participants|votes|comments|comment_reports|home_picks|session_ends)/u);
     // Writes happen only inside the functions; nothing outside them touches a table or grants a role.

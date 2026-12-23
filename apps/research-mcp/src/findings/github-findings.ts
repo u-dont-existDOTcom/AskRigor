@@ -44,6 +44,10 @@ export const UNSAVED_CARD_LABEL = "unsaved-card";
 export interface GitHubFindingsSubmission {
   record: FindingsRecord;
   fingerprint: string;
+  /** Keep this save with its own dossier. Never turn another thread's save into a later occurrence of it. */
+  paired?: true;
+  /** After committing the new pair, withdraw each older card before closing its retry record. */
+  withdrawReplaced?: (cards: number[]) => Promise<void>;
   /** sha256 of the finalization receipt the save came with. */
   receiptSha256: string;
   /** The research thread's keyed hash (findingsThreadKey). */
@@ -89,6 +93,8 @@ export interface CardMetadata {
   thread?: string;
   /** The card's question's hash, on cards saved since owner answer 240a; an earlier card has none and is not replaced. */
   question?: string;
+  /** A paired save matches only this checked card digest and this thread, independently of its fingerprint. */
+  paired_card_sha256?: string;
   /** A re-filed save's: the issue number of the forgotten card it was a later save of (decision 7). */
   refiled_from?: number;
   /** Decision 171, section 4B: the saving account's card is published in the Atlas as soon as it is saved. */
@@ -168,6 +174,13 @@ export function publicFindingsCardId(issueNumber: number): string {
 
 /** Where a save landed, before the thread's earlier cards are replaced. */
 type SavedOn = Pick<GitHubFindingsQueueResult, "kind" | "issueNumber" | "occurrenceCount">;
+
+function matchesSave(metadata: CardMetadata, input: GitHubFindingsSubmission): boolean {
+  if (metadata.fingerprint !== input.fingerprint) return false;
+  return input.paired === true
+    ? metadata.thread === input.thread && metadata.paired_card_sha256 === input.record.card_sha256
+    : metadata.paired_card_sha256 === undefined;
+}
 
 /** A single-writer queue: saves run one at a time in this process, each listing before it writes. */
 export class GitHubFindingsQueue {
@@ -284,6 +297,7 @@ export class GitHubFindingsQueue {
       saved_at: metadata.saved_at,
       ...(metadata.thread === undefined ? {} : { thread: metadata.thread }),
       ...(metadata.question === undefined ? {} : { question: metadata.question }),
+      ...(metadata.paired_card_sha256 === undefined ? {} : { paired_card_sha256: metadata.paired_card_sha256 }),
       refiled_from: input.refiledFrom,
       ...(metadata.supervisor_review_required === true ? { supervisor_review_required: true as const } : {}),
       ...(metadata.paid_private === true ? { paid_private: true as const } : {}),
@@ -308,13 +322,14 @@ export class GitHubFindingsQueue {
 
   private async submitSerialized(input: GitHubFindingsSubmission): Promise<GitHubFindingsQueueResult> {
     if (!HEX_64.test(input.fingerprint) || !HEX_64.test(input.receiptSha256) || !HEX_64.test(input.thread) ||
-      !HEX_64.test(input.question)) {
+      !HEX_64.test(input.question) || (input.paired === true &&
+        (!HEX_64.test(input.record.card_sha256) || input.supervisorReviewRequired !== true || input.atlasPublish === true))) {
       throw new GitHubApiError("github_service_unavailable", false);
     }
     const open = await this.openCards();
     // Do not coalesce different developer publication policies, including after a role change or a restart.
     // An ordinary occurrence must never publish a developer's card, or vice versa.
-    const same = open.filter(({ metadata }) => metadata.fingerprint === input.fingerprint &&
+    const same = open.filter(({ metadata }) => matchesSave(metadata, input) &&
       (metadata.supervisor_review_required === true) === (input.supervisorReviewRequired === true) &&
       (input.supervisorReviewRequired !== true || (metadata.paid_private === true) === (input.paidPrivate === true)))
       .sort((left, right) => left.number - right.number)[0];
@@ -324,12 +339,16 @@ export class GitHubFindingsQueue {
     const replacedCards: number[] = [];
     for (const earlier of open) {
       if (earlier.metadata.thread !== input.thread || earlier.metadata.question !== input.question ||
+        (earlier.metadata.paired_card_sha256 !== undefined) !== (input.paired === true) ||
         earlier.number === saved.issueNumber) continue;
       try {
+        // A retry lists open cards again, even in a new process. If withdrawal fails,
+        // leave this card open and untouched so the next identical save retries it.
+        if (input.paired) await input.withdrawReplaced?.([earlier.number]);
         await this.replace(earlier, saved.issueNumber);
         replacedCards.push(earlier.number);
       } catch {
-        // The new card is saved; an earlier one left open is the owner's to close.
+        // Neither withdrawal nor GitHub cleanup can undo the new save.
       }
     }
     replacedCards.sort((left, right) => left - right);
@@ -418,7 +437,7 @@ export class GitHubFindingsQueue {
       for (const comment of response) {
         if (!isRecord(comment) || typeof comment.body !== "string") continue;
         const occurrence = parseMarker(comment.body, OCCURRENCE_MARKER, parseOccurrenceMetadata);
-        if (occurrence?.fingerprint !== input.fingerprint) continue;
+        if (occurrence === undefined || !matchesSave(occurrence, input)) continue;
         if (occurrence.receipt_sha256 === input.receiptSha256) {
           return { kind: "existing", issueNumber, occurrenceCount: occurrence.occurrence_count };
         }
@@ -435,6 +454,7 @@ export class GitHubFindingsQueue {
       saved_at: input.record.stamp.saved_at,
       thread: input.thread,
       occurrence_count: highestCount + 1,
+      ...(input.paired === true ? { paired_card_sha256: input.record.card_sha256 } : {}),
       ...(input.supervisorReviewRequired === true ? { supervisor_review_required: true as const } : {}),
       ...(input.paidPrivate === true ? { paid_private: true as const } : {}),
     };
@@ -466,6 +486,7 @@ export class GitHubFindingsQueue {
       saved_at: input.record.stamp.saved_at,
       thread: input.thread,
       question: input.question,
+      ...(input.paired === true ? { paired_card_sha256: input.record.card_sha256 } : {}),
       ...(input.atlasPublish === true ? { atlas_publish: true as const } : {}),
       ...(input.paidPrivate === true ? { paid_private: true as const } : {}),
       ...(input.supervisorReviewRequired === true ? { supervisor_review_required: true as const } : {}),
@@ -760,6 +781,11 @@ export function parseMarker<T>(
 }
 
 export function parseCardMetadata(value: Record<string, unknown>): CardMetadata | undefined {
+  // A broken pairing must never be mistaken for an ordinary card available to join or publish.
+  const paired = value.paired_card_sha256;
+  if (paired !== undefined && (typeof paired !== "string" || !HEX_64.test(paired) ||
+    typeof value.thread !== "string" || !HEX_64.test(value.thread) ||
+    value.supervisor_review_required !== true || value.atlas_publish === true)) return undefined;
   return typeof value.fingerprint === "string" && HEX_64.test(value.fingerprint) &&
     typeof value.receipt_sha256 === "string" && HEX_64.test(value.receipt_sha256) &&
     typeof value.saved_at === "string"
@@ -768,6 +794,7 @@ export function parseCardMetadata(value: Record<string, unknown>): CardMetadata 
         receipt_sha256: value.receipt_sha256,
         saved_at: value.saved_at,
         ...(typeof value.thread === "string" && HEX_64.test(value.thread) ? { thread: value.thread } : {}),
+        ...(paired === undefined ? {} : { paired_card_sha256: paired }),
         ...(typeof value.question === "string" && HEX_64.test(value.question) ? { question: value.question } : {}),
         ...(isPositiveInteger(value.refiled_from) ? { refiled_from: value.refiled_from } : {}),
         ...(value.atlas_publish === true ? { atlas_publish: true as const } : {}),

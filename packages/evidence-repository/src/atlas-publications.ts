@@ -322,6 +322,8 @@ export interface AtlasPublishInput {
   cardSha256: string;
   /** Freshly computed over the supervisor card and its saves. Never part of published_json. */
   inspectedCardSha256?: string;
+  /** Internal proof only, never part of a finding, its JSON or its page. */
+  verifiedDossier?: { versionId: string; lease: string; publicVersion: number };
   findings: AtlasPublicationDraft[];
   /** Keep newly inserted unreviewed findings without a showing route for this reason, in the publication transaction. */
   keepNewUnshownFor?: string;
@@ -1044,28 +1046,39 @@ export class PostgresAtlasPublicationStore implements AtlasPublicationStore {
     const wireDrafts = input.inspectedCardSha256 === undefined ? drafts
       : drafts.map((draft) => ({ ...draft, publicationDigest: input.cardSha256 }));
     const insert = async (client?: PoolClient) => {
-      const result = await this.call<PublicationRow & { outcome: AtlasPublishedRow["outcome"] }>(
-        `SELECT ${PUBLICATION_COLUMNS}, outcome FROM ${this.schema}.publish_atlas_findings(
-           $1::integer, $2::text, $3::jsonb, $4::timestamptz, $5::boolean
-         )`,
-        [input.cardNumber, input.inspectedCardSha256 ?? input.cardSha256, JSON.stringify(wireDrafts),
-          input.publishedAt, input.revive], client,
-      );
+      const proof = input.verifiedDossier;
+      const sql = proof
+        ? `SELECT ${PUBLICATION_COLUMNS}, outcome FROM ${this.schema}.publish_verified_dossier_findings(
+             $1::uuid, $2::uuid, $3::integer, $4::integer, $5::text, $6::jsonb, $7::timestamptz
+           )`
+        : `SELECT ${PUBLICATION_COLUMNS}, outcome FROM ${this.schema}.publish_atlas_findings(
+             $1::integer, $2::text, $3::jsonb, $4::timestamptz, $5::boolean
+           )`;
+      const args = proof
+        ? [proof.versionId, proof.lease, proof.publicVersion, input.cardNumber, input.cardSha256,
+          JSON.stringify(wireDrafts), input.publishedAt]
+        : [input.cardNumber, input.inspectedCardSha256 ?? input.cardSha256, JSON.stringify(wireDrafts),
+          input.publishedAt, input.revive];
+      const result = await this.call<PublicationRow & { outcome: AtlasPublishedRow["outcome"] }>(sql, args, client);
       return result.rows.map((row) => ({ ...publicationFromRow(row), outcome: row.outcome }));
     };
     const reason = input.keepNewUnshownFor;
     const unshown = drafts.filter((draft) => draft.state === "unreviewed" && draft.shownBy === undefined)
       .map((draft) => draft.findingNumber);
-    if (reason === undefined || unshown.length === 0) return insert();
+    if (!input.verifiedDossier && (reason === undefined || unshown.length === 0)) return insert();
 
     const client = await this.pool.connect();
     let discardClient = false;
     try {
       await client.query("BEGIN");
+      if (input.verifiedDossier && (input.revive || input.inspectedCardSha256 ||
+          drafts.some((d) => (d.state !== "unreviewed" && d.state !== "held") || d.shownBy === "owner_action"))) {
+        throw new Error("DOSSIER_CARD_POLICY");
+      }
       const rows = await insert(client);
       const waiting = rows.filter((row) => row.outcome === "published" && unshown.includes(row.findingNumber))
         .map((row) => row.publicationNumber);
-      if (waiting.length > 0) {
+      if (reason !== undefined && waiting.length > 0) {
         await this.call(keepPublicationsSql(this.schema), [waiting, [], true, reason, input.publishedAt], client);
       }
       await client.query("COMMIT");

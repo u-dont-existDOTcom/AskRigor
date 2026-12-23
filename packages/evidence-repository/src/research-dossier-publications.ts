@@ -11,9 +11,8 @@ import type { InMemoryResearchDossierStore } from "./research-dossiers.js";
  * final state: shown, marked "Not checked by supervisors yet" until the owner accepts it, or held for AskRigor's check.
  * Three roles: the research-access role publishes and reads the conflict check's candidates; the review role lists,
  * inspects and decides; the pages' reader reads the shown copies, their history, their topics and the number that
- * moves with every change to them through four views.
- * Consent is the database's own: an account publishes only while its accepted notice is one of
- * research_dossier_public_notices, which is empty until notice v7 is released on the owner's yes.
+ * moves with every change to them. A separate view indicates whether search and reuse are allowed.
+ * Migration 0073 checks the grant for the version at publication and on later automatic admission.
  */
 
 export const RESEARCH_DOSSIER_PUBLIC_STATES = ["shown", "held", "superseded", "taken_down", "erased"] as const;
@@ -26,7 +25,7 @@ export type ResearchDossierPublicState = typeof RESEARCH_DOSSIER_PUBLIC_STATES[n
  */
 export const RESEARCH_DOSSIER_HOLD_REASONS = [
   "not_high_confidence", "names_living_people", "living_people_undeclared", "important_conflict", "owner_hold",
-  "privacy_reading_pending", "conflict_check_pending",
+  "privacy_reading_pending", "conflict_check_pending", "safety_review_pending",
 ] as const;
 export type ResearchDossierHoldReason = typeof RESEARCH_DOSSIER_HOLD_REASONS[number];
 export type ResearchDossierAutoHoldReason = Exclude<ResearchDossierHoldReason, "owner_hold">;
@@ -35,9 +34,9 @@ export const RESEARCH_DOSSIER_PUBLIC_DECISIONS = ["show", "hold", "take_down", "
 export type ResearchDossierPublicDecision = typeof RESEARCH_DOSSIER_PUBLIC_DECISIONS[number];
 
 /**
- * The free contributor notices whose yes covers a dossier on the public Atlas, as research_dossier_public_notices
- * lists them: none yet. Notice v7's release adds its version here and to the table, on the owner's yes; until then no
- * dossier can be published, whatever the setting says.
+ * No base account notice alone authorizes a public dossier. The owner designation and the separate
+ * prospective v7 choice use an account-specific grant, checked again in migration 0073. Listing v6
+ * here would treat earlier private contributions as public.
  */
 export const PUBLIC_DOSSIER_NOTICE_VERSIONS: readonly string[] = Object.freeze([]);
 
@@ -409,6 +408,8 @@ export interface PublicDossierCopy {
   payloadSha256: string;
   /** Checked by supervisors: the owner accepted it. */
   accepted: boolean;
+  /** A living-person claim stays out of search and later reuse even after approval to display it. */
+  excludeFromSearch?: boolean;
   shownAt: string;
   conflictsWith: string[];
   /** The pairs of findings the conflict check read as contradicting (conflictFindingId), for the pages to list. */
@@ -443,7 +444,7 @@ export interface PublicDossierQuery {
 export const PUBLIC_DOSSIERS_PER_READ = 500;
 export const PUBLIC_DOSSIERS_MAX_OFFSET = 100_000;
 
-/** A topic with shown dossiers: its newest copy's name, and how many findings and dossiers it shows. */
+/** Only searchable copies contribute the label, findings count and dossier count to the public directory. */
 export interface PublicDossierTopic {
   topicKey: string;
   name: string;
@@ -533,11 +534,16 @@ export function researchDossierAdmission(stored: Record<string, unknown>, projec
   const value = projection.value as { confidence?: unknown } | undefined;
   const privacyRead = checked?.privacy_reading === true;
   const named = stored.names_living_people;
+  const stamp = stored.stamp as Record<string, unknown> | undefined;
+  const safety = stamp?.card_safety_findings;
+  const waitForSafety = stamp?.publication_epoch != null && (stamp.card_pending === true ||
+    (stamp.card_number != null && (!Array.isArray(safety) || safety.length !== 0)));
   const holdReasons: ResearchDossierAutoHoldReason[] = [
     ...(privacyRead ? [] : ["privacy_reading_pending" as const]),
     ...(value?.confidence === "high" ? [] : ["not_high_confidence" as const]),
     ...(named === true ? ["names_living_people" as const] : typeof named === "boolean" ? []
       : ["living_people_undeclared" as const]),
+    ...(waitForSafety ? ["safety_review_pending" as const] : []),
     ...(importantConflict ? ["important_conflict" as const] : []),
     ...(conflictCheckPending ? ["conflict_check_pending" as const] : []),
   ];
@@ -1066,10 +1072,10 @@ export class PostgresPublicDossierPageSource implements PublicDossierPageSource 
     assertQuery(query);
     const result = await this.pool.query<{ public_number: string; version_number: number; topic_key: string;
       related_topic_keys: string[]; public_payload: Record<string, unknown>; public_sha256: string; accepted: boolean;
-      shown_at: Date | string; conflicts_with: string[]; conflict_findings: string[] }>(
+      shown_at: Date | string; conflicts_with: string[]; conflict_findings: string[]; exclude_from_search: boolean }>(
       `SELECT public_number, version_number, topic_key, related_topic_keys, public_payload, public_sha256, accepted,
-              shown_at, conflicts_with, conflict_findings
-         FROM ${this.schema}.research_dossier_public_pages
+              shown_at, conflicts_with, conflict_findings, exclude_from_search
+         FROM ${this.schema}.research_dossier_public_pages_with_search
         WHERE ($1::text[] IS NULL OR topic_key = ANY($1::text[]))
           AND ($2::text[] IS NULL OR public_number = ANY($2::text[]))
           AND ($5::text[] IS NULL OR conflicts_with && $5::text[])
@@ -1088,6 +1094,7 @@ export class PostgresPublicDossierPageSource implements PublicDossierPageSource 
       payloadSha256: row.public_sha256,
       accepted: row.accepted,
       shownAt: iso(row.shown_at),
+      excludeFromSearch: row.exclude_from_search !== false,
       conflictsWith: row.conflicts_with,
       conflictFindings: row.conflict_findings,
     }));
@@ -1098,10 +1105,17 @@ export class PostgresPublicDossierPageSource implements PublicDossierPageSource 
     // The list's order (publicDossierTopicOrder): the label with its ASCII capitals lower-cased, as bytes, then the key.
     const folded = `translate(name, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz') COLLATE "C"`;
     const result = await this.pool.query<{ topic_key: string; name: string | null; findings: number; dossiers: number }>(
-      `SELECT topic_key, name, findings, dossiers FROM ${this.schema}.research_dossier_public_topics
-        WHERE name IS NOT NULL
-          AND ($1::text[] IS NULL OR topic_key = ANY($1::text[]))
-          AND ($2::text[] IS NULL OR NOT topic_key = ANY($2::text[]))
+      `SELECT topic_key, name, findings, dossiers FROM (
+         SELECT topic_key,
+                (array_agg(public_payload -> 'topic' ->> 'name' ORDER BY shown_at DESC, public_number))[1] AS name,
+                sum(jsonb_array_length(public_payload -> 'findings'))::integer AS findings, count(*)::integer AS dossiers
+           FROM ${this.schema}.research_dossier_public_pages_with_search
+          WHERE exclude_from_search IS FALSE
+            AND ($1::text[] IS NULL OR topic_key = ANY($1::text[]))
+            AND ($2::text[] IS NULL OR NOT topic_key = ANY($2::text[]))
+          GROUP BY topic_key
+        ) AS searchable_topics
+        WHERE name IS NOT NULL AND name <> ''
           AND ($3::text IS NULL OR (${folded}, topic_key COLLATE "C") > ($3::text COLLATE "C", $4::text COLLATE "C"))
         ORDER BY ${folded}, topic_key COLLATE "C"
         LIMIT $5`, [query.keys === undefined ? null : [...query.keys], query.exclude === undefined ? null : [...query.exclude],
@@ -1167,6 +1181,12 @@ interface MemoryCopy {
   acceptedAt: Date | null;
   decidedAt: Date;
   events: Array<{ event: string; reason: string | null; at: Date }>;
+}
+
+// A decision allowing display alone does not clear a claim for indexing.
+function searchableCopy(copy: MemoryCopy): boolean {
+  return copy.namesLivingPerson === false ||
+    (copy.namesLivingPerson === null && copy.livingPersonStatement?.statement === "names_no_living_person");
 }
 
 /** The admission gate's word, as research_dossier_show_refusal returns it. */
@@ -1655,6 +1675,7 @@ implements ResearchDossierPublisher, ResearchDossierPublicationReviewStore, Publ
         publicNumber: copy.publicNumber, versionNumber: copy.versionNumber, topicKey: copy.topicKey!,
         relatedTopicKeys: [...copy.relatedTopicKeys], payload: structuredClone(copy.payload!),
         payloadSha256: copy.payloadSha256!, accepted: copy.acceptedAt !== null, shownAt: copy.decidedAt.toISOString(),
+        excludeFromSearch: !searchableCopy(copy),
         conflictsWith: [...copy.conflictsWith],
         conflictFindings: [...copy.conflictFindings],
       }));
@@ -1664,8 +1685,8 @@ implements ResearchDossierPublisher, ResearchDossierPublicationReviewStore, Publ
     assertTopicQuery(query);
     this.followPrivate();
     const topics = new Map<string, PublicDossierTopic>();
-    // Every shown copy, newest first, as the view groups them: the topic's name is its newest copy's.
-    for (const copy of [...this.copies.values()].filter((copy) => this.shows(copy))
+    // Exclude before grouping. A newer display-only copy cannot displace an older searchable label.
+    for (const copy of [...this.copies.values()].filter((copy) => this.shows(copy) && searchableCopy(copy))
       .sort((left, right) => right.decidedAt.getTime() - left.decidedAt.getTime() ||
         left.publicNumber.localeCompare(right.publicNumber))) {
       const topic = topics.get(copy.topicKey!) ?? { topicKey: copy.topicKey!,
@@ -1687,7 +1708,7 @@ implements ResearchDossierPublisher, ResearchDossierPublicationReviewStore, Publ
   async generation(): Promise<string> {
     this.followPrivate();
     return sha256(stableJson([...this.copies.values()].map((copy) => [copy.publicNumber, copy.versionNumber, copy.state,
-      copy.acceptedAt?.toISOString() ?? null, copy.payloadSha256, copy.versionId])));
+      copy.acceptedAt?.toISOString() ?? null, copy.payloadSha256, copy.versionId, searchableCopy(copy)])));
   }
 
   async history(publicNumbers: readonly string[]): Promise<PublicDossierHistoryEntry[]> {

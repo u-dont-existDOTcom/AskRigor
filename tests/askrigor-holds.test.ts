@@ -67,6 +67,62 @@ describe("heldFor", () => {
 describe("atlasNearFinder", () => {
   const source = () => new InMemoryAtlasPageSource({ publications: new InMemoryAtlasPublicationStore() });
 
+  async function pairedStore() {
+    const publications = new InMemoryAtlasPublicationStore();
+    await publications.publish({
+      cardNumber: 72, cardSha256: "b".repeat(64), publishedAt: "2026-12-20T10:00:00.000Z", revive: false,
+      findings: [{ findingNumber: 1, state: "unreviewed", heldBecause: null, atlasNumber: null,
+        shownBy: "automatic_showing", published: {
+          schema: "askrigor.atlas-publication.v1", topic: { key: "blue-mint", label: "Blue mint" },
+          claim: "Synthetic paired finding.", certainty: "moderate", applies_to: "Synthetic trial",
+          kind: null, subject: null, subject_type: null, direction: null, numbers: null, searches: null,
+          sources: ["PMID:12345678"], why_not_usual: "Synthetic reason", what_would_change_it: "More trials",
+          verified_bases: [], saved_on: "2026-12-20", askrigor_version: "synthetic",
+        } }],
+    });
+    return publications;
+  }
+
+  it("rechecks warm matches on independent servers after another process withdraws a paired card", async () => {
+    const publications = await pairedStore();
+    const generation = vi.fn(async () => "1");
+    const first = atlasNearFinder(new InMemoryAtlasPageSource({ publications }), { confirmMatches: { generation } });
+    const second = atlasNearFinder(new InMemoryAtlasPageSource({ publications }), { confirmMatches: {} });
+    for (const atlas of [first, second]) {
+      expect((await heldFor({ atlas }, "blue mint"))?.atlas_findings?.[0]?.wording).toBe("Synthetic paired finding.");
+    }
+    await publications.withdraw({ reason: "card_replaced", cardNumbers: [72], withdrawnAt: "2026-12-20T10:00:01.000Z" });
+    generation.mockResolvedValue("2");
+    for (const atlas of [first, second]) expect(await heldFor({ atlas }, "blue mint")).toBeUndefined();
+  });
+
+  it("omits a warm match on a generation change during the read or an unavailable reader", async () => {
+    const from = new InMemoryAtlasPageSource({ publications: await pairedStore() });
+    const generation = vi.fn(async () => "1");
+    const find = atlasNearFinder(from, { confirmMatches: { generation } });
+    expect(await find("blue mint")).toHaveLength(1);
+    generation.mockResolvedValueOnce("1").mockResolvedValue("2");
+    expect(await find("blue mint")).toEqual([]);
+    generation.mockRejectedValueOnce(new Error("synthetic generation failure"));
+    expect(await find("blue mint")).toEqual([]);
+    vi.spyOn(from, "read").mockRejectedValueOnce(new Error("synthetic reader failure"));
+    expect(await find("blue mint")).toEqual([]);
+    expect(await find("blue mint")).toHaveLength(1);
+  });
+
+  it("bounds confirmation of a cached match by the registration deadline", async () => {
+    vi.useFakeTimers();
+    const from = new InMemoryAtlasPageSource({ publications: await pairedStore() });
+    const generation = vi.fn(async () => "1");
+    const find = atlasNearFinder(from, { confirmMatches: { generation }, waitMs: 25 });
+    expect(await find("blue mint")).toHaveLength(1);
+    generation.mockReturnValueOnce(new Promise<string>(() => {}));
+    const stalled = find("blue mint");
+    await vi.advanceTimersByTimeAsync(25);
+    expect(await stalled).toEqual([]);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it("reads once inside keepMs and reads again at expiry, using the requested text each time", async () => {
     let clock = 10;
     const from = source();

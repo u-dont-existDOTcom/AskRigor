@@ -625,6 +625,12 @@ export class AtlasCardPublisher implements FindingsCardPublisher {
     return accountPublicationProblems(account).length === 0;
   }
 
+  async withdrawReplaced(cards: number[]): Promise<void> {
+    if (cards.length) await this.options.store.withdraw({
+      reason: "card_replaced", cardNumbers: cards, withdrawnAt: this.now().toISOString(),
+    });
+  }
+
   async afterSave(saved: SavedFindingsCard): Promise<void> {
     const problems = cardPublicationProblems(saved.record, saved.setAside, { route: "save", account: saved.account });
     const reason = saved.kind === "existing" ? "joined_existing" : problems[0];
@@ -652,11 +658,7 @@ export class AtlasCardPublisher implements FindingsCardPublisher {
     let failure: unknown;
     if (saved.replacedCards.length > 0) {
       try {
-        await this.options.store.withdraw({
-          reason: "card_replaced",
-          cardNumbers: saved.replacedCards,
-          withdrawnAt: this.now().toISOString(),
-        });
+        await this.withdrawReplaced(saved.replacedCards);
       } catch (error) {
         failure = error;
       }
@@ -682,6 +684,7 @@ export class AtlasCardPublisher implements FindingsCardPublisher {
         const tied = saved.safetyClaimFindings === undefined ? undefined : new Set(saved.safetyClaimFindings);
         const rows = await this.options.store.publish({
           cardNumber: saved.issueNumber,
+          ...(saved.verifiedDossier ? { verifiedDossier: saved.verifiedDossier } : {}),
           cardSha256: saved.record.card_sha256,
           findings: showing
             ? plan.drafts.map((draft) => draft.state === "unreviewed" && tied !== undefined && !tied.has(draft.findingNumber)

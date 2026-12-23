@@ -2029,6 +2029,8 @@ export interface FinalizeResearchOptions {
    * proposal, item 3). Advice only: no check reads it.
    */
   researchDossierAsk?: boolean;
+  /** Server decision. Bind it into the receipt so a later card-only call cannot undo a hold or a privacy choice. */
+  automaticArchive?: "private" | "paired";
   now?: () => Date;
   // Rule, module and case names from the canonical protocols, which the answer
   // must not show (the rerun's answer headed its prompt with one).
@@ -2154,7 +2156,7 @@ export function finalizeResearch(
   // map, and its finalization receipt signs the mark, so save_research_findings refuses its card too (the review of 5
   // Nov 2026). The card is still checked.
   const callerReads = options.aiReadings === "caller";
-  const savingOff = findingsSaveOff(rawInput);
+  const savingOff = options.automaticArchive === "private" || findingsSaveOff(rawInput);
   if (options.secret === undefined) {
     const nextSteps: RuleInput[] = [];
     const secondReading = checkSecondReading(input, options.secondReading, nextSteps);
@@ -5880,7 +5882,7 @@ export function finalizeResearch(
         // The PubMed record AskRigor read itself for the card's DOI, when the full-text tool admitted no copy.
         ...(newsClaims.np === undefined ? {} : { np: newsClaims.np }) }),
       // A call marked findings_save "off": save_research_findings refuses this receipt's card.
-      ...(savingOff ? { fs: "off" } : {}),
+      ...(savingOff ? { fs: "off" } : options.automaticArchive === "paired" ? { da: "paired" } : {}),
       // Owner answer 310a: the check's AI readings were made by the call's caller, not by the server.
       ...(callerReads ? { ar: "caller" } : {})
     }, {

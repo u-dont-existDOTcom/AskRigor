@@ -763,10 +763,9 @@ dossier's copies from the private versions and the account and clearing their or
 every half hour, on the planner's paid path (about USD 0.007 each at most), stopping at the first reading that could not
 be made; the owner's `read_dossier_privacy` reads one at once. A copy held for the reading alone that it passes is then
 compared with the shown dossiers it could contradict (one more conflict reading on the same path when any shows) and
-shown if it otherwise qualifies; one whose comparison could not be made is compared again on a later sweep. Nothing is published until both
-`ASKRIGOR_PUBLIC_DOSSIERS=enabled` (off by default; it also needs `ASKRIGOR_RESEARCH_DOSSIERS=enabled`) and the release of
-notice v7, on the owner's yes, which adds its version to `research_dossier_public_notices` and to
-`PUBLIC_DOSSIER_NOTICE_VERSIONS`. Read-only, as the migrator:
+shown if it otherwise qualifies; one whose comparison could not be made is compared again on a later sweep. The legacy
+`ASKRIGOR_PUBLIC_DOSSIERS=enabled` route has no eligible notices. Never put v6 or the optional supplement
+in its blanket public notice lists. The prospective route requires the additional checks below. Read-only, as the migrator:
 `SELECT state, count(*) FROM living_evidence.research_dossier_public_versions GROUP BY state;`. An earlier image never
 reads these tables. Undo no migration; to take everything off the pages at once, set `ASKRIGOR_PUBLIC_DOSSIERS` off
 (the pages stop reading the views) or take copies down with `take_down_dossier`. Its own PostgreSQL acceptance:
@@ -1862,4 +1861,51 @@ sizes or declarations, prepare a new checked revision before publication.
 
 Rollback by restoring the previous setting and restarting the service. Verify
 dossier routes are closed. The earlier image ignores the additive entry
-points. Leave saved research intact. Remove a designation if consent ends.
+points. Leave saved research intact. Before removing a designation, check
+the withdrawal effects below. Removing it is a separate action from rollback.
+
+## Prospective automatic publication (#477)
+
+**Draft database compatibility.** Migrations 0073, 0074, 0076 and 0077 changed in place before release.
+A database that applied an earlier draft of any changed file cannot upgrade in place.
+Use a fresh disposable database for verification. Preserve existing data and migration
+digests. An installation already using a draft needs a separately reviewed migration.
+
+Follow [the release and rollback checklist](../../docs/automatic-dossier-acceptance.md).
+Migrate through 0077 first and provision both roles. The optional supplement applies to new work
+within the current authorization interval. The existing owner designation and the new permission
+table must agree. Migration 0073 enrolls eligible designated accounts in automatic
+publication. Adding a designation later also enrolls an eligible account or changes a
+contributor grant to the owner route. An earlier choice of off stays off. This also applies when the system recorded off because
+saving stopped, the plan changed or access was interrupted, even if the person never
+chose off. Restoring eligibility or adding a designation leaves that record off.
+A pause alone gives no permission and does not open the sharing section outside automatic mode. Verify the
+owner's standing permission before either step. With `ASKRIGOR_PUBLIC_DOSSIERS=automatic`,
+new qualifying research can appear without a save request, including routine results
+and findings of no effect. It stays unreviewed until a separate review.
+
+Removing a designation with an active owner grant withdraws that permission. It erases
+unaccepted automatic copies, including held ones.
+
+Withdrawal leaves the status and private version link of an explicitly published
+dossier copy unchanged. Check both orders under one public number. A held explicit
+revision stays held when the earlier automatic copy is removed. If an unaccepted
+automatic revision replaced an accepted explicit copy, removing that revision
+leaves no public page or visible history. The accepted copy stays superseded.
+Withdrawal never republishes an older version.
+
+Check the paired findings separately. Withdrawal by an eligible account removes
+all its publication jobs, including jobs for explicitly published versions.
+Unreviewed or held paired findings are withdrawn unless they have a separate
+owner decision or were shown by owner action. An accepted finding keeps its
+own decision. A pending card can no longer be linked by the cancelled job.
+The dossier can therefore remain visible after its paired findings disappear.
+
+Accepted automatic
+copies can stay public without their private version links. Verify the pages and links before
+and after removal. Reinstating the designation does not restore erased copies.
+
+Automatic mode enables enrollment and the HTTP worker. Reverting to `owner` pauses
+automatic publication and keeps existing pages, account withdrawal and explicit review
+of an exact version available. Preserve authorizations and withdrawals during rollback.
+Check actual public pages after every transition.

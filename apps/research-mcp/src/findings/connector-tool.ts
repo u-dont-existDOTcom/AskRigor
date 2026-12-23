@@ -75,6 +75,12 @@ export function findingsSaveToolResult(raw: FindingsSaveResult): CallToolResult 
         result,
         true,
       );
+    case "paired_receipt":
+      return receipt(
+        "This receipt pairs the card with its research dossier, so it cannot be used to save the card separately.",
+        result,
+        true,
+      );
     // The free Claude test of 5 Nov 2026: a test run's check is marked findings_save "off", and its card stays unsaved.
     case "call_saving_off":
       return receipt(

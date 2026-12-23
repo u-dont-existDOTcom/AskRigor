@@ -1,3 +1,4 @@
+import { blindEvaluationEnabled } from "../blind-evaluation.js";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { displayedProse, LINK_TARGET, LINK_CLOSE } from "../displayed-prose.js";
@@ -61,7 +62,9 @@ export function checkAtlasReuse(input: {
   const caveats: string[] = [];
   const basis: AtlasBasis[] = [];
   const lookups = input.receipts.filter(({ kind, claims }) => kind === "atlas_lookup" && claims.target === input.target);
-  if (input.required && lookups.length === 0) steps.push({ kind: "research", text:
+  if (input.required && lookups.length === 0 && blindEvaluationEnabled()) {
+    caveats.push("This blind evaluation did not consult the Atlas. The answer uses independent research only.");
+  } else if (input.required && lookups.length === 0) steps.push({ kind: "research", text:
     "Search the Atlas first with search_research_frontiers, using this research_target, and pass its atlas_lookup research_receipt in receipts." });
   // A lookup that could not run counts as tried: the answer says so instead of the check asking again.
   if (lookups.length > 0 && lookups.every(({ claims }) => claims.failed !== undefined)) caveats.push(ATLAS_LOOKUP_FAILED_CAVEAT);
