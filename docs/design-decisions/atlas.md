@@ -92,3 +92,21 @@ Decided: 4 Nov 2026 (owner answer 242a).
 <a id="atlas-guidelines"></a>
 
 **Atlas guideline recommendations. 8 December 2026, decision 477 (1c and 2b).** Show every checked recommendation in the pilot. A mark requires two documented whole-panel No answers about personal health industry payments in any field during the declaration period and running or funding a study weighed by the recommendation, plus ten documented process checks or reasoned exceptions. Show conflicts by recommendation, with a named and numbered five-step scale and a separate grey “Can't tell”. The owner wrote “everyone must decide for themself, and with their own chosen doctor, what tofollow” and “make sure we explain the COIs to people, not just like a check or no check”. Every step carries the medical-advice explanation alongside it. A red or grey step prevents the mark. Documented direct or indirect ties take their step even when other records are incomplete. A publisher-wide score, a mark from general disclosure assurances and a colour-only display were considered and declined. The threshold alternatives and publication remain for the owner after the [pilot previews](../research/trustworthy-guidelines/pilot/README.md).
+
+<a id="guideline-step-two-results"></a>
+**Guideline recommendation scale — what was found and how complete the records are (23 Dec 2026).**
+
+Chosen: related company payments declared on the recommendation's interests statement without dates count as direct links unless contrary timing is established; disclosure of missing dates and a counterfactual without those links keep the presumption visible. A missing date must not earn a milder step. Every recommendation and list row shows what links were found separately from completeness, and incomplete records identify what the maker did not publish, what AskRigor did not check or could not open, and register-coverage gaps. A missing record does not mean no link. An interest in setting up or owning a health company in the recommendation's field counts directly when overlap is known or the records are too vague to rule it out; a known different product or no personal stake is indirect. Earlier recorded positions move off the money/research scale onto a separate, conspicuous line. Society offices and research roles without a recorded position are not reclassified as stances. These choices address the reader's recurring objection to equal numbers for unlike links and different results for equally incomplete searches.
+
+Not chosen:
+- Keep undated declared fees unplaced and only show a possible worse step — leaves a disclosure-date loophole.
+- Show a range of steps — loses the single at-a-glance concern colour.
+- Keep no assigned step for nothing-found incomplete entries — makes equally incomplete cases look dissimilar.
+- Rename only the nothing-found entry — hides completeness gaps on pages with steps.
+- Treat a venture as indirect unless payment or ownership is proved — undervalues the declared act of setting up a company in the related field.
+- Record a venture but never let it count until more is known — leaves the same gap.
+- Keep related guideline work at step 3 — puts a prior position beside financial links with the same meaning and colour.
+- List earlier positions only lower down — can hide a predominantly previously committed panel from a reader’s first view.
+- Retain one colour and qualify the label by link kind — still implies unlike links have the same scale weight.
+
+The six implementation extensions beyond these four choices are isolated for release review; the pilot stays off and no release is authorized by this decision.
