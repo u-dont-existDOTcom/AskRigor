@@ -65,7 +65,13 @@ describe("visual read depth",()=>{
     expect(delivery(await run(complete,acquire(graph()),{...doc,source:{...doc.source,primary_identifier:"other"}})).text).toContain("Wrong");
   });
   it("round trips decoded MCP pixels through a fixture reader, signed audit and synthesis restrictions",async()=>{
-    const {receipt,image} = delivery(await run(figure));
+    const pending = await run(figure);
+    expect(pending).toMatchObject({pending:{isError:false,structuredContent:{status:"visual_inspection_required"}}});
+    if (!("pending" in pending)) throw Error("Premature audit");
+    expect(pending.pending.structuredContent).toMatchObject({status:"visual_inspection_required",coverage_receipt:{audit_validated:false,synthesis_use:"visual_inspection_required"}});
+    expect(pending.pending.structuredContent).not.toHaveProperty("audit_receipt");
+    expect(pending.pending.structuredContent).not.toHaveProperty("research_receipt");
+    const {receipt,image} = delivery(pending);
     const canvas = createCanvas(480,320);
     const c = canvas.getContext("2d");
     c.drawImage(await loadImage(Buffer.from(image!.data,"base64")),0,0);

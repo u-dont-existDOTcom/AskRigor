@@ -113,7 +113,7 @@ const inspect = "Pass the image to a vision-capable reader. Return the same inve
   "synthesis and display {kind:individual,variation,outliers,overlap}, {kind:aggregate_only} or {kind:other,description}. " +
   "Explain inapplicable aspects. If unreadable, report that explicitly and use unclear. Never complete from captions.";
 function pending(text:string, image?:Uint8Array): {pending:CallToolResult} {
-  return {pending:{isError:true,content:[{type:"text",text},...(image ? [{
+  return {pending:{isError:!image,content:[{type:"text",text},...(image ? [{
     type:"image" as const, mimeType:"image/jpeg", data:Buffer.from(image).toString("base64")
   }] : [])]}};
 }
@@ -197,9 +197,16 @@ export async function checkVisualAudit(handle:string, doc:Document, input:Invent
       const result = await acquire(doc.source,f.id,f.public_copies,material.map(p=>p.id));
       if (!result.attempts.length) return pending("Not attempted. Supply a lawful article copy for figure "+f.id+".");
       const token = issue(bound,result);
-      return pending("Figure "+f.id+" "+(result.image ? "retrieved but not inspected. "+inspect :
+      const response = pending("Figure "+f.id+" "+(result.image ? "retrieved but not inspected. "+inspect :
         "inaccessible through attempted routes. Try remaining public copies, otherwise return receipt without observations and restrict affected claims.")+
         " Attempts "+result.attempts.join(", ")+". receipt="+token,result.image);
+      if (result.image) response.pending.structuredContent = {
+        status:"visual_inspection_required", coverage_receipt:{
+          document_handle:handle, source_content_sha256:doc.source.content_sha256,
+          full_text_read_to_exhaustion:true, audit_validated:false, synthesis_use:"visual_inspection_required"
+        }
+      };
+      return response;
     }
     const proof = verify(bound,f.receipt);
     if (!proof) return pending("Wrong or expired visual receipt for figure "+f.id+". Omit it to reacquire.");

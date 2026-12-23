@@ -344,7 +344,9 @@ it("delivers graph pixels over MCP and signs visual depth only after the reader 
   const submit = (f:unknown)=>client.callTool({name:"validate_study_method_audit",
     arguments:{document_handle,audit,later_inputs:{visual_audit:{figures:[f]}}}});
   const first = await submit(figure);
-  expect(first.isError).toBe(true);
+  expect(first.isError).not.toBe(true);
+  expect(first.structuredContent).toMatchObject({status:"visual_inspection_required",coverage_receipt:{audit_validated:false,synthesis_use:"visual_inspection_required"}});
+  expect(first.structuredContent?.audit_receipt).toBeUndefined();
   expect(first.structuredContent?.research_receipt).toBeUndefined();
   const blocks = first.content as Array<{type:string;text?:string;data?:string}>;
   const receipt = blocks.find(b=>b.type==="text")!.text!.split("receipt=")[1]!.split(/\s/u)[0]!;

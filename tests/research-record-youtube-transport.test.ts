@@ -226,11 +226,16 @@ async function verifyHistoricalRows(row: ResearchRecordEntry, full: ResearchFull
 
 it("delivers the graph to the live reader while omitting its pixels from both persistent stores", async () => {
   const image = { type: "image" as const, mimeType: "image/jpeg", data: Buffer.from("fixture page pixels").toString("base64") };
-  const { rows, full, call, close } = await openTransport("/mcp", "validate_study_method_audit", async () =>
-    ({ isError: true, content: [{ type: "text", text: "Figure 7 retrieved but not inspected" }, image] }));
+  const pending: CallToolResult = { isError: false, structuredContent: { status: "visual_inspection_required" },
+    content: [{ type: "text", text: "Figure 7 retrieved but not inspected" }, image] };
+  const { rows, full, call, close } = await openTransport("/mcp", "validate_study_method_audit", async () => pending);
   try {
     const { result } = await call();
     await vi.waitFor(() => expect(full).toHaveLength(1));
+    expect(result.isError).toBe(false);
+    expect(result.structuredContent).toMatchObject({status:"visual_inspection_required"});
+    expect(result.structuredContent).not.toHaveProperty("research_receipt");
+    expect(result.structuredContent).not.toHaveProperty("audit_receipt");
     expect(result.content).toContainEqual(image);
     expect(rows).toHaveLength(1);
     for (const stored of [rows[0]!.result, full[0]!.payload]) {

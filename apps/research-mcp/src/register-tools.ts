@@ -5206,6 +5206,7 @@ function withResearchReceipt(
  * as receipted. That tool's refusals are as they were, until its published schema no longer requires the receipt.
  */
 const AUDIT_NOT_VALIDATED = "audit_not_validated";
+const VISUAL_INSPECTION_REQUIRED = "visual_inspection_required";
 /**
  * Why a study audit was refused: its source fields don't match the acquired document (audit-source.ts); what it cites
  * is not in that document's blocks; or its input didn't parse (the later-inputs wrapper's code).
@@ -5251,8 +5252,9 @@ const studyMethodAuditRuntimeOutputSchema = z.object({
   decision_map_hint: z.string().optional(),
   decision_map_summary: decisionMapSummarySchema.optional(),
   ...FULL_TEXT_GUIDANCE_OUTPUT_SHAPE,
-  status: z.enum([...studyAuditRouteShape.status.options, AUDIT_NOT_VALIDATED]),
-  coverage_receipt: z.union([...studyAuditRouteShape.coverage_receipt.options, refusedAuditCoverageSchema]),
+  status: z.enum([...studyAuditRouteShape.status.options, AUDIT_NOT_VALIDATED, VISUAL_INSPECTION_REQUIRED]),
+  coverage_receipt: z.union([...studyAuditRouteShape.coverage_receipt.options, refusedAuditCoverageSchema,
+    refusedAuditCoverageSchema.extend({synthesis_use:z.literal(VISUAL_INSPECTION_REQUIRED)})]),
   ok: z.literal(false).optional()
     .describe("False with status audit_not_validated: AskRigor refused the audit, and it stays open."),
   error: z.object({ code: z.enum(STUDY_AUDIT_REFUSAL_CODES), message: z.string().min(1) }).strict().optional()
@@ -5291,6 +5293,15 @@ const studyMethodAuditRuntimeOutputSchema = z.object({
   }
   if (readingGuidance !== undefined && value.status !== "source_linked_study_audit_validated") {
     context.addIssue({ code: "custom", path: ["full_text_guidance"], message: "only a validated study audit gives reading guidance" });
+  }
+  if (value.status === VISUAL_INSPECTION_REQUIRED) {
+    if (value.coverage_receipt.synthesis_use !== VISUAL_INSPECTION_REQUIRED || receipt !== undefined ||
+        route.audit_receipt !== undefined || route.repository_reuse_receipt !== undefined ||
+        route.reason !== undefined || route.next_capability !== undefined ||
+        [ok, error, problems, mismatches, corrected].some(field => field !== undefined)) {
+      context.addIssue({code:"custom",message:"pending inspection names the read document, never a validated audit"});
+    }
+    return;
   }
   if (value.status !== AUDIT_NOT_VALIDATED) {
     // A result that completed is the route's own, checked as the route checks it, and carries nothing of a refusal.
