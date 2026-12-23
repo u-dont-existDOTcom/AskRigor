@@ -169,3 +169,92 @@ export function readerGaps(e: GuidelineEntry) {
     return gaps.length ? [{group, heading:gapHeading(e,group), lines:gaps.map(g=>line(g.text,g.refs))}] : [];
   });
 }
+
+type FutureLevel = "direct" | "indirect" | "none";
+const options = (x: Tie["inField"]) => x === "unknown" ? ["yes","no"] as const : [x];
+// These are hypothetical completions of recorded missing facts, not new actual link judgments.
+export function futureLevels(t: Tie): FutureLevel[] {
+  const now = tieLevel(t);
+  if (now === "none" || isEarlierStance(t)) return ["none"];
+  if (now !== "unknown" && !countedByDate(t) && !countedByVagueness(t)) return [now as FutureLevel];
+  const period = dateAssumptionApplies(t) ? "unknown" : effectivePeriod(t);
+  const found = new Set<FutureLevel>();
+  for (const inField of options(t.inField)) for (const industryPayer of options(t.industryPayer ?? "yes")) for (const inPeriod of options(period)) {
+    const next: Tie = {...t,inField,industryPayer,inPeriod,declarationTiming:undefined};
+    const own = t.ownership;
+    const variants: Tie[] = own ? options(own.healthCompany).flatMap(healthCompany=>options(own.personalStake).flatMap(personalStake=>
+      (own.relationship === "unknown" || own.relationship === "too vague" ? ["same","different"] as const : [own.relationship]).map(relationship=>({...next,ownership:{...own,healthCompany,personalStake,relationship}})))) : [next];
+    for (const variant of variants) {
+      const level = tieLevel(variant);
+      if (level !== "unknown") found.add(level as FutureLevel);
+    }
+  }
+  if (now !== "unknown") found.add(now as FutureLevel);
+  return [...found];
+}
+const fixedLink = (r: LinkRow) => !futureLevels(r.t).includes("none") && futureLevels(r.t).length > 0;
+const fixedDirect = (r: LinkRow) => futureLevels(r.t).length === 1 && futureLevels(r.t)[0] === "direct";
+const canSitOut = (p: Member) => p.leftDiscussion !== "no" && p.leftDecision !== "no";
+const mayTakePart = (p: Member) => participated(p) || (p.leftDiscussion === "unknown" && p.leftDecision === "unknown");
+const canSet = (r: LinkRow, level: FutureLevel) => futureLevels(r.t).includes(level);
+const uncertainRow = (r: LinkRow) => tieLevel(r.t) === "unknown" || countedByDate(r.t) || countedByVagueness(r.t);
+export type ReaderMove = Line & { step: number; rows: LinkRow[] };
+export function readerMoves(e: GuidelineEntry,v:ReaderView): ReaderMove[] {
+  if (v.recordsComplete) return [];
+  const all = links(e);
+  const known = all.filter(fixedLink);
+  const direct = all.filter(fixedDirect);
+  const unavoidableTop = direct.some(r=>r.p.chair) || e.payers.some(p=>p.direct==="yes") ||
+    decisionGroup(e,p=>direct.some(r=>r.p===p && !canSitOut(p))).minimum > decisionGroup(e,()=>true).total/2;
+  const unavoidableDirect = unavoidableTop || direct.some(r=>!canSitOut(r.p));
+  const funderLink = e.payers.some(p=>p.direct==="yes"||p.indirect==="yes");
+  const possibleIndirect = all.some(r=>canSet(r,"indirect") && mayTakePart(r.p)) ||
+    e.payers.some(p=>p.indirect!=="no") || (e.recordGaps??[]).some(g=>g.funderIndirect) ||
+    e.people.some(p=>p.declarationRead!=="yes" && mayTakePart(p));
+  const possibleDirect = all.some(r=>canSet(r,"direct") && mayTakePart(r.p)) || e.people.some(p=>p.declarationRead!=="yes" && mayTakePart(p));
+  const nums = new Set(v.openSteps);
+  const better = (n:number) => !v.step || n>v.step;
+  if (better(2) && !unavoidableTop && possibleDirect) nums.add(2);
+  if (better(3) && !unavoidableDirect && possibleIndirect) nums.add(3);
+  if (better(4) && !funderLink && known.every(r=>!r.p.chair && canSitOut(r.p)) &&
+      (all.some(r=>!r.p.chair && canSitOut(r.p) && (canSet(r,"direct") || canSet(r,"indirect"))) ||
+       e.people.some(p=>!p.chair && canSitOut(p) && p.declarationRead!=="yes") || !e.coverage.roster.complete)) nums.add(4);
+  if (better(5) && !funderLink && !known.length) nums.add(5);
+  if (v.withoutStep && v.withoutStep!==v.step) nums.add(v.withoutStep);
+  const gaps = e.recordGaps??[];
+  return [...nums].sort((a,b)=>a-b).map(step=>{
+    const isBetter = better(step);
+    const rows = step===1 ? all.filter(r=>uncertainRow(r) && canSet(r,"direct") && (r.p.chair||mayTakePart(r.p))) :
+      step===2 ? all.filter(r=>uncertainRow(r) && canSet(r,"direct") && mayTakePart(r.p) || isBetter && canSet(r,"direct") && r.p.chair) :
+      step===3 ? all.filter(r=>uncertainRow(r) && (canSet(r,"indirect")||isBetter&&canSet(r,"direct")) && mayTakePart(r.p) || isBetter && fixedDirect(r) && canSitOut(r.p)) :
+      all.filter(r=>canSet(r,"direct")||canSet(r,"indirect"));
+    let what = step===1 ? "A record establishing a direct link for a panel leader, a funder that stands to gain, or more than half of the members who decided." :
+      step===2 ? (isBetter ? "Records ruling out a direct link at the top or a direct-link majority, while establishing at least one participating member with a direct link." : "Records establishing a direct link for a member who joined the discussion or decision.") :
+      step===3 ? (isBetter ? "Records showing that no direct link remained among those who took part, and establishing at least one indirect link for a participating member or funder." : "Records establishing an indirect link for a participating member or an indirect benefit for a funder.") :
+      step===4 ? "Complete records, no qualifying funder link, and proof that every member with a qualifying link stayed out of both the discussion and the decision; none may be a leader." :
+      "Complete records establishing that no member or funder had a qualifying link.";
+    // The same link rows and gap owners are used in the facts and in all affected move bullets.
+    const evidence = rows.length ? " Records to resolve: "+count(members(rows).length,"member")+" with "+titlesFor(rows)+" ("+list(rows.map(({t})=>t.payer))+")." : "";
+    const blocked = step===4 ? rows.filter(r=>uncertainRow(r) && futureLevels(r.t).includes("none")) : [];
+    const block = blocked.length ? " A link whose date, relation or payer is unresolved may leave the present step unchanged but would block step 4 if it qualified and its member did not stay out of both." : "";
+    const owners = gaps.length ? " The open records are under "+list(gaps.map(g=>gapOwner(e,g.group)))+" (see the gaps above)." : "";
+    return {step,rows,...line("What would move it to step "+step+": "+what+evidence+block+owners,[...rows.flatMap(({p,t})=>[...p.refs,...t.refs]),...gaps.flatMap(g=>g.refs)])};
+  });
+}
+export const openStepSentence = (moves: ReaderMove[]) => moves.length ? "Fuller records could move it to "+list(moves.map(m=>"step "+m.step))+"." : "Fuller records could clarify the evidence, but the recorded facts leave no other step open.";
+export function readerMeaning(e: GuidelineEntry,v:ReaderView) {
+  const moves = readerMoves(e,v);
+  const headline = v.step ? `From the records AskRigor could read, this recommendation is at step ${v.step}: ${SCALE[v.step-1]!.split(" — ")[0]}. ` :
+    "From the records AskRigor could read: "+v.recordResult+". ";
+  const status = headline + (v.recordsComplete ? "The records are complete." : "The records are incomplete, so this result is not final. "+openStepSentence(moves));
+  const why = line((v.step ? "Why step "+v.step+": " : "Why no assigned step: ")+readerSummary(e,v)[0].text+" "+(v.step ? anonymousText(e,v.headline.text) : v.recordResult+"."),v.headline.refs);
+  const assumptions = v.stepCounted.length ? [line("The result uses the following assumptions: "+v.listAssumptionLines.map(l=>l.text).join(" ")+(!v.listAssumptionLines.some(l=>l.text.startsWith("Without")) ? " Without those assumptions the result remains "+(v.withoutStep?"step "+v.withoutStep:v.withoutResult)+"." : ""),v.listAssumptionLines.flatMap(l=>l.refs))] : [];
+  return {status,why,moves,assumptions};
+}
+export const readerScaleIntro = "Step 1 is the most concern and step 5 the least. The step is about members’ and funders’ links, not whether the recommendation is correct.";
+export const readerDefinitions = [
+  "A direct link is a personal payment from a health company whose product relates to the advice, a qualifying company founding or ownership link, or a role running or funding a study used as evidence for the advice.",
+  "An indirect link can be a payment from a health company about something else, company funding paid to a member’s workplace, ownership in a different health field, a related society or research role not used as direct evidence, an earlier role or text whose position on this exact advice is not established, or a recorded interest in providing the treatment. An indirect link matters because a person's other work and funding can shape how they approach the question; it weighs less than a direct link.",
+  "AskRigor counts a listed member as taking part unless the records say otherwise. Leaving a decision alone does not establish withdrawal from the discussion.",
+  ownershipRuleCopy(), REPORTING_YEARS+" "+timingRuleCopy(),
+];

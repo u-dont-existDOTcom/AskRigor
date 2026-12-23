@@ -11,7 +11,7 @@ import { escapeHtml } from "../apps/research-mcp/src/atlas/pages.js";
 import { createAtlasPagesHandler, type CreateAtlasPagesHandlerOptions } from "../apps/research-mcp/src/atlas/pages-http.js";
 import { lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { runGuidelineReportsAdmin } from "../apps/research-mcp/src/atlas/person-claims-admin.js";
-import { readerSummary, readerRecommendation, readerReadGroups, readerChecked, readerFacts, readerGaps } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
+import { readerSummary, readerRecommendation, readerReadGroups, readerChecked, readerFacts, readerGaps, readerMeaning, readerMoves, futureLevels, openStepSentence } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
 import { previewDir, renderMarkdown, renderPreviews } from "../scripts/render-guideline-entries.mts";
 
 import { atStep, day, fixture, guidelineRequest, payment, paymentsFixture, type PageRequest } from "./fixtures/atlas-guideline.js";
@@ -1721,5 +1721,17 @@ it("shows every recorded gap once under its actual owner's heading", () => {
       expect(matches[0]!.refs).toEqual([...new Set(g.refs)]);
     }
     expect(groups.flatMap(g=>g.lines)).toHaveLength(e.recordGaps?.length??0);
+  }
+});
+
+it("derives the reader's move bullets and hypothetical completions without changing any assigned result", () => {
+  for (const e of readGuidelines()) {
+    const v = guidelineView(e,e.checked);
+    const m = readerMeaning(e,v);
+    expect(m.moves.map(x=>x.step)).toEqual([...new Set(m.moves.map(x=>x.step))].sort((a,b)=>a-b));
+    expect(m.moves.map(x=>x.step)).toEqual(expect.arrayContaining(v.openSteps));
+    expect(m.moves.some(x=>x.step===v.step)).toBe(false);
+    for (const move of m.moves) expect(m.status).toContain("step "+move.step);
+    for (const p of e.people) for (const t of p.ties) expect(futureLevels(t).every(x=>["direct","indirect","none"].includes(x))).toBe(true);
   }
 });
