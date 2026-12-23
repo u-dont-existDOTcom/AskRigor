@@ -2065,6 +2065,14 @@
       "depth": "extract",
       "date": "2026-12-12",
       "access": "official index"
+    },
+    "ash-2021-direction": {
+      "url": "https://ashpublications.org/bloodadvances/article/5/20/3951/476770/American-Society-of-Hematology-living-guidelines",
+      "page": "May 2021 update, Recommendation 1a",
+      "quote": "suggests using prophylactic-intensity over intermediate-intensity anticoagulation in patients with COVID-19–related critical illness who do not have suspected or confirmed VTE",
+      "date": "2026-12-23",
+      "depth": "extract",
+      "access": "indexed extract"
     }
   },
   "checks": {
@@ -4668,7 +4676,7 @@
         {
           "kind": "position",
           "payer": "Dutch internist society",
-          "purpose": "Was an author of a guidance document by the Dutch internist society on management of COVID-19 coagulopathy (published April 2020), which states that thrombosis prophylaxis should be offered to all patients admitted to the hospital with or because of COVID-19 and that high-intensity prophylaxis may be considered in patients admitted to an ICU because of or with COVID-19.",
+          "purpose": "Was an author of a guidance document by the Dutch internist society on management of COVID-19 coagulopathy (published April 2020), which states that thrombosis prophylaxis should be offered to all patients admitted to the hospital with or because of COVID-19 and that high-intensity prophylaxis may be considered in patients admitted to an ICU because of or with COVID-19. The declaration describes higher-intensity prophylaxis, but does not identify whether its regimen corresponds to ASH’s intermediate-intensity comparison or the population without another indication for anticoagulation. Direction on this exact recommendation is not established.",
           "dates": "April 2020",
           "inField": "yes",
           "inPeriod": "yes",
@@ -6582,8 +6590,9 @@
   ],
   "issuerPrior": {
     "status": "yes",
-    "reason": "The final summary identifies the same comparison in the earlier guideline and describes how the advice changed.",
+    "reason": "ASH’s May 2021 recommendation also preferred prophylactic over intermediate-intensity anticoagulation for critically ill patients without suspected or confirmed VTE. The new evidence update retained that direction.",
     "refs": [
+      "ash-2021-direction",
       "prior",
       "trials"
     ]
@@ -6674,8 +6683,9 @@
   "earlierChecks": {
     "checked": [
       {
-        "text": "The final summary identifies the same comparison in the earlier guideline and describes how the advice changed.",
+        "text": "ASH’s May 2021 recommendation also preferred prophylactic over intermediate-intensity anticoagulation for critically ill patients without suspected or confirmed VTE. The new evidence update retained that direction.",
         "refs": [
+          "ash-2021-direction",
           "prior",
           "trials"
         ]
@@ -6688,7 +6698,7 @@
         ]
       },
       {
-        "text": "Prior role or text was recorded, but direction on the exact recommendation was not established: Was an author of a guidance document by the Dutch internist society on management of COVID-19 coagulopathy (published April 2020), which states that thrombosis prophylaxis should be offered to all patients admitted to the hospital with or because of COVID-19 and that high-intensity prophylaxis may be considered in patients admitted to an ICU because of or with COVID-19.",
+        "text": "Prior role or text was recorded, but direction on the exact recommendation was not established: Was an author of a guidance document by the Dutch internist society on management of COVID-19 coagulopathy (published April 2020), which states that thrombosis prophylaxis should be offered to all patients admitted to the hospital with or because of COVID-19 and that high-intensity prophylaxis may be considered in patients admitted to an ICU because of or with COVID-19. The declaration describes higher-intensity prophylaxis, but does not identify whether its regimen corresponds to ASH’s intermediate-intensity comparison or the population without another indication for anticoagulation. Direction on this exact recommendation is not established.",
         "refs": [
           "form-21-137-2"
         ]
@@ -6712,14 +6722,8 @@
         "refs": [
           "prior"
         ]
-      },
-      {
-        "text": "Earlier issuing-body direction on this exact recommendation was not established.",
-        "refs": [
-          "prior",
-          "trials"
-        ]
       }
     ]
-  }
+  },
+  "issuerEarlierDirection": "same"
 }

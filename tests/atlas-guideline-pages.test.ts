@@ -1187,3 +1187,15 @@ it("uses singular agreement for one member with a qualifying personal payment", 
   const e = atStep(2);
   expect(guidelineView(e, day).headline.text).toContain("One member with qualifying personal payments from health companies counts for this step.");
 });
+
+it("reports earlier positions, unknown ballots and checked/not-checked even for an empty search", () => {
+  const e = fixture(); e.people[0]!.leftDecision = "unknown"; e.earlierChecks = { checked: [], notChecked: [] };
+  const lines = guidelineView(e, day).earlierLines.map(l => l.text).join("\n");
+  expect(lines).toContain("Who voted is not published");
+  expect(lines).toContain("Checked: No earlier-position checks recorded.");
+  expect(lines).toContain("Not checked: No prior-position search recorded.");
+  const covid = readGuidelines().find(e => e.slug === "ash-covid-critical-anticoagulation-2025")!;
+  expect(covid.issuerEarlierDirection).toBe("same");
+  expect(covid.sources["ash-2021-direction"]!.quote).toContain("prophylactic-intensity over intermediate-intensity");
+  expect(guidelineView(covid, day).earlierLines.map(l => l.text).join("\n")).toContain("earlier recommendation, same direction");
+});

@@ -481,12 +481,12 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
   const decision = decisionGroup(e, () => true);
   const earlierLines = [
     ...(leaders.length || (earlierGroup.total && earlierGroup.minimum > earlierGroup.total / 2) ? [line((leaders.length ? "Leader: " + leaders.map(p => p.name).join(", ") + ". " : "") + decisionGroupWords(earlierGroup) + " held earlier positions (" + [...new Set(earlier.map(({t}) => t.earlierStance!.kind))].join(", ") + ").", earlier.flatMap(({ t }) => t.refs))] : []),
-    line(earlierPeople.length + " member" + (earlierPeople.length === 1 ? "" : "s") + " with an established earlier position." + (!e.people.some(p => p.chair) ? " Leader not identified." : leaders.length ? " A leader held one." : " No leader with a recorded earlier position."), earlier.flatMap(({t}) => t.refs)),
+    line(earlierPeople.length + " member" + (earlierPeople.length === 1 ? "" : "s") + " with an established earlier position." + (!e.people.some(p => p.chair) ? " Leader not identified." : leaders.length ? " A leader held one." : " No leader with an established earlier position."), earlier.flatMap(({t}) => t.refs)),
     ...earlier.map(({p,t}) => line(p.name + " — " + t.earlierStance!.kind + ", " + t.earlierStance!.direction + " recommendation. " + participation(e,p) + " " + t.purpose, t.refs)),
     ...(e.issuerEarlierDirection ? [line(e.issuer + " — earlier recommendation, " + e.issuerEarlierDirection + " direction. " + e.issuerPrior.reason, e.issuerPrior.refs)] : []),
-    ...(e.people.some(p => p.decided === "unknown") ? [line("Who voted is not published; listed members are counted unless a withdrawal is established.", e.checks.voting.refs)] : []),
-    ...(e.earlierChecks?.checked ?? []).map(n => line("Checked: " + n.text, n.refs)),
-    ...(e.earlierChecks?.notChecked ?? [{text:"Earlier positions not checked.", refs:[]}]).map(n => line("Not checked: " + n.text, n.refs)),
+    ...(e.people.some(p => p.decided === "unknown" || p.leftDecision === "unknown") ? [line("Who voted is not published; listed members are counted unless a withdrawal is established.", e.checks.voting.refs)] : []),
+    ...(e.earlierChecks?.checked.length ? e.earlierChecks.checked : [{text:"No earlier-position checks recorded.", refs:[]}]).map(n => line("Checked: " + n.text, n.refs)),
+    ...(e.earlierChecks?.notChecked.length ? e.earlierChecks.notChecked : [{text:e.earlierChecks?.checked.length ? "No specific unchecked areas recorded." : "No prior-position search recorded.", refs:[]}]).map(n => line("Not checked: " + n.text, n.refs)),
   ];
   const unplacedLines = (result.result === "Link found, not placed" ? result.unplaced : []).map(t => line(t.person + " — " + t.payer + ": " + (t.reason || "could set " + t.levels.map(l => l === "direct" ? "step 2 (step 1 for a leader or majority)" : "step 3").join(" or ") + " if the missing facts are established."), t.refs));
   const c = e.coverage;
@@ -497,7 +497,7 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
     { title: "Who funded the guideline and what did they control?", lines: e.payers.map(p => line(`${p.name}. ${p.control} Gains directly if the advice is followed: ${words[p.direct]}. Could benefit indirectly if the advice is followed: ${words[p.indirect]}.`, p.refs)) },
     { title: "What AskRigor was able to check", lines: [...Object.entries(c).filter(([key]) => key !== "money")
       .map(([key, v]) => line(`${coverageNames[key as keyof typeof c]} — ${coverageLabel(key as keyof typeof c)}. ${key === "study" && e.slug === "nice-falls-risk-prediction-2025" ? studyCoverage.text : fundingWords(e, v.reason)}`, v.refs))] },
-    { title: "Earlier advice and other links", lines: [line(`${e.issuer} had already given the same advice: ${words[e.issuerPrior.status]}. ${e.issuerPrior.reason}`, e.issuerPrior.refs), ...e.widerNotes.map(note =>
+    { title: "Earlier advice and other links", lines: [line(`${e.issuer} — ${e.issuerEarlierDirection ? "earlier recommendation, " + e.issuerEarlierDirection + " direction" : e.issuerPrior.status === "yes" ? "earlier recommendation recorded; direction not established" : "earlier advice established: " + words[e.issuerPrior.status]}. ${e.issuerPrior.reason}`, e.issuerPrior.refs), ...e.widerNotes.map(note =>
       e.slug === "bmj-2025-colonoscopy-polyp-detection" && note.refs.includes("registry-byline")
         ? line("Joseph C Anderson helped write the guideline article, which lists this coauthor’s workplaces as White River Junction VAMC and the University of Connecticut. CMS Open Payments (the US government register of payments from health companies) has food and drink entries for a gastroenterologist named Joseph Anderson, recorded in Windsor, Vermont, and Farmington, Connecticut. The entries name Lenvima and VIO3 APC3. AskRigor did not establish that the entries are this coauthor’s, and the documents do not establish that this author was on the decision panel, so these entries do not set the step.", note.refs)
         : note)] },
