@@ -293,3 +293,18 @@ export function firstWho(e:GuidelineEntry,v:ReaderView):Line[] {
   if(v.step===1&&selected.majority&&excluded.length)add(excluded.length+" further listed "+(excluded.length===1?"member has a direct link":"members have direct links")+" but "+(excluded.length===1?"is":"are")+" not counted for this step.",excluded.flatMap(m=>m.ties.map(t=>({p:m.p,t}))));
   return [...out,...firstReporting(e,v)];
 }
+
+// The full earlier-position evidence stays in the first view; names of listed
+// members are replaced with their recorded roles. No inference of a position
+// from a society role, or of a vote from a possible member role.
+export function firstEarlier(e:GuidelineEntry,v:ReaderView):Line[] {
+  const replace=(text:string)=>[...e.people].sort((a,b)=>b.name.length-a.name.length).reduce((s,p)=>s.replaceAll(p.name,p.role),text);
+  const lines=v.earlierLines.map(l=>readerLine(replace(l.text),l.refs));
+  if(!e.issuerEarlierDirection){
+    const text=e.issuerPrior.status==="yes"?"An earlier recommendation by "+e.issuer+" is recorded, but its direction on this advice is not established.":
+      e.issuerPrior.status==="no"?"No earlier recommendation by "+e.issuer+" was found in the records checked.":"Whether "+e.issuer+" had given this advice before is not established.";
+    const i=lines.findIndex(l=>l.text.startsWith("Checked:"));
+    lines.splice(i<0?lines.length:i,0,readerLine(text,e.issuerPrior.refs));
+  }
+  return lines;
+}

@@ -4,7 +4,7 @@ import { disputeForm } from "./person-dispute-pages.js";
 import { PERSON_DISPUTE_LINK } from "./person-claims.js";
 import type { GuidelineEntry } from "./guidelines/entry.js";
 import { anonymousText, readerWords, readerTitle, readerListRow, READER_LIST_INTRO, READER_LIST_SCALE, READER_LIST_ASSUMPTIONS, READER_LIST_LINK_TERM, readerSummary, readerRecommendation, readerChecked, readerDocumentRows, readerDeclarationRead, readerRegisterCoverage, readerFacts, readerPanelFacts, readerTable, readerTally, readerGaps, readerShortGaps, readerMeaning, readerScaleIntro, readerDefinitions, readerParticipationRule, readerChecks, readerCheckReason, readerLinkReasons, readerLinkDefinitions, READER_CHECKS_INTRO } from "./guidelines/reader-first.js";
-import { firstResult, firstCompleteness, firstOpenSteps, firstStepAssumptions, firstCheckAssumptions, FIRST_SCALE, FIRST_SCALE_DEFINITIONS, firstScaleKey, firstWho, readerLinkNotes } from "./guidelines/reader-rebuild.js";
+import { firstResult, firstCompleteness, firstOpenSteps, firstStepAssumptions, firstCheckAssumptions, FIRST_SCALE, FIRST_SCALE_DEFINITIONS, firstScaleKey, firstWho, readerLinkNotes, firstEarlier } from "./guidelines/reader-rebuild.js";
 import { MARK, MARK_NOTE, MISSING_WORDING } from "./guidelines/derive.js";
 import { aboutCopy, CHECK_RESULT_NOTE, LINK_NOTE, listAboutCopy, listTwelveCopy, REPORTING_YEARS, timingRuleCopy, ownershipRuleCopy, SCALE, SCALE_INTRO, SCALE_TITLE, UNKNOWN, methodNote } from "./guidelines/reader-copy.js";
 import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, datesInWords, EMPTY_SECTION, guidelineView, memberView, registerPaymentGroups, markExplanation, OVERDUE, PAGE_LIST, pathOf, sourceAccess, sourceDepth, sourceLead, votingRuleApplies, TOTALS_NOTE, type Line } from "./guidelines/view.js";
@@ -159,6 +159,7 @@ export function readerFirstSections(e: GuidelineEntry, v: View) {
     { title:"The result", body:html`<div class="guideline-results"><p><strong>What the records show:</strong> ${firstResult(e,v)}</p><p><strong>How complete the records are:</strong> ${firstCompleteness(e,v)}</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p>${firstOpenSteps(e,v).map(paragraph)}${firstStepAssumptions(v).map(paragraph)}` },
     { title:"The scale", body:firstViewScale(v) },
     { title:"Who the result rests on", body:html`${firstWho(e,v).map(paragraph)}<details class="guideline-full-link-table"><summary>All recorded links, in a table</summary>${visibleFacts(e,v,words)}</details>` },
+    { title:"Earlier positions", body:html`${firstEarlier(e,v).map(paragraph)}` },
     { title:"What AskRigor checked", body:html`<p>Checked ${datesInWords(e.checked)}.</p>${paragraph(readerDeclarationRead(e))}<p>One document may contain several forms.</p><ul>${readerChecked(e).map(displayItem)}</ul><details><summary>Documents read and why (${readerDocumentRows(e).length})</summary><ul>${readerDocumentRows(e).map(l=>visibleItem(e,l))}${readerRegisterCoverage(e).map(l=>visibleItem(e,l))}</ul></details>` },
 
     { title:"What could not be checked", body:html`${readerShortGaps(e).map(g=>html`<p><strong>${g.heading}</strong></p><ul>${g.lines.map(displayItem)}</ul>`)}` },

@@ -100,3 +100,18 @@ it("J: each entry supplies its own reporting period and only the calculation rul
     expect(lines.some(l=>l.text.includes("also shows withdrawal from discussion"))).toBe(selected.some(({p})=>p.leftDecision==="yes"&&p.leftDiscussion!=="yes"));
   }
 });
+import { firstEarlier } from "../apps/research-mcp/src/atlas/guidelines/reader-rebuild.js";
+import { isEarlierStance, decisionGroup } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
+it("K: earlier-position facts, source checks and missing checks are present, with leader/majority lead-in precisely when rules give one",()=>{
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked), lines=firstEarlier(e,v);
+    const earlier=e.people.filter(p=>p.ties.some(isEarlierStance));
+    const g=decisionGroup(e,p=>earlier.includes(p));
+    expect(lines[0]!.text.startsWith("Leader:")||lines[0]!.text.includes("members counted in the decision held earlier positions")).toBe(earlier.some(p=>p.chair)||(g.total>0&&g.minimum>g.total/2));
+    expect(lines.some(l=>l.text.startsWith("Checked:"))).toBe(true);
+    expect(lines.some(l=>l.text.startsWith("Not checked:"))).toBe(true);
+    for(const l of v.earlierLines)expect(lines.some(r=>r.refs.join("|")===l.refs.join("|"))).toBe(true);
+    if(!e.people.some(p=>p.chair))expect(lines.some(l=>l.text.includes("Leader not identified"))).toBe(true);
+    if(e.issuerEarlierDirection)expect(lines.some(l=>l.text.includes("earlier recommendation, "+e.issuerEarlierDirection+" direction"))).toBe(true);
+  }
+});
