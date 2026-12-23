@@ -4785,7 +4785,7 @@ describe("funding declarations at the final check", () => {
     expect(counted.limits).toContain(noIndependent + " All the cited studies were by parties who gain from the result. " +
       "No search for an independent study was done.");
     expect(counted.limits).toContain("The reported trial count for Example Party in ClinicalTrials.gov is " +
-      "7 found, 3 with posted results or a paper, 2 ended over two years ago with neither, and 2 set aside.");
+      "7 found, 3 with posted results or a paper, 2 ended over two years ago with neither, 2 set aside, and 0 in none of those three groups.");
     expect(counted.limits.join(" ")).not.toContain(search_query);
     for (const registry of [registryReceipt(search_query.toLowerCase()), registryReceipt(search_query, "pubmed")]) {
       const unmatched = finish(registry);
@@ -4794,7 +4794,12 @@ describe("funding declarations at the final check", () => {
       expect(unmatched.limits).toContain("No verified registry search receipt matched the exact query for the invented option.");
       expect(unmatched.limits.join(" ")).not.toContain("The reported trial count");
     }
-    const mismatch = finish(registryReceipt(search_query), { ...registry_count, set_aside: 1 });
+    const remainder = finish(registryReceipt(search_query), { ...registry_count, set_aside: 1 });
+    expect(remainder.next_steps).toEqual([]);
+    expect(remainder.limits).toContain("The reported trial count for Example Party in ClinicalTrials.gov is " +
+      "7 found, 3 with posted results or a paper, 2 ended over two years ago with neither, 1 set aside, and 1 in none of those three groups.");
+    expect(remainder.limits.join(" ")).not.toContain("don't add up");
+    const mismatch = finish(registryReceipt(search_query), { ...registry_count, set_aside: 3 });
     expect(mismatch.next_steps).toEqual([]);
     expect(mismatch.limits).toContain("The four trial counts don't add up for the invented option.");
   });

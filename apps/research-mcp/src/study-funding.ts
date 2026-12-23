@@ -84,8 +84,8 @@ const TRIAL_SEARCH_UNMATCHED = "No verified registry search receipt matched the 
 function describeRegistryCount(count: RegistryCount | "not_counted", label: string, searchPassed: RegistrySearchPassed): string[] {
   if (count === "not_counted") return [TRIALS_NOT_COUNTED + "by parties who gain from the result weren't counted."];
   const { registry, search_query, party, found, with_results, ended_without_results, set_aside } = count;
-  const arithmetic = found === with_results + ended_without_results + set_aside ? []
-    : [TRIAL_COUNTS_DONT_ADD_UP + label + "."];
+  const remainder = found - with_results - ended_without_results - set_aside;
+  const arithmetic = remainder >= 0 ? [] : [TRIAL_COUNTS_DONT_ADD_UP + label + "."];
   if (!searchPassed(registry, search_query)) return [
     TRIALS_NOT_COUNTED + party + " ran weren't counted.",
     TRIAL_SEARCH_UNMATCHED + label + ".",
@@ -93,7 +93,8 @@ function describeRegistryCount(count: RegistryCount | "not_counted", label: stri
   ];
   const report = TRIALS_COUNTED + party + " in ClinicalTrials.gov is " +
     found + " found, " + with_results + " with posted results or a paper, " +
-    ended_without_results + " ended over two years ago with neither, and " + set_aside + " set aside.";
+    ended_without_results + " ended over two years ago with neither, " + set_aside + " set aside" +
+    (remainder >= 0 ? ", and " + remainder + " in none of those three groups." : ".");
   return [report, ...arithmetic];
 }
 
