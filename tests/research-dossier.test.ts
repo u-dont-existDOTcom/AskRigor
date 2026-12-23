@@ -641,6 +641,51 @@ describe("problems the AI can act on: the ids' and the forms' rules, said in the
     expect(corrected?.disposition.status).toBe("saved");
   });
 
+  it("gives path-specific shape repairs, never the refused values or unknown key names", async () => {
+    const store = new InMemoryResearchDossierStore();
+    const refused = await saveResearchDossier(store, withDossier((dossier) => {
+      dossier.findings[0].kind = "private-refused-value";
+      dossier.results[0].figure.option_total = "private-incorrect-count";
+      dossier.studies[0]["private-unknown-key"] = "private-extra-value";
+    }));
+    expect(refused?.disposition).toMatchObject({ status: "insufficient", reason: "checks_failed" });
+    const shape = refused?.disposition?.explanations?.shape;
+    expect(shape).toContain("findings[0].kind: use one of");
+    expect(shape).toContain("helps");
+    expect(shape).toContain("results[0].figure.option_total: expected number");
+    expect(shape).toContain("studies[0]: remove fields not in the shape");
+    expect(refused?.note).toContain("findings[0].kind: use one of");
+    expect(JSON.stringify(refused)).not.toMatch(/private-(refused-value|incorrect-count|unknown-key|extra-value)/u);
+    expect(store.snapshot()).toEqual([]);
+  });
+
+  it("reconciles unread and search receipt problems against exact tool data without authorizing extra checks", async () => {
+    const store = new InMemoryResearchDossierStore();
+    const dossier = complexDossier();
+    const correctQuery = dossier.searches[0].query;
+    const correctIdentifiers = dossier.studies[0].identifiers;
+    dossier.searches[0].query = "A query that was never run";
+    dossier.studies[0].identifiers = ["PMID 99999999"];
+    const bad = await saveResearchDossier(store, request({ dossier: { given: true, value: dossier } }));
+    expect(bad?.disposition).toMatchObject({ status: "insufficient", problems: expect.arrayContaining([
+      { path: "searches[0]", rule: "search_not_in_receipts" }, { path: "results[0].study", rule: "result_study_not_read" },
+    ]) });
+    expect(bad?.disposition?.explanations?.search_not_in_receipts).toContain("exact tool-returned search data");
+    expect(bad?.disposition?.explanations?.result_study_not_read).toContain("exact version");
+    expect(bad?.note).toContain("Copy the original receipt strings from structured tool results");
+    expect(bad?.note).toContain("do not make another check solely to repair it");
+    expect(store.snapshot()).toEqual([]);
+    // The fixture supplies the original structured evidence, not a fabricated receipt or re-created digest.
+    dossier.searches[0].query = correctQuery;
+    dossier.studies[0].identifiers = correctIdentifiers;
+    const corrected = await saveResearchDossier(store, request({ dossier: { given: true, value: dossier } }));
+    expect(corrected?.disposition?.status).toBe("saved");
+    const read = await store.readVersion(ACCOUNT, store.snapshot()[0]!.versionId);
+    expect(researchDossierDigest(read!.payload)).toBe(read!.payloadSha256);
+    expect(read?.payload?.studies).toEqual(expect.arrayContaining([expect.objectContaining({ id: "s1", read: "abstract" })]));
+    expect(read?.payload?.searches).toEqual(expect.arrayContaining([expect.objectContaining({ query: correctQuery })]));
+  });
+
   it("explains every rule the checks name, once, however many problems break it", async () => {
     const outcome = await saveResearchDossier(new InMemoryResearchDossierStore(), withDossier((dossier) => {
       dossier.findings[0].rests_on = ["r9", "community"];

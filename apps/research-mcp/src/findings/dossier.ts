@@ -298,7 +298,7 @@ const DOSSIER_CHECK_PROBLEMS = {
   reserved_id: "community stands for people's reports in rests_on, so it is no entry's id",
   duplicate_id: "each search, study, result and finding has an id of its own",
   search_not_in_receipts: "no search this call's receipts show has this database, this query exactly as searched and " +
-    "this date range; give it as run here, or leave it out",
+    "this date range; use the exact tool-returned search data, including the date range, or leave it out",
   identifier_not_recognized: "a study's identifiers are DOIs, PMIDs, PMCIDs or NCT numbers",
   set_aside_reason_missing: "a study set aside says why, in decision_reason",
   form_not_listed: "once forms lists any, a study's or a finding's form must be one of them, written the same way " +
@@ -311,7 +311,8 @@ const DOSSIER_CHECK_PROBLEMS = {
     "with a community section), study a study's id, adds findings' ids, a coverage area's search a search's id, and " +
     "card_finding a place on the card",
   result_study_not_read: "a result's study must have been read in this research (its abstract at least) or be held " +
-    "by a checked Atlas finding used here",
+    "by a checked Atlas finding used here; name the exact version the reading's receipt identifies, not a search hit " +
+    "or a different version",
   provenance_missing: "a result with a figure says whether the figure is reported, calculated or from_table",
   calculation_missing: "a calculated figure is a value figure with its calculation: the operation and the two " +
     "numbers it was done on",
@@ -327,7 +328,8 @@ const DOSSIER_CHECK_PROBLEMS = {
   community_thread_not_read: "each thread is a forum thread read with read_forum_thread in this research, by the " +
     "link it was read at",
   finding_rests_on_unread_study: "a finding rests only on studies read in this research (their abstract at least) " +
-    "or held by a checked Atlas finding used here",
+    "or held by a checked Atlas finding used here; use the exact version actually read, not an identifier for a " +
+    "different version",
   form_mismatch: "a finding's form must be the form of every study it rests on, directly or through a result: when " +
     "its studies' forms differ, leave the finding's form out",
   finding_without_backing: "a finding rests on at least one study or result read here, or on community; a search " +
@@ -376,6 +378,47 @@ function problemsByRule(problems: readonly DossierProblem[]): string {
     return `${rule} at ${at.join(", ")}${explanation === undefined ? "" : `: ${explanation}`}.`;
   }).join(" ");
 }
+
+/** Shape errors name only schema-known paths and static constraints. Zod messages and unrecognized keys can
+ * contain rejected personal details, so never copy them or the issue's input into a result. */
+function dossierShapePath(issue: z.core.$ZodIssue): string {
+  return issue.path.map((part, index) => typeof part === "number" ? `[${part}]` :
+    `${index === 0 ? "" : "."}${String(part)}`).join("") || "research_dossier";
+}
+
+function dossierShapeHint(issue: z.core.$ZodIssue): string {
+  let expected: string;
+  switch (issue.code) {
+    case "invalid_type": expected = `expected ${issue.expected}`; break;
+    case "invalid_value": expected = `use one of ${issue.values.map((value) => String(value)).join(", ")}`; break;
+    case "too_small":
+    case "too_big": {
+      const low = issue.code === "too_small";
+      const bound = low ? issue.minimum : issue.maximum;
+      const units = issue.origin === "string" ? " characters" : issue.origin === "array" ? " items" : "";
+      const relation = issue.exact ? "exactly" : low
+        ? issue.inclusive === false ? "more than" : "at least"
+        : issue.inclusive === false ? "fewer than" : "at most";
+      expected = `expected ${relation} ${bound}${units}`;
+      break;
+    }
+    case "unrecognized_keys": expected = "remove fields not in the shape"; break;
+    case "invalid_format": expected = `use the ${issue.format} format specified in the shape`; break;
+    case "invalid_union": expected = "use one of the forms specified in the shape"; break;
+    default: expected = "use the field's form in the dossier shape";
+  }
+  return `${dossierShapePath(issue)}: ${expected}`;
+}
+
+// This is a repair instruction, not authority to research or to retry. No submitted values or tokens are echoed.
+const DOSSIER_RECEIPT_REPAIR_RULES = new Set([
+  "search_not_in_receipts", "identifiers_not_one_paper", "result_study_not_read",
+  "finding_rests_on_unread_study", "finding_without_backing", "community_thread_not_read",
+]);
+const DOSSIER_RECEIPT_REPAIR = "Copy the original receipt strings from structured tool results; never reconstruct " +
+  "a receipt or digest. Use the exact identifiers, source version, query and read depth actually returned. " +
+  "If a source or query cannot be verified, leave the unsupported result or claim out and record the open trail; " +
+  "do not invent a read, search, or complete record.";
 
 /** A receipt this call verified, as the dossier's checks read it. */
 export interface DossierReceipt {
@@ -1016,16 +1059,21 @@ export async function saveResearchDossier(
   }
 
   // Each problem by path and rule, and each rule's explanation once, in the disposition and in the note.
-  const insufficient = (problems: DossierProblem[], reason = "checks_failed", final = false): ResearchDossierSaveOutcome => {
+  const insufficient = (problems: DossierProblem[], reason = "checks_failed", final = false,
+    shapeHints: readonly string[] = []): ResearchDossierSaveOutcome => {
     const shown = problems.slice(0, PROBLEMS_SHOWN);
+    const explanations = dossierProblemExplanations(shown);
+    const shapeDetail = shapeHints.length === 0 ? "" : ` Field corrections: ${shapeHints.join("; ")}.`;
+    if (explanations.shape !== undefined) explanations.shape += shapeDetail;
+    const receiptRepair = shown.some(({ rule }) => DOSSIER_RECEIPT_REPAIR_RULES.has(rule)) ? ` ${DOSSIER_RECEIPT_REPAIR}` : "";
     return {
-      disposition: { status: "insufficient", reason, problems: shown, explanations: dossierProblemExplanations(shown) },
+      disposition: { status: "insufficient", reason, problems: shown, explanations },
       note: reason === "value_not_substantial"
         ? "Research dossier not saved: its value statement does not say it saves a reader substantial work."
-        : `Research dossier not saved, nothing of it was stored. ${problemsByRule(shown)}` +
+        : `Research dossier not saved, nothing of it was stored. ${problemsByRule(shown)}${shapeDetail}` +
           (final ? ` ${YOUTUBE_REFUSAL}`
             : problems.some(({ rule }) => Object.hasOwn(DOSSIER_PRIVACY_PROBLEMS, rule)) ? ` ${PRIVACY_RECHECK}`
-            : " Correct them and send it again only with a final check already needed for this research; do not make " +
+            : receiptRepair + " Correct them and send it again only with a final check already needed for this research; do not make " +
               "another check solely to repair it."),
     };
   };
@@ -1038,11 +1086,8 @@ export async function saveResearchDossier(
   const parsed = (publicDossiers ? researchDossierInputSchema : RELEASED_RESEARCH_DOSSIER_INPUT_SCHEMA)
     .safeParse(request.dossier.value);
   if (!parsed.success) {
-    return insufficient(parsed.error.issues.map((issue) => ({
-      path: issue.path.map((part, index) => typeof part === "number" ? `[${part}]` : `${index === 0 ? "" : "."}${String(part)}`)
-        .join("") || "research_dossier",
-      rule: "shape",
-    })));
+    return insufficient(parsed.error.issues.map((issue) => ({ path: dossierShapePath(issue), rule: "shape" })),
+      "checks_failed", false, parsed.error.issues.slice(0, 12).map(dossierShapeHint));
   }
   const target = receipt.claims.target;
   const answer = receipt.claims.answer;
