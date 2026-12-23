@@ -2894,6 +2894,7 @@ export const REPORT_CODE_NAMES: ReadonlySet<string> = new Set([
   "video_evidence_synthesis",
   "video_read",
   "video_transcript",
+  "visual_inspection_required",
   "vote",
   "waiting",
   "waiting_for_owner",
