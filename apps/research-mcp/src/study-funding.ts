@@ -221,7 +221,7 @@ export function signedFundingFlags(
 ): string[] {
   return findings.flatMap(({ sources }, index) => {
     const flag = fundingFlag(statusesFor(sources));
-    return flag === undefined || (flag === "interested_party_only" && hasAgainstInterest(sources)) ? [] : [`${index + 1}:${flag}`];
+    return flag === undefined || ((flag === "interested_party_only" || flag === "independence_unconfirmed") && hasAgainstInterest(sources)) ? [] : [`${index + 1}:${flag}`];
   });
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkStudyFunding, isFundingLimit, type fundingRecommendationsSchema } from "../apps/research-mcp/src/study-funding.js";
+import { checkStudyFunding, isFundingLimit, signedFundingFlags, type fundingRecommendationsSchema } from "../apps/research-mcp/src/study-funding.js";
 import type { z } from "zod";
 
 type Source = Parameters<typeof checkStudyFunding>[0]["sources"][number];
@@ -35,4 +35,24 @@ it("keeps unreadable direction and trial count as panel-only limits, not AI note
     "The trial count supplied for synthetic recommendation could not be verified.",
   ]);
   expect(result.limits.every(isFundingLimit)).toBe(true);
+});
+
+it("R8: the panel and the Atlas flag agree on a cited against-interest result with other lesser ties", () => {
+  const studies = [source("seller", "interested_party"), source("separate", "lesser_tie")];
+  const findings = [{ sources: ["seller", "separate"] }];
+  for (const direction of [["seller"], ["separate"], [], ["missing"]]) {
+    const result = check(studies, direction);
+    const flags = signedFundingFlags(findings, result.statusesFor, result.hasAgainstInterest);
+    if (direction[0] === "seller" || direction[0] === "separate") {
+      expect(result.limits.join(" ")).not.toContain("No study cited for");
+      expect(flags).toEqual([]);
+    } else {
+      expect(flags).toEqual(["1:independence_unconfirmed"]);
+    }
+  }
+  // Not having checked a study's funding remains a factual limit, even with an against-interest study.
+  const mixed = check([...studies, source("unchecked", "not_checked")], ["seller"]);
+  expect(mixed.limits.join(" ")).toContain("Who paid was not checked");
+  expect(signedFundingFlags([{ sources: ["seller", "separate", "unchecked"] }],
+    mixed.statusesFor, mixed.hasAgainstInterest)).toEqual(["1:funding_not_checked"]);
 });
