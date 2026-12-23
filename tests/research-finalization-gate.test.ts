@@ -4704,7 +4704,9 @@ describe("funding declarations at the final check", () => {
     expect(mixed.limits).not.toContain("Who paid for the studies behind the invented option wasn't checked.");
     const empty = fundingPanel(["interested_party"], { sources: [] });
     expect(empty.limits.join(" ")).not.toMatch(/was not checked|wasn't checked/u);
-    expect(empty.limits.join(" ")).toContain(noIndependent);
+    expect(empty.limits.join(" ")).not.toContain(noIndependent);
+    expect(empty.notes).toContain("The funding recommendation for the invented option was left out because it names no supporting key source.");
+    expect(empty.next_steps).toEqual([]);
   });
 
   it("limits the interested-party finding to the cited studies when the search found another study", () => {

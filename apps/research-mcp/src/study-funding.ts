@@ -160,8 +160,12 @@ export function checkStudyFunding({
 
   for (const recommendation of recommendations ?? []) {
     const { recommendation: label, sources: cited, against_interest, independent_search, registry_count } = recommendation;
+    if (cited.length === 0) {
+      notes.push(`The funding recommendation for ${label} was left out because it names no supporting key source.`);
+      continue;
+    }
     const sources = cited.filter((id) => !isForumThread(id));
-    if (cited.length > 0 && sources.length === 0) continue;
+    if (sources.length === 0) continue;
     const sourceIds = new Set(sources.map(normalizeId));
     const directionReadable = against_interest !== null && against_interest.every((id) => {
       const normalized = normalizeId(id);
