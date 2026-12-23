@@ -1012,7 +1012,9 @@ The source locator and precision are caller-declared, not independently verified
 the number is right or that every material claim is present. The comparator check is also only span binding:
 any exact span in the passage (even the magnitude wording) satisfies it, not an independent comparison judgment.
 The same rendered-text normal form is used for Markdown and displayed copies, with whitespace collapsed; a
-table row is one block, and adjacent rows or separate paragraphs cannot be joined. Tests compare status, steps,
+table row is one block, and adjacent rows or separate paragraphs cannot be joined. An inline block containing raw
+HTML tags (such as `<br>` or `<sup>`) is deliberately not bindable, even if a declaration copies its displayed
+words correctly; it can receive the advisory "not bound" note. Tests compare status, steps,
 limits, round and checked answer on passing calls and preserve an existing blocking failure, including the
 successive-round change summary and stuck-step result when declarations are added, changed or removed.
 No-save marker: `later_inputs.findings_save: "off"`.

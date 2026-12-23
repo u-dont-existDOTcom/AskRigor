@@ -132,6 +132,18 @@ describe("owner bug #472: caller-declared effect magnitude (not a meaning judge)
     }
   });
 
+  it.each([
+    [`${claim}<br>${magnitude} compared with controls.`, `${claim} ${magnitude} compared with controls.`],
+    [`${claim} ${magnitude}<sup>2</sup> compared with controls.`, `${claim} ${magnitude}2 compared with controls.`],
+  ])("does not bind raw inline HTML even when copied as displayed: %s", (draft, displayed) => {
+    for (const copiedPassage of [draft, displayed]) {
+      expect(effectMagnitudeNotes({ claims: [{ ...declaration.claims[0], passage: copiedPassage }] },
+        draft, [{ id: doi }], [{ source: doi, name: "Study", reading: "full_text_read", shown: true }])).toEqual([
+        "Effect magnitude review: claim 1: declared claim and passage are not bound to one displayed answer block.",
+      ]);
+    }
+  });
+
   it("normalizes every declared span, while leaving hidden and empty details unbound", () => {
     const draft = `**${claim}** *${magnitude}* [compared with controls](https://doi.org/${doi}).`;
     const check = (detail: string, comparator: string) => effectMagnitudeNotes({ claims: [{
