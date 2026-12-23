@@ -91,35 +91,89 @@ export function isEarlierStance(t: Tie) {
   return t.kind === "earlier stance" && (METHOD_EXTENSIONS.countSameBodyEarlierEdition || t.earlierStance?.kind !== "earlier edition");
 }
 
-export function tieLevel(t: Tie, scenario: Scenario = "record") {
-  if (t.afterDecision && (scenario !== "threeYears" || (t.kind !== "personal" && t.kind !== "employer"))) return "none";
-  // With the same-body earlier-edition extension off, that related work falls
-  // through to the ordinary indirect-link rule. It is not erased from the scale.
-  if (isEarlierStance(t)) return "none";
-  if (t.relatedResearchRole && !METHOD_EXTENSIONS.keepRelatedResearchRole) return "none";
+// The classifier owns both the level and the reason. Reader copy never reinterprets
+// a missing field independently of the branch that actually classified the link.
+const LINK_REASONS = {
+  afterDecision: ["none", "Not counted: the link is after the decision."],
+  earlier: ["none", "Earlier position, shown separately; not a step-setting link."],
+  researchExcluded: ["none", "Not counted under the alternative rule excluding related research roles."],
+  outsideYears: ["none", "Not counted: the link is outside the reporting years."],
+  notHealth: ["none", "Not counted: the record identifies no health-company link under this rule."],
+  dateOutside: ["unknown", "Not placed: an outside record must establish overlap with the reporting years; that overlap is missing."],
+  dateDeclared: ["unknown", "Not placed: whether the reported link falls in the reporting years is not established."],
+  dateForm: ["unknown", "Not placed: the payment is dated, but the member’s form date is missing, so overlap with the reporting years is not established."],
+  healthUnknown: ["unknown", "Not placed: whether the payer is a health company is not established."],
+  noStake: ["indirect", "Indirect link: a health-company role known to carry no personal stake."],
+  otherHealthField: ["indirect", "Indirect link: a company role in a different health field."],
+  ownershipRelated: ["direct", "Direct link: a company founding or ownership role related to the advice."],
+  ownershipVague: ["direct", "Direct link under the overlap rule: the recorded health-company role is too vague to rule out overlap with the advice; a personal stake is not established."],
+  ownershipUnknown: ["unknown", "Not placed: whether the company’s business overlaps the advice is missing."],
+  studyEvidence: ["direct", "Direct link: a role running or funding a study used as evidence."],
+  studyUnknown: ["unknown", "Not placed: whether the study was used as evidence is not established."],
+  studyOther: ["none", "Not counted: the study was not used as evidence."],
+  personalRelated: ["direct", "Direct link: personal payment from a health company selling a product related to the advice."],
+  personalOther: ["indirect", "Indirect link: a personal payment from a health company about a different subject."],
+  workplace: ["indirect", "Indirect link: health-company support to the member’s workplace, not a personal payment."],
+  productUnknown: ["unknown", "Not placed: whether the payer sells a product related to the advice is not established."],
+  personalUnknown: ["unknown", "Not placed: whether the member was paid personally is not established."],
+  otherSubject: ["none", "Not counted: the recorded work concerns another subject."],
+  roleRelated: ["indirect", "Indirect link: a recorded role or relationship related to the advice in the reporting years."],
+  roleUnknown: ["unknown", "Not placed: whether the recorded role relates to the advice is not established."],
+} as const;
+type LinkReason = keyof typeof LINK_REASONS;
+function linkReason(t: Tie, scenario: Scenario = "record"): LinkReason {
+  const period = effectivePeriod(t, scenario);
+  const dateMissing = (): LinkReason => t.provenance !== "guideline declaration" ? "dateOutside" : "dateDeclared";
+  if (t.afterDecision && (scenario !== "threeYears" || (t.kind !== "personal" && t.kind !== "employer"))) return "afterDecision";
+  if (isEarlierStance(t)) return "earlier";
+  if (t.relatedResearchRole && !METHOD_EXTENSIONS.keepRelatedResearchRole) return "researchExcluded";
   if (t.kind === "ownership") {
     const own = t.ownership!;
-    const period = effectivePeriod(t, scenario);
-    if (period === "no" || own.healthCompany === "no") return "none";
-    if (period === "unknown" || (own.healthCompany === "unknown" && !vagueAssumptionApplies(t))) return "unknown";
-    if (own.personalStake === "no" || own.relationship === "different") return "indirect";
-    if (own.relationship === "same" || vagueAssumptionApplies(t)) return "direct";
-    return "unknown";
+    if (period === "no") return "outsideYears";
+    if (own.healthCompany === "no") return "notHealth";
+    if (period === "unknown") return dateMissing();
+    if (own.healthCompany === "unknown" && !vagueAssumptionApplies(t)) return "healthUnknown";
+    if (own.personalStake === "no") return "noStake";
+    if (own.relationship === "different") return "otherHealthField";
+    if (own.relationship === "same") return "ownershipRelated";
+    if (vagueAssumptionApplies(t)) return "ownershipVague";
+    return "ownershipUnknown";
   }
-  if (t.kind === "study") return t.inField === "yes" ? "direct" : t.inField === "unknown" ? "unknown" : "none";
+  if (t.kind === "study") return t.inField === "yes" ? "studyEvidence" : t.inField === "unknown" ? "studyUnknown" : "studyOther";
   if (t.kind === "employer" || t.kind === "personal") {
-    const period = effectivePeriod(t, scenario);
-    if (period === "no") return "none";
-    if (period === "unknown") return "unknown";
-    if (money(t, scenario) === "yes" && t.inField === "yes") return "direct";
-    if (t.industryPayer === "unknown" || (money(t, scenario) === "yes" && t.inField === "unknown")) return "unknown";
-    return t.industryPayer === "no" ? "none" : "indirect";
+    if (period === "no") return "outsideYears";
+    if (period === "unknown") return dateMissing();
+    if (money(t, scenario) === "yes" && t.inField === "yes") return "personalRelated";
+    if (t.industryPayer === "unknown") return "healthUnknown";
+    if (money(t, scenario) === "yes" && t.inField === "unknown") return "productUnknown";
+    return t.industryPayer === "no" ? "notHealth" : t.kind === "employer" ? "workplace" : "personalOther";
   }
-  // A role or other link must be in the reporting years, not merely related to the subject.
-  // Direct-evidence study roles are adjudicated separately above.
-  const period = effectivePeriod(t, scenario);
-  if (t.inField === "no" || period === "no") return "none";
-  return t.inField === "yes" && period === "yes" ? "indirect" : "unknown";
+  if (t.inField === "no") return "otherSubject";
+  if (period === "no") return "outsideYears";
+  if (t.inField === "yes" && period === "yes") return "roleRelated";
+  if (t.financialInterest === "unknown") return "personalUnknown";
+  return period === "unknown" ? dateMissing() : "roleUnknown";
+}
+export function tieLevel(t: Tie, scenario: Scenario = "record") {
+  return LINK_REASONS[linkReason(t, scenario)][0];
+}
+
+// Codes include the actual use, the deciding branch and the reporting-year rule.
+// Every equal code has identical reader copy, even across different entries.
+export function linkOutcome(e: GuidelineEntry, p: Member, t: Tie, step: number) {
+  const reason = linkReason(t);
+  const [level, base] = LINK_REASONS[reason];
+  const selected = stepLinks(e,step).counted.some(m=>m.p===p&&m.ties.includes(t));
+  const assumedDate = countedByDate(t);
+  const timing = assumedDate ? "declared-undated" : t.provenance === "guideline declaration" ? "declared" : "outside-record";
+  const use = selected ? "used" : level === "unknown" ? "not-placed" : level === "none" ? "not-counted"
+    : !step ? "no-step" : !participated(p) && !p.chair ? "not-participating" : "other-link";
+  const suffix = selected ? " Used for this step." : use === "no-step" ? " No step is established." :
+    use === "not-participating" ? " Not used for this step because participation is not established or the member stayed out." :
+    use === "other-link" ? " Not used for this step; another link determines it." : "";
+  const dateSentence = assumedDate ? " The undated reported link counts in the reporting years under AskRigor’s rule." : "";
+  return {code:[reason,use,timing].join(":"),level,selected,reason,timing,assumedDate,assumedOverlap:countedByVagueness(t),
+    money:money(t),sentence:base+dateSentence+suffix};
 }
 
 function panelAnswer(facts: Fact[], complete: boolean) {

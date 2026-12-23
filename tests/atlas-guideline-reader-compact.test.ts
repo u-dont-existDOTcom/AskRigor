@@ -1,0 +1,23 @@
+import { describe, expect, it } from "vitest";
+import { readGuidelines } from "../apps/research-mcp/src/atlas/guidelines/catalog.js";
+import { derive, linkOutcome, stepLinks, tieLevel } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
+
+describe("compact reader: one rules-owned outcome per link", () => {
+  it("classifies all entries once with identical copy for identical codes", () => {
+    const sentences = new Map<string,string>();
+    for (const e of readGuidelines()) {
+      const step = derive(e,e.checked).step;
+      for (const p of e.people) for (const t of p.ties) {
+        const o = linkOutcome(e,p,t,step);
+        expect(o.level).toBe(tieLevel(t));
+        expect(o.selected).toBe(stepLinks(e,step).counted.some(m=>m.p===p&&m.ties.includes(t)));
+        expect(o.code).toBeTruthy();
+        expect(o.sentence).toBeTruthy();
+        if (sentences.has(o.code)) expect(o.sentence).toBe(sentences.get(o.code));
+        sentences.set(o.code,o.sentence);
+        if (o.level==="unknown") expect(o.sentence).toMatch(/^Not placed: .* (?:missing|not established)\./u);
+        if (t.financialInterest==="unknown"&&o.level==="unknown") expect(o.reason).toBe("personalUnknown");
+      }
+    }
+  });
+});

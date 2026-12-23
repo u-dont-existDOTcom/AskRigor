@@ -1,5 +1,5 @@
 import type { GuidelineEntry, Member, Tie } from "./entry.js";
-import { derive, isEarlierStance, tieLevel, stepLinks, possibleLevels, dateAssumptionApplies, effectivePeriod, countedByDate, countedByVagueness, money, decisionGroup, participated } from "./derive.js";
+import { derive, isEarlierStance, tieLevel, stepLinks, possibleLevels, dateAssumptionApplies, effectivePeriod, countedByDate, countedByVagueness, money, decisionGroup, participated, linkOutcome } from "./derive.js";
 import { guidelineView, type Line } from "./view.js";
 import { SCALE, SCALE_INTRO, LINK_NOTE, OUTCOME, timingRuleCopy, ownershipRuleCopy, REPORTING_YEARS, STATEMENTS, methodNote, gapOwner, gapText, gapSummary, checkGaps } from "./reader-copy.js";
 
@@ -174,13 +174,7 @@ export function memberBlockNumber(e: GuidelineEntry,p: Member) {
   return e.people.filter(p=>p.ties.some(t=>!isEarlierStance(t))).indexOf(p)+1;
 }
 export function readerUse(e: GuidelineEntry,p:Member,t:Tie,step:number) {
-  const selected=stepLinks(e,step).counted.some(m=>m.p===p&&m.ties.includes(t));
-  const level=tieLevel(t);
-  if(selected) return "Used for the result"+(countedByDate(t)?" on the assumption that the undated reported link falls inside the reporting years":"")+".";
-  if(level==="unknown") return "Unresolved (not used for the result): "+(effectivePeriod(t)==="unknown"?"the records do not show whether the link falls in the years members had to report":t.industryPayer==="unknown"?"the payer's health-company status is not established":"the records do not establish whether this relationship meets the rules for being used")+".";
-  if(level==="none") return "Not used: "+(t.afterDecision?"the record is after the decision":effectivePeriod(t)==="no"?"the link is outside the reporting years":t.inField==="no"&&t.industryPayer==="no"?"the payer is not a health company and the work concerns a different subject":t.industryPayer==="no"?"the payer is not a health company and no qualifying related role is established":t.inField==="no"?"the recorded work is outside the subject of this advice":"the link does not meet the relationship rule")+".";
-  if(!participated(p)&&step!==4&&!p.chair) return "Not used for the present result: participation is not established or the member stayed out.";
-  return "Not used for the present result: a different qualifying link determines the result.";
+  return linkOutcome(e,p,t,step).sentence;
 }
 export function readerFacts(e: GuidelineEntry): ReaderFact[] {
   const fact = (text: string, refs: string[] = [], rows: LinkRow[] = []): ReaderFact => ({...line(text,refs),rows});
@@ -191,7 +185,6 @@ export function readerFacts(e: GuidelineEntry): ReaderFact[] {
       line("Record: "+basisLabel(p,t)+".",t.refs),
       line("Recorded relationship: "+sentence(anonymousText(e,t.companyProductChecks?.length?t.purpose:t.readerDescription??t.purpose)),t.refs),
       ...(t.kind==="personal"&&t.inField==="yes"&&(t.industryPayer??"yes")==="yes"?[line(t.payer.includes(",")||t.payer.includes(" and ")?"At least one listed payer is a company that sells a product this advice is about.":"The payment comes from a company that sells a product this advice is about.",t.refs)]:[]),
-      ...(t.inField==="unknown"?[line(countedByVagueness(t)?"The records are too vague to rule out overlap with this advice.":"The relationship of this link to the advice is not established.",t.refs)]:[]),
       ...(t.companyProductChecks??[]).map(c=>line("Product check: "+sentence(c.company+": "+c.text),c.refs)),
       line("Timing: "+sentence(t.kind==="employer"?t.dates.replace("dates of payments absent","dates of funding absent"):t.dates),t.refs),
       line(readerUse(e,p,t,step),t.refs),
