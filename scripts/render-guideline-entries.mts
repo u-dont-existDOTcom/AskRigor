@@ -6,7 +6,7 @@ import { MARK, MARK_NOTE } from "../apps/research-mcp/src/atlas/guidelines/deriv
 import type { GuidelineEntry } from "../apps/research-mcp/src/atlas/guidelines/entry.js";
 import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, guidelineView, markListNote, MARK_RULE, PAGE_LIST, pathOf } from "../apps/research-mcp/src/atlas/guidelines/view.js";
 
-import { LIST_ABOUT, LIST_TWELVE, REPORTING_YEARS, SCALE_INTRO, SCALE_TITLE } from "../apps/research-mcp/src/atlas/guidelines/reader-copy.js";
+import { LIST_ABOUT, LIST_TWELVE, REPORTING_YEARS, SCALE_INTRO, SCALE_TITLE, METHOD_NOTE } from "../apps/research-mcp/src/atlas/guidelines/reader-copy.js";
 import { GUIDELINE_CSS, guidelineSources, readerSections, recordSections, renderGuideline, renderGuidelineList, scale, stepTitle } from "../apps/research-mcp/src/atlas/guideline-pages.js";
 
 import { ATLAS_CSS } from "../apps/research-mcp/src/atlas/pages.js";
@@ -40,10 +40,10 @@ export function renderPreviews(entries: GuidelineEntry[]): Map<string, string> {
   const files = new Map(entries.map(e => [e.slug + ".md", renderMarkdown(e)]));
   const rows = entries.map(e => ({ e, v: guidelineView(e, e.checked) }));
   const note = markListNote(rows.map(r => r.v));
-  const index = ["# " + PAGE_LIST, LIST_ABOUT, REPORTING_YEARS, LIST_TWELVE, MARK_RULE + (note ? " " + note : ""), "## " + SCALE_TITLE, SCALE_INTRO, scale().value,
+  const index = ["# " + PAGE_LIST, LIST_ABOUT, REPORTING_YEARS, LIST_TWELVE, METHOD_NOTE, MARK_RULE + (note ? " " + note : ""), "## " + SCALE_TITLE, SCALE_INTRO, scale().value,
     ...rows.flatMap(({ e, v }) => ["## " + link(e.title, e.slug + ".md"), md(v.advice), md(v.reportingPeriod.text), "**Links the records show**", ...v.readerEvidence.known.map(l => "- " + md(l.text)),
         "**What could not be checked**", ...v.readerEvidence.gaps.map(l => "- " + md(l.text)),
-        "**" + stepTitle(v.step) + "**", md(v.headline.text), ...(v.decisionAssumption ? [v.decisionAssumption] : []),
+        "**What the records show:** " + md(v.step ? stepTitle(v.step) : v.recordResult) + " | **How complete the records are:** " + md(v.completeness), md(v.headline.text), ...v.assumptionLines.map(l => "- " + md(l.text)), ...v.unplacedLines.map(l => "- " + md(l.text)), "**Earlier positions**", ...v.earlierLines.map(l => "- " + md(l.text) + l.refs.map(id => " [Source](<" + e.slug + ".md#src-" + id + ">)").join("")), ...(v.decisionAssumption ? [v.decisionAssumption] : []),
         ...(v.possibleHigherStep ? [md(v.possibleHigherStep.text)] : []), v.summary, ...(v.mark ? [MARK, MARK_NOTE] : [])]),
     "## " + COMPARISON_TITLE, COMPARISON_NOTE,
     [COMPARISON_COLUMNS, ["---", "---:", "---:", "---:", "---:"], ...comparisons(entries)]

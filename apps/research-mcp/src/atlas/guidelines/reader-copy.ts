@@ -2,12 +2,12 @@
 import type { CHECKS, GuidelineEntry } from "./entry.js";
 
 const PANEL = "The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision.";
-const PAYMENT = "A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A missing record does not show that no one was paid.";
+const PAYMENT = "A personal payment means a health company paid the member directly. A personal ownership stake in a health company also counts for the first check. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A missing record does not show that no one was paid.";
 export const REPORTING_YEARS = "The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication.";
 export const ABOUT = "AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. " + PANEL + " " + PAYMENT;
 export const LIST_ABOUT = "Each page looks at one recommendation. AskRigor checks how it was made, without judging the advice or telling you whether to follow it. " + PANEL + " " + PAYMENT;
 export const CHECK_RESULT_NOTE = "True means the records support the statement. Not true means the records contradict it. Can't tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.";
-export const LIST_TWELVE = "The first two statements say the panel was free of personal payments from health companies during the years members had to report, and free of members with a role running or funding a study the panel used as direct evidence. " + CHECK_RESULT_NOTE + " The other checks cover who the advice is for, the search for studies, benefits and harms, confidence in the evidence, patients’ priorities, reported payments, voting, funding, outside review and plans to update the advice.";
+export const LIST_TWELVE = "The first two statements say the panel was free of personal payments from or personal ownership stakes in health companies during the years members had to report, and free of members with a role running or funding a study the panel used as direct evidence. " + CHECK_RESULT_NOTE + " The other checks cover who the advice is for, the search for studies, benefits and harms, confidence in the evidence, patients’ priorities, reported payments, voting, funding, outside review and plans to update the advice.";
 export const LINK_NOTE = "A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.";
 export const UNKNOWN = "Can't tell from the records checked";
 // One set of words for each of the 12 lines and for the count above them, so the count can never
@@ -28,11 +28,12 @@ export const SCALE_TITLE = "Could money or research links have influenced the ad
 export const SCALE = [
   "Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.",
   "Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion.",
-  "Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace, a role in related research not used as direct evidence, or work on earlier related guidelines.",
-  "Members with links sat out both the discussion and the decision — none of them led the panel.",
+  "Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace, a role in related research not used as direct evidence.",
+  "Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.",
   "No relevant link found in the records checked — the records cover the panel and its funders.",
 ] as const;
-export const SCALE_INTRO = "Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part.";
+export const SCALE_INTRO = "Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment or having an ownership interest related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part. Earlier positions are shown on their own line.";
+export const METHOD_NOTE = "The scale does not count a clinician’s income from providing the care a guideline recommends, unless the entry records it as a practice link. Broadcast and social media are not searched.";
 export const STATEMENTS: Record<keyof typeof CHECKS, string> = {
   scope: "The guideline says who the advice is for and which choices the panel compared.",
   search: "It explains how and when the panel looked for studies.",
@@ -45,7 +46,7 @@ export const STATEMENTS: Record<keyof typeof CHECKS, string> = {
   review: "It shows how people outside the panel reviewed the advice and how disagreements were handled.",
   currency: "It gives a plan for keeping the advice up to date.",
 };
-export const MONEY = "The panel was free of personal payments from health companies during the years members had to report.";
+export const MONEY = "The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.";
 export const STUDY = "The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.";
 
 // Each sentence is also the complete recommendation summary used on the list.
@@ -157,45 +158,4 @@ export const formCoverage: Record<string, string> = {
 // Source-bound descriptions of two different limitations: what the reached
 // publications state or omit, and what this review itself could not establish.
 // The coverage facts and scale rules remain unchanged.
-const usLimits = {
-  published: "The Task Force-hosted statement and review do not give all the form dates or identify who voted on this particular decision.",
-  checked: "AskRigor could not open the JAMA article to look for individual journal forms; it reached the Task Force-hosted statement and review. It did not match every member against the people who ran or funded the studies, and did not recover an earlier topic-specific ballot or recusal list.",
-};
-const niceLimits = {
-  published: "The public interests list summarises the forms; some application dates and individual decision participation were not stated in the records checked.",
-  checked: "AskRigor did not read all individual forms in full. It searched Disclosure UK for the listed names but could not cover every payment or verify every study role.",
-};
-export const sourceLimits: Record<string, { published: string; checked: string }> = {
-  "ash-aml-treatment-duration-2026": {
-    published: "The forms do not always distinguish cash and goods or identify the product or research topic. Update dates may be reporting dates rather than payment dates.",
-    checked: "AskRigor read all 21 forms, but checked only part of the external payment registers; a German company report refused access, and the Italian reports, research payments, ownership and every study role were not fully checked.",
-  },
-  "ash-covid-critical-anticoagulation-2025": {
-    published: "The Dutch and Swiss payment registers no longer supplied records covering the decision period for the members searched.",
-    checked: "AskRigor read all 22 forms and checked US general payments, but did not verify research or ownership payments, early 2025 or individual payments in other countries, or match every trial investigator against the panel.",
-  },
-  "bmj-2025-colonoscopy-polyp-detection": {
-    published: "The guideline reports 22 votes, but its list accounts for 21 people by role and does not identify all the voters.",
-    checked: "AskRigor could not obtain individual dated payment forms, the corrected review, the full CADILLAC trial report or a complete list of those deciding; it could not establish the identity of some register matches or finish matching all trial leaders to the panel.",
-  },
-  "bmj-2025-radicular-epidural-injection": {
-    published: "The public summaries do not give payment dates or reporting periods for everyone on the panel.",
-    checked: "AskRigor did not obtain a record of participation in this decision or exact form dates, did not cover every person or kind of payment in the register, and could not verify all study roles or the funder’s benefit.",
-  },
-  "esge-2025-colonoscopy-polyp-detection": {
-    published: "The list names all 23 panel members but does not say who led the group or which 19 voted. The report names fees without their dates or reporting years and does not identify the funder of the statement.",
-    checked: "AskRigor could not find individual forms or a dated copy of the form used at recruitment; it could not identify a US physician to match against the US payment register or verify every role in the studies used directly.",
-  },
-  "nice-falls-risk-prediction-2025": niceLimits,
-  "nice-pneumonia-early-discharge-2025": niceLimits,
-  "uspstf-intimate-partner-violence-screening-2025": usLimits,
-  "uspstf-osteoporosis-age-65-2025": usLimits,
-  "who-meningitis-gram-stain-2025": {
-    published: "The list of interests gives years for company work, but not exact dates, signatures or enough information to establish its relevance to this test.",
-    checked: "AskRigor could not open the PDF in WHO’s IRIS library; it read a free copy and the list of interests on NCBI Bookshelf. It could not obtain individual forms or ballots, check all payment and study links, or find a statement showing the funder’s powers.",
-  },
-  "who-sickle-cell-transfusion-2025": {
-    published: "The interests summary omits payers or dates for some fees; the named membership list does not say who attended each decision.",
-    checked: "AskRigor could not find individual signed forms or open WHO’s separate evidence-to-decision explanation, match the non-US trial leader to a payment record, or verify every other investigator’s links to the panel.",
-  },
-};
+

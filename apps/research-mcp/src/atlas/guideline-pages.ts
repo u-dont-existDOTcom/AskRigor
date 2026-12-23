@@ -4,7 +4,7 @@ import { disputeForm } from "./person-dispute-pages.js";
 import { PERSON_DISPUTE_LINK } from "./person-claims.js";
 import type { GuidelineEntry } from "./guidelines/entry.js";
 import { MARK, MARK_NOTE, MISSING_WORDING } from "./guidelines/derive.js";
-import { ABOUT, CHECK_RESULT_NOTE, LINK_NOTE, LIST_ABOUT, LIST_TWELVE, REPORTING_YEARS, SCALE, SCALE_INTRO, SCALE_TITLE, UNKNOWN } from "./guidelines/reader-copy.js";
+import { ABOUT, CHECK_RESULT_NOTE, LINK_NOTE, LIST_ABOUT, LIST_TWELVE, REPORTING_YEARS, SCALE, SCALE_INTRO, SCALE_TITLE, UNKNOWN, METHOD_NOTE } from "./guidelines/reader-copy.js";
 import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, datesInWords, EMPTY_SECTION, guidelineView, memberView, markListNote, MARK_RULE, OVERDUE, PAGE_LIST, pathOf, PEOPLE_NOTE, PAYMENT_RECORD_NOTE, sourceAccess, sourceDepth, sourceLead, TOTALS_NOTE, type Line } from "./guidelines/view.js";
 
 const frame = (title: string, body: ReturnType<typeof html>) => page({ title: title + " | AskRigor Atlas",
@@ -28,7 +28,7 @@ const NO_STEP = UNKNOWN + ". No step assigned.";
 export const stepTitle = (n: number) => n ? `Step ${n} · ${SCALE[n - 1]!.split(" — ")[0]}` : NO_STEP;
 export function scale(selected?: number) {
   return html`<ol class="guideline-scale">${SCALE.map((label, i) => html`<li>Step ${i + 1}: ${label}${selected === i + 1
-    ? html` <strong class="step-${i + 1}">This recommendation’s step</strong>` : ""}</li>`)}</ol>${selected === 0 ? html`<p><strong class="step-0">${NO_STEP}</strong></p>` : ""}`;
+    ? html` <strong class="step-${i + 1}">This recommendation’s step</strong>` : ""}</li>`)}</ol>${""}`;
 }
 type View = ReturnType<typeof guidelineView>;
 function mark(v: View) {
@@ -74,7 +74,7 @@ const fieldLabel = (field: string) => sourceFields[field.toLowerCase()]
 function sourceQuotation(e: GuidelineEntry, id: string, quote: string) {
   // This same-name register row was explicitly not attributed to the member.
   // Keep the source link and the identity-gap note, not the row's fields.
-  if (e.slug === "uspstf-osteoporosis-age-65-2025" && id === "cms-965334923")
+  if (e.sources[id]?.notAttributedToMember)
     return html`<p>Payment row not attributed to the panel member; its fields are not displayed.</p>`;
   const records = sourceRows(quote);
   return records
@@ -111,14 +111,21 @@ export function recordSections(e: GuidelineEntry, v: View) {
 <li id="src-${id}"><a href="${s.url}">${sourceLabel(s.page)}</a>${s.makerUrl ? html` · <a href="${s.makerUrl}">Publisher’s source</a>` : ""} · ${sourceAccess[s.access]} · ${sourceDepth[s.depth]} · checked ${datesInWords(s.date)}${s.quote === null ? "" : sourceQuotation(e, id, s.quote)}</li>`)}</ul>` },
   ];
 }
+function listEvidence(e: GuidelineEntry, l: Line) {
+  return html`${l.text}${l.refs.length ? html` ${l.refs.map(id => html`<a href="${pathOf(e)}#src-${id}">Source</a> `)}` : ""}`;
+}
+function twoResults(v: View) {
+  return html`<div class="guideline-results"><p><strong>What the records show</strong> — <span class="${v.step ? "step-" + v.step : "step-0"}">${v.step ? stepTitle(v.step) : v.recordResult}</span></p><p><strong>How complete the records are</strong> — ${v.completeness}</p></div>`;
+}
 export function readerSections(e: GuidelineEntry, v: View) {
   return [
     { title: "What the guideline says", body: html`<p>${v.advice}</p>${e.wording ? html`<blockquote>${e.wording}</blockquote>${v.gloss ? html`<p>${v.gloss}</p>` : ""}${guidelineSources(e, e.recommendationRefs)}` : html`<p>${MISSING_WORDING}</p>`}
 ${e.translation && html`<p>Translation by ${e.translation.by}: ${e.translation.text}</p>`}` },
-    { title: "What did AskRigor check?", body: html`<p>${ABOUT}</p><p>${REPORTING_YEARS}</p><p>${v.reportingPeriod.text}</p>${guidelineSources(e, v.reportingPeriod.refs)}` },
+    { title: "What did AskRigor check?", body: html`<p>${ABOUT}</p><p>${REPORTING_YEARS}</p><p>${METHOD_NOTE}</p><p>${v.reportingPeriod.text}</p>${guidelineSources(e, v.reportingPeriod.refs)}` },
+    { title: "Earlier positions", body: html`<ul>${v.earlierLines.map(l => item(e,l))}</ul>` },
     { title: "Links the records show", body: html`<ul>${v.readerEvidence.known.map(l => item(e, l))}</ul><p>${LINK_NOTE}</p>` },
     { title: "What could not be checked", body: html`<ul>${v.readerEvidence.gaps.map(l => item(e, l))}</ul>` },
-    { title: SCALE_TITLE, body: html`<p>${SCALE_INTRO}</p>${v.decisionAssumption ? html`<p>${v.decisionAssumption}</p>` : ""}${scale(v.step)}<p><strong>${v.headline.text}</strong></p>${guidelineSources(e, v.headline.refs)}${v.possibleHigherStep ? html`<p><strong>${v.possibleHigherStep.text}</strong></p>${guidelineSources(e, v.possibleHigherStep.refs)}` : ""}` },
+    { title: SCALE_TITLE, body: html`<p>${SCALE_INTRO}</p>${v.decisionAssumption ? html`<p>${v.decisionAssumption}</p>` : ""}${twoResults(v)}${scale(v.step || undefined)}<p><strong>${v.headline.text}</strong></p>${v.assumptionLines.length ? html`<ul>${v.assumptionLines.map(l => item(e,l))}</ul>` : ""}${v.unplacedLines.length ? html`<ul>${v.unplacedLines.map(l => item(e,l))}</ul>` : ""}${guidelineSources(e, v.headline.refs)}${v.possibleHigherStep ? html`<p><strong>${v.possibleHigherStep.text}</strong></p>${guidelineSources(e, v.possibleHigherStep.refs)}` : ""}` },
     { title: v.step === 0 ? "Why the records leave the step uncertain" : v.step === 5 ? "Whose records were checked?" : "Whose links explain this step?", body: html`${witnessList(e, v)}${mark(v)}` },
     { title: "12 checks on how the advice was made", body: html`<p>${CHECK_RESULT_NOTE}</p><p>${v.summary}</p><ol class="guideline-checks">${v.checks.map(c =>
       html`
@@ -130,7 +137,7 @@ export function renderGuidelineList(entries: readonly GuidelineEntry[], query: U
   const filtered = entries.filter(e => categories.every(k => !query.get(k) || e[k] === query.get(k)));
   const rows = filtered.map(e => ({ e, v: guidelineView(e, day, reopened?.has(e.slug) ?? "unavailable") }));
   const markNotice = markListNote(rows.map(r => r.v));
-  return frame(PAGE_LIST, html`<h1>${PAGE_LIST}</h1><p>${LIST_ABOUT}</p><p>${REPORTING_YEARS}</p><p>${LIST_TWELVE}</p><p>${MARK_RULE}${markNotice ? " " + markNotice : ""}</p><h2>${SCALE_TITLE}</h2><p>${SCALE_INTRO}</p>${scale()}
+  return frame(PAGE_LIST, html`<h1>${PAGE_LIST}</h1><p>${LIST_ABOUT}</p><p>${REPORTING_YEARS}</p><p>${LIST_TWELVE}</p><p>${METHOD_NOTE}</p><p>${MARK_RULE}${markNotice ? " " + markNotice : ""}</p><h2>${SCALE_TITLE}</h2><p>${SCALE_INTRO}</p>${scale()}
 <form action="/atlas/guidelines" method="get">${categories.map(k => html`<label>${labels[k]} <select name="${k}">
 <option value="">All</option>${[...new Set(entries.map(e => e[k]))].sort().map(val =>
     html`<option value="${val}"${query.get(k) === val ? html` selected` : ""}>${val}</option>`)}</select></label> `)}
@@ -138,7 +145,7 @@ export function renderGuidelineList(entries: readonly GuidelineEntry[], query: U
 ${rows.map(({ e, v }) => html`<article><h2><a href="${pathOf(e)}">${e.title}</a></h2>
 <p>${v.advice}</p><p>${v.reportingPeriod.text}</p><p><strong>Links the records show</strong></p><ul>${v.readerEvidence.known.map(l => html`<li>${l.text}</li>`)}</ul>
 <p><strong>What could not be checked</strong></p><ul>${v.readerEvidence.gaps.map(l => html`<li>${l.text}</li>`)}</ul>
-<p><strong>${stepTitle(v.step)}</strong></p><p>${v.headline.text}</p>${v.decisionAssumption ? html`<p>${v.decisionAssumption}</p>` : ""}${v.possibleHigherStep ? html`<p>${v.possibleHigherStep.text}</p>` : ""}<p>${v.summary}</p>${mark(v)}</article>`)}
+${twoResults(v)}<p>${v.headline.text}</p>${v.assumptionLines.map(l => html`<p>${listEvidence(e,l)}</p>`)}${v.unplacedLines.map(l => html`<p>${listEvidence(e,l)}</p>`)}<p><strong>Earlier positions</strong></p><ul>${v.earlierLines.map(l => html`<li>${listEvidence(e,l)}</li>`)}</ul>${v.decisionAssumption ? html`<p>${v.decisionAssumption}</p>` : ""}${v.possibleHigherStep ? html`<p>${v.possibleHigherStep.text}</p>` : ""}<p>${v.summary}</p>${mark(v)}</article>`)}
 <h2>${COMPARISON_TITLE}</h2><p>${COMPARISON_NOTE}</p>
 <table><thead><tr>${COMPARISON_COLUMNS.map(h => html`<th scope="col">${h}</th>`)}</tr></thead><tbody>
 ${comparisons(filtered).map(([title, ...counts]) => html`<tr><th scope="row">${title}</th>${counts.map(n => html`<td>${n}</td>`)}</tr>`)}
@@ -181,6 +188,9 @@ ${disputeForm(pathOf(e) + "/person", token, guidelineSubjects(e).map(s => ({ key
 export const GUIDELINE_CSS = `
 .guideline-preview select, .guideline-preview textarea, .guideline-preview input { box-sizing: border-box; max-width: 100%; }
 .guideline-preview { overflow-wrap: anywhere; }
+.guideline-results { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
+.guideline-results p { margin: .5rem 0; }
+@media (max-width: 36rem) { .guideline-results { grid-template-columns: 1fr; gap: 0; } }
 .guideline-preview summary { padding-block: 0.3rem; cursor: pointer; }
 .guideline-preview li { margin-block: .55rem; }
 .guideline-preview .guideline-sources { font-size: .92em; }

@@ -1,7 +1,7 @@
 import { type CHECKS, type GuidelineEntry, type Member, type Tie } from "./entry.js";
-import { countedInDecision, derive, participated, tieLevel, type Scenario } from "./derive.js";
+import { countedInDecision, countedByDate, countedByVagueness, effectivePeriod, derive, METHOD_EXTENSIONS, participated, tieLevel, type Scenario } from "./derive.js";
 
-import { adviceSummary, countSentence, formCoverage, missingMoney, MONEY, OUTCOME, type Outcome, plainContext, plainRole, quoteGloss, readings, STATEMENTS, STUDY, sourceLimits } from "./reader-copy.js";
+import { adviceSummary, countSentence, formCoverage, missingMoney, MONEY, OUTCOME, type Outcome, plainContext, plainRole, quoteGloss, readings, STATEMENTS, STUDY } from "./reader-copy.js";
 
 const formatDay = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 export function datesInWords(text: string) {
@@ -28,7 +28,7 @@ export const PAYMENT_RECORD_NOTE = "A payment record may represent more than one
 export const TOTALS_NOTE = "The totals include listed payments to people and workplaces, including goods and research support. Only amounts given are added, separately for each currency.";
 export const PAGE_LIST = "Guidelines: how the advice was made and who was paid";
 export const OVERDUE = "AskRigor’s next check is overdue.";
-export const sourceAccess = { opened: "AskRigor opened the source", "official index": "Listed in the publisher’s index",
+export const sourceAccess = { opened: "AskRigor opened the source", "official index": "Listed in an official index",
   "labelled copy": "AskRigor read a copy", "indexed extract": "Found in an index", "not reached": "AskRigor could not open the source" };
 export const sourceDepth = { extract: "Read part of the text", abstract: "Read the study summary", "full text": "Read the full text", "not read": "Text not read" };
 
@@ -143,8 +143,15 @@ function tieLines(e: GuidelineEntry, p: Member, t: Tie): Line[] {
   for (const row of rows) lines.push(line([row.date && datesInWords(row.date), paymentText(row),
     row.record && "Payment record " + row.record].filter(Boolean).join(" · "), t.refs));
   const payer = t.industryPayer ? `Paid by a health company: ${words[t.industryPayer]}. ` : "";
-  lines.push(line(`${payer}About the same illness or treatment: ${words[t.inField]}. Within the reporting period: ${words[t.inPeriod]}. ` +
+  lines.push(line(`${payer}About the same illness or treatment: ${words[t.inField]}. Within the reporting period: ${words[effectivePeriod(t)]}. ` +
     (t.afterDecision ? "This link began after the panel decided on the advice. " : "") + `AskRigor checked: ${end(source)}`, t.refs));
+  if (t.provenance) lines.push(line("Record origin: " + t.provenance + ".", t.refs));
+  if (countedByDate(t)) lines.push(line("Counted because the dates were not published.", t.refs));
+  if (t.declarationTiming?.window === "wider" || t.declarationTiming?.window === "past decision") lines.push(line("The statement’s window extends beyond the reporting years or decision.", t.refs));
+  if (t.declarationTiming?.cleared) lines.push(line("Not counted: " + (t.declarationTiming.cleared.register ?? t.declarationTiming.cleared.reason) + ".", t.declarationTiming.cleared.refs));
+  if (t.ownership) lines.push(line("Ownership: " + t.ownership.relationship + "; personal stake: " + words[t.ownership.personalStake] +
+    ". " + (countedByVagueness(t) ? "Counted because the declaration does not rule out an overlap. " : "") + t.ownership.publicRecord.text, [...t.refs, ...t.ownership.publicRecord.refs]));
+  if (t.earlierStance) lines.push(line("Earlier position: " + t.earlierStance.kind + ", " + t.earlierStance.direction + " direction; not counted for the step.", t.refs));
   if (t.countingNote) lines.push(line("AskRigor's note: " + t.countingNote.text, t.countingNote.refs));
   return lines;
 }
@@ -286,11 +293,10 @@ function checks(e: GuidelineEntry, result: Result): Check[] {
     statement, outcome: answer === "No" ? OUTCOME.met : answer === "Yes" ? OUTCOME.unmet : OUTCOME.unknown,
     ...line(reason, refs),
   });
-  const personal = e.people.flatMap(p => p.ties.filter(t => !t.afterDecision && t.kind === "personal" && t.inPeriod === "yes" &&
-    (t.industryPayer ?? "yes") === "yes"));
+  const personal = e.people.flatMap(p => p.ties.filter(t => !t.afterDecision && effectivePeriod(t) === "yes" && ((t.kind === "personal" && (t.industryPayer ?? "yes") === "yes") || (t.kind === "ownership" && t.ownership?.healthCompany === "yes" && t.ownership.personalStake === "yes"))));
   const studies = e.people.flatMap(p => p.ties.filter(t => t.kind === "study" && tieLevel(t) === "direct"));
   const c = e.coverage;
-  const moneyReason = result.industry === "Yes" ? `The records identify at least one personal payment in those years from ${end(personal[0]!.payer)}`
+  const moneyReason = result.industry === "Yes" ? `The records identify ${personal[0]?.kind === "ownership" ? "a personal ownership interest in" : "at least one personal payment from"} ${end(personal[0]?.payer ?? "a health company")}`
     : result.industry === "No" ? "The declarations checked for the whole panel show no such payment."
     : missingMoney[e.slug] ?? (!c.roster.complete ? "The list of members is incomplete, so the records cannot answer for everyone." : c.money.reason);
   let studyReason = c.study.reason;
@@ -299,7 +305,7 @@ function checks(e: GuidelineEntry, result: Result): Check[] {
   if (result.ranStudy === "Yes" && ["nice-pneumonia-early-discharge-2025", "ash-aml-treatment-duration-2026"].includes(e.slug))
     studyReason += " AskRigor counts this role as a study link.";
   if (result.ranStudy === "No") studyReason = "The records checked for the whole panel show no such role. " + studyReason;
-  return [panelCheck(MONEY, result.industry, moneyReason, personal.length ? personal[0]!.refs : [...c.money.refs, ...c.roster.refs]),
+  return [panelCheck(MONEY, result.industry, moneyReason + (result.counted.length ? ` Without the links counted because of undated declarations or unresolved overlap, the first check would answer ${result.withoutIndustry}.` : ""), [...(personal.length ? personal[0]!.refs : [...c.money.refs, ...c.roster.refs]), ...result.counted.flatMap(t => t.refs)]),
     panelCheck(STUDY, result.ranStudy, studyReason, [...studies.flatMap(t => t.refs), ...c.study.refs]),
     ...Object.entries(STATEMENTS).map(([key, statement]) => {
       const c = e.checks[key as keyof typeof CHECKS];
@@ -345,23 +351,18 @@ function sharedUsSearchSummary(e: GuidelineEntry) {
 // Access and publication are separate, sourced limits, not implied by a
 // boolean coverage flag. Never infer absence from an unsuccessful search.
 function sourceGapLines(e: GuidelineEntry): Line[] {
-  const limits = sourceLimits[e.slug];
-  const refs = Object.values(e.coverage).flatMap(c => c.refs);
-  if (!limits) return [];
-  return [line("Published material checked: " + limits.published, refs),
-    line("AskRigor’s checks: " + limits.checked + (sharedUsSearchSummary(e) ? " " + sharedUsSearchSummary(e) : ""), refs)];
+  const label = { maker: "Not published by the guideline maker", askrigor: "Not checked by AskRigor or could not be opened", "no public register": "No public payment register covers the member" };
+  return (e.recordGaps ?? []).map(g => line(label[g.group] + ": " + g.text, g.refs));
 }
 function benefitGaps(e: GuidelineEntry) {
   return e.payers.filter(p => p.direct === "unknown" || p.indirect === "unknown").map(p => line(
     `The records checked do not establish ${p.direct === "unknown" && p.indirect === "unknown" ? "direct or indirect benefit" : p.direct === "unknown" ? "direct benefit" : "indirect benefit"} for ${p.name}.`, p.refs));
 }
 function readerEvidence(e: GuidelineEntry) {
-  const rows = memberTies(e);
+  const rows = memberTies(e).filter(r => r.tie.kind !== "earlier stance");
   const known: Line[] = [];
   const gaps: Line[] = [...sourceGapLines(e), ...benefitGaps(e)];
-  if (e.slug === "esge-2025-colonoscopy-polyp-detection" && !e.payers.length && !e.people.some(p => p.chair)) {
-    gaps.push(line("The records do not identify the funder or who led the panel. The possible-step sentence tests only recorded funders with unknown direct benefit and identified members with unresolved direct links; it cannot test a funder or leader who has not been identified. This does not rule out a more concerning step.", [...e.coverage.funders.refs, ...e.coverage.roster.refs, ...e.checks.voting.refs]));
-  }
+  if (!e.payers.length && !e.people.some(p => p.chair)) gaps.push(line("The records do not identify the funder or who led the panel.", [...e.coverage.funders.refs, ...e.coverage.roster.refs]));
   const groups = new Map<string, MemberTie[]>();
   // The subject is separate from the reporting period and payment recipient.
   // A record of related fees with unknown dates is still a known fact, not a proved direct link.
@@ -369,10 +370,14 @@ function readerEvidence(e: GuidelineEntry) {
     : t.kind === "employer" ? "Workplace funding or support"
     : t.kind === "study" ? "Study roles" : "Other reported links";
   const timing = (t: Tie) => t.kind === "personal" || t.kind === "employer"
-    ? t.afterDecision ? "after the decision" : t.inPeriod === "yes" ? "within the reporting years"
-      : t.inPeriod === "no" ? "outside the reporting years" : "whether within reporting years is unknown" : "";
+    ? t.afterDecision ? "after the decision" : effectivePeriod(t) === "yes" ? "within the reporting years"
+      : effectivePeriod(t) === "no" ? "outside the reporting years" : "whether within reporting years is unknown" : "";
   for (const r of rows) {
     const t = r.tie;
+    if (t.kind === "ownership") {
+      known.push(line(`${r.member.name}: ownership interest (${t.payer}); ${tieLevel(t)} link. ${t.ownership!.publicRecord.text}` + (countedByVagueness(t) ? " Counted because the declaration does not rule out an overlap." : ""), [...t.refs, ...t.ownership!.publicRecord.refs]));
+      continue;
+    }
     if (t.inField === "unknown") continue;
     if (t.inField === "no" && t.kind !== "personal" && t.kind !== "employer" && !otherFunding(t)) continue;
     const payer = t.kind === "personal" ? (t.industryPayer === "unknown" ? "payer type unknown"
@@ -399,7 +404,7 @@ function readerEvidence(e: GuidelineEntry) {
   for (const { tie } of rows.filter(r => r.tie.kind === "other" && r.tie.inField === "unknown" && !otherFunding(r.tie) && r.tie.countingNote)) {
     known.push(line("Other reported link; relevance to this advice not established — " + end(tie.purpose) + " " + end(tie.countingNote!.text), [...tie.refs, ...tie.countingNote!.refs]));
   }
-  if (!rows.some(r => r.tie.inField === "yes"))
+  if (!rows.some(r => r.tie.inField === "yes" || tieLevel(r.tie) === "direct" || tieLevel(r.tie) === "indirect"))
     known.unshift(line("No reported member link was established as relating to this advice in the records checked. This does not establish that there were no such links.", e.coverage.wider.refs));
   if (groups.size) known.push(line("The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group."));
   for (const payer of e.payers) known.push(line(`Guideline funder: ${payer.name}. ${end(payer.control)}`, payer.refs));
@@ -408,7 +413,7 @@ function readerEvidence(e: GuidelineEntry) {
     const kinds = new Intl.ListFormat("en").format([...new Set(unlinked.map(r => kindLabel(r.tie).toLowerCase()))]);
     gaps.push(line(`The records list ${kinds} for ${roles(unlinked)} but do not establish whether they relate to this advice.`, unlinked.flatMap(r => r.tie.refs)));
   }
-  const dated = rows.filter(r => (r.tie.kind === "personal" || r.tie.kind === "employer") && r.tie.inField === "yes" && r.tie.inPeriod === "unknown" && !r.tie.afterDecision);
+  const dated = rows.filter(r => (r.tie.kind === "personal" || r.tie.kind === "employer") && r.tie.inField === "yes" && effectivePeriod(r.tie) === "unknown" && !r.tie.afterDecision);
   if (dated.length) gaps.push(line(`The records do not establish whether related payments or workplace support fell within the reporting years for ${roles(dated)}. These records have not established a direct link within the reporting years.`, dated.flatMap(r => r.tie.refs)));
   const payerUnknown = rows.filter(r => r.tie.kind === "personal" && r.tie.industryPayer === "unknown" && !r.tie.afterDecision && r.tie.inField !== "no" && r.tie.inPeriod !== "no");
   if (payerUnknown.length) gaps.push(line(`The records do not establish whether the payer was a health company for payment records for ${roles(payerUnknown)}.`, payerUnknown.flatMap(r => r.tie.refs)));
@@ -451,7 +456,7 @@ function stepEvidence(e: GuidelineEntry, step: number) {
     const t = ties[0]!;
     const key = t.refs[0]!;
     const reading = readings[e.slug]?.[key];
-    const declaration = reading?.declaration ?? (sourceLead(e, key) === "The form says" || t.checkedAgainst === "Person’s form"
+    const declaration = reading?.declaration ?? (t.provenance === "guideline declaration" || sourceLead(e, key) === "The form says" || t.checkedAgainst === "Person’s form"
       ? "The member declared this link." : "The record does not say whether the member declared this link.");
     witnesses.push({ name: p.name, role: plainRole[p.role] ?? p.role,
       ...line(reading?.link ?? `The record lists a link to ${t.payer}: ${end(t.purpose)}`, [...t.refs, ...p.refs]),
@@ -504,12 +509,14 @@ function stepEvidence(e: GuidelineEntry, step: number) {
   const studyPeople = distinctPeople(directRows.filter(({ tie }) => tie.kind === "study"));
   const personCount = (n: number) => `${n} ${n === 1 ? "person" : "people"}`;
   const join = `Known related personal payment records from health companies: ${personCount(distinctPeople(related).length)}; ${directPayments.length} meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles established in the records checked: ${personCount(studyPeople.length)}.` +
-    (directPeople.length ? ` Counting people with both just once gives ${directPeople.length} distinct ${directPeople.length === 1 ? "person" : "people"} with direct links.` : "");
+    (directPeople.length ? ` Counting each person once gives ${directPeople.length} distinct ${directPeople.length === 1 ? "person" : "people"} with direct links.` : "");
+  const ownershipPeople = distinctPeople(directRows.filter(({ tie }) => tie.kind === "ownership"));
+  const ownershipCount = ownershipPeople.length ? ` Qualifying ownership interests: ${personCount(ownershipPeople.length)}.` : "";
   const used = step === 1 ? ` ${directPeople.filter(countedInDecision).length} of those people are counted in the assumed decision group; a leader’s direct link can set step 1 whether or not that leader is in this group.`
     : step === 2 ? ` ${n} of those people count for this step: they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.`
-    : step === 3 ? ` Indirect links: ${personCount(members.length)}; ${n} count for this step because they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.`
+    : step === 3 ? ` Indirect links: ${personCount(members.length)}; ${n} ${n === 1 ? "counts" : "count"} for this step because they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.`
     : ` ${personCount(n)} with direct or indirect links count for this step because they sat out both the discussion and the decision.`;
-  return { witnesses, headline: line(reason + " " + join + used, [...witnesses.flatMap(w => w.refs), ...related.flatMap(r => r.tie.refs), ...directRows.flatMap(r => r.tie.refs)]) };
+  return { witnesses, headline: line(reason + " " + join + ownershipCount + used, [...witnesses.flatMap(w => w.refs), ...related.flatMap(r => r.tie.refs), ...directRows.flatMap(r => r.tie.refs)]) };
 }
 
 const coverageNames = { roster: "Who was on the panel", money: "Company payments", study: "Members’ roles in studies",
@@ -517,6 +524,28 @@ const coverageNames = { roster: "Who was on the panel", money: "Company payments
 export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean | "unavailable" = false) {
   const result = derive(e, day);
   const rows = checks(e, result);
+  const groupLabels = { maker: "the guideline maker", askrigor: "AskRigor", "no public register": "no public register covers the member" };
+  const groups = [...new Set((e.recordGaps ?? []).map(g => groupLabels[g.group]))];
+  const completeness = result.recordsComplete ? "Records complete" : "Records incomplete" + (groups.length ? " — gaps: " + groups.join("; ") : "");
+  const recordResult = result.step ? "Step " + result.step : result.result + (!e.coverage.roster.complete && e.people.length ? " among " + e.people.length + " identified members" : "");
+  const assumptionLines = result.counted.map(t => line(t.person + " — " + t.payer + ": " +
+    [t.undated && "counted because the dates were not published", t.vague && "counted because the declaration does not rule out an overlap"].filter(Boolean).join("; ") + ".", t.refs));
+  if (assumptionLines.length) assumptionLines.push(line("Without those links: " + (result.withoutStep ? "step " + result.withoutStep : result.withoutResult) + "; first check: " + result.withoutIndustry + ".", result.counted.flatMap(t => t.refs)));
+  const earlier = e.people.flatMap(p => p.ties.filter(t => t.kind === "earlier stance" && (METHOD_EXTENSIONS.countSameBodyEarlierEdition || t.earlierStance?.kind !== "earlier edition")).map(t => ({ p, t })));
+  const earlierPeople = [...new Set(earlier.map(({p}) => p))];
+  const leaders = earlierPeople.filter(p => p.chair);
+  const countEarlier = earlierPeople.filter(countedInDecision).length;
+  const countDeciders = e.votingCount ?? e.people.filter(countedInDecision).length;
+  const earlierLines = [
+    ...(leaders.length || (countDeciders && countEarlier > countDeciders / 2) ? [line((leaders.length ? "Leader: " + leaders.map(p => p.name).join(", ") + ". " : "") + countEarlier + " of " + countDeciders + " members counted in the decision held earlier positions (" + [...new Set(earlier.map(({t}) => t.earlierStance!.kind))].join(", ") + ").", earlier.flatMap(({ t }) => t.refs))] : []),
+    line(earlierPeople.length + " member" + (earlierPeople.length === 1 ? "" : "s") + " with an established earlier position." + (!e.people.some(p => p.chair) ? " Leader not identified." : leaders.length ? " A leader held one." : " No leader with a recorded earlier position."), earlier.flatMap(({t}) => t.refs)),
+    ...earlier.map(({p,t}) => line(p.name + " — " + t.earlierStance!.kind + ", " + t.earlierStance!.direction + " recommendation. " + participation(e,p) + " " + t.purpose, t.refs)),
+    ...(e.issuerEarlierDirection ? [line(e.issuer + " — earlier recommendation, " + e.issuerEarlierDirection + " direction. " + e.issuerPrior.reason, e.issuerPrior.refs)] : []),
+    ...(e.people.some(p => p.decided === "unknown") ? [line("Who voted is not published; listed members are counted unless a withdrawal is established.", e.checks.voting.refs)] : []),
+    ...(e.earlierChecks?.checked ?? []).map(n => line("Checked: " + n.text, n.refs)),
+    ...(e.earlierChecks?.notChecked ?? [{text:"Earlier positions not checked.", refs:[]}]).map(n => line("Not checked: " + n.text, n.refs)),
+  ];
+  const unplacedLines = result.unplaced.map(t => line(t.person + " — " + t.payer + ": could set " + t.levels.map(l => l === "direct" ? "step 2 (step 1 for a leader or majority)" : "step 3").join(" or ") + " if the missing facts are established.", t.refs));
   const c = e.coverage;
   const coverageText = formCoverage[e.slug] ?? c.money.reason;
   const studyCoverage = rows[1]!;
@@ -533,13 +562,13 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
     { title: "Gaps in the record", lines: e.gaps.map(g => line(sharedUsSearchSummary(e) && g.startsWith(sharedUsSearch) ? g.replace(sharedUsSearch, sharedUsSearchSummary(e)) : g)) },
     { title: "When AskRigor checked this page", lines: e.history.map(h => line(datesInWords(h.date) + " — " + h.text.replace("AskRigor first reviewed this edition for the Atlas pilot. The pilot scheduled the next check.", "AskRigor first reviewed this edition and scheduled the next check.").replace("For the pilot, AskRigor first checked", "AskRigor first checked"))) },
   ];
-  return { ...result, mark: result.mark && !reopened, hold: reopened === "unavailable" ? "AskRigor could not check right now whether an error has been reported on this page, so the mark is on hold."
+  return { ...result, recordResult, completeness, earlierLines, assumptionLines, unplacedLines, mark: result.mark && !reopened, hold: reopened === "unavailable" ? "AskRigor could not check right now whether an error has been reported on this page, so the mark is on hold."
     : reopened ? "Someone reported an error on this page. AskRigor is checking it again, so the mark is on hold." : "",
     advice: adviceSummary(e), gloss: e.wording && quoteGloss[e.slug], checks: rows,
     summary: countSentence(rows.map(r => r.outcome)), readerEvidence: readerEvidence(e),
     reportingPeriod: line("Reporting years for this recommendation: " + e.period, [...c.money.refs, ...c.threeYears.refs]),
     decisionAssumption: result.step > 0 ? `For the scale calculation only, AskRigor includes ${e.people.filter(countedInDecision).length} of the ${e.people.length} listed members in the assumed decision group; this is not a count of votes.` : "",
-    ...stepEvidence(e, result.step), possibleHigherStep: possibleHigherStep(e, day, result.step), sections,
+    ...stepEvidence(e, result.step), possibleHigherStep: result.openSteps.length ? line("The gaps leave open worse " + (result.openSteps.length === 1 ? "step " : "steps ") + result.openSteps.join(", ") + ".", (e.recordGaps ?? []).flatMap(g => g.refs)) : undefined, sections,
     moneyCoverage: line(coverageText + (e.slug === "who-meningitis-gram-stain-2025" ? " " + fundingWords(e, c.money.reason) : ""), c.money.refs), hasPayments: e.people.some(p => p.registerYears?.length || p.ties.some(t => payments(t).length)), hasPaymentAmounts: e.people.some(p => p.ties.some(t => payments(t).some(row => row.amount !== null && row.currency !== null))),
     dates: datesInWords(`Checked by AskRigor on ${e.checked}. Next check by ${e.recheckBy}.`),
     details: datesInWords(`${e.issuer} · ${e.edition} · Published ${e.publicationDate} · ${e.country} · ${end(e.language)} Last search for studies: ${end(e.lastSearch)}`),
@@ -573,6 +602,6 @@ export function comparisons(entries: readonly GuidelineEntry[]) {
   return [
     sensitivity(entries, "threeYears", "Use the three years before publication for payments"),
     sensitivity(entries, "employer", "Treat payments to a workplace as payments to the person"),
-    sensitivity(entries, "wider", "Also withhold the mark for other personal interests or earlier advice from the publisher"),
+    sensitivity(entries, "wider", "Also withhold the mark for other personal interests"),
   ];
 }

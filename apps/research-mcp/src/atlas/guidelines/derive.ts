@@ -223,8 +223,9 @@ export function derive(e: GuidelineEntry, asOf: string, scenario: Scenario = "re
   const details = resultDetails(e, scenario, step);
   const without = { ...e, people: e.people.map(person => ({ ...person, ties: person.ties.map(t => withoutAssumed(t, scenario)) })) };
   const withoutStep = interests(without, scenario).step;
+  const withoutResult = resultDetails(without, scenario, withoutStep).result;
   const withoutIndustry = panelAnswer(without.people.flatMap(p => p.ties.map(t => money(t, scenario))),
     c.roster.complete && (scenario === "threeYears" ? c.threeYears.complete : c.money.complete) && (scenario !== "employer" || c.wider.complete));
-  return { industry, ranStudy, step, label, ...details, withoutStep, withoutIndustry, mark: !unmet.length && !otherReasons.length,
+  return { industry, ranStudy, step, label, ...details, withoutStep, withoutResult, withoutIndustry, mark: !unmet.length && !otherReasons.length,
     unmet, otherReasons, overdue: e.recheckBy < asOf };
 }
