@@ -1211,6 +1211,12 @@ export const stateSchema = z.preprocess((value) => {
   spent_usd: z.number().nonnegative(),
 }));
 export type ResearchPlannerState = z.output<typeof stateSchema>;
+/** Keep the previous release's strict state shape readable on rollback for one
+ * release. The compatibility field is always empty; no per-account data is kept. */
+export function spendStateText(state: ResearchPlannerState): string {
+  return `${JSON.stringify({ ...state, account_calls: {} })}\n`;
+}
+
 
 /** The UTC day and shared spend read from a valid current or legacy state file. */
 export function plannerStateOf(text: string): ResearchPlannerState | undefined {
@@ -1400,7 +1406,7 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
     if (stateFile === undefined) return;
     const state: ResearchPlannerState = { schema_version: 1, utc_day: day, spent_usd: spent };
     try {
-      writeFile(stateFile, `${JSON.stringify(state)}\n`);
+      writeFile(stateFile, spendStateText(state));
     } catch {
       if (!writeFailed) { writeFailed = true; log("state_write_failed"); }
     }

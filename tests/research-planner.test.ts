@@ -1,3 +1,4 @@
+import { previousSpendStateSchema } from "./helpers/previous-spend-state-schema.js";
 import { createHash } from "node:crypto";
 import { linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -766,7 +767,7 @@ describe("AskRigor's own planning call: the three lanes (owner answer 302)", () 
       plan: { lane: "light" } });
     const writes = files.writes.length;
     const state = files.state();
-    expect(state).not.toHaveProperty("account_calls");
+    expect(state).toHaveProperty("account_calls", {});
     // The same words, whatever research target the registration gave them (plan()'s own key).
     expect(await made.planner.lane(SOURCE.asked, accountKey)).toBe("light");
     expect((await made.planner.plan({ ...SOURCE, researchTarget: "Reworded" }, accountKey)).cached).toBe(true);
@@ -784,7 +785,7 @@ describe("AskRigor's own planning call: the three lanes (owner answer 302)", () 
     expect((await made.planner.plan(bare, accountKey)).planning.status).toBe("planned");
     expect(await made.planner.lane("T", accountKey)).toBeUndefined();
     expect(made.bodies).toHaveLength(2);
-    expect(files.state()).not.toHaveProperty("account_calls");
+    expect(files.state()).toHaveProperty("account_calls", {});
     // After the hour, no lane, and still nothing sent or written by asking.
     const later = files.writes.length;
     at += 61 * 60 * 1_000;
@@ -947,7 +948,7 @@ const CALL_USD = (300 * 4 + 600 * 20 + 8_000 * 5 + 15_000 * 0.2) / 1e6 + 0.01;
 const digest = (accountKey: string): string => createHash("sha256").update(accountKey).digest("hex").slice(0, 16);
 /** The file's contents as the planner writes them. */
 const fileState = (spentUsd: number, utcDay = "2026-11-13") =>
-  ({ schema_version: 1, utc_day: utcDay, spent_usd: spentUsd });
+  ({ schema_version: 1, utc_day: utcDay, spent_usd: spentUsd, account_calls: {} });
 const fileText = (changes: Record<string, unknown> = {}): string =>
   `${JSON.stringify({ ...fileState(0), ...changes })}\n`;
 
@@ -985,6 +986,18 @@ function onFiles(files: ReturnType<typeof memoryFiles>, options: NonNullable<Par
 }
 
 describe("AskRigor's own planning call: the day's spending across a restart", () => {
+  it("writes rollback-compatible spend with no account counters", async () => {
+    const files = memoryFiles();
+    const made = onFiles(files);
+    expect((await made.planner.plan(SOURCE, "invented-account")).planning.status).toBe("planned");
+    expect(files.writes.length).toBeGreaterThan(0);
+    for (const { text } of files.writes) {
+      const previous = previousSpendStateSchema.parse(JSON.parse(text));
+      expect(previous.account_calls).toEqual({});
+    }
+    expect(previousSpendStateSchema.parse(files.state()).spent_usd).toBeCloseTo(CALL_USD, 10);
+  });
+
   it("starts a restarted server from the day's file, so the day's cap still refuses", async () => {
     const files = memoryFiles();
     const env = { ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD: "0.15" };
@@ -1036,7 +1049,7 @@ describe("AskRigor's own planning call: the day's spending across a restart", ()
       expect(result.planning.status).toBe("planned");
     }
     expect(before.bodies).toHaveLength(25);
-    expect(files.state()).not.toHaveProperty("account_calls");
+    expect(files.state()).toHaveProperty("account_calls", {});
     const after = onFiles(files, { env, now: () => TODAY + 60_000 });
     expect((await after.planner.plan({ ...SOURCE, asked: "after restart" }, "account-a")).planning.status)
       .toBe("planned");
@@ -1149,7 +1162,7 @@ describe("AskRigor's own planning call: the day's spending across a restart", ()
       const fresh = memoryFiles(fileText({ account_calls: legacy }));
       const made = onFiles(fresh);
       expect((await made.planner.plan(SOURCE, "account-a")).planning.status).toBe("planned");
-      expect(fresh.state()).not.toHaveProperty("account_calls");
+      expect(fresh.state()).toHaveProperty("account_calls", {});
     }
   });
 
@@ -1181,7 +1194,7 @@ describe("AskRigor's own planning call: the day's spending across a restart", ()
     expect((await made.planner.plan(SOURCE, "account-c")).planning.status).toBe("planned");
     expect(attempts).toBe(9);
     expect(files.state().spent_usd).toBeCloseTo(4 * CALL_USD, 10);
-    expect(files.state()).not.toHaveProperty("account_calls");
+    expect(files.state()).toHaveProperty("account_calls", {});
     expect(made.logs).toEqual(["state_write_failed"]);
   });
 
@@ -1249,7 +1262,7 @@ describe("AskRigor's own planning call: the day's spending across a restart", ()
     expect(files.reads).toEqual([KEY_FILE, STATE_FILE]);
   });
 
-  it("keeps only the shared day and spend in the state file, with no account identifier or question", async () => {
+  it("keeps only shared day and spend plus an empty rollback field, with no account identifier or question", async () => {
     const files = memoryFiles();
     const accountKey = "synthetic-account-key-of-a-dev-account-0123456789";
     const made = onFiles(files);
@@ -1260,7 +1273,7 @@ describe("AskRigor's own planning call: the day's spending across a restart", ()
     for (const { text } of files.writes) {
       // A day and shared spend only: no account key or digest, API key, or word of what was asked, answered or planned.
       expect(Object.keys(JSON.parse(text) as object))
-        .toEqual(["schema_version", "utc_day", "spent_usd"]);
+        .toEqual(["schema_version", "utc_day", "spent_usd", "account_calls"]);
       for (const kept of [accountKey, digest(accountKey), KEY, SOURCE.asked!, SOURCE.researchTarget, SOURCE.quickAnswer,
         "Does the oil work like the tea?", "That the oil holds the compounds", REPLY.about, REPLY.steering_choice,
         REPLY.tasks[0]!.task]) {
@@ -1272,7 +1285,7 @@ describe("AskRigor's own planning call: the day's spending across a restart", ()
     const after = onFiles(full);
     expect((await after.planner.plan(SOURCE, accountKey)).planning.status).toBe("planned");
     expect((await after.planner.plan(SOURCE, "account-b")).planning.status).toBe("planned");
-    expect(full.state()).not.toHaveProperty("account_calls");
+    expect(full.state()).toHaveProperty("account_calls", {});
   });
 
   it("reads and writes nothing without the setting, and keeps the shared budget in memory as before", async () => {
@@ -1332,7 +1345,7 @@ describe("AskRigor's own planning call: the day's spending across a restart", ()
       expect((await after.planner.plan({ ...SOURCE, asked: "another question" }, "account-a")).planning.status)
         .toBe("planned");
       expect(after.logs).toEqual([]);
-      expect(JSON.parse(readFileSync(stateFile, "utf8"))).not.toHaveProperty("account_calls");
+      expect(JSON.parse(readFileSync(stateFile, "utf8"))).toHaveProperty("account_calls", {});
       // A file that cannot be replaced, here because a directory is in its place: the plan is made, the log says so
       // once, and the temporary file is removed.
       const blocked = join(directory, "blocked");

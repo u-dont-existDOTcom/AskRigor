@@ -100,7 +100,7 @@ async function main(): Promise<void> {
     focused_test_files: FOCUSED_TESTS.length,
     static_gates: [
       "no planner/reviewer per-account call ceiling",
-      "legacy account_calls stripped and never persisted",
+      "legacy counter values stripped; empty rollback field only (focused writer tests)",
       "shared USD budgets preserved",
       "ASKRIGOR_OWN_AI_PLANNER off, trial and dev, with the comparison's paid arm kept",
       "caller-owned planning and learn-mode receipt binding (dev)",

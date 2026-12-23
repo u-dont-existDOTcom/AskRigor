@@ -1,3 +1,4 @@
+import { previousSpendStateSchema } from "./helpers/previous-spend-state-schema.js";
 import { createHash } from "node:crypto";
 
 import Anthropic from "@anthropic-ai/sdk";
@@ -68,8 +69,8 @@ const CALL_USD = (6_000 * 4 + 900 * 20 + 1_000 * 5 + 15_000 * 0.2) / 1e6 + 2 * 0
 const STATE_FILE = "/run/askrigor-research-planner/reviewer-state.json";
 const TODAY = Date.parse("2026-11-13T10:00:00Z");
 const digest = (accountKey: string): string => createHash("sha256").update(accountKey).digest("hex").slice(0, 16);
-const fileState = (spentUsd: number, _legacyAccountCalls: Record<string, number>, utcDay = "2026-11-13"): ResearchPlannerState =>
-  ({ schema_version: 1, utc_day: utcDay, spent_usd: spentUsd });
+const fileState = (spentUsd: number, _legacyAccountCalls: Record<string, number>, utcDay = "2026-11-13") =>
+  ({ schema_version: 1, utc_day: utcDay, spent_usd: spentUsd, account_calls: {} });
 
 /** The key files and the state file in memory, with every read and write. */
 function memoryFiles(state?: string) {
@@ -258,7 +259,7 @@ describe("AskRigor's own review of a draft: the call", () => {
     expect(reviewed.reviewing.status).toBe("reviewed");
     expect(made.bodies).toHaveLength(1);
     expect(JSON.parse(made.bodies[0]!.messages[0]!.content as string)).toMatchObject({ answer: exact, asked: null });
-    expect(made.files.state()).not.toHaveProperty("account_calls");
+    expect(made.files.state()).toHaveProperty("account_calls", {});
     const again = await made.reviewer.review({ researchTarget: SOURCE.researchTarget, answer: draft }, "account-a");
     expect(again.reviewing).toEqual({ status: "skipped", reason: "given_before" });
     expect(made.bodies).toHaveLength(1);
@@ -416,7 +417,7 @@ describe("AskRigor's own review of a draft: the call", () => {
     expect((await next).reviewing.status).toBe("reviewed");
   });
 
-  it("ignores legacy per-account counters and permits more than 20 reviews per account/day", async () => {
+  it("permits more than 20 reviews per account/day without keeping counters", async () => {
     let at = TODAY;
     const files = memoryFiles(`${JSON.stringify(fileState(0, {}))}\n`);
     const made = reviewer({ now: () => at, files,
@@ -426,7 +427,7 @@ describe("AskRigor's own review of a draft: the call", () => {
       expect(result.reviewing.status).toBe("reviewed");
     }
     expect(made.bodies).toHaveLength(25);
-    expect(files.state()).not.toHaveProperty("account_calls");
+    expect(files.state()).toHaveProperty("account_calls", {});
     at += 60_000;
     const after = reviewer({ now: () => at, files,
       env: { ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS: "1", ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE: STATE_FILE } });
@@ -533,6 +534,18 @@ describe("AskRigor's own review of a draft: once per question", () => {
 });
 
 describe("AskRigor's own review of a draft: the day's counts in its state file", () => {
+  it("writes rollback-compatible spend with no account counters", async () => {
+    const files = memoryFiles();
+    const made = reviewer({ files, now: () => TODAY, env: { ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE: STATE_FILE } });
+    expect((await made.reviewer.review(SOURCE, "invented-account")).reviewing.status).toBe("reviewed");
+    expect(files.writes.length).toBeGreaterThan(0);
+    for (const { text } of files.writes) {
+      const previous = previousSpendStateSchema.parse(JSON.parse(text));
+      expect(previous.account_calls).toEqual({});
+    }
+    expect(previousSpendStateSchema.parse(files.state()).spent_usd).toBeCloseTo(CALL_USD, 10);
+  });
+
   const options = (files: ReturnType<typeof memoryFiles>, now = () => TODAY, env: Record<string, string> = {}) =>
     ({ files, now, env: { ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE: STATE_FILE, ...env } });
 
@@ -556,7 +569,7 @@ describe("AskRigor's own review of a draft: the day's counts in its state file",
   });
 
   // The fix round of draft #650, point 7: a state file written before the per-account ceiling was retired, with its
-  // account_calls, still loads as today's file: its spend is taken up, nothing is logged, and the next write drops them.
+  // account_calls, still loads as today's file: its spend is taken up, nothing is logged, and the next write keeps an empty compatibility object instead.
   it("loads an old state file that still has account_calls, keeping its spend", async () => {
     const old = (spentUsd: number) => `${JSON.stringify({ schema_version: 1, utc_day: "2026-11-13", spent_usd: spentUsd,
       account_calls: { [digest("account-a")]: 10, [digest("account-b")]: 3 } })}\n`;
@@ -570,7 +583,7 @@ describe("AskRigor's own review of a draft: the day's counts in its state file",
     expect(made.logs).toEqual([]);
     expect((await made.reviewer.review(SOURCE, "account-a")).reviewing.status).toBe("reviewed");
     expect(made.logs).toEqual([]);
-    expect(files.state()).toEqual({ schema_version: 1, utc_day: "2026-11-13", spent_usd: expect.closeTo(1 + CALL_USD, 10) });
+    expect(files.state()).toEqual({ schema_version: 1, utc_day: "2026-11-13", spent_usd: expect.closeTo(1 + CALL_USD, 10), account_calls: {} });
   });
 
   it("starts from zero on another day's file, and rejects other malformed state", async () => {
@@ -604,14 +617,14 @@ describe("AskRigor's own review of a draft: the day's counts in its state file",
     expect(made.logs).toEqual(["state_write_failed"]);
   });
 
-  it("keeps only the day and shared spend in its own file, and nothing of the question, draft or review", async () => {
+  it("keeps only day and shared spend plus an empty rollback field, and nothing of the question, draft or review", async () => {
     const files = memoryFiles();
     const accountKey = "synthetic-account-key-of-a-dev-account-0123456789";
     const made = reviewer(options(files));
     expect((await made.reviewer.review(SOURCE, accountKey)).reviewing.status).toBe("reviewed");
     expect(new Set(files.writes.map(({ path }) => path))).toEqual(new Set([STATE_FILE]));
     for (const { text } of files.writes) {
-      expect(Object.keys(JSON.parse(text) as object)).toEqual(["schema_version", "utc_day", "spent_usd"]);
+      expect(Object.keys(JSON.parse(text) as object)).toEqual(["schema_version", "utc_day", "spent_usd", "account_calls"]);
       for (const kept of [accountKey, KEY, SOURCE.asked!, SOURCE.researchTarget, SOURCE.answer, GAP.what, GAP.add]) {
         expect(text).not.toContain(kept);
       }

@@ -13,6 +13,7 @@ import {
   WORKSPACE_ID,
   plainLine,
   plannerStateOf,
+  spendStateText,
   fallbackModelOf,
   refusalCategoryOf,
   replaceFile,
@@ -409,7 +410,7 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
     if (stateFile === undefined) return;
     const state: ResearchPlannerState = { schema_version: 1, utc_day: day, spent_usd: spent };
     try {
-      writeFile(stateFile, `${JSON.stringify(state)}\n`);
+      writeFile(stateFile, spendStateText(state));
     } catch {
       if (!writeFailed) { writeFailed = true; log("state_write_failed"); }
     }

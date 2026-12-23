@@ -35,7 +35,7 @@ The server cannot directly spawn a CLI on the owner's laptop. The supported serv
 
 - Remove planner and reviewer account-call defaults, environment parsing, counter checks and account-limit skip reasons.
 - Stop writing per-account counters to the planner/reviewer state files.
-- Keep the state parser backward-compatible with legacy `account_calls` fields, ignore those fields, and omit them from subsequent writes.
+- Keep the state parser backward-compatible with legacy `account_calls` fields and ignore their contents. For one release write an empty `account_calls: {}` compatibility field so the previous strict schema preserves shared spend on rollback; no account-level counters are written.
 - Preserve the planner/reviewer shared daily USD budgets, reservation/settlement logic, cache behavior, one-review-per-question behavior, and account-specific pause semantics.
 - Remove account-limit language from runtime messages and the Atlas account page.
 - Preserve external provider rate limits and subscription quotas; this change only removes AskRigor's own per-account call ceiling.
