@@ -413,7 +413,7 @@
         "dev"
       ],
       "who": "dev",
-      "gates": "In trial, a development account can compare plans in a timed window. In dev, its own AI plans without a server first look and performs the three AI readings outside Gemini. Off preserves server planning.",
+      "gates": "In trial, a development account can compare plans in a timed window. In dev, its own AI plans without a server first look and performs the three AI readings outside Gemini. Off (also unset, misspelt or unknown values) preserves the configured paid planner, judge, reviewer and second reader for development accounts where enabled; it is not a zero-spend fallback.",
       "owner_answer": "Approved for building 30 Nov 2026; release, switching it on and running the comparison each need the owner's yes (docs/design-decisions/spending.md#own-ai-planner-trial)",
       "since": null,
       "finished": "untested",

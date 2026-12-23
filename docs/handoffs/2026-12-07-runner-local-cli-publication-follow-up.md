@@ -49,7 +49,9 @@ Publish the existing unpublished `askrigor-runner-deep` repository/branch `deep-
 ## Server-side prerequisite — account ceilings and caller-owned AI
 
 The server-side AskRigor branch establishes the caller-owned contract that the Runner work must consume. It holds
-with `ASKRIGOR_OWN_AI_PLANNER=dev`; with `off` (the default) or `trial` the server plans and reads as before, and the
+with `ASKRIGOR_OWN_AI_PLANNER=dev`. Unset, misspelt or unknown values fall to `off`, which uses the paid path
+for development accounts wherever the paid planner, judge, reviewer or second reader is on; it is not a
+zero-spend fallback. With `trial`, the authorized comparison windows choose who plans. The
 Gemini route is unchanged by the caller-owned switch: its compact catalog does not offer plain-answer registration;
 a direct legacy registration is refused. Its hidden legacy full check keeps configured server-side readings,
 while the published read-only check, when enabled, runs none of the three full readings:

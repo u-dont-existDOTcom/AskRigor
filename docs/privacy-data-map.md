@@ -3143,7 +3143,9 @@ account, in any mode. The settings `ASKRIGOR_RESEARCH_PLANNER_ACCOUNT_DAILY_CALL
 beneath the same daily caps. A legacy file still loads with its spend; its counts are discarded. For one release the
 next write includes an empty `account_calls: {}` field so rollback to the previous strict schema preserves spend.
 
-**ASKRIGOR_OWN_AI_PLANNER.** With `off`, the default, the rows above apply as they say. With `trial`, a development
+**ASKRIGOR_OWN_AI_PLANNER.** With `off` (also the result of an unset, misspelt or unknown value), the rows above apply as they say: the paid
+planner, meaning judge, reviewer and second reader can make their configured paid calls for development accounts
+where enabled. This fallback does not guarantee zero spend. With `trial`, a development
 account's own test window chooses who plans its research: its own AI (`own_ai`), or AskRigor's own planning call
 (`paid`), which sends what the planning call's row above says. The third, separately authorized trial arm (`ownAiPlanAdditions`) also sends the accepted caller plan to the paid planner for additions, as that row describes. All paid paths remain under the shared caps.
 With `dev`, for development accounts only:

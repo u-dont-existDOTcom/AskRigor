@@ -1,6 +1,8 @@
 # Reciprocal research access and contribution proposals
 
-> **ASKRIGOR_OWN_AI_PLANNER (draft #650):** `off`, the default, leaves the sections below as they are. `trial` lets a
+> **ASKRIGOR_OWN_AI_PLANNER (draft #650):** `off`, the default for unset, misspelt or unknown values, leaves the sections below as they are: it uses the paid
+> path for development accounts wherever the paid planner, meaning judge, reviewer or second reader is on. It does
+> not guarantee zero spend. `trial` lets a
 > development account's own test window choose who plans: its own AI or AskRigor's paid planning call, the two arms of
 > the owner's blind comparison (owner answer 494a, 10 December 2026). `dev` has every development account's own AI make
 > its plan and its final check's three AI readings (except on the Gemini route), with no paid model API call and no

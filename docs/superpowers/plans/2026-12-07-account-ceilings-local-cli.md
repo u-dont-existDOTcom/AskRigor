@@ -6,7 +6,9 @@
 **Started:** 2026-12-07T01:05:58.347Z
 
 > **Fix round (10 Dec 2026), after the review of 8 Dec 2026 and owner answer 494a:** part A stands. Parts B and C hold
-> only with `ASKRIGOR_OWN_AI_PLANNER=dev`, a real setting with three values: `off` (the default) is as before; `trial`
+> only with `ASKRIGOR_OWN_AI_PLANNER=dev`, a real setting with three values: `off` (the default, including a misspelt or unknown value) uses the configured
+> paid path for development accounts wherever the paid planner, judge, reviewer or second reader is on; it is not
+> a zero-spend fallback. `trial`
 > keeps the blind comparison's two arms, the account's own AI and AskRigor's paid planning call, which stays until the
 > comparison has run and the owner decides; `dev` is parts B and C, and ends the first look on dev accounts. The
 > Gemini route's hidden legacy full check keeps configured server readings in every mode; its published compact
@@ -72,6 +74,10 @@ Required regression cases:
 8. Explicit `ai_readings: caller` continues to work for non-dev accounts.
 9. The Atlas and privacy documentation no longer describe the 20-per-account caps as active.
 10. The published MCP tool names and schemas are unchanged.
+
+Point 5 of the 23 December fix round (commit `94a85ee4`) exercised the native Gemini MCP wire on a local HTTP
+server with stand-in sign-in and mocked readings. This is a synthetic integration test, not a live Gemini login,
+provider call or production acceptance.
 
 Run the focused task acceptance command and the full `npm run verify` on the exact PR head through GitHub Actions. No paid API inference or live-provider calls are authorized.
 

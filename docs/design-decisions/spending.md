@@ -16,7 +16,9 @@ before either serves any other account.
 
 **Keep the comparison and make the developer setting reversible.**
 The comparison approved on 10 December 2026 (owner answer 494a) still needs the paid planner.
-In `off`, the default, the planner runs under its usual settings. In `trial`, a development
+In `off` (the default, including unset, misspelt or unknown values), the configured paid planner, meaning judge,
+reviewer and second reader can run for development accounts where enabled. The fallback is not zero-spend.
+In `trial`, a development
 account can compare the paid plan and the caller's plan inside its own timed window. Optional
 paid additions stay confined to the authorized trial arm (497b). In `dev`, the caller makes
 the plan without a paid planning fallback. Expired or stale trial windows cannot enable additions.
