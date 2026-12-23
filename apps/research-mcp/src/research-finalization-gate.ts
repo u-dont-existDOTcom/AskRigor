@@ -1982,6 +1982,8 @@ export type FinalizeResearchOutput = z.output<typeof finalizeResearchOutputSchem
 
 export interface FinalizeResearchOptions {
   secret: string | undefined;
+  /** C trial: every check counts toward the same turn limit; repeat passes may not authorize unchecked edits. */
+  checkedDraftPanelAnswer?: boolean;
   secondReading?: { status: "ran"; findings: SecondReaderFinding[] } | { status: "skipped"; reason: string };
   /**
    * Owner answer 310a (15 Nov 2026): the call's caller makes the check's AI readings (the review of the draft, the
@@ -5295,6 +5297,12 @@ export function finalizeResearch(
     kind === "youtube_video_unread" || claims.h === "format_changed" || claims.access === "rate_limited" ||
     Number(text(claims.rl)) > 0 || claims.state === "completed_with_access_boundary");
   const transportOnly = new Set(["receipts", "answer_draft", "round_token", "carried_state", "findings_ledger"]);
+  // The trial must not create unlimited passing rewrites. A subsequent check after round ten cannot present a new
+  // checked answer, even if no ordinary rule would block it. The legacy round counting remains untouched.
+  if (options.checkedDraftPanelAnswer === true && (callRound.previous?.n ?? 0) >= CHECK_ROUND_LIMIT) {
+    const stop = rule`The panel trial reached the check-round limit: this later draft is not checked.`;
+    checkSteps.push({ kind: "answer_draft", text: ruleText(stop), rule: ruleParts(stop) });
+  }
   const comparison = compareCheckRound(callRound, options.secret, checkSteps, {
     ...(options.plainAnswer === undefined ? {} : { account: options.plainAnswer.account }),
     draft: input.answer_draft,
@@ -5314,7 +5322,7 @@ export function finalizeResearch(
     {
       ...roundOptions,
       call: callRound,
-      countRound: checkSteps.length > 0,
+      countRound: options.checkedDraftPanelAnswer === true || checkSteps.length > 0,
       comparison: comparison.comparison,
       ...(fullResearchPending ? { fullResearch: { scope: fullResearchScope, pending: [...pendingKeys] } } : {})
     }
@@ -5357,7 +5365,7 @@ export function finalizeResearch(
     // After a pass that followed a pass in this turn, the turn's last check, the change asks for no further call.
     if (repeated >= 3) notes.push(checkedBy("passing", `The draft repeats ${repeated} of the panel's limits word ` +
       "for word; the panel already lists every limit beneath the answer. Keep only those that change what this person " +
-      `should believe or do, in your own words, ${passedEarlierThisTurn ? "with no further check in this turn"
+      `should believe or do, in your own words, ${passedEarlierThisTurn && options.checkedDraftPanelAnswer !== true ? "with no further check in this turn"
         : "and call finalize_research again with the changed draft"}.`));
   }
   // Owner answer 237a: each line's quotes are looked up once the check passes, in the text its key source's verified
@@ -5613,7 +5621,7 @@ export function finalizeResearch(
   // notes asks for the check again, whichever module wrote them and whether or not an earlier check gave them (on a
   // dev account the meaning judge can raise a new concern at every pass). The notes are compared and carried as a
   // first pass words them, so the turn still gives each once.
-  const lastCheck = passed && passedEarlierThisTurn && !fullResearchPending;
+  const lastCheck = passed && passedEarlierThisTurn && !fullResearchPending && options.checkedDraftPanelAnswer !== true;
   const notRepeated = notes.length - newNotes.length;
   if (notRepeated > 0) newNotes.push(repeatedNotesLine(notRepeated, lastCheck));
   const shownNotes = lastCheck

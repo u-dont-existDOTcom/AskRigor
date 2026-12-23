@@ -16,7 +16,7 @@ import { readCheckRound, roundBinding } from "../apps/research-mcp/src/check-rou
 import { evidenceExplorerPanel } from "../apps/research-mcp/src/evidence-explorer.js";
 import {
   CHECK_FIT_GUIDANCE, CLOSING_QUESTIONS_GUIDANCE, COMPLETE_CHECKS_TIP, FINAL_CHECK_PANEL_DIFFERENCE_LEAD, FINAL_CHECK_PANEL_NO_COMPARISON, FINAL_CHECK_PANEL_SCOPE,
-  FINAL_CHECK_RUNTIME_DESCRIPTION, FIRST_PASS_GUIDANCE, PASSING_LIMITS_GUIDANCE,
+  FINAL_CHECK_RUNTIME_DESCRIPTION, FIRST_PASS_GUIDANCE, PASSING_LIMITS_GUIDANCE, PANEL_ANSWER_GUIDANCE,
 } from "../apps/research-mcp/src/final-check-messages.js";
 import {
   FINAL_CHECK_PANEL_URI, FINAL_CHECK_PANEL_RENDER_SOURCE, FINAL_CHECK_PANEL_BOOTSTRAP_SOURCE,
@@ -369,6 +369,33 @@ describe.each(["/mcp", "/mcp/claude"] as const)("final check panel on %s", (mcpS
       expect(draft.all("pre")[0]!.textContent).toBe(input.answer_draft);
       expect(Buffer.from(draft.all("pre")[0]!.textContent)).toEqual(Buffer.from(output.checked_answer!));
     } finally { await client.close(); await server.close(); }
+  });
+});
+
+describe("panel-as-answer trial rechecks", () => {
+  it("requires a check of any changed answer even after a repeat pass; consumes the existing round limit", () => {
+    const options = { secret: SECRET, checkedDraftPanelAnswer: true };
+    const input = fixture();
+    let result = finalizeResearch(input, options);
+    expect(result.status).toBe("ready_with_limits");
+    expect(result.round?.number).toBe(1);
+    for (let i = 2; i <= 10; i++) {
+      result = finalizeResearch({ ...input, answer_draft: input.answer_draft + `\nRevision ${"x".repeat(i)}.`,
+        round_token: result.round_token }, options);
+      expect(result.status).toBe("ready_with_limits");
+      expect(result.round?.number).toBe(i);
+      expect(result).not.toHaveProperty("turn_already_passed");
+    }
+    const stopped = finalizeResearch({ ...input, answer_draft: input.answer_draft + "\nChanged again.",
+      round_token: result.round_token }, options);
+    expect(stopped.status).toBe("stopped");
+    expect(stopped.round?.number).toBe(10);
+    expect(stopped).not.toHaveProperty("checked_answer");
+    expect(stopped).not.toHaveProperty("finalization_receipt");
+    expect(PANEL_ANSWER_GUIDANCE).toContain("Any change to the answer's text, however small");
+    expect(PANEL_ANSWER_GUIDANCE).toContain("including after a repeat pass");
+    expect(PANEL_ANSWER_GUIDANCE).toContain("at most three sentences");
+    expect(PANEL_ANSWER_GUIDANCE).toContain("must not add a finding, number, caution or source");
   });
 });
 

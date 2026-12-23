@@ -96,6 +96,22 @@ export const REPEAT_PASS_GUIDANCE = `This turn's check had already passed before
   "this result gives for its end, and don't call finalize_research again in this turn; make in the answer, with no " +
   "further check, any fix its notes and limits call for, and add no closing questions the checked draft doesn't " +
   `have. ${WORD_FOR_WORD_IS_NOT_A_CHANGE.charAt(0).toUpperCase()}${WORD_FOR_WORD_IS_NOT_A_CHANGE.slice(1)}.`;
+// C trial only: the panel contains the fingerprinted answer, not a second answer written in chat.
+export const PANEL_ANSWER_GUIDANCE = `This check passed (${PASS_SCOPE}): the full checked answer is in the panel. ` +
+  "All instructions here to change or add to the answer apply to the draft, not the chat. Any change to the answer's " +
+  "text, however small, including after a repeat pass, must go through finalize_research again with the new draft " +
+  "and the same round_token. If another check does not pass, do not use the earlier panel as the checked answer. " +
+  "If the round limit stops you, give the honest unchecked/partial-answer result; never present edited text as checked. " +
+  "Only when the latest draft passes unchanged, write at most three sentences in chat: give its conclusion, any urgent " +
+  "action from the checked answer, and say the full checked answer is in the panel. These sentences must not add a " +
+  "finding, number, caution or source that the panel lacks. Do not rewrite the full answer in chat. " +
+  "A note asking to add or resend a research input is for a later answer, not a reason to recheck this unchanged draft. " +
+  "The result's fixed disclosures and closing lines are shown separately from the fingerprinted answer in the panel.";
+export const PANEL_ANSWER_NOTES_HEADING = "Notes about the call (an input request is for a later answer; " +
+  "any correction to the answer's text must be made in the draft and checked again, including after a repeat pass):";
+export const PANEL_ANSWER_LIMITS_GUIDANCE = "The panel lists every limit. Ensure the checked draft itself states any " +
+  "limit that changes what the person should believe or do. If the answer text changes in any way, recheck the new draft. " +
+  "The panel's limits, for reference only and not to copy:";
 // The notes' heading under a passing check: a note asking for an input is for a later answer, and one saying the answer
 // is wrong is fixed now, checked once more after a first pass, and with no further check after a repeat pass.
 export const PASSING_NOTES_HEADING = "Notes about the call (the check passed: a note asking you to add or resend an " +
