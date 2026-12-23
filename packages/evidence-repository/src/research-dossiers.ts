@@ -69,10 +69,13 @@ export interface OwnDossierStatus {
 
 export interface DossierPublicationConsent {
   route: "owner" | "contributor" | "off";
-  /** Compare-and-set form token. Null only before the account has ever made this choice. Never put it on a public page. */
+  /** An interruption can rotate this token without an opt-in. Never put it on a public page. */
   epoch: string | null;
   since?: string;
   withdrawalOnly?: boolean;
+  /** An actual opt-in or linked copies from the automatic route. */
+  automaticHistory?: boolean;
+  pausedMode?: "owner" | "off";
 }
 
 export interface ResearchDossierStore {
@@ -123,7 +126,7 @@ function assertEraseInput(input: ResearchDossierEraseInput): void {
   }
 }
 
-function publicationChoice(row: { route: string; epoch: string | null; since: Date | string | null; withdrawal_only: boolean } | undefined):
+function publicationChoice(row: { route: string; epoch: string | null; since: Date | string | null; withdrawal_only: boolean; automatic_history: boolean } | undefined):
   DossierPublicationConsent | undefined {
   if (row === undefined) return undefined;
   if (row.route === "off" && row.epoch === null && row.since === null) return { route: "off", epoch: null };
@@ -132,7 +135,7 @@ function publicationChoice(row: { route: string; epoch: string | null; since: Da
     throw new Error("RESEARCH_DOSSIER_CONSENT_RESULT_INVALID");
   }
   return { route: row.route, epoch: row.epoch, since: new Date(row.since).toISOString(),
-    ...(row.withdrawal_only ? { withdrawalOnly: true } : {}) };
+    automaticHistory: row.automatic_history, ...(row.withdrawal_only ? { withdrawalOnly: true } : {}) };
 }
 
 /** The research-access role's side: append, the newest version and the readback, on the access store's pool. */
@@ -156,8 +159,8 @@ export class PostgresResearchDossierStore implements ResearchDossierStore {
   // Read from the writer. Neither an old replica snapshot nor an old form may enroll this account.
   async publicationConsent(accountKey: string): Promise<DossierPublicationConsent | undefined> {
     if (!HEX_64.test(accountKey)) return undefined;
-    const result = await this.pool.query<{ route: string; epoch: string | null; since: Date | string | null; withdrawal_only: boolean }>(
-      `SELECT route, epoch, since, withdrawal_only FROM ${this.schema}.research_dossier_publication_consent($1)`, [accountKey]);
+    const result = await this.pool.query<{ route: string; epoch: string | null; since: Date | string | null; withdrawal_only: boolean; automatic_history: boolean }>(
+      `SELECT route, epoch, since, withdrawal_only, automatic_history FROM ${this.schema}.research_dossier_publication_consent($1)`, [accountKey]);
     return publicationChoice(result.rows[0]);
   }
 
@@ -165,8 +168,8 @@ export class PostgresResearchDossierStore implements ResearchDossierStore {
     expectedEpoch: string | null): Promise<DossierPublicationConsent | undefined> {
     if (!HEX_64.test(accountKey) || typeof enabled !== "boolean" || noticeVersion !== DOSSIER_SUPPLEMENT_NOTICE_VERSION ||
         (expectedEpoch !== null && !UUID.test(expectedEpoch))) return undefined;
-    const result = await this.pool.query<{ route: string; epoch: string | null; since: Date | string | null; withdrawal_only: boolean }>(
-      `SELECT route, epoch, since, withdrawal_only FROM ${this.schema}.set_research_dossier_publication_consent($1, $2, $3, $4::uuid)`,
+    const result = await this.pool.query<{ route: string; epoch: string | null; since: Date | string | null; withdrawal_only: boolean; automatic_history: boolean }>(
+      `SELECT route, epoch, since, withdrawal_only, automatic_history FROM ${this.schema}.set_research_dossier_publication_consent($1, $2, $3, $4::uuid)`,
       [accountKey, enabled, noticeVersion, expectedEpoch]);
     return publicationChoice(result.rows[0]);
   }

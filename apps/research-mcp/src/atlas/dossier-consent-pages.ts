@@ -13,12 +13,13 @@ export type DossierConsentStore = Pick<PostgresResearchDossierStore, "publicatio
 
 /** Existing grants remain withdrawable when the operator pauses publication.
  * Reject even an allow form minted on an instance that has not rolled back yet. */
-export function dossierConsentForMode(store: DossierConsentStore, automatic: boolean): DossierConsentStore {
-  if (automatic) return store;
+export function dossierConsentForMode(store: DossierConsentStore, mode: "automatic" | "owner" | "off"): DossierConsentStore {
+  if (mode === "automatic") return store;
   return {
     publicationConsent: async key => {
       const current = await store.publicationConsent(key);
-      return current?.epoch ? { ...current, withdrawalOnly: true } : undefined;
+      return current && (current.automaticHistory || current.route === "contributor")
+        ? { ...current, withdrawalOnly: true, pausedMode: mode } : undefined;
     },
     setPublicationConsent: (key, enabled, notice, epoch) => enabled
       ? Promise.resolve(undefined) : store.setPublicationConsent(key, false, notice, epoch),
@@ -50,21 +51,24 @@ function purpose(current: Consent, decision: "allow" | "withdraw"): string {
 }
 
 // Interrupting eligibility rotates the grant to off without withdrawing the earlier public copies.
-// A null epoch means this account has never had a grant record.
-const canWithdraw = (current: Consent) => current.route !== "off" || current.epoch !== null;
+// A pause-only token is not evidence that permission or a publication exists.
+const canWithdraw = (current: Consent) => current.route !== "off" || current.automaticHistory === true;
 
 export function dossierConsentSection(current: Consent | null | undefined, token: (purpose: string) => string,
   recent?: OwnDossierStatus[] | null): SafeHtml | undefined {
   if (current === undefined) return undefined;
   if (current === null) return html`<h2 id="dossier-sharing">Public research dossiers</h2>
 <p>AskRigor could not read your publication choice. Reload this page to check it.</p>`;
+  if (current.withdrawalOnly && !canWithdraw(current)) return undefined;
   const active = current.route !== "off";
   return html`<section aria-labelledby="dossier-sharing">
 <h2 id="dossier-sharing">Public research dossiers</h2>
-<p>${active && current.withdrawalOnly ? "Publication is paused. Your permission is still on." :
+<p>${current.pausedMode === "owner" ? "Publication is paused for automatic dossiers. Explicit owner publication remains available." :
+    current.pausedMode === "off" ? "Dossier pages are off. Automatic publication is paused." :
     html`Automatic publication is <strong>${active ? "on" : "off"}</strong>.`} This choice is separate from findings cards,
 the privacy level used for planning and your private research record.</p>
-<details open>
+${current.withdrawalOnly ? html`<p>You can remove unreviewed automatic copies. Accepted automatic copies can remain
+without their private version link. Copies published by explicit owner request are unaffected.</p>` : html`<details open>
 <summary>Optional publication notice, version 7</summary>
 <p>If you opt in, anyone can find eligible write-ups on the Atlas for research you start afterward.
 Each includes the question in general terms, searches, sources, results, uncertainties, disagreements and open questions.
@@ -80,8 +84,8 @@ This permission never opens earlier private dossiers.</p>
 <p>Withdraw here to stop automatic publication and remove unreviewed automatic dossiers.
 A copy already accepted by supervisors can remain without a link to you. Findings cards have separate deletion rules.
 For a correction or deletion request, email <a href="mailto:joel@askrigor.com">joel@askrigor.com</a> with the page link.</p>
-</details>
-${current.route === "owner" ? html`<p>Your standing instruction covers all shareable research on this account.</p>` : ""}
+</details>`}
+${current.route === "owner" && !current.withdrawalOnly ? html`<p>Your standing instruction covers all shareable research on this account.</p>` : ""}
 ${!active && !current.withdrawalOnly ? html`<form method="post" action="${DOSSIER_CONSENT_PATH}" autocomplete="off">
 ${hiddenFields(token(purpose(current, "allow")), ACCOUNT_PATH)}
 <input type="hidden" name="notice" value="${DOSSIER_CONSENT_NOTICE}">

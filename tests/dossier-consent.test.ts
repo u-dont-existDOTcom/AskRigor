@@ -129,12 +129,36 @@ describe("optional prospective dossier publication", () => {
     expect(setPublicationConsent).toHaveBeenCalledTimes(2);
   });
 
+  it.each(["off", "owner"] as const)("hides pause-only and designation-only records in %s mode", async mode => {
+    const setPublicationConsent = vi.fn(async () => off);
+    let current: Permission = { ...off, epoch, withdrawalOnly: true, automaticHistory: false };
+    const store = dossierConsentForMode({ publicationConsent: async () => current, setPublicationConsent,
+      publicationStatus: async () => [] }, mode);
+    const f = await fixture({ researchDossierConsent: store });
+    const cookie = await f.signIn();
+    for (const route of ["off", "owner"] as const) {
+      current = { ...current, route, withdrawalOnly: route === "off" };
+      const { body } = await f.get(ACCOUNT_PATH, cookie);
+      expect(body).not.toContain("Public research dossiers");
+      expect(body).not.toContain("Optional publication notice");
+      expect(body).not.toContain(path);
+    }
+    current = { ...current, automaticHistory: true };
+    const { body } = await f.get(ACCOUNT_PATH, cookie);
+    expect(body).toContain(mode === "owner" ? "Explicit owner publication remains available" : "Dossier pages are off");
+    expect(body).not.toContain("Your permission is still on");
+    expect(body).not.toContain("Optional publication notice");
+    expect(body).not.toContain("Allow automatic publication");
+    expect(body).toContain("Withdraw permission");
+    expect(setPublicationConsent).not.toHaveBeenCalled();
+  });
+
   it.each(["saving stopped", "automatic mode rolled back"] as const)(
     "keeps verified links and removal available when %s, without allowing enrollment", async reason => {
       const setPublicationConsent = vi.fn(async () => off);
       const store: DossierConsentStore = {
         publicationConsent: async () => reason === "saving stopped"
-          ? { route: "off", epoch, withdrawalOnly: true } : on,
+          ? { route: "off", epoch, withdrawalOnly: true, automaticHistory: true } : on,
         setPublicationConsent,
         publicationStatus: async () => [
           { started: "2026-12-20T12:00:00Z", stage: "verified", publicNumber: "D-8234", version: 3, paired: false },
@@ -142,7 +166,7 @@ describe("optional prospective dossier publication", () => {
         ],
       };
       const f = await fixture({ researchDossierConsent: reason === "saving stopped"
-        ? store : dossierConsentForMode(store, false) });
+        ? store : dossierConsentForMode(store, "owner") });
       const cookie = await f.signIn();
       const { body } = await f.get(ACCOUNT_PATH, cookie);
       expect(body).toContain('href="/atlas/dossiers/D-8234"');
@@ -158,11 +182,11 @@ describe("optional prospective dossier publication", () => {
 
   it("rejects a still-valid opt-in form after rollback, even with an eligible account", async () => {
     const setPublicationConsent = vi.fn(async () => on);
-    const store: DossierConsentStore = { publicationConsent: async () => ({ ...off, epoch }), setPublicationConsent };
+    const store: DossierConsentStore = { publicationConsent: async () => ({ ...off, epoch, automaticHistory: true }), setPublicationConsent };
     const f = await fixture({ researchDossierConsent: store });
     const cookie = await f.signIn();
     const csrf = tokenFor((await f.get(ACCOUNT_PATH, cookie)).body, path);
-    Object.assign(store, dossierConsentForMode({ ...store }, false));
+    Object.assign(store, dossierConsentForMode({ ...store }, "off"));
     expect((await f.get(ACCOUNT_PATH, cookie)).body).not.toContain("Allow automatic publication");
     expect((await f.post(path, allow(csrf), { cookie })).status).toBe(400);
     expect(setPublicationConsent).not.toHaveBeenCalled();
@@ -181,7 +205,7 @@ describe("optional prospective dossier publication", () => {
     // No choice is exposed if the account is unavailable. Restoring eligibility leaves the grant off.
     current = undefined;
     expect((await f.get(ACCOUNT_PATH, cookie)).body).not.toContain(path);
-    current = { route: "off", epoch: rotated };
+    current = { route: "off", epoch: rotated, automaticHistory: true };
     const { body } = await f.get(ACCOUNT_PATH, cookie);
     expect(body).toContain("Automatic publication is <strong>off</strong>");
     expect(body).toContain("Remove unreviewed automatic dossiers");

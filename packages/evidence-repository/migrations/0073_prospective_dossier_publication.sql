@@ -17,6 +17,8 @@ CREATE TABLE IF NOT EXISTS research_dossier_publication_grants (
   account_key char(64) PRIMARY KEY REFERENCES research_use_accounts(account_key) ON DELETE CASCADE,
   notice_version text NOT NULL CHECK (notice_version = 'free-contributor-v7-2026-12-20'),
   route text NOT NULL CHECK (route IN ('owner', 'contributor', 'off')),
+  -- An operator designation or a pause alone never records a person's opt-in.
+  opted_in boolean NOT NULL DEFAULT false,
   epoch uuid NOT NULL UNIQUE DEFAULT gen_random_uuid(),
   since timestamptz NOT NULL DEFAULT clock_timestamp()
 );
@@ -39,15 +41,24 @@ SELECT a.account_key, 'free-contributor-v7-2026-12-20', 'owner'
    AND a.notice_version = 'free-contributor-v6-2026-11-15'
 ON CONFLICT (account_key) DO NOTHING;
 
+-- Keep the creation route even when an explicit decision later accepts an automatic copy.
+-- A supervisor's revision shares the original private version ID.
+ALTER TABLE research_dossier_public_versions ADD COLUMN IF NOT EXISTS automatic_origin boolean NOT NULL DEFAULT false;
+
 CREATE OR REPLACE FUNCTION research_dossier_publication_consent(target_account_key text)
-RETURNS TABLE (route text, epoch uuid, since timestamptz, withdrawal_only boolean)
+RETURNS TABLE (route text, epoch uuid, since timestamptz, withdrawal_only boolean, automatic_history boolean)
 LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path = __SCHEMA__, pg_catalog, pg_temp
 AS $function$
   SELECT CASE WHEN g.route = 'owner' AND o.account_key IS NOT NULL THEN 'owner'
               WHEN g.route = 'contributor' THEN 'contributor' ELSE 'off' END, g.epoch, g.since,
          a.mode IS DISTINCT FROM 'FREE_CONTRIBUTOR' OR a.findings_save IS NOT TRUE
-           OR a.notice_version IS DISTINCT FROM 'free-contributor-v6-2026-11-15'
+           OR a.notice_version IS DISTINCT FROM 'free-contributor-v6-2026-11-15',
+         g.opted_in IS TRUE OR EXISTS (
+           SELECT 1 FROM research_dossiers d JOIN research_dossier_versions v USING (dossier_number)
+             JOIN research_dossier_public_versions p ON p.version_id = v.version_id
+            WHERE d.account_key = a.account_key AND p.automatic_origin AND p.erased_at IS NULL
+         )
     FROM research_use_accounts a
     LEFT JOIN research_dossier_publication_grants g ON g.account_key = a.account_key
     LEFT JOIN research_dossier_owner_accounts o ON o.account_key = a.account_key
@@ -69,6 +80,7 @@ SET search_path = __SCHEMA__, pg_catalog, pg_temp
 AS $function$
 DECLARE
   target_number text;
+  automatic_versions uuid[];
   change_time timestamptz := clock_timestamp();
 BEGIN
   FOR target_number IN
@@ -78,10 +90,16 @@ BEGIN
      ORDER BY publication.public_number
      FOR UPDATE OF publication
   LOOP
+    -- Snapshot the private IDs before detaching anything. A single public number
+    -- can contain versions made by different routes, including reviewed revisions.
+    SELECT array_agg(p.version_id) INTO automatic_versions FROM research_dossier_public_versions p
+     WHERE p.public_number = target_number AND p.automatic_origin AND p.version_id IS NOT NULL;
+    IF automatic_versions IS NULL THEN CONTINUE; END IF;
     INSERT INTO research_dossier_public_events (public_number, version_number, event, reason, happened_at)
     SELECT copy.public_number, copy.version_number, 'erased', 'dossier_permission_withdrawn', change_time
       FROM research_dossier_public_versions copy
-     WHERE copy.public_number = target_number AND copy.accepted_at IS NULL AND copy.erased_at IS NULL;
+     WHERE copy.public_number = target_number AND copy.version_id = ANY(automatic_versions)
+       AND copy.accepted_at IS NULL AND copy.erased_at IS NULL;
     UPDATE research_dossier_public_versions copy
        SET state = 'erased', public_payload = NULL, public_sha256 = NULL, topic_key = NULL, related_topic_keys = '{}',
            topic_names = '{}', hold_reasons = '{}', conflicts_with = '{}', conflict_findings = '{}',
@@ -93,16 +111,22 @@ BEGIN
            privacy_unavailable_at = NULL,
            revision_reason = NULL, erased_at = change_time,
            decided_at = change_time, version_id = NULL, detached_at = change_time
-     WHERE copy.public_number = target_number AND copy.accepted_at IS NULL AND copy.erased_at IS NULL;
+     WHERE copy.public_number = target_number AND copy.version_id = ANY(automatic_versions)
+       AND copy.accepted_at IS NULL AND copy.erased_at IS NULL;
     INSERT INTO research_dossier_public_events (public_number, version_number, event, reason, happened_at)
     SELECT copy.public_number, copy.version_number, 'detached', 'dossier_permission_withdrawn', change_time
       FROM research_dossier_public_versions copy
-     WHERE copy.public_number = target_number AND copy.version_id IS NOT NULL AND copy.erased_at IS NULL;
+     WHERE copy.public_number = target_number AND copy.version_id = ANY(automatic_versions)
+       AND copy.version_id IS NOT NULL AND copy.erased_at IS NULL;
     UPDATE research_dossier_public_versions copy
        SET version_id = NULL, detached_at = change_time, origin = '{}'::jsonb
-     WHERE copy.public_number = target_number AND copy.version_id IS NOT NULL AND copy.erased_at IS NULL;
+     WHERE copy.public_number = target_number AND copy.version_id = ANY(automatic_versions)
+       AND copy.version_id IS NOT NULL AND copy.erased_at IS NULL;
     UPDATE research_dossier_publications SET dossier_number = NULL, detached_at = change_time
-     WHERE public_number = target_number;
+     WHERE public_number = target_number AND NOT EXISTS (
+       SELECT 1 FROM research_dossier_public_versions p
+        WHERE p.public_number = target_number AND p.version_id IS NOT NULL AND p.erased_at IS NULL
+     );
   END LOOP;
   RETURN;
 END
@@ -114,7 +138,7 @@ REVOKE ALL ON FUNCTION withdraw_automatic_dossier_copies(text) FROM PUBLIC;
 CREATE OR REPLACE FUNCTION set_research_dossier_publication_consent(
   target_account_key text, enabled boolean, supplement text, expected_epoch uuid
 )
-RETURNS TABLE (route text, epoch uuid, since timestamptz, withdrawal_only boolean)
+RETURNS TABLE (route text, epoch uuid, since timestamptz, withdrawal_only boolean, automatic_history boolean)
 LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = __SCHEMA__, pg_catalog, pg_temp
 AS $function$
@@ -134,16 +158,13 @@ BEGIN
   -- publications alone. Honor a subsequent explicit withdrawal even if the
   -- stored route was already off when the person returned to their settings.
   IF prior.route IS DISTINCT FROM desired OR prior.epoch IS NULL OR
-     (desired = 'off' AND EXISTS (
-       SELECT 1 FROM research_dossier_publications publication JOIN research_dossiers d USING(dossier_number)
-        WHERE d.account_key = target_account_key
-     )) THEN
+     (desired = 'off' AND prior.automatic_history) THEN
     -- The account is locked. Remove copies before retiring their paired jobs.
     -- Only an explicit choice does this, never the automatic pause on a plan change.
     IF NOT enabled THEN PERFORM withdraw_automatic_dossier_copies(target_account_key); END IF;
-    INSERT INTO research_dossier_publication_grants(account_key, notice_version, route)
-      VALUES (target_account_key, supplement, desired)
-    ON CONFLICT (account_key) DO UPDATE SET route = EXCLUDED.route,
+    INSERT INTO research_dossier_publication_grants(account_key, notice_version, route, opted_in)
+      VALUES (target_account_key, supplement, desired, enabled)
+    ON CONFLICT (account_key) DO UPDATE SET route = EXCLUDED.route, opted_in = EXCLUDED.opted_in,
       epoch = EXCLUDED.epoch, since = EXCLUDED.since;
   END IF;
   RETURN QUERY SELECT * FROM research_dossier_publication_consent(target_account_key);
@@ -177,7 +198,7 @@ BEGIN
         PERFORM withdraw_automatic_dossier_copies(OLD.account_key::text);
       END IF;
       UPDATE research_dossier_publication_grants
-         SET route = 'off', epoch = gen_random_uuid(), since = clock_timestamp()
+         SET route = 'off', opted_in = false, epoch = gen_random_uuid(), since = clock_timestamp()
        WHERE account_key = OLD.account_key AND route = 'owner';
     ELSE
       -- Rotate even the first, empty form token across an access interruption.
@@ -517,7 +538,7 @@ BEGIN
 
   INSERT INTO research_dossier_public_versions (version_id, public_number, version_number, state, topic_key,
     related_topic_keys, topic_names, public_payload, public_sha256, hold_reasons, conflicts_with, conflict_findings,
-    origin, privacy_read, names_living_person, decided_at, created_at, accepted_at)
+    origin, privacy_read, names_living_person, decided_at, created_at, accepted_at, automatic_origin)
   VALUES (target_version_id, number_text, next_version, next_state, topic, related, names, projection,
     encode(sha256(convert_to(projection::text, 'UTF8')), 'hex'), reasons, research_dossier_conflict_partners(gate.kept),
     gate.kept,
@@ -525,7 +546,7 @@ BEGIN
     projection -> 'checked' -> 'privacy_reading' = 'true'::jsonb,
     CASE WHEN jsonb_typeof(version_row.payload_json -> 'names_living_people') = 'boolean'
       THEN (version_row.payload_json ->> 'names_living_people')::boolean END, change_time, change_time,
-    CASE WHEN owner_digest IS NOT NULL AND next_state = 'shown' THEN change_time END);
+    CASE WHEN owner_digest IS NOT NULL AND next_state = 'shown' THEN change_time END, owner_digest IS NULL);
   INSERT INTO research_dossier_public_events (public_number, version_number, event, reason, happened_at)
   VALUES (number_text, next_version, next_state,
     CASE WHEN next_state = 'held' THEN array_to_string(reasons, ' ') END, change_time);

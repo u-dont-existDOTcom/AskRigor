@@ -621,7 +621,8 @@ export function createAskRigorHttpServer(
     // The public user count's two aggregates, on the research-access pool (ASKRIGOR_PUBLIC_USER_COUNTS; off by default).
     ...(researchAccessStore === undefined ? {} : { userCounts: researchAccessStore.userCounts() }),
     ...(researchAccessStore ? {
-      researchDossierConsent: dossierConsentForMode(researchAccessStore.dossierStore(), automaticDossiers),
+      researchDossierConsent: dossierConsentForMode(researchAccessStore.dossierStore(),
+        automaticDossiers ? "automatic" : ownerDossiers ? "owner" : "off"),
     } : {}),
     ...(oauthResourceServer === undefined ? {} : { ownerSubjects: oauthResourceServer.reviewerSubjects }),
   });

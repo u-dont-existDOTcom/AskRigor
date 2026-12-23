@@ -416,7 +416,7 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
     // Each event gets its own shown, accepted owner copy. Exercise the private and public sides independently.
     for (const event of ["withdrawn", "rejected", "erased", "revoked"] as const) {
       const label = "explicit-" + event;
-      const actor = await account(label);
+      const actor = await account(label, false);
       await admin.query(`INSERT INTO ${SCHEMA}.research_dossier_owner_accounts VALUES ($1)`, [actor.accountKey]);
       const versionId = await save(actor.accountKey, label, label, null, p => { p.topic.key = label; });
       const input = await copy(actor.accountKey, versionId);
@@ -1617,6 +1617,8 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
       (await publisher.publish(await copy(subjectKey, standby))).outcome === "account_refused", "REOPTED_ARCHIVE_SHOWN");
     checks.push("supplement_binds_run_start_exact_value_and_grant_without_reopening_archived_or_revoked_versions");
 
+    assert((await dossiers.publicationConsent(ownKey))?.automaticHistory === false,
+      "DESIGNATION_OR_EXPLICIT_COPY_MISTAKEN_FOR_PERMISSION");
     const ownerEpoch = await authorizeRun(ownKey, true);
     const ordinaryOwner = (p: Record<string, any>) => {
       p.value.saves_work = "some";
@@ -1686,11 +1688,31 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
     checks.push("exact_owner_review_releases_only_confidence_after_automatic_hold_once");
     const none = await probe("no-value", (p) => { p.value.saves_work = "none"; }, ownKey);
     assert((await publisher.publish(await copy(ownKey, none))).outcome === "account_refused", "OWNER_NONE_VISIBLE");
+    // An automatic version and an explicitly held revision can share a public number.
+    const mixed = await probe("mixed-routes", undefined, ownKey);
+    const mixedAuto = await publisher.publish(await copy(ownKey, mixed));
+    assert(mixedAuto.outcome === "published" && mixedAuto.state === "shown", "MIXED_ROUTE_START");
+    const explicitHeld = await save(ownKey, "prospective-mixed-routes", "held-explicit", mixed,
+      value => { value.stamp.card_pending = true; });
+    const explicitHold = await publisher.publishOwn(await copy(ownKey, explicitHeld), digest(savedPayloads.get(explicitHeld)));
+    assert(explicitHold.outcome === "published" && explicitHold.state === "held" &&
+      explicitHold.publicNumber === mixedAuto.publicNumber, "EXPLICIT_HOLD_MISSING");
+    const explicitOnly = await probe("separate-explicit", undefined, ownKey);
+    const separate = await publisher.publishOwn(await copy(ownKey, explicitOnly), digest(savedPayloads.get(explicitOnly)));
+    assert(separate.outcome === "published" && separate.state === "shown", "EXPLICIT_SHOWN_MISSING");
+    const separateBefore = await review.inspect(separate.publicNumber);
+    assert((await dossiers.publicationConsent(ownKey))?.automaticHistory, "AUTOMATIC_OWNER_COPY_NOT_DETECTED");
     const ownerOff = await dossiers.setPublicationConsent(ownKey, false, SUPPLEMENT, ownerEpoch);
     assert(ownerOff?.route === "off" && ownerOff.epoch &&
       (await review.inspect(autoOwner.publicNumber))[0]?.dossierNumber === null &&
       (await pages.listShown({ publicNumbers: [autoOwner.publicNumber], limit: 1 }))[0]?.accepted === true,
       "ACCEPTED_OWNER_WITHDRAWAL_WRONG");
+    const mixedRows = await review.inspect(mixedAuto.publicNumber);
+    assert(mixedRows.some(r => r.versionNumber === 1 && r.state === "erased") &&
+      mixedRows.some(r => r.versionNumber === 2 && r.state === "held" && r.dossierNumber !== null && r.payload !== null) &&
+      stableJson(await review.inspect(separate.publicNumber)) === stableJson(separateBefore) &&
+      ownerOff.automaticHistory === false, "AUTOMATIC_WITHDRAWAL_TOUCHED_EXPLICIT_COPIES");
+    checks.push("automatic_withdrawal_preserves_explicit_held_and_accepted_versions_including_mixed_routes");
     const ownerOn = await dossiers.setPublicationConsent(ownKey, true, SUPPLEMENT, ownerOff.epoch);
     assert(ownerOn?.route === "owner" && ownerOn.epoch !== ownerEpoch &&
       (await publisher.publish(exact)).outcome === "account_refused", "OWNER_REOPT_IN_RESTORED_OLD_RUN");
@@ -1700,7 +1722,12 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
 
     const ineligibleFirst = await account("stale-first", false);
     await service.setFindingsSave(ineligibleFirst.subject, false);
+    const pauseOnly = await dossiers.publicationConsent(ineligibleFirst.accountKey);
+    assert(pauseOnly?.epoch && pauseOnly.route === "off" && !pauseOnly.automaticHistory &&
+      (await dossiers.publicationStatus(ineligibleFirst.accountKey)).length === 0, "PAUSE_IS_NOT_PERMISSION");
     await service.setFindingsSave(ineligibleFirst.subject, true);
+    assert((await dossiers.publicationConsent(ineligibleFirst.accountKey))?.automaticHistory === false,
+      "RESTORED_SAVING_IS_NOT_PERMISSION");
     assert(await dossiers.setPublicationConsent(ineligibleFirst.accountKey, true, SUPPLEMENT, null) === undefined,
       "FIRST_FORM_SURVIVED_SAVING_OFF");
     for (const interruption of ["saving", "plan"]) {
@@ -1717,7 +1744,7 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
       else await admin.query(`UPDATE ${SCHEMA}.research_use_accounts
         SET mode = 'PAID_PRIVATE', notice_version = NULL, agreement_json = '{}'::jsonb WHERE account_key = $1`, [key]);
       const paused = await dossiers.publicationConsent(key);
-      assert(paused?.route === "off" && paused.withdrawalOnly && paused.epoch && paused.epoch !== priorEpoch &&
+      assert(paused?.route === "off" && paused.withdrawalOnly && paused.automaticHistory && paused.epoch && paused.epoch !== priorEpoch &&
         (await publisher.publish(input)).outcome === "account_refused", "PAUSED_ACCOUNT_PUBLISHED");
       assert(await dossiers.setPublicationConsent(key, true, SUPPLEMENT, paused.epoch) === undefined &&
         await dossiers.setPublicationConsent(key, false, SUPPLEMENT, priorEpoch) === undefined, "PAUSE_ALLOWED_STALE_WRITE");
