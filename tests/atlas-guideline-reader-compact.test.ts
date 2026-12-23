@@ -179,3 +179,18 @@ it("F: closed-fold word budget is 1800 per detail and 60 per list row beyond tit
     expect(wordCount(visibleText(row)),e.slug+" list row words").toBeLessThanOrEqual(60);
   }
 });
+
+it("small 1: counterfactual names the actual result, never calls removed rows remaining evidence, and distinguishes step 5",()=>{
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked), m=readerMeaning(e,v), table=readerTable(e,v.step);
+    const change=m.assumptions.filter(l=>l.text.startsWith("Without those links"));
+    if(v.step===v.withoutStep&&v.result===v.withoutResult){expect(change).toHaveLength(0);continue;}
+    expect(change).toHaveLength(1);
+    const text=change[0]!.text;
+    expect(text).toContain(v.withoutStep?"step "+v.withoutStep:v.withoutResult);
+    const removed=table.filter(g=>g.rows.some(({p,t})=>v.stepCounted.some(r=>r.person===p.name&&r.payer===t.payer&&r.purpose===t.purpose&&r.refs.some(id=>t.refs.includes(id))))).map(g=>g.letter);
+    const remaining=text.split(/other unresolved links: |result would rest on /u)[1]?.split(/[;.]/u)[0]??"";
+    for(const letter of removed)expect(remaining).not.toMatch(new RegExp("\\b"+letter+"\\b","u"));
+    if(!v.withoutStep)expect(text).toMatch(/step 5 requires|would not establish a step or show that all qualifying links are absent/u);
+  }
+});

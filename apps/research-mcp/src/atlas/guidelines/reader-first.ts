@@ -467,16 +467,16 @@ export function readerMeaning(e: GuidelineEntry,v:ReaderView) {
   ];
   const assumptions=v.listAssumptionLines.filter(l=>!l.text.startsWith("Without those links"));
   if(v.step!==v.withoutStep||v.result!==v.withoutResult){
-    const assumed=selectedRows.filter(({t})=>countedByDate(t)||countedByVagueness(t));
+    const assumed=selectedRows.filter(({p,t})=>v.stepCounted.some(r=>r.person===p.name&&r.payer===t.payer&&r.purpose===t.purpose&&r.refs.some(ref=>t.refs.includes(ref))));
     const rows=v.withoutStep?v.withoutStepBasis:v.withoutUnplaced;
     const remaining=links(e).filter(({p,t})=>!assumed.some(a=>a.p===p&&a.t===t)&&rows.some(r=>r.person===p.name&&r.payer===t.payer&&r.purpose===t.purpose&&r.refs.some(ref=>t.refs.includes(ref))));
     const removedWords=rowWords(tableLetters(table,assumed)), remainingWords=rowWords(tableLetters(table,remaining));
     const result=v.withoutStep?"step "+v.withoutStep:v.withoutResult;
     const reason=v.withoutStep===5?"the complete remaining records establish no qualifying link":
       v.withoutStep?remainingWords?"the result would rest on "+remainingWords:"a remaining funder link would set the step":
-      v.withoutResult==="Link found, not placed"?"links would remain on record but their missing facts would prevent a step"+(remainingWords?"; see "+remainingWords:""):
+      v.withoutResult==="Link found, not placed"?"the assumed links would remain recorded but unplaced"+(remainingWords?"; other unresolved links: "+remainingWords:"")+"; step 5 requires complete records showing no qualifying link":
       "the remaining records would not establish a step or show that all qualifying links are absent"+(remainingWords?"; see "+remainingWords:"");
-    assumptions.push(line("Without those links in "+removedWords+", the result would be "+result+": "+reason+".",[...v.stepCounted.flatMap(t=>t.refs),...rows.flatMap(r=>r.refs)]));
+    assumptions.push(line( "Without those links counted under the assumptions ("+removedWords+"), the result would be "+result+": "+reason+".",[...v.stepCounted.flatMap(t=>t.refs),...rows.flatMap(r=>r.refs)]));
   }
   return {status,statusLines,why,basis,rules,moves,assumptions,steps:readerStepLines(e,v,moves)};
 }
