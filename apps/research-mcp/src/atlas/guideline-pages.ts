@@ -3,6 +3,7 @@ import { html, page } from "./pages.js";
 import { disputeForm } from "./person-dispute-pages.js";
 import { PERSON_DISPUTE_LINK } from "./person-claims.js";
 import type { GuidelineEntry } from "./guidelines/entry.js";
+import { readerTitle } from "./guidelines/reader-first.js";
 import { MARK, MARK_NOTE, MISSING_WORDING } from "./guidelines/derive.js";
 import { aboutCopy, CHECK_RESULT_NOTE, LINK_NOTE, listAboutCopy, listTwelveCopy, REPORTING_YEARS, timingRuleCopy, ownershipRuleCopy, SCALE, SCALE_INTRO, SCALE_TITLE, UNKNOWN, methodNote } from "./guidelines/reader-copy.js";
 import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, datesInWords, EMPTY_SECTION, guidelineView, memberView, markExplanation, OVERDUE, PAGE_LIST, pathOf, sourceAccess, sourceDepth, sourceLead, votingRuleApplies, TOTALS_NOTE, type Line } from "./guidelines/view.js";
@@ -156,7 +157,7 @@ ${comparisons(filtered).map(([title, ...counts]) => html`<tr><th scope="row">${t
 }
 export function renderGuideline(e: GuidelineEntry, day: string, reopened: boolean | "unavailable") {
   const v = guidelineView(e, day, reopened);
-  return frame(e.title, html`<p><a href="/atlas/guidelines">${PAGE_LIST}</a></p><h1>${e.title}</h1>
+  return frame(readerTitle(e), html`<p><a href="/atlas/guidelines">${PAGE_LIST}</a></p><h1>${readerTitle(e)}</h1>
 ${readerSections(e, v).map(s => html`<section><h2>${s.title}</h2>${s.body}</section>`)}
 <section><h2>The full record</h2>${recordSections(e, v).map(s => html`<section><h3>${s.title}</h3>${s.body}</section>`)}</section>
 <p><a href="${pathOf(e)}/person">${PERSON_DISPUTE_LINK}</a></p>`);

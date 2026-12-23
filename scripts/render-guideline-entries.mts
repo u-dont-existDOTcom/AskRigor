@@ -4,6 +4,7 @@ import { pathToFileURL } from "node:url";
 import { readGuidelines } from "../apps/research-mcp/src/atlas/guidelines/catalog.js";
 import { MARK, MARK_NOTE } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
 import type { GuidelineEntry } from "../apps/research-mcp/src/atlas/guidelines/entry.js";
+import { readerTitle } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
 import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, guidelineView, markExplanation, PAGE_LIST, pathOf } from "../apps/research-mcp/src/atlas/guidelines/view.js";
 
 import { listAboutCopy, listTwelveCopy, REPORTING_YEARS, timingRuleCopy, ownershipRuleCopy, SCALE_INTRO, SCALE_TITLE, methodNote } from "../apps/research-mcp/src/atlas/guidelines/reader-copy.js";
@@ -21,7 +22,7 @@ const link = (s: string, url: string) => `[${md(s)}](<${url.replaceAll(">", "%3E
 // lists, disclosures and exact source quotations as the served page.
 export function renderMarkdown(e: GuidelineEntry) {
   const v = guidelineView(e, e.checked);
-  const blocks = ["# " + md(e.title)];
+  const blocks = ["# " + md(readerTitle(e))];
   for (const s of readerSections(e, v)) {
     blocks.push("## " + s.title);
     if (s.title === "What the guideline says" && e.wording) {

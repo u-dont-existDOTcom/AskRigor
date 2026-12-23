@@ -1655,3 +1655,11 @@ it("derives the scope of a maker voting rule from member declarations, not a nam
     if (e.votingRule) expect(memberView(e,p).lines[0]!.text.includes(e.votingRule.text)).toBe(applies);
   }
 });
+
+it("uses the entry's plain recommendation title on every detail and preview", () => {
+  for (const e of readGuidelines()) {
+    expect(renderGuideline(e, day, false)).toContain("<h1>" + escapeHtml(e.title) + "</h1>");
+    expect(renderMarkdown(e).startsWith("# ")).toBe(true);
+    expect(e.title).not.toMatch(/\b(?:step|direct|indirect|counted|placed)\b/iu);
+  }
+});
