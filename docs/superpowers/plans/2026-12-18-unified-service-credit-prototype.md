@@ -56,3 +56,21 @@ At the original in-memory checkpoint, `db82f469f`
 - Independent same-family read-only source review of initial prototype found no blockers; aggregate integer overflow regression added, failed before repair, then green. Pending checkout attempts require canonical real order binding; OpenAlex values are provider-reported, not a derived formula whose prepaid semantics are unverified.
 - Future: cross-family review before live billing, PostgreSQL transactional proof of concurrent reservations and webhook validation, verify provider-specific commercial eligibility and current pricing, select initial optional services with measured cost/quality, decide pack terms/refunds/retention with owner. No publication/activation/merger/real provider call/payments in this draft.
 - Apify shadow remains distinct (#730, checks green): actual paired app trial must run on an isolated owner-only advisory build, decision-only, zero external retrieval; no production activation. No such isolated app endpoint was verified in this turn.
+
+## Fix-round verification — 23 December 2026
+
+The reviewed draft head `895f34e58d4332901c29ccbc88f6d1c9d743142a` passed
+[hosted deterministic verification](https://github.com/u-dont-existDOTcom/AskRigor/actions/runs/51228421870)
+(9,667 tests passed, 59 skipped) and the independent
+[PostgreSQL acceptances](https://github.com/u-dont-existDOTcom/AskRigor/actions/runs/51228421821).
+The credit step now runs real disposable PostgreSQL cases in CI and fails if the
+expected named cases are missing or not passed: 43 database cases passed before
+restart and six after the same disposable database restarted. The checkout suite
+also retains the original wrong-host, session-revocation, expiring-quote and
+exact amount/unit checks. The added second-read expiry test at
+`f13dd57ed267faeadf7d18c962ba9823a1fdaa4a` uses a replay clock; all six
+checkout tests pass. Removing just the session-expiry admission guard returns
+303 instead of the required 403, and the test fails. No runtime, monetary contract,
+SQL, package or lockfile changes were made in this follow-up round. The current
+draft's exact-head hosted result is tracked in the pull request; historical counts
+above are not presented as a result for later commits.
