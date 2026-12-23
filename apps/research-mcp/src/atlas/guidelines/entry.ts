@@ -165,6 +165,7 @@ export const guidelineSchema = z.object({
   if (entry.issuerEarlierDirection && entry.issuerPrior.status !== "yes") problem("An earlier issuer direction requires a recorded earlier position");
   for (const payer of entry.payers) verify(payer.refs, true, true);
   for (const n of [...entry.widerNotes, ...entry.studies]) verify(n.refs, true, true);
+  if (Object.values(entry.sources).some(source => source.date > entry.checked)) problem("Entry checked date precedes a source check");
   if (entry.recheckBy < entry.checked) problem("Recheck date precedes check");
 });
 export type GuidelineEntry = z.infer<typeof guidelineSchema>;

@@ -5,7 +5,7 @@ import { ABOUT, LINK_NOTE, OUTCOME, SCALE, SCALE_TITLE, UNKNOWN } from "../apps/
 import { CHECKS, guidelineSchema } from "../apps/research-mcp/src/atlas/guidelines/entry.js";
 import { derive, effectivePeriod, tieLevel, money, countedInDecision, participated, DISCLAIMER, INTRO, MARK, MARK_NOTE, MONEY_QUESTION, STEPS, STUDY_QUESTION } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
 import { readGuidelines } from "../apps/research-mcp/src/atlas/guidelines/catalog.js";
-import { comparisons, guidelineView, memberView } from "../apps/research-mcp/src/atlas/guidelines/view.js";
+import { comparisons, datesInWords, guidelineView, memberView } from "../apps/research-mcp/src/atlas/guidelines/view.js";
 import { guidelineSources, guidelineSubjects, renderGuideline, renderGuidelineDispute, renderGuidelineList } from "../apps/research-mcp/src/atlas/guideline-pages.js";
 import { escapeHtml } from "../apps/research-mcp/src/atlas/pages.js";
 import { createAtlasPagesHandler, type CreateAtlasPagesHandlerOptions } from "../apps/research-mcp/src/atlas/pages-http.js";
@@ -1343,5 +1343,16 @@ it("shows every link named below a result in the preceding evidence list on all 
       const overview = page.slice(page.indexOf("Links the records show"), page.indexOf("What could not be checked"));
       for (const a of names) expect(overview.replaceAll("\\\\", ""), e.slug).toContain(escapeHtml(a.payer).replaceAll("&#39;", page.includes("**Links the records show**") ? "'" : "&#39;"));
     }
+  }
+});
+
+it("keeps the displayed entry check date current with every cited source across the catalog", () => {
+  for (const e of readGuidelines()) {
+    expect(e.checked, e.slug).toBe(Object.values(e.sources).map(s => s.date).sort().at(-1));
+    const displayed = datesInWords("Checked by AskRigor on " + e.checked);
+    for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) expect(page, e.slug).toContain(displayed);
+    const stale = structuredClone(e);
+    stale.checked = "2026-12-11";
+    expect(guidelineSchema.safeParse(stale).success, e.slug).toBe(false);
   }
 });
