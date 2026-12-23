@@ -9,3 +9,50 @@ const sentence = (text: string) => /[.!?]$/u.test(text) ? text : text + ".";
 const count = (n: number, singular: string, plural = singular + "s") => n + " " + (n === 1 ? singular : plural);
 const list = (values: string[]) => new Intl.ListFormat("en", {type: "conjunction"}).format([...new Set(values)]);
 export const readerTitle = (e: GuidelineEntry) => e.title;
+
+type ReaderView = ReturnType<typeof guidelineView>;
+type LinkRow = { p: Member; t: Tie };
+const links = (e: GuidelineEntry): LinkRow[] => e.people.flatMap(p => p.ties.filter(t => !isEarlierStance(t)).map(t => ({p,t})));
+const members = (rows: LinkRow[]) => [...new Set(rows.map(r => r.p))];
+const linkKind = (t: Tie) => t.kind === "personal" ? "personal payments or fees"
+  : t.kind === "employer" ? "workplace funding or support"
+  : t.kind === "study" ? "roles in studies used as evidence"
+  : t.kind === "ownership" ? "company founding, ownership or rights"
+  : t.kind === "practice" ? "income from providing the treatment"
+  : t.kind === "other" && t.relatedResearchRole ? "roles in related research"
+  : t.kind === "position" ? "earlier roles or texts with the direction on this advice not established"
+  : "other work or relationships";
+const linkSubject = (t: Tie) => t.kind === "study" ? "" : t.inField === "yes" ? " about this advice" :
+  t.inField === "no" ? " about a different subject" : " whose relation to this advice was not established";
+const titlesFor = (rows: LinkRow[]) => list(rows.map(({t}) => linkKind(t) + linkSubject(t)));
+function participationSummary(ps: Member[]) {
+  if (!ps.length) return "the record identifies no member in this group";
+  const discussed = ps.filter(p => p.leftDiscussion === "no").length;
+  const decided = ps.filter(p => p.decided === "yes" && p.leftDecision === "no").length;
+  const out = ps.filter(p => p.leftDiscussion === "yes" && p.leftDecision === "yes").length;
+  const result = [
+    discussed ? count(discussed, "member") + " took part in discussion" : "",
+    decided ? count(decided, "member") + " took part in the decision" : "",
+    out ? count(out, "member") + " stayed out of both" : "",
+    ps.some(p => p.leftDiscussion === "unknown" || p.leftDecision === "unknown") ? "individual participation was not fully established" : "",
+  ].filter(Boolean);
+  return result.length ? result.join("; ") : "the records do not establish individual participation";
+}
+export const gapOwner = (e: GuidelineEntry, group: NonNullable<GuidelineEntry["recordGaps"]>[number]["group"]) =>
+  group === "maker" ? e.issuer + "’s published records" : group === "askrigor" ? "AskRigor’s checking" : "public payment-register coverage";
+export function readerSummary(e: GuidelineEntry, v: ReaderView): [Line, Line] {
+  const setting = stepLinks(e, v.step);
+  const rows = setting.counted.flatMap(({p,ties}) => ties.map(t => ({p,t})));
+  const ps = members(rows);
+  const unresolved = links(e).filter(({t}) => possibleLevels(t).length);
+  const scope = count(e.people.length, e.coverage.roster.complete ? "listed panel member" : "identified member");
+  const first = ps.length ? `${ps.length} of ${scope} had records of ${titlesFor(rows)}; ${participationSummary(ps)}${setting.payers.length ? "; " + count(setting.payers.length,"funder") + " had a recorded potential benefit" : ""}.` :
+    setting.payers.length ? count(setting.payers.length,"funder") + " had a recorded potential benefit if the advice is followed." :
+    unresolved.length ? `${members(unresolved).length} of ${scope} had records of ${titlesFor(unresolved)}; dates, the company’s connection to this advice or the payer remain uncertain.` :
+    e.people.length ? `Among ${scope}, the available records did not establish a related company payment, company role or study role.` : "AskRigor could not identify any panel member.";
+  const gaps = e.recordGaps ?? [];
+  const owners = list(gaps.map(g => gapOwner(e,g.group)));
+  const second = v.recordsComplete ? "The records meet AskRigor’s requirements for completeness." :
+    "The records are incomplete" + (owners ? "; gaps concern " + owners : "") + ".";
+  return [line(first, [...rows.flatMap(({p,t}) => [...p.refs,...t.refs]),...setting.payers.flatMap(p=>p.refs),...(!ps.length ? unresolved.flatMap(({t})=>t.refs) : [])]), line(second,gaps.flatMap(g=>g.refs))];
+}

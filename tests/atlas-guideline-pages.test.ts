@@ -11,6 +11,7 @@ import { escapeHtml } from "../apps/research-mcp/src/atlas/pages.js";
 import { createAtlasPagesHandler, type CreateAtlasPagesHandlerOptions } from "../apps/research-mcp/src/atlas/pages-http.js";
 import { lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { runGuidelineReportsAdmin } from "../apps/research-mcp/src/atlas/person-claims-admin.js";
+import { readerSummary } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
 import { previewDir, renderMarkdown, renderPreviews } from "../scripts/render-guideline-entries.mts";
 
 import { atStep, day, fixture, guidelineRequest, payment, paymentsFixture, type PageRequest } from "./fixtures/atlas-guideline.js";
@@ -1661,5 +1662,17 @@ it("uses the entry's plain recommendation title on every detail and preview", ()
     expect(renderGuideline(e, day, false)).toContain("<h1>" + escapeHtml(e.title) + "</h1>");
     expect(renderMarkdown(e).startsWith("# ")).toBe(true);
     expect(e.title).not.toMatch(/\b(?:step|direct|indirect|counted|placed)\b/iu);
+  }
+});
+
+it("derives two plain in-short lines from the assigned links and record owners for every entry", () => {
+  for (const e of readGuidelines()) {
+    const v = guidelineView(e,e.checked), lines = readerSummary(e,v);
+    expect(lines).toHaveLength(2);
+    expect(lines[1]!.text).toContain(v.recordsComplete ? "completeness" : "incomplete");
+    for (const row of lines) {
+      expect(row.text).not.toMatch(/\b(?:step|direct|indirect|counted|placed)\b/iu);
+      for (const p of e.people) expect(row.text.includes(p.name)).toBe(false);
+    }
   }
 });
