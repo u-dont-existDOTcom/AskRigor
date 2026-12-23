@@ -110,6 +110,9 @@ function serve(xml: string, failing = false) {
 const HTML_URL = "https://journal.example.org/articles/synthetic-table-facts";
 /** An admitted HTML copy (or supplied text) instead of Europe PMC's JATS: no PMCID, so the candidate route reads it. */
 function serveCandidate(html: string) {
+  // The candidate route first checks Unpaywall. Its invented DOI has no provider record;
+  // keep that branch in the fixture rather than making an external request.
+  vi.stubGlobal("fetch", vi.fn(async () => new Response("Synthetic fixture: no provider record", { status: 404 })));
   acquire.mockImplementation((input, config, runtime) => actualAcquire(input, config, {
     searchEuropePmc: async () => okEnvelope({ provider: "europe_pmc", recordType: "europe_pmc_search_result",
       pagination: { exhausted: true }, returned: 1, accessStatus: "complete", data: [{ source: "MED", id: "9990003",

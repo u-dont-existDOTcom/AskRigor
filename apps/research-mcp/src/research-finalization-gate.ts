@@ -1280,6 +1280,7 @@ export function parseFinalizeResearchInput(rawInput: unknown,
   z.ZodSafeParseResult<FinalizeResearchInput> & {
   notes: string[]; droppedFindingsCard: boolean; droppedCard?: unknown; incompleteSafetyClaims?: boolean;
   droppedCarriedState?: true;
+  readingConflicts?: { normalized: ReadonlyMap<string, Set<string>>; exact: ReadonlyMap<string, Set<string>> };
   reportedProvenance?: { model: unknown; execution: unknown };
   /** The study map as checked (owner answer 249a): each item at its place as given. */
   studyMap?: CheckedStudyMap;
@@ -1360,15 +1361,20 @@ export function parseFinalizeResearchInput(rawInput: unknown,
   if (readingShape !== undefined) notes.push(readingShape);
   // Salvage can discard unrecognized keys. Do not let it pick a side when two accounts disagree,
   // or let an honest second entry for the same study hide a conflicting one. Leave other studies intact.
+  const conflicts = new Map<string, Set<string>>();
+  const exact = new Map<string, Set<string>>();
+  const rememberConflict = (map: Map<string, Set<string>>, source: string, fields: string) => {
+    const pairs = map.get(source) ?? new Set<string>();
+    pairs.add(fields);
+    map.set(source, pairs);
+  };
   if (readingShape !== undefined && Array.isArray(normalized.source_reading)) {
-    const conflicts = new Set<string>();
-    const exact = new Set<string>();
     for (const [i, entry] of normalized.source_reading.entries()) {
       if (typeof entry?.source !== "string") continue;
       for (const [field, extra] of [["reading", "read_depth"], ["quote", "answer_quote"]] as const) {
         if (Object.hasOwn(entry, field) && Object.hasOwn(entry, extra) && entry[field] !== entry[extra]) {
-          conflicts.add(normalizeIdentifier(entry.source));
-          exact.add(entry.source.trim());
+          rememberConflict(conflicts, normalizeIdentifier(entry.source), `${field} and ${extra}`);
+          rememberConflict(exact, entry.source.trim(), `${field} and ${extra}`);
           notes.push(`source_reading[${i}]: ${field} and ${extra} disagree. Left out all readings of this source. Check the source and draft, then give one account.`);
         }
       }
@@ -1381,7 +1387,8 @@ export function parseFinalizeResearchInput(rawInput: unknown,
     }
   }
   const parsed = runtime.safeParse(salvaged);
-  return { ...parsed, notes: [...new Set(notes)], droppedFindingsCard, ...(droppedFindingsCard ? { droppedCard } : {}),
+  return { ...parsed, notes: [...new Set(notes)], droppedFindingsCard,
+    ...(conflicts.size === 0 ? {} : { readingConflicts: { normalized: conflicts, exact } }), ...(droppedFindingsCard ? { droppedCard } : {}),
     ...(parsed.success && normalized.carried_state !== undefined && parsed.data.carried_state === undefined
       ? { droppedCarriedState: true as const } : {}),
     // Salvage can drop an entry or truncate the list. Its surviving quotes still serve the other checks.
@@ -3781,7 +3788,14 @@ export function finalizeResearch(
       }
       const claimsMore = shownEntries.find(({ verdict }) => verdict === "more");
       if (given.length === 0) {
-        addBlockingStep("read_depth", "answer_draft", reading === undefined
+        const fields = parsed.readingConflicts?.normalized.get(key);
+        if (fields !== undefined) {
+          addBlockingStep("read_depth", "answer_draft", joinRules(
+            rule`source_reading for ${source.id}: ${[...fields].sort().join("; ")} disagree. `,
+            "All its entries were set aside. Check which reading and quote are accurate, then give one account in ",
+            "later_inputs.source_reading with source, reading and quote, using words copied from answer_draft; ",
+            "correct the draft if necessary."));
+        } else addBlockingStep("read_depth", "answer_draft", reading === undefined
           ? joinRules(rule`Key source ${source.id} is cited in the answer without saying how it was read: give it a `,
             rule`read_depth its receipts support, say beside it how it was read, in the answer's language, and give `,
             rule`later_inputs.source_reading an entry for it, with source ${source.id}, that reading, and quote those `,
@@ -3982,7 +3996,9 @@ export function finalizeResearch(
     const check = checkOwnAccountReadings({
       draft: input.answer_draft, lines: ownLines, recordOf,
       shown: (quote) => (showing ??= quoteLocator(ownLines))(quote).length > 0,
-      entries: input.source_reading ?? [], atlasPublicOrigin: process.env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN,
+      entries: input.source_reading ?? [],
+      readingConflict: (source) => parsed.readingConflicts?.exact.get(source),
+      atlasPublicOrigin: process.env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN,
       keySource: (source) => input.key_sources.some(({ id }) => normalizeIdentifier(id) === normalizeIdentifier(source))
     });
     if (check.step !== undefined) addBlockingStep("read_depth", "answer_draft", check.step);

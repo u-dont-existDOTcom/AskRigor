@@ -96,6 +96,8 @@ describe("repairing a not_ready final check", () => {
     const later_inputs = { source_reading: [{ ...reading, read_depth: "abstract_only" }] };
     const first = check({ later_inputs });
     expect(first.repair_plan?.required).toEqual([{ action: "correct_source_reading", next_step_indexes: [0] }]);
+    expect(first.next_steps).toEqual([expect.stringContaining("reading and read_depth disagree")]);
+    expect(first.next_steps[0]).not.toContain("without saying how it was read");
     const second = check({ later_inputs, round_token: first.round_token });
     const third = check({ later_inputs, round_token: second.round_token });
     expect(third.status).toBe("stopped");
@@ -112,10 +114,15 @@ describe("repairing a not_ready final check", () => {
     const first = check({ later_inputs: { source_reading: [conflict] } });
     expect(first.status).toBe("not_ready");
     expect(first.notes?.join(" ")).toContain("quote and answer_quote disagree");
+    expect(first.next_steps).toEqual([expect.stringContaining("quote and answer_quote disagree")]);
+    expect(first.next_steps[0]).not.toContain(conflict.answer_quote);
     const sameStudy = { ...conflict, source: "https://doi.org/" + doi };
     const hidden = check({ later_inputs: { source_reading: [reading, sameStudy] } });
     expect(hidden.status).toBe("not_ready");
     expect(hidden.finalization_receipt).toBeUndefined();
+    expect(hidden.next_steps).toEqual([expect.stringContaining("quote and answer_quote disagree")]);
+    const reversed = check({ later_inputs: { source_reading: [sameStudy, reading] } });
+    expect(reversed.next_steps).toEqual(hidden.next_steps);
     expect(JSON.stringify(first.repair_plan)).not.toContain(conflict.answer_quote);
     expect(check({ later_inputs: { source_reading: [{ ...conflict, source: "10.1000/other" }, reading] } }).status)
       .toBe("ready_with_limits");

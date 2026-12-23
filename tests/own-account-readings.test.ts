@@ -92,7 +92,9 @@ describe("1c holds a source AskRigor has no record of until the answer says how 
     const answer_draft = draft(STUDY, `A [blog](${entry.source}) (${READ_TO_END}) describes a routine.`);
     const conflict = { ...entry, answer_quote: SEARCH_ONLY };
     passes(check({ answer_draft, later_inputs: withEntries(entry, { ...conflict, source: BLOG + "#B" }) }));
-    held(check({ answer_draft, later_inputs: withEntries(entry, conflict) }));
+    const step = held(check({ answer_draft, later_inputs: withEntries(entry, conflict) }));
+    expect(step).toContain("quote and answer_quote disagree");
+    expect(step).not.toContain(SEARCH_ONLY);
   });
 
   it("passes the same draft once each has an entry whose quote it shows", () => {
