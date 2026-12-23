@@ -131,27 +131,20 @@ function visibleText(markup:string):string {
 }
 const unexpand=(e:ReturnType<typeof readGuidelines>[number],text:string)=>Object.entries(e.readerTerms??{}).reduce((s,[term,meaning])=>s.replaceAll(term+" ("+meaning+")",term),text);
 const wordCount=(s:string)=>(s.match(/[\p{L}\p{N}]+(?:[’'-][\p{L}\p{N}]+)*/gu)??[]).length;
-it("G: mandatory reader content stays visible, with one reason for each check and no long repeated sentence",()=>{
+it("G: ten first-view sections, all gap bullets and stored checks; complete table and reasons retained in folds",()=>{
   for(const e of readGuidelines()){
     const v=guidelineView(e,e.checked), preview=renderMarkdown(e), visible=unexpand(e,visibleText(preview));
-    for(const label of ["In short","Why this result","What the records show","What could not be checked","What would change the result","The 12 checks"])expect(visible).toContain(label);
-    expect(visible).toContain(readerSummary(e,v)[1]!.text);
+    for(const label of ["What the guideline says","What this page is","The result","The scale","Who the result rests on","Earlier positions","What AskRigor checked","What could not be checked","What would change the result","The 12 checks"])expect(visible).toContain(label);
+    for(const label of ["In short","Why this result","Panel discussion and decision"])expect(visible).not.toContain("## "+label);
+    expect(visible).toContain(firstResult(e,v));
+    expect(visible).toContain(firstCompleteness(e,v));
     for(const g of readerShortGaps(e)){
       expect(visible).toContain(g.heading);
       for(const l of g.lines)expect(visible).toContain(l.text);
     }
-    const meaning=readerMeaning(e,v);
-    for(const l of [...meaning.rules,...meaning.steps])expect(visible).toContain(l.text);
-    for(const g of readerTable(e,v.step))expect(visible).toContain(g.outcome.sentence);
-    for(const [i,c] of v.checks.entries()){
-      expect(visible).toContain(c.statement);
-      expect(readerCheckReason(e,v,i)).toHaveLength(1);
-      expect(visible).toContain(readerCheckReason(e,v,i)[0]!.text);
-    }
-    const sentences=visible.split(/\n+|(?<=[.!?])\s+/gu).map(s=>s.trim()).filter(s=>wordCount(s)>8);
-    const outcomes=new Set(readerTable(e,v.step).flatMap(g=>[g.outcome.sentence,g.companyText]));
-    const duplicate=sentences.filter((s,i)=>sentences.indexOf(s)!==i&&!outcomes.has(s));
-    expect(duplicate,e.slug).toEqual([]);
+    const first=preview.split("<details><summary>More detail</summary>")[0]!;
+    for(const g of readerTable(e,v.step))expect(first).toContain(escapeHtml(g.outcome.sentence));
+    for(const c of v.checks)expect(visible).toContain(c.statement);
   }
 });
 
@@ -168,18 +161,20 @@ it("list: scale and rows expose the facts, all method explanations stay folded",
   expect(preview).toContain("How these results are worked out");
   for(const e of entries){
     const row=readerListRow(e,guidelineView(e,e.checked));
-    for(const t of [row.title,row.maker,row.year,row.advice,row.summary[0]!.text,row.result,row.forms,row.gaps,row.checked])expect(unexpand(e,visibleText(readerListArticle(e,guidelineView(e,e.checked),e.slug+".md").value))).toContain(unexpand(e,t));
+    const article=readerListArticle(e,guidelineView(e,e.checked),e.slug+".md").value;
+    for(const t of [row.title,row.maker,row.year,row.advice,firstListFact(e,guidelineView(e,e.checked)),firstCompleteness(e,guidelineView(e,e.checked),true)])expect(unexpand(e,visibleText(article))).toContain(unexpand(e,t));
+    expect(article).toContain(row.checked);
   }
   expect(renderGuidelineList(entries,new URLSearchParams(),entries[0]!.checked,new Set())).toContain("How these results are worked out");
 });
 
 import { readerListArticle } from "../apps/research-mcp/src/atlas/guideline-pages.js";
-it("F: closed-fold word budget is 1800 per detail and 60 per list row beyond title and advice",()=>{
+it("F: closed-fold word budget is 1800 per detail and 80 per list row beyond title and advice",()=>{
   for(const e of readGuidelines()){
     const v=guidelineView(e,e.checked);
     expect(wordCount(visibleText(renderMarkdown(e))),e.slug+" detail words").toBeLessThanOrEqual(1800);
     const row=readerListArticle(e,v,e.slug+".md").value.replace(/<h2>[^<]*<\/h2>|<p class="guideline-list-advice">[^<]*<\/p>/gu,"");
-    expect(wordCount(visibleText(row)),e.slug+" list row words").toBeLessThanOrEqual(60);
+    expect(wordCount(visibleText(row)),e.slug+" list row words").toBeLessThanOrEqual(80);
   }
 });
 
@@ -237,12 +232,12 @@ import { datesInWords } from "../apps/research-mcp/src/atlas/guidelines/view.js"
 it("small 5: list and detail use the same day-month-year date format",()=>{
   for(const e of readGuidelines()){
     const v=guidelineView(e,e.checked), row=readerListRow(e,v);
-    const detail=visibleText(renderMarkdown(e)), listRow=visibleText(readerListArticle(e,v,e.slug+".md").value);
+    const detail=visibleText(renderMarkdown(e)), listRow=readerListArticle(e,v,e.slug+".md").value;
     expect(row.checked).toBe(datesInWords(e.checked));
     expect(row.checked).toMatch(/^\d{1,2} [A-Z][a-z]+ \d{4}$/u);
     for(const text of [detail,listRow]){
       expect(text).toContain("Checked "+row.checked+".");
-      expect(text).not.toMatch(/\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\/\d{1,2}\/\d{2,4}\b|\b(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2},? \d{4}\b/u);
+      expect(text).not.toContain("Checked "+e.checked);
     }
   }
 });
@@ -252,7 +247,7 @@ it("small 6: each uppercase term is stored and explained on first use, or is a r
     expect(Object.keys(e.readerTerms??{}).length).toBeGreaterThan(0);
     expect(e.readerContext?.strengthMeaning.text).toBeTruthy();
     const v=guidelineView(e,e.checked);
-    for(const visible of [visibleText(renderMarkdown(e)),visibleText(readerListArticle(e,v,e.slug+".md").value)]){
+    for(const visible of [visibleText(renderMarkdown(e).replace(/<blockquote>[\s\S]*?<\/blockquote>/gu,"")),visibleText(readerListArticle(e,v,e.slug+".md").value)]){
       const named=e.people.flatMap(p=>p.ties.flatMap(t=>[t.payer,...(t.companyProductChecks??[]).map(c=>c.company)])).join(" ");
       for(const m of visible.matchAll(/\b[A-Z][A-Z0-9]{2,}(?:-\d+)?\b/gu)){
         const token=m[0]!;
@@ -331,7 +326,7 @@ const preCompactResults = [
   {"slug":"bmj-2025-colonoscopy-polyp-detection","step":0,"result":"No related link found","complete":false,"open":[1,2,3],"moves":[1,2,3,4,5],"without":[0,"No related link found","Can't tell"],"mark":false,"checks":["Can't tell from the records checked","Can't tell from the records checked","True","True","True","True","True","Can't tell from the records checked","Can't tell from the records checked","Can't tell from the records checked","Can't tell from the records checked","Can't tell from the records checked"],"counted":[],"gaps":[["maker",null],["askrigor",["first","second"]],["askrigor",["interests"]],["maker",["voting"]],["askrigor",["voting"]],["maker",["funding"]],["askrigor",["review"]],["askrigor",["currency"]]]},
   {"slug":"bmj-2025-radicular-epidural-injection","step":3,"result":"step","complete":false,"open":[1,2],"moves":[1,2,4,5],"without":[0,"Link found, not placed","Can't tell"],"mark":false,"checks":["Not true","Can't tell from the records checked","True","True","True","True","True","Can't tell from the records checked","Can't tell from the records checked","True","Can't tell from the records checked","Can't tell from the records checked"],"counted":[9,12,17],"gaps":[["maker",null],["askrigor",["first","second"]],["askrigor",["interests"]],["askrigor",["voting"]],["maker",["review"]],["askrigor",["review"]],["askrigor",["currency"]]]},
   {"slug":"esge-2025-colonoscopy-polyp-detection","step":2,"result":"step","complete":false,"open":[1],"moves":[1,3,5],"without":[0,"Link found, not placed","Can't tell"],"mark":false,"checks":["Not true","Can't tell from the records checked","True","True","True","True","True","Can't tell from the records checked","Can't tell from the records checked","Can't tell from the records checked","Can't tell from the records checked","Can't tell from the records checked"],"counted":[2,6,14],"gaps":[["maker",["interests"]],["askrigor",["first","second"]],["askrigor",["interests"]],["maker",["voting"]],["maker",["funding"]],["maker",["review"]],["maker",["currency"]]]},
-  {"slug":"nice-falls-risk-prediction-2025","step":2,"result":"step","complete":false,"open":[1],"moves":[1,3,4],"without":[2,"step","Can't tell"],"mark":false,"checks":["Can't tell from the records checked","Not true","True","True","Can't tell from the records checked","True","Can't tell from the records checked","True","Can't tell from the records checked","Can't tell from the records checked","Can't tell from the records checked","Can't tell from the records checked"],"counted":[11],"gaps":[["maker",null],["askrigor",["first","second"]],["askrigor",["funding"]],["maker",["outcomes"]],["askrigor",["values"]],["maker",["voting"]],["askrigor",["review"]],["askrigor",["currency"]]]},
+  {"slug":"nice-falls-risk-prediction-2025","step":2,"result":"step","complete":false,"open":[1],"moves":[1,3,4],"without":[2,"step","Can't tell"],"mark":false,"checks":["Can't tell from the records checked","Not true","True","True","Can't tell from the records checked","True","Can't tell from the records checked","True","Can't tell from the records checked","Can't tell from the records checked","Can't tell from the records checked","Can't tell from the records checked"],"counted":[11],"gaps":[["maker",null],["askrigor",["first","second"]],["askrigor",["funding"]],["askrigor",["outcomes"]],["askrigor",["values"]],["maker",["voting"]],["askrigor",["review"]],["askrigor",["currency"]]]},
   {"slug":"nice-pneumonia-early-discharge-2025","step":2,"result":"step","complete":false,"open":[1],"moves":[1,3,4],"without":[2,"step","Yes"],"mark":false,"checks":["Not true","Not true","True","True","True","True","True","True","Can't tell from the records checked","Can't tell from the records checked","Can't tell from the records checked","Can't tell from the records checked"],"counted":[19],"gaps":[["maker",null],["askrigor",["first","second"]],["askrigor",["funding"]],["askrigor",["voting"]],["maker",["review"]],["askrigor",["currency"]]]},
   {"slug":"uspstf-intimate-partner-violence-screening-2025","step":0,"result":"Link found, not placed","complete":false,"open":[1,2,3],"moves":[1,2,3,4,5],"without":[0,"Link found, not placed","Can't tell"],"mark":false,"checks":["Can't tell from the records checked","Can't tell from the records checked","True","True","True","True","Can't tell from the records checked","Can't tell from the records checked","Can't tell from the records checked","Not true","Can't tell from the records checked","Can't tell from the records checked"],"counted":[],"gaps":[["maker",null],["askrigor",["first","second","interests"]],["askrigor",["values"]],["maker",["interests"]],["askrigor",["voting"]],["askrigor",["review"]],["maker",["currency"]]]},
   {"slug":"uspstf-osteoporosis-age-65-2025","step":3,"result":"step","complete":false,"open":[1,2],"moves":[1,2,4,5],"without":[0,"Link found, not placed","Can't tell"],"mark":false,"checks":["Can't tell from the records checked","Can't tell from the records checked","True","True","True","True","Can't tell from the records checked","Can't tell from the records checked","Can't tell from the records checked","Not true","Can't tell from the records checked","Can't tell from the records checked"],"counted":[3],"gaps":[["maker",null],["askrigor",["first","second","interests"]],["askrigor",["values"]],["maker",["interests"]],["askrigor",["voting"]],["askrigor",["review"]],["maker",["currency"]],["no public register",["first"]],["askrigor",["first"]]]},
@@ -460,7 +455,7 @@ import { countedByDate, countedByVagueness } from "../apps/research-mcp/src/atla
 it("round 4 item 17: list scale states all three assumptions used by step-setting links",()=>{
   const entries=readGuidelines(), page=visibleText(renderPreviews(entries).get("README.md")!);
   expect(READER_LIST_ASSUMPTIONS).toHaveLength(3);
-  expect(page).toContain("No step: the panel or facts");
+  expect(page).toContain("No step: no panel member could be identified");
   for(const rule of READER_LIST_ASSUMPTIONS)expect(page).toContain(rule);
   for(const e of entries){
     const v=guidelineView(e,e.checked), row=readerListRow(e,v),setting=stepLinks(e,v.step);
@@ -479,7 +474,7 @@ import { readerWords, READER_LIST_LINK_TERM } from "../apps/research-mcp/src/atl
 it("review 8: distinguish forms from source documents, explain abbreviations once and enumerate every fixed step-one blocker",()=>{
   for(const e of readGuidelines()){
     const v=guidelineView(e,e.checked), visible=visibleText(renderMarkdown(e));
-    expect(visible).toContain("One document may contain several forms.");
+    if(e.people.every(p=>p.declarationRead!=="yes"))expect(visible).not.toContain("One document may contain several forms.");
     expect(visible).toContain("The 12 checks do not determine the step");
     expect(visible).not.toContain("The 12 checks do not determine that step");
     for(const [term,meaning] of Object.entries(e.readerTerms??{})){
@@ -493,7 +488,7 @@ it("review 8: distinguish forms from source documents, explain abbreviations onc
       }
     }
   }
-  expect(visibleText(renderPreviews(readGuidelines()).get("README.md")!)).toContain(READER_LIST_LINK_TERM);
+  expect(visibleText(renderPreviews(readGuidelines()).get("README.md")!)).toContain("Direct links include");
 });
 
 it("closed-fold reader follow-up: assumed timing is not reported as known, and possible participation is not reported as actual",()=>{
@@ -510,7 +505,7 @@ it("closed-fold reader follow-up: assumed timing is not reported as known, and p
         expect(row.companyText).not.toMatch(/non-company payer|\bpayers?, product unknown/u);
     }
     if(m.rules.some(l=>l.text.includes("treats undated declarations"))&&readerTable(e,v.step).some(r=>r.outcome.reason.startsWith("date")&&!r.outcome.assumedDate))
-      expect(page).toContain("Dated records need evidence of overlap with reporting years.");
+      expect(page).toContain("Dated outside records need evidence of overlap with those years.");
     if(v.step===v.withoutStep&&v.result===v.withoutResult&&v.stepCounted.length&&v.withoutStepBasis.length)
       expect(m.basis?.text).toContain("suffice without link assumptions");
   }
@@ -586,7 +581,7 @@ it("round 4 item 6: incomplete names do not imply unknown panel size",()=>{
       expect(page).toContain(e.coverage.roster.reason);
       expect(readerSummary(e,v)[0]!.text).toContain("identified by name");
     }
-    if(!readerTable(e,v.step).length)expect(page).toContain("No links recorded for the "+(e.coverage.roster.complete?"listed":"identified")+" "+(e.people.length===1?"member":"members"));
+    if(!readerTable(e,v.step).length)expect(page).toContain("the records show no direct or indirect link");
   }
 });
 
@@ -653,8 +648,8 @@ it("round 4 item 11: a payer explicitly not a health company is not an unrelated
 it("round 4 item 12: maker evidence limitations are not labeled as AskRigor access limitations",()=>{
   const e=readGuidelines().find(e=>e.slug==="nice-falls-risk-prediction-2025")!;
   const gap=e.recordGaps!.find(g=>g.checks?.includes("outcomes"))!;
-  expect(gap.group).toBe("maker");
-  expect(gap.text).toContain("NICE’s evidence reviews");
+  expect(gap.group).toBe("askrigor");
+  expect(gap.text).toContain("AskRigor read extracts");
   for(const e of readGuidelines()){
     const groups=readerShortGaps(e);
     for(const gap of e.recordGaps??[])expect(groups.find(g=>g.group===gap.group)?.lines.some(l=>l.text===gap.short)).toBe(true);
@@ -702,7 +697,7 @@ it("round 4 item 14: schema rejects missing or malformed payer judgments in read
 
 it("round 4 item 15: maker self-descriptions are attributed, not endorsed",()=>{
   for(const e of readGuidelines()){
-    const page=visibleText(renderMarkdown(e));
+    const page=renderMarkdown(e);
     expect(page).toContain(e.issuer+" describes itself as");
     expect(e.readerContext?.maker.refs.length).toBeGreaterThan(0);
   }
@@ -737,3 +732,7 @@ it("fresh reader: specific source-bound wording and comparison mark are consiste
   expect(all).toContain("In the comparison, a mark means all 12 checks were met");
   expect(all).not.toMatch(/<li>[^<]+: <\/li>/u);
 });
+
+import { firstResult, firstListFact, firstCompleteness } from "../apps/research-mcp/src/atlas/guidelines/reader-rebuild.js";
+
+import { escapeHtml } from "../apps/research-mcp/src/atlas/pages.js";

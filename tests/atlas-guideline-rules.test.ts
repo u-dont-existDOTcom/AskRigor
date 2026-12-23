@@ -468,7 +468,8 @@ it.each(["incomplete", "leader", "not deciding"] as const)("reports known unplac
   expect(result).toMatchObject({ step: 0, result: "Link found, not placed" });
   expect(result.unplaced[0]!.reason.length).toBeGreaterThan(0);
   expect(renderMarkdown(e)).toContain("Link found, not placed");
-  expect(renderMarkdown(e)).not.toContain("No related link found");
+  expect(renderMarkdown(e)).not.toContain('data-result="No related link found" aria-current="true"');
+  expect(renderMarkdown(e)).toContain('data-result="Link found, not placed" aria-current="true"');
 });
 
 it("uses one bounded decision group for unidentified members and unnamed ballots", () => {

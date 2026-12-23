@@ -17,7 +17,7 @@ describe("first-view rebuild: two distinct results",()=>{
   });
 });
 
-import { firstOpenSteps } from "../apps/research-mcp/src/atlas/guidelines/reader-rebuild.js";
+import { firstOpenSteps, distinctOpenConditions } from "../apps/research-mcp/src/atlas/guidelines/reader-rebuild.js";
 it("E: every worse step and its precise activating conditions come from the unchanged rule predicates",()=>{
   for(const e of readGuidelines()) {
     const v=guidelineView(e,e.checked), lines=firstOpenSteps(e,v);
@@ -25,9 +25,9 @@ it("E: every worse step and its precise activating conditions come from the unch
     expect(lines.length>0).toBe(!v.recordsComplete&&v.step!==1);
     for(const reason of v.openStepReasons) {
       expect(reason.conditions.length).toBeGreaterThan(0);
-      const line=lines.find(l=>l.text.includes("could be step "+reason.step+","))!;
+      const line=lines.find(l=>l.text.includes("could be step "+reason.step+(!v.step?",":" (worse),")))!;
       expect(line).toBeDefined();
-      for(const condition of reason.conditions)expect(line.text).toContain(condition);
+      for(const condition of distinctOpenConditions(reason.conditions))expect(line.text).toContain(condition);
       expect(line.text).not.toContain("at least");
     }
   }
@@ -114,4 +114,72 @@ it("K: earlier-position facts, source checks and missing checks are present, wit
     if(!e.people.some(p=>p.chair))expect(lines.some(l=>l.text.includes("Leader not identified"))).toBe(true);
     if(e.issuerEarlierDirection)expect(lines.some(l=>l.text.includes("earlier recommendation, "+e.issuerEarlierDirection+" direction"))).toBe(true);
   }
+});
+
+import { readerFirstSections, readerListArticle, firstViewWordCount } from "../apps/research-mcp/src/atlas/guideline-pages.js";
+import { firstListFact, participationAssumption, firstDocumentCount } from "../apps/research-mcp/src/atlas/guidelines/reader-rebuild.js";
+import { readerShortGaps, readerDeclarationRead } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
+import { renderMarkdown } from "../scripts/render-guideline-entries.mts";
+import { escapeHtml } from "../apps/research-mcp/src/atlas/pages.js";
+import { atStep, fixture, day } from "./fixtures/atlas-guideline.js";
+const headings=["What the guideline says","What this page is","The result","The scale","Who the result rests on","Earlier positions","What AskRigor checked","What could not be checked","What would change the result","The 12 checks"];
+function closed(markup:string) {
+  let depth=0, summary=false, result="";
+  for(const item of markup.split(/(<[^>]*>)/gu)){
+    if(item.startsWith("<details")){depth++;continue;}
+    if(item==="</details>"){depth--;continue;}
+    if(item==="<summary>"){summary=depth===1;continue;}
+    if(item==="</summary>"){summary=false;continue;}
+    if(depth&&!summary)continue;
+    result+=item;
+  }
+  return result;
+}
+const missing=[atStep(4),atStep(5),fixture(),fixture()];
+missing[2]!.payers[0]!.direct="yes";
+missing[3]!.people=[];missing[3]!.coverage.roster.complete=false;missing[3]!.coverage.money.complete=false;
+const fixtureResults=[4,5,1,0];
+it("four absent shapes use invented fixtures, including funder alone and no panel",()=>{
+  missing.forEach((e,i)=>{
+    const v=guidelineView(e,day), result=fixtureResults[i];
+    expect(v.step).toBe(result);
+    if(i===3)expect(v.result).toBe("No step");
+    if(i===2){expect(stepLinks(e,v.step).counted).toHaveLength(0);expect(firstWho(e,v).map(l=>l.text).join(" ")).toContain(e.payers[0]!.name);}
+    expect(firstViewScale(v).value).toContain('data-result="'+firstScaleKey(v)+'" aria-current="true"');
+  });
+});
+it("A–K: exact ten-section first view, paired labels, all gap groups, marked scale, stored checks, no row letters or names outside folds",()=>{
+  for(const e of [...readGuidelines(),...missing]){
+    const v=guidelineView(e,e.checked), sections=readerFirstSections(e,v), page=renderMarkdown(e), before=page.split("<details><summary>More detail</summary>")[0]!;
+    const visible=closed(before), article=closed(readerListArticle(e,v,"fixture.md").value);
+    expect(sections.map(s=>s.title)).toEqual(headings);
+    for(const s of [visible,article]){
+      expect(s.match(/What the records show:/gu)).toHaveLength(1);
+      expect(s.match(/How complete the records are:/gu)).toHaveLength(1);
+    }
+    expect(sections[0]!.body.value).toContain(escapeHtml(e.issuer));
+    expect(sections[0]!.body.value).toContain(e.publicationDate.slice(0,4));
+    expect(sections[0]!.body.value).toContain(escapeHtml(e.strength.replace(/[.]$/u,"")));
+    expect(sections[0]!.body.value).toContain(escapeHtml(e.certainty));
+    if(e.wording)expect(sections[0]!.body.value).toContain(escapeHtml(e.wording));
+    expect(sections[1]!.body.value).toContain("AskRigor is a product operated by Mayan Roots LLC.");
+    expect(sections[2]!.body.value).toContain(escapeHtml(firstResult(e,v)));
+    expect(sections[2]!.body.value).toContain(escapeHtml(firstCompleteness(e,v)));
+    expect(article).toContain(escapeHtml(firstCompleteness(e,v,true)));
+    expect(article).toContain(escapeHtml(firstListFact(e,v)).split(" (")[0]!);
+    const groups=new Set((e.recordGaps??[]).map(g=>g.group));
+    expect(readerShortGaps(e).map(g=>g.group).sort()).toEqual([...groups].sort());
+    expect(visible).not.toMatch(/(?:See|see|clarify) rows? [A-Z]\b/u);
+    expect(visible).not.toMatch(/<h2>(?:In short|Why this result|What the records show|Panel discussion and decision)<\/h2>/u);
+    for(const p of e.people)expect(visible,e.slug).not.toContain(escapeHtml(p.name));
+    for(const c of v.checks)expect(visible).toContain(escapeHtml(c.statement));
+    expect(sections[9]!.body.value.match(/<li><strong>/gu)).toHaveLength(12);
+    expect(sections[6]!.body.value).toContain(escapeHtml(firstDocumentCount(e).text));
+    expect(sections[6]!.body.value).toContain(escapeHtml(readerDeclarationRead(e).text).split(" (")[0]!);
+    expect(firstViewWordCount(before.replace(/^# /u,""))).toBeLessThanOrEqual(1800);
+  }
+});
+it("COVID participation assumption is one member and the step remains unchanged; frozen check statements are read literally",()=>{
+  const e=readGuidelines().find(e=>e.slug.startsWith("ash-covid"))!,v=guidelineView(e,e.checked);
+  expect(participationAssumption(e,v)).toMatchObject({count:1,withoutStep:v.step,withoutResult:v.result});
 });
