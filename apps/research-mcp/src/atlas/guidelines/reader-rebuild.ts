@@ -42,3 +42,29 @@ export function firstOpenSteps(e:GuidelineEntry,v:ReaderView):Line[] {
   if(!v.openStepReasons.length)return [readerLine("The recorded gaps leave no worse step open.",refs)];
   return v.openStepReasons.map(({step,conditions})=>readerLine("The gaps leave a worse result open: this could be step "+step+", because "+readerList(conditions)+".",refs));
 }
+
+export const DATE_MARK="counted because the dates were not published";
+export const OVERLAP_MARK="counted because the declaration does not rule out an overlap";
+type Counted=ReaderView["stepCounted"][number];
+export function linkMarks(row:Pick<Counted,"undated"|"vague">) {
+  return [...(row.undated?[DATE_MARK]:[]),...(row.vague?[OVERLAP_MARK]:[])];
+}
+function assumptionSummary(rows:Counted[]) {
+  const counts = [[DATE_MARK,rows.filter(r=>r.undated).length],[OVERLAP_MARK,rows.filter(r=>r.vague).length]] as const;
+  return counts.filter(([,n])=>n).map(([mark,n])=> n+" "+(n===1?"link is ":"links are ")+mark).join("; ");
+}
+const capital=(s:string)=>s.charAt(0).toUpperCase()+s.slice(1);
+const resultWord=(step:number,result:string)=>step?"step "+step:result;
+export function firstStepAssumptions(v:ReaderView):Line[] {
+  if(!v.stepCounted.length)return [];
+  const same=v.step===v.withoutStep&&v.result===v.withoutResult;
+  return [readerLine(capital(assumptionSummary(v.stepCounted))+". Without "+(v.stepCounted.length===1?"it":"those links")+
+    " the result would be "+(same?"the same: ":"")+resultWord(v.withoutStep,v.withoutResult)+".",
+    [...v.stepCounted.flatMap(t=>t.refs),...v.withoutStepBasis.flatMap(t=>t.refs),...v.withoutUnplaced.flatMap(t=>t.refs)])];
+}
+export function firstCheckAssumptions(v:ReaderView):Line[] {
+  if(!v.industryCounted.length)return [];
+  const result=v.withoutIndustry==="Yes"?"Not true":v.withoutIndustry==="No"?"True":"Can't tell from the records checked";
+  return [readerLine(capital(assumptionSummary(v.industryCounted))+". Without "+(v.industryCounted.length===1?"it":"those links")+
+    " the first check would be "+(v.industry===v.withoutIndustry?"the same: ":"")+result+".",v.industryCounted.flatMap(t=>t.refs))];
+}

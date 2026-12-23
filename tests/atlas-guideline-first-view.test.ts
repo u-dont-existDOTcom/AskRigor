@@ -32,3 +32,19 @@ it("E: every worse step and its precise activating conditions come from the unch
     }
   }
 });
+import { firstStepAssumptions, firstCheckAssumptions, DATE_MARK, OVERLAP_MARK } from "../apps/research-mcp/src/atlas/guidelines/reader-rebuild.js";
+it("F: both marks and both without-link results follow the rules' actual counted sets, including unchanged results and step 1",()=>{
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked);
+    for(const [rows,lines,without] of [
+      [v.stepCounted,firstStepAssumptions(v),v.withoutStep?"step "+v.withoutStep:v.withoutResult],
+      [v.industryCounted,firstCheckAssumptions(v),v.withoutIndustry==="Yes"?"Not true":v.withoutIndustry==="No"?"True":"Can't tell from the records checked"],
+    ] as const){
+      const text=lines.map(l=>l.text).join(" ");
+      expect(lines.length>0).toBe(rows.length>0);
+      expect(text.includes(DATE_MARK)).toBe(rows.some(r=>r.undated));
+      expect(text.includes(OVERLAP_MARK)).toBe(rows.some(r=>r.vague));
+      if(rows.length)expect(text).toContain(without);
+    }
+  }
+});
