@@ -14,14 +14,18 @@ export function readerWords(e:GuidelineEntry) {
   const seen=new Set<string>(), terms=e.readerTerms??{};
   const tokens=Object.keys(terms).sort((a,b)=>b.length-a.length);
   const pattern=tokens.length?new RegExp("(?<![\\p{L}\\p{N}])(?:"+tokens.map(escapeRegex).join("|")+")(?![\\p{L}\\p{N}])","gu"):undefined;
-  return (text:string)=>!pattern?text:text.replace(pattern,(token:string,offset:number,original:string)=>{
-    if(seen.has(token))return token;
-    seen.add(token);
-    const meaning=terms[token]!;
-    // The original may already put the explanation immediately before or after the token.
-    if(original.slice(0,offset).toLowerCase().endsWith((meaning+" (").toLowerCase())||original.slice(offset+token.length).toLowerCase().startsWith((" ("+meaning+")").toLowerCase()))return token;
-    return token+" ("+meaning+")";
-  });
+  return (text:string)=>{
+    const expanded=!pattern?text:text.replace(pattern,(token:string,offset:number,original:string)=>{
+      if(seen.has(token))return token;
+      const meaning=terms[token]!;
+      const before=original.slice(0,offset).toLowerCase(), after=original.slice(offset+token.length).toLowerCase();
+      seen.add(token);
+      if(before.includes(meaning.toLowerCase())||after.startsWith((" ("+meaning+")").toLowerCase()))return token;
+      return token+" ("+meaning+")";
+    });
+    for(const token of tokens)if(text.toLowerCase().includes(terms[token]!.toLowerCase()))seen.add(token);
+    return expanded;
+  };
 }
 export const readerTitle = (e: GuidelineEntry) => readerWords(e)(e.title);
 
@@ -103,12 +107,12 @@ function readerDecidingFactBase(e: GuidelineEntry,v:ReaderView): Line {
     const level=v.step===2?"direct":v.step===3?"indirect":"qualifying";
     const c=counts[level].listed;
     const rows=all.filter(r=>c.members.includes(r.p)&&(level==="qualifying"?["direct","indirect"].includes(tieLevel(r.t)):tieLevel(r.t)===level));
-    const kinds=list(rows.map(({t})=>t.kind==="personal"?(t.inField==="no"?"payments about other products":"company payments"):t.kind==="ownership"?(t.ownership?.personalStake==="unknown"?"company set-up role, stake unknown":"company founding or ownership"):t.kind==="study"?"study roles":t.kind==="employer"?"workplace funding":t.kind==="other"?(t.readerKind??"related roles"):t.kind==="practice"?"treatment income":"related roles"));
+    const kinds=list(rows.map(({t})=>t.kind==="personal"?(t.inField==="no"?"payments about other products":"fees"):t.kind==="ownership"?(t.ownership?.personalStake==="unknown"?"company set-up, stake unknown":"company founding or ownership"):t.kind==="study"?"study roles":t.kind==="employer"?"workplace funding":t.kind==="other"?(t.readerKind??"related roles"):t.kind==="practice"?"treatment income":"related roles"));
     const knownDiscussion=memberCount("listed members with these links",c.members,p=>p.leftDiscussion==="no").numerator;
     const assumed=rows.some(({t})=>countedByDate(t)||countedByVagueness(t));
     const selectedCount=memberCount("listed members with these links",c.members,p=>ps.includes(p)).numerator;
-    const clause=selectedCount!==c.numerator?"; "+selectedCount+" count for this step":v.step===4?"; all stayed out of discussion and decision":knownDiscussion===c.numerator?"; all joined the discussion":"";
-    return line(countScope(c)+(c.numerator===1?" has ":" have ")+(assumed?"links counted as ":"")+level+(assumed?"":" links")+" ("+kinds+")"+clause+".",rows.flatMap(r=>[...r.p.refs,...r.t.refs]));
+    const clause=selectedCount!==c.numerator?"; "+selectedCount+" count for this step":v.step===4?"; all stayed out of discussion and decision":knownDiscussion===c.numerator?"; all joined discussion":"";
+    return line(countScope(c)+(c.numerator===1?" has ":" have ")+(assumed&&v.step===v.withoutStep&&v.result===v.withoutResult?"links counted as "+level:level+" links")+" ("+kinds+")"+clause+".",rows.flatMap(r=>[...r.p.refs,...r.t.refs]));
   }
   if(setting.payers.length) return line("A funder has a recorded indirect link.",setting.payers.flatMap(p=>p.refs));
   if(v.result==="Link found, not placed") return line(countScope(counts.recorded.listed)+(counts.recorded.listed.numerator===1?" has a recorded link":" have recorded links")+" that cannot yet set a step.",all.filter(r=>tieLevel(r.t)!=="none").flatMap(r=>r.t.refs));
@@ -127,9 +131,10 @@ export function readerSummary(e: GuidelineEntry,v:ReaderView):Line[] {
 }
 // The list reports the same forms sentence and counts stored gap records by owner.
 export function readerListGaps(e:GuidelineEntry) {
-  const groups=([["maker",e.issuer],["askrigor","AskRigor"],["no public register","Register"]] as const)
-    .map(([group,label])=>label+": "+(e.recordGaps??[]).filter(g=>g.group===group).length);
-  return "Gaps: "+groups.join("; ")+". Listed on the full page.";
+  const groups=([["maker","Maker"],["askrigor","AskRigor"],["no public register","Register"]] as const)
+    .flatMap(([group,label])=>{const n=(e.recordGaps??[]).filter(g=>g.group===group).length;return n?[label+": "+n]:[]});
+  return groups.length?"Gaps listed on full page: "+groups.join("; ")+".":"No recorded gaps.";
+
 }
 export const READER_LIST_INTRO=[
   "This list shows how guideline recommendations were made.",
@@ -143,8 +148,9 @@ export const READER_LIST_SCALE=[
   "Step 4: complete records, no qualifying funder link; all members with qualifying links stayed out of discussion and decision, and none led the panel.",
   "Step 5 (least concern): complete records show no qualifying link.",
   "Link found, not placed: a link is recorded but the missing facts prevent assigning a step.",
-  "No related link found: the records checked have not shown a qualifying link; incomplete records cannot establish step 5.",
+  "No related link found: the records checked show no qualifying link; incomplete records cannot establish step 5.",
 ];
+export const READER_LIST_LINK_TERM="A qualifying link is a direct or indirect link that counts on this scale.";
 export const READER_LIST_ASSUMPTIONS=[
   "AskRigor counts links declared without dates as within the reporting years unless evidence rules them out.",
   "AskRigor counts listed members as able to decide unless the record says otherwise.",
@@ -205,11 +211,11 @@ export function readerDocuments(e:GuidelineEntry):ReadDocument[] {
   }
   return [...docs.values()];
 }
-const documentPurpose = (label:string) => label.startsWith("The recommendation") ? "to identify the advice and studies used" :
-  label.startsWith("The panel") ? "to identify members and what they reported" :
-  label.startsWith("Payment") ? "to check member links outside the published interests" :
-  label.startsWith("Statements") ? "to check how the advice was made and funded" :
-  label.includes("identity and recommendation") ? "to explain who made the advice and its meaning" : "to check other cited facts";
+const documentPurpose = (label:string) => label.startsWith("The recommendation") ? "to identify advice and evidence" :
+  label.startsWith("The panel") ? "to identify members’ reported interests" :
+  label.startsWith("Payment") ? "to check outside links" :
+  label.startsWith("Statements") ? "to check process and funding" :
+  label.includes("identity and recommendation") ? "to explain maker and wording" : "to check other cited facts";
 export function readerDocumentRows(e: GuidelineEntry):Line[] {
   return readerDocuments(e).map(d=>line(d.name+" — "+d.depth+"; "+documentPurpose(d.kind)+".",d.refs));
 }
@@ -286,18 +292,18 @@ export function readerTable(e:GuidelineEntry,step:number):ReaderTableRow[] {
     const distinct=(values:string[])=>[...new Set(values)];
     const companies=readerRowCompanies(e,g.rows);
     const undated=g.rows.filter(({t})=>t.declarationTiming?.undated===true).length;
-    const timing=undated===g.rows.length?"undated":undated?"some undated":g.outcome.reason.startsWith("date")?"timing unresolved":"timing stated";
+    const timing=g.outcome.assumedDate?"":undated===g.rows.length?"undated":undated?"some undated":"";
     const relatedCompanies=companies.related, otherNames=[...companies.unrelated,...companies.unknown,...companies.nonCompany];
     const remaining=relatedCompanies.length-5;
     const companyText=[relatedCompanies.slice(0,5).join("; "),...(remaining>0?[count(remaining,"more related company","more related companies")]:[]),
-      ...(companies.unrelated.length?[count(companies.unrelated.length,"company","companies")+", unrelated recorded "+(g.rows.every(({t})=>t.kind==="personal")?"products":"links")]:[]),
+      ...(companies.unrelated.length?[count(companies.unrelated.length,"company","companies")+", unrelated "+(g.rows.every(({t})=>t.kind==="personal")?"products":"links")]:[]),
       ...(companies.unknown.length?[count(companies.unknown.length,"payer","payers")+", product unknown"]:[]),
       ...(companies.nonCompany.length?[count(companies.nonCompany.length,"non-company payer")]:[]),
-      ...(companies.unnamed?[count(companies.unnamed,"record")+" without named payer"]:[]),
+      ...(companies.unnamed?[count(companies.unnamed,"record")+", payer unnamed"]:[]),
       ...(companies.additional?["additional payers unnamed"]:[])].filter(Boolean).join("; ")||"No company named";
-    const kinds=distinct(g.rows.map(({t})=>t.readerKind==="society guideline roles"?"society guideline offices: "+t.payer:t.readerKind??({personal:"personal payments",employer:"workplace funding",study:"study roles",ownership:"company roles",practice:"treatment income",position:"earlier role, direction unestablished",other:t.relatedResearchRole?"related research roles":"other relationships","earlier stance":"earlier positions"}[t.kind])));
+    const kinds=distinct(g.rows.map(({t})=>t.readerKind==="society guideline roles"?"society guideline offices: "+t.payer:t.readerKind??({personal:"payments",employer:"workplace funding",study:"study roles",ownership:"company roles",practice:"treatment income",position:"earlier role, direction unestablished",other:t.relatedResearchRole?"related research roles":"other relationships","earlier stance":"earlier positions"}[t.kind])));
     const refs=distinct(g.rows.flatMap(({t})=>[...t.refs,...(t.companyProductChecks??[]).flatMap(c=>c.refs)]));
-    return {letter:rowLetter(i),key,rows:g.rows,members:members(g.rows).length,kind:list(kinds),source:({ "Individual interest form":"Individual form","Published summary of interests":"Published summary","Public register":"Register","Other public record":"Other public record" } as Record<string,string>)[g.source]??g.source,timing,companyText,relatedCompanies,otherNames,outcome:g.outcome,refs};
+    return {letter:rowLetter(i),key,rows:g.rows,members:members(g.rows).length,kind:list(kinds),source:({ "Individual interest form":"Form","Published summary of interests":"Published summary","Public register":"Register","Other public record":"Other record" } as Record<string,string>)[g.source]??g.source,timing,companyText,relatedCompanies,otherNames,outcome:g.outcome,refs};
   });
 }
 export function tableLetters(table:ReaderTableRow[],rows:LinkRow[]) {
@@ -480,9 +486,16 @@ export function readerStepLines(e: GuidelineEntry,v:ReaderView,moves=readerMoves
   return [1,2,3,4,5].map(step=>{
     if(step===v.step) return line("Step "+step+": present result.",currentRefs);
     const move=moves.find(m=>m.step===step); if(move) return move;
-    const reason=step===4&&e.people.length&&e.people.every(p=>p.leftDiscussion==="no") ? "the record says all "+e.people.length+" listed members took part in discussion" :
-      v.step===1&&fixedLeader ? "a leader’s direct link remains ("+rowWords(tableLetters(table,[fixedLeader]))+")" :
-      v.step===1&&fixedMajority ? "a direct-link majority remains ("+rowWords(tableLetters(table,fixedPersonal))+")" :
+    const leaderRows=tableLetters(table,fixedPersonal.filter(r=>r.p.chair)), majorityRows=tableLetters(table,fixedPersonal.filter(r=>countedInDecision(r.p)&&!canSitOut(r.p)));
+    const sameRows=leaderRows.join(",")===majorityRows.join(",");
+    const stepOneReasons=v.step===1?[
+      ...(fixedLeader&&fixedMajority&&sameRows?["a leader’s direct link and a direct-link majority remain ("+rowWords(leaderRows)+")"]:[]),
+      ...(fixedLeader&&!(fixedMajority&&sameRows)?["a leader’s direct link remains ("+rowWords(leaderRows)+")"]:[]),
+      ...(fixedMajority&&!(fixedLeader&&sameRows)?["a direct-link majority remains ("+rowWords(majorityRows)+")"]:[]),
+      ...(funder?.direct==="yes"?["a funder’s potential gain remains"]:[]),
+    ]:[];
+    const reason=stepOneReasons.length?list(stepOneReasons):
+      step===4&&e.people.length&&e.people.every(p=>p.leftDiscussion==="no") ? "the record says all "+e.people.length+" listed members took part in discussion" :
       funder?.direct==="yes" ? "the records establish a funder's potential gain from a product" :
       step===4&&funder ? "a qualifying funder link remains" :
       step===5&&fixed.length ? "a qualifying member link remains ("+rowWords(tableLetters(table,fixed))+")" :
@@ -520,7 +533,7 @@ export function readerMeaning(e: GuidelineEntry,v:ReaderView) {
   const basis=blocks?line("Links setting the step: "+blocks+(selectedMultiplicity>selectedUnique?"; "+selectedUnique+" distinct members across these rows":"")+".",setting.counted.flatMap(m=>m.ties.flatMap(t=>t.refs))):undefined;
   const selecting=setting.counted.flatMap(m=>m.ties);
   const rules=[
-    ...(v.step===1&&setting.majority&&setting.linkedGroup.total!==e.people.filter(p=>p.decided==="yes"&&p.leftDecision==="no").length?[line("The decision count includes eligible listed members whose individual decision participation is unknown.",e.coverage.roster.refs)]:[]),
+    ...(v.step===1&&setting.majority&&setting.linkedGroup.total!==e.people.filter(p=>p.decided==="yes"&&p.leftDecision==="no").length?[line("The decision count includes eligible members whose votes are unknown.",e.coverage.roster.refs)]:[]),
     ...(participationAssumed&&!e.votingRule&&unconfirmedParticipants.some(({p})=>p.leftDecision!=="yes")?[line("Where individual decision participation is unknown, AskRigor assumes each listed member could decide unless the record says otherwise.",e.coverage.roster.refs)]:[]),
     ...(unconfirmedParticipants.some(({p})=>p.leftDecision==="yes")?[line("Withdrawal from the decision alone does not establish withdrawal from discussion; AskRigor counts such a member unless both withdrawals are recorded.",e.coverage.roster.refs)]:[]),
     ...(e.votingRule&&selectedRows.length?[line("The scale counts discussion even where a member’s vote is not identified; the published voting rule is shown below.",e.votingRule.refs)]:[]),
@@ -544,8 +557,8 @@ export function readerMeaning(e: GuidelineEntry,v:ReaderView) {
 }
 export const readerScaleIntro = "Step 1 is the most concern and step 5 the least. The step is about members’ and funders’ links, not whether the recommendation is correct.";
 export const readerLinkDefinitions = [
-  "A direct link is a personal payment from a company selling a related product, a related company founding or ownership link, or a role running or funding a study used as evidence.",
-  "An indirect link includes a health-company payment about other products, workplace funding, a company role outside the advice or without a personal stake, or other related work, including society and research roles.",
+  "Direct links include personal fees from related-product companies, qualifying company founding or ownership roles, and roles running or funding evidence studies.",
+  "Indirect links include health-company fees about other products, workplace funding, unrelated company roles or roles without stakes, and related work such as society or research roles.",
 ];
 export const readerDefinitions = [
   "A direct link is a personal payment from a health company whose product relates to the advice, a qualifying company founding or ownership link, or a role running or funding a study used as evidence for the advice.",
@@ -586,7 +599,7 @@ export function readerChecks(v: ReaderView) {
     checks:v.checks.filter(c=>c.outcome===outcome),
   }));
 }
-export const READER_CHECKS_INTRO = (e:GuidelineEntry) => "The 12 checks do not determine that step: two concern member links; ten concern how "+e.issuer+" made and reported its advice.";
+export const READER_CHECKS_INTRO = (e:GuidelineEntry) => "The 12 checks do not determine the step: two concern member links, ten the making and reporting of advice.";
 
 // Each classified kind has a concrete reason, not a pointer to a separate method page.
 export function readerLinkReasons(e: GuidelineEntry) {

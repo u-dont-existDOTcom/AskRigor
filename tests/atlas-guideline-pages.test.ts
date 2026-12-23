@@ -351,7 +351,7 @@ describe("the words and payment lists readers see", () => {
       }
       for(const page of [renderGuideline(e,day,false),renderMarkdown(e)]){
         expect(page).toContain(escapeHtml(readerSummary(e,v)[1]!.text));
-        expect(page).toContain("The 12 checks do not determine that step");
+        expect(page).toContain("The 12 checks do not determine the step");
         expect(page).toContain("The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.");
         expect(page).toContain(stepHeading(n));
       }
@@ -854,7 +854,7 @@ describe("the words and payment lists readers see", () => {
     const entries = readGuidelines();
     for (const page of [renderGuidelineList(entries, new URLSearchParams(), day, new Set()), renderPreviews(entries).get("README.md")!]) {
       expect(page.split('class="guideline-scale"')).toHaveLength(2);
-      expect(page.match(/Full page/gu)).toHaveLength(entries.length);
+      expect(page.match(/Full page/giu)).toHaveLength(entries.length);
       for (const e of entries) {
         expect(page).toContain(readerTitle(e));
         for (const person of e.people) expect(textOf(page)).not.toContain(person.name);
@@ -1973,7 +1973,7 @@ it("G: every visible listing row contains the shared title, maker, advice, short
     expect(article).toContain(escapeHtml(row.advice.split(" (")[0]!));
     for(const l of row.summary) expect(article).toContain(escapeHtml(l.text));
     expect(article).toContain(escapeHtml(row.result));
-    expect(article).toContain("Full page");
+    expect(article).toMatch(/full page/iu);
     expect(article).not.toMatch(/Links the records show|Assumptions for|Earlier positions|What could not be checked/u);
   }
 });

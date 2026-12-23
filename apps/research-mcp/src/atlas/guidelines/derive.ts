@@ -99,29 +99,29 @@ const LINK_REASONS = {
   researchExcluded: ["none", "The alternative rule excludes this related research role."],
   outsideYears: ["none", "Not counted: this link falls outside the reporting years."],
   notHealth: ["none", "Not counted: the payer is not a health company."],
-  dateOutside: ["unknown", "Not placed: whether this outside record falls within reporting years is not established."],
-  dateDeclared: ["unknown", "Not placed: whether this link falls within reporting years is not established."],
-  dateForm: ["unknown", "Not placed: the form date is missing, so the reporting period is unclear."],
+  dateOutside: ["unknown", "Not placed: this outside record’s timing is not established."],
+  dateDeclared: ["unknown", "Not placed: this link’s timing within reporting years is not established."],
+  dateForm: ["unknown", "Not placed: the form date is missing, obscuring its reporting period."],
   dateDecision: ["unknown", "Not placed: the day of the decision is not published, so AskRigor cannot tell whether this record came before or after it."],
-  dateReporting: ["unknown", "Not placed: the reporting years are missing, so this record cannot be dated against them."],
-  dateLink: ["unknown", "Not placed: the link date is missing, so it cannot be placed within reporting years."],
-  healthUnknown: ["unknown", "Not placed: whether the payer is a health company is not established."],
-  noStake: ["indirect", "Indirect: the member has a health-company role without a personal stake."],
-  otherHealthField: ["indirect", "Indirect: the company works in a different health field."],
+  dateReporting: ["unknown", "Not placed: the reporting years are missing, preventing comparison with this record."],
+  dateLink: ["unknown", "Not placed: the link date is missing, so reporting-year coverage is unknown."],
+  healthUnknown: ["unknown", "Not placed: the payer’s health-company status is not established."],
+  noStake: ["indirect", "Indirect: the health-company role carries no personal stake."],
+  otherHealthField: ["indirect", "Indirect: the company works in another health field."],
   ownershipRelated: ["direct", "Direct: the member has a founding or ownership role in a related company."],
   ownershipVague: ["direct", "Direct: the health-company role is too vaguely described to rule out overlap with the advice; a personal stake is not established."],
   ownershipUnknown: ["unknown", "Not placed: whether the company’s business relates to the advice is not established."],
   studyEvidence: ["direct", "Direct: the member runs or funds a study used as evidence."],
   studyUnknown: ["unknown", "Not placed: whether the study was used as evidence is not established."],
   studyOther: ["none", "Not counted: the study was not used as evidence."],
-  personalRelated: ["direct", "Direct: the member received a fee from a company selling a related product."],
+  personalRelated: ["direct", "Direct: the member received a fee from a related-product company."],
   personalOther: ["indirect", "Indirect: the health-company payment concerns another subject."],
-  workplace: ["indirect", "Indirect: this funding went to the workplace, not the member."],
-  productUnknown: ["unknown", "Not placed: whether the payer sells a related product is not established."],
+  workplace: ["indirect", "Indirect: the funding went to the workplace."],
+  productUnknown: ["unknown", "Not placed: the payer’s related-product status is not established."],
   personalUnknown: ["unknown", "Not placed: whether a personal payment occurred is not established."],
   otherSubject: ["none", "Not counted: this work concerns another subject."],
   roleRelated: ["indirect", "Indirect: this related role falls within reporting years."],
-  roleUnknown: ["unknown", "Not placed: whether this role relates to the advice is not established."],
+  roleUnknown: ["unknown", "Not placed: the role’s relevance to the advice is not established."],
 } as const;
 type LinkReason = keyof typeof LINK_REASONS;
 function linkReason(t: Tie, scenario: Scenario = "record"): LinkReason {
@@ -171,9 +171,9 @@ export function linkOutcome(e: GuidelineEntry, p: Member, t: Tie, step: number) 
   const timing = assumedDate ? "declared-undated" : t.provenance === "guideline declaration" ? "declared" : "outside-record";
   const use = selected ? "used" : level === "unknown" ? "not-placed" : level === "none" ? "not-counted"
     : !step ? "no-step" : step===1 && level==="direct" && !p.chair && !countedInDecision(p) ? "outside-decision" : !participated(p) && !p.chair ? "not-participating" : "other-link";
-  const suffix = selected ? "; this link sets the step" : use === "no-step" ? "; the records do not establish a step" :
-    use === "outside-decision" ? "; this member did not lead the panel and was not counted in the decision" : use === "not-participating" ? "; the member’s participation was absent or not established" :
-    use === "other-link" ? "; this link does not set the step" : "";
+  const suffix = selected ? "; this link sets the step" : use === "no-step" ? "; no step is established" :
+    use === "outside-decision" ? "; this member did not lead the panel and was not counted in the decision" : use === "not-participating" ? "; participation is absent or unestablished" :
+    use === "other-link" ? "; it does not set the step" : "";
   const dateSentence = assumedDate ? "; AskRigor counts this undated declaration within reporting years" : "";
   return {code:[reason,use,timing,money(t)].join(":"),level,selected,reason,timing,assumedDate,assumedOverlap:countedByVagueness(t),
     money:money(t),sentence:base.slice(0,-1)+dateSentence+suffix+"."};

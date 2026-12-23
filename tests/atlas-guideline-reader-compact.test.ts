@@ -261,7 +261,7 @@ it("small 6: each uppercase term is stored and explained on first use, or is a r
       for(const [term,meaning] of Object.entries(e.readerTerms??{})){
         const match=new RegExp("(?<![\\p{L}\\p{N}])"+term.replace(/[.*+?^$${}()|[\]\\]/gu,"\\$&")+"(?![\\p{L}\\p{N}])","u").exec(visible);
         if(!match)continue;
-        expect(visible.slice(match.index+term.length).startsWith(" ("+meaning+")")||visible.slice(0,match.index).toLowerCase().endsWith((meaning+" (").toLowerCase()),e.slug+" "+term+" first use").toBe(true);
+        expect(visible.slice(match.index+term.length).startsWith(" ("+meaning+")")||visible.slice(0,match.index).toLowerCase().includes(meaning.toLowerCase()),e.slug+" "+term+" first use").toBe(true);
       }
     }
   }
@@ -396,7 +396,7 @@ it("review 3: companies have named categories and canonical display names across
     }
     for(const group of e.readerPayerNames??[])for(const alias of group.aliases)expect(readerPayerName(e,alias)).toBe(group.name);
     if(e.slug==="ash-aml-treatment-duration-2026")expect(table.find(r=>r.rows.some(({p,t})=>p===e.people[19]&&t===p.ties[1]))?.companyText).toContain("Johnson & Johnson");
-    if(e.slug==="uspstf-osteoporosis-age-65-2025")expect(table.find(r=>r.letter==="C")?.companyText).toBe("2 companies, unrelated recorded products");
+    if(e.slug==="uspstf-osteoporosis-age-65-2025")expect(table.find(r=>r.letter==="C")?.companyText).toBe("2 companies, unrelated products");
   }
 });
 
@@ -436,9 +436,10 @@ it("review 6: every gap is one bullet under its recorded owner, and list rows co
   for(const e of readGuidelines()){
     const gaps=e.recordGaps??[], groups=readerShortGaps(e), v=guidelineView(e,e.checked), row=readerListRow(e,v);
     expect(row.forms).toBe(readerFormsRead(e).text);
-    for(const [owner,label] of [["maker",e.issuer],["askrigor","AskRigor"],["no public register","Register"]] as const){
+    for(const [owner,label] of [["maker","Maker"],["askrigor","AskRigor"],["no public register","Register"]] as const){
       const selected=gaps.filter(g=>g.group===owner);
-      expect(row.gaps).toContain(label+": "+selected.length);
+      if(selected.length)expect(row.gaps).toContain(label+": "+selected.length);
+      else expect(row.gaps).not.toContain(label+": ");
       if(!selected.length)continue;
       const group=groups.find(g=>g.group===owner)!;
       expect(group.heading).toMatch(/:$/u);
@@ -447,7 +448,7 @@ it("review 6: every gap is one bullet under its recorded owner, and list rows co
     }
     const gapSection=renderMarkdown(e).split("## What could not be checked")[1]!.split("## What would change the result")[0]!;
     expect((gapSection.replace(/<details\b[^>]*>[\s\S]*?<\/details>/gu,"").match(/<li>/gu)??[]).length).toBe(gaps.length);
-    expect(row.gaps).toContain("Listed on the full page.");
+    if(gaps.length)expect(row.gaps).toContain("listed on full page");
   }
 });
 
@@ -466,4 +467,25 @@ it("review 7: list scale states the three rules, rows mark only counterfactual c
     expect(names).toEqual(changes?[...(selected.some(t=>countedByDate(t))?["undated declarations"]:[]),...(selected.some(t=>countedByVagueness(t))?["uncertain company relevance"]:[])]:[]);
     for(const name of names)expect(row.summary[0]!.text).toContain(name);
   }
+});
+
+import { readerWords, READER_LIST_LINK_TERM } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
+it("review 8: distinguish forms from source documents, explain abbreviations once and enumerate every fixed step-one blocker",()=>{
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked), visible=visibleText(renderMarkdown(e));
+    expect(visible).toContain("Document counts group sources, not individual forms.");
+    expect(visible).toContain("The 12 checks do not determine the step");
+    expect(visible).not.toContain("The 12 checks do not determine that step");
+    for(const [term,meaning] of Object.entries(e.readerTerms??{})){
+      const words=readerWords(e);words(meaning);
+      expect(words(term)).toBe(term);
+    }
+    if(v.step===1){
+      const lines=readerMeaning(e,v).steps.filter(l=>l.text.includes("is not open"));
+      if(stepLinks(e,v.step).leaders.length&&stepLinks(e,v.step).majority){
+        for(const line of lines)expect(line.text).toMatch(/leader’s direct link.*direct-link majority/u);
+      }
+    }
+  }
+  expect(visibleText(renderPreviews(readGuidelines()).get("README.md")!)).toContain(READER_LIST_LINK_TERM);
 });

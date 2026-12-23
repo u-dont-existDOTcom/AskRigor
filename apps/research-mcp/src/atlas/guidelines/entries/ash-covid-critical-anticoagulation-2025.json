@@ -2255,35 +2255,35 @@
   "checks": {
     "scope": {
       "status": "Documented",
-      "reason": "The guideline defines critical illness, says who is excluded and compares two levels of blood thinning.",
+      "reason": "Defines critical illness and exclusions; compares two blood thinner doses.",
       "refs": [
         "wording"
       ]
     },
     "search": {
       "status": "Documented",
-      "reason": "The guideline links recommendation 1a to a dated search for comparison studies and to the trials it used.",
+      "reason": "Recommendation 1a links to a dated search and the comparison trials used.",
       "refs": [
         "search"
       ]
     },
     "outcomes": {
       "status": "Documented",
-      "reason": "The estimates for deaths, clots and bleeding are uncertain, both as counts and as relative changes. The estimate was 16 fewer deaths per 1,000, with a range from 85 fewer to 67 more.",
+      "reason": "Death, clot and bleeding estimates are uncertain in absolute and relative terms: 16 fewer deaths per 1,000, ranging from 85 fewer to 67 more.",
       "refs": [
         "outcomes"
       ]
     },
     "certainty": {
       "status": "Documented",
-      "reason": "The panel makes a conditional recommendation with very low certainty.",
+      "reason": "Conditional recommendation with very low certainty.",
       "refs": [
         "wording"
       ]
     },
     "values": {
       "status": "Unclear",
-      "reason": "The panel lists three patient representatives and says each patient’s circumstances matter. AskRigor could not confirm what research it used about patients’ preferences.",
+      "reason": "Three patient representatives are listed; individual circumstances matter, but AskRigor could not confirm research on preferences.",
       "refs": [
         "values",
         "may-roster-1",
@@ -2293,7 +2293,7 @@
     },
     "interests": {
       "status": "Documented",
-      "reason": "The society publishes members’ forms and updates and says how it handled one person stepping aside. This page distinguishes ties before and after the April 2021 decision.",
+      "reason": "The society publishes members’ forms, updates and one withdrawal; this page separates ties before and after the April 2021 decision.",
       "refs": [
         "form-21-79-6",
         "form-16-75-7",
@@ -2302,7 +2302,7 @@
     },
     "voting": {
       "status": "Documented",
-      "reason": "The April 2021 update lists the panel and records a withdrawal from one decision. Later forms say who took part in recommendation 1a. AskRigor could not find individual votes for everyone on the list.",
+      "reason": "The April 2021 update lists the panel and one withdrawal; later forms identify participants in recommendation 1a. Individual votes are incomplete.",
       "refs": [
         "form-21-79-6",
         "form-16-75-7",
@@ -2311,7 +2311,7 @@
     },
     "funding": {
       "status": "Falls short",
-      "reason": "ASH funded the original guideline and composed its panel. The 2025 summary records final approval of the recommendations by ASH committees. Under the same rule used for self-funded guidelines, panel formation and final approval are more than financial support. This does not show that ASH changed a recommendation.",
+      "reason": "ASH funded the guideline, formed its panel and gave final approval through committees in 2025. Under the self-funded guideline rule this goes beyond funding; it does not show ASH changed advice.",
       "refs": [
         "original-funding",
         "original-panel",
@@ -2320,14 +2320,14 @@
     },
     "review": {
       "status": "Documented",
-      "reason": "People with an interest in the advice could comment on the final draft. The guideline says what the panel did with the one response.",
+      "reason": "Interested people could comment on the final draft; the guideline reports how the panel handled the one response.",
       "refs": [
         "public"
       ]
     },
     "currency": {
       "status": "Documented",
-      "reason": "The panel updated its comparison of the studies through June 2023. Its final summary says the ongoing updates have ended.",
+      "reason": "The panel updated the study comparison through June 2023; its final summary says ongoing updates ended.",
       "refs": [
         "currency"
       ]
@@ -2360,7 +2360,7 @@
     },
     "study": {
       "complete": false,
-      "reason": "The recorded role leading the IMPACT trial was grounds for stepping aside. AskRigor did not establish whether the review for recommendation 1a included that trial. It did not match all the investigators of the three trials against the panel list.",
+      "reason": "The IMPACT trial leader stepped aside for that role. AskRigor did not establish whether the recommendation 1a review included it or match every investigator of all three trials to the panel.",
       "refs": [
         "form-21-79-6",
         "trials"
@@ -2375,7 +2375,7 @@
     },
     "funders": {
       "complete": true,
-      "reason": "ASH funded the original guideline and composed its panel. The 2025 summary records final approval of the recommendations by ASH committees. Under the same rule used for self-funded guidelines, panel formation and final approval are more than financial support. This does not show that ASH changed a recommendation.",
+      "reason": "ASH funded the guideline, formed its panel and gave final approval through committees in 2025. Under the self-funded guideline rule this goes beyond funding; it does not show ASH changed advice.",
       "refs": [
         "original-funding",
         "original-panel",
@@ -7299,7 +7299,7 @@
     },
     {
       "group": "askrigor",
-      "text": "The panel lists three patient representatives and says each patient’s circumstances matter. AskRigor could not confirm what research it used about patients’ preferences.",
+      "text": "Three patient representatives are listed; individual circumstances matter, but AskRigor could not confirm research on preferences.",
       "refs": [
         "values",
         "may-roster-1",

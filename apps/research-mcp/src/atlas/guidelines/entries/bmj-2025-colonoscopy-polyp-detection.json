@@ -472,7 +472,7 @@
   ],
   "gaps": [
     "The public records do not name all 22 voters or say which patient members voted. AskRigor could not find completed, dated payment forms. A companion guideline refers to the BMJ guideline’s co-chair by the initials F.F., which match the first author of the journal article.",
-    "AskRigor read the original review summary and the correction notice. It could not read the corrected review, the full CADILLAC trial report, individual forms or a complete list of the people who decided.",
+    "AskRigor read the original review summary and the correction notice. It could not read the corrected review, the full trial report on computer-aided detection, individual forms or a complete list of the people who decided.",
     "In CMS general payments for 2022–2025, AskRigor found entries under one coauthor’s name and specialty, recorded in Windsor, Vermont, and Farmington, Connecticut; the article lists that coauthor at White River Junction VAMC and the University of Connecticut. AskRigor did not establish that the entries are the coauthor’s. Searches for other authors with US affiliations gave no unique match or returned a different location or specialty. A missing name does not rule out a payment."
   ],
   "checked": "2026-12-23",
@@ -517,7 +517,7 @@
     },
     {
       "group": "askrigor",
-      "text": "AskRigor could not obtain dated forms, corrected review, full CADILLAC trial report or complete named roster. Register matches and study roles were not all established.",
+      "text": "AskRigor could not obtain dated forms, corrected review, full trial report on computer-aided detection or complete named roster. Register matches and study roles were not all established.",
       "refs": [
         "panel",
         "vote",
@@ -531,7 +531,7 @@
         "first",
         "second"
       ],
-      "short": "dated forms, complete named roster, corrected review, full CADILLAC trial report, all register or study matches"
+      "short": "dated forms, complete named roster, corrected review, full trial report on computer-aided detection, all register or study matches"
     },
     {
       "group": "askrigor",
