@@ -171,7 +171,8 @@ export function readerGaps(e: GuidelineEntry) {
   });
 }
 
-type FutureLevel = "direct" | "indirect" | "none";
+// Use the actual scale classifier’s return type rather than declaring a second vocabulary.
+type FutureLevel = Exclude<ReturnType<typeof tieLevel>, "unknown">;
 const options = (x: Tie["inField"]) => x === "unknown" ? ["yes","no"] as const : [x];
 // These are hypothetical completions of recorded missing facts, not new actual link judgments.
 export function futureLevels(t: Tie): FutureLevel[] {
