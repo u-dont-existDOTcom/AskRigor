@@ -650,11 +650,12 @@ describe("the words and payment lists readers see", () => {
     const esge = readGuidelines().find(e => e.slug.startsWith("esge-"))!;
     const who = readGuidelines().find(e => e.slug.startsWith("who-meningitis"))!;
     for (const e of [esge, who]) {
-      const shared = e.people.find(p => e.people.filter(x => x.recusal === p.recusal).length > 1)!;
-      const count = e.people.filter(p => p.recusal === shared.recusal).length;
+      const shared = e.people.find(p => !e.votingRule?.affectedMembers.includes(p.name) && e.people.filter(x => x.recusal === p.recusal && !e.votingRule?.affectedMembers.includes(x.name)).length > 1)!;
+      const count = e.people.filter(p => p.recusal === shared.recusal && !e.votingRule?.affectedMembers.includes(p.name)).length;
+      const individual = e.people.filter(p => p.recusal === shared.recusal && e.votingRule?.affectedMembers.includes(p.name)).length;
       for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
         const section = page.slice(page.indexOf("Every panel member and their reported links"), page.indexOf("Who funded the guideline and what did they control?"));
-        expect(section.split(escapeHtml(shared.recusal))).toHaveLength(2);
+        expect(section.split(escapeHtml(shared.recusal))).toHaveLength(2 + individual);
         expect(section).toContain(count === e.people.length ? "Every listed member shares this participation record." : `${count} listed members share this participation record:`);
         for (const p of e.people) {
           expect(section).toContain(escapeHtml(p.name));
@@ -778,7 +779,7 @@ describe("the words and payment lists readers see", () => {
       const paymentClause = `Known related personal payment records from health companies: ${related} ${related === 1 ? "person" : "people"}; ${paid} meet the direct payment rule`;
       const directClause = `Qualifying study roles established in the records checked: ${studied} ${studied === 1 ? "person" : "people"}.` +
         (direct.length ? ` Counting each person once gives ${direct.length} distinct ${direct.length === 1 ? "person" : "people"} with direct links.` : "");
-      const usedClause = v.step === 1 ? `${counted} of those people are eligible to count toward the decision total` : v.step === 2 ? `${involved} of those people count for this step` : "";
+      const usedClause = v.step === 1 ? `${counted} of those people could have decided` : v.step === 2 ? `${involved} of those people count for this step` : "";
       for (const page of [v.headline.text, textOf(renderGuideline(entry, day, false)), textOf(renderGuidelineList([entry], new URLSearchParams(), day, new Set())), renderPreviews([entry]).get("README.md")!, textOf(renderMarkdown(entry))]) {
         expect(page, entry.slug).toContain(paymentClause);
         expect(page, entry.slug).toContain(directClause);
@@ -1131,7 +1132,7 @@ it("records the disclosed ESGE spinoff as an ownership link without inventing a 
   const tie = member.ties.find(t => t.payer.includes("spinoff"))!;
   expect(tie).toMatchObject({kind: "ownership", ownership: { personalStake: "unknown", healthCompany: "yes", relationship: "too vague" }});
   expect(tie.refs).toContain("bisschops"); expect(tieLevel(tie)).toBe("direct");
-  expect(derive(e, day)).toMatchObject({step:2,industry:"Yes",withoutStep:3,withoutIndustry:"Can't tell"});
+  expect(derive(e, day)).toMatchObject({step:2,industry:"Yes",withoutStep:0,withoutIndustry:"Can't tell"});
   for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
     expect(page).toContain("counted because the declaration does not rule out an overlap");
     expect(page).toContain("personal stake");
@@ -1490,4 +1491,44 @@ it("derives the newest log date, each declaration/check statement and counterfac
     }
     if (v.industry !== v.withoutIndustry) expect(v.checkAssumptionLines.at(-1)!.text).toContain("the remaining records");
   }
+});
+
+it("states the actual timing, ownership and maker voting rules where the results first use them, across all entries", () => {
+  for (const e of readGuidelines()) {
+    const v = guidelineView(e, day);
+    for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
+      const timing = page.indexOf("declared for this guideline without dates");
+      expect(timing, e.slug).toBeGreaterThan(-1);
+      expect(timing, e.slug).toBeLessThan(page.indexOf("What the records show"));
+      expect(page, e.slug).toContain("even a dated register payment remains unplaced when the reporting years are unknown");
+      expect(page, e.slug).toContain("Founding, setting up or owning a health company");
+      expect(page, e.slug).toContain("too vague to rule out an overlap");
+      expect(page, e.slug).toContain("even if a personal ownership stake is not established");
+    }
+    for (const p of e.people) {
+      if (e.votingRule?.affectedMembers.includes(p.name)) {
+        const m = memberView(e,p);
+        expect(m.lines[0]!.text, p.name).toContain(e.votingRule.text);
+        expect(m.lines[0]!.text, p.name).toContain("The unnamed three may include this member.");
+        expect(m.lines[0]!.text, p.name).toContain("the step counts a qualifying link because the member took part in the discussion");
+        expect(e.votingRule.refs.every(id => m.lines[0]!.refs.includes(id)), p.name).toBe(true);
+        expect(v.witnesses.some(w => w.name === p.name && w.action.includes(e.votingRule!.text)), p.name).toBe(true);
+      }
+    }
+    for (const p of e.people) for (const tie of p.ties.filter(t => ["other", "practice", "position"].includes(t.kind))) {
+      const period = effectivePeriod(tie);
+      const expected = tie.afterDecision || period === "no" || tie.inField === "no" ? "none" : period === "yes" && tie.inField === "yes" ? "indirect" : "unknown";
+      expect(tieLevel(tie), e.slug + ": " + p.name + " / " + tie.payer).toBe(expected);
+      if (v.stepCounted.some(a => a.person === p.name && a.payer === tie.payer && a.purpose === tie.purpose)) expect(period).toBe("yes");
+    }
+  }
+  const entries = readGuidelines();
+  const us = entries.find(e => e.slug.startsWith("uspstf-osteoporosis"))!;
+  const esge = entries.find(e => e.slug.startsWith("esge-"))!;
+  const covid = entries.find(e => e.slug.startsWith("ash-covid-"))!;
+  expect(tieLevel(us.people[3]!.ties[0]!)).toBe("indirect");
+  expect(guidelineView(us, day).stepCounted.some(a => a.person === us.people[3]!.name && a.undated)).toBe(true);
+  expect(tieLevel(esge.people[0]!.ties[0]!)).toBe("unknown");
+  expect(tieLevel(covid.people[3]!.ties[3]!)).toBe("unknown");
+  expect(esge.votingRule!.affectedMembers).toEqual([esge.people[2]!.name, esge.people[6]!.name]);
 });

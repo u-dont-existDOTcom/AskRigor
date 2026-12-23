@@ -4,8 +4,8 @@ import { disputeForm } from "./person-dispute-pages.js";
 import { PERSON_DISPUTE_LINK } from "./person-claims.js";
 import type { GuidelineEntry } from "./guidelines/entry.js";
 import { MARK, MARK_NOTE, MISSING_WORDING } from "./guidelines/derive.js";
-import { aboutCopy, CHECK_RESULT_NOTE, LINK_NOTE, listAboutCopy, listTwelveCopy, REPORTING_YEARS, SCALE, SCALE_INTRO, SCALE_TITLE, UNKNOWN, METHOD_NOTE } from "./guidelines/reader-copy.js";
-import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, datesInWords, EMPTY_SECTION, guidelineView, memberView, markListNote, MARK_RULE, OVERDUE, PAGE_LIST, pathOf, PAYMENT_RECORD_NOTE, sourceAccess, sourceDepth, sourceLead, TOTALS_NOTE, type Line } from "./guidelines/view.js";
+import { aboutCopy, CHECK_RESULT_NOTE, LINK_NOTE, listAboutCopy, listTwelveCopy, REPORTING_YEARS, timingRuleCopy, ownershipRuleCopy, SCALE, SCALE_INTRO, SCALE_TITLE, UNKNOWN, METHOD_NOTE } from "./guidelines/reader-copy.js";
+import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, datesInWords, EMPTY_SECTION, guidelineView, memberView, markListNote, MARK_RULE, OVERDUE, PAGE_LIST, pathOf, PAYMENT_RECORD_NOTE, sourceAccess, sourceDepth, sourceLead, votingRuleApplies, TOTALS_NOTE, type Line } from "./guidelines/view.js";
 
 const frame = (title: string, body: ReturnType<typeof html>) => page({ title: title + " | AskRigor Atlas",
   description: "How the guideline advice was made and who was paid.", path: null, noindex: true, noReferrer: true, body: html`<div class="guideline-preview">${body}</div>` });
@@ -91,7 +91,7 @@ export function recordSections(e: GuidelineEntry, v: View) {
   // The two leading member lines carry participation and withdrawal evidence.
   // Consolidate identical pairs, retaining which people and original sources they cover.
   const groups = new Map<string, typeof members>();
-  const participationKey = (m: typeof members[number]) => JSON.stringify(m.lines.slice(0, 2).map(l => l.text));
+  const participationKey = (m: typeof members[number]) => JSON.stringify([...(votingRuleApplies(e, m.person) ? [m.person.name] : []), ...m.lines.slice(0, 2).map(l => l.text)]);
   for (const m of members) {
     const key = participationKey(m);
     if (!groups.has(key)) groups.set(key, []);
@@ -124,11 +124,11 @@ export function readerSections(e: GuidelineEntry, v: View) {
   return [
     { title: "What the guideline says", body: html`<p>${v.advice}</p>${e.wording ? html`<blockquote>${e.wording}</blockquote>${v.gloss ? html`<p>${v.gloss}</p>` : ""}${guidelineSources(e, e.recommendationRefs)}` : html`<p>${MISSING_WORDING}</p>`}
 ${e.translation && html`<p>Translation by ${e.translation.by}: ${e.translation.text}</p>`}` },
-    { title: "What did AskRigor check?", body: html`<p>${aboutCopy()}</p><p>${REPORTING_YEARS}</p><p>${METHOD_NOTE}</p><p>${v.reportingPeriod.text}</p>${guidelineSources(e, v.reportingPeriod.refs)}` },
+    { title: "What did AskRigor check?", body: html`<p>${aboutCopy()}</p><p>${REPORTING_YEARS} ${timingRuleCopy()}</p><p>${METHOD_NOTE}</p><p>${v.reportingPeriod.text}</p>${guidelineSources(e, v.reportingPeriod.refs)}` },
     { title: "Earlier positions", body: html`<ul>${v.earlierLines.map(l => item(e,l))}</ul>` },
     { title: "Links the records show", body: html`<ul>${v.readerEvidence.known.map(l => item(e, l))}</ul><p>${LINK_NOTE}</p>` },
     { title: "What could not be checked", body: html`<ul>${v.readerEvidence.gaps.map(l => item(e, l))}</ul>` },
-    { title: SCALE_TITLE, body: html`<p>${SCALE_INTRO}</p>${v.decisionAssumption ? html`<p>${v.decisionAssumption}</p>` : ""}${twoResults(v)}${scale(v.step || undefined)}<p><strong>${v.headline.text}</strong></p>${v.assumptionLines.length ? html`<p><strong>Assumptions for this step</strong></p><ul>${v.assumptionLines.map(l => item(e,l))}</ul>` : ""}${v.unplacedLines.length ? html`<ul>${v.unplacedLines.map(l => item(e,l))}</ul>` : ""}${guidelineSources(e, v.headline.refs)}${v.possibleHigherStep ? html`<p><strong>${v.possibleHigherStep.text}</strong></p>${guidelineSources(e, v.possibleHigherStep.refs)}` : ""}` },
+    { title: SCALE_TITLE, body: html`<p>${SCALE_INTRO} ${ownershipRuleCopy()}</p>${v.decisionAssumption ? html`<p>${v.decisionAssumption}</p>` : ""}${twoResults(v)}${scale(v.step || undefined)}<p><strong>${v.headline.text}</strong></p>${v.assumptionLines.length ? html`<p><strong>Assumptions for this step</strong></p><ul>${v.assumptionLines.map(l => item(e,l))}</ul>` : ""}${v.unplacedLines.length ? html`<ul>${v.unplacedLines.map(l => item(e,l))}</ul>` : ""}${guidelineSources(e, v.headline.refs)}${v.possibleHigherStep ? html`<p><strong>${v.possibleHigherStep.text}</strong></p>${guidelineSources(e, v.possibleHigherStep.refs)}` : ""}` },
     { title: v.step === 0 ? "Why the records leave the step uncertain" : v.step === 5 ? "Whose records were checked?" : "Whose links explain this step?", body: html`${witnessList(e, v)}${mark(v)}` },
     { title: "12 checks on how the advice was made", body: html`<p>${CHECK_RESULT_NOTE}</p><p>${v.summary}</p><ol class="guideline-checks">${v.checks.map((c, i) =>
       html`
@@ -140,7 +140,7 @@ export function renderGuidelineList(entries: readonly GuidelineEntry[], query: U
   const filtered = entries.filter(e => categories.every(k => !query.get(k) || e[k] === query.get(k)));
   const rows = filtered.map(e => ({ e, v: guidelineView(e, day, reopened?.has(e.slug) ?? "unavailable") }));
   const markNotice = markListNote(rows.map(r => r.v));
-  return frame(PAGE_LIST, html`<h1>${PAGE_LIST}</h1><p>${listAboutCopy()}</p><p>${REPORTING_YEARS}</p><p>${listTwelveCopy()}</p><p>${METHOD_NOTE}</p><p>${MARK_RULE}${markNotice ? " " + markNotice : ""}</p><h2>${SCALE_TITLE}</h2><p>${SCALE_INTRO}</p>${scale()}
+  return frame(PAGE_LIST, html`<h1>${PAGE_LIST}</h1><p>${listAboutCopy()}</p><p>${REPORTING_YEARS} ${timingRuleCopy()}</p><p>${listTwelveCopy()}</p><p>${METHOD_NOTE}</p><p>${MARK_RULE}${markNotice ? " " + markNotice : ""}</p><h2>${SCALE_TITLE}</h2><p>${SCALE_INTRO} ${ownershipRuleCopy()}</p>${scale()}
 <form action="/atlas/guidelines" method="get">${categories.map(k => html`<label>${labels[k]} <select name="${k}">
 <option value="">All</option>${[...new Set(entries.map(e => e[k]))].sort().map(val =>
     html`<option value="${val}"${query.get(k) === val ? html` selected` : ""}>${val}</option>`)}</select></label> `)}

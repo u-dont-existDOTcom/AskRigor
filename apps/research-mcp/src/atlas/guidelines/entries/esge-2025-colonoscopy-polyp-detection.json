@@ -1263,5 +1263,17 @@
         ]
       }
     ]
+  },
+  "votingRule": {
+    "text": "The maker allowed only members without financial interests in entities associated with CADe products to vote. Three members lacked voting rights and one did not vote; the report does not identify them.",
+    "refs": [
+      "rules",
+      "vote",
+      "discuss"
+    ],
+    "affectedMembers": [
+      "Giulio Antonelli",
+      "Raf Bisschops"
+    ]
   }
 }

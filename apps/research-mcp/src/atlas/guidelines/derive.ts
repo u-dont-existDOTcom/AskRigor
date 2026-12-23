@@ -30,8 +30,10 @@ export const METHOD_EXTENSIONS: Record<"declaredUndatedBeyondRelatedPersonal" | 
   vagueRequiresKnownHealthCompany: true,
 };
 export const MONEY_QUESTION = moneyQuestion();
+// The three-year alternative changes payment/ownership timing, not the reporting years used for other roles.
+const usesReportingYears = (t: Tie, scenario: Scenario) => scenario !== "threeYears" || !["personal", "employer", "ownership"].includes(t.kind);
 export function dateAssumptionApplies(t: Tie, scenario: Scenario = "record"): boolean {
-  return scenario !== "threeYears" && t.provenance === "guideline declaration" &&
+  return usesReportingYears(t, scenario) && t.kind !== "study" && !isEarlierStance(t) && t.provenance === "guideline declaration" &&
     t.inPeriod === "unknown" && t.declarationTiming?.undated === true && t.declarationTiming.window !== "outside" &&
     !t.declarationTiming.cleared && !t.afterDecision &&
     (t.kind === "ownership" || METHOD_EXTENSIONS.declaredUndatedBeyondRelatedPersonal || (t.kind === "personal" && t.inField === "yes"));
@@ -42,7 +44,7 @@ function vagueAssumptionApplies(t: Tie): boolean {
     (!METHOD_EXTENSIONS.vagueRequiresKnownHealthCompany || t.ownership.healthCompany === "yes");
 }
 export function effectivePeriod(t: Tie, scenario: Scenario = "record"): Fact {
-  if (scenario === "threeYears") return t.inThreeYears;
+  if (!usesReportingYears(t, scenario)) return t.inThreeYears;
   if (t.declarationTiming?.cleared || t.declarationTiming?.window === "outside") return "no";
   return dateAssumptionApplies(t, scenario) ? "yes" : t.inPeriod;
 }
@@ -113,7 +115,11 @@ export function tieLevel(t: Tie, scenario: Scenario = "record") {
     if (t.industryPayer === "unknown" || (money(t, scenario) === "yes" && t.inField === "unknown")) return "unknown";
     return t.industryPayer === "no" ? "none" : "indirect";
   }
-  return t.inField === "yes" ? "indirect" : t.inField === "no" ? "none" : "unknown";
+  // A role or other link must be in the reporting years, not merely related to the subject.
+  // Direct-evidence study roles are adjudicated separately above.
+  const period = effectivePeriod(t, scenario);
+  if (t.inField === "no" || period === "no") return "none";
+  return t.inField === "yes" && period === "yes" ? "indirect" : "unknown";
 }
 
 function panelAnswer(facts: Fact[], complete: boolean) {

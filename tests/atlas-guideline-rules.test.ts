@@ -431,8 +431,8 @@ it("does not mark irrelevant undated facts or print unchanged counterfactual ans
   const e = fixture();
   const undated = { ...payment, provenance: "guideline declaration" as const, inPeriod: "unknown" as const, declarationTiming: { undated: true, window: "unknown" as const } };
   e.people[0]!.ties.push({ ...undated, kind: "other", inField: "no" }, { ...undated, industryPayer: "unknown" }, { ...undated, kind: "other", inField: "yes" });
-  expect(e.people[0]!.ties.map(t => countedByDate(t))).toEqual([false, false, false]);
-  expect(derive(e, day).counted).toEqual([]);
+  expect(e.people[0]!.ties.map(t => countedByDate(t))).toEqual([false, false, true]);
+  expect(derive(e, day).counted).toHaveLength(1);
   e.people[0]!.ties = [payment, undated];
   const r = derive(e, day);
   expect(r.counted).toHaveLength(1);
@@ -547,4 +547,15 @@ it("bounds possible links when the published voter count exceeds the listed deci
     listed: 2, matching: 1, missing: 3, total: 5, minimum: 1, maximum: 4,
   });
   expect(decisionGroup(e, p => p.ties.length > 0, false).maximum).toBe(1);
+});
+
+it("uses the same reporting-year condition for other roles and leaves qualifying direct study roles distinct", () => {
+  const role = { ...payment, kind: "other" as const, inPeriod: "unknown" as const, inThreeYears: "yes" as const, declarationTiming: { undated: true, window: "unknown" as const } };
+  expect(tieLevel(role)).toBe("indirect");
+  expect(countedByDate(role)).toBe(true);
+  expect(tieLevel(role, "threeYears")).toBe("indirect");
+  expect(tieLevel({ ...role, provenance: "other record", declarationTiming: undefined })).toBe("unknown");
+  expect(tieLevel({ ...role, declarationTiming: { undated: false, window: "unknown" } })).toBe("unknown");
+  expect(tieLevel({ ...role, inPeriod: "no" })).toBe("none");
+  expect(tieLevel({ ...role, kind: "study", provenance: "other record", declarationTiming: undefined })).toBe("direct");
 });

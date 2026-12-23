@@ -225,7 +225,7 @@ export function memberView(e: GuidelineEntry, p: Member, step = derive(e, e.chec
   const unknown = p.chair ? unknownDirectTies(p) : [];
   const unresolved = unknown.length && step > 1
     ? [line(`${unknownFacts(unknown, true).replace(/^./u, c => c.toUpperCase())}; AskRigor has not counted an unconfirmed link as direct when setting the step.`, unknown.flatMap(t => t.refs))] : [];
-  return { summary: [`${name} — ${p.role}`, disclosure.text, paymentCount].filter(Boolean).join(" · "), lines: [line(participation(e, p), p.refs), line(p.recusal, p.refs), disclosure, ...(p.notes ?? []).map(n => line(n.text, n.refs)),
+  return { summary: [`${name} — ${p.role}`, disclosure.text, paymentCount].filter(Boolean).join(" · "), lines: [line(participation(e, p), participationRefs(e, p)), line(p.recusal, p.refs), disclosure, ...(p.notes ?? []).map(n => line(n.text, n.refs)),
     ...(p.memberMatches ?? []).map(n => line("Identity match: " + n.text, n.refs)),
     ...(register.length ? [line("The yearly totals include payments for any product. Some may fall outside the reporting period.")] : []),
     ...register, ...unresolved, ...p.ties.flatMap(t => tieLines(e, p, t))] };
@@ -273,7 +273,12 @@ function checks(e: GuidelineEntry, result: Result): Check[] {
 
 type Witness = Line & { name: string; role: string; action: string };
 const howMany = (n: number, singular: string, plural = singular + "s") => n === 1 ? "One " + singular : n + " " + plural;
+export function votingRuleApplies(e: GuidelineEntry, p: Member) { return e.votingRule?.affectedMembers.includes(p.name) ?? false; }
+function participationRefs(e: GuidelineEntry, p: Member) {
+  return [...p.refs, ...(votingRuleApplies(e, p) ? e.votingRule!.refs : [])];
+}
 function participation(e: GuidelineEntry, p: Member) {
+  if (votingRuleApplies(e, p)) return e.votingRule!.text + " The unnamed three may include this member. " + (p.leftDiscussion === "no" ? "The member joined the discussion; the step counts a qualifying link because the member took part in the discussion, not because an individual vote was established." : "The record does not establish individual participation in the discussion.");
   if (!withdrawalInstruction(e, p) && p.decided !== "no" && p.leftDecision === "unknown" && p.leftDiscussion === "unknown") return "The record does not say whether this member joined the discussion or decision.";
   const decision = withdrawalInstruction(e, p) ? requiredWithdrawal + " The register does not show whether a vote took place."
     : p.leftDecision === "yes" ? "The member stepped aside from the decision."
@@ -326,7 +331,7 @@ function readerEvidence(e: GuidelineEntry, result: Result) {
   const kindLabel = (t: Tie) => otherFunding(t) ? "Other reported funding or payment records" : t.kind === "personal" ? "Personal payments"
     : t.kind === "employer" ? "Workplace funding or support"
     : t.kind === "study" ? "Study roles" : "Other reported links";
-  const timing = (t: Tie) => t.kind === "personal" || t.kind === "employer"
+  const timing = (t: Tie) => t.kind !== "study" && !isEarlierStance(t)
     ? t.afterDecision ? "after the decision" : dateAssumptionApplies(t) ? "assumed within the reporting years (dates not published)" : effectivePeriod(t) === "yes" ? "within the reporting years"
       : effectivePeriod(t) === "no" ? "outside the reporting years" : "whether within reporting years is unknown" : "";
   for (const r of rows) {
@@ -407,7 +412,7 @@ function stepEvidence(e: GuidelineEntry, step: number) {
     const declaration = reading?.declaration ?? (declaredLink(e, t)
       ? "The member declared this link." : "The record does not say whether the member declared this link.");
     witnesses.push({ name: p.name, role: plainRole[p.role] ?? p.role,
-      ...line(reading?.link ?? `The record lists a link to ${t.payer}: ${end(t.purpose)}`, [...t.refs, ...p.refs]),
+      ...line(reading?.link ?? `The record lists a link to ${t.payer}: ${end(t.purpose)}`, [...t.refs, ...participationRefs(e, p)]),
       action: declaration + " " + participation(e, p) });
   }
   for (const p of payers) witnesses.push({ name: p.name, role: "Guideline funder",
@@ -460,9 +465,9 @@ function stepEvidence(e: GuidelineEntry, step: number) {
     (directPeople.length ? ` Counting each person once gives ${directPeople.length} distinct ${directPeople.length === 1 ? "person" : "people"} with direct links.` : "");
   const ownershipPeople = distinctPeople(directRows.filter(({ tie }) => tie.kind === "ownership"));
   const ownershipCount = ownershipPeople.length ? ` Qualifying company founding, set-up or ownership links: ${personCount(ownershipPeople.length)}.` : "";
-  const used = step === 1 ? ` ${directPeople.filter(countedInDecision).length} of those people are eligible to count toward the decision total; a leader’s direct link can set step 1 whether or not that leader is eligible.`
-    : step === 2 ? ` ${n} of those people count for this step: they are eligible to count toward the decision total or withdrew from the decision without a recorded withdrawal from the discussion.`
-    : step === 3 ? ` Indirect links: ${personCount(members.length)}; ${n} ${n === 1 ? "counts" : "count"} for this step because they are eligible to count toward the decision total or withdrew from the decision without a recorded withdrawal from the discussion.`
+  const used = step === 1 ? ` ${directPeople.filter(countedInDecision).length} of those people could have decided; a leader’s direct link can set step 1 whether or not that leader decided.`
+    : step === 2 ? ` ${n} of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.`
+    : step === 3 ? ` Indirect links: ${personCount(members.length)}; ${n} ${n === 1 ? "counts" : "count"} for this step because they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.`
     : ` ${personCount(n)} with direct or indirect links count for this step because they sat out both the discussion and the decision.`;
   return { witnesses, headline: line(reason + " " + join + ownershipCount + used, [...witnesses.flatMap(w => w.refs), ...related.flatMap(r => r.tie.refs), ...directRows.flatMap(r => r.tie.refs)]) };
 }
@@ -484,7 +489,7 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
     const basis = result.withoutStep ? result.withoutStepBasis : result.withoutUnplaced;
     const names = [...new Set(basis.map(t => (t.person ? t.person + " — " : "") + t.payer))].join("; ");
     const reason = result.withoutStep ? names ? "based on " + names : "no qualifying link in the complete records" :
-      names ? "the remaining links could not set a step on the available evidence: " + names : "no remaining link could set a step in the records checked";
+      names ? "these links would remain recorded but could not set a step on the available evidence: " + names : "no remaining link could set a step in the records checked";
     assumptionLines.push(line("Without those links: " + (result.withoutStep ? "step " + result.withoutStep : result.withoutResult) + ", " + reason + ".", [...result.stepCounted.flatMap(t => t.refs), ...basis.flatMap(t => t.refs)]));
   }
   if (result.industry !== result.withoutIndustry) checkAssumptionLines.push(line("Without those links, the first check would answer " + checkOutcome(result.withoutIndustry) + (result.withoutIndustry === "Can\u0027t tell" ? ": the remaining records do not establish whether the whole panel was free of such payments or stakes during the reporting years." : result.withoutIndustry === "No" ? ": the remaining records establish no such payment or stake." : ": a qualifying payment or stake remains."), result.industryCounted.flatMap(t => t.refs)));

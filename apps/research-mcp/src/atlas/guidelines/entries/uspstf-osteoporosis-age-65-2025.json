@@ -484,6 +484,10 @@
             "refs": [
               "chelmow"
             ]
+          },
+          "declarationTiming": {
+            "undated": true,
+            "window": "unknown"
           }
         }
       ],

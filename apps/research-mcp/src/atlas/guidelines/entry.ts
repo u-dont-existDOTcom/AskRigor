@@ -112,6 +112,8 @@ export const guidelineSchema = z.object({
   earlierChecks: earlierChecks.optional(),
   issuerEarlierDirection: z.enum(["same", "opposite"]).optional(),
   votingCount: z.number().int().positive().optional(),
+  // A maker's published rule and the named members to whom its unnamed exclusion may apply.
+  votingRule: z.object({ text, refs: cited, affectedMembers: z.array(text).min(1) }).optional(),
   gaps: z.array(text), checked: day, recheckBy: day, minutes: z.number().nonnegative(),
   timing: z.literal("single-entry fix").optional(),
   history: z.array(z.object({ date: day, text })).min(1),
@@ -134,6 +136,10 @@ export const guidelineSchema = z.object({
     problem("Complete money records need a complete roster and a declaration read in full for every member");
   if (entry.coverage.funders.complete && !entry.payers.length) problem("Identify the funding, including self-funding");
   if (new Set(entry.people.map(p => p.name)).size !== entry.people.length) problem("Duplicate panel member");
+  if (entry.votingRule) {
+    verify(entry.votingRule.refs, true, true);
+    if (entry.votingRule.affectedMembers.some(name => !entry.people.some(p => p.name === name))) problem("Voting rule must identify listed members");
+  }
   for (const p of entry.people) {
     verify(p.refs, true, true);
     if (p.declarationStatement) verify(p.declarationStatement.refs, true, true);
