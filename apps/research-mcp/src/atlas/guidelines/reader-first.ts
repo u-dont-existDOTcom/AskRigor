@@ -631,7 +631,7 @@ export function readerLinkReasons(e: GuidelineEntry) {
     const [kind,level]=key.split(":");
     const reason=kind==="personal" ? level==="direct" ? "personal payments from a company that sells a product this advice is about" : "personal payments from a health company with a link to a different subject" :
       kind==="employer" ? "company support to a member’s workplace, rather than a personal payment" :
-      kind==="study" ? "a role running or funding a study used as evidence for this advice" :
+      kind==="study" ? "a recorded role in research used as evidence for this advice" :
       kind==="ownership" ? level==="direct" ? "a company founding, set-up or ownership link involving a product about the advice, including the declared overlap rule explained above" : "a company role without a personal stake or in a different health field" :
       kind==="practice" ? "a recorded interest in providing the treatment" :
       "a related office, research role or other recorded relationship within the reporting years";

@@ -111,7 +111,7 @@ const LINK_REASONS = {
   ownershipRelated: ["direct", "Direct: the member has a founding or ownership role in a related company."],
   ownershipVague: ["direct", "Direct: the health-company role is too vaguely described to rule out overlap with the advice; a personal stake is not established."],
   ownershipUnknown: ["unknown", "Not placed: whether the company’s business relates to the advice is not established."],
-  studyEvidence: ["direct", "Direct: the member runs or funds a study used as evidence."],
+  studyEvidence: ["direct", "Direct: the member had a recorded role in research used as evidence."],
   studyUnknown: ["unknown", "Not placed: whether the study was used as evidence is not established."],
   studyOther: ["none", "Not counted: the study was not used as evidence."],
   personalRelated: ["direct", "Direct: the member received a fee from a related-product company."],

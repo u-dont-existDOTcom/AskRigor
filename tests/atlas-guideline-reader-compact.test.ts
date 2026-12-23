@@ -528,3 +528,15 @@ it("round 4 item 1: distinguish documented withdrawal from other nonparticipatio
     }
   }
 });
+
+it("round 4 item 2: study-outcome sentence does not assert a stronger role than the record",()=>{
+  for(const e of readGuidelines()){
+    const step=derive(e,e.checked).step, setting=stepLinks(e,step);
+    for(const p of e.people)for(const t of p.ties.filter(t=>t.kind==="study"&&t.inField==="yes"&&!t.afterDecision)){
+      const o=linkOutcome(e,p,t,step,setting);
+      expect(o.sentence).toContain("the member had a recorded role in research used as evidence");
+      expect(o.sentence).not.toMatch(/runs or funds/u);
+      expect(t.readerDescription??t.purpose).toBeTruthy();
+    }
+  }
+});
