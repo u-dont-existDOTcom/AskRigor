@@ -170,9 +170,9 @@ export function linkOutcome(e: GuidelineEntry, p: Member, t: Tie, step: number) 
   const assumedDate = countedByDate(t);
   const timing = assumedDate ? "declared-undated" : t.provenance === "guideline declaration" ? "declared" : "outside-record";
   const use = selected ? "used" : level === "unknown" ? "not-placed" : level === "none" ? "not-counted"
-    : !step ? "no-step" : !participated(p) && !p.chair ? "not-participating" : "other-link";
+    : !step ? "no-step" : step===1 && level==="direct" && !p.chair && !countedInDecision(p) ? "outside-decision" : !participated(p) && !p.chair ? "not-participating" : "other-link";
   const suffix = selected ? "; sets step" : use === "no-step" ? "; no step established" :
-    use === "not-participating" ? "; not used: participation absent or unestablished" :
+    use === "outside-decision" ? "; not a leader or counted for the decision" : use === "not-participating" ? "; not used: participation absent or unestablished" :
     use === "other-link" ? "; does not set step" : "";
   const dateSentence = assumedDate ? "; undated declaration assumed within reporting years" : "";
   return {code:[reason,use,timing,money(t)].join(":"),level,selected,reason,timing,assumedDate,assumedOverlap:countedByVagueness(t),

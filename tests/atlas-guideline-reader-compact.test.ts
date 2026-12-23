@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readGuidelines } from "../apps/research-mcp/src/atlas/guidelines/catalog.js";
-import { derive, linkOutcome, stepLinks, tieLevel } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
+import { derive, linkOutcome, stepLinks, tieLevel, countedInDecision } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
 
 describe("compact reader: one rules-owned outcome per link", () => {
   it("classifies all entries once with identical copy for identical codes", () => {
@@ -12,6 +12,7 @@ describe("compact reader: one rules-owned outcome per link", () => {
         expect(o.level).toBe(tieLevel(t));
         expect(o.selected).toBe(stepLinks(e,step).counted.some(m=>m.p===p&&m.ties.includes(t)));
         expect(o.code).toBeTruthy();
+        if(step===1&&o.level==="direct"&&!p.chair&&!countedInDecision(p))expect(o.sentence).toContain("not a leader or counted for the decision");
         expect(o.sentence).toBeTruthy();
         if (sentences.has(o.code)) expect(o.sentence).toBe(sentences.get(o.code));
         sentences.set(o.code,o.sentence);

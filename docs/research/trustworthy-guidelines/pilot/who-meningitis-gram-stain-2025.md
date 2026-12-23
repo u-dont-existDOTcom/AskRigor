@@ -22,7 +22,7 @@
 
 ## Why this result
 
-<p>An indirect link for a participating member or funder sets step 3 when no direct link sets a stronger step.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<p>An indirect link for a member who took part or is assumed to have taken part, or for a funder, sets step 3 if no direct link sets a stronger step.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li></ul></details></p><p>Links setting the step: row C.<details class="guideline-sources"><summary>Sources (1)</summary><ul>

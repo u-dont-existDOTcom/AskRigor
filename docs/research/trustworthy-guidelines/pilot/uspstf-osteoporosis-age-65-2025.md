@@ -38,7 +38,7 @@
 
 ## Why this result
 
-<p>An indirect link for a participating member or funder sets step 3 when no direct link sets a stronger step.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<p>An indirect link for a member who took part or is assumed to have taken part, or for a funder, sets step 3 if no direct link sets a stronger step.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
 <li><a href="#src-chelmow-acog-authors">PubMed 34412075, author list</a></li>

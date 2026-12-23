@@ -477,7 +477,7 @@ export function readerMeaning(e: GuidelineEntry,v:ReaderView) {
   const overlapAssumed=setting.counted.some(m=>m.ties.some(t=>countedByVagueness(t)));
   const rule=v.step===1?(setting.payers.length?"A funder has a qualifying potential gain.":setting.leaders.length?(setting.majority?"Either a leader’s direct link or a direct-link majority would set step 1; both are present.":"A leader’s direct link sets step 1."):"A direct-link majority sets step 1."):
     v.step===2?(setting.counted.every(m=>m.p.leftDiscussion==="no")?"A direct link for a member who joined the discussion sets step 2.":"A direct link for a member who took part or is assumed to have taken part sets step 2."):
-    v.step===3?"An indirect link for a participating member or funder sets step 3 when no direct link sets a stronger step.":
+    v.step===3?"An indirect link for a member who took part or is assumed to have taken part, or for a funder, sets step 3 if no direct link sets a stronger step.":
     v.step===4?"All qualifying links belong to members who stayed out of discussion and decision.":
     v.step===5?"Complete records establish no qualifying member or funder link.":
     v.result==="Link found, not placed"?"The recorded links cannot set a step because required facts are missing.":

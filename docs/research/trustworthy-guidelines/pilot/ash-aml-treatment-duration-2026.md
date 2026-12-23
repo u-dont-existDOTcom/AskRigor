@@ -1761,16 +1761,16 @@
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li>
 <li><a href="#src-form-1-302-3">ASH participant declaration, PDF p. 302</a></li>
 <li><a href="#src-label-revuforj">FDA label for Revuforj, indications and usage</a></li>
-<li><a href="#src-form-1-302-4">ASH participant declaration, PDF p. 302</a></li></ul></details></td></tr><tr id="link-J"><th scope="row">J</th><td>1</td><td>study roles</td><td>Individual form; timing stated</td><td>1 other</td><td>Direct: role running or funding evidence study; does not set step.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-form-1-302-4">ASH participant declaration, PDF p. 302</a></li></ul></details></td></tr><tr id="link-J"><th scope="row">J</th><td>1</td><td>study roles</td><td>Individual form; timing stated</td><td>1 other</td><td>Direct: role running or funding evidence study; not a leader or counted for the decision.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-chua-study">PDF p. 47</a></li>
 <li><a href="#src-chua-role">PDF p. 4</a></li>
-<li><a href="#src-chua-recuse">ASH participant declaration, PDF p. 168</a></li></ul></details></td></tr><tr id="link-K"><th scope="row">K</th><td>1</td><td>personal payments</td><td>Individual form; timing stated</td><td>Pfizer; Bristol Myers Squibb; AbbVie; Limbic Digital Media (with funding by Pfizer)</td><td>Direct: personal fee from a related-product company; does not set step.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li><a href="#src-chua-recuse">ASH participant declaration, PDF p. 168</a></li></ul></details></td></tr><tr id="link-K"><th scope="row">K</th><td>1</td><td>personal payments</td><td>Individual form; timing stated</td><td>Pfizer; Bristol Myers Squibb; AbbVie; Limbic Digital Media (with funding by Pfizer)</td><td>Direct: personal fee from a related-product company; not a leader or counted for the decision.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-154-3">ASH participant declaration, PDF p. 154</a></li>
 <li><a href="#src-form-1-155-2">ASH participant declaration, PDF p. 155</a></li>
 <li><a href="#src-form-1-154-4">ASH participant declaration, PDF p. 154</a></li>
 <li><a href="#src-form-1-154-5">ASH participant declaration, PDF p. 154</a></li>
 <li><a href="#src-form-1-154-7">ASH participant declaration, PDF p. 154</a></li>
-<li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></td></tr><tr id="link-L"><th scope="row">L</th><td>1</td><td>personal payments</td><td>Register; timing stated</td><td>AbbVie</td><td>Direct: personal fee from a related-product company; does not set step.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></td></tr><tr id="link-L"><th scope="row">L</th><td>1</td><td>personal payments</td><td>Register; timing stated</td><td>AbbVie</td><td>Direct: personal fee from a related-product company; not a leader or counted for the decision.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-australian-register-march-2023">Medicines Australia (payments from drug companies to health professionals), AbbVie, March-2023</a></li>
 <li><a href="#src-australian-practice">Participant form, PDF p. 151</a></li>
 <li><a href="#src-hospital-address">Northern Hospital Epping, contact details</a></li>

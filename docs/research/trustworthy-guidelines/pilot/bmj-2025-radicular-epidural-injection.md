@@ -29,7 +29,7 @@
 
 ## Why this result
 
-<p>An indirect link for a participating member or funder sets step 3 when no direct link sets a stronger step.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<p>An indirect link for a member who took part or is assumed to have taken part, or for a funder, sets step 3 if no direct link sets a stronger step.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
