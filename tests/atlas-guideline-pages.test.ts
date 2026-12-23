@@ -11,7 +11,7 @@ import { escapeHtml } from "../apps/research-mcp/src/atlas/pages.js";
 import { createAtlasPagesHandler, type CreateAtlasPagesHandlerOptions } from "../apps/research-mcp/src/atlas/pages-http.js";
 import { lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { runGuidelineReportsAdmin } from "../apps/research-mcp/src/atlas/person-claims-admin.js";
-import { readerSummary, readerRecommendation, readerReadGroups, readerChecked, readerFacts } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
+import { readerSummary, readerRecommendation, readerReadGroups, readerChecked, readerFacts, readerGaps } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
 import { previewDir, renderMarkdown, renderPreviews } from "../scripts/render-guideline-entries.mts";
 
 import { atStep, day, fixture, guidelineRequest, payment, paymentsFixture, type PageRequest } from "./fixtures/atlas-guideline.js";
@@ -1709,5 +1709,17 @@ it("carries every recorded non-stance link into anonymous factual groups, with a
       expect(group!.refs).toEqual(expect.arrayContaining(t.refs));
     }
     for (const fact of facts) for (const p of e.people) expect(fact.text.includes(p.name),e.slug).toBe(false);
+  }
+});
+
+it("shows every recorded gap once under its actual owner's heading", () => {
+  for (const e of readGuidelines()) {
+    const groups = readerGaps(e);
+    for (const g of e.recordGaps??[]) {
+      const matches = groups.flatMap(group => group.lines.filter(l=>l.text===g.text && group.group===g.group));
+      expect(matches).toHaveLength(1);
+      expect(matches[0]!.refs).toEqual([...new Set(g.refs)]);
+    }
+    expect(groups.flatMap(g=>g.lines)).toHaveLength(e.recordGaps?.length??0);
   }
 });

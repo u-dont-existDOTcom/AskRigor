@@ -158,3 +158,14 @@ export function readerFacts(e: GuidelineEntry): ReaderFact[] {
   for (const p of e.payers) facts.push(fact("Guideline funder: "+p.name+". "+sentence(p.control),p.refs));
   return facts;
 }
+
+type GapGroup = NonNullable<GuidelineEntry["recordGaps"]>[number]["group"];
+export const gapHeading = (e: GuidelineEntry, group: GapGroup) =>
+  group === "maker" ? "What " + e.issuer + "’s published records leave unresolved" :
+  group === "askrigor" ? "What AskRigor did not obtain or check" : "What the public payment register does not cover";
+export function readerGaps(e: GuidelineEntry) {
+  return (["maker","askrigor","no public register"] as const).flatMap(group=>{
+    const gaps = (e.recordGaps??[]).filter(g=>g.group===group);
+    return gaps.length ? [{group, heading:gapHeading(e,group), lines:gaps.map(g=>line(g.text,g.refs))}] : [];
+  });
+}
