@@ -12,13 +12,13 @@ const eligible = {
 afterEach(() => vi.unstubAllEnvs());
 
 describe("C's dormant panel availability gate", () => {
-  it.each(["", "off", "on", "trial", "DEV", " dev", "unknown"])("defaults %j to off", (value) => {
+  it.each(["", "off", "on", "dev", "DEV", " trial", "unknown"])("defaults %j to off", (value) => {
     expect(checkedDraftPanelAnswerModeFromEnv(value)).toBe("off");
     vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", value);
     expect(checkedDraftPanelAnswerEnabled(eligible, extra)).toBe(false);
   });
   it("admits only an affirmative per-call server-side signal for the verified dev ChatGPT route", () => {
-    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "dev");
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
     expect(checkedDraftPanelAnswerEnabled(eligible, extra)).toBe(true);
     for (const bad of [
       { developmentAccount: false }, { signIn: undefined }, { signIn: { state: "absent" as const } },

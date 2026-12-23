@@ -540,9 +540,9 @@ export function evidenceExplorerModeFromEnv(value = process.env.ASKRIGOR_EVIDENC
   return researchSwitchMode(value) === "dev" ? "dev" : "off";
 }
 
-/** C trial: unset, unknown and all values other than dev are off. A verified panel signal is separately required. */
-export function checkedDraftPanelAnswerModeFromEnv(value = process.env.ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER): "off" | "dev" {
-  return value === "dev" ? "dev" : "off";
+/** C trial: unset, unknown and all values other than trial are off. Only a development account window can activate it. */
+export function checkedDraftPanelAnswerModeFromEnv(value = process.env.ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER): "off" | "trial" {
+  return value === "trial" ? "trial" : "off";
 }
 
 /**

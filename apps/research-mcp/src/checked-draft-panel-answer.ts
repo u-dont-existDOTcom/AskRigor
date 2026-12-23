@@ -27,7 +27,7 @@ export function checkedDraftPanelAnswerEnabled(options: {
   available?: CheckedDraftPanelAvailability;
 }, extra: ResearchOperationExtra | undefined): boolean {
   // switch: checked-draft-panel-answer
-  if (!devFeatureEnabled(options.developmentAccount, () => checkedDraftPanelAnswerModeFromEnv() === "dev") ||
+  if (!devFeatureEnabled(options.developmentAccount, () => checkedDraftPanelAnswerModeFromEnv() === "trial") ||
       options.signIn?.state !== "accepted" || options.surface !== "/mcp" || options.lean === true ||
       extra?.surface === "action" || !isChatGptCall(extra) || options.available === undefined) return false;
   try {

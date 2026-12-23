@@ -407,7 +407,7 @@
     {
       "id": "checked-draft-panel-answer",
       "setting": "ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER",
-      "modes": ["off", "dev"],
+      "modes": ["off", "trial"],
       "who": "dev",
       "gates": "Verified signed-in development account, ordinary ChatGPT /mcp route, and affirmative server-side availability of this call's panel; only a passed nonblank draft is presented as the checked answer.",
       "owner_answer": "Owner approved building the trial on 23 Dec 2026; coordinator go for C, no live trial or release before separate owner approval.",

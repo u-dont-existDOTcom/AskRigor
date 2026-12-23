@@ -1118,7 +1118,7 @@ describe("evidence explorer switch and text fallback", () => {
     const input = withSourceReading({ ...fixture(), later_inputs: { ai_readings: "caller" } }, { check: { secret: SECRET } });
     input.answer_draft = ` \r\n${input.answer_draft}\nUnicode e\u0301 中文 العربية.\r\n `;
     const canonical = input.answer_draft.trim();
-    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "dev");
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
     const result = await finish(input, "dev", true);
     const checked = result.structuredContent as FinalizeResearchOutput & { panel_answer?: { fingerprint: string; guidance: string } };
     expect(checked.status).toBe("ready_with_limits");
@@ -1156,7 +1156,7 @@ describe("evidence explorer switch and text fallback", () => {
       const trial = { signIn: { state: "accepted" as const }, checkedDraftPanelAvailability: () => true,
         sharedAnswers: { vault, allow: () => true } };
       const { finish } = await connector("/mcp", SECRET, registerTools, trial);
-      vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "dev");
+      vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
       const input = withSourceReading({ ...fixture(), later_inputs: { ai_readings: "caller" } }, { check: { secret: SECRET } });
       const result = await finish(input, "dev", true);
       const checked = result.structuredContent as FinalizeResearchOutput & {
@@ -1196,7 +1196,7 @@ describe("evidence explorer switch and text fallback", () => {
     let available = true;
     const trial = { signIn: { state: "accepted" as const }, checkedDraftPanelAvailability: () => available };
     const { finish } = await connector("/mcp", SECRET, registerTools, trial);
-    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "dev");
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
     const input = withSourceReading({ ...fixture(), later_inputs: { ai_readings: "caller" } }, { check: { secret: SECRET } });
     const first = await finish(input, "dev", true);
     const firstOutput = first.structuredContent as FinalizeResearchOutput;
@@ -1231,7 +1231,7 @@ describe("evidence explorer switch and text fallback", () => {
     const offUnrelated = await finish({ ...changed, research_target: "another research",
       receipts: [firstOutput.finalization_receipt!] }, "dev", true);
     expect(offUnrelated.structuredContent).not.toHaveProperty("panel_answer");
-    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "dev");
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
     available = true;
     const unrelated = await finish({ ...changed, research_target: "another research",
       round_token: firstOutput.round_token, receipts: [firstOutput.finalization_receipt!] }, "dev", true);
