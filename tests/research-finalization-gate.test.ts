@@ -3831,7 +3831,7 @@ describe("findings card at the final gate", () => {
     // An unreadable direction removes no caution from the card; the panel still notes it.
     const unreadable = finalize(paper);
     expect(flags(unreadable)).toEqual(["1:interested_party_only"]);
-    expect(unreadable.notes.join(" ")).toContain("could not be read from the declaration");
+    expect(unreadable.limits.join(" ")).toContain("could not be read from the declaration");
     expect(adverse.limits.join(" ")).not.toContain("No study cited for");
   });
 
@@ -4672,7 +4672,7 @@ describe("funding declarations at the final check", () => {
     const checked = fundingPanel(["interested_party"], { against_interest: given });
     expect(checked.status).toBe("ready_with_limits");
     expect(checked.next_steps).toEqual([]);
-    expect(checked.notes).toContain("The direction of the result for the invented option could not be read from the declaration.");
+    expect(checked.limits).toContain("The direction of the result for the invented option could not be read from the declaration.");
     expect(checked.limits.join(" ")).not.toMatch(/All the cited studies|No study cited for|weren't counted/u);
   });
 
@@ -4680,7 +4680,7 @@ describe("funding declarations at the final check", () => {
     const checked = fundingPanel(["interested_party"], { registry_count: { registry: "ctgov", found: 4 } });
     expect(checked.status).toBe("ready_with_limits");
     expect(checked.next_steps).toEqual([]);
-    expect(checked.notes).toContain("The trial count supplied for the invented option could not be verified.");
+    expect(checked.limits).toContain("The trial count supplied for the invented option could not be verified.");
     expect(checked.limits.join(" ")).toContain("All the cited studies were by parties who gain from the result.");
     expect(checked.limits.join(" ")).not.toContain("weren't counted");
   });

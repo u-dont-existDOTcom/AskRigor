@@ -77,6 +77,8 @@ const SEARCH_OUTCOME = {
 const TRIALS_NOT_COUNTED = "The other trials ";
 const TRIALS_COUNTED = "The reported trial count for ";
 const TRIAL_COUNTS_DONT_ADD_UP = "The four trial counts don't add up for ";
+const FUNDING_DIRECTION_UNREADABLE = "The direction of the result for ";
+const FUNDING_COUNT_UNREADABLE = "The trial count supplied for ";
 const TRIAL_SEARCH_UNMATCHED = "No verified registry search receipt matched the exact query for ";
 
 function describeRegistryCount(count: RegistryCount | "not_counted", label: string, searchPassed: RegistrySearchPassed): string[] {
@@ -160,7 +162,7 @@ export function checkStudyFunding({
       return sourceIds.has(normalized) && (status === "interested_party" || status === "lesser_tie");
     });
     if (!directionReadable) {
-      notes.push(`The direction of the result for ${label} could not be read from the declaration.`);
+      limits.push(`${FUNDING_DIRECTION_UNREADABLE}${label} could not be read from the declaration.`);
     }
     const againstIds = new Set(against_interest?.map(normalizeId));
     // Only a readable declaration takes the card's caution off: an unreadable one removes nothing.
@@ -190,7 +192,7 @@ export function checkStudyFunding({
       limits.push(report.join(" "));
     }
     if (registry_count === null) {
-      notes.push(`The trial count supplied for ${label} could not be verified.`);
+      limits.push(`${FUNDING_COUNT_UNREADABLE}${label} could not be verified.`);
     } else if ((assessSupport && hasInterested) || registry_count !== "not_counted") {
       limits.push(...describeRegistryCount(registry_count, label, registrySearchPassed));
     }
@@ -202,7 +204,8 @@ export function checkStudyFunding({
 export const isFundingLimit = (limit: string): boolean =>
   ["Who paid wasn't checked for ", "The paper didn't say who paid for ", "Who paid was not checked for at least one study cited for ",
     "Some of the papers behind ", FUNDER_STAKE_UNCLEAR, NO_INDEPENDENT_STUDY,
-    TRIALS_NOT_COUNTED, TRIALS_COUNTED, TRIAL_COUNTS_DONT_ADD_UP, TRIAL_SEARCH_UNMATCHED].some((prefix) => limit.startsWith(prefix));
+    TRIALS_NOT_COUNTED, TRIALS_COUNTED, TRIAL_COUNTS_DONT_ADD_UP, TRIAL_SEARCH_UNMATCHED,
+    FUNDING_DIRECTION_UNREADABLE, FUNDING_COUNT_UNREADABLE].some((prefix) => limit.startsWith(prefix));
 
 type FundingFlag = z.output<typeof atlasFundingFlagSchema>;
 

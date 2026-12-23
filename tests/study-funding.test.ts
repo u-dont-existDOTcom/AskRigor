@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkStudyFunding, type fundingRecommendationsSchema } from "../apps/research-mcp/src/study-funding.js";
+import { checkStudyFunding, isFundingLimit, type fundingRecommendationsSchema } from "../apps/research-mcp/src/study-funding.js";
 import type { z } from "zod";
 
 type Source = Parameters<typeof checkStudyFunding>[0]["sources"][number];
@@ -16,11 +16,23 @@ describe("declared direction of study funding", () => {
     "does not recognize against-interest direction for %s", status => {
       const result = check([source("a", "interested_party"), source("b", status)], ["b"]);
       expect(result.hasAgainstInterest(["b"])).toBe(false);
-      expect(result.notes.join(" ")).toContain("direction of the result");
+      expect(result.limits.join(" ")).toContain("direction of the result");
     });
   it.each(["interested_party", "lesser_tie"] as const)("recognizes a declared %s result against interest", status => {
     const result = check([source("a", status)], ["a"]);
     expect(result.hasAgainstInterest(["a"])).toBe(true);
     expect(result.notes).toEqual([]);
   });
+});
+
+it("keeps unreadable direction and trial count as panel-only limits, not AI notes", () => {
+  const result = checkStudyFunding({ sources: [source("a", "interested_party")],
+    recommendations: [{ ...recommendation(["a"], ["missing"]), registry_count: null }],
+    normalizeId: id => id, textOf: undefined, registrySearchPassed: () => false });
+  expect(result.notes).toEqual([]);
+  expect(result.limits).toEqual([
+    "The direction of the result for synthetic recommendation could not be read from the declaration.",
+    "The trial count supplied for synthetic recommendation could not be verified.",
+  ]);
+  expect(result.limits.every(isFundingLimit)).toBe(true);
 });
