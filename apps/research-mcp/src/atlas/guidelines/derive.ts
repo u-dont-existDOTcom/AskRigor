@@ -89,6 +89,8 @@ export function isEarlierStance(t: Tie) {
 
 export function tieLevel(t: Tie, scenario: Scenario = "record") {
   if (t.afterDecision && (scenario !== "threeYears" || (t.kind !== "personal" && t.kind !== "employer"))) return "none";
+  // With the same-body earlier-edition extension off, that related work falls
+  // through to the ordinary indirect-link rule. It is not erased from the scale.
   if (isEarlierStance(t)) return "none";
   if (t.relatedResearchRole && !METHOD_EXTENSIONS.keepRelatedResearchRole) return "none";
   if (t.kind === "ownership") {

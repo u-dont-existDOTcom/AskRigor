@@ -515,6 +515,7 @@ it("isolates each of the six extensions in both positions", () => {
   run("countSameBodyEarlierEdition", on => {
     const e = fixture(); e.people[0]!.ties.push({ ...payment, kind: "earlier stance", earlierStance: { kind: "earlier edition", direction: "same" } });
     expect(derive(e, day).step).toBe(on ? 5 : 3);
+    expect(tieLevel(e.people[0]!.ties[0]!)).toBe(on ? "none" : "indirect");
     expect(renderMarkdown(e).includes("earlier edition, same recommendation")).toBe(on);
     expect(tieLevel({ ...payment, kind: "earlier stance", earlierStance: { kind: "other guideline", direction: "same" } })).toBe("none");
   });
