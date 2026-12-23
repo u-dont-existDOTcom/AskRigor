@@ -158,7 +158,7 @@ export function readerFirstSections(e: GuidelineEntry, v: View) {
 <p>${meaning.why.text}${guidelineSources(e,meaning.why.refs)}</p>${meaning.basis?html`<p>${meaning.basis.text}${guidelineSources(e,meaning.basis.refs)}</p>`:""}
 ${meaning.rules.map(l=>html`<p>${l.text}${guidelineSources(e,l.refs)}</p>`)}
 <ul>${meaning.steps.map(l=>visibleItem(e,l))}${meaning.assumptions.filter(l=>l.text.startsWith("Without those links")).map(l=>visibleItem(e,l))}</ul><p>${readerScaleIntro}</p>${scale(v.step||undefined)}
-<details><summary>How the step is worked out</summary>${readerDefinitions.map(t=>html`<p>${t}</p>`)}
+<details><summary>How the step is worked out</summary>${readerDefinitions.map(t=>html`<p>${t}</p>`)}<p>${v.reportingPeriod.text}</p>${guidelineSources(e,v.reportingPeriod.refs)}
 ${readerParticipationRule(e,v).map(l=>html`<p>${l.text}${guidelineSources(e,l.refs)}</p>`)}
 <ul>${readerLinkReasons(e).map(l=>visibleItem(e,l))}</ul>${meaning.assumptions.some(l=>!l.text.startsWith("Without those links"))?html`<p>Assumptions for this step</p><ul>${meaning.assumptions.filter(l=>!l.text.startsWith("Without those links")).map(l=>visibleItem(e,l))}</ul>`:""}</details><p>${LINK_NOTE}</p>${mark(v)}` },
     { title: "The 12 checks", body: html`<p>${READER_CHECKS_INTRO(e)}</p>${checked.map(g=>html`<h3>${g.label} (${g.checks.length})</h3>${g.outcome==="True"?html`<p>${g.checks.map(c=>c.statement).join(" · ")}</p>`:html`<ul>${g.checks.map(c=>html`${html`<li><strong>${c.statement}</strong><ul>${readerCheckReason(e,v,v.checks.indexOf(c)).map(l=>visibleItem(e,l))}</ul></li>`}${c===v.checks[0]&&v.checkAssumptionLines.length?html`<p>Assumptions for the first check</p><ul>${v.listCheckAssumptionLines.map(l=>visibleItem(e,l))}</ul>`:""}`)}</ul>`}`)}` },

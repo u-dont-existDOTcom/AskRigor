@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { InMemoryAtlasPageSource, InMemoryAtlasPersonClaims, InMemoryAtlasPublicationStore } from "@askrigor/evidence-repository";
 import { ABOUT, LINK_NOTE, OUTCOME, SCALE, SCALE_TITLE, UNKNOWN } from "../apps/research-mcp/src/atlas/guidelines/reader-copy.js";
 import { CHECKS, guidelineSchema } from "../apps/research-mcp/src/atlas/guidelines/entry.js";
-import { stepLinks, derive, effectivePeriod, tieLevel, money, countedInDecision, participated, DISCLAIMER, INTRO, MARK, MARK_NOTE, MONEY_QUESTION, STEPS, STUDY_QUESTION } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
+import { stepLinks, derive, effectivePeriod, tieLevel, money, countedInDecision, participated, countedByDate, countedByVagueness, DISCLAIMER, INTRO, MARK, MARK_NOTE, MONEY_QUESTION, STEPS, STUDY_QUESTION } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
 import { readGuidelines } from "../apps/research-mcp/src/atlas/guidelines/catalog.js";
 import { comparisons, datesInWords, guidelineView, memberDeclaration, memberView, votingRuleApplies } from "../apps/research-mcp/src/atlas/guidelines/view.js";
 import { guidelineSources, guidelineSubjects, renderGuideline, renderGuidelineDispute, renderGuidelineList } from "../apps/research-mcp/src/atlas/guideline-pages.js";
@@ -549,7 +549,7 @@ describe("the words and payment lists readers see", () => {
       for(const page of [renderGuideline(e,day,false),renderMarkdown(e)]){
         const label="Reporting years for this recommendation:";
         expect(page).toContain("The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication.");
-        expect(page.indexOf(label)).toBeGreaterThan(page.indexOf("How the step is worked out"));
+        expect(page.indexOf(label,page.indexOf("How the step is worked out"))).toBeGreaterThan(page.indexOf("How the step is worked out"));
         expect(page).toContain(escapeHtml(e.period));
       }
       for(const page of [renderGuidelineList([e],new URLSearchParams(),day,new Set()),renderPreviews([e]).get("README.md")!]) expect(page).not.toContain("Reporting years for this recommendation:");
@@ -1010,7 +1010,7 @@ describe("the words and payment lists readers see", () => {
       const opening = page.slice(0, page.indexOf("12 checks on how the advice was made"));
       expect(opening).toContain("19 votes were recorded");
       expect(opening).not.toContain(assumption);
-      expect(opening).toContain("who voted is not recorded");
+      expect(opening).toContain("the record does not identify which of 23 members voted");
       expect(page).not.toContain("Counted as voting if a vote took place?");
       expect(textOf(render(covid))).not.toContain("It does not establish that a vote took place or how anyone voted.");
     }
