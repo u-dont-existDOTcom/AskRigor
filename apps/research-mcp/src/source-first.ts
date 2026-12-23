@@ -67,7 +67,7 @@ export function sourceScreen(before: Prerequisite, resume?: { glossary: boolean 
     " to Anthropic for one plan with up to two web searches. " +
     "Set later_inputs.source_words_checked=true only after checking every field for sharing. Exclude source passages " +
     "and wording, source identifiers, private names and identifiers, credentials and the reading map. " +
-    "Keep the person’s own links with ://, http:, https:, www., file: or mailto: in asked: AskRigor replaces their ASCII portion with a fixed placeholder. If a preserved non-ASCII suffix could be private link text, plan locally. " +
+    "Keep the person’s own links with ://, http:, https:, www., file: or mailto: in asked: AskRigor replaces their ASCII portion with a fixed placeholder. A link starting with a non-ASCII host may be sent whole apart from its scheme. If a preserved host or non-ASCII suffix could be private link text, plan locally. " +
     "Exclude links from plainAnswer, framing and the glossary. " +
     "A term in the person's own question can stay. " + glossary +
     "If you cannot safely separate the allowed words, omit source_words_checked and the glossary to plan locally. " +

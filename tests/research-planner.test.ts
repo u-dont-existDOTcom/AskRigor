@@ -54,7 +54,7 @@ import { PLANNER_OFF_NOTHING_PAUSED, PLANNER_PAUSE_ENDED, createManageResearchAc
 import { issueResearchReceipt, plainAnswerAccountBinding, verifyResearchReceipt }
   from "../apps/research-mcp/src/research-receipts.js";
 import { createResearchTrialWindows } from "../apps/research-mcp/src/research-trial.js";
-import { containsPlannerLink, redactPersonLinks } from "../apps/research-mcp/src/source-first.js";
+import { containsPlannerLink, redactPersonLinks, sourceScreen } from "../apps/research-mcp/src/source-first.js";
 import { OWN_AI_REGISTER } from "../apps/research-mcp/src/own-ai-planner.js";
 import type { ResearchReviewer } from "../apps/research-mcp/src/research-reviewer.js";
 import {
@@ -3272,8 +3272,15 @@ describe("source-first planner transport link boundaries", () => {
     ["「https://example.org/v」について教えてください。続けてください", "「[supplied link]」について教えてください。続けてください"],
     ["https://example.org/vวิดีโอนี้ถูกต้องไหม ทำต่อได้เลย", "[supplied link]วิดีโอนี้ถูกต้องไหม ทำต่อได้เลย"],
     ["https://example.org/%E6%97%A5本の動画について教えて", "[supplied link]本の動画について教えて"],
+    ["https://例え.jp/invented-path about this", "[supplied link]例え.jp/invented-path about this"],
   ])("keeps unspaced question words and punctuation in %s", (text, expected) => {
     expect(redactPersonLinks(text)).toBe(expected);
+  });
+
+  it("warns before sharing a link starting with a non-ASCII host", () => {
+    const screen = sourceScreen("supplied", { glossary: true });
+    expect(screen).toContain("A link starting with a non-ASCII host may be sent whole apart from its scheme.");
+    expect(screen).toContain("If a preserved host or non-ASCII suffix could be private link text, plan locally.");
   });
 
   it("does not promise to detect a bare domain and path without a structural link marker", () => {
