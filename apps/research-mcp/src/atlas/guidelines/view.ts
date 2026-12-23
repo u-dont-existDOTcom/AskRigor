@@ -227,9 +227,10 @@ export function memberView(e: GuidelineEntry, p: Member, step = derive(e, e.chec
 
 type Result = ReturnType<typeof derive>;
 export type Check = Line & { statement: string; outcome: Outcome };
+const checkOutcome = (answer: Result["industry"]): Outcome => answer === "No" ? OUTCOME.met : answer === "Yes" ? OUTCOME.unmet : OUTCOME.unknown;
 function checks(e: GuidelineEntry, result: Result): Check[] {
   const panelCheck = (statement: string, answer: Result["industry"], reason: string, refs: string[]): Check => ({
-    statement, outcome: answer === "No" ? OUTCOME.met : answer === "Yes" ? OUTCOME.unmet : OUTCOME.unknown,
+    statement, outcome: checkOutcome(answer),
     ...line(reason, refs),
   });
   const personal = e.people.flatMap(p => p.ties.filter(t => !t.afterDecision && effectivePeriod(t) === "yes" && ((t.kind === "personal" && (t.industryPayer ?? "yes") === "yes") || (t.kind === "ownership" && t.ownership?.healthCompany === "yes" && t.ownership.personalStake === "yes"))));
@@ -247,7 +248,7 @@ function checks(e: GuidelineEntry, result: Result): Check[] {
   if (result.ranStudy === "Yes" && ["nice-pneumonia-early-discharge-2025", "ash-aml-treatment-duration-2026"].includes(e.slug))
     studyReason += " AskRigor counts this role as a study link.";
   if (result.ranStudy === "No") studyReason = "The records checked for the whole panel show no such role. " + studyReason;
-  return [panelCheck(MONEY, result.industry, moneyReason + (result.industry !== result.withoutIndustry ? ` Without the links counted because of undated declarations or unresolved overlap, the first check would answer ${result.withoutIndustry}.` : ""), [...(first ? first.refs : [...c.money.refs, ...c.roster.refs]), ...result.counted.flatMap(t => t.refs)]),
+  return [panelCheck(MONEY, result.industry, moneyReason + (result.industry !== result.withoutIndustry ? ` Without the links counted because of undated declarations or unresolved overlap, the first check would answer ${checkOutcome(result.withoutIndustry)}.` : ""), [...(first ? first.refs : [...c.money.refs, ...c.roster.refs]), ...result.counted.flatMap(t => t.refs)]),
     panelCheck(STUDY, result.ranStudy, studyReason, [...studies.flatMap(t => t.refs), ...c.study.refs]),
     ...Object.entries(STATEMENTS).map(([key, statement]) => {
       const c = e.checks[key as keyof typeof CHECKS];
@@ -473,7 +474,7 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
   const assumptionLines = result.counted.map(t => line(t.person + " — " + t.payer + ": " +
     [t.undated && "counted because the dates were not published", t.vague && "counted because the declaration does not rule out an overlap"].filter(Boolean).join("; ") + ".", t.refs));
   if (result.step !== result.withoutStep || result.result !== result.withoutResult) assumptionLines.push(line("Without those links: " + (result.withoutStep ? "step " + result.withoutStep : result.withoutResult) + ".", result.counted.flatMap(t => t.refs)));
-  const listCheckAssumptions = result.industry !== result.withoutIndustry ? [line("Without those links, the first check would answer " + result.withoutIndustry + ".", result.counted.flatMap(t => t.refs))] : [];
+  const listCheckAssumptions = result.industry !== result.withoutIndustry ? [line("Without those links, the first check would answer " + checkOutcome(result.withoutIndustry) + ".", result.counted.flatMap(t => t.refs))] : [];
   const earlier = e.people.flatMap(p => p.ties.filter(t => t.kind === "earlier stance" && (METHOD_EXTENSIONS.countSameBodyEarlierEdition || t.earlierStance?.kind !== "earlier edition")).map(t => ({ p, t })));
   const earlierPeople = [...new Set(earlier.map(({p}) => p))];
   const leaders = earlierPeople.filter(p => p.chair);

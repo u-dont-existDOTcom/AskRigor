@@ -446,3 +446,11 @@ it("distinguishes declared undated payments from dated facts on the page", () =>
   expect(page).toContain("assumed within the reporting years (dates not published)");
   expect(page).toContain("Its dates were not published; it is assumed to fall within the reporting years.");
 });
+
+it("uses the displayed check outcome for the undated counterfactual", () => {
+  const e = fixture(); e.coverage.money.complete = false;
+  e.people[0]!.ties.push({ ...payment, provenance: "guideline declaration", inPeriod: "unknown", declarationTiming: { undated: true, window: "unknown" } });
+  const page = renderMarkdown(e);
+  expect(page).toContain("the first check would answer Can&#39;t tell from the records checked");
+  expect(page).not.toContain("first check would answer Yes");
+});
