@@ -1117,7 +1117,7 @@ const FRAMING_REQUEST = "With it, give later_inputs.framing: likely_question, th
 const BENCHMARK_SHAPE = "finalize_research later_inputs.benchmark_comparison takes one set per endpoint on the " +
   "same inputs (one period and common denominator per set when ranking products), as [{total (positives), " +
   "negative_controls (boolean), periods_matched (boolean or null for one period), " +
-  "negatives?, rows: [{product, tested? (version, settings or period), hits, percent? (printed digits as text), " +
+  "negatives?, rows: [{product, tested? (version, settings or period), hits, percent? (printed digits as text, with a point for decimals), " +
   "recount, rescored, false_positives?, rescored_false_positives?}]}]. Unavailable recounts and rescored counts are null. ";
 const BENCHMARK_CHECK = BENCHMARK_SHAPE +
   "Give paired uncertainty for each difference. Without item-level results, bound paired sampling uncertainty by the " +

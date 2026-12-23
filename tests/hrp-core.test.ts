@@ -674,6 +674,7 @@ describe("the core with plan_research, when the registration has no room for it"
           expect(message).toContain("if uncertainty spans a tie, or, when missing, a plausible error could close the gap");
           expect(message).not.toContain("or is unknown");
           expect(message).toContain("one period and common denominator per set when ranking products");
+          expect(message).toContain("percent? (printed digits as text, with a point for decimals)");
           expect(message).toContain(plain ? "The comparison covers every rule tried" : "Report every rule tried");
           if (plain) expect(message).not.toContain("Give paired uncertainty for each difference.");
           else expect(message).toContain("Give paired uncertainty for each difference.");

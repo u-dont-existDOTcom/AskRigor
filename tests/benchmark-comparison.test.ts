@@ -233,7 +233,7 @@ describe("matched product benchmarks", () => {
 
   it("refuses zero denominators, negative counts and out-of-range percentages without inventing data", () => {
     for (const bad of [{ ...sample, total: 0 }, { ...sample, total: 4.5 },
-      ...[{ percent: "101" }, { percent: "1e1" }, { hits: -1 }].map((patch) =>
+      ...[{ percent: "101" }, { percent: "1e1" }, { percent: "80,76" }, { hits: -1 }].map((patch) =>
         ({ ...sample, rows: [{ ...sample.rows[0], ...patch }, sample.rows[1]] }))]) {
       expect(benchmarkComparisonSchema.safeParse([bad]).success).toBe(false);
     }
