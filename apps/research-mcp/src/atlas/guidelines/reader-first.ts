@@ -158,7 +158,7 @@ export const READER_LIST_SCALE=[
   "Step 3: an indirect link involving a participating or potentially participating member or funder.",
   "Step 4: complete records, no qualifying funder link; all members with qualifying links stayed out of discussion and decision, and none led the panel.",
   "Step 5 (least concern): complete records show no qualifying link.",
-  "No step: the panel or facts needed to assign a step are not established.",
+  "No step: no panel member could be identified.",
   "Link found, not placed: a link is recorded but the missing facts prevent assigning a step.",
   "No related link found: the records checked show no qualifying link; incomplete records cannot establish step 5.",
 ];

@@ -72,7 +72,7 @@ export function firstCheckAssumptions(v:ReaderView):Line[] {
 import { SCALE, DIRECT_LINK_DEFINITION, INDIRECT_LINK_DEFINITION, ownershipRuleCopy, REPORTING_YEARS } from "./reader-copy.js";
 export const FIRST_SCALE = [
   ...SCALE.map((text,i)=>({key:"step-"+(i+1),text:"Step "+(i+1)+": "+text})),
-  {key:"No step",text:"No step: the panel or the facts needed to assign a step are not established."},
+  {key:"No step",text:"No step: no panel member could be identified."},
   {key:"Link found, not placed",text:"Link found, not placed: a link is recorded but the missing facts prevent assigning a step."},
   {key:"No related link found",text:"No related link found: no direct or indirect link was found in the records checked, but incomplete records cannot establish step 5."},
 ];
