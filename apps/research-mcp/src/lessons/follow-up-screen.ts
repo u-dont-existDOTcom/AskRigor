@@ -63,6 +63,8 @@ const vocabulary = new Set(`
 `.trim().split(/\s+/u));
 
 function safeSentence(text: string, field: "lesson" | "example" | "skip"): boolean {
+  // The private-text screen is a second line behind the grammar and the word list.
+  // The regression test pins this independent check by substituting only its verdict.
   if (screenPrivateText(text) || !/^[A-Z][a-z]*(?:,? [a-z]+)+\.$/u.test(text)) return false;
   const words = text.slice(0, -1).split(/,? /u);
   if (field === "lesson" && !checks.has(words[0]!)) return false;
