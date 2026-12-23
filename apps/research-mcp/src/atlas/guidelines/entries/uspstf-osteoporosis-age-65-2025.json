@@ -401,6 +401,46 @@
       "quote": "Wiehe, Sarah E, MD",
       "depth": "extract",
       "access": "indexed extract"
+    },
+    "jama-full": {
+      "url": "https://jamanetwork.com/journals/jama/fullarticle/2829238",
+      "page": "JAMA full article route; disclosure section reached through the public article reader",
+      "date": "2026-12-23",
+      "quote": "No other disclosures were reported.",
+      "depth": "extract",
+      "access": "opened"
+    },
+    "jama-doi": {
+      "url": "https://doi.org/10.1001/jama.2024.27154",
+      "page": "DOI route redirected to public JAMA article text",
+      "date": "2026-12-23",
+      "quote": "JAMA. 2025;333;(6):498-508. doi:10.1001/jama.2024.27154",
+      "depth": "extract",
+      "access": "opened"
+    },
+    "jama-cdn": {
+      "url": "https://cdn.jamanetwork.com/article-minimal/2829238",
+      "page": "JAMA public minimal article text, disclosure paragraph",
+      "date": "2026-12-23",
+      "quote": "Authors followed the policy regarding conflicts of interest",
+      "depth": "extract",
+      "access": "opened"
+    },
+    "jama-abstract": {
+      "url": "https://jamanetwork.com/journals/jama/article-abstract/2829238",
+      "page": "JAMA abstract route redirected to full article",
+      "date": "2026-12-23",
+      "quote": "Screening for Osteoporosis to Prevent Fractures",
+      "depth": "extract",
+      "access": "opened"
+    },
+    "jama-pubmed": {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39808425/",
+      "page": "PubMed article index",
+      "date": "2026-12-23",
+      "quote": "Screening for Osteoporosis to Prevent Fractures: US Preventive Services Task Force Recommendation Statement",
+      "depth": "abstract",
+      "access": "official index"
     }
   },
   "checks": {
@@ -1153,7 +1193,7 @@
   "studies": [],
   "gaps": [
     "AskRigor checked US records of general payments, research payments and ownership for 13 clinicians named across these two Task Force statements, for 2020–2025. It found no matches among research recipients, the five investigator fields or ownership records. The individual entries show selected general payments. The years checked span publication. Some form dates and identities remain uncertain. The check cannot rule out earlier payments or payments missing from the records.",
-    "AskRigor could not open the JAMA article to look for each person’s journal form. The Task Force-hosted statement and review PDFs were reached. The current disclosure webpage reports a later meeting. An earlier topic-specific ballot or recusal list was not recovered."
+    "AskRigor did not obtain the members’ individual journal forms. The earlier check did not open the JAMA article; the error or access barrier was not logged. On 23 December the article, DOI, abstract, minimal-page and PubMed routes returned public article text or index material; the article reports a summary and links to the Task Force disclosure policy, not the individual forms in the text reached. AskRigor still did not obtain individual forms, match every member against the people who ran or funded the studies, or recover an earlier topic-specific ballot or recusal list. The Task Force-hosted statement and review PDFs were also reached. The current disclosure webpage reports a later meeting."
   ],
   "checked": "2026-12-23",
   "recheckBy": "2027-03-12",
@@ -1178,6 +1218,10 @@
     {
       "date": "2026-12-23",
       "text": "Matched the stored search's 13 identifiers across the two Task Force statements to public NPI listings and the 18-member osteoporosis roster; checked CMS coverage rules and the two other professional roles. No new payment-register query was run."
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Retried JAMA direct full and abstract article routes, DOI redirect, public minimal article and PubMed. Reached the article disclosure summary, not the separate member forms. Earlier access failure's technical cause was not preserved. No additional payment or participation finding."
     }
   ],
   "recordGaps": [
@@ -1200,7 +1244,7 @@
     },
     {
       "group": "askrigor",
-      "text": "AskRigor could not open the JAMA article to look for individual journal forms; it reached the Task Force-hosted statement and review. It did not match every member against the people who ran or funded the studies, and did not recover an earlier topic-specific ballot or recusal list.",
+      "text": "AskRigor did not obtain the members’ individual journal forms. The earlier check did not open the JAMA article; the error or access barrier was not logged. On 23 December the article, DOI, abstract, minimal-page and PubMed routes returned public article text or index material; the article reports a summary and links to the Task Force disclosure policy, not the individual forms in the text reached. AskRigor still did not obtain individual forms, match every member against the people who ran or funded the studies, or recover an earlier topic-specific ballot or recusal list.",
       "refs": [
         "roster-nicholson",
         "vote",
@@ -1212,7 +1256,13 @@
         "cms-research",
         "fund",
         "approval",
-        "search"
+        "search",
+        "jama-full",
+        "jama-doi",
+        "jama-cdn",
+        "jama-abstract",
+        "jama-pubmed",
+        "public-disclosures"
       ],
       "checks": [
         "first",

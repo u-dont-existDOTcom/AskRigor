@@ -243,7 +243,7 @@ export function memberView(e: GuidelineEntry, p: Member, step = derive(e, e.chec
   const unknown = p.chair ? unknownDirectTies(p) : [];
   const unresolved = unknown.length && step > 1
     ? [line(`${unknownFacts(unknown, true).replace(/^./u, c => c.toUpperCase())}; AskRigor has not counted an unconfirmed link as direct when setting the step.`, unknown.flatMap(t => t.refs))] : [];
-  return { summary: [`${name} — ${p.role}`, disclosure.text, paymentCount].filter(Boolean).join(" · "), lines: [line(participation(e, p), participationRefs(e, p)), line(p.recusal, p.refs), disclosure, ...(p.notes ?? []).map(n => line(n.text, n.refs)),
+  return { summary: [`${name} — ${p.role}`, disclosure.text, paymentCount].filter(Boolean).join(" · "), lines: [line(participation(e, p), participationRefs(e, p)), line(p.recusal, p.refs), disclosure, ...(p.registerSearch ? [line("CMS Open Payments search: "+p.registerSearch.status+".",p.registerSearch.refs)] : []), ...(p.notes ?? []).map(n => line(n.text, n.refs)),
     ...(p.memberMatches ?? []).map(n => line("Identity match: " + n.text, n.refs)),
     ...(register.length ? [line("The yearly totals include payments for any product. Some may fall outside the reporting period.")] : []),
     ...register, ...unresolved, ...p.ties.flatMap(t => tieLines(e, p, t))] };

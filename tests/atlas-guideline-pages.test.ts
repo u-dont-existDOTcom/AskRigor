@@ -1835,3 +1835,10 @@ it("reconstructs osteoporosis register scope from stored identifiers, not paymen
   for(const p of e.people.filter(p=>p.registerSearch?.status==="searched")) expect(e.sources["cms-research"]!.url).toContain(p.registerSearch!.npi);
   expect(readerChecked(e).some(l=>l.text.includes("searched for 11 of 18"))).toBe(true);
 });
+
+it("distinguishes the retried journal article from individual forms still not obtained",()=>{
+  const e=readGuidelines().find(e=>e.slug.startsWith("uspstf-osteoporosis"))!;
+  for(const id of ["jama-full","jama-doi","jama-cdn","jama-abstract","jama-pubmed"]) expect(e.sources[id]!.access).not.toBe("not reached");
+  expect(e.people.every(p=>p.declarationRead!=="yes")).toBe(true);
+  expect(readerGaps(e).find(g=>g.group==="askrigor")!.lines.some(l=>l.text.includes("error or access barrier was not logged"))).toBe(true);
+});
