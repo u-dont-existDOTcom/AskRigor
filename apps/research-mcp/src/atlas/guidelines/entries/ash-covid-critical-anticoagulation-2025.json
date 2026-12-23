@@ -5902,7 +5902,7 @@
         },
         {
           "kind": "employer",
-          "readerPayers": {"names": ["AstraZeneca Pharmaceuticals LP $13,297.13"], "moreUnnamed": false},
+          "readerPayers": {"names": ["AstraZeneca Pharmaceuticals LP"], "moreUnnamed": false},
           "payer": "AstraZeneca Pharmaceuticals LP $13,297.13",
           "purpose": "The member reported a prostate cancer trial at the VA comparing abiraterone/olaparib with abiraterone/placebo in first-line metastatic castration-resistant prostate cancer. Funding went to the VA for a research coordinator. The member reported being site principal investigator, with accrual closed and transfer of the role to a colleague effective 1 June 2020.",
           "dates": "Last payment 12/31/19",
@@ -5933,7 +5933,7 @@
         },
         {
           "kind": "employer",
-          "readerPayers": {"names": ["Astellas Pharma Global $16,150.00"], "moreUnnamed": false},
+          "readerPayers": {"names": ["Astellas Pharma Global"], "moreUnnamed": false},
           "payer": "Astellas Pharma Global $16,150.00",
           "purpose": "The member reported an observational prostate cancer study at the VA, with funding to the VA for a research coordinator. The member reported being site principal investigator, with accrual closed and transfer of the role to a colleague effective 1 June 2020.",
           "dates": "Last payment 7/14/19",

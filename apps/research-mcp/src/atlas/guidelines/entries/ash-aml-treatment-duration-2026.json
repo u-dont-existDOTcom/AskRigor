@@ -8070,7 +8070,7 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Clinical Care Options – myelofibrosis therapy"], "moreUnnamed": false},
+          "readerPayers": {"names": ["Clinical Care Options"], "moreUnnamed": false},
           "payer": "Clinical Care Options – myelofibrosis therapy",
           "purpose": "Honorarium for MF CME activity",
           "dates": "10/31/2023",
