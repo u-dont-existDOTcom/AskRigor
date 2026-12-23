@@ -66,7 +66,9 @@ export function sourceScreen(before: Prerequisite, resume?: { glossary: boolean 
     "AskRigor may send asked, plainAnswer and framing" + (allowGlossary ? " plus an optional glossary" : "") +
     " to Anthropic for one plan with up to two web searches. " +
     "Set later_inputs.source_words_checked=true only after checking every field for sharing. Exclude source passages " +
-    "and wording, links, source identifiers, private names and identifiers, credentials and the reading map. " +
+    "and wording, source identifiers, private names and identifiers, credentials and the reading map. " +
+    "Keep the person’s own HTTP(S) links in asked: AskRigor replaces them with a fixed placeholder before planning. " +
+    "Exclude links from plainAnswer, framing and the glossary. " +
     "A term in the person's own question can stay. " + glossary +
     "If you cannot safely separate the allowed words, omit source_words_checked and the glossary to plan locally. " +
     "For later corrections use the latest receipt and same outcome. Follow the new result and skip the fallback " +
@@ -78,6 +80,12 @@ export function sourceScreen(before: Prerequisite, resume?: { glossary: boolean 
     "later_inputs.source_first beside researchMenu as " +
     (supplied ? '"inaccessible_disclosed" for an access gap or ' : "") +
     '"ambiguity_disclosed" for conditional readings. The following screen and menu apply only in this case.';
+}
+
+// Only a transport copy of the person's text is changed; registration and permission use the original.
+export function redactPersonLinks(text: string | undefined): string | undefined {
+  return text?.replace(/https?:\/\/[^\s<>"']+/giu,
+    link => URL.canParse(link) ? "[supplied link]" : link);
 }
 
 export function prerequisite(declared: SourceFirst | undefined, asked: string | undefined, target: string,

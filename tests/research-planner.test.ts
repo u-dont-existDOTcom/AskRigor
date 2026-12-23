@@ -3980,13 +3980,26 @@ describe("ARL-0137: inspect a supplied source before picking a meaning", () => {
       expect(memory.seen).toHaveLength(1);
     });
 
-    it("keeps a link in any continuation field out of planning and preserves the local route", async () => {
+    it("plans once when the person's first message contains a pasted link, without sharing its URL", async () => {
+      const memory = transitPlanner();
+      const { call } = await tool(memory.planner);
+      const link = "https://example.org/invented-source";
+      const linked = asked + " " + link;
+      const original = read(await call({ ...start(), later_inputs: { ...start().later_inputs, asked: linked } }));
+      const request = resume(original.receipt);
+      const result = await call({ ...request, later_inputs: { ...request.later_inputs, asked: linked } });
+      expect(result.structuredContent, words(result)).toHaveProperty("research_plan");
+      expect(memory.seen).toHaveLength(1);
+      expect(memory.seen[0]!.source.asked).toEqual(asked + " [supplied link]");
+      expect(JSON.stringify(memory.seen)).not.toContain(link);
+    });
+
+    it("keeps a link in other continuation fields out of planning and preserves the local route", async () => {
       const memory = transitPlanner();
       const { call } = await tool(memory.planner);
       const link = "https://example.org/source-only";
       const linked = "The timetable is at " + link + ".";
       for (const [field, answer, later] of [
-        ["question", revised, { asked: [asked, link] }],
         ["target", { ...revised, researchTarget: link }, {}],
         ["answer", { ...revised, text: revised.text + " " + linked }, {}],
         ["claims", { ...revised, text: linked, claims: [linked] }, {}],
@@ -3999,6 +4012,7 @@ describe("ARL-0137: inspect a supplied source before picking a meaning", () => {
         const fallback = await call({ ...request, plainAnswer: answer, later_inputs: { ...request.later_inputs, ...later } });
         expect(memory.seen, field).toEqual([]);
         const menu = localMenu(fallback);
+        expect(words(fallback), field).toContain("failed the sharing or size check");
         expect(menu.later_inputs.researchMenu.research_target, field).toBe(answer.researchTarget);
       }
     });

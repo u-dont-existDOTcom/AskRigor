@@ -2,7 +2,7 @@ import { beginSourceQuestion, forgetSourceQuestions, hasSourceQuestion, isCurren
   type SourceRevision } from "./source-continuation.js";
 import { PASSAGE_ATTRIBUTION } from "./source-attribution.js";
 import { prerequisite, SOURCE_FIRST_REGISTER, SOURCE_FIRST_RESULT, SOURCE_FIRST_START, SOURCE_FIRST_RETRY, SOURCE_FALLBACK, sourceStepMissing,
-  type Prerequisite, type SourceFirst } from "./source-first.js";
+  redactPersonLinks, type Prerequisite, type SourceFirst } from "./source-first.js";
 import { noteToolSignInRefusal } from "./research-error-log-attempts.js";
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import {
@@ -2272,12 +2272,19 @@ async function registerPlainAnswer(
     source.glossary.length + (personWords?.length ?? 0) <= ASKED_LIMIT ? source.glossary : undefined;
   let revision: SourceRevision | undefined;
   let dispatch: { revision: SourceRevision; glossary?: string } | undefined;
+  let localSourceReason: string | undefined;
   if (source?.prior) {
     const data = { sourceContinuation: { key: source.prior.handle, glossary }, asked: personWords,
       latestMessage: planning?.latest, researchTarget: plainAnswer.researchTarget,
       quickAnswer: plainAnswer.text, claims: plainAnswer.claims, framing };
+    const transport = { ...data, asked: redactPersonLinks(data.asked), latestMessage: redactPersonLinks(data.latestMessage) };
     const safe = source.checked && planning !== undefined && personWords !== undefined &&
-      continuationInput.safeParse(data).success;
+      continuationInput.safeParse(transport).success;
+    localSourceReason = !source.checked ? "The sharing check was not confirmed."
+      : planning === undefined ? "The planning call is unavailable."
+      : personWords === undefined ? "The person's question is missing."
+      : !safe ? "One or more planning fields failed the sharing or size check."
+      : "This source question has no remaining planner call.";
     // Check after account and preference reads. An earlier grant cannot recover an expired slot.
     if (source.repeatedGrant && !hasSourceQuestion(source.prior.handle)) fullResearch = false;
     const next = reviseSourceQuestion(account.accountKey, source.prior,
@@ -2285,8 +2292,10 @@ async function registerPlainAnswer(
       [data, before, outcome, privacy?.minimal === true, accounting, sameDepth, planning?.indirect, planning?.firstLook, planning?.anyField, fullResearch, source.grant]);
     if (!next) return staleSource();
     revision = next;
-    if (next.canPlan) dispatch = { revision, glossary };
-    else planning = undefined;
+    if (next.canPlan && planning !== undefined) {
+      dispatch = { revision, glossary };
+      planning = { ...planning, asked: transport.asked, latest: transport.latestMessage };
+    } else planning = undefined;
   } else if (source) {
     revision = beginSourceQuestion(account.accountKey);
   }
@@ -2457,7 +2466,9 @@ async function registerPlainAnswer(
   const coreStatus = status === undefined ? {} : { hrp_core_status: status };
   if (outline && outcome) outline.source_first = outcome;
   else if (outline && before && resume) outline.source_first = SOURCE_FALLBACK[before];
-  const fallback = outcome ? "Use the local menu. Do not call the planner again. For corrections repeat register_plain_answer " +
+  const fallback = outcome ? "Use the local menu. " +
+    (notUsed ?? localSourceReason ?? "No plan was returned.") +
+    " Do not call the planner again. For corrections repeat register_plain_answer " +
     "with the latest source_first_receipt and the same source_first outcome. Recheck permission. " +
     afterSourceFallback(accounting, plain) : undefined;
   const fillMenu = (resume ? "Only for an unresolved meaning or an access gap, fill" : "Fill") +
