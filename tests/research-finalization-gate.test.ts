@@ -4627,10 +4627,10 @@ describe("funding declarations at the final check", () => {
   });
 
   it.each([
-    [["lesser_tie"], "found", "The search found a study reported as independent, but it is not among those cited.", false],
+    [["lesser_tie"], "found", "The search found a study reported as independent, but none of the cited studies was declared independent.", false],
     [["funder_stake_unclear"], "not_searched", "No search for an independent study was done.", false],
     [["interested_party", "funder_stake_unclear"], "none_found", "The search found no study shown to be independent.", true],
-    [["interested_party", "paper_doesnt_say"], "found", "The search found a study reported as independent, but it is not among those cited.", true],
+    [["interested_party", "paper_doesnt_say"], "found", "The search found a study reported as independent, but none of the cited studies was declared independent.", true],
     [["interested_party", "not_checked"], "not_searched", "No search for an independent study was done.", true],
     [["paper_doesnt_say", "not_checked"], "none_found", "The search found no study shown to be independent.", false],
   ] as const)("reports the cited support and declared search for %j with %s", (statuses, search, wording, hasLead) => {
@@ -4713,8 +4713,20 @@ describe("funding declarations at the final check", () => {
     const checked = fundingPanel(["interested_party"], { independent_search: "found" });
     const report = checked.limits.find((limit) => limit.includes(noIndependent));
     expect(report).toContain("All the cited studies were by parties who gain from the result.");
-    expect(report).toContain("The search found a study reported as independent, but it is not among those cited.");
+    expect(report).toContain("The search found a study reported as independent, but none of the cited studies was declared independent.");
     expect(report).not.toContain("Only studies by parties");
+  });
+
+  it("does not say that the independently reported study is absent from the citations when it was read as an abstract", () => {
+    const checked = finalizeResearchRaw({ ...request,
+      receipts: [receipt, sign("pubmed_record", { doi: second })],
+      key_sources: [{ ...request.key_sources[0]!, funding: "interested_party" },
+        { id: second, status: "lead_only", read_depth: "abstract_only", funding: "not_checked" }],
+      later_inputs: { funding_recommendations: [{ ...conclusion, sources: [source, second], independent_search: "found" }] },
+    }, options);
+    expect(checked.status).toBe("ready_with_limits");
+    expect(checked.limits.join(" ")).toContain("The search found a study reported as independent, but none of the cited studies was declared independent.");
+    expect(checked.limits.join(" ")).not.toContain("not among those cited");
   });
 
   it("omits the independence assessment when a cited study has no known stake or is declared against interest", () => {
