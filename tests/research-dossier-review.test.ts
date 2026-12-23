@@ -538,7 +538,7 @@ describe("rechecking a verified false positive", () => {
     expect(stamp.prior_privacy_refusals).toEqual([{ rule: "direct_identifier", path: "open_trails[0]" }]);
     expect(JSON.stringify(stamp)).not.toContain("contact@example.org");
   });
-  it("separates registrations for the same target and keeps only a known reader path", async () => {
+  it("carries refusals across fresh registrations for the same target and keeps only a known reader path", async () => {
     const store = new InMemoryResearchDossierStore();
     const run = (id: string) => [...BASE_RECEIPTS, receipt("plain_answer", {
       target: TARGET_DIGEST, acct: plainAnswerAccountBinding(SECRET, ACCOUNT), claims: [id],
@@ -548,8 +548,8 @@ describe("rechecking a verified false positive", () => {
     await saveResearchDossier(store, request({ receipts: run("two") }));
     await saveResearchDossier(store, request({ receipts: run("one") }, edited((d) => { d.question += " Updated?"; })));
     const stamps = store.snapshot().map(({ versionId }) => store.versionPayload(versionId)!.stamp as any);
-    expect(stamps[0].prior_privacy_refusals).toBeUndefined();
-    expect(stamps[1].prior_privacy_refusals).toEqual([{ rule: "privacy_reading_names_a_person", path: "research_dossier" }]);
+    const marks = [{ rule: "privacy_reading_names_a_person", path: "research_dossier" }];
+    expect(stamps.map(stamp => stamp.prior_privacy_refusals)).toEqual([marks, marks]);
     expect(JSON.stringify(stamps)).not.toContain("untrusted words");
   });
   it.each([
@@ -610,7 +610,7 @@ describe("rechecking a verified false positive", () => {
       { rule: "direct_identifier", path: "open_trails[1]" },
       { rule: "youtube_reference", path: "open_trails[0]" },
     ];
-    const history = { accountKey: ACCOUNT, threadKey: "b".repeat(64), runKeys: ["c".repeat(64)], at: new Date(0) };
+    const history = { accountKey: ACCOUNT, threadKey: "b".repeat(64), runKey: "c".repeat(64), at: new Date(0) };
     expect(await store.privacyHistory({ ...history, marks: [...marks].reverse() })).toEqual(marks);
     expect(await store.privacyHistory({ ...history, marks: [], at: new Date(86_399_999) })).toEqual(marks);
     expect(await store.privacyHistory({ ...history, marks: [], at: new Date(86_400_000) })).toEqual([]);

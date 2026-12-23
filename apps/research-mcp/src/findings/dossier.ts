@@ -12,7 +12,7 @@ import { z } from "zod";
 import { atlasSourceDigest, checkedAtlasSources, type AtlasReuse } from "../atlas/reuse.js";
 import { sourceIdentifierOf } from "../atlas/page-data.js";
 import { forumThreadDigest, publishedThreadOf } from "../forum-thread-links.js";
-import { discoveryQueryDigest, plainAnswerAccountBinding, verifyResearchReceipt } from "../research-receipts.js";
+import { discoveryQueryDigest, verifyResearchReceipt } from "../research-receipts.js";
 import { FINDING_CERTAINTIES, heldFindingsFromReceipt, holdsYouTubeReference } from "./card.js";
 import type { ResearchDossierDisposition } from "./dossier-disposition.js";
 import { DOSSIER_PRIVACY_PROBLEMS, dossierHasYouTubeReference, dossierPrivacyRule, type DossierPrivacyRule } from "./dossier-privacy.js";
@@ -1067,12 +1067,8 @@ export async function saveResearchDossier(
     return { disposition: { status: "insufficient", reason: "final_check_not_passed" } };
   }
   const threadKey = findingsThreadKey(request.secret, account.accountKey, target);
-  const binding = plainAnswerAccountBinding(request.secret, account.accountKey);
-  const registrations = new Set<string>();
   const receipts = request.receipts.flatMap((token) => {
     const verified = verifyResearchReceipt(token, { secret: request.secret!, now });
-    if (verified.ok && verified.kind === "plain_answer" && verified.claims.acct === binding &&
-      verified.claims.target === target) registrations.add(token);
     return verified.ok ? [{ kind: verified.kind, claims: verified.claims }] : [];
   });
   const atlasSources = checkedAtlasSources(receipts, target, request.atlasReuse);
@@ -1085,20 +1081,12 @@ export async function saveResearchDossier(
     ...(privacyReading === undefined ? {} : { privacyReading }),
     ...(request.cardFindings === undefined ? {} : { cardFindings: request.cardFindings }),
   });
-  // A refusal without a registration applies to every run on the thread. A save without
-  // one cannot distinguish runs, so it reads all refusals. Otherwise require a shared
-  // signed registration. Index all applicable keys atomically with the same 24-hour expiry.
-  const runKey = (tokens: string[] | null) => createHmac("sha256", request.secret!)
-    .update(stableJson(["dossier-recheck-v1", threadKey, tokens])).digest("hex");
-  const registered = [...registrations].map(token => runKey([token]));
-  const unregistered = runKey([]);
-  const all = runKey(null);
-  const writeKeys = registered.length ? [all, ...registered] : [all, unregistered];
-  const readKeys = registered.length ? [unregistered, ...registered] : [all];
-  const history = (marks: DossierProblem[]) => {
-    const runKeys = marks.length ? writeKeys : readKeys;
-    return store.privacyHistory({ accountKey: account.accountKey, threadKey, runKeys, at: now(), marks });
-  };
+  // The thread already binds the account and target. Keep the same thread-wide key
+  // across fresh plain-answer registrations, omitted receipts and corrected answers.
+  const runKey = createHmac("sha256", request.secret)
+    .update(stableJson(["dossier-recheck-v1", threadKey, null])).digest("hex");
+  const history = (marks: DossierProblem[]) =>
+    store.privacyHistory({ accountKey: account.accountKey, threadKey, runKey, at: now(), marks });
   const accountRefused = (error: unknown) =>
     error instanceof Error && error.message === "RESEARCH_DOSSIER_ACCOUNT_REFUSED";
   const recordRefusal = async (marks: DossierProblem[], result: ResearchDossierSaveOutcome): Promise<ResearchDossierSaveOutcome> => {
