@@ -373,9 +373,12 @@ export function readerCheckReason(e: GuidelineEntry,v:ReaderView,i:number): Line
   const key=["first","second",...Object.keys(STATEMENTS)][i]!;
   const gaps=c.outcome===OUTCOME.unknown?checkGaps(e,key):[];
   const suffix=gaps.length?" "+gaps.map(g=>gapSummary(e,g)).join("; ")+".":"";
-  const base=suffix&&c.text.endsWith(suffix)?c.text.slice(0,-suffix.length):c.text;
+  const fullBase=suffix&&c.text.endsWith(suffix)?c.text.slice(0,-suffix.length):c.text;
+  const draftingNote="This result concerns its role in drafting, not a finding of commercial influence.";
+  const hasDraftingNote=key==="funding"&&fullBase.endsWith(draftingNote);
+  const base=hasDraftingNote?fullBase.slice(0,-draftingNote.length).trimEnd():fullBase;
   const rows=i===0&&c.outcome===OUTCOME.unknown?links(e).filter(({t})=>(t.kind==="personal"||t.kind==="ownership")&&tieLevel(t)==="unknown"):[];
-  return [...(rows.length?[line(rows.every(r=>effectivePeriod(r.t)==="unknown")?"The records list "+list(rows.map(r=>r.t.payer))+", but do not establish whether those links fall within the reporting years.":"The records list "+list(rows.map(r=>r.t.payer))+", but leave facts needed to classify those links missing.",rows.flatMap(r=>r.t.refs))]:[]),
+  return [...(hasDraftingNote?[line(draftingNote,c.refs)]:[]), ...(rows.length?[line(rows.every(r=>effectivePeriod(r.t)==="unknown")?"The records list "+list(rows.map(r=>r.t.payer))+", but do not establish whether those links fall within the reporting years.":"The records list "+list(rows.map(r=>r.t.payer))+", but leave facts needed to classify those links missing.",rows.flatMap(r=>r.t.refs))]:[]),
     line(base,c.refs),...gaps.map(g=>line(g.text.replace(/The maker\b/gu,e.issuer).replace(/the maker\b/gu,e.issuer),g.refs))];
 }
 export function readerChecks(v: ReaderView) {

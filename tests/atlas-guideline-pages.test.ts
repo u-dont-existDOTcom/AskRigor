@@ -2085,3 +2085,13 @@ it("reader distinguishes unrecorded links from a completed check and explains re
     }
   }
 });
+
+
+it("reader funding check states a drafting-role qualification before the adverse finding reason",()=>{
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked);
+    const index=v.checks.findIndex(c=>c.statement=== "It names the funder and shows that the funder did not shape the advice.");
+    if(index>=0&&v.checks[index]!.text.includes("not a finding of commercial influence"))
+      expect(readerCheckReason(e,v,index)[0]!.text).toContain("not a finding of commercial influence");
+  }
+});
