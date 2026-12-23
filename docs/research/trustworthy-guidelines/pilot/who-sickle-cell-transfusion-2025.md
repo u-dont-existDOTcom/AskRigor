@@ -24,7 +24,7 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
 <li><a href="#src-chair">PDF p. 59</a></li>
 <li><a href="#src-member-bey">PDF p. 66</a></li></ul></details></li>
-<li><strong>Not true</strong> — <em>No panel member had a role running or funding a study used as direct evidence for this recommendation.</em> One member led a blood transfusion study the panel used. AskRigor did not check every other investigator against the panel list.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><strong>Not true</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> One member led a blood transfusion study the panel used. AskRigor did not check every other investigator against the panel list.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
 <li><a href="#src-trial">PDF p. 35</a></li>
 <li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>

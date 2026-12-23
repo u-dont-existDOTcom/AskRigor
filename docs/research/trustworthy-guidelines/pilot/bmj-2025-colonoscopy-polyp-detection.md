@@ -22,7 +22,7 @@ For adults who have agreed to a colonoscopy \[a camera examination of the large 
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from what was published</strong> — <em>No panel member had a role running or funding a study used as direct evidence for this recommendation.</em> Both the model and the review list people who also wrote the article. AskRigor did not finish matching panel members against trial leaders.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Can&#39;t tell from what was published</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> Both the model and the review list people who also wrote the article. AskRigor did not finish matching panel members against trial leaders.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
 <li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li></ul></details></li>
 <li><strong>True</strong> — <em>The guideline says who the advice is for and which choices the panel compared.</em> It says which adults the advice covers and compares routine colonoscopy with and without computer help.<details class="guideline-sources"><summary>Sources (2)</summary><ul>

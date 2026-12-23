@@ -23,7 +23,7 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from what was published</strong> — <em>No panel member had a role running or funding a study used as direct evidence for this recommendation.</em> The form and the published study listing show that a member helped write the study. AskRigor could not verify that a panel member directed or ran the trial. It could not check every other study for links to the panel.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><strong>Can&#39;t tell from what was published</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> The form and the published study listing show that a member helped write the study. AskRigor could not verify that a panel member directed or ran the trial. It could not check every other study for links to the panel.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li></ul></details></li>

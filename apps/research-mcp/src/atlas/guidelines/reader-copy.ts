@@ -44,7 +44,7 @@ export const STATEMENTS: Record<keyof typeof CHECKS, string> = {
   currency: "It gives a plan for keeping the advice up to date.",
 };
 export const MONEY = "The panel was free of personal payments from health companies during the years members had to report.";
-export const STUDY = "No panel member had a role running or funding a study used as direct evidence for this recommendation.";
+export const STUDY = "The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.";
 
 // Each sentence is also the complete recommendation summary used on the list.
 const advice: Record<string, string> = {

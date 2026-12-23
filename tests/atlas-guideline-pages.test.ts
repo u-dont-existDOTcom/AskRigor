@@ -327,7 +327,7 @@ describe("the words and payment lists readers see", () => {
       }
       for (const page of [renderGuideline(entry, day, false), previews.get(entry.slug + ".md")!]) {
         expect(page).toContain(stepHeading(n));
-        expect(page).toContain("No panel member had a role running or funding a study used as direct evidence for this recommendation.");
+        expect(page).toContain("The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.");
         expect(page).not.toContain("0 people or funders.");
         expect(page).toContain("This count describes how the advice was made.");
         expect(page).toContain("A missing record does not show that no one was paid.");
@@ -547,6 +547,18 @@ describe("the words and payment lists readers see", () => {
       for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
         expect(page).not.toContain("AskRigor has not counted an unconfirmed link as direct when setting the step.");
       }
+    }
+  });
+
+  it.each(["ash-aml-treatment-duration-2026", "nice-falls-risk-prediction-2025",
+    "nice-pneumonia-early-discharge-2025", "who-sickle-cell-transfusion-2025"])("uses a positive study statement with the unchanged result for %s", slug => {
+    const entry = readGuidelines().find(e => e.slug === slug)!;
+    const statement = "The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.";
+    expect(derive(entry, day).ranStudy).toBe("Yes");
+    expect(guidelineView(entry, day).checks[1]).toMatchObject({ statement, outcome: "Not true" });
+    for (const page of [renderGuideline(entry, day, false), renderMarkdown(entry)]) {
+      expect(page).toContain(`<li><strong>Not true</strong> — <em>${escapeHtml(statement)}</em>`);
+      expect(page).not.toContain("Not true</strong> — <em>No panel member had a role");
     }
   });
 

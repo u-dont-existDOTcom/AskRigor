@@ -22,7 +22,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-105-1">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-1">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li></ul></details></li>
-<li><strong>Not true</strong> — <em>No panel member had a role running or funding a study used as direct evidence for this recommendation.</em> A record names someone who helped design one of the cohort studies used here. AskRigor did not check every investigator and funder against the panel list. AskRigor counts this role as a study link.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><strong>Not true</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> A record names someone who helped design one of the cohort studies used here. AskRigor did not check every investigator and funder against the panel list. AskRigor counts this role as a study link.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-chua-study">PDF p. 47</a></li>
 <li><a href="#src-chua-role">PDF p. 4</a></li>
 <li><a href="#src-chua-recuse">ASH participant declaration, PDF p. 168</a></li></ul></details></li>
