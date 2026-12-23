@@ -199,7 +199,7 @@ describe("checked-in review previews", () => {
       const markdown = renderMarkdown(entry);
       // The words AskRigor never uses are checked in AskRigor's own text. A source's quotation is the source's wording
       // ("Approved" in a declaration form), so the page is drawn once more with every quotation taken out.
-      const ownWords = { ...entry, sources: Object.fromEntries(Object.entries(entry.sources)
+      const ownWords = { ...entry, people: entry.people.map(p => ({ ...p, ties: p.ties.map(t => ({ ...t, declarationQuote: t.declarationQuote ? { ...t.declarationQuote, text: "." } : undefined })) })), sources: Object.fromEntries(Object.entries(entry.sources)
         .map(([id, source]) => [id, { ...source, quote: source.quote === null ? null : "." }])) };
       for (const [id, source] of Object.entries(entry.sources)) {
         if (source.quote === null) continue;
@@ -1565,4 +1565,28 @@ it("shows fixed explanations only with the records or results that use them, acr
   e.people[0]!.ties.push({...payment, kind:"practice"});
   expect(renderGuideline(e, day, false)).toContain(practice);
   expect(renderPreviews([e]).get("README.md")!).toContain(practice);
+});
+
+it("keeps member-form words verbatim and attributed, separate from editorial link descriptions", () => {
+  let quoted = 0;
+  for (const e of readGuidelines()) {
+    const pages = [renderGuideline(e, day, false), renderMarkdown(e)];
+    for (const p of e.people) for (const t of p.ties) {
+      if (!t.declarationQuote) continue;
+      quoted++;
+      const quote = t.declarationQuote;
+      expect(quote.refs.some(id => t.refs.includes(id) && e.sources[id]!.quote!.includes(quote.text)), p.name).toBe(true);
+      const declaration = "The member’s form says: “" + quote.text + "”";
+      expect(memberView(e,p).lines.some(l => l.text === declaration && quote.refs.every(id => l.refs.includes(id))), p.name).toBe(true);
+      for (const page of pages) {
+        expect(page, p.name).toContain(escapeHtml(declaration));
+        expect(page, p.name).toContain(escapeHtml("AskRigor’s note: " + t.purpose));
+      }
+    }
+  }
+  expect(quoted).toBe(12);
+  const e = readGuidelines().find(e => e.slug.startsWith("ash-aml-"))!;
+  const stale = structuredClone(e);
+  stale.people[7]!.ties[1]!.declarationQuote!.text += " Not in the source.";
+  expect(guidelineSchema.safeParse(stale).success).toBe(false);
 });

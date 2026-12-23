@@ -5578,7 +5578,7 @@
         {
           "kind": "employer",
           "payer": "AstraZeneca Pharmaceuticals LP $13,297.13",
-          "purpose": "Prostate cancer trial at the VA. Funds paid to the VA and cover the cost of the research coordinator. Abiraterone/Olaparib vs. Abiraterone/Placebo for first-line mCRPC. Role on the form: Site PI This study is closed to accrual. I am in the process of transferri ng PI to my colleague effective date 6/1/2020.",
+          "purpose": "The member reported a prostate cancer trial at the VA comparing abiraterone/olaparib with abiraterone/placebo in first-line metastatic castration-resistant prostate cancer. Funding went to the VA for a research coordinator. The member reported being site principal investigator, with accrual closed and transfer of the role to a colleague effective 1 June 2020.",
           "dates": "Last payment 12/31/19",
           "inField": "no",
           "inPeriod": "yes",
@@ -5597,12 +5597,18 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
+          },
+          "declarationQuote": {
+            "text": "AstraZeneca Pharmaceuticals LP $13,297.13 | Prostate cancer trial at the VA. Funds paid to the VA and cover the cost of the research coordinator. Abiraterone/Olaparib vs. Abiraterone/Placebo for first-line mCRPC | Site PI This study is closed to accrual. I am in the process of transferring PI to my colleague effective date 6/1/2020 | Last payment 12/31/19",
+            "refs": [
+              "form-21-233-1"
+            ]
           }
         },
         {
           "kind": "employer",
           "payer": "Astellas Pharma Global $16,150.00",
-          "purpose": "Prostate cancer trial at the VA. (Observational study). Funds paid to the VA and cover the cost of the research coordinator.. Role on the form: Site PI This study is closed to accrual. I am in the process of transferri ng PI to my colleague effective date 6/1/2020.",
+          "purpose": "The member reported an observational prostate cancer study at the VA, with funding to the VA for a research coordinator. The member reported being site principal investigator, with accrual closed and transfer of the role to a colleague effective 1 June 2020.",
           "dates": "Last payment 7/14/19",
           "inField": "no",
           "inPeriod": "yes",
@@ -5621,6 +5627,12 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
+          },
+          "declarationQuote": {
+            "text": "Astellas Pharma Global $16,150.00 | Prostate cancer trial at the VA. (Observational study). Funds paid to the VA and cover the cost of the research coordinator. | Site PI This study is closed to accrual. I am in the process of transferring PI to my colleague effective date 6/1/2020 | Last payment 7/14/19",
+            "refs": [
+              "form-21-234-0"
+            ]
           }
         },
         {
@@ -6443,7 +6455,7 @@
         {
           "kind": "employer",
           "payer": "Institutions organizing the presentations named in the row",
-          "purpose": "Dr. Siegal disclosed that she also gave educational presentations not relevant to the content of the ASH guidelines: 1.My Patient with AF had a Major Bleed on DOAC: What Now? Cardiology Update, McMaster University (Nov 7, 2020) 2.Emergency Reversal of DOAC Therapy: Current Evidence on Best Approaches Thrombosis and Hemostasis Society of North America (Oct 29, 2020) 3.Balancing and Managing: Clinical Pearls for DOAC Use, Northern Ontario Nurse Practitioner Virtual Event (March 5, 2021) 4.NOAC Related Bleeding: A Hematologist’s Perspective, Winter Webinar Series (Nov 25, 2020) 5.Treatment of Cancer Associated Thrombosis: Maximizing Benefit and Minimizing Harm (Feb 11, 2021) All presentations paid honorarium to her institution.",
+          "purpose": "The member reported five educational presentations on anticoagulation, bleeding and cancer-associated thrombosis between October 2020 and March 2021; the disclosure describes them as unrelated to this guideline and says all honoraria were paid to her institution. The presentation titles and dates are in the form quotation.",
           "dates": "October 2020 to March 2021",
           "inField": "unknown",
           "inPeriod": "yes",
@@ -6457,6 +6469,12 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
+          },
+          "declarationQuote": {
+            "text": "3/21/2021 | Dr. Siegal disclosed that she also gave educational presentations not relevant to the content of the ASH guidelines: 1.My Patient with AF had a Major Bleed on DOAC: What Now? Cardiology Update, McMaster University (Nov 7, 2020) 2.Emergency Reversal of DOAC Therapy: Current Evidence on Best Approaches Thrombosis and Hemostasis Society of North America (Oct 29, 2020) 3.Balancing and Managing: Clinical Pearls for DOAC Use, Northern Ontario Nurse Practitioner Virtual Event (March 5, 2021) 4.NOAC Related Bleeding: A Hematologist’s Perspective, Winter Webinar Series (Nov 25, 2020) 5.Treatment of Cancer Associated Thrombosis: Maximizing Benefit and Minimizing Harm (Feb 11, 2021) All presentations paid honorarium to her institution. | Disclosure only.",
+            "refs": [
+              "form-21-261-1"
+            ]
           }
         },
         {

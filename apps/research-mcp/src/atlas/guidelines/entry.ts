@@ -53,7 +53,9 @@ const interest = z.object({
   provenance, declarationTiming: declarationTiming.optional(),
   ownership: ownership.optional(), earlierStance: earlierStance.optional(),
   relatedResearchRole: z.boolean().optional(),
-  payer: text, purpose: text, countingNote: note.optional(), dates: text, inField: answer, inPeriod: answer, inThreeYears: answer,
+  payer: text, purpose: text,
+  // Verbatim form language is source-bound, separate from the editorial description.
+  declarationQuote: z.object({ text, refs: cited }).optional(), countingNote: note.optional(), dates: text, inField: answer, inPeriod: answer, inThreeYears: answer,
   // Each item is one listed payment. A record can name several, or give no amount or currency.
   payments: z.array(z.object({
     amount: z.string().regex(/^\d+(?:\.\d{1,2})?$/u).nullable(),
@@ -63,6 +65,7 @@ const interest = z.object({
   industryPayer: answer.optional(), afterDecision: z.boolean().optional(), checkedAgainst: text, refs: cited,
 }).superRefine((tie, ctx) => {
   const issue = (message: string) => ctx.addIssue({ code: "custom", message });
+  if (tie.declarationQuote && tie.provenance !== "guideline declaration") issue("A declaration quotation requires guideline declaration provenance");
   if (tie.declarationTiming && tie.provenance !== "guideline declaration") issue("Declaration timing requires guideline declaration provenance");
   if ((tie.kind === "ownership") !== !!tie.ownership) issue("Ownership details belong to an ownership link");
   if ((tie.kind === "earlier stance") !== !!tie.earlierStance) issue("Earlier stance direction and kind are required only for an earlier stance link");
@@ -157,6 +160,10 @@ export const guidelineSchema = z.object({
     }
     for (const tie of p.ties) {
       verify(tie.refs, true, true);
+      if (tie.declarationQuote) {
+        verify(tie.declarationQuote.refs, true, true);
+        if (!tie.declarationQuote.refs.some(id => tie.refs.includes(id) && entry.sources[id]?.quote?.includes(tie.declarationQuote!.text))) problem("Declaration quotation must be verbatim in a cited source");
+      }
       const linkRefs = [...tie.refs, ...(tie.countingNote?.refs ?? []), ...(tie.ownership?.publicRecord.refs ?? []), ...(tie.declarationTiming?.cleared?.refs ?? [])];
       if (entry.sources[tie.refs[0]!]?.memberRecord === "context") problem("A contextual source cannot be the member's link record");
       for (const id of linkRefs) {

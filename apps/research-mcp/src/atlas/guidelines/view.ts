@@ -108,7 +108,10 @@ function tieLines(e: GuidelineEntry, p: Member, t: Tie): Line[] {
   const source = t.checkedAgainst.replace(/^CMS Open Payments, /u, "CMS Open Payments (the US government register of payments from health companies), ");
   const lead = line(`${p.name} — ${t.kind === "employer" && !rows.length ? "workplace link" : kind}. Company, organisation or study: ${end(t.payer)}${rows.some(row => row.date) ? "" : date}`, refs);
   const lines = [lead];
-  if (form && quote) {
+  if (t.declarationQuote) {
+    lines.push(line(`The member’s form says: “${t.declarationQuote.text}”`, t.declarationQuote.refs));
+    lines.push(line("AskRigor’s note: " + end(t.purpose), t.refs));
+  } else if (form && quote) {
     lines.push(line(`The form says: “${quote}”`, [id]));
     // Keep editorial qualifications that aren't parts of this verbatim row.
     const purpose = t.purpose.split(" Role on the form:")[0]!.replace(/; amount .+$/u, "").replace(/\.$/u, "");

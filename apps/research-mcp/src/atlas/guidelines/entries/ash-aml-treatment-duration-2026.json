@@ -4439,7 +4439,7 @@
         {
           "kind": "employer",
           "payer": "Keros Therapeutics",
-          "purpose": "Multi-institutional trial of KER-050 for low risk MDS. We are opening the study shortly.. Role on the form: Site PI.",
+          "purpose": "The member reported a multi-institutional trial of KER-050 for low-risk myelodysplastic syndrome that was about to open, with the member as site principal investigator.",
           "dates": "Active.",
           "inField": "no",
           "inPeriod": "yes",
@@ -4452,12 +4452,18 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
+          },
+          "declarationQuote": {
+            "text": "Keros Therapeutics | Multi-institutional trial of KER-050 for low risk MDS. We are opening the study shortly. | Site PI | Active.",
+            "refs": [
+              "form-1-123-2"
+            ]
           }
         },
         {
           "kind": "other",
           "payer": "Radiology Partners",
-          "purpose": "Spouse: My spouse has a small equity interest. This is very unlikely to relate to AML guidelines and she does not work for the company, nor have any say in their operations.",
+          "purpose": "The member reported a small equity interest held by his spouse, said it was very unlikely to relate to the AML guideline, and said she neither worked for the company nor had a say in its operations.",
           "dates": "Ongoing. This is a private company.",
           "inField": "unknown",
           "inPeriod": "yes",
@@ -4470,6 +4476,12 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
+          },
+          "declarationQuote": {
+            "text": "Radiology Partners | My spouse has a small equity interest. This is very unlikely to relate to AML guidelines and she does not work for the company, nor have any say in their operations. | Ongoing. This is a private company.",
+            "refs": [
+              "form-1-122-1"
+            ]
           }
         },
         {
@@ -6305,7 +6317,7 @@
         {
           "kind": "other",
           "payer": "Ontada / McKesson / US Oncology",
-          "purpose": "Study lead for “Ontada which is a research arm of McKesson/US oncology which my practice is a part of”",
+          "purpose": "The member reported acting as study lead for Ontada, a research arm of McKesson/US Oncology of which his practice was part.",
           "dates": "Reported 4/25/24",
           "inField": "no",
           "inPeriod": "yes",
@@ -6318,6 +6330,12 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
+          },
+          "declarationQuote": {
+            "text": "Study lead for “Ontada which is a research arm of McKesson/US oncology which my practice is a part of” | 4/25/24 | Natalie Martin (ASH Staff) and Ryan Mattison (GOS Ex-Officio) | This is approved. The study is on Myelobfibrosis- momelotinib.",
+            "refs": [
+              "form-1-217-1"
+            ]
           }
         },
         {
@@ -7272,7 +7290,7 @@
         {
           "kind": "personal",
           "payer": "Binaytara Foundation",
-          "purpose": "Invited speaker for Binaytara Foundation’s Santa Fe Precision Oncology Symposium on October 21, 2023. This was a CME activity. I made my own slides and had full discretion on choosing the topic and contents of the presentation.",
+          "purpose": "The member reported being an invited speaker at the Binaytara Foundation’s Santa Fe Precision Oncology Symposium on 21 October 2023, a continuing medical education activity. He said he prepared his own slides and chose the topic and content.",
           "dates": "October 21, 2023",
           "inField": "unknown",
           "inPeriod": "yes",
@@ -7286,12 +7304,18 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
+          },
+          "declarationQuote": {
+            "text": "Binaytara Foundation | Invited speaker for Binaytara Foundation’s Santa Fe Precision Oncology Symposium on October 21, 2023. This was a CME activity. I made my own slides and had full discretion on choosing the topic and contents of the presentation. | October 21, 2023",
+            "refs": [
+              "form-1-222-1"
+            ]
           }
         },
         {
           "kind": "employer",
           "payer": "Genentech",
-          "purpose": "Investigator-Initiated Clinical Trial. This is a pilot study that I wrote under the mentorship of Dale Bixby as a fellow that will be opening shortly at the University of Michigan. The study is a single-arm clinical trial looking at FLAG- Ven in patients with newly diagnosed secondary AML. Genentech is providing venetoclax, but no direct funding for the study.. Role on the form: I wrote the protocol and helped with regulatory approval. I am a co- investigat or on the trial, but Dale Bixby is the PI..",
+          "purpose": "The member reported writing a pilot single-arm trial of FLAG-Ven for newly diagnosed secondary AML under Dale Bixby’s mentorship, due to open at the University of Michigan. Genentech supplied venetoclax but no direct study funding. He reported writing the protocol, helping with regulatory approval and serving as co-investigator; Dale Bixby was principal investigator.",
           "dates": "Ongoing",
           "inField": "yes",
           "inPeriod": "yes",
@@ -7304,12 +7328,18 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
+          },
+          "declarationQuote": {
+            "text": "Genentech | Investigator-Initiated Clinical Trial. This is a pilot study that I wrote under the mentorship of Dale Bixby as a fellow that will be opening shortly at the University of Michigan. The study is a single-arm clinical trial looking at FLAG- Ven in patients with newly diagnosed secondary AML. Genentech is providing venetoclax, but no direct funding for the study. | I wrote the protocol and helped with regulatory approval. I am a co- investigator on the trial, but Dale Bixby is the PI. | Ongoing",
+            "refs": [
+              "form-1-224-1"
+            ]
           }
         },
         {
           "kind": "employer",
           "payer": "Novartis",
-          "purpose": "Clinical trial open at our institution investigating 1L and 2L asciminib in CP-CML.. Role on the form: Site PI.",
+          "purpose": "The member reported a trial at his institution investigating first- and second-line asciminib in chronic-phase chronic myeloid leukemia, with the member as site principal investigator.",
           "dates": "Ongoing",
           "inField": "no",
           "inPeriod": "yes",
@@ -7322,6 +7352,12 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
+          },
+          "declarationQuote": {
+            "text": "Novartis | Clinical trial open at our institution investigating 1L and 2L asciminib in CP-CML. | Site PI | Ongoing",
+            "refs": [
+              "form-1-224-2"
+            ]
           }
         },
         {
@@ -9984,7 +10020,7 @@
         {
           "kind": "personal",
           "payer": "Servier Pharmaceuticals",
-          "purpose": "Paid an honoraria to give non-branded (my own slides and content) on asparaginase therapeutic drug monitoring at the Canadian Pharmacists Association Meeting",
+          "purpose": "The member reported an honorarium for a non-branded presentation on asparaginase therapeutic drug monitoring at the Canadian Pharmacists Association Meeting, using his own slides and content.",
           "dates": "4/14/23",
           "inField": "no",
           "inPeriod": "yes",
@@ -9997,6 +10033,12 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
+          },
+          "declarationQuote": {
+            "text": "Servier Pharmaceuticals | Paid an honoraria to give non-branded (my own slides and content) on asparaginase therapeutic drug monitoring at the Canadian Pharmacists Association Meeting | 4/14/23",
+            "refs": [
+              "form-1-340-1"
+            ]
           }
         },
         {
@@ -10469,7 +10511,7 @@
         {
           "kind": "personal",
           "payer": "Jazz Pharmaceuticals Canada",
-          "purpose": "Two separate in-person tours for presentations at different academic institutions. These tours were totally sponsored by the for- profit healthcare company. I received honoraria, travel support and meals. Nonetheless, the talks given during these tours were exactly the talks I have given at my own academic institution for the purpose of teaching. I did not mention or refer to any of the company products during these talks.",
+          "purpose": "The member reported two presentation tours at academic institutions sponsored by a for-profit health company, with honoraria, travel support and meals. He said the talks were the same as those he had given for teaching at his own institution and that he did not refer to the company’s products.",
           "dates": "11/22/2023",
           "inField": "yes",
           "inPeriod": "yes",
@@ -10483,12 +10525,18 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
+          },
+          "declarationQuote": {
+            "text": "Jazz Pharmaceuticals Canada | Two separate in-person tours for presentations at different academic institutions. These tours were totally sponsored by the for- profit healthcare company. I received honoraria, travel support and meals. Nonetheless, the talks given during these tours were exactly the talks I have given at my own academic institution for the purpose of teaching. I did not mention or refer to any of the company products during these talks. | 11/22/2023",
+            "refs": [
+              "form-1-390-2"
+            ]
           }
         },
         {
           "kind": "employer",
           "payer": "BlueNote",
-          "purpose": "Supportive care research project for patients with new diagnosis of acute myeloid leukemia by testing in a randomized trial benefit of a psychosocial support app. We participated as a collaborating institution. Coordinating institution, who was responsible for the funding, was Massachusetts General Hospital. The study was terminated few months after starting due to lack of funds. Role on the form: Collaborat ing center local PI..",
+          "purpose": "The member reported a randomized supportive-care study of a psychosocial support app for people newly diagnosed with AML. His institution collaborated, with Massachusetts General Hospital coordinating and responsible for funding. The member reported that the study ended a few months after starting for lack of funds; he was local principal investigator at the collaborating centre.",
           "dates": "04/06/20 22",
           "inField": "yes",
           "inPeriod": "yes",
@@ -10501,6 +10549,12 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
+          },
+          "declarationQuote": {
+            "text": "BlueNote | Supportive care research project for patients with new diagnosis of acute myeloid leukemia by testing in a randomized trial benefit of a psychosocial support app. We participated as a collaborating institution. Coordinating institution, who was responsible for the funding, was Massachusetts General Hospital. The study was terminated few months after starting due to lack of funds | Collaborat ing center local PI. | 04/06/20 22",
+            "refs": [
+              "form-1-392-1"
+            ]
           }
         },
         {
