@@ -14,7 +14,8 @@ export const RECORD_CITATION_GUIDANCE =
   "locator, passage, and claim. When read_forum_thread itself read a public page, give its url and exact " +
   "read_receipt (research_receipt from that call). Also send that receipt with finalize_research as usual if it " +
   "backs a key source. Use the source’s own identifier, edition or version, and an exact passage locator. " +
-  "Say what you read and what it supports. Include the passage that supports the claim.";
+  "Say what you read and what it supports. Include the passage that supports the claim. " +
+  "Copy one or more whole sentences exactly as the page has them. Use exactly the URL passed to read_forum_thread.";
 
 export async function checkRecordCitations(
   findings: ReadonlyArray<{ record_citations?: SubmittedRecordCitation[] | undefined }>,

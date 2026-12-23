@@ -5,6 +5,7 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  atlasRecordEvidenceLabel,
   InMemoryAtlasNewsStore,
   InMemoryResearchContributorAccessStore,
   RESEARCH_USE_NOTICE_VERSION,
@@ -404,6 +405,26 @@ describe("finalize_research looks an official notice's quotes up in the page its
     expect(reader.mock.calls.map(([url]) => url)).toEqual([record.url, record.url]);
   });
 
+  it.each(["Appendix C", "2027", "Appendix C."])(
+    "describes whole-sentence matching honestly when the preceding line is %s", async (heading) => {
+      const passage = "The invented archive records a reading room that opened on a spring Monday.";
+      const original = [heading, passage, filler(40)].join("\n");
+      const { call, reader } = await setUp(async (url) => page(original, { url }));
+      const result = await call("read_forum_thread", { url: NOTICE });
+      const record = { kind: "archival_record" as const, identifier: "Invented register",
+        edition_or_version: "First edition", locator: heading, claim: "A room opened in spring.",
+        url: NOTICE, read_receipt: result.research_receipt as string };
+      const [[whole, partial]] = await checkRecordCitations([{ record_citations: [
+        { ...record, passage }, { ...record, passage: passage.slice(0, 48) },
+      ] }], SECRET, new Date(), reader);
+      expect(whole!.evidence.passage).toBe(heading.endsWith(".") ? "found" : "not_found");
+      expect(partial!.evidence.passage).toBe("not_found");
+      if (!heading.endsWith(".")) {
+        expect(atlasRecordEvidenceLabel(whole!)).toContain("did not find a whole-sentence match");
+      }
+      expect(atlasRecordEvidenceLabel(partial!)).toContain("did not find a whole-sentence match");
+    });
+
   it("teaches and accepts the record fields in later_inputs without changing the answer checks", async () => {
     const { finalize, receipts, textOfLastCall } = await setUp(async (url) => page(NOTICE_TEXT, { url }));
     const given = await receipts();
@@ -453,6 +474,7 @@ describe("finalize_research looks an official notice's quotes up in the page its
     for (const field of ["kind", "identifier", "edition_or_version", "issuer", "locator", "passage", "claim", "url", "read_receipt"]) {
       expect(text).toContain(field);
     }
+    expect(text).toContain("Copy one or more whole sentences exactly as the page has them.");
     expect(text).toContain("Use the source’s own identifier, edition or version, and an exact passage locator. " +
       "Say what you read and what it supports. Include the passage that supports the claim.");
   });
