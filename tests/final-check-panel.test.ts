@@ -967,8 +967,12 @@ describe("evidence explorer switch and text fallback", () => {
       "finalize_research call, in this turn or a later one. If the client cannot verify the signed-in " +
       "account and conversation, keep the last verified state and report that continuity could not be verified. " +
       "Only for a verified match with no prior state, use this value: ";
-    const intermediate = lines.findIndex(line => line.startsWith(intermediateHint + "cs2~"));
-    if (intermediate >= 0) lines[intermediate] = reviewedIntermediateHint + lines[intermediate]!.slice(intermediateHint.length);
+    const round3Hint = reviewedIntermediateHint.replace("If this is the first check in this conversation, use this value: ",
+      "If no earlier final check in this conversation returned carry_forward, use this value: ");
+    for (const earlierHint of [intermediateHint, reviewedIntermediateHint]) {
+      const intermediate = lines.findIndex(line => line.startsWith(earlierHint + "cs2~"));
+      if (intermediate >= 0) lines[intermediate] = round3Hint + lines[intermediate]!.slice(earlierHint.length);
+    }
     const closing = lines.indexOf(CLOSING_QUESTIONS_GUIDANCE);
     if (closing >= 0 && lines[closing + 1] !== CHECK_FIT_GUIDANCE) lines.splice(closing + 1, 0, CHECK_FIT_GUIDANCE);
     const previousFirstPass = FIRST_PASS_GUIDANCE.replace(
@@ -986,7 +990,7 @@ describe("evidence explorer switch and text fallback", () => {
       "state returned in this chat, never from another. A client carrying state between requests must verify " +
       "the signed-in account and conversation match. If that provenance is uncertain, keep the last " +
       "verified state and report that continuity could not be verified. " +
-      "If this is the first check in this conversation, use this value: ";
+      "If no earlier final check in this conversation returned carry_forward, use this value: ";
     const missing = lines.findIndex(line => line.startsWith(oldHint + "cs2~"));
     if (missing >= 0) lines[missing] = updatedHint + lines[missing]!.slice(oldHint.length);
     return { ...result, content: [{ ...first, text: lines.join("\n") }, ...result.content.slice(1)] };
