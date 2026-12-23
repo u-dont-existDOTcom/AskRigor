@@ -418,6 +418,8 @@ describe("the features' words", () => {
     for (const amount of ["$1.25", "$3", "$4"]) expect(readings.limit).toContain(amount);
     expect(readings.whoPays).toContain("caller readings");
     expect(readings.whoPays).toContain("AskRigor's owner");
+    expect(readings.whoPays).toContain("published read-only check runs rule and receipt checks, not model readings");
+    expect(readings.whoPays).toContain("hidden legacy full check");
     expect(plan).toMatchObject({ on: true, name: "Caller-owned research plan" });
     expect(plan.whoPays).toContain("your plan");
     expect(plan.whoPays).not.toContain("caller readings");

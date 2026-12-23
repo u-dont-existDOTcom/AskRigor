@@ -477,7 +477,8 @@ export function atlasFeatureRows(account: AtlasResearchAccount, server: AtlasSer
       whoPays: callerOwned
         // switch: own-ai-planner
         ? "Your authenticated local CLI or app uses your subscription for caller readings. " +
-          "For Gemini's usual final readings where enabled, AskRigor's owner pays the API costs."
+          "Gemini's published read-only check runs rule and receipt checks, not model readings, so it has no model API cost. " +
+          "For the hidden legacy full check's server readings, if enabled, AskRigor's owner pays the API costs."
         : "AskRigor's owner, from their monthly Claude API credits.",
       limit: callerOwned
         // switch: own-ai-planner
