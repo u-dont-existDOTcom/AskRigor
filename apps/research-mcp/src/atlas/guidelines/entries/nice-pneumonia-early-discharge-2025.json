@@ -109,10 +109,10 @@
     },
     "head": {
       "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=22",
-      "page": "Jennifer Head, pp. 21–22, November 2022 declaration",
-      "quote": "No payments or benefits in kind received. Declare and participate Rationale: Declaration was kept under review however no conflicts arose during guideline development.",
+      "page": "Public register p. 22, continuation of Jennifer Head's row",
+      "quote": "for respiratory-related products or companies since the company was formed. No payments or benefits in kind received. Declare and participate. Rationale: Declaration was kept under review however no conflicts arose during guideline development.",
       "depth": "extract",
-      "date": "2026-12-12",
+      "date": "2026-12-23",
       "access": "opened"
     },
     "carole": {
@@ -357,10 +357,10 @@
     },
     "head-start": {
       "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=21",
-      "page": "Public register p. 21, Jennifer Head, row continued on p. 22",
-      "quote": "Jennifer Head Committee member Direct financial Owner of a consultancy business, specialising in the commercialisation and marketing of innovative medical devices. No work has been conducted 11/19 11/22 Specific",
+      "page": "Public register pp. 21–22, Jennifer Head, full row joined across the page break",
+      "quote": "Jennifer Head | Committee member | Direct financial | Owner of a consultancy business, specialising in the commercialisation and marketing of innovative medical devices. No work has been conducted for respiratory-related products or companies since the company was formed. No payments or benefits in kind received. | 11/19 | 11/22 | | Specific. Declare and participate. Rationale: Declaration was kept under review however no conflicts arose during guideline development.",
       "depth": "extract",
-      "date": "2026-12-12",
+      "date": "2026-12-23",
       "access": "opened"
     },
     "head-company": {
@@ -654,7 +654,7 @@
           "kind": "ownership",
           "provenance": "register",
           "payer": "Midnight Health (medical-device consultancy)",
-          "purpose": "NICE’s pneumonia register declares ownership of a consultancy involved in commercialisation and marketing of medical devices; no work, payments or benefits in kind were reported in that row.",
+          "purpose": "NICE’s pneumonia register declares ownership of a consultancy specialising in commercialisation and marketing of innovative medical devices. It reports no work for respiratory-related products or companies since formation, and no payments or benefits in kind.",
           "dates": "Interest arose November 2019; reviewed November 2022; separately declared December 2024.",
           "inField": "unknown",
           "inPeriod": "yes",
