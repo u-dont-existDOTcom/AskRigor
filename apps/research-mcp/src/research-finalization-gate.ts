@@ -4620,7 +4620,7 @@ export function finalizeResearch(
   }
   // Fixed sentences, or one holding a public Atlas number its schema checked: shown whole in bug reports.
   for (const caveat of atlasReuse.caveats) requireLimit(joinRules(caveat), caveat);
-  // Preserve the submitted draft for checked_answer; checks and the receipt keep their existing trimmed form.
+  // The check and receipt use this canonical trimmed draft. C displays those same bytes; legacy returns the submitted text.
   // Some reading boundaries predate requireLimit and were carried only as answer caveats.
   for (const caveat of [...caveats]) {
     if (caveat !== MOBILE_NOTICE && !limits.includes(caveat)) requireLimit(caveat);
@@ -5685,7 +5685,9 @@ export function finalizeResearch(
     },
     sources: { validated: validatedSources, lead_only: leadSources },
     answer_checked: draft !== undefined,
-    ...(passed && input.answer_draft !== undefined ? { checked_answer: input.answer_draft } : {}),
+    ...(passed && input.answer_draft !== undefined ? {
+      checked_answer: options.checkedDraftPanelAnswer === true && !fullResearchPending ? draft! : input.answer_draft
+    } : {}),
     ...(secondReading === undefined ? {} : { second_reading: secondReading }),
     findings_card: findingsCard,
     // Owner answer 310a: the caller made the AI readings, and what the call declared for the rule checks.

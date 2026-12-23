@@ -1,3 +1,8 @@
+import { createHash } from "node:crypto";
+import { z } from "zod";
+import { PANEL_ANSWER_GUIDANCE } from "./final-check-messages.js";
+import { verifyResearchReceipt } from "./research-receipts.js";
+import type { FinalizeResearchOutput } from "./research-finalization-gate.js";
 import { checkedDraftPanelAnswerModeFromEnv } from "./config.js";
 import { devFeatureEnabled } from "./research-trial.js";
 import { isChatGptCall } from "./tool-result.js";
@@ -29,4 +34,31 @@ export function checkedDraftPanelAnswerEnabled(options: {
   } catch {
     return false;
   }
+}
+
+
+// Runtime only; the published tool catalog is unchanged. No second copy of the answer.
+export const checkedDraftPanelPayloadSchema = z.object({
+  state: z.literal("checked"),
+  fingerprint: z.string().regex(/^[0-9a-f]{64}$/u),
+  checked_at: z.iso.datetime(),
+  guidance: z.string(),
+  disclosures: z.array(z.string()),
+}).strict();
+export type CheckedDraftPanelPayload = z.output<typeof checkedDraftPanelPayloadSchema>;
+
+/** The checked_answer itself must be exactly the bytes covered by the existing receipt. */
+export function checkedDraftPanelPayload(result: FinalizeResearchOutput, secret: string | undefined): CheckedDraftPanelPayload | undefined {
+  if (secret === undefined || (result.status !== "ready" && result.status !== "ready_with_limits") ||
+      result.full_research_next !== undefined || !result.checked_answer?.trim() || result.finalization_receipt === undefined) return;
+  const receipt = verifyResearchReceipt(result.finalization_receipt, { secret });
+  const hash = createHash("sha256").update(result.checked_answer, "utf8").digest("hex");
+  if (!receipt.ok || receipt.kind !== "finalization" || receipt.claims.answer !== hash) return;
+  return {
+    state: "checked", fingerprint: hash, checked_at: receipt.issued_at, guidance: PANEL_ANSWER_GUIDANCE,
+    disclosures: [...new Set([
+      ...result.caveats, result.reading_summary?.sentence, result.plain_answer_note,
+      result.saved_line, result.check_line, result.share_offer?.line,
+    ].filter((line): line is string => typeof line === "string" && line.trim() !== ""))],
+  };
 }

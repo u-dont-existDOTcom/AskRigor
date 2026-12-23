@@ -211,6 +211,23 @@ function renderFinalCheck(doc, structuredContent) {
     root.appendChild(details);
     return details;
   };
+  // C uses one result field for both the visible answer and exact copy. Never a parallel text field.
+  const panelAnswer = result.panel_answer;
+  const panelTrial = hasCheckedDraft && (result.status === "ready" || result.status === "ready_with_limits") &&
+    panelAnswer?.state === "checked" && typeof panelAnswer.fingerprint === "string" &&
+    /^[0-9a-f]{64}$/.test(panelAnswer.fingerprint);
+  if (panelTrial) {
+    const checkedText = result.checked_answer;
+    const answer = fold("Full checked answer");
+    answer.setAttribute("open", "");
+    appendText("pre", checkedText, answer);
+    const raw = fold("Copy exact checked draft");
+    appendText("pre", checkedText, raw);
+    if (Array.isArray(panelAnswer.disclosures)) {
+      const disclosures = fold("Check disclosures (separate from the checked text)");
+      for (const text of panelAnswer.disclosures) if (typeof text === "string") appendText("p", text, disclosures);
+    }
+  }
   const strings = (list) => Array.isArray(list) ? list.filter((entry) => typeof entry === "string") : [];
   const safety = strings(result.limits).filter((limit) => SAFETY_LIMIT_PREFIXES.some((prefix) => limit.startsWith(prefix))).length;
   if (safety > 0) {
@@ -366,7 +383,7 @@ function renderFinalCheck(doc, structuredContent) {
       appendText("p", "Checks that did not run: " + (notRun.length === 1 ? notRun[0]
         : notRun.slice(0, -1).join(", ") + " and " + notRun[notRun.length - 1]) + ".");
     }
-    if (hasCheckedDraft) {
+    if (hasCheckedDraft && !panelTrial) {
       const draft = fold("The draft AskRigor checked, word for word");
       appendText("p", "This is the exact draft AskRigor checked. The answer in the chat may differ.", draft);
       appendText("pre", result.checked_answer, draft);

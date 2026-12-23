@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { execFile } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -22,8 +23,9 @@ import {
   FINAL_CHECK_PANEL_URI, FINAL_CHECK_PANEL_RENDER_SOURCE, FINAL_CHECK_PANEL_BOOTSTRAP_SOURCE,
   finalCheckPanelHtml, finalCheckPanelWidgetDomain, inlineFinalCheckAppBundle,
 } from "../apps/research-mcp/src/final-check-panel.js";
+import { checkedDraftPanelPayload } from "../apps/research-mcp/src/checked-draft-panel-answer.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
-import { registerTools, type McpSurface } from "../apps/research-mcp/src/register-tools.js";
+import { registerTools, type McpSurface, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
 import {
   COMMUNITY_SKIP_LIMIT, backingRequestsOf, communitySkipCaveat, comparisonSentenceRequestsOf,
   finalizeResearch as finalizeResearchUnwrapped, meaningJudgeSourceOf, newsPubmedFallbackRequestOf, newsRequestsOf,
@@ -1064,7 +1066,7 @@ describe("evidence explorer switch and text fallback", () => {
   const withMainWordings = (wire: string) => W55_WORDINGS.reduce((out, [draft, main]) =>
     [2, 1].reduce((text, times) => text.replaceAll(escaped(draft, times), escaped(main, times)), out), wire);
 
-  async function connector(surface: McpSurface, secret = SECRET, register = registerTools) {
+  async function connector(surface: McpSurface, secret = SECRET, register = registerTools, trial?: Partial<RegisterToolsOptions>) {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
     const judge = vi.fn(async (_bundle: MeaningJudgeBundle) => ({
@@ -1092,13 +1094,51 @@ describe("evidence explorer switch and text fallback", () => {
       secondReader: { enabled: false, readAnswer: vi.fn() },
       researchReviewer: { enabled: false, review: vi.fn() },
       meaningJudge: { enabled: true, judge }, sourceLineTexts: { fullText, abstract }, runningVersions: replayVersions,
+      ...trial,
     });
-    const finish = (input: unknown, subject?: string) => handlers.get("finalize_research")!(input, {
+    const finish = (input: unknown, subject?: string, chatgpt = false) => handlers.get("finalize_research")!(input, {
+      ...(chatgpt ? { _meta: { "openai/test": true } } : {}),
       ...(subject === undefined ? {} : { authInfo: { token: "test", clientId: "test", scopes: ["research:use"],
         expiresAt: Math.floor(Date.now() / 1000) + 60, extra: { subject } } }),
     });
     return { finish, account, judge, fullText, abstract };
   }
+
+  it("C sends ONE fingerprinted text to the opened answer and exact copy in the signed-in synthetic call", async () => {
+    const trial = { signIn: { state: "accepted" as const }, checkedDraftPanelAvailability: () => true };
+    const { finish } = await connector("/mcp", SECRET, registerTools, trial);
+    const input = withSourceReading({ ...fixture(), later_inputs: { ai_readings: "caller" } }, { check: { secret: SECRET } });
+    input.answer_draft = ` \r\n${input.answer_draft}\nUnicode e\u0301 中文 العربية.\r\n `;
+    const canonical = input.answer_draft.trim();
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "dev");
+    const result = await finish(input, "dev", true);
+    const checked = result.structuredContent as FinalizeResearchOutput & { panel_answer?: { fingerprint: string; guidance: string } };
+    expect(checked.status).toBe("ready_with_limits");
+    expect(checked.checked_answer).toBe(canonical);
+    const receipt = verifyResearchReceipt(checked.finalization_receipt!, { secret: SECRET });
+    const fingerprint = createHash("sha256").update(canonical, "utf8").digest("hex");
+    expect(receipt).toMatchObject({ ok: true, kind: "finalization", claims: { answer: fingerprint } });
+    expect(checked.panel_answer).toMatchObject({ fingerprint, guidance: PANEL_ANSWER_GUIDANCE });
+    expect((result.content[0] as { text: string }).text).toContain(PANEL_ANSWER_GUIDANCE);
+    expect((result.content[0] as { text: string }).text).not.toContain(FIRST_PASS_GUIDANCE);
+    const root = render(checked);
+    const opened = root.children.find((child) => child.children[0]?.textContent === "Full checked answer")!;
+    expect(opened.getAttribute("open")).toBe("");
+    expect(Buffer.from(opened.all("pre")[0]!.textContent)).toEqual(Buffer.from(canonical));
+    const raw = fold(root, "Copy exact checked draft");
+    expect(Buffer.from(raw.all("pre")[0]!.textContent)).toEqual(Buffer.from(canonical));
+    expect(checkedDraftPanelPayload({ ...checked, checked_answer: canonical + " " }, SECRET)).toBeUndefined();
+    expect(checkedDraftPanelPayload({ ...checked, checked_answer: "different" }, SECRET)).toBeUndefined();
+    expect(checkedDraftPanelPayload({ ...checked, finalization_receipt: undefined }, SECRET)).toBeUndefined();
+    for (const subject of ["other", undefined]) {
+      const off = await finish(input, subject, true);
+      expect(off.structuredContent).not.toHaveProperty("panel_answer");
+      expect((off.content[0] as { text: string }).text).not.toContain(PANEL_ANSWER_GUIDANCE);
+    }
+    expect((await finish(input, "dev", false)).structuredContent).not.toHaveProperty("panel_answer");
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "off");
+    expect((await finish(input, "dev", true)).structuredContent?.checked_answer).toBe(input.answer_draft);
+  });
 
   it.each(["/mcp", "/mcp/claude", "/mcp/gemini"] satisfies McpSurface[])("scopes the runtime data to the owner on %s", async (surface) => {
     const { finish: run } = await connector(surface);
