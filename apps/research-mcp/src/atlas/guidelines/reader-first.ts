@@ -199,7 +199,7 @@ const canSet = (r: LinkRow, level: FutureLevel) => futureLevels(r.t).includes(le
 const uncertainRow = (r: LinkRow) => tieLevel(r.t) === "unknown" || countedByDate(r.t) || countedByVagueness(r.t);
 export type ReaderMove = Line & { step: number; rows: LinkRow[] };
 export function readerMoves(e: GuidelineEntry,v:ReaderView): ReaderMove[] {
-  if (v.recordsComplete) return [];
+  if (v.recordsComplete && (!v.withoutStep || v.withoutStep===v.step)) return [];
   const all = links(e);
   const known = all.filter(fixedLink);
   const direct = all.filter(fixedDirect);
@@ -221,6 +221,7 @@ export function readerMoves(e: GuidelineEntry,v:ReaderView): ReaderMove[] {
   if (better(5) && !funderLink && !known.length) nums.add(5);
   if (v.withoutStep && v.withoutStep!==v.step) nums.add(v.withoutStep);
   const gaps = e.recordGaps??[];
+  nums.delete(v.step);
   return [...nums].sort((a,b)=>a-b).map(step=>{
     const isBetter = better(step);
     const rows = step===1 ? all.filter(r=>uncertainRow(r) && canSet(r,"direct") && (r.p.chair||mayTakePart(r.p))) :

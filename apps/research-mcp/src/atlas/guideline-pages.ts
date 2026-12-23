@@ -146,7 +146,7 @@ export function readerFirstSections(e: GuidelineEntry, v: View) {
     { title: "What the records show", body: html`<ul>${readerFacts(e).map(l=>item(e,l))}</ul>` },
     { title: "What could not be checked", body: html`${readerGaps(e).map(g=>html`<h3>${g.heading}</h3><ul>${g.lines.map(l=>item(e,l))}</ul>`)}` },
     { title: "What this means", body: html`<p>${readerScaleIntro}</p>${scale(v.step||undefined)}${readerDefinitions.map(t=>html`<p>${t}</p>`)}<p>${v.reportingPeriod.text}</p>${guidelineSources(e,v.reportingPeriod.refs)}${v.decisionAssumption?html`<p>${v.decisionAssumption}</p>`:""}${twoResults(v)}<p><strong>${meaning.status}</strong></p><ul>${item(e,meaning.why)}${meaning.moves.map(l=>item(e,l))}${meaning.assumptions.map(l=>item(e,l))}</ul>${mark(v)}` },
-    { title: "The 12 checks", body: html`<p>${READER_CHECKS_INTRO}</p>${checked.map(g=>html`<h3>${g.label} (${g.checks.length})</h3>${g.outcome==="True"?html`<p>${g.checks.map(c=>c.statement).join(" · ")}</p>`:html`<ul>${g.checks.map(c=>item(e,{text:c.statement+" — "+c.text,refs:c.refs}))}</ul>`)}`)}` },
+    { title: "The 12 checks", body: html`<p>${READER_CHECKS_INTRO}</p>${checked.map(g=>html`<h3>${g.label} (${g.checks.length})</h3>${g.outcome==="True"?html`<p>${g.checks.map(c=>c.statement).join(" · ")}</p>`:html`<ul>${g.checks.map(c=>item(e,{text:c.statement+" — "+c.text,refs:c.refs}))}</ul>`}`)}` },
   ];
 }
 export function moreDetail(e: GuidelineEntry,v: View) {

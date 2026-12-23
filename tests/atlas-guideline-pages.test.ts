@@ -1759,3 +1759,14 @@ it("carries the same recorded owner of each check gap onto every entry's result"
     }
   }
 });
+
+it("matches the exact open-step set in the reader sentence, bullets and the without-assumptions result", () => {
+  for (const e of readGuidelines()) {
+    const v=guidelineView(e,e.checked), m=readerMeaning(e,v);
+    const sentence=m.status.match(/Fuller records could move it to ([^.]+)\./u)?.[1]??"";
+    const nums=[...sentence.matchAll(/step (\d)/gu)].map(x=>Number(x[1]));
+    expect(nums,e.slug).toEqual(m.moves.map(x=>x.step));
+    expect(m.moves.map(x=>Number(x.text.match(/^What would move it to step (\d):/u)?.[1]))).toEqual(nums);
+    if(v.withoutStep && v.withoutStep!==v.step) expect(nums).toContain(v.withoutStep);
+  }
+});
