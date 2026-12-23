@@ -1305,6 +1305,15 @@ export function parseFinalizeResearchInput(rawInput: unknown,
   const readingShape = sourceReadingShapeNote(normalized.source_reading);
   if (readingShape !== undefined) notes.push(readingShape);
   const parsed = runtime.safeParse(salvaged);
+  // The later list replaces the top-level list. Never let salvage turn a partial funding reply into a pass
+  // by dropping a key source, including when the later list is the only list supplied.
+  const rawLater = rawInput !== null && typeof rawInput === "object" && !Array.isArray(rawInput)
+    ? (rawInput as Record<string, unknown>).later_inputs : undefined;
+  if (parsed.success && rawLater !== null && typeof rawLater === "object" && Object.hasOwn(rawLater, "key_sources") &&
+      (!Array.isArray(normalized.key_sources) || parsed.data.key_sources.length < normalized.key_sources.length)) {
+    return { success: false, error: new z.ZodError([{ code: "custom", path: ["key_sources"],
+      message: "Give the complete later_inputs.key_sources list, including id, status, read_depth and funding for each source." }]) as z.ZodError<FinalizeResearchInput>, notes, droppedFindingsCard: false };
+  }
   return { ...parsed, notes: [...new Set(notes)], droppedFindingsCard, ...(droppedFindingsCard ? { droppedCard } : {}),
     // Salvage can drop an entry or truncate the list. Its surviving quotes still serve the other checks.
     incompleteSafetyClaims: !safetyClaimsComplete(rawInput, parsed.success ? parsed.data.safety_claims : undefined),
@@ -1352,9 +1361,10 @@ function stoppedReport(outcome: Extract<ReturnType<typeof advanceCheckRound>, { 
 
 function invalidFinalizeResearchInput(error: z.ZodError, options: FinalizeResearchOptions, notes: string[]): FinalizeResearchOutput {
   const fields = [...new Set(error.issues.map(({ path }) => path[0]).filter((field) => typeof field === "string"))];
-  const message = fields.length === 0
+  const incompleteKeys = error.issues.find((issue) => issue.code === "custom" && issue.path[0] === "key_sources");
+  const message = incompleteKeys?.message ?? (fields.length === 0
     ? "The final check needs a call object with answer_draft and research_target."
-    : `The final check needs usable ${fields.join(" and ")}: answer_draft is the answer to check; research_target is the question the research answered.`;
+    : `The final check needs usable ${fields.join(" and ")}: answer_draft is the answer to check; research_target is the question the research answered.`);
   return {
     contract: FINALIZE_RESEARCH_CONTRACT, status: "not_ready", next_steps: [message],
     next_step_kinds: ["input_invalid"], unchecked_line: uncheckedLine(["input_invalid"]),
@@ -3477,7 +3487,8 @@ export function finalizeResearch(
     const fundingNeedsFullRead = needsFullFundingRead(source.funding) &&
       source.read_depth !== "full_text_read" && source.read_depth !== "full_text_audited";
     if (source.funding === undefined || fundingNeedsFullRead) {
-      const guidance = rule`Give key_sources.funding for ${source.id}: ${FUNDING_STATUSES.join(", ")}.`;
+      const guidance = joinRules(rule`Give key_sources.funding for ${source.id}: ${FUNDING_STATUSES.join(", ")}.`,
+        " Send the complete list in later_inputs.key_sources, with id and status for each source.");
       addBlockingStep("funding", "declaration", fundingNeedsFullRead
         ? joinRules(guidance, rule` ${source.funding} requires read_depth full_text_read or full_text_audited.`) : guidance);
     }

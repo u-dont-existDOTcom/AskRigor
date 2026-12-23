@@ -4528,9 +4528,26 @@ describe("funding declarations at the final check", () => {
     }, options);
     expect(checked.status).toBe("not_ready");
     expect(checked.next_steps).toEqual([
-      `Give key_sources.funding for ${source}: interested_party, lesser_tie, no_stake_found, funder_stake_unclear, paper_doesnt_say, not_checked.`,
+      `Give key_sources.funding for ${source}: interested_party, lesser_tie, no_stake_found, funder_stake_unclear, paper_doesnt_say, not_checked. Send the complete list in later_inputs.key_sources, with id and status for each source.`,
     ]);
     expect(checked.next_step_kinds).toEqual(["declaration"]);
+  });
+
+  it.each([1, 2])("does not pass after a partial later funding list drops one of %i key sources", (count) => {
+    const other = "10.1000/invented-funding-second";
+    const top = [{ ...request.key_sources[0]!, funding: undefined },
+      { id: other, status: "validated", read_depth: "full_text_audited", funding: "no_stake_found" }].slice(0, count);
+    const receipts = [receipt, sign("study_audit", { doi: other })].slice(0, count);
+    const partial = [{ id: source, funding: "no_stake_found" }, ...top.slice(1)];
+    for (const key_sources of [top, undefined]) {
+      const checked = finalizeResearchRaw({ ...request, receipts, key_sources, later_inputs: { key_sources: partial } }, options);
+      expect(checked.status).toBe("not_ready");
+      expect(checked.next_steps.join(" ")).toContain("later_inputs.key_sources");
+    }
+    const complete = finalizeResearchRaw({ ...request, receipts, key_sources: top,
+      later_inputs: { key_sources: top.map((key) => ({ ...key, funding: "no_stake_found" })) } }, options);
+    expect(complete.status).toBe("ready_with_limits");
+    expect(complete.sources.validated).toHaveLength(count);
   });
 
   it.each([
