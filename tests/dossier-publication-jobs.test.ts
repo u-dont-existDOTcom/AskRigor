@@ -3,6 +3,7 @@ import type { AtlasPublicationView, DossierPublicationJob } from "@askrigor/evid
 import * as recording from "../apps/research-mcp/src/research-call-recording.js";
 import * as publicationJobs from "../apps/research-mcp/src/findings/dossier-publication-jobs.js";
 import { createAskRigorHttpServer } from "../apps/research-mcp/src/server.js";
+import { AtlasReview } from "../apps/research-mcp/src/findings/atlas-review.js";
 import { researchDossierDigest } from "../apps/research-mcp/src/findings/dossier.js";
 import {
   recordMissingDossier, runDossierPublicationJob, startDossierPublicationJobs, type DossierPublicationWorker,
@@ -248,6 +249,30 @@ describe("server publication after the research client disconnects", () => {
     expect(await runDossierPublicationJob(deps)).toBe("changed");
     expect(deps.publish).not.toHaveBeenCalled();
   });
+
+  it.each(["closed", "decided", "locked", "labelled"] as const)(
+    "ends automatic release only after a decision or closure of the paired card (%s)", async condition => {
+      const { deps, job } = scenario();
+      const card = {
+        number: job.cardNumber, state: condition === "closed" ? "closed" : "open",
+        decisions: condition === "decided" ? [{ decision: "rejected" }] : [],
+        labels: condition === "labelled" ? ["pending-review", "reviewed"] : ["pending-review"],
+        locked: condition === "locked", record: { card_sha256: job.cardSha256 }, marks: {}, occurrences: [],
+      };
+      const publish = vi.fn();
+      const review = new AtlasReview({
+        inbox: { readCard: async () => ({ status: "found", card }) }, publications: { publish },
+      } as never);
+      deps.releaseCard.mockImplementation((work, version) => review.releasePairedCard(work, version.payload, true));
+      const decided = condition === "closed" || condition === "decided";
+      const stage = decided ? "card_reviewed" : "card_pending";
+      expect(await runDossierPublicationJob(deps)).toBe(stage);
+      expect(deps.jobs.finish).toHaveBeenCalledWith(job, stage);
+      expect(deps.releaseCard).toHaveResolvedWith({ status: decided ? "reviewed" : "held" });
+      expect(publish).not.toHaveBeenCalled();
+      expect(deps.verifyFinding).not.toHaveBeenCalled();
+      if (decided) expect(deps.onAlert).not.toHaveBeenCalled();
+    });
 
   it("keeps showing disabled, empty releases, and held findings pending without announcing them as public", async () => {
     const { deps, row } = scenario();

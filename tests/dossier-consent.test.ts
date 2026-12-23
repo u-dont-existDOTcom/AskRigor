@@ -108,6 +108,18 @@ describe("optional prospective dossier publication", () => {
     expect(body).toContain("Automatic checks have stopped. This link was verified earlier");
   });
 
+  it("keeps a reviewed card’s dossier link without promising public findings or further checks", async () => {
+    const f = await fixture({ researchDossierConsent: {
+      publicationConsent: async () => on, setPublicationConsent: async () => off,
+      publicationStatus: async () => [{ started: "2026-12-20T12:00:00Z", stage: "card_reviewed",
+        publicNumber: "D-8239", version: 1, paired: true }],
+    } });
+    const { body } = await f.get(ACCOUNT_PATH, await f.signIn());
+    expect(body).toContain('href="/atlas/dossiers/D-8239"');
+    expect(body).toContain("Automatic checks ended after a review decision or closure of the findings card.");
+    expect(body).not.toMatch(/findings still await|Associated findings verified|will check again/u);
+  });
+
   it("links a previously verified dossier without promising a retired findings check", async () => {
     const f = await fixture({ researchDossierConsent: {
       publicationConsent: async () => on, setPublicationConsent: async () => off,

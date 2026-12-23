@@ -40,7 +40,7 @@ BEGIN
       UPDATE dossier_publication_jobs j SET retired = true, due_at = NULL, lease = NULL, lease_until = NULL
         FROM research_dossier_versions v, research_dossiers d
         WHERE j.version_id = v.version_id AND v.dossier_number = d.dossier_number AND d.account_key = OLD.account_key
-          AND (cardinality(j.paired_publications) > 0 OR j.stage IN ('verified','card_pending'));
+          AND (cardinality(j.paired_publications) > 0 OR j.stage IN ('verified','card_pending','card_reviewed'));
       DELETE FROM dossier_publication_jobs j USING research_dossier_versions v, research_dossiers d
         WHERE j.version_id = v.version_id AND v.dossier_number = d.dossier_number AND d.account_key = OLD.account_key
           AND NOT j.retired;

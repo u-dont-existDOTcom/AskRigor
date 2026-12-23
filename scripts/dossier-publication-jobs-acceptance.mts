@@ -231,6 +231,13 @@ BEGIN
     END LOOP;
     ASSERT (SELECT state='withdrawn' FROM atlas_publications WHERE card_number=card AND finding_number=2),
       'independent moderation was overridden';
+    IF i=0 THEN
+      ASSERT finish_dossier_publication_job(version,ticket,'card_reviewed'), 'reviewed pair not acknowledged';
+      ASSERT EXISTS (SELECT 1 FROM dossier_publication_jobs WHERE version_id=version AND stage='card_reviewed'
+        AND due_at IS NULL AND lease IS NULL), 'reviewed pair still runnable';
+      ASSERT EXISTS (SELECT 1 FROM own_dossier_publication_status(account) s
+        WHERE s.public_number=page AND s.stage='card_reviewed' AND s.paired), 'reviewed page link lost';
+    END IF;
     -- A crash after the pair commits can leave the job still leased.
     IF i=2 THEN
       UPDATE research_use_accounts SET mode='PAID_PRIVATE',notice_version=NULL,agreement_json='{}' WHERE account_key=account;

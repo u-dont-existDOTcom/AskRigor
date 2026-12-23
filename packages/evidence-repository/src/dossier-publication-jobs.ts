@@ -3,7 +3,7 @@ import type { Pool } from "pg";
 import { assertSafeAtlasSchema } from "./atlas-findings.js";
 
 // #477. Jobs contain routing metadata, never dossier text. No account or version identifier goes into status reports.
-const stages = ["queued", "retry", "held", "repair", "readback", "page_missing", "card_pending", "verified"] as const;
+const stages = ["queued", "retry", "held", "repair", "readback", "page_missing", "card_pending", "card_reviewed", "verified"] as const;
 export type DossierPublicationJobStage = typeof stages[number];
 export type DossierPublicationJobResult = Exclude<DossierPublicationJobStage, "queued">;
 export interface DossierPublicationJobSummary {

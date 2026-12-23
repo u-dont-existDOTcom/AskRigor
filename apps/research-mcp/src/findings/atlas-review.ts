@@ -1286,9 +1286,11 @@ export class AtlasReview {
         (stamp.card_record_sha256 !== undefined &&
           createHash("sha256").update(canonicalJson(read.card.record)).digest("hex") !== stamp.card_record_sha256)) return false;
     const card = read.card;
-    if (card.state !== "open" || isSetAside(card.labels) || card.decisions.length > 0 ||
-        (stamp.card_record_sha256 !== undefined && (card.locked || !card.labels.includes(PENDING_REVIEW_LABEL) ||
-          card.labels.includes(REVIEWED_LABEL) || !card.marks.supervisorReviewRequired || card.occurrences.length > 0))) return { status: "held" };
+    // A decision or closure ends automated release. A label or lock alone can still be reversed.
+    if (card.state === "closed" || card.decisions.length > 0) return { status: "reviewed" };
+    if (card.state !== "open" || isSetAside(card.labels) || card.locked || card.labels.includes(REVIEWED_LABEL) ||
+        (stamp.card_record_sha256 !== undefined && (!card.labels.includes(PENDING_REVIEW_LABEL) ||
+          !card.marks.supervisorReviewRequired || card.occurrences.length > 0))) return { status: "held" };
     // Missing signed safety positions means every item waits for the existing quick-answer check.
     const safety = stamp.card_safety_findings;
     if (safety !== undefined && (!Array.isArray(safety) || !safety.every((n) =>

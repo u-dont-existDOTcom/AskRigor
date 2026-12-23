@@ -151,7 +151,7 @@ export class PostgresResearchDossierStore implements ResearchDossierStore {
     return result.rows.map(row => ({
       started: new Date(row.started).toISOString(), stage: row.stage, paired: row.paired,
       ...(row.public_number && row.displayed && /^D-[1-9][0-9]{3,}$/u.test(row.public_number) &&
-          ["verified", "card_pending", "retired_link", "retired_pending"].includes(row.stage)
+          ["verified", "card_pending", "card_reviewed", "retired_link", "retired_pending"].includes(row.stage)
         ? { publicNumber: row.public_number, version: row.displayed } : {}),
     }));
   }

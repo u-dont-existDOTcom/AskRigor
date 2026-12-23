@@ -14,7 +14,7 @@ import type { PendingPairedCard } from "./service.js";
 import { z } from "zod";
 
 export type PairedCardRelease =
-  | { status: "pending" | "held" }
+  | { status: "pending" | "held" | "reviewed" }
   | { status: "published"; findings: readonly AtlasPublicationView[]; held?: boolean };
 
 export interface DossierPublicationAlert {
@@ -73,6 +73,7 @@ async function checkCard(options: DossierPublicationWorker, job: DossierPublicat
   };
   if (!await options.jobs.confirm(job) || !eligible(options)) return "card_pending";
   const result = await options.releaseCard?.(job, version).catch(() => false as const);
+  if (result && result.status === "reviewed") return "card_reviewed";
   if (!result || result.status !== "published") return alert(result && result.status === "held" ? "card_held" : "card_pending");
   let held = result.held === true;
   const positions = new Set<number>();
@@ -192,7 +193,7 @@ export function startDossierPublicationJobs(options: DossierPublicationWorker, i
         if (!eligible(batch)) return;
         nextReport = Date.now() + 15 * 60_000;
         for (const { stage, count, oldestSeconds } of summaries) {
-          if (stage !== "verified" && (stage === "repair" || stage === "page_missing" || oldestSeconds >= 900)) {
+          if (stage !== "verified" && stage !== "card_reviewed" && (stage === "repair" || stage === "page_missing" || oldestSeconds >= 900)) {
             alert({ stage, count, oldestSeconds });
           }
         }
