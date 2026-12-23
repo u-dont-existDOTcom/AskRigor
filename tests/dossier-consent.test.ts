@@ -132,6 +132,8 @@ describe("optional prospective dossier publication", () => {
     const body = (await f.get(ACCOUNT_PATH, cookie)).body;
     expect(body).toContain("Withdraw permission");
     expect(body).not.toContain(epoch);
+    expect(body).toContain("Removing the current version takes its page down.");
+    expect(body).toContain("An older version stays replaced, even if it was accepted.");
     expect(body.includes("Your standing instruction")).toBe(route === "owner");
     const withdraw = { csrf: tokenFor(body, path), notice, decision: "withdraw" };
     const invalidate = vi.fn();
@@ -163,6 +165,8 @@ describe("optional prospective dossier publication", () => {
     const { body } = await f.get(ACCOUNT_PATH, cookie);
     expect(body).toContain(mode === "owner" ? "Explicit owner publication remains available" : "Dossier pages are off");
     expect(body).not.toContain("Your permission is still on");
+    expect(body).not.toContain("Copies published by explicit owner request are unaffected");
+    expect(body).toContain("An older version stays replaced, even if it was accepted.");
     expect(body).not.toContain("Optional publication notice");
     expect(body).not.toContain("Allow automatic publication");
     expect(body).toContain("Withdraw permission");

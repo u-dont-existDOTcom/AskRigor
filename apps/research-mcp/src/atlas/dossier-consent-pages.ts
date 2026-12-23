@@ -72,7 +72,7 @@ export function dossierConsentSection(current: Consent | null | undefined, token
     html`Automatic publication is <strong>${active ? "on" : "off"}</strong>.`} This choice is separate from findings cards,
 the privacy level used for planning and your private research record.</p>
 ${current.withdrawalOnly ? html`<p>You can remove unreviewed automatic copies. Accepted automatic copies can remain
-without their private version link. Copies published by explicit owner request are unaffected.</p>` : html`<details open>
+without their private version link.</p>` : html`<details open>
 <summary>Optional publication notice, version 7</summary>
 <p>If you opt in, anyone can find eligible write-ups on the Atlas for research you start afterward.
 Each includes the question in general terms, searches, sources, results, uncertainties, disagreements and open questions.
@@ -97,7 +97,8 @@ ${hiddenFields(token(purpose(current, "allow")), ACCOUNT_PATH)}
 research under this notice.</label>
 <button type="submit" name="decision" value="allow">Allow automatic publication</button>
 </form>` : ""}
-${canWithdraw(current) ? html`${active ? "" : html`<p>Turning off findings saving or changing plans can leave earlier
+${canWithdraw(current) ? html`<p>Removing the current version takes its page down. An older version stays replaced, even if it was accepted.</p>
+${active ? "" : html`<p>Turning off findings saving or changing plans can leave earlier
 dossiers public. You can remove unreviewed automatic dossiers while keeping automatic publication off.</p>`}
 <form method="post" action="${DOSSIER_CONSENT_PATH}" autocomplete="off">
 ${hiddenFields(token(purpose(current, "withdraw")), ACCOUNT_PATH)}

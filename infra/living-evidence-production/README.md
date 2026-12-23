@@ -1886,8 +1886,12 @@ and findings of no effect. It stays unreviewed until a separate review.
 
 Removing a designation with an active owner grant withdraws that permission. It erases
 unaccepted automatic copies, including held ones, and withdraws their paired findings.
-Copies first published by explicit owner request keep their status and links. The creation
-route of each version governs removal, including when both routes share a public number. Accepted automatic
+Withdrawal leaves the status and private version link of an explicitly published
+dossier copy unchanged. Check both orders under one public number. A held explicit
+revision stays held when the earlier automatic copy is removed. If an unaccepted
+automatic revision replaced an accepted explicit copy, removing that revision
+leaves no public page or visible history. The accepted copy stays superseded.
+Withdrawal never republishes an older version. Accepted automatic
 copies can stay public without their private version links. Verify the pages and links before
 and after removal. Reinstating the designation does not restore erased copies.
 

@@ -1726,12 +1726,35 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
     const separate = await publisher.publishOwn(await copy(ownKey, explicitOnly), digest(savedPayloads.get(explicitOnly)));
     assert(separate.outcome === "published" && separate.state === "shown", "EXPLICIT_SHOWN_MISSING");
     const separateBefore = await review.inspect(separate.publicNumber);
+    // In the other order, an accepted explicit version loses its page to a newer automatic one.
+    const older = await probe("explicit-first", undefined, ownKey);
+    const firstExplicit = await publisher.publishOwn(await copy(ownKey, older), digest(savedPayloads.get(older)));
+    assert(firstExplicit.outcome === "published" && firstExplicit.state === "shown", "EXPLICIT_FIRST_NOT_SHOWN");
+    const replacedNumber = firstExplicit.publicNumber;
+    const shownVersions = () => pages.listShown({ publicNumbers: [replacedNumber], limit: 2 });
+    assert((await shownVersions())[0]?.accepted === true, "EXPLICIT_FIRST_NOT_ACCEPTED");
+    const newer = await save(ownKey, "prospective-explicit-first", "automatic-second", older, value => {
+      value.topic = savedPayloads.get(older)!.topic;
+      value.forms = savedPayloads.get(older)!.forms;
+    });
+    const automaticSecond = await publisher.publish(await copy(ownKey, newer));
+    assert(automaticSecond.outcome === "published" && automaticSecond.publicNumber === replacedNumber &&
+      automaticSecond.state === "shown" && (await pages.history([replacedNumber]))
+        .map(v => `${v.versionNumber}:${v.state}:${v.accepted}`).join() === "2:shown:false,1:superseded:true",
+      "AUTOMATIC_SECOND_NOT_SHOWN_OVER_EXPLICIT");
     assert((await dossiers.publicationConsent(ownKey))?.automaticHistory, "AUTOMATIC_OWNER_COPY_NOT_DETECTED");
     const ownerOff = await dossiers.setPublicationConsent(ownKey, false, SUPPLEMENT, ownerEpoch);
     assert(ownerOff?.route === "off" && ownerOff.epoch &&
       (await review.inspect(autoOwner.publicNumber))[0]?.dossierNumber === null &&
       (await pages.listShown({ publicNumbers: [autoOwner.publicNumber], limit: 1 }))[0]?.accepted === true,
       "ACCEPTED_OWNER_WITHDRAWAL_WRONG");
+    const afterReplacement = await review.inspect(replacedNumber);
+    assert(afterReplacement.some(v => v.versionNumber === 1 && v.accepted && v.state === "superseded" &&
+      v.dossierNumber !== null && v.payload !== null) &&
+      afterReplacement.some(v => v.versionNumber === 2 && v.state === "erased" && v.payload === null) &&
+      !(await shownVersions()).length && !(await pages.history([replacedNumber])).length,
+      "WITHDRAWAL_REPUBLISHED_SUPERSEDED_EXPLICIT_COPY");
+    checks.push("automatic_withdrawal_never_republishes_the_superseded_explicit_version");
     const mixedRows = await review.inspect(mixedAuto.publicNumber);
     assert(mixedRows.some(r => r.versionNumber === 1 && r.state === "erased") &&
       mixedRows.some(r => r.versionNumber === 2 && r.state === "held" && r.dossierNumber !== null && r.payload !== null) &&
