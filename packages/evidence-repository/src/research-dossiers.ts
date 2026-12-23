@@ -57,7 +57,18 @@ export interface ResearchDossierVersionRead {
   payloadSha256: string | null;
 }
 
+type PrivacyMark = { rule: string; path: string };
+interface PrivacyHistory {
+  threadKey: string;
+  runKey: string;
+  accountKey: string;
+  at: Date;
+  marks: PrivacyMark[];
+}
+
 export interface ResearchDossierStore {
+  /** Add only fixed diagnostics, or pass an empty list to read them for this run. */
+  privacyHistory(input: PrivacyHistory): Promise<PrivacyMark[]>;
   latestVersion(accountKey: string, dossierKey: string): Promise<{ versionId: string; versionNumber: number } | null>;
   append(input: ResearchDossierAppendInput): Promise<ResearchDossierAppendResult>;
   readVersion(accountKey: string, versionId: string): Promise<ResearchDossierVersionRead | null>;
@@ -106,6 +117,14 @@ function assertEraseInput(input: ResearchDossierEraseInput): void {
 export class PostgresResearchDossierStore implements ResearchDossierStore {
   constructor(private readonly pool: Pool, private readonly schema: string,
     private readonly reads: Pool = pool) {}
+
+  async privacyHistory(input: PrivacyHistory): Promise<PrivacyMark[]> {
+    const { rows } = await this.pool.query<PrivacyMark>(
+      `SELECT rule, path FROM ${this.schema}.dossier_privacy_history($1, $2, $3, $4::jsonb)`,
+      [input.accountKey, input.threadKey, input.runKey, JSON.stringify(input.marks.map(({ rule, path }) => ({ rule, path })))],
+    );
+    return rows;
+  }
 
   async latestVersion(accountKey: string, dossierKey: string): Promise<{ versionId: string; versionNumber: number } | null> {
     const result = await this.reads.query<{ version_id: string; version_number: number }>(
@@ -193,7 +212,8 @@ export class PostgresResearchDossierEraser implements ResearchDossierEraser {
   async eraseThread(input: ResearchDossierEraseInput): Promise<number> {
     assertEraseInput(input);
     const result = await this.pool.query<{ erased: number }>(
-      `SELECT ${this.options.schema}.erase_research_dossiers($1, $2::timestamptz) AS erased`,
+      `SELECT ${this.options.schema}.erase_research_dossiers($1, $2::timestamptz) AS erased,
+         ${this.options.schema}.erase_dossier_privacy_history($1)`,
       [input.threadKey, input.at.toISOString()],
     );
     return result.rows[0]?.erased ?? 0;
@@ -245,6 +265,17 @@ export class InMemoryResearchDossierStore implements ResearchDossierStore, Resea
   /** Accounts revoked here (revoke), as research_use_accounts says REVOKED; the public copies follow them. */
   private readonly revoked = new Set<string>();
   private nextNumber = 1;
+  private readonly refusals = new Map<string, PrivacyMark & { threadKey: string; runKey: string; expires: number }>();
+
+  async privacyHistory({ threadKey, runKey, at, marks }: PrivacyHistory): Promise<PrivacyMark[]> {
+    for (const [key, mark] of this.refusals) if (mark.expires <= at.getTime()) this.refusals.delete(key);
+    for (const { rule, path } of marks) {
+      this.refusals.set(JSON.stringify([threadKey, runKey, rule, path]),
+        { threadKey, runKey, rule, path, expires: at.getTime() + 86_400_000 });
+    }
+    return [...this.refusals.values()].filter((mark) => mark.threadKey === threadKey && mark.runKey === runKey)
+      .map(({ rule, path }) => ({ rule, path }));
+  }
 
   constructor(private readonly options: {
     /** Whether the account may save a dossier now: active, free, notice v6, card saving on. Every account by default. */
@@ -282,6 +313,7 @@ export class InMemoryResearchDossierStore implements ResearchDossierStore, Resea
 
   async eraseThread(input: ResearchDossierEraseInput): Promise<number> {
     assertEraseInput(input);
+    for (const [key, mark] of this.refusals) if (mark.threadKey === input.threadKey) this.refusals.delete(key);
     let erased = 0;
     for (const dossier of this.dossiers.values()) {
       if (dossier.threadKey !== input.threadKey || dossier.erasedAt !== null) continue;

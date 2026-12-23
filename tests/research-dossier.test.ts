@@ -465,6 +465,7 @@ describe("a research dossier's record and its checks", () => {
   it("confirms only a version read back with its digest, and keeps the account's own versions to it", async () => {
     const inner = new InMemoryResearchDossierStore();
     const tampered: ResearchDossierStore = {
+      privacyHistory: (input) => inner.privacyHistory(input),
       latestVersion: (account, key) => inner.latestVersion(account, key),
       append: (input) => inner.append(input),
       readVersion: async (account, id) => {

@@ -1675,7 +1675,7 @@ async function verifyResearchDossiers(context: {
   const applied = await admin.query(`SELECT migration_id FROM ${SCHEMA}.schema_migrations
     WHERE migration_id = '0037_research_dossiers'`);
   assert(applied.rowCount === 1, "MIGRATION_0037_NOT_APPLIED");
-  const tables = ["research_dossiers", "research_dossier_versions", "research_dossier_identifiers",
+  const tables = ["dossier_privacy_marks", "research_dossiers", "research_dossier_versions", "research_dossier_identifiers",
     "research_dossier_requests", "research_dossier_events"];
   const snapshot = async () => JSON.stringify({
     tables: (await admin.query(`SELECT c.relname, c.relacl::text AS acl FROM pg_class c
@@ -1716,6 +1716,8 @@ async function verifyResearchDossiers(context: {
     [`${SCHEMA}.append_research_dossier_version(text, text, text, text, text, jsonb, text, integer, jsonb, uuid, uuid, timestamptz)`]:
       "askrigor_research_access",
     [`${SCHEMA}.latest_research_dossier_version(text, text)`]: "askrigor_research_access",
+    [`${SCHEMA}.dossier_privacy_history(text, text, text, jsonb)`]: "askrigor_research_access",
+    [`${SCHEMA}.erase_dossier_privacy_history(text)`]: "askrigor_research_review",
     [`${SCHEMA}.read_research_dossier_version(text, uuid)`]: "askrigor_research_access",
     [`${SCHEMA}.erase_research_dossiers(text, timestamptz)`]: "askrigor_research_review",
     [`${SCHEMA}.withdraw_research_dossiers_on_revocation()`]: "none",
@@ -1763,6 +1765,18 @@ async function verifyResearchDossiers(context: {
       expectedPreviousVersionId: expected, versionId: deterministicUuid(`dossier-acceptance:version:${version++}`), at,
     };
   };
+  const history = { accountKey, threadKey: hex("refusal"), runKey: hex("run"), at, marks: [] };
+  const mark = { rule: "personal_relation", path: "studies[0].design" };
+  await store.privacyHistory({ ...history, marks: [mark, mark] });
+  assert(stableJson(await new PostgresResearchDossierStore(restricted, SCHEMA).privacyHistory(history)) ===
+    stableJson([mark]), "DOSSIER_PRIVATE_MARK_SURVIVES_RECONNECT");
+  assert(!(await store.privacyHistory({ ...history, runKey: hex("other run") })).length, "DOSSIER_MARK_ISOLATED");
+  await expectCode(() => store.privacyHistory({ ...history, marks: [{ ...mark, path: "a refused sentence" }] }), "23514");
+  const forget = new PostgresResearchDossierEraser({ connectionString: context.reviewUrl, schema: SCHEMA });
+  try {
+    await forget.eraseThread(history);
+    assert(!(await store.privacyHistory(history)).length, "DOSSIER_PRIVATE_MARK_ERASED");
+  } finally { await forget.close(); }
   const dossierOne = hex("dossier:one");
   const threadOne = hex("thread:one");
   const first = await store.append(appendInput("one", dossierOne, threadOne, null, 4242));
@@ -3094,9 +3108,10 @@ const HELD_REVIEW_FUNCTIONS = [
 const HELD_ACCESS_FUNCTIONS = ["hold_youtube_findings"] as const;
 // Migration 0037 (AskRigor#477 stage 1): the access role's three dossier functions and the review role's erasure.
 const DOSSIER_ACCESS_FUNCTIONS = [
+  "dossier_privacy_history",
   "append_research_dossier_version", "latest_research_dossier_version", "read_research_dossier_version",
 ] as const;
-const DOSSIER_REVIEW_FUNCTIONS = ["erase_research_dossiers"] as const;
+const DOSSIER_REVIEW_FUNCTIONS = ["erase_research_dossiers", "erase_dossier_privacy_history"] as const;
 // Migration 0043 (Atlas news, stage 1): the access role stages; the review role commits, withdraws and reads.
 const ATLAS_NEWS_ACCESS_FUNCTIONS = ["stage_atlas_news_card"] as const;
 const ATLAS_NEWS_REVIEW_FUNCTIONS = ["commit_atlas_news_day", "inspect_atlas_news", "withdraw_atlas_news_items"] as const;
