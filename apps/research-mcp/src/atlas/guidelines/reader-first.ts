@@ -97,7 +97,7 @@ export function readerChecked(e: GuidelineEntry): Line[] {
     return line(g.label + ": " + list(details) + ".", g.refs);
   });
   const forms = e.people.filter(p=>p.declarationRead==="yes").length;
-  return [line(`${forms} of ${count(e.people.length,"listed individual declaration")} were read in full.`,e.people.filter(p=>p.declarationRead==="yes").flatMap(p=>p.refs)), ...groups,
+  return [line(`${forms} of ${count(e.people.length,"listed individual declaration")} ${e.people.length===1?"was":"were"} read in full.`,e.people.filter(p=>p.declarationRead==="yes").flatMap(p=>p.refs)), ...groups,
     line("AskRigor did not judge whether the advice is right or whether you should follow it.")];
 }
 

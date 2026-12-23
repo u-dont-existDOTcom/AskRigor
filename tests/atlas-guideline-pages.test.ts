@@ -1790,3 +1790,15 @@ it("carries every unresolved non-stance link through the facts and any move its 
     }
   }
 });
+
+it("keeps the level vocabulary out of visible sections one through six, for all eleven entries", () => {
+  for(const e of readGuidelines()) {
+    const v=guidelineView(e,e.checked);
+    const lines=[...readerSummary(e,v),...readerRecommendation(e,v),...readerChecked(e),...readerFacts(e),...readerGaps(e).flatMap(g=>g.lines)];
+    for(const row of lines) expect(row.text,e.slug).not.toMatch(/\b(?:direct|indirect|step|counted|placed)\b/iu);
+    for(const page of [renderGuideline(e,e.checked,false),renderMarkdown(e)]) {
+      const opening=page.slice(0,page.indexOf("What this means")).replace(/<details[\s\S]*?<\/details>/gu,"").replace(/<[^>]+>/gu,"").replace(/^[^\n]*\| AskRigor Atlas/u,"");
+      expect(opening,e.slug).not.toMatch(/\b(?:direct|indirect|step|counted|placed)\b/iu);
+    }
+  }
+});
