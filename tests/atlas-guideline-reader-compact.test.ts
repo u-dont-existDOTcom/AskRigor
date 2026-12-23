@@ -169,3 +169,13 @@ it("list: scale and rows expose the facts, all method explanations stay folded",
   }
   expect(renderGuidelineList(entries,new URLSearchParams(),entries[0]!.checked,new Set())).toContain("How these results are worked out");
 });
+
+import { readerListArticle } from "../apps/research-mcp/src/atlas/guideline-pages.js";
+it("F: closed-fold word budget is 1800 per detail and 60 per list row beyond title and advice",()=>{
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked);
+    expect(wordCount(visibleText(renderMarkdown(e))),e.slug+" detail words").toBeLessThanOrEqual(1800);
+    const row=readerListArticle(e,v,e.slug+".md").value.replace(/<h2>[^<]*<\/h2>|<p class="guideline-list-advice">[^<]*<\/p>/gu,"");
+    expect(wordCount(visibleText(row)),e.slug+" list row words").toBeLessThanOrEqual(60);
+  }
+});
