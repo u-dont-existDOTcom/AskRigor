@@ -192,6 +192,15 @@ describe("optional prospective dossier publication", () => {
       expect(body).not.toContain("Allow automatic publication");
     });
 
+  it("offers withdrawal without owner actions to a contributor in owner mode", async () => {
+    const body = await accountFromServer("owner", true, { ...on, automaticHistory: true });
+    expect(body).toContain("Publication is paused for automatic dossiers");
+    expect(body).toContain("Withdraw permission");
+    expect(body).not.toContain("Explicit owner publication");
+    expect(body).not.toContain("Copies published by explicit owner request");
+    expect(body).not.toContain("Your standing instruction");
+  });
+
   it.each(["off", "owner"] as const)("hides pause-only and designation-only records in %s mode", async mode => {
     const setPublicationConsent = vi.fn(async () => off);
     let current: Permission = { ...off, epoch, withdrawalOnly: true, automaticHistory: false };

@@ -67,7 +67,9 @@ export function dossierConsentSection(current: Consent | null | undefined, token
   const active = current.route !== "off";
   return html`<section aria-labelledby="dossier-sharing">
 <h2 id="dossier-sharing">Public research dossiers</h2>
-<p>${current.pausedMode === "owner" ? "Publication is paused for automatic dossiers. Explicit owner publication remains available." :
+<p>${current.pausedMode === "owner" ? (current.route === "owner"
+    ? "Publication is paused for automatic dossiers. Explicit owner publication remains available."
+    : "Publication is paused for automatic dossiers.") :
     current.pausedMode === "pages" ? "Automatic publication is paused." :
     current.pausedMode === "off" ? "Dossier pages are off. Automatic publication is paused." :
     html`Automatic publication is <strong>${active ? "on" : "off"}</strong>.`} This choice is separate from findings cards,
