@@ -25,6 +25,7 @@ import { loadAtlasFinding } from "../apps/research-mcp/src/atlas/page-data.js";
 import { personBundleOf, personDigestOf, parsePersonReply } from "../apps/research-mcp/src/atlas/person-claims.js";
 import { ruleReply } from "./helpers/atlas-person-fixtures.js";
 import { AtlasReview } from "../apps/research-mcp/src/findings/atlas-review.js";
+import * as dossierModule from "../apps/research-mcp/src/findings/dossier.js";
 import {
   RESEARCH_DOSSIER_SHAPE,
   RESEARCH_DOSSIER_REQUEST,
@@ -646,7 +647,7 @@ describe("finalize_research saves the dossier of a free contributor's research",
     return service;
   }
 
-  function finalizeTool(options: RegisterToolsOptions) {
+  function finalizeTool(options: RegisterToolsOptions, scopes = ["research:use"]) {
     let handler: ((input: unknown, extra?: unknown) => Promise<CallToolResult>) | undefined;
     registerTools({
       registerTool: (registered: string, _config: unknown, execute: typeof handler) => {
@@ -655,7 +656,7 @@ describe("finalize_research saves the dossier of a free contributor's research",
     } as unknown as McpServer, { researchAccessRequired: true, mcpSurface: "/mcp/claude", ...options });
     return async (input: Record<string, unknown>) => handler!(withSourceReading(input), {
       authInfo: {
-        token: "synthetic-token", clientId: "synthetic-client", scopes: ["research:use"],
+        token: "synthetic-token", clientId: "synthetic-client", scopes,
         expiresAt: Math.floor(Date.now() / 1_000) + 60, extra: { subject: "auth0|free" },
       },
     });
@@ -704,6 +705,76 @@ describe("finalize_research saves the dossier of a free contributor's research",
       people_reports: { status: "not_researched", reason: "No real-world outcome." },
     },
   };
+
+  it("suppresses owner guidance and copy preparation for a call marked saving off", async () => {
+    const service = await accessService();
+    const subject = "auth0|free";
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject(subject));
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
+    const store = new InMemoryResearchDossierStore();
+    const findingsSave = vi.fn<NonNullable<RegisterToolsOptions["findingsSave"]>>(async () => ({
+      status: "saved", retryable: false, card_id: "ARF-0042", occurrence_count: 1,
+    }));
+    // A missing card ID also hides the guidance. Observe the actual request to the dossier saver.
+    const save = vi.spyOn(dossierModule, "saveResearchDossier");
+    try {
+      const finalize = finalizeTool({
+        researchContributorAccessService: service, findingsLibrary: true, findingsSave, researchDossiers: store,
+        atlasReviewEnabled: true, atlasReview: { run: vi.fn() } as unknown as AtlasReview,
+        allowedReviewerSubjects: new Set([subject]),
+        ownerDossiers: { inspectOwn: vi.fn(), publishOwn: vi.fn(), conflictCandidates: vi.fn() },
+      }, ["research:use", "cases:review"]);
+      const marked = await finalize(call({ research_dossier: DOSSIER, findings_save: "off" }));
+      expect(marked.structuredContent).toMatchObject({
+        status: "ready_with_limits",
+        findings_card: { saved: { status: "not_saved", reason: "call_saving_off" } },
+        research_dossier: { status: "consent_blocked", reason: "call_saving_off" },
+      });
+      expect(marked.structuredContent).not.toHaveProperty("owner_atlas_save");
+      expect(JSON.stringify(marked.content)).not.toMatch(/inspect_own_dossier|publish_own_dossier|accept_finding/u);
+      expect(save).toHaveBeenCalledExactlyOnceWith(store, expect.objectContaining({
+        callSavingOff: true, prepareOwnerCopy: false,
+      }));
+      expect(findingsSave).not.toHaveBeenCalled();
+      expect(store.snapshot()).toEqual([]);
+
+      // Same reviewer, same dossier, only the per-call marker removed.
+      const unmarked = await finalize(call({ research_dossier: DOSSIER }));
+      expect(unmarked.structuredContent?.owner_atlas_save).toContain("publish_own_dossier");
+      expect(save).toHaveBeenLastCalledWith(store, expect.objectContaining({
+        callSavingOff: false, prepareOwnerCopy: true,
+      }));
+      expect(store.snapshot()).toHaveLength(1);
+    } finally {
+      save.mockRestore();
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("saves a free contributor's dossier sent in later_inputs, ends the answer with its line, and changes no blocking check", async () => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const store = new InMemoryResearchDossierStore();
+    const finalize = finalizeTool({ researchContributorAccessService: await accessService(), researchDossiers: store });
+    const result = await finalize(call({ research_dossier: DOSSIER }));
+    expect(result.isError).not.toBe(true);
+    const structured = result.structuredContent as Record<string, any>;
+    expect(structured.status).toBe("ready_with_limits");
+    expect(structured.research_dossier).toMatchObject({ status: "saved", dossier_id: "ARD-0001", version: 1,
+      visibility: "private_review" });
+    expect(structured.saved_line).toBe("Research dossier ARD-0001 was saved privately for AskRigor's owner to review " +
+      "(version 1); it is not public.");
+    const text = (result.content as Array<{ text: string }>)[0]!.text;
+    expect(text).toContain(`end the answer with this line, as written (in the answer's language when the answer is not ` +
+      `in English): ${structured.saved_line}`);
+    const [version] = store.snapshot();
+    const read = await store.readVersion((await accessService()).accountKeyForSubject("auth0|free"), version!.versionId);
+    expect((read!.payload as Record<string, any>).studies[0].read).toBe("full_text_audited");
+    // Sent again with the same answer: the same version, nothing new written.
+    const again = await finalize(call({ research_dossier: DOSSIER }));
+    expect((again.structuredContent as Record<string, any>).research_dossier)
+      .toMatchObject({ status: "duplicate", dossier_id: "ARD-0001", version: 1 });
+    expect(store.snapshot()).toHaveLength(1);
+  });
 
   describe("automatic dossier publication through finalize_research", () => {
     // All claims and papers are invented. Only the connector handler can issue the finalization receipt.
@@ -995,31 +1066,6 @@ describe("finalize_research saves the dossier of a free contributor's research",
       expect(fixture.publications.snapshot()).toEqual([]);
       expect(await fixture.positions()).toEqual([]);
     });
-  });
-
-  it("saves a free contributor's dossier sent in later_inputs, ends the answer with its line, and changes no blocking check", async () => {
-    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
-    const store = new InMemoryResearchDossierStore();
-    const finalize = finalizeTool({ researchContributorAccessService: await accessService(), researchDossiers: store });
-    const result = await finalize(call({ research_dossier: DOSSIER }));
-    expect(result.isError).not.toBe(true);
-    const structured = result.structuredContent as Record<string, any>;
-    expect(structured.status).toBe("ready_with_limits");
-    expect(structured.research_dossier).toMatchObject({ status: "saved", dossier_id: "ARD-0001", version: 1,
-      visibility: "private_review" });
-    expect(structured.saved_line).toBe("Research dossier ARD-0001 was saved privately for AskRigor's owner to review " +
-      "(version 1); it is not public.");
-    const text = (result.content as Array<{ text: string }>)[0]!.text;
-    expect(text).toContain(`end the answer with this line, as written (in the answer's language when the answer is not ` +
-      `in English): ${structured.saved_line}`);
-    const [version] = store.snapshot();
-    const read = await store.readVersion((await accessService()).accountKeyForSubject("auth0|free"), version!.versionId);
-    expect((read!.payload as Record<string, any>).studies[0].read).toBe("full_text_audited");
-    // Sent again with the same answer: the same version, nothing new written.
-    const again = await finalize(call({ research_dossier: DOSSIER }));
-    expect((again.structuredContent as Record<string, any>).research_dossier)
-      .toMatchObject({ status: "duplicate", dossier_id: "ARD-0001", version: 1 });
-    expect(store.snapshot()).toHaveLength(1);
   });
 
   it.each([
