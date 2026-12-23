@@ -2,12 +2,13 @@
 
 ## In short
 
-<p>2 of 17 listed panel members had records of personal payments or fees about a different subject; dates, the company’s connection to this advice or the payer remain uncertain.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<p>AskRigor found, but did not use, personal payments or fees involving 2 of the 2 members with links found only outside those records.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
 <li><a href="#src-bio-gibson">USPSTF appointment announcement, 16 January 2025</a></li>
 <li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
-<li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></p><p>The records are incomplete; gaps concern US Preventive Services Task Force’s published records and AskRigor’s checking.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
+<li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></p><p>The records do not establish participation in discussion for these 2 members.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li></ul></details></p><p>The records are incomplete because of gaps in US Preventive Services Task Force’s published records and AskRigor’s checking.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
@@ -26,24 +27,70 @@
 
 <p>US Preventive Services Task Force is an independent volunteer panel of experts in preventive medicine.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-reader-maker">About USPSTF, who we are</a></li></ul></details></p><p>The US Preventive Services Task Force recommends that health professionals check for violence by a partner in women of reproductive age [the years when pregnancy is possible], including during pregnancy and after giving birth.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-rec">Final statement, Recommendation, p. E1</a></li></ul></details></p><p>The maker’s strength term: B recommendation. The Task Force recommends offering the service; it expects a moderate or greater net benefit with at least moderate certainty.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-reader-strength">USPSTF Grade Definitions, Grade B</a></li></ul></details></p><p>The maker’s certainty: Moderate certainty of moderate net benefit.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-rec">Final statement, Recommendation, p. E1</a></li></ul></details></p><p>US Preventive Services Task Force’s recommendation strength: B recommendation — The Task Force recommends offering the service; it expects a moderate or greater net benefit with at least moderate certainty.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-reader-strength">USPSTF Grade Definitions, Grade B</a></li></ul></details></p><p>US Preventive Services Task Force’s certainty: Moderate certainty of moderate net benefit.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-rec">Final statement, Recommendation, p. E1</a></li></ul></details></p>
 
 ## What AskRigor checked
 
 <ul>
-<li>0 of 17 listed individual declarations were read in full.</li>
-<li>The recommendation and its evidence: 3 × extract from an opened source.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>US Preventive Services Task Force published a summary of interests that AskRigor read. 0 of 17 listed individual interest forms were read in full.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
+<li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
+<li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
+<li><a href="#src-cms-965334923">General payments, reporting year 2022, record 965334923</a></li>
+<li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li>
+<li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
+<li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
+<li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></li>
+<li>The recommendation and its evidence: Final statement, Recommendation, p. E1 — read in part.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
+<li><a href="#src-rec">Final statement, Recommendation, p. E1</a></li>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
+<li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
+<li><a href="#src-lee">Conflict of interest disclosures, p. E8</a></li>
+<li><a href="#src-fund">Role of the funder/sponsor, pp. E8–E9</a></li>
+<li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li>
+<li><a href="#src-outcomes">Table 1, harms of early detection and intervention, p. E3</a></li>
+<li><a href="#src-certainty">Final statement, Assessment of magnitude of net benefit, p. E2</a></li>
+<li><a href="#src-comments">Response to public comments, p. E7</a></li>
+<li><a href="#src-prior">Clinician summary, p. E4</a></li>
+<li><a href="#src-wiehe-affiliation">USPSTF member affiliations, p. E8, Wiehe</a></li></ul></details></li>
+<li>The recommendation and its evidence: Evidence report, Methods, p. E3 — read in part.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-search">Evidence report, Methods, p. E3</a></li></ul></details></li>
+<li>The panel list and records of members’ reported interests: Procedure manual 2023, §7.4, PDF p. 53 — read in part.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
+<li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
+<li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li></ul></details></li>
+<li>The panel list and records of members’ reported interests: Announcement dated 12 March 2025 — read in part.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></li>
+<li>Payment records and other records about members: CMS Open Payments (US government register of payments from health companies) — read in part.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
+<li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li></ul></details></li>
+<li>Payment records and other records about members: CMS Open Payments (US government register of payments from health companies) — read in part.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-cms-965334923">General payments, reporting year 2022, record 965334923</a></li></ul></details></li>
+<li>Payment records and other records about members: CMS Open Payments (US government register of payments from health companies) — read in part.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li></ul></details></li>
+<li>Payment records and other records about members: USPSTF appointment announcement, 16 January 2025 — seen only as a search-engine extract.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-bio-gibson">USPSTF appointment announcement, 16 January 2025</a></li></ul></details></li>
+<li>Payment records and other records about members: USPSTF member biography, the member — seen only as a search-engine extract.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></li>
+<li>US Preventive Services Task Force’s identity and recommendation wording: About USPSTF, who we are — read in part.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-reader-maker">About USPSTF, who we are</a></li></ul></details></li>
+<li>US Preventive Services Task Force’s identity and recommendation wording: USPSTF Grade Definitions, Grade B — read in part.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-reader-strength">USPSTF Grade Definitions, Grade B</a></li></ul></details></li>
+<li>Other cited material: Public disclosures page, November 2026 meeting, inspected for 2025 topics — read in part.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-public-disclosures">Public disclosures page, November 2026 meeting, inspected for 2025 topics</a></li></ul></details></li>
+<li>AskRigor did not judge whether the advice is right or whether you should follow it.</li></ul><details><summary>Read-access counts</summary><ul>
+<li>The recommendation and its evidence: 3 × opened, extract.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-rec">Final statement, Recommendation, p. E1</a></li>
 <li><a href="#src-search">Evidence report, Methods, p. E3</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li></ul></details></li>
-<li>The panel list and records of members’ reported interests: 4 × extract from an opened source.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>The panel list and records of members’ reported interests: 4 × opened, extract.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-chair">Announcement dated 12 March 2025</a></li>
 <li><a href="#src-lee">Conflict of interest disclosures, p. E8</a></li></ul></details></li>
-<li>Payment records and other records about members: 5 × extract from an opened source and 2 × indexed extract.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
+<li>Payment records and other records about members: 5 × opened, extract and 2 × indexed extract, extract.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
 <li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
 <li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
 <li><a href="#src-cms-965334923">General payments, reporting year 2022, record 965334923</a></li>
@@ -51,47 +98,111 @@
 <li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
 <li><a href="#src-bio-gibson">USPSTF appointment announcement, 16 January 2025</a></li>
 <li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></li>
-<li>Statements about funding, voting and how the recommendation was made: 6 × extract from an opened source.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>Statements about funding, voting and how the recommendation was made: 6 × opened, extract.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-fund">Role of the funder/sponsor, pp. E8–E9</a></li>
 <li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li>
 <li><a href="#src-outcomes">Table 1, harms of early detection and intervention, p. E3</a></li>
 <li><a href="#src-certainty">Final statement, Assessment of magnitude of net benefit, p. E2</a></li>
 <li><a href="#src-comments">Response to public comments, p. E7</a></li>
 <li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li></ul></details></li>
-<li>The maker’s identity and recommendation wording: 2 × extract from an opened source.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>US Preventive Services Task Force’s identity and recommendation wording: 2 × opened, extract.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-reader-maker">About USPSTF, who we are</a></li>
 <li><a href="#src-reader-strength">USPSTF Grade Definitions, Grade B</a></li></ul></details></li>
-<li>Other cited material: 3 × extract from an opened source.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Other cited material: 3 × opened, extract.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-public-disclosures">Public disclosures page, November 2026 meeting, inspected for 2025 topics</a></li>
 <li><a href="#src-prior">Clinician summary, p. E4</a></li>
-<li><a href="#src-wiehe-affiliation">USPSTF member affiliations, p. E8, Wiehe</a></li></ul></details></li>
-<li>AskRigor did not judge whether the advice is right or whether you should follow it.</li></ul>
+<li><a href="#src-wiehe-affiliation">USPSTF member affiliations, p. E8, Wiehe</a></li></ul></details></li></ul></details>
 
 ## What the records show
 
 <ul>
-<li>The panel had 17 listed members.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>1 member with a reported link in US Preventive Services Task Force’s published summary of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li></ul></details></li>
+<li>2 more members with a link found only in another public record.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li></ul></details></li>
+<li>14 members with no link recorded in the material AskRigor read.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
-<li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li></ul></details></li>
-<li>2 members with personal payments or fees about a different subject in a public payment register: Abbott Laboratories and Janssen Pharmaceuticals, Inc; the reporting-year overlap is not established by dates. Food and beverage for a glucose sensor (FreeStyle Libre 3). Listed amount: USD 92.60. A meal for an anticoagulant, Xarelto. Listed amount: USD 18.10.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
-<li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li>
-<li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
-<li><a href="#src-bio-gibson">USPSTF appointment announcement, 16 January 2025</a></li>
-<li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
-<li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></li>
-<li>1 member with other work or relationships about a different subject in the maker’s declaration records: US National Institute on Aging; the reporting-year overlap is not established by dates. Public research grants reported outside the submitted work.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-lee">Conflict of interest disclosures, p. E8</a></li></ul></details></li>
-<li>In the records reached, no member had an established personal payment from a health company related to this advice.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></li>
+<li>This is not a finding that those 14 members were fully checked.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
 <li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
 <li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
 <li><a href="#src-cms-965334923">General payments, reporting year 2022, record 965334923</a></li>
 <li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li>
-<li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li></ul></details></li>
-<li>In the records reached, no member was established as having run or funded a study the advice uses as evidence.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
-<li><a href="#src-search">Evidence report, Methods, p. E3</a></li>
-<li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li></ul></details></li>
-<li>individual participation not fully established for 17 members.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
+<li><a href="#src-search">Evidence report, Methods, p. E3</a></li></ul></details></li></ul><p>The reporting years are the period US Preventive Services Task Force asked members to disclose, not necessarily the three years before publication.</p><p>Reporting years for this recommendation: The forms asked about the 36 months before each person filled them in. There was no time limit for papers about the topic. For research grants, the 36 months ran from the end of the grant. Members updated forms for each meeting. The statement does not give all the dates.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
+<li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
+<li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
+<li><a href="#src-cms-965334923">General payments, reporting year 2022, record 965334923</a></li>
+<li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li>
+<li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li></ul></details></p>
+<section class="guideline-member-facts"><h3>Member with a recorded link 1</h3>
+<p><strong>Abbott Laboratories</strong><details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
+<li><a href="#src-bio-gibson">USPSTF appointment announcement, 16 January 2025</a></li></ul></details></p><ul>
+<li>Record: Public register.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
+<li><a href="#src-bio-gibson">USPSTF appointment announcement, 16 January 2025</a></li></ul></details></li>
+<li>Recorded relationship: Food and beverage for a glucose sensor (FreeStyle Libre 3).<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
+<li><a href="#src-bio-gibson">USPSTF appointment announcement, 16 January 2025</a></li></ul></details></li>
+<li>Timing: 11/08/2024.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
+<li><a href="#src-bio-gibson">USPSTF appointment announcement, 16 January 2025</a></li></ul></details></li>
+<li>Unresolved (not used for the result): the records do not show whether the link falls in the years members had to report.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
+<li><a href="#src-bio-gibson">USPSTF appointment announcement, 16 January 2025</a></li></ul></details></li>
+<li>Listed amount: USD 92.60.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
+<li><a href="#src-bio-gibson">USPSTF appointment announcement, 16 January 2025</a></li></ul></details></li></ul></section><section class="guideline-member-facts"><h3>Member with a recorded link 2</h3>
+<p><strong>US National Institute on Aging</strong><details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-lee">Conflict of interest disclosures, p. E8</a></li></ul></details></p><ul>
+<li>Record: Published summary of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-lee">Conflict of interest disclosures, p. E8</a></li></ul></details></li>
+<li>Recorded relationship: Public research grants reported outside the submitted work.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-lee">Conflict of interest disclosures, p. E8</a></li></ul></details></li>
+<li>Timing: At publication; the declaration does not give a payment date.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-lee">Conflict of interest disclosures, p. E8</a></li></ul></details></li>
+<li>Not used: the recorded work is outside the subject of this advice.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-lee">Conflict of interest disclosures, p. E8</a></li></ul></details></li>
+<li>Listed amount: not stated.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-lee">Conflict of interest disclosures, p. E8</a></li></ul></details></li></ul></section><section class="guideline-member-facts"><h3>Member with a recorded link 3</h3>
+<p><strong>Janssen Pharmaceuticals, Inc</strong><details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
+<li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></p><ul>
+<li>Record: Public register.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
+<li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></li>
+<li>Recorded relationship: A meal for an anticoagulant, Xarelto.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
+<li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></li>
+<li>Timing: 01/16/2024.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
+<li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></li>
+<li>Unresolved (not used for the result): the records do not show whether the link falls in the years members had to report.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
+<li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></li>
+<li>Listed amount: USD 18.10.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
+<li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></li></ul></section>
+<ul>
+<li>Discussion among the 17 listed members: the record does not identify participation for 17.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
+<li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></li>
+<li>Decision among the 17 listed members: the record does not identify which of 17 members voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
 <li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></li>
 <li>Guideline funder: Agency for Healthcare Research and Quality (AHRQ). Supports operations, planned and commissioned the review and assisted with writing, submission and coordination. It had no final approval or submission-decision role.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
@@ -101,7 +212,7 @@
 ## What could not be checked
 
 <h3>What US Preventive Services Task Force’s published records leave unresolved</h3><ul>
-<li>US Preventive Services Task Force’s published records: The Task Force-hosted statement and review do not give all the form dates or identify who voted on this particular decision.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
+<li>The Task Force-hosted statement and review do not give all the form dates or identify who voted on this particular decision.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
@@ -112,13 +223,13 @@
 <li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
 <li><a href="#src-fund">Role of the funder/sponsor, pp. E8–E9</a></li>
 <li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li></ul></details></li>
-<li>US Preventive Services Task Force’s published records: The statement names the panel. It does not give every form date, every person’s interests or how every interest was handled.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>The statement names the panel. It does not give every form date, every person’s interests or how every interest was handled.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
 <li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li></ul></details></li>
-<li>US Preventive Services Task Force’s published records: The edition and the date when the evidence was checked for changes are public. The Task Force usually updates its advice every five years. That gives no date for the next review of this edition.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>The edition and the date when the evidence was checked for changes are public. The Task Force usually updates its advice every five years. That gives no date for the next review of this edition.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-search">Evidence report, Methods, p. E3</a></li>
 <li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li></ul></details></li></ul><h3>What AskRigor did not obtain or check</h3><ul>
-<li>AskRigor’s checking: AskRigor could not open the JAMA article to look for individual journal forms; it reached the Task Force-hosted statement and review. It did not match every member against the people who ran or funded the studies, and did not recover an earlier topic-specific ballot or recusal list.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
+<li>AskRigor could not open the JAMA article to look for individual journal forms; it reached the Task Force-hosted statement and review. It did not match every member against the people who ran or funded the studies, and did not recover an earlier topic-specific ballot or recusal list.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
@@ -130,25 +241,19 @@
 <li><a href="#src-fund">Role of the funder/sponsor, pp. E8–E9</a></li>
 <li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li>
 <li><a href="#src-search">Evidence report, Methods, p. E3</a></li></ul></details></li>
-<li>AskRigor’s checking: The panel considered public comments. AskRigor could not tell who spoke for the people affected by this question or which priorities they were asked about.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The panel considered public comments. AskRigor could not tell who spoke for the people affected by this question or which priorities they were asked about.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-comments">Response to public comments, p. E7</a></li></ul></details></li>
-<li>AskRigor’s checking: The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li></ul></details></li>
-<li>AskRigor’s checking: The statement explains how public comments changed the draft. AskRigor could not tell who was eligible to decide on this advice or whether anyone disagreed.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>The statement explains how public comments changed the draft. AskRigor could not tell who was eligible to decide on this advice or whether anyone disagreed.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-comments">Response to public comments, p. E7</a></li>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li></ul></details></li></ul>
 
 ## What this means
 
-<p>Step 1 is the most concern and step 5 the least. The step is about members’ and funders’ links, not whether the recommendation is correct.</p><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion.</li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p>A direct link is a personal payment from a health company whose product relates to the advice, a qualifying company founding or ownership link, or a role running or funding a study used as evidence for the advice.</p><p>An indirect link can be a payment from a health company about something else, company funding paid to a member’s workplace, ownership in a different health field, a related society or research role not used as direct evidence, an earlier role or text whose position on this exact advice is not established, or a recorded interest in providing the treatment. An indirect link matters because a person&#39;s other work and funding can shape how they approach the question; it weighs less than a direct link.</p><p>AskRigor counts a listed member as taking part unless the records say otherwise. Leaving a decision alone does not establish withdrawal from the discussion.</p><p>Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A known different health field or a role with no personal stake is indirect.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision, unless a dated record, the statement’s own window, or a mandatory register covering the member and that link throughout the reporting years clears it. A link found only in an outside record needs evidence that it existed during those years; even a dated register payment remains unplaced when the reporting years are unknown. A role that has a date or is known only from outside records needs evidence of that same overlap. A role running or funding a study used as direct evidence is checked separately: it must not begin after the decision.</p><p>Reporting years for this recommendation: The forms asked about the 36 months before each person filled them in. There was no time limit for papers about the topic. For research grants, the 36 months ran from the end of the grant. Members updated forms for each meeting. The statement does not give all the dates.</p><details class="guideline-sources"><summary>Sources (6)</summary><ul>
-<li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
-<li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
-<li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
-<li><a href="#src-cms-965334923">General payments, reporting year 2022, record 965334923</a></li>
-<li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li>
-<li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li></ul></details><p>For the scale, every listed member is treated as someone who could have decided. It does not establish who voted.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-0">Link found, not placed</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><p><strong>From the records AskRigor could read: Link found, not placed. The records are incomplete, so this result is not final. Fuller records could move it to step 1, step 2, step 3, step 4, and step 5.</strong></p><ul>
-<li>Why no assigned step: 2 of 17 listed panel members had records of personal payments or fees about a different subject; dates, the company’s connection to this advice or the payer remain uncertain. Link found, not placed.<details class="guideline-sources"><summary>Sources (14)</summary><ul>
+<p>From the records AskRigor could read: Link found, not placed.</p><p>The records are incomplete, so this result is not final.</p><p>Fuller records could move it to step 1, step 2, step 3, step 4 or step 5.</p>
+<p>There is not enough information about the links or panel to assign a step.<details class="guideline-sources"><summary>Sources (14)</summary><ul>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
 <li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
 <li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
@@ -162,8 +267,10 @@
 <li><a href="#src-fund">Role of the funder/sponsor, pp. E8–E9</a></li>
 <li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li>
 <li><a href="#src-comments">Response to public comments, p. E7</a></li>
-<li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li></ul></details></li>
-<li>What would move it to step 1: A record establishing a direct link for a panel leader, a funder that stands to gain, or more than half of the members who decided. Records missing: US Preventive Services Task Force’s published records: missing form dates and voter identities and AskRigor’s checking: unobtained individual forms, incomplete study and ballot checks.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
+<li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li></ul></details></p>
+
+<ul>
+<li>What would move it to step 1: A record establishing a direct link for a panel leader, a funder that stands to gain, or more than half of the members who decided.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
@@ -175,7 +282,7 @@
 <li><a href="#src-fund">Role of the funder/sponsor, pp. E8–E9</a></li>
 <li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li>
 <li><a href="#src-search">Evidence report, Methods, p. E3</a></li></ul></details></li>
-<li>What would move it to step 2: Records ruling out a direct link at the top or a direct-link majority, while establishing at least one participating member with a direct link. Records missing: US Preventive Services Task Force’s published records: missing form dates and voter identities and AskRigor’s checking: unobtained individual forms, incomplete study and ballot checks.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
+<li>What would move it to step 2: Records ruling out a direct link at the top or a direct-link majority, while establishing at least one participating member with a direct link.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
@@ -187,7 +294,7 @@
 <li><a href="#src-fund">Role of the funder/sponsor, pp. E8–E9</a></li>
 <li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li>
 <li><a href="#src-search">Evidence report, Methods, p. E3</a></li></ul></details></li>
-<li>What would move it to step 3: Records showing that no direct link remained among those who took part, and establishing at least one indirect link for a participating member or funder. Records to resolve: 2 members with personal payments or fees about a different subject (Abbott Laboratories and Janssen Pharmaceuticals, Inc). Records missing: US Preventive Services Task Force’s published records: missing form dates and voter identities and AskRigor’s checking: unobtained individual forms, incomplete study and ballot checks.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
+<li>What would move it to step 3: Records showing that no direct link remained among those who took part, and establishing at least one indirect link for a participating member or funder. Records to resolve: member blocks 1 and 3.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
 <li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
@@ -201,7 +308,7 @@
 <li><a href="#src-fund">Role of the funder/sponsor, pp. E8–E9</a></li>
 <li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li>
 <li><a href="#src-search">Evidence report, Methods, p. E3</a></li></ul></details></li>
-<li>What would move it to step 4: Complete records, no qualifying funder link, and proof that every member with a qualifying link stayed out of both the discussion and the decision; none may be a leader. Records to resolve: 2 members with personal payments or fees about a different subject (Abbott Laboratories and Janssen Pharmaceuticals, Inc). Records missing: US Preventive Services Task Force’s published records: missing form dates and voter identities and AskRigor’s checking: unobtained individual forms, incomplete study and ballot checks.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
+<li>What would move it to step 4: Complete records, no qualifying funder link, and proof that every member with a qualifying link stayed out of both the discussion and the decision; none may be a leader. Records to resolve: member blocks 1 and 3.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
 <li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
@@ -215,7 +322,7 @@
 <li><a href="#src-fund">Role of the funder/sponsor, pp. E8–E9</a></li>
 <li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li>
 <li><a href="#src-search">Evidence report, Methods, p. E3</a></li></ul></details></li>
-<li>What would move it to step 5: Complete records establishing that no member or funder had a qualifying link. Records to resolve: 2 members with personal payments or fees about a different subject (Abbott Laboratories and Janssen Pharmaceuticals, Inc). Records missing: US Preventive Services Task Force’s published records: missing form dates and voter identities and AskRigor’s checking: unobtained individual forms, incomplete study and ballot checks.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
+<li>What would move it to step 5: Complete records establishing that no member or funder had a qualifying link. Records to resolve: member blocks 1 and 3.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
 <li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
@@ -228,15 +335,43 @@
 <li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
 <li><a href="#src-fund">Role of the funder/sponsor, pp. E8–E9</a></li>
 <li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li>
-<li><a href="#src-search">Evidence report, Methods, p. E3</a></li></ul></details></li></ul><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
+<li><a href="#src-search">Evidence report, Methods, p. E3</a></li></ul></details></li></ul><p>Step 1 is the most concern and step 5 the least. The step is about members’ and funders’ links, not whether the recommendation is correct.</p><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote.</li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol>
+<details><summary>How the step is worked out</summary><p>A direct link is a personal payment from a health company whose product relates to the advice, a qualifying company founding or ownership link, or a role running or funding a study used as evidence for the advice.</p><p>An indirect link can be a payment from a health company about something else, company funding paid to a member’s workplace, ownership in a different health field, a related society or research role not used as direct evidence, an earlier role or text whose position on this exact advice is not established, or a recorded interest in providing the treatment. An indirect link matters because a person&#39;s other work and funding can shape how they approach the question; it weighs less than a direct link.</p><p>Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A known different health field or a role with no personal stake is indirect.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision, unless a dated record, the statement’s own window, or a mandatory register covering the member and that link throughout the reporting years clears it. A link found only in an outside record needs evidence that it existed during those years; even a dated register payment remains unplaced when the reporting years are unknown. A role that has a date or is known only from outside records needs evidence of that same overlap. A role running or funding a study used as direct evidence is checked separately: it must not begin after the decision.</p><p>Reporting years for this recommendation: The forms asked about the 36 months before each person filled them in. There was no time limit for papers about the topic. For research grants, the 36 months ran from the end of the grant. Members updated forms for each meeting. The statement does not give all the dates.</p><details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
+<li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
+<li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
+<li><a href="#src-cms-965334923">General payments, reporting year 2022, record 965334923</a></li>
+<li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li>
+<li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li></ul></details>
+<p>Leaving a decision alone does not establish withdrawal from the discussion.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
+<li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li></ul></details></p><p>For the scale, every listed member is treated as someone who could have decided. It does not establish who voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
+<li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li></ul></details></p>
+<ul></ul></details><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
 
 ## The 12 checks
 
-<p>The step describes links to members and funders. The 12 checks are separate: two are about members’ links, and ten are about what the maker did and reported.</p><h3>Not true (1)</h3><ul>
-<li>It names the funder and shows that the funder did not shape the advice. — The first condition is met: AHRQ, a US federal agency, is named as the funder. The second is not met. AHRQ supported operations and commissioned the evidence review. It helped develop and write the statement but had no role in final approval. Its drafting role goes beyond financial support. This result concerns its role in drafting, not a finding of commercial influence.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<p>The step describes links to members and funders. The 12 checks do not determine that step: two are about members’ links, and ten are about what US Preventive Services Task Force did and reported.</p><h3>Not true (1)</h3><ul><li><strong>It names the funder and shows that the funder did not shape the advice.</strong><ul>
+<li>This result concerns its role in drafting, not a finding of commercial influence.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-fund">Role of the funder/sponsor, pp. E8–E9</a></li>
-<li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li></ul></details></li></ul><h3>Can&#39;t tell (7)</h3><ul>
-<li>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. — The panel’s article summarises what members reported, but the dates do not show whether the records cover every member’s reporting period. AskRigor’s checking: unobtained individual forms, incomplete study and ballot checks.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
+<li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li></ul></details></li>
+<li>The first condition is met: AHRQ, a US federal agency, is named as the funder. The second is not met. AHRQ supported operations and commissioned the evidence review. It helped develop and write the statement but had no role in final approval. Its drafting role goes beyond financial support.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-fund">Role of the funder/sponsor, pp. E8–E9</a></li>
+<li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li></ul></details></li></ul></li></ul><h3>Can&#39;t tell (7)</h3><ul><li><strong>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</strong><ul>
+<li>The records list Abbott Laboratories and Janssen Pharmaceuticals, Inc, but do not establish whether those links fall within the reporting years.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
+<li><a href="#src-bio-gibson">USPSTF appointment announcement, 16 January 2025</a></li>
+<li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
+<li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></li>
+<li>For the first check, a payment from a health company can count even if it concerned a different product.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
+<li><a href="#src-bio-gibson">USPSTF appointment announcement, 16 January 2025</a></li>
+<li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
+<li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></li>
+<li>The panel’s article summarises what members reported, but the dates do not show whether the records cover every member’s reporting period.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
 <li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
 <li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
@@ -248,7 +383,19 @@
 <li><a href="#src-fund">Role of the funder/sponsor, pp. E8–E9</a></li>
 <li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li>
 <li><a href="#src-search">Evidence report, Methods, p. E3</a></li></ul></details></li>
-<li>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation. — AskRigor could not match every panel member against the people who ran or paid for the studies. AskRigor’s checking: unobtained individual forms, incomplete study and ballot checks.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
+<li>AskRigor could not open the JAMA article to look for individual journal forms; it reached the Task Force-hosted statement and review. It did not match every member against the people who ran or funded the studies, and did not recover an earlier topic-specific ballot or recusal list.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
+<li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
+<li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
+<li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
+<li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
+<li><a href="#src-cms-965334923">General payments, reporting year 2022, record 965334923</a></li>
+<li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li>
+<li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
+<li><a href="#src-fund">Role of the funder/sponsor, pp. E8–E9</a></li>
+<li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li>
+<li><a href="#src-search">Evidence report, Methods, p. E3</a></li></ul></details></li></ul></li><li><strong>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</strong><ul>
+<li>AskRigor could not match every panel member against the people who ran or paid for the studies.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
 <li><a href="#src-search">Evidence report, Methods, p. E3</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
@@ -260,9 +407,23 @@
 <li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
 <li><a href="#src-fund">Role of the funder/sponsor, pp. E8–E9</a></li>
 <li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li></ul></details></li>
-<li>It explains how patients’ priorities shaped the advice. — The panel considered public comments. AskRigor could not tell who spoke for the people affected by this question or which priorities they were asked about. AskRigor’s checking: unestablished patient preferences.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>AskRigor could not open the JAMA article to look for individual journal forms; it reached the Task Force-hosted statement and review. It did not match every member against the people who ran or funded the studies, and did not recover an earlier topic-specific ballot or recusal list.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
+<li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
+<li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
+<li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
+<li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
+<li><a href="#src-cms-965334923">General payments, reporting year 2022, record 965334923</a></li>
+<li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li>
+<li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
+<li><a href="#src-fund">Role of the funder/sponsor, pp. E8–E9</a></li>
+<li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li>
+<li><a href="#src-search">Evidence report, Methods, p. E3</a></li></ul></details></li></ul></li><li><strong>It explains how patients’ priorities shaped the advice.</strong><ul>
+<li>The panel considered public comments. AskRigor could not tell who spoke for the people affected by this question or which priorities they were asked about.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-comments">Response to public comments, p. E7</a></li></ul></details></li>
-<li>It publishes the money links each panel member reported. — The statement names the panel. It does not give every form date, every person’s interests or how every interest was handled. AskRigor’s checking: unobtained individual forms, incomplete study and ballot checks; US Preventive Services Task Force’s published records: incomplete member-interest records.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
+<li>The panel considered public comments. AskRigor could not tell who spoke for the people affected by this question or which priorities they were asked about.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-comments">Response to public comments, p. E7</a></li></ul></details></li></ul></li><li><strong>It publishes the money links each panel member reported.</strong><ul>
+<li>The statement names the panel. It does not give every form date, every person’s interests or how every interest was handled.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
 <li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
@@ -274,15 +435,39 @@
 <li><a href="#src-fund">Role of the funder/sponsor, pp. E8–E9</a></li>
 <li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li>
 <li><a href="#src-search">Evidence report, Methods, p. E3</a></li></ul></details></li>
-<li>It says who could vote and who stepped aside from this decision. — The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice. AskRigor’s checking: unestablished voting and withdrawal record.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>AskRigor could not open the JAMA article to look for individual journal forms; it reached the Task Force-hosted statement and review. It did not match every member against the people who ran or funded the studies, and did not recover an earlier topic-specific ballot or recusal list.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
+<li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
+<li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
+<li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
+<li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
+<li><a href="#src-cms-965334923">General payments, reporting year 2022, record 965334923</a></li>
+<li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li>
+<li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
+<li><a href="#src-fund">Role of the funder/sponsor, pp. E8–E9</a></li>
+<li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li>
+<li><a href="#src-search">Evidence report, Methods, p. E3</a></li></ul></details></li>
+<li>The statement names the panel. It does not give every form date, every person’s interests or how every interest was handled.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
+<li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li></ul></details></li></ul></li><li><strong>It says who could vote and who stepped aside from this decision.</strong><ul>
+<li>The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li></ul></details></li>
-<li>It shows how people outside the panel reviewed the advice and how disagreements were handled. — The statement explains how public comments changed the draft. AskRigor could not tell who was eligible to decide on this advice or whether anyone disagreed. AskRigor’s checking: unestablished outside review or final agreement.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li></ul></details></li></ul></li><li><strong>It shows how people outside the panel reviewed the advice and how disagreements were handled.</strong><ul>
+<li>The statement explains how public comments changed the draft. AskRigor could not tell who was eligible to decide on this advice or whether anyone disagreed.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-comments">Response to public comments, p. E7</a></li>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li></ul></details></li>
-<li>It gives a plan for keeping the advice up to date. — The edition and the date when the evidence was checked for changes are public. The Task Force usually updates its advice every five years. That gives no date for the next review of this edition. US Preventive Services Task Force’s published records: unestablished next review.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>The statement explains how public comments changed the draft. AskRigor could not tell who was eligible to decide on this advice or whether anyone disagreed.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-comments">Response to public comments, p. E7</a></li>
+<li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li></ul></details></li></ul></li><li><strong>It gives a plan for keeping the advice up to date.</strong><ul>
+<li>The edition and the date when the evidence was checked for changes are public. The Task Force usually updates its advice every five years. That gives no date for the next review of this edition.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-search">Evidence report, Methods, p. E3</a></li>
-<li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li></ul></details></li></ul><h3>True (4)</h3><p>The guideline says who the advice is for and which choices the panel compared. · It explains how and when the panel looked for studies. · It weighs benefits, harms and what the choices demand of patients. · It says how sure the panel is of the evidence and how strongly it advises.</p>
+<li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li></ul></details></li>
+<li>The edition and the date when the evidence was checked for changes are public. The Task Force usually updates its advice every five years. That gives no date for the next review of this edition.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-search">Evidence report, Methods, p. E3</a></li>
+<li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li></ul></details></li></ul></li></ul><h3>True (4)</h3><p>The guideline says who the advice is for and which choices the panel compared. · It explains how and when the panel looked for studies. · It weighs benefits, harms and what the choices demand of patients. · It says how sure the panel is of the evidence and how strongly it advises.</p>
 
 <details><summary>More detail</summary>
 <section><h3>What the guideline says</h3><p>The US Preventive Services Task Force recommends that health professionals check for violence by a partner in women of reproductive age [the years when pregnancy is possible], including during pregnancy and after giving birth.</p><blockquote>The USPSTF recommends that clinicians screen for IPV in women of reproductive age, including those who are pregnant and postpartum.</blockquote><p>[IPV means intimate partner violence. Postpartum means after giving birth.]</p><details class="guideline-sources"><summary>Sources (1)</summary><ul>
@@ -368,7 +553,7 @@
 <li><a href="#src-prior">Clinician summary, p. E4</a></li></ul></details></li>
 <li>Decision participation: The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
-<li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean a personal payment from a health company related to the advice, a qualifying company founding or ownership link, or helping run or fund a study the panel used as direct evidence. Earlier positions are shown on their own line. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A known different health field or a role with no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-0">Link found, not placed</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion.</li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>Not published by the guideline maker: The Task Force-hosted statement and review do not give all the form dates or identify who voted on this particular decision. Not checked by AskRigor or could not be opened: AskRigor could not open the JAMA article to look for individual journal forms; it reached the Task Force-hosted statement and review. It did not match every member against the people who ran or funded the studies, and did not recover an earlier topic-specific ballot or recusal list. AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all 17 members listed on this page. Not checked by AskRigor or could not be opened: The panel considered public comments. AskRigor could not tell who spoke for the people affected by this question or which priorities they were asked about. AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all 17 members listed on this page. Not published by the guideline maker: The statement names the panel. It does not give every form date, every person’s interests or how every interest was handled. Not checked by AskRigor or could not be opened: The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice. AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all 17 members listed on this page. Not checked by AskRigor or could not be opened: The statement explains how public comments changed the draft. AskRigor could not tell who was eligible to decide on this advice or whether anyone disagreed. AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all 17 members listed on this page. Not published by the guideline maker: The edition and the date when the evidence was checked for changes are public. The Task Force usually updates its advice every five years. That gives no date for the next review of this edition. The records checked do not establish indirect benefit for Agency for Healthcare Research and Quality (AHRQ).</strong></p><ul>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean a personal payment from a health company related to the advice, a qualifying company founding or ownership link, or helping run or fund a study the panel used as direct evidence. Earlier positions are shown on their own line. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A known different health field or a role with no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-0">Link found, not placed</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote.</li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>Not published by the guideline maker: The Task Force-hosted statement and review do not give all the form dates or identify who voted on this particular decision. Not checked by AskRigor or could not be opened: AskRigor could not open the JAMA article to look for individual journal forms; it reached the Task Force-hosted statement and review. It did not match every member against the people who ran or funded the studies, and did not recover an earlier topic-specific ballot or recusal list. AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all 17 members listed on this page. Not checked by AskRigor or could not be opened: The panel considered public comments. AskRigor could not tell who spoke for the people affected by this question or which priorities they were asked about. AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all 17 members listed on this page. Not published by the guideline maker: The statement names the panel. It does not give every form date, every person’s interests or how every interest was handled. Not checked by AskRigor or could not be opened: The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice. AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all 17 members listed on this page. Not checked by AskRigor or could not be opened: The statement explains how public comments changed the draft. AskRigor could not tell who was eligible to decide on this advice or whether anyone disagreed. AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all 17 members listed on this page. Not published by the guideline maker: The edition and the date when the evidence was checked for changes are public. The Task Force usually updates its advice every five years. That gives no date for the next review of this edition. The records checked do not establish indirect benefit for Agency for Healthcare Research and Quality (AHRQ).</strong></p><ul>
 <li>Ericka Gibson — Abbott Laboratories: could set step 3 if the missing facts are established.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>

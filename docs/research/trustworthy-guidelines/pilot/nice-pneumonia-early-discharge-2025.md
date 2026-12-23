@@ -2,10 +2,11 @@
 
 ## In short
 
-<p>1 of 21 listed panel members had records of roles in studies used as evidence; individual participation was not fully established.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
-<li><a href="#src-member-wootton">Committee member list, p. 4</a></li>
+<p>The result uses roles in studies used as evidence involving 1 of the 4 members with links found only outside those records.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
-<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></p><p>The records are incomplete; gaps concern National Institute for Health and Care Excellence’s published records and AskRigor’s checking.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
+<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></p><p>The records do not establish participation in discussion for this member.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-wootton">Committee member list, p. 4</a></li>
+<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li></ul></details></p><p>The records are incomplete because of gaps in National Institute for Health and Care Excellence’s published records and AskRigor’s checking.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
 <li><a href="#src-roster">Membership list, pp. 1–4; last reviewed 29 May 2025</a></li>
 <li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li>
 <li><a href="#src-register">Public interests register, p. 1</a></li>
@@ -22,21 +23,110 @@
 <p>National Institute for Health and Care Excellence is a UK public body that develops health and care guidance.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-reader-maker">NICE accreditation conditions, background</a></li></ul></details></p><p>The National Institute for Health and Care Excellence says to consider letting adults leave hospital early for a virtual ward or hospital at home [services that provide hospital care at home] if they are getting better but still need checks or treatment.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-rec">Recommendation 1.2.10, September 2025</a></li>
-<li><a href="#src-rationale">Community-acquired pneumonia: assessing severity and making decisions about place of care</a></li></ul></details></p><p>The maker’s strength term: “Consider”. The option may be appropriate; NICE is less certain of it.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-reader-strength">NICE guideline manual, recommendation wording</a></li></ul></details></p><p>The maker’s certainty: The committee describes significant limitations in the evidence for home care.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-rationale">Community-acquired pneumonia: assessing severity and making decisions about place of care</a></li></ul></details></p><p>National Institute for Health and Care Excellence’s recommendation strength: “Consider” — The option may be appropriate; NICE is less certain of it.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-reader-strength">NICE guideline manual, recommendation wording</a></li></ul></details></p><p>National Institute for Health and Care Excellence’s certainty: The committee describes significant limitations in the evidence for home care.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-rec">Recommendation 1.2.10, September 2025</a></li>
 <li><a href="#src-rationale">Community-acquired pneumonia: assessing severity and making decisions about place of care</a></li></ul></details></p>
 
 ## What AskRigor checked
 
 <ul>
-<li>0 of 21 listed individual declarations were read in full.</li>
-<li>The recommendation and its evidence: 3 × extract from an opened source and 1 × official index record.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>National Institute for Health and Care Excellence published a summary of interests that AskRigor read. 0 of 21 listed individual interest forms were read in full.<details class="guideline-sources"><summary>Sources (30)</summary><ul>
+<li><a href="#src-register">Public interests register, p. 1</a></li>
+<li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
+<li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
+<li><a href="#src-member-lewis">Committee member list, p. 2</a></li>
+<li><a href="#src-lewis">Tessa Lewis, declared November 2024, p. 3</a></li>
+<li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li>
+<li><a href="#src-member-bandi">Committee member list, p. 2</a></li>
+<li><a href="#src-member-bewick">Committee member list, p. 2</a></li>
+<li><a href="#src-member-furmedge">Committee member list, p. 2</a></li>
+<li><a href="#src-member-hay">Committee member list, p. 2</a></li>
+<li><a href="#src-member-head">Committee member list, p. 2</a></li>
+<li><a href="#src-head">Public register p. 22, continuation of Jennifer Head&#39;s row</a></li>
+<li><a href="#src-head-start">Public register pp. 21–22, Jennifer Head, full row joined across the page break</a></li>
+<li><a href="#src-member-horner">Committee member list, p. 2</a></li>
+<li><a href="#src-member-howard">Committee member list, p. 3</a></li>
+<li><a href="#src-member-lanzman">Committee member list, p. 3</a></li>
+<li><a href="#src-member-mcmaster">Committee member list, p. 3</a></li>
+<li><a href="#src-member-okafor">Committee member list, p. 3</a></li>
+<li><a href="#src-member-patel">Committee member list, p. 3</a></li>
+<li><a href="#src-member-pitkeathley">Committee member list, p. 3</a></li>
+<li><a href="#src-carole">Carole Pitkeathley, June 2023 declaration, p. 36</a></li>
+<li><a href="#src-member-thomas">Committee member list, p. 3</a></li>
+<li><a href="#src-member-thomas-alan">Committee member list, p. 3</a></li>
+<li><a href="#src-alan">Alan Thomas, May 2023 declaration, p. 40</a></li>
+<li><a href="#src-member-tucker">Committee member list, p. 3</a></li>
+<li><a href="#src-member-ward">Committee member list, p. 4</a></li>
+<li><a href="#src-member-williams">Committee member list, p. 4</a></li>
+<li><a href="#src-member-wootton">Committee member list, p. 4</a></li>
+<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
+<li><a href="#src-member-hague">Committee member list, p. 4</a></li></ul></details></li>
+<li>The recommendation and its evidence: Recommendation 1.2.10, September 2025 — read in part.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-rec">Recommendation 1.2.10, September 2025</a></li></ul></details></li>
+<li>The recommendation and its evidence: Community-acquired pneumonia: assessing severity and making decisions about place of care — read in part.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-rationale">Community-acquired pneumonia: assessing severity and making decisions about place of care</a></li></ul></details></li>
+<li>The recommendation and its evidence: the member, declared January 2024, pp. 47–48 — read in part.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
+<li><a href="#src-lewis">Tessa Lewis, declared November 2024, p. 3</a></li>
+<li><a href="#src-head">Public register p. 22, continuation of Jennifer Head&#39;s row</a></li>
+<li><a href="#src-head-start">Public register pp. 21–22, Jennifer Head, full row joined across the page break</a></li>
+<li><a href="#src-carole">Carole Pitkeathley, June 2023 declaration, p. 36</a></li>
+<li><a href="#src-alan">Alan Thomas, May 2023 declaration, p. 40</a></li>
+<li><a href="#src-hay">Alastair Hay, declared September 2022, p. 10</a></li>
+<li><a href="#src-register">Public interests register, p. 1</a></li></ul></details></li>
+<li>The recommendation and its evidence: Primary trial, Authors’ contributions, DW (Daniel G Wootton) — read in part.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></li>
+<li>The panel list and records of members’ reported interests: Membership list, pp. 1–4; last reviewed 29 May 2025 — read in part.<details class="guideline-sources"><summary>Sources (23)</summary><ul>
+<li><a href="#src-roster">Membership list, pp. 1–4; last reviewed 29 May 2025</a></li>
+<li><a href="#src-member-lewis">Committee member list, p. 2</a></li>
+<li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li>
+<li><a href="#src-member-bandi">Committee member list, p. 2</a></li>
+<li><a href="#src-member-bewick">Committee member list, p. 2</a></li>
+<li><a href="#src-member-furmedge">Committee member list, p. 2</a></li>
+<li><a href="#src-member-hay">Committee member list, p. 2</a></li>
+<li><a href="#src-member-head">Committee member list, p. 2</a></li>
+<li><a href="#src-member-horner">Committee member list, p. 2</a></li>
+<li><a href="#src-member-howard">Committee member list, p. 3</a></li>
+<li><a href="#src-member-lanzman">Committee member list, p. 3</a></li>
+<li><a href="#src-member-mcmaster">Committee member list, p. 3</a></li>
+<li><a href="#src-member-okafor">Committee member list, p. 3</a></li>
+<li><a href="#src-member-patel">Committee member list, p. 3</a></li>
+<li><a href="#src-member-pitkeathley">Committee member list, p. 3</a></li>
+<li><a href="#src-member-thomas">Committee member list, p. 3</a></li>
+<li><a href="#src-member-thomas-alan">Committee member list, p. 3</a></li>
+<li><a href="#src-member-tucker">Committee member list, p. 3</a></li>
+<li><a href="#src-member-ward">Committee member list, p. 4</a></li>
+<li><a href="#src-member-williams">Committee member list, p. 4</a></li>
+<li><a href="#src-member-wootton">Committee member list, p. 4</a></li>
+<li><a href="#src-member-hague">Committee member list, p. 4</a></li>
+<li><a href="#src-ward">Committee member list, p. 4</a></li></ul></details></li>
+<li>The panel list and records of members’ reported interests: Meeting 12, day 2, item 2, p. 5 — read in part.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li></ul></details></li>
+<li>Payment records and other records about members: September 2022 policy, Declaring interests, p. 8 — read in part.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li></ul></details></li>
+<li>Payment records and other records about members: UK Disclosure, health professional search; 2023–2025 download years — read in part.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li></ul></details></li>
+<li>Payment records and other records about members: HCP search: the member, 2025, reference 5752817 — read in part.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-uk-5752817">HCP search: Sumiah Al-Azeib, 2025, reference 5752817</a></li></ul></details></li>
+<li>Payment records and other records about members: HCP search: the member, 2023, reference 4073935 — read in part.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-uk-4073935">HCP search: Avril Tucker, 2023, reference 4073935</a></li></ul></details></li>
+<li>Statements about funding, voting and how the recommendation was made: Final evidence review B, protocol, p. 43 — read in part.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li>
+<li><a href="#src-search">Final review B, search methods, p. 6</a></li>
+<li><a href="#src-values">Final review B, patient satisfaction and place of care, p. 23</a></li>
+<li><a href="#src-certainty">Final review B, committee discussion, p. 22</a></li></ul></details></li>
+<li>National Institute for Health and Care Excellence’s identity and recommendation wording: NICE accreditation conditions, background — read in part.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-reader-maker">NICE accreditation conditions, background</a></li></ul></details></li>
+<li>National Institute for Health and Care Excellence’s identity and recommendation wording: NICE guideline manual, recommendation wording — read in part.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-reader-strength">NICE guideline manual, recommendation wording</a></li></ul></details></li>
+<li>AskRigor did not judge whether the advice is right or whether you should follow it.</li></ul><details><summary>Read-access counts</summary><ul>
+<li>The recommendation and its evidence: 3 × opened, extract and 1 × official index, extract.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-rec">Recommendation 1.2.10, September 2025</a></li>
 <li><a href="#src-rationale">Community-acquired pneumonia: assessing severity and making decisions about place of care</a></li>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
 <li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></li>
-<li>The panel list and records of members’ reported interests: 29 × extract from an opened source.<details class="guideline-sources"><summary>Sources (29)</summary><ul>
+<li>The panel list and records of members’ reported interests: 29 × opened, extract.<details class="guideline-sources"><summary>Sources (29)</summary><ul>
 <li><a href="#src-roster">Membership list, pp. 1–4; last reviewed 29 May 2025</a></li>
 <li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li>
 <li><a href="#src-member-lewis">Committee member list, p. 2</a></li>
@@ -66,49 +156,178 @@
 <li><a href="#src-member-wootton">Committee member list, p. 4</a></li>
 <li><a href="#src-member-hague">Committee member list, p. 4</a></li>
 <li><a href="#src-hay">Alastair Hay, declared September 2022, p. 10</a></li></ul></details></li>
-<li>Payment records and other records about members: 5 × extract from an opened source.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Payment records and other records about members: 5 × opened, extract.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register">Public interests register, p. 1</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
 <li><a href="#src-uk-5752817">HCP search: Sumiah Al-Azeib, 2025, reference 5752817</a></li>
 <li><a href="#src-uk-4073935">HCP search: Avril Tucker, 2023, reference 4073935</a></li></ul></details></li>
-<li>Statements about funding, voting and how the recommendation was made: 4 × extract from an opened source.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Statements about funding, voting and how the recommendation was made: 4 × opened, extract.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li>
 <li><a href="#src-search">Final review B, search methods, p. 6</a></li>
 <li><a href="#src-values">Final review B, patient satisfaction and place of care, p. 23</a></li>
 <li><a href="#src-certainty">Final review B, committee discussion, p. 22</a></li></ul></details></li>
-<li>The maker’s identity and recommendation wording: 2 × extract from an opened source.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>National Institute for Health and Care Excellence’s identity and recommendation wording: 2 × opened, extract.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-reader-maker">NICE accreditation conditions, background</a></li>
 <li><a href="#src-reader-strength">NICE guideline manual, recommendation wording</a></li></ul></details></li>
-<li>Other cited material: 1 × extract from an opened source.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-ward">Committee member list, p. 4</a></li></ul></details></li>
-<li>AskRigor did not judge whether the advice is right or whether you should follow it.</li></ul>
+<li>Other cited material: 1 × opened, extract.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-ward">Committee member list, p. 4</a></li></ul></details></li></ul></details>
 
 ## What the records show
 
 <ul>
-<li>The panel had 21 listed members.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
-<li><a href="#src-roster">Membership list, pp. 1–4; last reviewed 29 May 2025</a></li>
-<li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li></ul></details></li>
-<li>1 member with personal payments or fees whose relation to this advice was not established in a public payment register: Fresenius-Kabi Ltd; the reporting-year overlap is not established by dates. GBP 62.50 contracted-services expenses; no service fee. The register gives only a calendar year. Listed amount: GBP 62.50.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
-<li><a href="#src-uk-5752817">HCP search: Sumiah Al-Azeib, 2025, reference 5752817</a></li>
-<li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li></ul></details></li>
-<li>1 member with workplace funding or support about a different subject in the maker’s declaration records: Pfizer; within the reporting years. University research contract on vaccine-preventable lower respiratory illness; the member reported no personal payment.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-hay">Alastair Hay, declared September 2022, p. 10</a></li></ul></details></li>
-<li>1 member with company founding, ownership or rights about a different subject in a public payment register: Unnamed consultancy specialising in commercialisation and marketing of innovative medical devices; within the reporting years. Ownership of a medical-device marketing consultancy; its disclosure reports no work for respiratory products or companies since formation and no payments or benefits in kind.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>1 member with a reported link in National Institute for Health and Care Excellence’s published summary of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-hay">Committee member list, p. 2</a></li></ul></details></li>
+<li>4 more members with a link found only in another public record.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
+<li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li>
+<li><a href="#src-member-head">Committee member list, p. 2</a></li>
+<li><a href="#src-head">Public register p. 22, continuation of Jennifer Head&#39;s row</a></li>
 <li><a href="#src-head-start">Public register pp. 21–22, Jennifer Head, full row joined across the page break</a></li>
-<li><a href="#src-head">Public register p. 22, continuation of Jennifer Head&#39;s row</a></li></ul></details></li>
-<li>1 member with personal payments or fees whose relation to this advice was not established in a public payment register: Syner-med; within the reporting years. GBP 310 contracted-services fees plus travel and expenses; the service and product were not identified. Listed amount: GBP 480.70.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
-<li><a href="#src-uk-4073935">HCP search: Avril Tucker, 2023, reference 4073935</a></li>
-<li><a href="#src-member-tucker">Committee member list, p. 3</a></li></ul></details></li>
-<li>1 member with roles in studies used as evidence in a public payment register: Study sponsors listed in evidence review B; study timing as recorded. Helped design the early-discharge trial and collect its data. NICE included that trial and excluded the member from drafting the recommendation.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
-<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
-<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></li>
-<li>In the records reached, no member had an established personal payment from a health company related to this advice.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-member-tucker">Committee member list, p. 3</a></li>
+<li><a href="#src-member-wootton">Committee member list, p. 4</a></li>
+<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li></ul></details></li>
+<li>16 members with no link recorded in the material AskRigor read.<details class="guideline-sources"><summary>Sources (19)</summary><ul>
+<li><a href="#src-member-lewis">Committee member list, p. 2</a></li>
+<li><a href="#src-lewis">Tessa Lewis, declared November 2024, p. 3</a></li>
+<li><a href="#src-member-bandi">Committee member list, p. 2</a></li>
+<li><a href="#src-member-bewick">Committee member list, p. 2</a></li>
+<li><a href="#src-member-furmedge">Committee member list, p. 2</a></li>
+<li><a href="#src-member-horner">Committee member list, p. 2</a></li>
+<li><a href="#src-member-howard">Committee member list, p. 3</a></li>
+<li><a href="#src-member-lanzman">Committee member list, p. 3</a></li>
+<li><a href="#src-member-mcmaster">Committee member list, p. 3</a></li>
+<li><a href="#src-member-okafor">Committee member list, p. 3</a></li>
+<li><a href="#src-member-patel">Committee member list, p. 3</a></li>
+<li><a href="#src-member-pitkeathley">Committee member list, p. 3</a></li>
+<li><a href="#src-carole">Carole Pitkeathley, June 2023 declaration, p. 36</a></li>
+<li><a href="#src-member-thomas">Committee member list, p. 3</a></li>
+<li><a href="#src-member-thomas-alan">Committee member list, p. 3</a></li>
+<li><a href="#src-alan">Alan Thomas, May 2023 declaration, p. 40</a></li>
+<li><a href="#src-member-ward">Committee member list, p. 4</a></li>
+<li><a href="#src-member-williams">Committee member list, p. 4</a></li>
+<li><a href="#src-member-hague">Committee member list, p. 4</a></li></ul></details></li>
+<li>This is not a finding that those 16 members were fully checked.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register">Public interests register, p. 1</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
-<li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li></ul></details></li>
-<li>individual participation not fully established for 21 members.<details class="guideline-sources"><summary>Sources (27)</summary><ul>
+<li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
+<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
+<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></li></ul><p>The reporting years are the period National Institute for Health and Care Excellence asked members to disclose, not necessarily the three years before publication.</p><p>Reporting years for this recommendation: Members reported ties from the 12 months before their first form when they applied. They updated the forms before and at meetings. Some application dates are missing from the published record.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-register">Public interests register, p. 1</a></li>
+<li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
+<li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li></ul></details></p>
+<section class="guideline-member-facts"><h3>Member with a recorded link 1</h3>
+<p><strong>Fresenius-Kabi Ltd</strong><details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-uk-5752817">HCP search: Sumiah Al-Azeib, 2025, reference 5752817</a></li>
+<li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li></ul></details></p><ul>
+<li>Record: Public register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-uk-5752817">HCP search: Sumiah Al-Azeib, 2025, reference 5752817</a></li>
+<li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li></ul></details></li>
+<li>Recorded relationship: GBP 62.50 contracted-services expenses; no service fee. The register gives only a calendar year.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-uk-5752817">HCP search: Sumiah Al-Azeib, 2025, reference 5752817</a></li>
+<li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li></ul></details></li>
+<li>The relationship of this link to the advice is not established.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-uk-5752817">HCP search: Sumiah Al-Azeib, 2025, reference 5752817</a></li>
+<li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li></ul></details></li>
+<li>Timing: 2025; no day reported.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-uk-5752817">HCP search: Sumiah Al-Azeib, 2025, reference 5752817</a></li>
+<li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li></ul></details></li>
+<li>Unresolved (not used for the result): the records do not show whether the link falls in the years members had to report.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-uk-5752817">HCP search: Sumiah Al-Azeib, 2025, reference 5752817</a></li>
+<li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li></ul></details></li>
+<li>Listed amount: GBP 62.50.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-uk-5752817">HCP search: Sumiah Al-Azeib, 2025, reference 5752817</a></li>
+<li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li></ul></details></li></ul></section><section class="guideline-member-facts"><h3>Member with a recorded link 2</h3>
+<p><strong>Pfizer</strong><details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-hay">Alastair Hay, declared September 2022, p. 10</a></li></ul></details></p><ul>
+<li>Record: Published summary of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-hay">Alastair Hay, declared September 2022, p. 10</a></li></ul></details></li>
+<li>Recorded relationship: University research contract on vaccine-preventable lower respiratory illness; the member reported no personal payment.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-hay">Alastair Hay, declared September 2022, p. 10</a></li></ul></details></li>
+<li>Timing: January 2022; declared September 2022.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-hay">Alastair Hay, declared September 2022, p. 10</a></li></ul></details></li>
+<li>Not used for the present result: a different qualifying link determines the result.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-hay">Alastair Hay, declared September 2022, p. 10</a></li></ul></details></li></ul></section><section class="guideline-member-facts"><h3>Member with a recorded link 3</h3>
+<p><strong>Unnamed consultancy specialising in commercialisation and marketing of innovative medical devices</strong><details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-head-start">Public register pp. 21–22, Jennifer Head, full row joined across the page break</a></li>
+<li><a href="#src-head">Public register p. 22, continuation of Jennifer Head&#39;s row</a></li></ul></details></p><ul>
+<li>Record: Public register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-head-start">Public register pp. 21–22, Jennifer Head, full row joined across the page break</a></li>
+<li><a href="#src-head">Public register p. 22, continuation of Jennifer Head&#39;s row</a></li></ul></details></li>
+<li>Recorded relationship: Ownership of a medical-device marketing consultancy; its disclosure reports no work for respiratory products or companies since formation and no payments or benefits in kind.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-head-start">Public register pp. 21–22, Jennifer Head, full row joined across the page break</a></li>
+<li><a href="#src-head">Public register p. 22, continuation of Jennifer Head&#39;s row</a></li></ul></details></li>
+<li>Timing: Interest arose November 2019; register reviewed November 2022.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-head-start">Public register pp. 21–22, Jennifer Head, full row joined across the page break</a></li>
+<li><a href="#src-head">Public register p. 22, continuation of Jennifer Head&#39;s row</a></li></ul></details></li>
+<li>Not used for the present result: a different qualifying link determines the result.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-head-start">Public register pp. 21–22, Jennifer Head, full row joined across the page break</a></li>
+<li><a href="#src-head">Public register p. 22, continuation of Jennifer Head&#39;s row</a></li></ul></details></li></ul></section><section class="guideline-member-facts"><h3>Member with a recorded link 4</h3>
+<p><strong>Syner-med</strong><details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-uk-4073935">HCP search: Avril Tucker, 2023, reference 4073935</a></li>
+<li><a href="#src-member-tucker">Committee member list, p. 3</a></li></ul></details></p><ul>
+<li>Record: Public register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-uk-4073935">HCP search: Avril Tucker, 2023, reference 4073935</a></li>
+<li><a href="#src-member-tucker">Committee member list, p. 3</a></li></ul></details></li>
+<li>Recorded relationship: GBP 310 contracted-services fees plus travel and expenses; the service and product were not identified.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-uk-4073935">HCP search: Avril Tucker, 2023, reference 4073935</a></li>
+<li><a href="#src-member-tucker">Committee member list, p. 3</a></li></ul></details></li>
+<li>The relationship of this link to the advice is not established.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-uk-4073935">HCP search: Avril Tucker, 2023, reference 4073935</a></li>
+<li><a href="#src-member-tucker">Committee member list, p. 3</a></li></ul></details></li>
+<li>Timing: 2023; no day reported.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-uk-4073935">HCP search: Avril Tucker, 2023, reference 4073935</a></li>
+<li><a href="#src-member-tucker">Committee member list, p. 3</a></li></ul></details></li>
+<li>Unresolved (not used for the result): the records do not establish whether this relationship meets the rules for being used.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-uk-4073935">HCP search: Avril Tucker, 2023, reference 4073935</a></li>
+<li><a href="#src-member-tucker">Committee member list, p. 3</a></li></ul></details></li>
+<li>Listed amount: GBP 480.70.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-uk-4073935">HCP search: Avril Tucker, 2023, reference 4073935</a></li>
+<li><a href="#src-member-tucker">Committee member list, p. 3</a></li></ul></details></li></ul></section><section class="guideline-member-facts"><h3>Member with a recorded link 5</h3>
+<p><strong>Study sponsors listed in evidence review B</strong><details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
+<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></p><ul>
+<li>Record: Other public record.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
+<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></li>
+<li>Recorded relationship: Helped design the early-discharge trial and collect its data. NICE included that trial and excluded the member from drafting the recommendation.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
+<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></li>
+<li>Timing: Study published 2014; declared January 2024.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
+<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></li>
+<li>Used for the result.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
+<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></li></ul></section>
+<ul>
+<li>Discussion among the 21 listed members: the record does not identify participation for 21.<details class="guideline-sources"><summary>Sources (27)</summary><ul>
+<li><a href="#src-member-lewis">Committee member list, p. 2</a></li>
+<li><a href="#src-lewis">Tessa Lewis, declared November 2024, p. 3</a></li>
+<li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li>
+<li><a href="#src-member-bandi">Committee member list, p. 2</a></li>
+<li><a href="#src-member-bewick">Committee member list, p. 2</a></li>
+<li><a href="#src-member-furmedge">Committee member list, p. 2</a></li>
+<li><a href="#src-member-hay">Committee member list, p. 2</a></li>
+<li><a href="#src-member-head">Committee member list, p. 2</a></li>
+<li><a href="#src-head">Public register p. 22, continuation of Jennifer Head&#39;s row</a></li>
+<li><a href="#src-head-start">Public register pp. 21–22, Jennifer Head, full row joined across the page break</a></li>
+<li><a href="#src-member-horner">Committee member list, p. 2</a></li>
+<li><a href="#src-member-howard">Committee member list, p. 3</a></li>
+<li><a href="#src-member-lanzman">Committee member list, p. 3</a></li>
+<li><a href="#src-member-mcmaster">Committee member list, p. 3</a></li>
+<li><a href="#src-member-okafor">Committee member list, p. 3</a></li>
+<li><a href="#src-member-patel">Committee member list, p. 3</a></li>
+<li><a href="#src-member-pitkeathley">Committee member list, p. 3</a></li>
+<li><a href="#src-carole">Carole Pitkeathley, June 2023 declaration, p. 36</a></li>
+<li><a href="#src-member-thomas">Committee member list, p. 3</a></li>
+<li><a href="#src-member-thomas-alan">Committee member list, p. 3</a></li>
+<li><a href="#src-alan">Alan Thomas, May 2023 declaration, p. 40</a></li>
+<li><a href="#src-member-tucker">Committee member list, p. 3</a></li>
+<li><a href="#src-member-ward">Committee member list, p. 4</a></li>
+<li><a href="#src-member-williams">Committee member list, p. 4</a></li>
+<li><a href="#src-member-wootton">Committee member list, p. 4</a></li>
+<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
+<li><a href="#src-member-hague">Committee member list, p. 4</a></li></ul></details></li>
+<li>Decision among the 21 listed members: the record does not identify which of 21 members voted.<details class="guideline-sources"><summary>Sources (27)</summary><ul>
 <li><a href="#src-member-lewis">Committee member list, p. 2</a></li>
 <li><a href="#src-lewis">Tessa Lewis, declared November 2024, p. 3</a></li>
 <li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li>
@@ -142,16 +361,16 @@
 ## What could not be checked
 
 <h3>What National Institute for Health and Care Excellence’s published records leave unresolved</h3><ul>
-<li>National Institute for Health and Care Excellence’s published records: The public interests list summarises the forms; some application dates and participation are not stated.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>The public interests list summarises the forms; some application dates and participation are not stated.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-roster">Membership list, pp. 1–4; last reviewed 29 May 2025</a></li>
 <li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li>
 <li><a href="#src-register">Public interests register, p. 1</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
 <li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li></ul></details></li>
-<li>National Institute for Health and Care Excellence’s published records: The committee considered comments from interested groups. The meeting record does not name everyone who made the final decision on this advice or say whether anyone disagreed.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The committee considered comments from interested groups. The meeting record does not name everyone who made the final decision on this advice or say whether anyone disagreed.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li></ul></details></li></ul><h3>What AskRigor did not obtain or check</h3><ul>
-<li>AskRigor’s checking: AskRigor did not read every individual form in full. It searched Disclosure UK but did not cover every payment or study role.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li>AskRigor did not read every individual form in full. It searched Disclosure UK but did not cover every payment or study role.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
 <li><a href="#src-roster">Membership list, pp. 1–4; last reviewed 29 May 2025</a></li>
 <li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li>
 <li><a href="#src-register">Public interests register, p. 1</a></li>
@@ -160,34 +379,33 @@
 <li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
 <li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></li>
-<li>AskRigor’s checking: Both conditions must be met for this check. NICE paid for the review. AskRigor could not find a full account of who developed the guideline and who had final approval.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Both conditions must be met for this check. NICE paid for the review. AskRigor could not find a full account of who developed the guideline and who had final approval.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li></ul></details></li>
-<li>AskRigor’s checking: The record says who was excluded from writing the advice. That does not tell us who decided on the final wording or who stepped aside from the discussion.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>The record says who was excluded from writing the advice. That does not tell us who decided on the final wording or who stepped aside from the discussion.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
 <li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li></ul></details></li>
-<li>AskRigor’s checking: The edition and review date are public. AskRigor could not find a date for repeating the review.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>The edition and review date are public. AskRigor could not find a date for repeating the review.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-rec">Recommendation 1.2.10, September 2025</a></li>
 <li><a href="#src-search">Final review B, search methods, p. 6</a></li></ul></details></li></ul>
 
 ## What this means
 
-<p>Step 1 is the most concern and step 5 the least. The step is about members’ and funders’ links, not whether the recommendation is correct.</p><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p>A direct link is a personal payment from a health company whose product relates to the advice, a qualifying company founding or ownership link, or a role running or funding a study used as evidence for the advice.</p><p>An indirect link can be a payment from a health company about something else, company funding paid to a member’s workplace, ownership in a different health field, a related society or research role not used as direct evidence, an earlier role or text whose position on this exact advice is not established, or a recorded interest in providing the treatment. An indirect link matters because a person&#39;s other work and funding can shape how they approach the question; it weighs less than a direct link.</p><p>AskRigor counts a listed member as taking part unless the records say otherwise. Leaving a decision alone does not establish withdrawal from the discussion.</p><p>Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A known different health field or a role with no personal stake is indirect.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision, unless a dated record, the statement’s own window, or a mandatory register covering the member and that link throughout the reporting years clears it. A link found only in an outside record needs evidence that it existed during those years; even a dated register payment remains unplaced when the reporting years are unknown. A role that has a date or is known only from outside records needs evidence of that same overlap. A role running or funding a study used as direct evidence is checked separately: it must not begin after the decision.</p><p>Reporting years for this recommendation: Members reported ties from the 12 months before their first form when they applied. They updated the forms before and at meetings. Some application dates are missing from the published record.</p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
-<li><a href="#src-register">Public interests register, p. 1</a></li>
-<li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
-<li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li></ul></details><p>For the scale, every listed member is treated as someone who could have decided. It does not establish who voted.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><p><strong>From the records AskRigor could read, this recommendation is at step 2: Direct link involving a panel member. The records are incomplete, so the step is not final. Fuller records could move it to step 1, step 3, and step 4.</strong></p><ul>
-<li>Why step 2: 1 of 21 listed panel members had records of roles in studies used as evidence; individual participation was not fully established. One member has a direct link to a study the panel used. The record does not show whether the member stepped aside from the final decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 1 distinct person with direct links. 1 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<p>From the records AskRigor could read, this recommendation is at step 2: Direct link involving a panel member.</p><p>The records are incomplete, so this result is not final.</p><p>Fuller records could move it to step 1, step 3 or step 4.</p>
+<p>The step counts 1 member with direct links.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
 <li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li>
-<li><a href="#src-member-wootton">Committee member list, p. 4</a></li></ul></details></li>
-<li>1 member with indirect links of this kind: company support to a member’s workplace, rather than a personal payment (Pfizer).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-hay">Alastair Hay, declared September 2022, p. 10</a></li></ul></details></li>
-<li>1 member with indirect links of this kind: a company role without a personal stake or in a different health field (Unnamed consultancy specialising in commercialisation and marketing of innovative medical devices).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
-<li><a href="#src-head-start">Public register pp. 21–22, Jennifer Head, full row joined across the page break</a></li>
-<li><a href="#src-head">Public register p. 22, continuation of Jennifer Head&#39;s row</a></li></ul></details></li>
-<li>1 member with direct links of this kind: a role running or funding a study used as evidence for this advice (Study sponsors listed in evidence review B).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-wootton">Committee member list, p. 4</a></li></ul></details></p><p>Numbered member records used for this step: 5.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
-<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></li>
-<li>What would move it to step 1: A record establishing a direct link for a panel leader, a funder that stands to gain, or more than half of the members who decided. Records to resolve: 2 members with personal payments or fees whose relation to this advice was not established (Fresenius-Kabi Ltd and Syner-med). Records missing: National Institute for Health and Care Excellence’s published records: missing application dates and participation and AskRigor’s checking: unread individual forms, incomplete register and study checks.<details class="guideline-sources"><summary>Sources (12)</summary><ul>
+<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></p>
+<p>Actual participation is not established for 1 member used for the result.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-wootton">Committee member list, p. 4</a></li>
+<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li></ul></details></p><p>AskRigor counts a listed member who could have decided as taking part.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-roster">Membership list, pp. 1–4; last reviewed 29 May 2025</a></li>
+<li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li></ul></details></p><p>Withdrawing from the vote does not establish that the member also stayed out of the discussion.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-roster">Membership list, pp. 1–4; last reviewed 29 May 2025</a></li>
+<li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li></ul></details></p>
+<ul>
+<li>What would move it to step 1: A record establishing a direct link for a panel leader, a funder that stands to gain, or more than half of the members who decided. Records to resolve: member blocks 1 and 4.<details class="guideline-sources"><summary>Sources (12)</summary><ul>
 <li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li>
 <li><a href="#src-uk-5752817">HCP search: Sumiah Al-Azeib, 2025, reference 5752817</a></li>
 <li><a href="#src-member-tucker">Committee member list, p. 3</a></li>
@@ -200,7 +418,11 @@
 <li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
 <li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></li>
-<li>What would move it to step 3: Records showing that no direct link remained among those who took part, and establishing at least one indirect link for a participating member or funder. Records to resolve: 3 members with personal payments or fees whose relation to this advice was not established and roles in studies used as evidence (Fresenius-Kabi Ltd, Syner-med, and Study sponsors listed in evidence review B). Records missing: National Institute for Health and Care Excellence’s published records: missing application dates and participation and AskRigor’s checking: unread individual forms, incomplete register and study checks.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
+<li>Step 2: present result.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
+<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li>
+<li><a href="#src-member-wootton">Committee member list, p. 4</a></li></ul></details></li>
+<li>What would move it to step 3: Records showing that no direct link remained among those who took part, and establishing at least one indirect link for a participating member or funder. Records to resolve: member blocks 1, 4, and 5.<details class="guideline-sources"><summary>Sources (13)</summary><ul>
 <li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li>
 <li><a href="#src-uk-5752817">HCP search: Sumiah Al-Azeib, 2025, reference 5752817</a></li>
 <li><a href="#src-member-tucker">Committee member list, p. 3</a></li>
@@ -214,7 +436,7 @@
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
 <li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li></ul></details></li>
-<li>What would move it to step 4: Complete records, no qualifying funder link, and proof that every member with a qualifying link stayed out of both the discussion and the decision; none may be a leader. Records to resolve: 5 members with personal payments or fees whose relation to this advice was not established, workplace funding or support about a different subject, company founding, ownership or rights about a different subject, and roles in studies used as evidence (Fresenius-Kabi Ltd, Pfizer, Unnamed consultancy specialising in commercialisation and marketing of innovative medical devices, Syner-med, and Study sponsors listed in evidence review B). Records missing: National Institute for Health and Care Excellence’s published records: missing application dates and participation and AskRigor’s checking: unread individual forms, incomplete register and study checks.<details class="guideline-sources"><summary>Sources (18)</summary><ul>
+<li>What would move it to step 4: Complete records, no qualifying funder link, and proof that every member with a qualifying link stayed out of both the discussion and the decision; none may be a leader. Records to resolve: member blocks 1, 2, 3, 4, and 5.<details class="guideline-sources"><summary>Sources (18)</summary><ul>
 <li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li>
 <li><a href="#src-uk-5752817">HCP search: Sumiah Al-Azeib, 2025, reference 5752817</a></li>
 <li><a href="#src-member-hay">Committee member list, p. 2</a></li>
@@ -232,27 +454,66 @@
 <li><a href="#src-register">Public interests register, p. 1</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
-<li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li></ul></details></li></ul><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
+<li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li></ul></details></li>
+<li>Step 5 is not open: at least one qualifying member link remains even without the assumptions.<details class="guideline-sources"><summary>Sources (10)</summary><ul>
+<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
+<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li>
+<li><a href="#src-member-wootton">Committee member list, p. 4</a></li>
+<li><a href="#src-hay">Alastair Hay, declared September 2022, p. 10</a></li>
+<li><a href="#src-head-start">Public register pp. 21–22, Jennifer Head, full row joined across the page break</a></li>
+<li><a href="#src-head">Public register p. 22, continuation of Jennifer Head&#39;s row</a></li>
+<li><a href="#src-uk-4073935">HCP search: Avril Tucker, 2023, reference 4073935</a></li>
+<li><a href="#src-member-tucker">Committee member list, p. 3</a></li>
+<li><a href="#src-roster">Membership list, pp. 1–4; last reviewed 29 May 2025</a></li>
+<li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li></ul></details></li></ul><p>Step 1 is the most concern and step 5 the least. The step is about members’ and funders’ links, not whether the recommendation is correct.</p><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol>
+<details><summary>How the step is worked out</summary><p>A direct link is a personal payment from a health company whose product relates to the advice, a qualifying company founding or ownership link, or a role running or funding a study used as evidence for the advice.</p><p>An indirect link can be a payment from a health company about something else, company funding paid to a member’s workplace, ownership in a different health field, a related society or research role not used as direct evidence, an earlier role or text whose position on this exact advice is not established, or a recorded interest in providing the treatment. An indirect link matters because a person&#39;s other work and funding can shape how they approach the question; it weighs less than a direct link.</p><p>Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A known different health field or a role with no personal stake is indirect.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision, unless a dated record, the statement’s own window, or a mandatory register covering the member and that link throughout the reporting years clears it. A link found only in an outside record needs evidence that it existed during those years; even a dated register payment remains unplaced when the reporting years are unknown. A role that has a date or is known only from outside records needs evidence of that same overlap. A role running or funding a study used as direct evidence is checked separately: it must not begin after the decision.</p><p>Reporting years for this recommendation: Members reported ties from the 12 months before their first form when they applied. They updated the forms before and at meetings. Some application dates are missing from the published record.</p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-register">Public interests register, p. 1</a></li>
+<li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
+<li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li></ul></details>
+<p>Leaving a decision alone does not establish withdrawal from the discussion.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-roster">Membership list, pp. 1–4; last reviewed 29 May 2025</a></li>
+<li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li></ul></details></p><p>For the scale, every listed member is treated as someone who could have decided. It does not establish who voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-roster">Membership list, pp. 1–4; last reviewed 29 May 2025</a></li>
+<li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li></ul></details></p>
+<ul>
+<li>1 member with indirect links of this kind: company support to a member’s workplace, rather than a personal payment (Pfizer).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-hay">Alastair Hay, declared September 2022, p. 10</a></li></ul></details></li>
+<li>1 member with indirect links of this kind: a company role without a personal stake or in a different health field (Unnamed consultancy specialising in commercialisation and marketing of innovative medical devices).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-head-start">Public register pp. 21–22, Jennifer Head, full row joined across the page break</a></li>
+<li><a href="#src-head">Public register p. 22, continuation of Jennifer Head&#39;s row</a></li></ul></details></li>
+<li>1 member with direct links of this kind: a role running or funding a study used as evidence for this advice (Study sponsors listed in evidence review B).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
+<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></li></ul></details><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
 
 ## The 12 checks
 
-<p>The step describes links to members and funders. The 12 checks are separate: two are about members’ links, and ten are about what the maker did and reported.</p><h3>Not true (2)</h3><ul>
-<li>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. — The records identify at least one personal payment in those years from Syner-med.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<p>The step describes links to members and funders. The 12 checks do not determine that step: two are about members’ links, and ten are about what National Institute for Health and Care Excellence did and reported.</p><h3>Not true (2)</h3><ul><li><strong>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</strong><ul>
+<li>The records identify at least one personal payment in those years from Syner-med.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-uk-4073935">HCP search: Avril Tucker, 2023, reference 4073935</a></li>
-<li><a href="#src-member-tucker">Committee member list, p. 3</a></li></ul></details></li>
-<li>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation. — The trial record says a panel member helped substantially with the initial idea for the study and with gathering its data. NICE records that it included the study and excluded him from drafting the advice. AskRigor did not check all the other investigator and payer roles. AskRigor counts this role as a study link.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-tucker">Committee member list, p. 3</a></li></ul></details></li></ul></li><li><strong>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</strong><ul>
+<li>The trial record says a panel member helped substantially with the initial idea for the study and with gathering its data. NICE records that it included the study and excluded that member from drafting the advice. AskRigor did not check all the other investigator and payer roles. AskRigor counts this role as a study link.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
-<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></li></ul><h3>Can&#39;t tell (4)</h3><ul>
-<li>It says who could vote and who stepped aside from this decision. — The record says who was excluded from writing the advice. That does not tell us who decided on the final wording or who stepped aside from the discussion. AskRigor’s checking: unestablished voting and withdrawal record.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></li></ul></li></ul><h3>Can&#39;t tell (4)</h3><ul><li><strong>It says who could vote and who stepped aside from this decision.</strong><ul>
+<li>The record says who was excluded from writing the advice. That does not tell us who decided on the final wording or who stepped aside from the discussion.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
 <li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li></ul></details></li>
-<li>It names the funder and shows that the funder did not shape the advice. — Both conditions must be met for this check. NICE paid for the review. AskRigor could not find a full account of who developed the guideline and who had final approval. AskRigor’s checking: unestablished funder role.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>The record says who was excluded from writing the advice. That does not tell us who decided on the final wording or who stepped aside from the discussion.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
+<li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li></ul></details></li></ul></li><li><strong>It names the funder and shows that the funder did not shape the advice.</strong><ul>
+<li>Both conditions must be met for this check. NICE paid for the review. AskRigor could not find a full account of who developed the guideline and who had final approval.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li></ul></details></li>
-<li>It shows how people outside the panel reviewed the advice and how disagreements were handled. — The committee considered comments from interested groups. The meeting record does not name everyone who made the final decision on this advice or say whether anyone disagreed. National Institute for Health and Care Excellence’s published records: unestablished outside review or final agreement.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Both conditions must be met for this check. NICE paid for the review. AskRigor could not find a full account of who developed the guideline and who had final approval.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li></ul></details></li></ul></li><li><strong>It shows how people outside the panel reviewed the advice and how disagreements were handled.</strong><ul>
+<li>The committee considered comments from interested groups. The meeting record does not name everyone who made the final decision on this advice or say whether anyone disagreed.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li></ul></details></li>
-<li>It gives a plan for keeping the advice up to date. — The edition and review date are public. AskRigor could not find a date for repeating the review. AskRigor’s checking: unestablished next review.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>The committee considered comments from interested groups. The meeting record does not name everyone who made the final decision on this advice or say whether anyone disagreed.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li></ul></details></li></ul></li><li><strong>It gives a plan for keeping the advice up to date.</strong><ul>
+<li>The edition and review date are public. AskRigor could not find a date for repeating the review.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-rec">Recommendation 1.2.10, September 2025</a></li>
-<li><a href="#src-search">Final review B, search methods, p. 6</a></li></ul></details></li></ul><h3>True (6)</h3><p>The guideline says who the advice is for and which choices the panel compared. · It explains how and when the panel looked for studies. · It weighs benefits, harms and what the choices demand of patients. · It says how sure the panel is of the evidence and how strongly it advises. · It explains how patients’ priorities shaped the advice. · It publishes the money links each panel member reported.</p>
+<li><a href="#src-search">Final review B, search methods, p. 6</a></li></ul></details></li>
+<li>The edition and review date are public. AskRigor could not find a date for repeating the review.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-rec">Recommendation 1.2.10, September 2025</a></li>
+<li><a href="#src-search">Final review B, search methods, p. 6</a></li></ul></details></li></ul></li></ul><h3>True (6)</h3><p>The guideline says who the advice is for and which choices the panel compared. · It explains how and when the panel looked for studies. · It weighs benefits, harms and what the choices demand of patients. · It says how sure the panel is of the evidence and how strongly it advises. · It explains how patients’ priorities shaped the advice. · It publishes the money links each panel member reported.</p>
 
 <details><summary>More detail</summary>
 <section><h3>What the guideline says</h3><p>The National Institute for Health and Care Excellence says to consider letting adults leave hospital early for a virtual ward or hospital at home [services that provide hospital care at home] if they are getting better but still need checks or treatment.</p><blockquote>Consider early discharge to a virtual ward or hospital at home service for adults on an inpatient ward whose clinical condition is improving but requires ongoing monitoring or treatment.</blockquote><details class="guideline-sources"><summary>Sources (2)</summary><ul>
@@ -322,7 +583,7 @@
 <li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li></ul></details></li>
 <li>Decision participation: The record says who was excluded from writing the advice. That does not tell us who decided on the final wording or who stepped aside from the discussion.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
-<li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean a personal payment from a health company related to the advice, a qualifying company founding or ownership link, or helping run or fund a study the panel used as direct evidence. Earlier positions are shown on their own line. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A known different health field or a role with no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>One member has a direct link to a study the panel used. The record does not show whether the member stepped aside from the final decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 1 distinct person with direct links. 1 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean a personal payment from a health company related to the advice, a qualifying company founding or ownership link, or helping run or fund a study the panel used as direct evidence. Earlier positions are shown on their own line. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out an overlap; the latter is marked even if a personal ownership stake is not established. A known different health field or a role with no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>One member has a direct link to a study the panel used. The record does not show whether the member stepped aside from the final decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 1 distinct person with direct links. 1 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
 <li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li>
 <li><a href="#src-member-wootton">Committee member list, p. 4</a></li></ul></details><p><strong>The gaps leave open worse step 1.</strong></p><details class="guideline-sources"><summary>Sources (10)</summary><ul>
@@ -343,7 +604,7 @@
 <li><strong>Not true</strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</em> The records identify at least one personal payment in those years from Syner-med.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-uk-4073935">HCP search: Avril Tucker, 2023, reference 4073935</a></li>
 <li><a href="#src-member-tucker">Committee member list, p. 3</a></li></ul></details></li>
-<li><strong>Not true</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> The trial record says a panel member helped substantially with the initial idea for the study and with gathering its data. NICE records that it included the study and excluded him from drafting the advice. AskRigor did not check all the other investigator and payer roles. AskRigor counts this role as a study link.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Not true</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> The trial record says a panel member helped substantially with the initial idea for the study and with gathering its data. NICE records that it included the study and excluded that member from drafting the advice. AskRigor did not check all the other investigator and payer roles. AskRigor counts this role as a study link.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
 <li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></li>
 <li><strong>True</strong> — <em>The guideline says who the advice is for and which choices the panel compared.</em> The guideline identifies the group of recovering hospital patients the advice covers, the two alternative services and the monitoring those patients still need.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
@@ -624,7 +885,7 @@
 <li>Who was on the panel — Named roster identified. All 21 listed members are included here, among them the chair, three members representing the public and one invited member. The meeting minutes AskRigor read do not name everyone who decided recommendation 1.2.10.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-roster">Membership list, pp. 1–4; last reviewed 29 May 2025</a></li>
 <li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li></ul></details></li>
-<li>Members’ roles in studies — Evidence incomplete. The trial record says a panel member helped substantially with the initial idea for the study and with gathering its data. NICE records that it included the study and excluded him from drafting the advice. AskRigor did not check all the other investigator and payer roles.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Members’ roles in studies — Evidence incomplete. The trial record says a panel member helped substantially with the initial idea for the study and with gathering its data. NICE records that it included the study and excluded that member from drafting the advice. AskRigor did not check all the other investigator and payer roles.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
 <li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></li>
 <li>Members’ other links to the subject — Evidence incomplete. The records do not show what share of each person’s income came from clinical work or what position each person had taken in public before.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
@@ -633,7 +894,7 @@
 <li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li></ul></details></li></ul></section><section><h4>Earlier advice and other links</h4><ul>
 <li>National Institute for Health and Care Excellence — earlier advice established: Can&#39;t tell. NICE labels this recommendation 2025. AskRigor could not establish what NICE had said before about this exact early-discharge service.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-rec">Recommendation 1.2.10, September 2025</a></li></ul></details></li>
-<li>Caroline Ward’s roster entry names a virtual acute care role. It does not establish what share of her income came from early supported discharge.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Caroline Ward’s roster entry names a virtual acute care role. It does not establish what share of the member’s income came from early supported discharge.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-ward">Committee member list, p. 4</a></li></ul></details></li>
 <li>Jennifer Head disclosed device consultancy and reported no payment for respiratory-related work. Carole Pitkeathley and Alan Thomas reported public-sector committee honoraria. The chair reported an agreed BMJ webinar honorarium for antimicrobial stewardship. None of these entries identifies an industry payment for early discharge services.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-head">Public register p. 22, continuation of Jennifer Head&#39;s row</a></li>
