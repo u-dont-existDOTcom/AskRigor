@@ -1,3 +1,6 @@
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { expect, it, vi } from "vitest";
 import type Anthropic from "@anthropic-ai/sdk";
 import { createResearchPlanner, researchPlanOf, type ResearchPlannerSource } from "../apps/research-mcp/src/research-planner.js";
@@ -210,4 +213,41 @@ it("a recommended but overloaded fallback, or missing iteration, never permits a
     expect(f.send).toHaveBeenCalledOnce();
     expect(f.openSend).not.toHaveBeenCalled();
   }
+});
+
+it("both dossier readings refuse absent, malformed, or unwritable list-mode spend state", async () => {
+  for (const bad of ["missing", "invalid", "unwritable"] as const) {
+    const f = setup(plan);
+    if (bad === "missing") f.files.delete("/fixture/planner-state");
+    if (bad === "invalid") f.files.set("/fixture/planner-state", "{}");
+    const planner = createResearchPlanner({ ...f.deps, ...(bad === "unwritable" ?
+      { writeFile: () => { throw Error("fixture disk failure"); } } : {}) });
+    expect(await planner.readDossierPrivacy!([{ path: "question", text: "Invented cube question" }]))
+      .toEqual({ status: "unavailable", reason: "daily_budget" });
+    expect(await planner.readDossierConflicts!("{}")).toEqual({ status: "unavailable", reason: "daily_budget" });
+    expect(f.send).not.toHaveBeenCalled();
+    expect(f.openSend).not.toHaveBeenCalled();
+  }
+});
+it("the real planner state file retains the outstanding hold across a reconstructed planner", async () => {
+  const f = setup(plan);
+  const dir = mkdtempSync(join(tmpdir(), "paid-fixture-"));
+  const path = join(dir, "state.json");
+  try {
+    writeFileSync(path, f.files.get("/fixture/planner-state")!);
+    const { writeFile: _mockWrite, ...rest } = f.deps;
+    const deps = { ...rest, env: { ...f.env, ASKRIGOR_RESEARCH_PLANNER_STATE_FILE: path },
+      readFile: (name: string) => name === path ? readFileSync(path, "utf8") : f.readFile(name) };
+    f.send.mockImplementation(async () => {
+      // Two Claude holds ($0.5 + $0.48 + $0.02 each), one OpenAI ($0.5 + $0.16 + $0.02).
+      expect(JSON.parse(readFileSync(path, "utf8")).spent_usd).toBeCloseTo(2.68);
+      const restarted = createResearchPlanner(deps);
+      expect((await restarted.plan({ ...source, asked: "A different cube question" }, "other-account")).planning)
+        .toEqual({ status: "skipped", reason: "daily_budget" });
+      return claude("end_turn", plan);
+    });
+    expect((await createResearchPlanner(deps).plan(source, "fixture-account")).planning.status).toBe("planned");
+    expect(f.send).toHaveBeenCalledOnce();
+    expect(JSON.parse(readFileSync(path, "utf8")).spent_usd).toBeCloseTo(0.016);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });

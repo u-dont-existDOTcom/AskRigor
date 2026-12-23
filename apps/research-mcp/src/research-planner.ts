@@ -1432,7 +1432,7 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
   const turnDay = () => { if (today() !== day) { day = today(); spent = 0; calls = new Map(); save(); } };
   const reserveSpend = (amountUsd: number) => stateValid
     ? reserveExistingSpend({ turnDay, day: () => day, spent: () => spent,
-      setSpent: (amount) => { spent = amount; }, persist: save, cap }, amountUsd) : undefined;
+      setSpent: (amount) => { spent = amount; }, persist: save, cap, requirePersistence: listed }, amountUsd) : undefined;
   const reservationOf = (snapshot: ModelSnapshot | undefined, caller: import("./paid-model-policy.js").CallerModel | undefined) => {
     if (!listed) return RESERVED_USD;
     if (snapshot === undefined || !stateValid) return Number.POSITIVE_INFINITY;
@@ -1608,15 +1608,8 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
       return { status: "unavailable", reason };
     };
     if (body.length > DOSSIER_CONFLICT_READING_LIMITS.characters) return unavailable("too_long");
-    turnDay();
-    if (spent + DOSSIER_CONFLICT_READING_RESERVED_USD > cap) return unavailable("daily_budget");
-    const reservedOn = day;
-    spent += DOSSIER_CONFLICT_READING_RESERVED_USD;
-    save();
-    const settle = (costUsd: number) => {
-      turnDay();
-      if (day === reservedOn) { spent = Math.max(0, spent + costUsd - DOSSIER_CONFLICT_READING_RESERVED_USD); save(); }
-    };
+    const settle = reserveSpend(DOSSIER_CONFLICT_READING_RESERVED_USD);
+    if (!settle) return unavailable("daily_budget");
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
@@ -1656,15 +1649,8 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
     };
     const body = dossierPrivacyReadingRequest(texts);
     if (body === undefined) return unavailable("too_long");
-    turnDay();
-    if (spent + DOSSIER_PRIVACY_READING_RESERVED_USD > cap) return unavailable("daily_budget");
-    const reservedOn = day;
-    spent += DOSSIER_PRIVACY_READING_RESERVED_USD;
-    save();
-    const settle = (costUsd: number) => {
-      turnDay();
-      if (day === reservedOn) { spent = Math.max(0, spent + costUsd - DOSSIER_PRIVACY_READING_RESERVED_USD); save(); }
-    };
+    const settle = reserveSpend(DOSSIER_PRIVACY_READING_RESERVED_USD);
+    if (!settle) return unavailable("daily_budget");
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {

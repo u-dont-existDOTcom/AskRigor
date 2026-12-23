@@ -135,14 +135,14 @@ export async function runReservedChain(chain: ModelChain, env: NodeJS.ProcessEnv
  */
 export function reserveExistingSpend(state: {
   turnDay: () => void; day: () => string; spent: () => number; setSpent: (amount: number) => void;
-  persist: () => boolean; cap: number;
+  persist: () => boolean; cap: number; requirePersistence?: boolean;
 }, amount: number): ((costUsd: number) => void) | undefined {
   state.turnDay();
   const before = state.spent();
   if (!Number.isFinite(amount) || amount < 0 || before + amount > state.cap) return undefined;
   const day = state.day();
   state.setSpent(before + amount);
-  if (!state.persist()) { state.setSpent(before); return undefined; }
+  if (!state.persist() && state.requirePersistence !== false) { state.setSpent(before); return undefined; }
   let settled = false;
   return (costUsd) => {
     if (settled) return;
@@ -152,6 +152,6 @@ export function reserveExistingSpend(state: {
     const held = state.spent();
     state.setSpent(Math.max(0, held + costUsd - amount));
     // A failed release must not make the next reservation underestimate what is on disk.
-    if (!state.persist()) state.setSpent(Math.max(held, state.spent()));
+    if (!state.persist() && state.requirePersistence !== false) state.setSpent(Math.max(held, state.spent()));
   };
 }
