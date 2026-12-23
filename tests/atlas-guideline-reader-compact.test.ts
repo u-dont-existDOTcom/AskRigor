@@ -683,3 +683,13 @@ it("round 4 item 11: a payer explicitly not a health company is not an unrelated
   const p=e.people[2]!,t=p.ties[25]!;
   expect(readerRowCompanies(e,[{p,t}]).nonHealth).toContain("Synergy CRO");
 });
+it("round 4 item 12: maker evidence limitations are not labeled as AskRigor access limitations",()=>{
+  const e=readGuidelines().find(e=>e.slug==="nice-falls-risk-prediction-2025")!;
+  const gap=e.recordGaps!.find(g=>g.checks?.includes("outcomes"))!;
+  expect(gap.group).toBe("maker");
+  expect(gap.text).toContain("NICE’s evidence reviews");
+  for(const e of readGuidelines()){
+    const groups=readerShortGaps(e);
+    for(const gap of e.recordGaps??[])expect(groups.find(g=>g.group===gap.group)?.lines.some(l=>l.text===gap.short)).toBe(true);
+  }
+});

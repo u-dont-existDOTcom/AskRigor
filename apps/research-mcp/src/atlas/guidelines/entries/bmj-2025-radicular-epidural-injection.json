@@ -1017,7 +1017,7 @@
     },
     {
       "group": "askrigor",
-      "text": "The forms name people and distinguish payments to them from payments to their institutions. AskRigor could not establish the dates and years covered for all 22.",
+      "text": "The published summaries name people and distinguish personal from institutional payments. AskRigor could not establish the individual form dates and reporting years for all 22.",
       "refs": [
         "roster",
         "summary",
@@ -1043,7 +1043,7 @@
     },
     {
       "group": "maker",
-      "text": "The source for the voting rule does not identify outside reviewers or objections.",
+      "text": "The published voting-rule source does not identify outside reviewers or objections.",
       "refs": [
         "vote"
       ],

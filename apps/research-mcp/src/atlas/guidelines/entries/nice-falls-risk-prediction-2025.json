@@ -765,8 +765,8 @@
       "short": "who developed the guideline or had final approval"
     },
     {
-      "group": "askrigor",
-      "text": "The committee discusses how well the tools separate people at higher and lower risk, the resources they take and how useful they are in care. It could not establish how many injuries use of the tools would change or the burden of putting people in the wrong risk group.",
+      "group": "maker",
+      "text": "NICE’s evidence reviews discuss prediction accuracy, resources and usefulness in care; they do not establish the number of injuries prevented or the burden of incorrect risk classification.",
       "refs": [
         "performance",
         "prior"
@@ -774,7 +774,7 @@
       "checks": [
         "outcomes"
       ],
-      "short": "evidence of the effect on injuries or the burden of incorrect risk classification"
+      "short": "evidence of injuries prevented or the burden of incorrect risk classification"
     },
     {
       "group": "askrigor",
