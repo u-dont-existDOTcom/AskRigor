@@ -2,7 +2,7 @@
 
 Each page looks at one recommendation. AskRigor checks how it was made, without judging the advice or telling you whether to follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. A missing record does not show that no one was paid.
 
-The first two checks ask whether any member received a personal payment from a health company during the years they had to report, or helped run or fund a study the panel used as direct evidence. Both checks need the records to support an answer of no. The other checks cover who the advice is for, the search for studies, benefits and harms, confidence in the evidence, patients’ priorities, reported payments, voting, funding, outside review and plans to update the advice.
+The first two checks ask whether any member received a personal payment from a health company during the years they had to report, or helped run or fund a study the panel used as direct evidence. Each corresponding statement on the detail page is marked True if the records support an answer of no, Not true if they establish a payment or study role, and Can't tell from what was published if the records cannot establish either answer. The other checks cover who the advice is for, the search for studies, benefits and harms, confidence in the evidence, patients’ priorities, reported payments, voting, funding, outside review and plans to update the advice.
 
 ## Could money or research links have influenced the advice?
 

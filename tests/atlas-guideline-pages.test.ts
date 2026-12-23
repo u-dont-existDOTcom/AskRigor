@@ -577,6 +577,13 @@ describe("the words and payment lists readers see", () => {
     }
   });
 
+  it("explains how the answers to the first two checks map to each statement's result", () => {
+    const entries = [atStep(3)];
+    const sentence = "Each corresponding statement on the detail page is marked True if the records support an answer of no, Not true if they establish a payment or study role, and Can't tell from what was published if the records cannot establish either answer.";
+    expect(renderGuidelineList(entries, new URLSearchParams(), day, new Set())).toContain(escapeHtml(sentence));
+    expect(renderPreviews(entries).get("README.md")).toContain(sentence);
+  });
+
   it("keeps the listing anonymous and shows one scale for every recommendation", () => {
     const entries = readGuidelines();
     for (const page of [renderGuidelineList(entries, new URLSearchParams(), day, new Set()), renderPreviews(entries).get("README.md")!]) {
