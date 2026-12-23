@@ -11,7 +11,7 @@ import { escapeHtml } from "../apps/research-mcp/src/atlas/pages.js";
 import { createAtlasPagesHandler, type CreateAtlasPagesHandlerOptions } from "../apps/research-mcp/src/atlas/pages-http.js";
 import { lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { runGuidelineReportsAdmin } from "../apps/research-mcp/src/atlas/person-claims-admin.js";
-import { readerSummary, readerRecommendation, readerReadGroups, readerChecked, readerFacts, readerGaps, readerMeaning, readerMoves, futureLevels, openStepSentence, readerChecks } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
+import { readerSummary, readerRecommendation, readerReadGroups, readerChecked, readerFacts, readerGaps, readerMeaning, readerMoves, futureLevels, openStepSentence, readerChecks, readerLinkReasons } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
 import { previewDir, renderMarkdown, renderPreviews } from "../scripts/render-guideline-entries.mts";
 
 import { atStep, day, fixture, guidelineRequest, payment, paymentsFixture, type PageRequest } from "./fixtures/atlas-guideline.js";
@@ -1799,6 +1799,18 @@ it("keeps the level vocabulary out of visible sections one through six, for all 
     for(const page of [renderGuideline(e,e.checked,false),renderMarkdown(e)]) {
       const opening=page.slice(0,page.indexOf("What this means")).replace(/<details[\s\S]*?<\/details>/gu,"").replace(/<[^>]+>/gu,"").replace(/^[^\n]*\| AskRigor Atlas/u,"");
       expect(opening,e.slug).not.toMatch(/\b(?:direct|indirect|step|counted|placed)\b/iu);
+    }
+  }
+});
+
+it("prints the reason and source for every classified link kind, for every entry", () => {
+  for(const e of readGuidelines()) {
+    const rows=readerLinkReasons(e), v=guidelineView(e,e.checked);
+    const levelKinds=new Set(e.people.flatMap(p=>p.ties.filter(t=>["direct","indirect"].includes(tieLevel(t))).map(t=>t.kind+":"+tieLevel(t))));
+    expect(rows.map(r=>r.key).sort()).toEqual([...levelKinds].sort());
+    for(const row of rows) for(const page of [renderGuideline(e,e.checked,false),renderMarkdown(e)]) {
+      const area=page.slice(page.indexOf("What this means"),page.indexOf("The 12 checks"));
+      expect(area,e.slug).toContain(escapeHtml(row.text));
     }
   }
 });

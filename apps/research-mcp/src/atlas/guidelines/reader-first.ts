@@ -268,3 +268,24 @@ export function readerChecks(v: ReaderView) {
   }));
 }
 export const READER_CHECKS_INTRO = "The step describes links to members and funders. The 12 checks are separate: two are about members’ links, and ten are about what the maker did and reported.";
+
+// Each classified kind has a concrete reason, not a pointer to a separate method page.
+export function readerLinkReasons(e: GuidelineEntry) {
+  const groups=new Map<string,LinkRow[]>();
+  for(const r of links(e)) {
+    const level=tieLevel(r.t);
+    if(level!=="direct"&&level!=="indirect") continue;
+    const key=r.t.kind+":"+level;
+    const group=groups.get(key)??[]; group.push(r); groups.set(key,group);
+  }
+  return [...groups].map(([key,rows])=>{
+    const [kind,level]=key.split(":");
+    const reason=kind==="personal" ? level==="direct" ? "personal health-company payments about the advice" : "personal health-company payments about a different subject" :
+      kind==="employer" ? "company support to a member’s workplace, rather than a personal payment" :
+      kind==="study" ? "a role running or funding a study used as evidence for this advice" :
+      kind==="ownership" ? level==="direct" ? "a company founding, set-up or ownership link involving a product about the advice, including the declared overlap rule explained above" : "a company role without a personal stake or in a different health field" :
+      kind==="practice" ? "a recorded interest in providing the treatment" :
+      "a related office, research role or other recorded relationship within the reporting years";
+    return {key,rows,...line(count(members(rows).length,"member")+" with "+level+" links of this kind: "+reason+" ("+list(rows.map(r=>r.t.payer))+").",rows.flatMap(r=>r.t.refs))};
+  });
+}
