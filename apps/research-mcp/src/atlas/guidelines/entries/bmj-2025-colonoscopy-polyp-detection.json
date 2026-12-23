@@ -254,54 +254,119 @@
       "access": "opened",
       "date": "2026-12-23",
       "memberRecord": "context"
+    },
+    "process-compare": {
+      "url": "https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf#page=13",
+      "page": "MAGIC v1.0 PDF p. 13",
+      "quote": "Comparator: Routine Colonoscopy",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-eligibility": {
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=39531400&retmode=xml",
+      "page": "PubMed abstract, Study selection",
+      "quote": "Published RCTs comparing CADe-enhanced and conventional colonoscopy.",
+      "depth": "abstract",
+      "access": "official index",
+      "date": "2026-12-23"
+    },
+    "process-benefits": {
+      "url": "https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf#page=18",
+      "page": "MAGIC v1.0 PDF p. 18",
+      "quote": "The benefits on the critical outcomes of CRC incidence, and post-colonoscopy cancer incidence remain very uncertain.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-balance": {
+      "url": "https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf#page=18",
+      "page": "MAGIC v1.0 PDF p. 18",
+      "quote": "higher value on avoiding the burdens than on the uncertain benefits.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-certainty": {
+      "url": "https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf#page=18",
+      "page": "MAGIC v1.0 PDF p. 18",
+      "quote": "For colorectal cancer related mortality, the evidence is of low certainty suggesting a trivial or no benefit.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-monitor": {
+      "url": "https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf#page=9",
+      "page": "MAGIC v1.0 PDF p. 9",
+      "quote": "we are continuously monitoring the literature for any new RCTs on the use of CADe.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-trigger": {
+      "url": "https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf#page=9",
+      "page": "MAGIC v1.0 PDF p. 9",
+      "quote": "we will reconvene the panel to reconsider the recommendations on CADe.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-condition": {
+      "url": "https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf#page=9",
+      "page": "MAGIC v1.0 PDF p. 9",
+      "quote": "Upon change in conclusions drawn from the totality of evidence",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
     }
   },
   "checks": {
     "scope": {
       "status": "Documented",
-      "reason": "It says which adults the advice covers and compares routine colonoscopy with and without computer help.",
+      "reason": "The guideline names adults undergoing colonoscopy for any indication and compares routine colonoscopy with computer-aided detection.",
       "refs": [
         "rec",
-        "question"
+        "question",
+        "process-compare"
       ]
     },
     "search": {
       "status": "Documented",
-      "reason": "The review names seven databases, the month the search ended and the types of study it could include. The guideline explains how those trials relate to the estimates it commissioned.",
+      "reason": "The cited review abstract gives seven databases, February 2024 as the search end and published randomized trials comparing assisted with conventional colonoscopy as the eligibility criterion.",
       "refs": [
         "review",
-        "trigger",
-        "model-method"
+        "process-eligibility"
       ]
     },
     "outcomes": {
       "status": "Documented",
-      "reason": "The studies measured how many polyps were found. The estimates for cancer came from a model. The panel discusses follow-up tests and finding conditions that would never have caused harm.",
+      "reason": "The panel compared modeled cancer outcomes with burdens including repeat colonoscopies, anxiety and overdiagnosis, judging the uncertain benefits less important than avoiding those burdens.",
       "refs": [
+        "process-benefits",
         "outcomes",
-        "review",
-        "model-method"
+        "process-balance"
       ]
     },
     "certainty": {
       "status": "Documented",
-      "reason": "The panel says its advice is weak because the benefits are uncertain and follow-up checks can be a burden.",
+      "reason": "The recommendation is weak; the evidence for colorectal cancer mortality is low certainty and the estimates for cancer incidence are very uncertain.",
       "refs": [
         "rec",
-        "outcomes"
+        "process-certainty",
+        "process-benefits"
       ]
     },
     "values": {
       "status": "Documented",
-      "reason": "The panel says few studies asked patients directly what they preferred. It explains how patient partners shaped its judgments.",
+      "reason": "Although direct studies of preferences for computer assistance were missing, three patients with lived experience contributed to the panel’s judgment, which prioritized avoiding the burdens over uncertain benefits.",
       "refs": [
         "patient",
-        "outcomes"
+        "process-balance"
       ]
     },
     "interests": {
       "status": "Unclear",
-      "reason": "The editors describe their assessment and say members filed forms. AskRigor could not find individual forms showing which ties and dates they covered.",
+      "reason": "The publisher says all authors completed disclosure forms and reports its own assessment of conflicts; AskRigor did not obtain the individual forms or an explicit declaration for every listed member.",
       "refs": [
         "forms",
         "panel"
@@ -309,7 +374,7 @@
     },
     "voting": {
       "status": "Unclear",
-      "reason": "The published group sizes add up to 21, but the guideline reports 22 votes. AskRigor could not identify everyone responsible for the decision or who was excluded.",
+      "reason": "The reported groups total 21 people and the report records 22 votes; AskRigor could not establish eligibility by name or who was excluded.",
       "refs": [
         "vote",
         "panel"
@@ -317,24 +382,25 @@
     },
     "funding": {
       "status": "Unclear",
-      "reason": "The publisher says Horizon Europe paid for the work and MAGIC helped with research methods. It does not say which decisions the funder controlled.",
+      "reason": "The guideline names Horizon Europe as funder and MAGIC as a methodological contributor; AskRigor could not confirm whether Horizon Europe influenced the advice.",
       "refs": [
         "funder"
       ]
     },
     "review": {
       "status": "Unclear",
-      "reason": "The guideline reports the vote count: 13 against and 9 for. AskRigor could not confirm whether outside experts reviewed the advice or how the panel handled their comments.",
+      "reason": "The guideline reports the vote and opposing judgments, but AskRigor could not confirm who outside the panel reviewed the draft or how the review was conducted; the publisher page refused access.",
       "refs": [
         "vote"
       ]
     },
     "currency": {
-      "status": "Unclear",
-      "reason": "The guideline describes how the makers watch for new evidence. PubMed lists a later correction to the review. AskRigor could not read the details or tell whether the panel checked its advice again.",
+      "status": "Documented",
+      "reason": "The living guideline team monitors new trials and will reconvene the panel when conclusions from the review and model change.",
       "refs": [
-        "updating",
-        "corr"
+        "process-monitor",
+        "process-condition",
+        "process-trigger"
       ]
     }
   },
@@ -535,7 +601,7 @@
     },
     {
       "group": "askrigor",
-      "text": "The editors describe their assessment and say members filed forms. AskRigor could not find individual forms showing which ties and dates they covered.",
+      "text": "individual declared interests or recorded absence of interests for all panel members remain unconfirmed",
       "refs": [
         "forms",
         "panel"
@@ -543,7 +609,7 @@
       "checks": [
         "interests"
       ],
-      "short": "individual forms showing interests and dates"
+      "short": "individual declared interests or recorded absence of interests for all panel members remain unconfirmed"
     },
     {
       "group": "maker",
@@ -559,7 +625,7 @@
     },
     {
       "group": "askrigor",
-      "text": "AskRigor could not identify everyone responsible for the decision or who was excluded.",
+      "text": "the decision membership and exclusion record explaining the tally remain unconfirmed",
       "refs": [
         "vote",
         "panel"
@@ -567,7 +633,7 @@
       "checks": [
         "voting"
       ],
-      "short": "every decision-maker’s identity or who was excluded"
+      "short": "the decision membership and exclusion record explaining the tally remain unconfirmed"
     },
     {
       "group": "maker",
@@ -582,14 +648,14 @@
     },
     {
       "group": "askrigor",
-      "text": "The guideline reports the vote count: 13 against and 9 for. AskRigor could not confirm whether outside experts reviewed the advice or how the panel handled their comments.",
+      "text": "outside review of the draft remains unconfirmed",
       "refs": [
         "vote"
       ],
       "checks": [
         "review"
       ],
-      "short": "whether outside experts reviewed the advice or how their comments were handled"
+      "short": "outside review of the draft remains unconfirmed"
     },
     {
       "group": "askrigor",
@@ -602,6 +668,17 @@
         "currency"
       ],
       "short": "the corrected review or evidence the panel checked its advice again"
+    },
+    {
+      "group": "askrigor",
+      "text": "whether Horizon Europe had a role shaping the advice remains unconfirmed",
+      "short": "whether Horizon Europe had a role shaping the advice remains unconfirmed",
+      "checks": [
+        "funding"
+      ],
+      "refs": [
+        "funder"
+      ]
     }
   ],
   "votingCount": 22,
@@ -645,5 +722,6 @@
     "MAGIC": "nonprofit research programme",
     "CADe": "computer-aided detection"
   },
-  "unreadForms": "not obtained"
+  "unreadForms": "not obtained",
+  "processCheckDate": "2026-12-23"
 }
