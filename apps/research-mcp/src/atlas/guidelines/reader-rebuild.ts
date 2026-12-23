@@ -141,6 +141,31 @@ function kindWords(t:Tie,level:string) {
   if(t.kind==="practice")return "income from providing the treatment";
   return "other recorded work or relationships";
 }
+export function readerLinkNotes(e:GuidelineEntry,v:ReaderView,rows:EvidenceRow[]):Line[] {
+  const records=[...v.stepCounted,...v.industryCounted];
+  return rows.flatMap(r=>{
+    const counted=records.filter(record=>sameRecord(r,record));
+    const undated=counted.some(m=>m.undated),vague=counted.some(m=>m.vague);
+    if(!undated&&!vague)return [];
+    const {t}=r;
+    const mark=readerList(linkMarks({undated,vague}));
+    const window=undated&&t.declarationTiming?.window==="wider"?" The declaration covers a longer period than the reporting years.":
+      undated&&t.declarationTiming?.window==="past decision"?" The period covered by the declaration extends past the decision.":"";
+    const overlap=vague?" The cited health-company declaration is too vague to rule out business related to the advice. "+(t.ownership?.personalStake==="yes"?"A personal stake is recorded. ":"A personal stake is not established. ")+(t.ownership?.publicRecord.text??""):"";
+    return [readerLine(groupNames(e,[r])+": "+mark+"."+window+overlap,[...t.refs,...(t.ownership?.publicRecord.refs??[])])];
+  });
+}
+function compactLinkNotes(e:GuidelineEntry,v:ReaderView,rows:EvidenceRow[]) {
+  const notes=readerLinkNotes(e,v,rows);
+  // Marks with distinct sources/window/ownership facts remain distinct. For
+  // multi-link groups of the same kind, the exact count accompanies the mark.
+  if(notes.length<=3)return notes;
+  const records=[...v.stepCounted,...v.industryCounted];
+  const selected=rows.filter(r=>records.some(m=>sameRecord(r,m)));
+  const exceptional=selected.filter(r=>r.t.declarationTiming?.window==="wider"||r.t.declarationTiming?.window==="past decision"||records.some(m=>sameRecord(r,m)&&m.vague));
+  const routine=selected.filter(r=>!exceptional.includes(r));
+  return [...(routine.length?[readerLine(routine.length+" links in this group: "+DATE_MARK+".",routine.flatMap(r=>r.t.refs))]:[]),...readerLinkNotes(e,v,exceptional)];
+}
 function groupDescription(e:GuidelineEntry,g:EvidenceGroup,limit?:number,showOutcome=false):Line {
   const p=peopleIn(g.rows), first=g.rows[0]!, t=first.t;
   const descriptions=unique(g.rows.flatMap(({t})=>t.kind==="study"||t.kind==="ownership"||t.kind==="other"||t.kind==="employer" ? [t.readerDescription??t.purpose]:[]));
@@ -152,12 +177,12 @@ function groupDescription(e:GuidelineEntry,g:EvidenceGroup,limit?:number,showOut
 }
 function reasonGroups(e:GuidelineEntry,v:ReaderView,rows:EvidenceRow[]):Line[] {
   const groups=groupsFor(e,v,rows);
-  if(groups.length<=3)return groups.map(g=>groupDescription(e,g));
+  if(groups.length<=3)return groups.flatMap(g=>[groupDescription(e,g),...compactLinkNotes(e,v,g.rows)]);
   const kinds=unique(rows.map(r=>r.t.kind));
-  return kinds.map(kind=>{
+  return kinds.flatMap(kind=>{
     const same=rows.filter(r=>r.t.kind===kind), sub=groupsFor(e,v,same);
     const p=peopleIn(same), first=same[0]!;
-    return readerLine(p.numerator+" "+(p.numerator===1?"member":"members")+": "+kindWords(first.t,sub[0]!.outcome.level)+" ("+groupNames(e,same,3)+"). Dates as recorded: "+dateText(same)+". Sources: "+readerList(sub.map(g=>g.source))+".",same.flatMap(({t})=>t.refs));
+    return [readerLine(p.numerator+" "+(p.numerator===1?"member":"members")+": "+kindWords(first.t,sub[0]!.outcome.level)+" ("+groupNames(e,same,3)+"). Dates as recorded: "+dateText(same)+". Sources: "+readerList(sub.map(g=>g.source))+".",same.flatMap(({t})=>t.refs)),...compactLinkNotes(e,v,same)];
   });
 }
 function memberParticipation(p:Member) {
@@ -245,6 +270,8 @@ export function firstWho(e:GuidelineEntry,v:ReaderView):Line[] {
       add("Other recorded links: "+items.join("; ")+".",other);
     }
   } else add("No other links are recorded.");
+  const checkOnly=all.filter(r=>v.industryCounted.some(m=>sameRecord(r,m))&&!setting.some(x=>x.p===r.p&&x.t===r.t));
+  if(checkOnly.length)out.push(readerLine("Other links counted under the first check’s date rule:",refs(checkOnly)),...compactLinkNotes(e,v,checkOnly));
   const excluded=selected.members.filter(m=>!selected.counted.some(c=>c.p===m.p));
   if(v.step===1&&selected.majority&&excluded.length)add(excluded.length+" further listed "+(excluded.length===1?"member has a direct link":"members have direct links")+" but "+(excluded.length===1?"is":"are")+" not counted for this step.",excluded.flatMap(m=>m.ties.map(t=>({p:m.p,t}))));
   return out;

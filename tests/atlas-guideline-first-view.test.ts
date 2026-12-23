@@ -74,3 +74,18 @@ it("H: selected members/links and unresolved links are exactly those selected by
     for(const r of evidence.unresolved)for(const step of possibleLinkSteps(e,v,r))expect(text).toContain("step "+step);
   }
 });
+import { readerLinkNotes } from "../apps/research-mcp/src/atlas/guidelines/reader-rebuild.js";
+it("I: marks on links and the window/overlap notes are exactly the recorded assumptions",()=>{
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked);
+    for(const p of e.people)for(const t of p.ties){
+      const counted=[...v.stepCounted,...v.industryCounted].filter(r=>r.person===p.name&&r.payer===t.payer&&r.purpose===t.purpose&&r.refs.some(id=>t.refs.includes(id)));
+      const notes=readerLinkNotes(e,v,[{p,t}]), text=notes.map(l=>l.text).join(" ");
+      expect(text.includes(DATE_MARK)).toBe(counted.some(r=>r.undated));
+      expect(text.includes(OVERLAP_MARK)).toBe(counted.some(r=>r.vague));
+      expect(text.includes("longer period than the reporting years")).toBe(counted.some(r=>r.undated)&&t.declarationTiming?.window==="wider");
+      expect(text.includes("extends past the decision")).toBe(counted.some(r=>r.undated)&&t.declarationTiming?.window==="past decision");
+      if(counted.some(r=>r.vague))expect(notes.flatMap(l=>l.refs)).toEqual(expect.arrayContaining(t.ownership!.publicRecord.refs));
+    }
+  }
+});
