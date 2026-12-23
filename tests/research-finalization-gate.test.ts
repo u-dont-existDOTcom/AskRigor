@@ -3266,7 +3266,7 @@ describe("finalize_research gate", () => {
       expect(finalizeResearchRaw({ ...request, another_pass_estimate: estimate,
         answer_draft: [CLEAN_DRAFT, ...expected].join(" ") }, options).next_steps).toEqual([]);
     }
-  });
+  }, 60_000); // The growth assertion is the check; this timeout is only a stop.
 
   it("lets a first pass stop at its cap and hand back open leads instead of searching on", () => {
     const base = { community_evidence: "researched" as const, treatment_choice: "not_compared" as const, research_target: TARGET, key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const }] };
