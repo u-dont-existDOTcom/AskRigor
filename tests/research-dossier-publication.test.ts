@@ -216,6 +216,34 @@ describe("a saved dossier's public copy (332a: the researching AI's own judgemen
     expect(PUBLIC_DOSSIER_NOTICE_VERSIONS).toEqual([]);
   });
 
+  it.each([
+    ["no privacy pass", "privacy_reading_required"],
+    ["names living people", "living_person_check_required"],
+    ["undeclared living people", "living_person_check_required"],
+  ])("reports the exact missing owner check for %s before publishing", async (condition, missing) => {
+    const { dossiers, publications } = stores();
+    const value = dossier(d => {
+      if (condition === "names living people") d.names_living_people = true;
+      if (condition === "undeclared living people") delete d.names_living_people;
+    });
+    await saveResearchDossier(dossiers, request({ prepareOwnerCopy: true, value,
+      privacyReading: condition === "no privacy pass" ? undefined : PRIVACY_PASS }));
+    const [{ versionId, dossierNumber: number, versionNumber: version }] = dossiers.snapshot();
+    const stored = (await dossiers.readVersion(ACCOUNT, versionId))!;
+    const digest = stored.payloadSha256!;
+    let writes = 0;
+    const store = {
+      inspectOwn: async () => ({ versionId, digest, payload: stored.payload! }),
+      publishOwn: async () => { writes++; throw new Error("unexpected publication"); },
+      conflictCandidates: publications.conflictCandidates.bind(publications),
+    };
+    const expected = { status: "incomplete", missing: [missing] };
+    expect(await ownerDossierAction(store, ACCOUNT, "inspect_own_dossier", { number, version })).toEqual(expected);
+    expect(await ownerDossierAction(store, ACCOUNT, "publish_own_dossier",
+      { number, version, sha256: digest, decision: "publish_reviewed" })).toEqual(expected);
+    expect(writes).toBe(0);
+  });
+
   it("publishes only an explicitly selected current version and reuses the public checks", async () => {
     expect(ownerDossiersEnabledFromEnv("owner")).toBe(true);
     expect(ownerDossiersEnabledFromEnv("enabled")).toBe(false);
@@ -244,6 +272,10 @@ describe("a saved dossier's public copy (332a: the researching AI's own judgemen
     expect(shown).toMatchObject({ status: "inspected", sha256: digest, preview: { question: stored.payload!.question } });
     expect(JSON.stringify(shown)).not.toContain(versionId);
     expect(JSON.stringify(shown)).not.toContain("askrigor_build");
+    // The digest identifies the preview. Only a separate review decision authorizes its publication.
+    expect(await ownerDossierAction(store, ACCOUNT, "publish_own_dossier", { ...choose, sha256: digest })).toBeUndefined();
+    expect(writes).toBe(0);
+    expect(publications.snapshot()).toEqual([]);
     const commit = { ...choose, sha256: digest, decision: "publish_reviewed" as const };
     for (const item of [choose, { ...commit, version: 2 }, { ...commit, sha256: "a".repeat(64) }]) {
       expect(await ownerDossierAction(store, ACCOUNT, "publish_own_dossier", item)).toBeUndefined();
