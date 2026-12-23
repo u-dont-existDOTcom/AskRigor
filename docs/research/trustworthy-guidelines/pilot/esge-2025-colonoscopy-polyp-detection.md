@@ -184,7 +184,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
 <li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li></ul></details>
-<p>AskRigor counts a listed member in the decision unless the record says they did not take part. Being counted does not establish who voted or how. Where no vote is recorded, do not infer one from this count.</p><p>The totals include listed payments to people and workplaces, including goods and research support. A payment record may represent more than one actual payment, for example a form entry that names several fees or grants. A register and a form can describe the same link. Only amounts given are added, separately for each currency.</p><p><strong>All 23 listed members share this participation record.</strong></p>
+<p>AskRigor counts a listed member in the decision unless the record says they did not take part. Being counted does not establish who voted or how. Where no vote is recorded, do not infer one from this count.</p><p>A payment record may represent more than one actual payment, for example a form entry that names several fees or grants. A register and a form can describe the same link.</p><p><strong>All 23 listed members share this participation record.</strong></p>
 <ul>
 <li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>

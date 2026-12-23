@@ -23,7 +23,8 @@ const tieKinds = { personal: "paid to the person (money, travel, meals or gifts)
 const end = (s: string) => /[.!?]$/u.test(s) ? s : s + ".";
 export const EMPTY_SECTION = "AskRigor has no details to list here.";
 export const PEOPLE_NOTE = "AskRigor counts a listed member in the decision unless the record says they did not take part. Being counted does not establish who voted or how. Where no vote is recorded, do not infer one from this count.";
-export const TOTALS_NOTE = "The totals include listed payments to people and workplaces, including goods and research support. A payment record may represent more than one actual payment, for example a form entry that names several fees or grants. A register and a form can describe the same link. Only amounts given are added, separately for each currency.";
+export const PAYMENT_RECORD_NOTE = "A payment record may represent more than one actual payment, for example a form entry that names several fees or grants. A register and a form can describe the same link.";
+export const TOTALS_NOTE = "The totals include listed payments to people and workplaces, including goods and research support. Only amounts given are added, separately for each currency.";
 export const PAGE_LIST = "Guidelines: how the advice was made and who was paid";
 export const OVERDUE = "AskRigor’s next check is overdue.";
 export const sourceAccess = { opened: "AskRigor opened the source", "official index": "Listed in the publisher’s index",
@@ -538,7 +539,7 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
     reportingPeriod: line("Reporting years for this recommendation: " + e.period, [...c.money.refs, ...c.threeYears.refs]),
     decisionAssumption: result.step > 0 ? `For the scale calculation only, AskRigor includes ${e.people.filter(countedInDecision).length} of the ${e.people.length} listed members in the assumed decision group; this is not a count of votes.` : "",
     ...stepEvidence(e, result.step), possibleHigherStep: possibleHigherStep(e, day, result.step), sections,
-    moneyCoverage: line(coverageText + (e.slug === "who-meningitis-gram-stain-2025" ? " " + fundingWords(e, c.money.reason) : ""), c.money.refs), hasPayments: e.people.some(p => p.registerYears?.length || p.ties.some(t => payments(t).length)),
+    moneyCoverage: line(coverageText + (e.slug === "who-meningitis-gram-stain-2025" ? " " + fundingWords(e, c.money.reason) : ""), c.money.refs), hasPayments: e.people.some(p => p.registerYears?.length || p.ties.some(t => payments(t).length)), hasPaymentAmounts: e.people.some(p => p.ties.some(t => payments(t).some(row => row.amount !== null && row.currency !== null))),
     dates: datesInWords(`Checked by AskRigor on ${e.checked}. Next check by ${e.recheckBy}.`),
     details: datesInWords(`${e.issuer} · ${e.edition} · Published ${e.publicationDate} · ${e.country} · ${end(e.language)} Last search for studies: ${end(e.lastSearch)}`),
     applicability: plainContext[e.slug] ?? `Who the advice covers: ${end(e.population)} How strongly the panel advises it: ${end(e.strength)} How sure the panel is of the evidence: ${end(e.certainty)}` };

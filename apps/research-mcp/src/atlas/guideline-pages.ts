@@ -5,7 +5,7 @@ import { PERSON_DISPUTE_LINK } from "./person-claims.js";
 import type { GuidelineEntry } from "./guidelines/entry.js";
 import { MARK, MARK_NOTE, MISSING_WORDING } from "./guidelines/derive.js";
 import { ABOUT, CHECK_RESULT_NOTE, LINK_NOTE, LIST_ABOUT, LIST_TWELVE, REPORTING_YEARS, SCALE, SCALE_INTRO, SCALE_TITLE, UNKNOWN } from "./guidelines/reader-copy.js";
-import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, datesInWords, EMPTY_SECTION, guidelineView, memberView, markListNote, MARK_RULE, OVERDUE, PAGE_LIST, pathOf, PEOPLE_NOTE, sourceAccess, sourceDepth, sourceLead, TOTALS_NOTE, type Line } from "./guidelines/view.js";
+import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, datesInWords, EMPTY_SECTION, guidelineView, memberView, markListNote, MARK_RULE, OVERDUE, PAGE_LIST, pathOf, PEOPLE_NOTE, PAYMENT_RECORD_NOTE, sourceAccess, sourceDepth, sourceLead, TOTALS_NOTE, type Line } from "./guidelines/view.js";
 
 const frame = (title: string, body: ReturnType<typeof html>) => page({ title: title + " | AskRigor Atlas",
   description: "How the guideline advice was made and who was paid.", path: null, noindex: true, noReferrer: true, body: html`<div class="guideline-preview">${body}</div>` });
@@ -102,7 +102,7 @@ export function recordSections(e: GuidelineEntry, v: View) {
   return [
     { title: "About this recommendation", body: html`<p>${v.details}</p><p>${v.applicability}</p><p>${v.dates} ${v.overdue ? OVERDUE : ""}</p><p><a href="${e.url}">Original guideline</a></p>` },
     { title: e.coverage.roster.complete ? "Every panel member and their reported links" : "Panel members AskRigor could identify, and their reported links", body: html`<p>${money.text}</p>${guidelineSources(e, money.refs)}
-<p>${PEOPLE_NOTE}</p>${v.hasPayments ? html`<p>${TOTALS_NOTE}</p>` : ""}${sharedRecord}${members.length ? members.map(m => {
+<p>${PEOPLE_NOTE}</p>${v.hasPayments ? html`<p>${PAYMENT_RECORD_NOTE}</p>` : ""}${v.hasPaymentAmounts ? html`<p>${TOTALS_NOTE}</p>` : ""}${sharedRecord}${members.length ? members.map(m => {
       const grouped = groups.get(participationKey(m))!.length > 1;
       return html`<details><summary>${m.summary}</summary><ul>${grouped ? item(e, {text: "See the shared participation record above.", refs: m.person.refs}) : ""}${m.lines.slice(grouped ? 2 : 0).map(l => item(e, l))}</ul></details>`;
     }) : html`<p>${EMPTY_SECTION}</p>`}` },

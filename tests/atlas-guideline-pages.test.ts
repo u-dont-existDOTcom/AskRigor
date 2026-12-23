@@ -1167,3 +1167,12 @@ it("retains the osteoporosis identity gap and register source, not its unattribu
     expect(fold).not.toContain("Lilly USA, LLC");
   }
 });
+
+it("omits the totals-and-currencies explanation when there are no addable amounts", () => {
+  const e = readGuidelines().find(e => e.slug === "esge-2025-colonoscopy-polyp-detection")!;
+  for (const page of [renderGuideline(e, day, false), renderMarkdown(e)])
+    expect(page).not.toContain("Only amounts given are added, separately for each currency.");
+  const paid = readGuidelines().find(e => e.slug === "uspstf-osteoporosis-age-65-2025")!;
+  for (const page of [renderGuideline(paid, day, false), renderMarkdown(paid)])
+    expect(page).toContain("Only amounts given are added, separately for each currency.");
+});
