@@ -258,3 +258,12 @@ export const readerDefinitions = [
   "AskRigor counts a listed member as taking part unless the records say otherwise. Leaving a decision alone does not establish withdrawal from the discussion.",
   ownershipRuleCopy(), REPORTING_YEARS+" "+timingRuleCopy(),
 ];
+
+export function readerChecks(v: ReaderView) {
+  return [OUTCOME.unmet,OUTCOME.unknown,OUTCOME.met].map(outcome=>({
+    outcome,
+    label: outcome===OUTCOME.unknown?"Can't tell":outcome,
+    checks:v.checks.filter(c=>c.outcome===outcome),
+  }));
+}
+export const READER_CHECKS_INTRO = "The step describes links to members and funders. The 12 checks are separate: two are about members’ links, and ten are about what the maker did and reported.";

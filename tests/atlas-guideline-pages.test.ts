@@ -11,7 +11,7 @@ import { escapeHtml } from "../apps/research-mcp/src/atlas/pages.js";
 import { createAtlasPagesHandler, type CreateAtlasPagesHandlerOptions } from "../apps/research-mcp/src/atlas/pages-http.js";
 import { lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { runGuidelineReportsAdmin } from "../apps/research-mcp/src/atlas/person-claims-admin.js";
-import { readerSummary, readerRecommendation, readerReadGroups, readerChecked, readerFacts, readerGaps, readerMeaning, readerMoves, futureLevels, openStepSentence } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
+import { readerSummary, readerRecommendation, readerReadGroups, readerChecked, readerFacts, readerGaps, readerMeaning, readerMoves, futureLevels, openStepSentence, readerChecks } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
 import { previewDir, renderMarkdown, renderPreviews } from "../scripts/render-guideline-entries.mts";
 
 import { atStep, day, fixture, guidelineRequest, payment, paymentsFixture, type PageRequest } from "./fixtures/atlas-guideline.js";
@@ -1733,5 +1733,14 @@ it("derives the reader's move bullets and hypothetical completions without chang
     expect(m.moves.some(x=>x.step===v.step)).toBe(false);
     for (const move of m.moves) expect(m.status).toContain("step "+move.step);
     for (const p of e.people) for (const t of p.ties) expect(futureLevels(t).every(x=>["direct","indirect","none"].includes(x))).toBe(true);
+  }
+});
+
+it("groups all twelve unchanged statements by their existing outcomes", () => {
+  for (const e of readGuidelines()) {
+    const v = guidelineView(e,e.checked), groups = readerChecks(v);
+    expect(groups.map(g=>g.label)).toEqual(["Not true","Can't tell","True"]);
+    expect(groups.flatMap(g=>g.checks)).toHaveLength(12);
+    for (const c of v.checks) expect(groups.find(g=>g.outcome===c.outcome)!.checks.includes(c)).toBe(true);
   }
 });
