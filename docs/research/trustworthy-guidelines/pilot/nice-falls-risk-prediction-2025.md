@@ -60,14 +60,14 @@ For people aged 65 or over and those aged 50 to 64 at higher risk of falling, th
 <li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></li>
 <li>The records checked do not establish direct or indirect benefit for National Institute for Health and Care Excellence.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li></ul></details></li>
-<li>Incomplete evidence about payments and reporting years, other links to this subject, the funder’s role or benefit, and roles in the studies used.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
+<li>Incomplete evidence about payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
 <li><a href="#src-register">Public interests register, cover, January 2025</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
-<li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li>
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
-<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></li>
+<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li>
+<li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li></ul></details></li>
 <li>Decision participation: The record names one person who stepped aside. It does not say who else could take part or who actually did.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
 <li><a href="#src-minutes">Meeting 14, 21 June 2024, item 5, p. 2</a></li></ul></details></li></ul>
@@ -261,18 +261,18 @@ For people aged 65 or over and those aged 50 to 64 at higher risk of falling, th
 ### What AskRigor was able to check
 
 <ul>
-<li>Members’ other links to the subject — Evidence incomplete. The records do not show what share of each person’s income came from clinical work or what position each person had taken in public before.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-register">Public interests register, cover, January 2025</a></li></ul></details></li>
-<li>Who funded or controlled the work — Evidence incomplete. The review names its funder. AskRigor could not tell who controlled the guideline as a whole.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li></ul></details></li>
-<li>Payments in the three years before publication — Evidence incomplete. The forms use each person’s application date. They do not cover the same three years before publication for everyone.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li></ul></details></li>
 <li>Who was on the panel — Named roster identified. The full list includes the chair, two public representatives and members invited to join. It does not say what part everyone took in deciding recommendation 1.1.1.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li></ul></details></li>
 <li>Members’ roles in studies — Evidence incomplete. One panel member did have a study role. That member led work on a tool the panel assessed. AskRigor could not check every other member’s study roles.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
-<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></li></ul>
+<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></li>
+<li>Members’ other links to the subject — Evidence incomplete. The records do not show what share of each person’s income came from clinical work or what position each person had taken in public before.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register">Public interests register, cover, January 2025</a></li></ul></details></li>
+<li>Who funded or controlled the work — Evidence incomplete. The review names its funder. AskRigor could not tell who controlled the guideline as a whole.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li></ul></details></li>
+<li>Payments in the three years before publication — Evidence incomplete. The forms use each person’s application date. They do not cover the same three years before publication for everyone.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li></ul></details></li></ul>
 
 ### Earlier advice and other links
 

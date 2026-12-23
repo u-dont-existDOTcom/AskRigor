@@ -11,6 +11,10 @@ const root = new URL("../", import.meta.url);
  * stopped report and bug report keep or mask exactly the values they did before the field existed.
  */
 const RUNTIME_ONLY_FIELDS_OUTSIDE_REPORTS = new Set(["table_facts", "table_figures"]);
+// New Atlas guideline-method judgments are page records, not finalize_research report codes.
+// Preserve the pre-existing report vocabulary while leaving matching codes from real report sources intact.
+const GUIDELINE_METHOD_CODES_OUTSIDE_REPORTS = new Set(["register", "within", "wider", "outside",
+  "same", "different", "opposite", "maker", "askrigor", "ownership"]);
 const SOURCES_OUTSIDE_REPORTS = new Set(["publisher-table-facts.ts", "publisher-table-requests.ts", "publisher-table-index.ts",
   "publisher-table-numbers.ts", "publisher-table-statistics.ts", "table-facts-delivery.ts"]);
 /** Extract only structural declarations: JSON Schema enums/consts, z.enum/z.literal, literal unions and named code arrays. */
@@ -66,7 +70,11 @@ export async function checkReportVocabulary(): Promise<{ tools: string[]; codes:
       if (declaration !== null) declarations.push(declaration as RegExpMatchArray);
     }
     for (const declaration of declarations) {
-      for (const match of declaration[1]!.matchAll(/"([A-Za-z][A-Za-z0-9_]*)"|'([A-Za-z][A-Za-z0-9_]*)'/gu)) code(match[1] ?? match[2]);
+      for (const match of declaration[1]!.matchAll(/"([A-Za-z][A-Za-z0-9_]*)"|'([A-Za-z][A-Za-z0-9_]*)'/gu)) {
+        const value = match[1] ?? match[2];
+        if (path.pathname.endsWith("/atlas/guidelines/entry.ts") && value && GUIDELINE_METHOD_CODES_OUTSIDE_REPORTS.has(value)) continue;
+        code(value);
+      }
     }
   }
   return { tools: inventory.tools.map((tool: { name: string }) => tool.name).sort(), codes: [...codes].sort() };

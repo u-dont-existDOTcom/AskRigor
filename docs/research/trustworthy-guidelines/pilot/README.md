@@ -352,7 +352,7 @@ Reporting years for this recommendation: Members reported ties from the 12 month
 
 - The records checked do not establish direct or indirect benefit for National Institute for Health and Care Excellence.
 
-- Incomplete evidence about payments and reporting years, other links to this subject, the funder’s role or benefit, and roles in the studies used.
+- Incomplete evidence about payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.
 
 - Decision participation: The record names one person who stepped aside. It does not say who else could take part or who actually did.
 
@@ -402,7 +402,7 @@ Reporting years for this recommendation: Members reported ties from the 12 month
 
 - The records list personal payments for 2 panel members but do not establish whether they relate to this advice.
 
-- Incomplete evidence about payments and reporting years, other links to this subject, the funder’s role or benefit, and roles in the studies used.
+- Incomplete evidence about payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.
 
 - Decision participation: The record says who was excluded from writing the advice. That does not tell us who decided on the final wording or who stepped aside from the discussion.
 

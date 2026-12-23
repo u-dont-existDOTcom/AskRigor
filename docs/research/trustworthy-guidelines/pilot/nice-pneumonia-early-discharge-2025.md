@@ -66,13 +66,13 @@ The National Institute for Health and Care Excellence says to consider letting a
 <li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li>
 <li><a href="#src-uk-4073935">HCP search: Avril Tucker, 2023, reference 4073935</a></li>
 <li><a href="#src-member-tucker">Committee member list, p. 3</a></li></ul></details></li>
-<li>Incomplete evidence about payments and reporting years, other links to this subject, the funder’s role or benefit, and roles in the studies used.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>Incomplete evidence about payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-register">Public interests register, p. 1</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
-<li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
-<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></li>
+<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li>
+<li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li></ul></details></li>
 <li>Decision participation: The record says who was excluded from writing the advice. That does not tell us who decided on the final wording or who stepped aside from the discussion.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
 <li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li></ul></details></li></ul>
@@ -325,18 +325,18 @@ The National Institute for Health and Care Excellence says to consider letting a
 ### What AskRigor was able to check
 
 <ul>
-<li>Members’ other links to the subject — Evidence incomplete. The records do not show what share of each person’s income came from clinical work or what position each person had taken in public before.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-register">Public interests register, p. 1</a></li></ul></details></li>
-<li>Who funded or controlled the work — Evidence incomplete. The review names its funder. AskRigor could not tell who controlled the guideline as a whole.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li></ul></details></li>
-<li>Payments in the three years before publication — Evidence incomplete. The forms use each person’s application date. They do not cover the same three years before publication for everyone.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li></ul></details></li>
 <li>Who was on the panel — Named roster identified. All 21 listed members are included here, among them the chair, three members representing the public and one invited member. The meeting minutes AskRigor read do not name everyone who decided recommendation 1.2.10.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-roster">Membership list, pp. 1–4; last reviewed 29 May 2025</a></li>
 <li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li></ul></details></li>
 <li>Members’ roles in studies — Evidence incomplete. The trial record says a panel member helped substantially with the initial idea for the study and with gathering its data. NICE records that it included the study and excluded him from drafting the advice. AskRigor did not check all the other investigator and payer roles.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
-<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></li></ul>
+<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></li>
+<li>Members’ other links to the subject — Evidence incomplete. The records do not show what share of each person’s income came from clinical work or what position each person had taken in public before.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register">Public interests register, p. 1</a></li></ul></details></li>
+<li>Who funded or controlled the work — Evidence incomplete. The review names its funder. AskRigor could not tell who controlled the guideline as a whole.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li></ul></details></li>
+<li>Payments in the three years before publication — Evidence incomplete. The forms use each person’s application date. They do not cover the same three years before publication for everyone.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li></ul></details></li></ul>
 
 ### Earlier advice and other links
 

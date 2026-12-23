@@ -367,11 +367,11 @@ The US Preventive Services Task Force recommends checking women aged 65 or older
 <li>Members’ other links to the subject — Evidence incomplete. The Task Force published its position in 2018. AskRigor could not establish everyone’s prior views or all their sources of income.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-prior">Clinician summary, p. E4</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li></ul></details></li>
-<li>Payments in the three years before publication — Evidence incomplete. AskRigor could not find every date on which members filled in the forms for this topic. The three years before publication cover a different period.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li></ul></details></li>
 <li>Who funded or controlled the work — Funder and role identified. The statement names the federal agency, describes its work on the guideline and explains the limits of its say over the final decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-fund">Role of the funder/sponsor, p. E9</a></li>
-<li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li></ul></details></li></ul>
+<li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li></ul></details></li>
+<li>Payments in the three years before publication — Evidence incomplete. AskRigor could not find every date on which members filled in the forms for this topic. The three years before publication cover a different period.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li></ul></details></li></ul>
 
 ### Earlier advice and other links
 

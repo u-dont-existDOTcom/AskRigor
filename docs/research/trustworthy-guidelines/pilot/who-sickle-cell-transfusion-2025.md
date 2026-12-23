@@ -322,13 +322,13 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li>Members’ other links to the subject — Evidence incomplete. AskRigor found no record of income shares across the whole panel or a dated check of members’ earlier positions.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-bey">PDF p. 66</a></li>
 <li><a href="#src-older">PDF p. 34</a></li></ul></details></li>
-<li>Payments in the three years before publication — Evidence incomplete. AskRigor could not find dates for the fees.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
 <li>Who funded or controlled the work — Funder and role identified. WHO names three funding bodies and states that they did not influence content. The Human Reproduction Programme (HRP), co-sponsored by UNDP, UNFPA, UNICEF, WHO and the World Bank and hosted by WHO, sits in the WHO department that initiated the guideline and managed its development; a member of that department contributed substantially to drafting the final document. The maker-pays-for-its-own-guideline rule therefore applies: this was more than financial or administrative support. It does not show that a funder changed a recommendation.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-payer">PDF p. 7</a></li>
 <li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
 <li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
-<li><a href="#src-hrp-department">WHO SRH department overview</a></li></ul></details></li></ul>
+<li><a href="#src-hrp-department">WHO SRH department overview</a></li></ul></details></li>
+<li>Payments in the three years before publication — Evidence incomplete. AskRigor could not find dates for the fees.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li></ul>
 
 ### Earlier advice and other links
 

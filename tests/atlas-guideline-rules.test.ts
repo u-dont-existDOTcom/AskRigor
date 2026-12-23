@@ -378,7 +378,7 @@ describe("the four guideline method decisions (invented records)", () => {
     expect(derive(e, day)).toMatchObject({ step: 2, industry: "Can't tell", withoutStep: 0 });
     e.people[0]!.ties[0]!.ownership = { ...founder.ownership, healthCompany: "unknown", relationship: "unknown" };
     expect(derive(e, day)).toMatchObject({ step: 0, result: "Link found, not placed" });
-    e.people[0]!.ties[0]!.ownership = { ...founder.ownership, relationship: "different", personalStake: "yes" };
+    e.people[0]!.ties[0]!.ownership = { ...founder.ownership, healthCompany: "yes", relationship: "different", personalStake: "yes" };
     expect(derive(e, day)).toMatchObject({ step: 3, industry: "Yes" });
   });
   it("keeps an unrelated but unknown-date outside payment not placed, not step 5", () => {

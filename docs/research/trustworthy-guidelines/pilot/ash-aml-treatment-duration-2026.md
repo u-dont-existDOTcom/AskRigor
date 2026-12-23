@@ -8277,14 +8277,14 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Members’ roles in studies — Evidence incomplete. A record names someone who helped design one of the cohort studies used here. AskRigor did not check every investigator and funder against the panel list.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-chua-role">PDF p. 4</a></li>
 <li><a href="#src-chua-study">PDF p. 47</a></li></ul></details></li>
-<li>Payments in the three years before publication — Evidence incomplete. Some records give dates. AskRigor could not check every member and payer for all three years.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
-<li><a href="#src-direct-end">ASH participant declaration, PDF p. 116</a></li>
-<li><a href="#src-cms-garcia">2023 CMS general payments, record 997315679</a></li></ul></details></li>
 <li>Members’ other links to the subject — Evidence incomplete. Clinicians shared their experience. The records do not show how much of each person’s income came from this treatment or everything they had said about it before.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-clinic">PDF p. 20</a></li></ul></details></li>
 <li>Who funded or controlled the work — Funder and role identified. ASH paid for the work and guided panel formation and organizational approval. The panel developed the recommendations. ASH revised the document after public review without changing the recommendations. Its role in forming the panel goes beyond financial support.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-funder">Methods, printed p. 1901 (PDF p. 5)</a></li>
-<li><a href="#src-outsidereview">PDF p. 7</a></li></ul></details></li></ul>
+<li><a href="#src-outsidereview">PDF p. 7</a></li></ul></details></li>
+<li>Payments in the three years before publication — Evidence incomplete. Some records give dates. AskRigor could not check every member and payer for all three years.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-direct-end">ASH participant declaration, PDF p. 116</a></li>
+<li><a href="#src-cms-garcia">2023 CMS general payments, record 997315679</a></li></ul></details></li></ul>
 
 ### Earlier advice and other links
 
