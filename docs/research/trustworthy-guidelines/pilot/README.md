@@ -360,7 +360,7 @@ Reporting years for this recommendation: The forms asked about the 36 months bef
 
 **Links the records show**
 
-- Other reported links related to this advice — one panel member. Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists: Chaired committees involved in other osteoporosis guidance. A publication record names him as a coauthor of the 2021 ACOG guideline, which the USPSTF statement describes as recommending screening beginning at age 65. This is related guideline work, not evidence of an individual vote or of a role running or funding a study used as direct evidence.
+- Other reported links related to this advice — one panel member. Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists: Chaired committees involved in other osteoporosis guidance. He was named on the writing team of the 2021 ACOG guideline (listed as a collaborator in PubMed), which the USPSTF statement describes as recommending screening beginning at age 65. This is related guideline work, not evidence of an individual vote or of a role running or funding a study used as direct evidence.
 
 - Personal payments unrelated to this advice · from health companies · whether within reporting years is unknown — 2 panel members. Novo Nordisk Inc: CMS reports food and beverage, $14.82 for Ozempic. The listed product is a diabetes medicine, outside this screening question. Janssen Pharmaceuticals, Inc: CMS reports food and beverage, $18.10 for XARELTO. The listed product is an anticoagulant, outside this screening question.
 

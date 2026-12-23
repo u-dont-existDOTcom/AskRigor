@@ -1176,3 +1176,11 @@ it("omits the totals-and-currencies explanation when there are no addable amount
   for (const page of [renderGuideline(paid, day, false), renderMarkdown(paid)])
     expect(page).toContain("Only amounts given are added, separately for each currency.");
 });
+
+it("uses the writing-team and PubMed collaborator wording without calling the member a coauthor", () => {
+  const e = readGuidelines().find(e => e.slug === "uspstf-osteoporosis-age-65-2025")!;
+  for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
+    expect(page).toContain("writing team of the 2021 ACOG guideline (listed as a collaborator in PubMed)");
+    expect(page).not.toContain("names him as a coauthor of the 2021 ACOG guideline");
+  }
+});
