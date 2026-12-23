@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { modelListEnabled, parseModelList, type PaidModelList } from "./paid-model-policy.js";
 
-export type ModelListHealth = "off" | "ready" | "missing" | "invalid" | "stale";
+export type ModelListHealth = "off" | "ready" | "missing" | "invalid" | "stale" | "hold_exceeds_cap";
 export interface ModelSnapshot { list: PaidModelList; identity: string }
 export function createModelListLoader(env: NodeJS.ProcessEnv, read: (path: string) => string,
   log: (category: string) => void, now: () => number = Date.now) {
@@ -10,6 +10,8 @@ export function createModelListLoader(env: NodeJS.ProcessEnv, read: (path: strin
   let state: ModelListHealth = "off";
   let lastLogged: string | undefined;
   let retained = false;
+  const capacity = new Map<string, boolean>();
+  const loggedCapacity = new Set<string>();
   function mark(next: ModelListHealth, keepsSnapshot = false) {
     state = next;
     retained = keepsSnapshot;
@@ -41,11 +43,23 @@ export function createModelListLoader(env: NodeJS.ProcessEnv, read: (path: strin
       const list = Buffer.byteLength(text) <= 128_000 ? parseModelList(text) : undefined;
       if (!list) return fallback("invalid");
       if (!fresh(list)) return fallback("stale");
-      snapshot = { list, identity: createHash("sha256").update(text).digest("hex") };
+      const identity = createHash("sha256").update(text).digest("hex");
+      if (snapshot?.identity !== identity) { capacity.clear(); loggedCapacity.clear(); }
+      snapshot = { list, identity };
       mark("ready");
       return snapshot;
     },
-    health(): ModelListHealth { return state; },
+    noteHold(lane: "planner" | "reviewer", used: ModelSnapshot, exceeds: boolean): void {
+      if (used.identity !== snapshot?.identity) return;
+      capacity.set(lane, exceeds);
+      if (exceeds && !loggedCapacity.has(lane)) {
+        loggedCapacity.add(lane);
+        log("model_list_hold_exceeds_cap_" + lane);
+      }
+    },
+    health(): ModelListHealth {
+      return state === "ready" && [...capacity.values()].some(Boolean) ? "hold_exceeds_cap" : state;
+    },
     retained(): boolean { return retained; },
   };
 }

@@ -338,3 +338,15 @@ it("a backwards midnight correction retains spending in both lanes, with the lis
     }
   }
 });
+
+it("intrinsically unaffordable chains log once, not as merely depleted daily spend", async () => {
+  const f = setup(plan);
+  Object.assign(f.env, { ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD: "1" });
+  const planner = createResearchPlanner(f.deps);
+  for (const account of ["first", "second"]) {
+    expect((await planner.plan(source, account)).planning).toEqual({ status: "skipped", reason: "daily_budget" });
+  }
+  expect(f.log.mock.calls.filter(([category]) => category === "model_list_hold_exceeds_cap_planner")).toHaveLength(1);
+  expect(f.send).not.toHaveBeenCalled();
+  expect(JSON.parse(f.files.get("/fixture/planner-state")!).spent_usd).toBe(0);
+});

@@ -1438,7 +1438,9 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
     if (snapshot === undefined || !stateValid) return Number.POSITIVE_INFINITY;
     const chain = selectModelChain(snapshot.list, env, caller);
     if (files?.openai === undefined) delete chain.openai;
-    return chainReservation(chain);
+    const amount = chainReservation(chain);
+    listLoader.noteHold("planner", snapshot, amount > cap);
+    return amount;
   };
   const listedCall = (body: Anthropic.Beta.MessageCreateParamsNonStreaming, snapshot: ModelSnapshot,
     caller: import("./paid-model-policy.js").CallerModel | undefined, deadline: number) =>

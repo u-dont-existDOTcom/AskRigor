@@ -141,3 +141,17 @@ it("rejects too-low units, cache/search prices, known-model aliases, and implaus
     { ...valid.models[0], names: ["claude-opus-5-5"] }, ...valid.models.slice(1),
   ] }))).toBeDefined();
 });
+
+it("a hold exceeding a lane's whole cap reports its own health, logs once per snapshot, and recovers", () => {
+  const logs: string[] = [];
+  const loader = createModelListLoader({ ASKRIGOR_PAID_MODEL_LIST: "on", ASKRIGOR_PAID_MODEL_LIST_FILE: "/fixture/list" },
+    () => JSON.stringify(fixtureList()), (line) => logs.push(line), () => Date.parse("2026-12-23T22:00:00Z"));
+  const snap = loader.read()!;
+  loader.noteHold("planner", snap, true);
+  loader.noteHold("planner", loader.read()!, true);
+  loader.noteHold("reviewer", snap, false);
+  expect(loader.health()).toBe("hold_exceeds_cap");
+  expect(logs).toEqual(["model_list_hold_exceeds_cap_planner"]);
+  loader.noteHold("planner", snap, false);
+  expect(loader.health()).toBe("ready");
+});
