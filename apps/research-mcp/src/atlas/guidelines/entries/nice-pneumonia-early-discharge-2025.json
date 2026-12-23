@@ -539,7 +539,8 @@
               "amount": "62.50",
               "currency": "GBP"
             }
-          ]
+          ],
+          "provenance": "register"
         }
       ],
       "declarationRead": "no"
@@ -609,7 +610,12 @@
           "checkedAgainst": "The person’s form in NICE’s public register",
           "refs": [
             "hay"
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         }
       ],
       "declarationRead": "no"
@@ -788,7 +794,8 @@
               "amount": "480.70",
               "currency": "GBP"
             }
-          ]
+          ],
+          "provenance": "register"
         }
       ],
       "declarationRead": "no"
@@ -846,7 +853,8 @@
           "refs": [
             "partial",
             "contribution"
-          ]
+          ],
+          "provenance": "other record"
         }
       ],
       "declarationRead": "no"
@@ -934,5 +942,59 @@
       "date": "2026-12-12",
       "text": "AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read."
     }
-  ]
+  ],
+  "recordGaps": [
+    {
+      "group": "maker",
+      "text": "The public interests list summarises the forms; some application dates and participation are not stated.",
+      "refs": [
+        "roster",
+        "minutes",
+        "register",
+        "period",
+        "uk",
+        "fund"
+      ],
+      "funderIndirect": true
+    },
+    {
+      "group": "askrigor",
+      "text": "AskRigor did not read every individual form in full. It searched Disclosure UK but did not cover every payment or study role.",
+      "refs": [
+        "roster",
+        "minutes",
+        "register",
+        "period",
+        "uk",
+        "fund",
+        "partial",
+        "contribution"
+      ],
+      "funder": true
+    }
+  ],
+  "earlierChecks": {
+    "checked": [
+      {
+        "text": "NICE labels this recommendation 2025. AskRigor could not establish what NICE had said before about this exact early-discharge service.",
+        "refs": [
+          "rec"
+        ]
+      }
+    ],
+    "notChecked": [
+      {
+        "text": "A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done.",
+        "refs": [
+          "register"
+        ]
+      },
+      {
+        "text": "Earlier issuing-body direction on this exact recommendation was not established.",
+        "refs": [
+          "rec"
+        ]
+      }
+    ]
+  }
 }

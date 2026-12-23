@@ -759,7 +759,12 @@
               "amount": "500",
               "currency": "USD"
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         }
       ],
       "declarationRead": "no"
@@ -923,7 +928,12 @@
           "checkedAgainst": "The publisher’s record of interests",
           "refs": [
             "solomon"
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "employer",
@@ -936,7 +946,12 @@
           "checkedAgainst": "The publisher’s record of interests",
           "refs": [
             "institution"
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": true,
+            "window": "unknown"
+          }
         },
         {
           "kind": "personal",
@@ -949,7 +964,12 @@
           "checkedAgainst": "The publisher’s record of interests",
           "refs": [
             "vaccine-advice"
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         }
       ],
       "declarationRead": "no"
@@ -1027,5 +1047,53 @@
       "date": "2026-12-12",
       "text": "AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read."
     }
-  ]
+  ],
+  "recordGaps": [
+    {
+      "group": "maker",
+      "text": "Interests list gives years for company work, not exact dates, signatures or enough information on relevance.",
+      "refs": [
+        "register",
+        "chair",
+        "solomon",
+        "institution",
+        "declaration-window",
+        "payer"
+      ],
+      "funderIndirect": true
+    },
+    {
+      "group": "askrigor",
+      "text": "AskRigor could not open WHO IRIS; it read a copy and the NCBI interest list. It did not recover individual forms, ballots, all payment and study links or the funder's powers. The US register does not cover this entire international panel; coverage for members outside its jurisdiction was not established.",
+      "refs": [
+        "register",
+        "chair",
+        "solomon",
+        "institution",
+        "declaration-window",
+        "payer",
+        "evidence"
+      ],
+      "funder": true
+    }
+  ],
+  "issuerEarlierDirection": "same",
+  "earlierChecks": {
+    "checked": [
+      {
+        "text": "WHO’s own comparison lists the spinal fluid Gram stain test in both its earlier AWaRe book and this guideline.",
+        "refs": [
+          "earlier"
+        ]
+      }
+    ],
+    "notChecked": [
+      {
+        "text": "A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done.",
+        "refs": [
+          "earlier"
+        ]
+      }
+    ]
+  }
 }

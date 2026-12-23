@@ -592,7 +592,8 @@
             "study",
             "withdraw",
             "model"
-          ]
+          ],
+          "provenance": "other record"
         }
       ],
       "declarationRead": "no"
@@ -691,5 +692,54 @@
       "date": "2026-12-12",
       "text": "AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read."
     }
-  ]
+  ],
+  "recordGaps": [
+    {
+      "group": "maker",
+      "text": "The public interests list summarises the forms; some application dates and participation are not stated.",
+      "refs": [
+        "roster",
+        "register",
+        "period",
+        "uk",
+        "fund"
+      ],
+      "funderIndirect": true
+    },
+    {
+      "group": "askrigor",
+      "text": "AskRigor did not read every individual form in full. It searched Disclosure UK but did not cover every payment or study role.",
+      "refs": [
+        "roster",
+        "register",
+        "period",
+        "uk",
+        "fund",
+        "study",
+        "withdraw",
+        "model"
+      ],
+      "funder": true
+    }
+  ],
+  "issuerEarlierDirection": "same",
+  "earlierChecks": {
+    "checked": [
+      {
+        "text": "NICE had already advised against risk prediction tools in hospitals. The update extends the advice across settings.",
+        "refs": [
+          "prior",
+          "model"
+        ]
+      }
+    ],
+    "notChecked": [
+      {
+        "text": "A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done.",
+        "refs": [
+          "register"
+        ]
+      }
+    ]
+  }
 }

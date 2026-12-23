@@ -2232,7 +2232,12 @@
           "refs": [
             "form-21-7-1"
           ],
-          "checkedAgainst": "The participant’s ASH declaration of interests"
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "employer",
@@ -2245,7 +2250,12 @@
           "refs": [
             "form-21-7-2"
           ],
-          "checkedAgainst": "The participant’s ASH declaration of interests"
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         }
       ],
       "declarationRead": "yes"
@@ -2292,7 +2302,12 @@
           "refs": [
             "form-21-37-1"
           ],
-          "checkedAgainst": "The participant’s ASH declaration of interests"
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "employer",
@@ -2305,7 +2320,12 @@
           "refs": [
             "form-21-37-2"
           ],
-          "checkedAgainst": "The participant’s ASH declaration of interests"
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "employer",
@@ -2318,7 +2338,12 @@
           "refs": [
             "form-21-37-3"
           ],
-          "checkedAgainst": "The participant’s ASH declaration of interests"
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "employer",
@@ -2331,7 +2356,12 @@
           "refs": [
             "form-21-37-4"
           ],
-          "checkedAgainst": "The participant’s ASH declaration of interests"
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "employer",
@@ -2344,7 +2374,12 @@
           "refs": [
             "form-21-37-5"
           ],
-          "checkedAgainst": "The participant’s ASH declaration of interests"
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "employer",
@@ -2357,7 +2392,12 @@
           "refs": [
             "form-21-37-6"
           ],
-          "checkedAgainst": "The participant’s ASH declaration of interests"
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "position",
@@ -2371,7 +2411,12 @@
             "form-21-41-1",
             "form-21-33-2"
           ],
-          "checkedAgainst": "The participant’s ASH declaration of interests"
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "personal",
@@ -2391,7 +2436,12 @@
               "amount": "1250",
               "currency": "USD"
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "personal",
@@ -2404,7 +2454,8 @@
           "refs": [
             "register-2-2019"
           ],
-          "checkedAgainst": "CMS Open Payments, general payments"
+          "checkedAgainst": "CMS Open Payments, general payments",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -2417,7 +2468,8 @@
           "refs": [
             "register-2-2020"
           ],
-          "checkedAgainst": "CMS Open Payments, general payments"
+          "checkedAgainst": "CMS Open Payments, general payments",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -2430,7 +2482,8 @@
           "refs": [
             "register-2-2020"
           ],
-          "checkedAgainst": "CMS Open Payments, general payments"
+          "checkedAgainst": "CMS Open Payments, general payments",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -2444,7 +2497,8 @@
             "register-2-2020",
             "label-kcentra"
           ],
-          "checkedAgainst": "CMS Open Payments, general payments"
+          "checkedAgainst": "CMS Open Payments, general payments",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -2457,7 +2511,8 @@
           "refs": [
             "register-2-2020"
           ],
-          "checkedAgainst": "CMS Open Payments, general payments"
+          "checkedAgainst": "CMS Open Payments, general payments",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -2470,7 +2525,8 @@
           "refs": [
             "register-2-2021"
           ],
-          "checkedAgainst": "CMS Open Payments, general payments"
+          "checkedAgainst": "CMS Open Payments, general payments",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -2484,7 +2540,8 @@
             "register-2-2022"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "other",
@@ -2499,7 +2556,8 @@
             "label-kcentra"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -2513,7 +2571,8 @@
             "register-2-2023"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -2527,7 +2586,8 @@
             "register-2-2023"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "other",
@@ -2542,7 +2602,8 @@
             "label-kcentra"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -2556,7 +2617,8 @@
             "register-2-2023"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -2570,7 +2632,8 @@
             "register-2-2024"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -2584,7 +2647,8 @@
             "register-2-2024"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -2599,7 +2663,8 @@
             "label-kcentra"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -2612,7 +2677,8 @@
           "refs": [
             "archive-2018-602495079"
           ],
-          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file"
+          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -2625,7 +2691,8 @@
           "refs": [
             "archive-2018-602495083"
           ],
-          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file"
+          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -2639,7 +2706,12 @@
             "narrative-42"
           ],
           "checkedAgainst": "The participant’s ASH declaration of interests",
-          "industryPayer": "no"
+          "industryPayer": "no",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         }
       ],
       "declarationRead": "yes",
@@ -2679,7 +2751,12 @@
           "refs": [
             "form-21-48-2"
           ],
-          "checkedAgainst": "The participant’s ASH declaration of interests"
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "other",
@@ -2698,7 +2775,12 @@
               "amount": null,
               "currency": null
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "other",
@@ -2718,7 +2800,12 @@
               "amount": "200",
               "currency": "USD"
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "other",
@@ -2731,7 +2818,12 @@
           "refs": [
             "form-21-48-4"
           ],
-          "checkedAgainst": "The participant’s ASH declaration of interests"
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "other",
@@ -2751,7 +2843,12 @@
               "amount": null,
               "currency": null
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "other",
@@ -2771,7 +2868,12 @@
               "amount": null,
               "currency": null
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "other",
@@ -2791,7 +2893,12 @@
               "amount": null,
               "currency": null
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "other",
@@ -2811,7 +2918,12 @@
               "amount": null,
               "currency": null
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "other",
@@ -2831,7 +2943,12 @@
               "amount": null,
               "currency": null
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         }
       ],
       "declarationRead": "yes"
@@ -2851,7 +2968,12 @@
           "refs": [
             "form-21-67-1"
           ],
-          "checkedAgainst": "The participant’s ASH declaration of interests"
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "personal",
@@ -2865,7 +2987,12 @@
             "form-21-67-2"
           ],
           "checkedAgainst": "The participant’s ASH declaration of interests",
-          "industryPayer": "unknown"
+          "industryPayer": "unknown",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "personal",
@@ -2878,7 +3005,12 @@
           "refs": [
             "form-21-67-3"
           ],
-          "checkedAgainst": "The participant’s ASH declaration of interests"
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "personal",
@@ -2891,7 +3023,12 @@
           "refs": [
             "form-21-67-4"
           ],
-          "checkedAgainst": "The participant’s ASH declaration of interests"
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "personal",
@@ -2904,7 +3041,8 @@
           "refs": [
             "register-4-2019"
           ],
-          "checkedAgainst": "CMS Open Payments, general payments"
+          "checkedAgainst": "CMS Open Payments, general payments",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -2917,7 +3055,8 @@
           "refs": [
             "register-4-2019"
           ],
-          "checkedAgainst": "CMS Open Payments, general payments"
+          "checkedAgainst": "CMS Open Payments, general payments",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -2930,7 +3069,8 @@
           "refs": [
             "register-4-2019"
           ],
-          "checkedAgainst": "CMS Open Payments, general payments"
+          "checkedAgainst": "CMS Open Payments, general payments",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -2943,7 +3083,8 @@
           "refs": [
             "register-4-2019"
           ],
-          "checkedAgainst": "CMS Open Payments, general payments"
+          "checkedAgainst": "CMS Open Payments, general payments",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -2956,7 +3097,8 @@
           "refs": [
             "register-4-2019"
           ],
-          "checkedAgainst": "CMS Open Payments, general payments"
+          "checkedAgainst": "CMS Open Payments, general payments",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -2969,7 +3111,8 @@
           "refs": [
             "register-4-2020"
           ],
-          "checkedAgainst": "CMS Open Payments, general payments"
+          "checkedAgainst": "CMS Open Payments, general payments",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -2983,7 +3126,8 @@
             "register-4-2021"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -2997,7 +3141,8 @@
             "register-4-2021"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3011,7 +3156,8 @@
             "register-4-2021"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3025,7 +3171,8 @@
             "register-4-2021"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3039,7 +3186,8 @@
             "register-4-2021"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3053,7 +3201,8 @@
             "register-4-2021"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3067,7 +3216,8 @@
             "register-4-2022"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3081,7 +3231,8 @@
             "register-4-2022"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3095,7 +3246,8 @@
             "register-4-2022"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3109,7 +3261,8 @@
             "register-4-2022"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3123,7 +3276,8 @@
             "register-4-2022"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3137,7 +3291,8 @@
             "register-4-2022"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3151,7 +3306,8 @@
             "register-4-2022"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3165,7 +3321,8 @@
             "register-4-2022"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3180,7 +3337,8 @@
             "label-pradaxa"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3194,7 +3352,8 @@
             "register-4-2022"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3208,7 +3367,8 @@
             "register-4-2023"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3222,7 +3382,8 @@
             "register-4-2023"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3236,7 +3397,8 @@
             "register-4-2023"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3250,7 +3412,8 @@
             "register-4-2023"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3264,7 +3427,8 @@
             "register-4-2023"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3278,7 +3442,8 @@
             "register-4-2023"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3292,7 +3457,8 @@
             "register-4-2023"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3306,7 +3472,8 @@
             "register-4-2023"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3320,7 +3487,8 @@
             "register-4-2023"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3334,7 +3502,8 @@
             "register-4-2024"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3348,7 +3517,8 @@
             "register-4-2024"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3362,7 +3532,8 @@
             "register-4-2024"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3376,7 +3547,8 @@
             "register-4-2024"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3390,7 +3562,8 @@
             "register-4-2024"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3404,7 +3577,8 @@
             "register-4-2024"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3418,7 +3592,8 @@
             "register-4-2024"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3432,7 +3607,8 @@
             "register-4-2024"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3446,7 +3622,8 @@
             "register-4-2024"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3460,7 +3637,8 @@
             "register-4-2024"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3474,7 +3652,8 @@
             "register-4-2024"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3488,7 +3667,8 @@
             "register-4-2024"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3502,7 +3682,8 @@
             "register-4-2024"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3516,7 +3697,8 @@
             "register-4-2024"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3529,7 +3711,8 @@
           "refs": [
             "archive-2018-583188785"
           ],
-          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file"
+          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3542,7 +3725,8 @@
           "refs": [
             "archive-2018-583167705"
           ],
-          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file"
+          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file",
+          "provenance": "register"
         },
         {
           "kind": "other",
@@ -3562,7 +3746,12 @@
               "amount": null,
               "currency": null
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         }
       ],
       "declarationRead": "yes",
@@ -3613,7 +3802,12 @@
           "refs": [
             "form-21-82-1"
           ],
-          "checkedAgainst": "The participant’s ASH declaration of interests"
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "personal",
@@ -3626,7 +3820,12 @@
           "refs": [
             "form-21-82-2"
           ],
-          "checkedAgainst": "The participant’s ASH declaration of interests"
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "personal",
@@ -3640,7 +3839,12 @@
             "form-21-82-3",
             "form-21-127-1"
           ],
-          "checkedAgainst": "The participant’s ASH declaration of interests"
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "other",
@@ -3655,7 +3859,13 @@
             "form-16-75-7",
             "trials"
           ],
-          "checkedAgainst": "The participant’s ASH declaration of interests"
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          },
+          "relatedResearchRole": true
         },
         {
           "kind": "other",
@@ -3669,7 +3879,12 @@
             "form-16-74-4"
           ],
           "checkedAgainst": "The participant’s ASH declaration of interests",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "personal",
@@ -3682,7 +3897,8 @@
           "refs": [
             "register-5-2019"
           ],
-          "checkedAgainst": "CMS Open Payments, general payments"
+          "checkedAgainst": "CMS Open Payments, general payments",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3695,7 +3911,8 @@
           "refs": [
             "register-5-2019"
           ],
-          "checkedAgainst": "CMS Open Payments, general payments"
+          "checkedAgainst": "CMS Open Payments, general payments",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3708,7 +3925,8 @@
           "refs": [
             "register-5-2019"
           ],
-          "checkedAgainst": "CMS Open Payments, general payments"
+          "checkedAgainst": "CMS Open Payments, general payments",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3721,7 +3939,8 @@
           "refs": [
             "register-5-2020"
           ],
-          "checkedAgainst": "CMS Open Payments, general payments"
+          "checkedAgainst": "CMS Open Payments, general payments",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3735,7 +3954,8 @@
             "register-5-2022"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3749,7 +3969,8 @@
             "register-5-2022"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3763,7 +3984,8 @@
             "register-5-2022"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3777,7 +3999,8 @@
             "register-5-2023"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3791,7 +4014,8 @@
             "register-5-2023"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3805,7 +4029,8 @@
             "register-5-2023"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3819,7 +4044,8 @@
             "register-5-2023"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3833,7 +4059,8 @@
             "register-5-2023"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3847,7 +4074,8 @@
             "register-5-2024"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3861,7 +4089,8 @@
             "register-5-2024"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3875,7 +4104,8 @@
             "register-5-2024"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3888,7 +4118,8 @@
           "refs": [
             "archive-2018-595356085"
           ],
-          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file"
+          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file",
+          "provenance": "register"
         }
       ],
       "declarationRead": "yes",
@@ -3928,7 +4159,12 @@
           "refs": [
             "form-21-98-1"
           ],
-          "checkedAgainst": "The participant’s ASH declaration of interests"
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "personal",
@@ -3941,7 +4177,8 @@
           "refs": [
             "register-6-2019"
           ],
-          "checkedAgainst": "CMS Open Payments, general payments"
+          "checkedAgainst": "CMS Open Payments, general payments",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3955,7 +4192,8 @@
             "register-6-2019",
             "label-xarelto"
           ],
-          "checkedAgainst": "CMS Open Payments, general payments"
+          "checkedAgainst": "CMS Open Payments, general payments",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3969,7 +4207,8 @@
             "register-6-2022"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3983,7 +4222,8 @@
             "register-6-2023"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -3997,7 +4237,8 @@
             "register-6-2024"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -4011,7 +4252,8 @@
             "register-6-2024"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -4025,7 +4267,8 @@
             "register-6-2024"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -4039,7 +4282,8 @@
             "archive-2018-549089299",
             "label-xarelto"
           ],
-          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file"
+          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -4053,7 +4297,8 @@
             "archive-2018-549089303",
             "label-xarelto"
           ],
-          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file"
+          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -4067,7 +4312,8 @@
             "archive-2018-549450977",
             "label-xarelto"
           ],
-          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file"
+          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file",
+          "provenance": "register"
         }
       ],
       "declarationRead": "yes",
@@ -4107,7 +4353,8 @@
           "refs": [
             "register-7-2019"
           ],
-          "checkedAgainst": "CMS Open Payments, general payments"
+          "checkedAgainst": "CMS Open Payments, general payments",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -4121,7 +4368,8 @@
             "register-7-2021"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -4135,7 +4383,8 @@
             "register-7-2021"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -4149,7 +4398,8 @@
             "register-7-2021"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -4163,7 +4413,8 @@
             "register-7-2021"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -4177,7 +4428,8 @@
             "register-7-2021"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "other",
@@ -4191,7 +4443,8 @@
             "register-7-2022"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -4205,7 +4458,8 @@
             "register-7-2022"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -4219,7 +4473,8 @@
             "register-7-2022"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -4233,7 +4488,8 @@
             "register-7-2023"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "other",
@@ -4247,7 +4503,8 @@
             "register-7-2023"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -4261,7 +4518,8 @@
             "register-7-2024"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -4275,7 +4533,8 @@
             "register-7-2024"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -4289,7 +4548,8 @@
             "register-7-2024"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -4303,7 +4563,8 @@
             "register-7-2024"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         }
       ],
       "declarationRead": "yes",
@@ -4332,7 +4593,12 @@
             "form-21-126-1",
             "form-21-127-1"
           ],
-          "checkedAgainst": "The participant’s ASH declaration of interests"
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "employer",
@@ -4345,7 +4611,12 @@
           "refs": [
             "form-21-127-1"
           ],
-          "checkedAgainst": "The participant’s ASH declaration of interests"
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "employer",
@@ -4358,7 +4629,12 @@
           "refs": [
             "form-21-123-3"
           ],
-          "checkedAgainst": "The participant’s ASH declaration of interests"
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         }
       ],
       "declarationRead": "yes",
@@ -4400,7 +4676,12 @@
           "refs": [
             "form-21-137-2"
           ],
-          "checkedAgainst": "The participant’s ASH declaration of interests"
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "other",
@@ -4413,7 +4694,12 @@
           "refs": [
             "form-16-124-2"
           ],
-          "checkedAgainst": "The participant’s ASH declaration of interests"
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "other",
@@ -4433,7 +4719,12 @@
               "amount": null,
               "currency": null
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         }
       ],
       "declarationRead": "yes"
@@ -4464,7 +4755,12 @@
           "refs": [
             "form-21-160-1"
           ],
-          "checkedAgainst": "The participant’s ASH declaration of interests"
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "personal",
@@ -4477,7 +4773,8 @@
           "refs": [
             "archive-2018-569325809"
           ],
-          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file"
+          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -4490,7 +4787,8 @@
           "refs": [
             "archive-2018-602513203"
           ],
-          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file"
+          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file",
+          "provenance": "register"
         }
       ],
       "declarationRead": "yes",
@@ -4526,7 +4824,12 @@
             "form-21-167-0",
             "form-16-160-3"
           ],
-          "checkedAgainst": "The participant’s ASH declaration of interests"
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "personal",
@@ -4539,7 +4842,8 @@
           "refs": [
             "register-11-2019"
           ],
-          "checkedAgainst": "CMS Open Payments, general payments"
+          "checkedAgainst": "CMS Open Payments, general payments",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -4552,7 +4856,8 @@
           "refs": [
             "register-11-2019"
           ],
-          "checkedAgainst": "CMS Open Payments, general payments"
+          "checkedAgainst": "CMS Open Payments, general payments",
+          "provenance": "register"
         }
       ],
       "declarationRead": "yes",
@@ -4609,7 +4914,8 @@
             "register-13-2021"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -4622,7 +4928,8 @@
           "refs": [
             "register-13-2021"
           ],
-          "checkedAgainst": "CMS Open Payments, general payments"
+          "checkedAgainst": "CMS Open Payments, general payments",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -4636,7 +4943,8 @@
             "register-13-2023"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "register"
         }
       ],
       "declarationRead": "yes",
@@ -4675,7 +4983,12 @@
           "refs": [
             "form-21-216-1"
           ],
-          "checkedAgainst": "The participant’s ASH declaration of interests"
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         }
       ],
       "declarationRead": "yes"
@@ -4712,7 +5025,12 @@
               "amount": "114.24",
               "currency": "USD"
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "personal",
@@ -4732,7 +5050,12 @@
               "amount": "8.81",
               "currency": "USD"
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "personal",
@@ -4751,7 +5074,12 @@
               "amount": "5.01",
               "currency": "USD"
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "personal",
@@ -4770,7 +5098,12 @@
               "amount": "26.03",
               "currency": "USD"
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "personal",
@@ -4790,7 +5123,12 @@
               "amount": "1253.49",
               "currency": "USD"
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "personal",
@@ -4809,7 +5147,12 @@
               "amount": "5000.00",
               "currency": "USD"
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "personal",
@@ -4828,7 +5171,12 @@
               "amount": "1234.69",
               "currency": "USD"
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "personal",
@@ -4847,7 +5195,12 @@
               "amount": "111.39",
               "currency": "USD"
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "personal",
@@ -4866,7 +5219,12 @@
               "amount": "2925.00",
               "currency": "USD"
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "personal",
@@ -4885,7 +5243,12 @@
               "amount": "265.16",
               "currency": "USD"
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "employer",
@@ -4904,7 +5267,12 @@
               "amount": "13297.13",
               "currency": null
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "employer",
@@ -4923,7 +5291,12 @@
               "amount": "16150.00",
               "currency": null
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "other",
@@ -4943,7 +5316,12 @@
               "amount": "4811.25",
               "currency": null
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "other",
@@ -4963,7 +5341,12 @@
               "amount": "2718.75",
               "currency": null
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "personal",
@@ -4983,7 +5366,12 @@
               "amount": "2100",
               "currency": null
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "other",
@@ -5002,7 +5390,12 @@
               "amount": "900",
               "currency": null
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "position",
@@ -5015,7 +5408,12 @@
           "refs": [
             "form-21-227-9"
           ],
-          "checkedAgainst": "The participant’s ASH declaration of interests"
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "personal",
@@ -5036,7 +5434,12 @@
               "amount": "1300",
               "currency": "USD"
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "employer",
@@ -5049,7 +5452,12 @@
           "refs": [
             "form-16-230-4"
           ],
-          "checkedAgainst": "The participant’s ASH declaration of interests"
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "other",
@@ -5069,7 +5477,12 @@
               "amount": "1125",
               "currency": "USD"
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "personal",
@@ -5082,7 +5495,8 @@
           "refs": [
             "register-15-2019"
           ],
-          "checkedAgainst": "CMS Open Payments, general payments"
+          "checkedAgainst": "CMS Open Payments, general payments",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -5095,7 +5509,8 @@
           "refs": [
             "register-15-2019"
           ],
-          "checkedAgainst": "CMS Open Payments, general payments"
+          "checkedAgainst": "CMS Open Payments, general payments",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -5108,7 +5523,8 @@
           "refs": [
             "register-15-2019"
           ],
-          "checkedAgainst": "CMS Open Payments, general payments"
+          "checkedAgainst": "CMS Open Payments, general payments",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -5121,7 +5537,8 @@
           "refs": [
             "register-15-2019"
           ],
-          "checkedAgainst": "CMS Open Payments, general payments"
+          "checkedAgainst": "CMS Open Payments, general payments",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -5135,7 +5552,8 @@
             "archive-2018-549356217",
             "label-xarelto"
           ],
-          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file"
+          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -5148,7 +5566,8 @@
           "refs": [
             "archive-2018-559717355"
           ],
-          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file"
+          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -5161,7 +5580,8 @@
           "refs": [
             "archive-2018-560543199"
           ],
-          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file"
+          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -5174,7 +5594,8 @@
           "refs": [
             "archive-2018-560885840"
           ],
-          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file"
+          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -5187,7 +5608,8 @@
           "refs": [
             "archive-2018-560886710"
           ],
-          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file"
+          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -5200,7 +5622,8 @@
           "refs": [
             "archive-2018-560885941"
           ],
-          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file"
+          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -5213,7 +5636,8 @@
           "refs": [
             "archive-2018-560885291"
           ],
-          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file"
+          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -5226,7 +5650,8 @@
           "refs": [
             "archive-2018-560887335"
           ],
-          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file"
+          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -5239,7 +5664,8 @@
           "refs": [
             "archive-2018-560885343"
           ],
-          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file"
+          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -5252,7 +5678,8 @@
           "refs": [
             "archive-2018-560887107"
           ],
-          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file"
+          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -5265,7 +5692,8 @@
           "refs": [
             "archive-2018-560887691"
           ],
-          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file"
+          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -5278,7 +5706,8 @@
           "refs": [
             "archive-2018-560888491"
           ],
-          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file"
+          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -5291,7 +5720,8 @@
           "refs": [
             "archive-2018-560887229"
           ],
-          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file"
+          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -5304,7 +5734,8 @@
           "refs": [
             "archive-2018-560888763"
           ],
-          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file"
+          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -5317,7 +5748,8 @@
           "refs": [
             "archive-2018-561168143"
           ],
-          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file"
+          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -5330,7 +5762,8 @@
           "refs": [
             "archive-2018-561325917"
           ],
-          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file"
+          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -5343,7 +5776,8 @@
           "refs": [
             "archive-2018-562223549"
           ],
-          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file"
+          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -5356,7 +5790,8 @@
           "refs": [
             "archive-2018-562358767"
           ],
-          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file"
+          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -5369,7 +5804,8 @@
           "refs": [
             "archive-2018-562487235"
           ],
-          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file"
+          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -5383,7 +5819,8 @@
             "archive-2018-610376491",
             "form-21-231-9"
           ],
-          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file"
+          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file",
+          "provenance": "register"
         },
         {
           "kind": "other",
@@ -5397,7 +5834,8 @@
             "archive-2018-610380293",
             "form-21-231-9"
           ],
-          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file"
+          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -5410,7 +5848,8 @@
           "refs": [
             "archive-2018-615394953"
           ],
-          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file"
+          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -5423,7 +5862,8 @@
           "refs": [
             "archive-2018-618245407"
           ],
-          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file"
+          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file",
+          "provenance": "register"
         },
         {
           "kind": "personal",
@@ -5436,7 +5876,8 @@
           "refs": [
             "archive-2018-618245409"
           ],
-          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file"
+          "checkedAgainst": "CMS Open Payments, archived 2018 general payments file",
+          "provenance": "register"
         }
       ],
       "declarationRead": "yes",
@@ -5476,7 +5917,12 @@
           "refs": [
             "form-21-250-1"
           ],
-          "checkedAgainst": "The participant’s ASH declaration of interests"
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         }
       ],
       "declarationRead": "yes"
@@ -5509,7 +5955,12 @@
             "form-21-264-1",
             "form-16-307-6"
           ],
-          "checkedAgainst": "The participant’s ASH declaration of interests"
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "personal",
@@ -5522,7 +5973,12 @@
           "refs": [
             "form-21-264-2"
           ],
-          "checkedAgainst": "The participant’s ASH declaration of interests"
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "personal",
@@ -5535,7 +5991,12 @@
           "refs": [
             "form-21-264-3"
           ],
-          "checkedAgainst": "The participant’s ASH declaration of interests"
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "employer",
@@ -5548,7 +6009,12 @@
           "refs": [
             "form-21-265-1"
           ],
-          "checkedAgainst": "The participant’s ASH declaration of interests"
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "employer",
@@ -5563,7 +6029,12 @@
           ],
           "checkedAgainst": "The participant’s ASH declaration of interests",
           "industryPayer": "no",
-          "payments": []
+          "payments": [],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "employer",
@@ -5577,7 +6048,12 @@
             "form-21-261-0"
           ],
           "checkedAgainst": "The participant’s ASH declaration of interests",
-          "industryPayer": "unknown"
+          "industryPayer": "unknown",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "employer",
@@ -5591,7 +6067,12 @@
             "form-21-261-1"
           ],
           "checkedAgainst": "The participant’s ASH declaration of interests",
-          "industryPayer": "unknown"
+          "industryPayer": "unknown",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "employer",
@@ -5605,7 +6086,12 @@
             "form-16-268-2"
           ],
           "checkedAgainst": "The participant’s ASH declaration of interests",
-          "industryPayer": "unknown"
+          "industryPayer": "unknown",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "employer",
@@ -5620,7 +6106,12 @@
           ],
           "checkedAgainst": "The participant’s ASH declaration of interests",
           "industryPayer": "unknown",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "employer",
@@ -5635,7 +6126,12 @@
           ],
           "checkedAgainst": "The participant’s ASH declaration of interests",
           "industryPayer": "unknown",
-          "afterDecision": true
+          "afterDecision": true,
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "employer",
@@ -5655,7 +6151,12 @@
               "amount": "734.50",
               "currency": "CAD"
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "employer",
@@ -5675,7 +6176,12 @@
               "amount": "3450",
               "currency": "CAD"
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "employer",
@@ -5695,7 +6201,12 @@
               "amount": "2070",
               "currency": "CAD"
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "employer",
@@ -5715,7 +6226,12 @@
               "amount": "1300",
               "currency": "CAD"
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "employer",
@@ -5735,7 +6251,12 @@
               "amount": "2260",
               "currency": null
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "employer",
@@ -5755,7 +6276,12 @@
               "amount": "2260",
               "currency": null
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         }
       ],
       "declarationRead": "yes"
@@ -5802,7 +6328,12 @@
           "refs": [
             "form-21-292-2"
           ],
-          "checkedAgainst": "The participant’s ASH declaration of interests"
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "personal",
@@ -5815,7 +6346,12 @@
           "refs": [
             "form-16-289-5"
           ],
-          "checkedAgainst": "The participant’s ASH declaration of interests"
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         }
       ],
       "declarationRead": "yes"
@@ -5868,7 +6404,12 @@
               "amount": "1000",
               "currency": "CAD"
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "personal",
@@ -5889,7 +6430,12 @@
               "amount": "1600",
               "currency": "CAD"
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "personal",
@@ -5910,7 +6456,12 @@
               "amount": "850",
               "currency": "CAD"
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "personal",
@@ -5930,7 +6481,12 @@
               "amount": "2000",
               "currency": "CAD"
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "other",
@@ -5950,7 +6506,12 @@
               "amount": "1500",
               "currency": "USD"
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "personal",
@@ -5970,7 +6531,12 @@
               "amount": "1100",
               "currency": "USD"
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "personal",
@@ -5990,7 +6556,12 @@
               "amount": "1500",
               "currency": "USD"
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         }
       ],
       "declarationRead": "yes"
@@ -6054,5 +6625,76 @@
       "text": "AskRigor read the full May 2021 panel forms, then checked the later updates and the tables showing who took part. AskRigor also checked records across entries and looked up records for different countries."
     }
   ],
-  "timing": "single-entry fix"
+  "timing": "single-entry fix",
+  "recordGaps": [
+    {
+      "group": "maker",
+      "text": "The panel forms span several decision and update dates.",
+      "refs": [
+        "may-roster-2",
+        "may-roster-11",
+        "may-roster-16",
+        "acknowledged-panel",
+        "may-roster-1",
+        "may-form-4",
+        "may-form-8",
+        "dutch-retention",
+        "swiss-retention",
+        "register-2-2020",
+        "archive-2018-583188785",
+        "original-funding",
+        "original-panel",
+        "payer"
+      ],
+      "funderIndirect": true
+    },
+    {
+      "group": "askrigor",
+      "text": "The Dutch and Swiss registers no longer supplied records covering the decision period. US research and ownership payment records, early 2025, payments in other countries and trial roles were not all checked.",
+      "refs": [
+        "may-roster-2",
+        "may-roster-11",
+        "may-roster-16",
+        "acknowledged-panel",
+        "may-roster-1",
+        "may-form-4",
+        "may-form-8",
+        "dutch-retention",
+        "swiss-retention",
+        "register-2-2020",
+        "archive-2018-583188785",
+        "original-funding",
+        "original-panel",
+        "payer",
+        "form-21-79-6",
+        "trials"
+      ]
+    }
+  ],
+  "earlierChecks": {
+    "checked": [
+      {
+        "text": "The final summary identifies the same comparison in the earlier guideline and describes how the advice changed.",
+        "refs": [
+          "prior",
+          "trials"
+        ]
+      }
+    ],
+    "notChecked": [
+      {
+        "text": "A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done.",
+        "refs": [
+          "prior"
+        ]
+      },
+      {
+        "text": "Earlier issuing-body direction on this exact recommendation was not established.",
+        "refs": [
+          "prior",
+          "trials"
+        ]
+      }
+    ]
+  }
 }

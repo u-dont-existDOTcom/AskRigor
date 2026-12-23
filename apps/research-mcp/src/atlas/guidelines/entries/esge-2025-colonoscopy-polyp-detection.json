@@ -226,6 +226,14 @@
       "date": "2026-12-12",
       "access": "labelled copy",
       "makerUrl": "https://doi.org/10.1053/j.gastro.2025.01.002"
+    },
+    "spinoff-public-lookup": {
+      "url": "https://research.kuleuven.be/portal/en/user/U0031939",
+      "page": "KU Leuven research portal, research projects (company identity not established)",
+      "quote": "Development and implementation of artificial intelligence for better detection and characterization of colorectal diseases during colonoscopy",
+      "depth": "extract",
+      "date": "2026-12-23",
+      "access": "opened"
     }
   },
   "checks": {
@@ -393,7 +401,9 @@
             "inputs",
             "nordicc",
             "nordicc-study"
-          ]
+          ],
+          "provenance": "other record",
+          "relatedResearchRole": true
         }
       ],
       "declarationRead": "no"
@@ -440,7 +450,12 @@
           "refs": [
             "antonelli",
             "rules"
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": true,
+            "window": "unknown"
+          }
         }
       ],
       "declarationRead": "no"
@@ -519,10 +534,15 @@
           "refs": [
             "bisschops",
             "rules"
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": true,
+            "window": "unknown"
+          }
         },
         {
-          "kind": "other",
+          "kind": "ownership",
           "payer": "University spinoff concerning AI in endoscopy",
           "purpose": "The member reports involvement in setting up a university spinoff concerning AI in endoscopy. The disclosure does not specify an ownership stake, payment or link to the particular computer-assisted detection products or studies used for this advice.",
           "dates": "Reported in 2025; dates not given.",
@@ -531,13 +551,31 @@
           "inThreeYears": "unknown",
           "checkedAgainst": "The published form",
           "refs": [
-            "bisschops"
+            "bisschops",
+            "spinoff-public-lookup"
           ],
           "countingNote": {
             "text": "The disclosed involvement is recorded, but its link to this recommendation and its treatment in the step remain unresolved.",
             "refs": [
               "bisschops"
             ]
+          },
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": true,
+            "window": "unknown"
+          },
+          "ownership": {
+            "healthCompany": "yes",
+            "personalStake": "unknown",
+            "relationship": "too vague",
+            "publicRecord": {
+              "text": "The declaration identifies the proposed company’s health field. The university research profile lists related colonoscopy AI research, but did not identify the spinoff or its product or establish a personal stake.",
+              "refs": [
+                "bisschops",
+                "spinoff-public-lookup"
+              ]
+            }
           }
         }
       ],
@@ -680,7 +718,12 @@
           "checkedAgainst": "The published form",
           "refs": [
             "pellise"
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": true,
+            "window": "unknown"
+          }
         },
         {
           "kind": "other",
@@ -699,7 +742,12 @@
               "amount": null,
               "currency": null
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": true,
+            "window": "unknown"
+          }
         }
       ],
       "declarationRead": "no"
@@ -841,7 +889,12 @@
           "checkedAgainst": "The published form",
           "refs": [
             "gralnek"
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": true,
+            "window": "unknown"
+          }
         }
       ],
       "declarationRead": "no"
@@ -914,5 +967,67 @@
     "evidence",
     "scope"
   ],
-  "period": "Members were asked for forms when they were recruited in November 2024. The statement does not include individual forms, payment dates or the question about which years to report. The 2020 ESGE Publications Policy says who should assess interests. AskRigor could not find a dated copy of the form used in November 2024."
+  "period": "Members were asked for forms when they were recruited in November 2024. The statement does not include individual forms, payment dates or the question about which years to report. The 2020 ESGE Publications Policy says who should assess interests. AskRigor could not find a dated copy of the form used in November 2024.",
+  "recordGaps": [
+    {
+      "group": "maker",
+      "text": "The maker names all 23 members but not the leader, identities of 19 voters, dates of fees, reporting years or funder.",
+      "refs": [
+        "names",
+        "roster",
+        "vote",
+        "antonelli",
+        "bisschops",
+        "disclosures",
+        "policy",
+        "search"
+      ],
+      "leader": true,
+      "funder": true
+    },
+    {
+      "group": "askrigor",
+      "text": "AskRigor did not obtain individual forms, a dated recruitment form or every role in studies used directly. It could not identify any US physician for CMS matching.",
+      "refs": [
+        "names",
+        "roster",
+        "vote",
+        "antonelli",
+        "bisschops",
+        "disclosures",
+        "policy",
+        "search",
+        "nordicc",
+        "inputs"
+      ]
+    }
+  ],
+  "votingCount": 19,
+  "earlierChecks": {
+    "checked": [
+      {
+        "text": "ESGE names the 2022 statement it replaced. That statement set a performance target. AskRigor could not establish whether it also favoured computer help for screening and follow-up checks.",
+        "refs": [
+          "prior",
+          "prior-detail"
+        ]
+      }
+    ],
+    "notChecked": [
+      {
+        "text": "A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done.",
+        "refs": [
+          "disclosures",
+          "prior"
+        ]
+      },
+      {
+        "text": "Earlier issuing-body direction on this exact recommendation was not established.",
+        "refs": [
+          "prior",
+          "prior-detail"
+        ]
+      }
+    ]
+  }
 }

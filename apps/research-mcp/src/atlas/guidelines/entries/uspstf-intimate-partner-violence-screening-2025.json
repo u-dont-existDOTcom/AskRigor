@@ -437,7 +437,8 @@
               "amount": "92.60",
               "currency": "USD"
             }
-          ]
+          ],
+          "provenance": "register"
         }
       ],
       "declarationRead": "no"
@@ -499,7 +500,12 @@
               "amount": null,
               "currency": null
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": true,
+            "window": "unknown"
+          }
         }
       ],
       "declarationRead": "no"
@@ -548,7 +554,8 @@
               "amount": "18.10",
               "currency": "USD"
             }
-          ]
+          ],
+          "provenance": "register"
         }
       ],
       "declarationRead": "no"
@@ -674,5 +681,61 @@
       "date": "2026-12-12",
       "text": "AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read."
     }
-  ]
+  ],
+  "recordGaps": [
+    {
+      "group": "maker",
+      "text": "Task Force-hosted documents do not give all form dates or identify who voted.",
+      "refs": [
+        "roster-silverstein",
+        "vote",
+        "disclosures",
+        "period",
+        "cms-1078127607",
+        "cms-965334923",
+        "cms-1125146554",
+        "cms-research",
+        "fund",
+        "approval"
+      ],
+      "funderIndirect": true
+    },
+    {
+      "group": "askrigor",
+      "text": "AskRigor could not open JAMA for the individual journal forms, did not match every member against study investigators and did not recover a topic-specific ballot.",
+      "refs": [
+        "roster-silverstein",
+        "vote",
+        "disclosures",
+        "period",
+        "cms-1078127607",
+        "cms-965334923",
+        "cms-1125146554",
+        "cms-research",
+        "fund",
+        "approval",
+        "search"
+      ]
+    }
+  ],
+  "issuerEarlierDirection": "same",
+  "earlierChecks": {
+    "checked": [
+      {
+        "text": "The 2018 statement included this recommendation for the selected population.",
+        "refs": [
+          "prior"
+        ]
+      }
+    ],
+    "notChecked": [
+      {
+        "text": "A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done.",
+        "refs": [
+          "prior",
+          "disclosures"
+        ]
+      }
+    ]
+  }
 }

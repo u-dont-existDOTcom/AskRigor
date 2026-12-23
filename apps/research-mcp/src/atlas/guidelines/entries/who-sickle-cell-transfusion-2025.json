@@ -504,7 +504,12 @@
           "refs": [
             "member-afolabi"
           ],
-          "industryPayer": "unknown"
+          "industryPayer": "unknown",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": true,
+            "window": "unknown"
+          }
         }
       ],
       "declarationRead": "no"
@@ -645,7 +650,12 @@
           "refs": [
             "member-joseph"
           ],
-          "industryPayer": "unknown"
+          "industryPayer": "unknown",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": true,
+            "window": "unknown"
+          }
         }
       ],
       "declarationRead": "no"
@@ -690,7 +700,12 @@
             "trial",
             "trialrole",
             "trialfund"
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         }
       ],
       "declarationRead": "no"
@@ -798,5 +813,64 @@
       "date": "2026-12-12",
       "text": "AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read."
     }
-  ]
+  ],
+  "recordGaps": [
+    {
+      "group": "maker",
+      "text": "Published summary omits some payers and dates; the roster does not identify who attended each decision.",
+      "refs": [
+        "chair",
+        "member-bey",
+        "member-afolabi",
+        "member-joseph",
+        "declaration-window",
+        "payer",
+        "maker-role",
+        "maker-draft",
+        "hrp-department"
+      ],
+      "funderIndirect": true
+    },
+    {
+      "group": "askrigor",
+      "text": "AskRigor could not obtain individual forms or open the evidence-to-decision explanation; it did not match the trial leader to a payment register or verify every other investigator's links. The US register does not cover this entire international panel; coverage for members outside its jurisdiction was not established.",
+      "refs": [
+        "chair",
+        "member-bey",
+        "member-afolabi",
+        "member-joseph",
+        "declaration-window",
+        "payer",
+        "maker-role",
+        "maker-draft",
+        "hrp-department",
+        "trialrole"
+      ]
+    }
+  ],
+  "earlierChecks": {
+    "checked": [
+      {
+        "text": "WHO cites earlier advice from its African Region supporting a preventive programme. AskRigor could not tell whether it applied to exactly the same group.",
+        "refs": [
+          "older"
+        ]
+      }
+    ],
+    "notChecked": [
+      {
+        "text": "A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done.",
+        "refs": [
+          "member-bey",
+          "older"
+        ]
+      },
+      {
+        "text": "Earlier issuing-body direction on this exact recommendation was not established.",
+        "refs": [
+          "older"
+        ]
+      }
+    ]
+  }
 }

@@ -543,7 +543,12 @@
           "checkedAgainst": "The published form",
           "refs": [
             "research"
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": true,
+            "window": "unknown"
+          }
         }
       ],
       "declarationRead": "no"
@@ -600,7 +605,12 @@
           "checkedAgainst": "The published form",
           "refs": [
             "employer"
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": true,
+            "window": "unknown"
+          }
         }
       ],
       "declarationRead": "no"
@@ -631,7 +641,13 @@
             "less-author",
             "less",
             "less-used"
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          },
+          "relatedResearchRole": true
         }
       ],
       "declarationRead": "no"
@@ -673,7 +689,12 @@
           "checkedAgainst": "The published form",
           "refs": [
             "position"
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          }
         },
         {
           "kind": "personal",
@@ -699,7 +720,8 @@
               "currency": "USD",
               "date": "13 October 2022"
             }
-          ]
+          ],
+          "provenance": "register"
         }
       ],
       "declarationRead": "no"
@@ -741,7 +763,12 @@
           "checkedAgainst": "The published form",
           "refs": [
             "travel"
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": true,
+            "window": "unknown"
+          }
         }
       ],
       "declarationRead": "no"
@@ -879,5 +906,50 @@
     "population",
     "review"
   ],
-  "period": "The archived summaries do not say when people completed their forms or which years they covered. A rule from another edition cannot establish those dates."
+  "period": "The archived summaries do not say when people completed their forms or which years they covered. A rule from another edition cannot establish those dates.",
+  "recordGaps": [
+    {
+      "group": "maker",
+      "text": "The public summaries do not give payment dates or reporting periods for everyone.",
+      "refs": [
+        "roster",
+        "summary",
+        "employer",
+        "travel",
+        "funder"
+      ],
+      "funderIndirect": true
+    },
+    {
+      "group": "askrigor",
+      "text": "AskRigor did not obtain individual participation records or exact form dates, cover every payment register or verify all study roles or funder benefit.",
+      "refs": [
+        "roster",
+        "summary",
+        "employer",
+        "travel",
+        "funder",
+        "self-trial",
+        "less",
+        "protocol"
+      ],
+      "funder": true
+    }
+  ],
+  "earlierChecks": {
+    "checked": [],
+    "notChecked": [
+      {
+        "text": "A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done.",
+        "refs": [
+          "expert",
+          "position"
+        ]
+      },
+      {
+        "text": "Earlier issuing-body direction on this exact recommendation was not established.",
+        "refs": []
+      }
+    ]
+  }
 }

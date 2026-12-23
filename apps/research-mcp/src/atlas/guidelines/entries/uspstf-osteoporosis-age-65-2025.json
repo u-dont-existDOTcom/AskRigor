@@ -176,7 +176,8 @@
       "quote": "{\"record_id\":\"965334923\",\"covered_recipient_first_name\":\"SARAH\",\"covered_recipient_last_name\":\"WIEHE\",\"covered_recipient_specialty_1\":\"Allopathic \\u0026 Osteopathic Physicians|Pediatrics\",\"recipient_city\":\"INDIANAPOLIS\",\"recipient_state\":\"IN\",\"applicable_manufacturer_or_applicable_gpo_making_payment_name\":\"Lilly USA, LLC\",\"date_of_payment\":\"06\\/03\\/2022\",\"total_amount_of_payment_usdollars\":\"43.00\",\"nature_of_payment_or_transfer_of_value\":\"Food and Beverage\",\"product_category_or_therapeutic_area_1\":\"\",\"name_of_drug_or_biological_or_device_or_medical_supply_1\":\"\"}",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "notAttributedToMember": true
     },
     "cms-research": {
       "url": "https://openpaymentsdata.cms.gov/api/1/datastore/query/ec9521bf-9d97-4603-814c-f4132d34bc4f/0?keys=true&conditions%5B0%5D%5Bproperty%5D=principal_investigator_1_npi&conditions%5B0%5D%5Boperator%5D=in&conditions%5B0%5D%5Bvalue%5D%5B%5D=1922192590&conditions%5B0%5D%5Bvalue%5D%5B%5D=1477513349&conditions%5B0%5D%5Bvalue%5D%5B%5D=1376650168&conditions%5B0%5D%5Bvalue%5D%5B%5D=1023086550&conditions%5B0%5D%5Bvalue%5D%5B%5D=1609824846&conditions%5B0%5D%5Bvalue%5D%5B%5D=1285625772&conditions%5B0%5D%5Bvalue%5D%5B%5D=1790704757&conditions%5B0%5D%5Bvalue%5D%5B%5D=1396734216&conditions%5B0%5D%5Bvalue%5D%5B%5D=1598927980&conditions%5B0%5D%5Bvalue%5D%5B%5D=1295892149&conditions%5B0%5D%5Bvalue%5D%5B%5D=1235174939&conditions%5B0%5D%5Bvalue%5D%5B%5D=1124061528&conditions%5B0%5D%5Bvalue%5D%5B%5D=1891887725",
@@ -426,9 +427,9 @@
       ],
       "ties": [
         {
-          "kind": "other",
+          "kind": "earlier stance",
           "payer": "Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists",
-          "purpose": "Chaired committees involved in other osteoporosis guidance. He was named on the writing team of the 2021 ACOG guideline (listed as a collaborator in PubMed), which the USPSTF statement describes as recommending screening beginning at age 65. This is related guideline work, not evidence of an individual vote or of a role running or funding a study used as direct evidence.",
+          "purpose": "PubMed lists David Chelmow as one of three collaborators on the 2021 ACOG guideline; its abstract describes a three-person writing team. The USPSTF statement describes that guideline as recommending screening at age 65. The committee roles were also disclosed; no individual vote or study leadership is established.",
           "dates": "ACOG guideline published 1 September 2021; committee roles disclosed January 2025, other work dates not specified.",
           "inField": "yes",
           "inPeriod": "unknown",
@@ -438,7 +439,16 @@
             "chelmow",
             "chelmow-acog-2021",
             "acog-screening-2021"
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          },
+          "earlierStance": {
+            "kind": "other guideline",
+            "direction": "same"
+          }
         }
       ],
       "declarationRead": "no"
@@ -532,7 +542,12 @@
               "currency": null
             }
           ],
-          "industryPayer": "no"
+          "industryPayer": "no",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": true,
+            "window": "unknown"
+          }
         }
       ],
       "declarationRead": "no"
@@ -567,7 +582,8 @@
               "amount": "14.82",
               "currency": "USD"
             }
-          ]
+          ],
+          "provenance": "register"
         }
       ],
       "declarationRead": "no"
@@ -630,7 +646,8 @@
               "amount": "18.10",
               "currency": "USD"
             }
-          ]
+          ],
+          "provenance": "register"
         }
       ],
       "declarationRead": "no"
@@ -760,5 +777,69 @@
       "date": "2026-12-23",
       "text": "AskRigor rechecked the two disclosed interests against the statement, the 2021 guideline author record and public grant records. The related guideline role is an indirect link under the unchanged calculation; the federal grants are unrelated to this question. No full new panel or register review was performed."
     }
-  ]
+  ],
+  "recordGaps": [
+    {
+      "group": "maker",
+      "text": "Task Force-hosted documents do not give all form dates or identify who voted.",
+      "refs": [
+        "roster-nicholson",
+        "vote",
+        "disclosures",
+        "period",
+        "cms-1078127607",
+        "cms-1188340607",
+        "cms-965334923",
+        "cms-research",
+        "fund",
+        "approval"
+      ],
+      "funderIndirect": true
+    },
+    {
+      "group": "askrigor",
+      "text": "AskRigor could not open JAMA for the individual journal forms, did not match every member against study investigators and did not recover a topic-specific ballot.",
+      "refs": [
+        "roster-nicholson",
+        "vote",
+        "disclosures",
+        "period",
+        "cms-1078127607",
+        "cms-1188340607",
+        "cms-965334923",
+        "cms-research",
+        "fund",
+        "approval",
+        "search"
+      ]
+    }
+  ],
+  "issuerEarlierDirection": "same",
+  "earlierChecks": {
+    "checked": [
+      {
+        "text": "The 2018 statement included this recommendation for the selected population.",
+        "refs": [
+          "prior"
+        ]
+      },
+      {
+        "text": "PubMed lists David Chelmow as one of three collaborators on the 2021 ACOG guideline; its abstract describes a three-person writing team. The USPSTF statement describes that guideline as recommending screening at age 65. The committee roles were also disclosed; no individual vote or study leadership is established.",
+        "refs": [
+          "chelmow",
+          "chelmow-acog-2021",
+          "acog-screening-2021"
+        ]
+      }
+    ],
+    "notChecked": [
+      {
+        "text": "A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done.",
+        "refs": [
+          "prior",
+          "disclosures"
+        ]
+      }
+    ]
+  }
 }

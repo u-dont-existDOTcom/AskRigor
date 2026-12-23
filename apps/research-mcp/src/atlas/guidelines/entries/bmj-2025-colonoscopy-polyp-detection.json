@@ -476,5 +476,48 @@
   "recommendationRefs": [
     "rec"
   ],
-  "period": "AskRigor could not read individual BMJ Rapid Recommendations forms or their dates for this edition. A general three-year rule does not show which years each person was asked about."
+  "period": "AskRigor could not read individual BMJ Rapid Recommendations forms or their dates for this edition. A general three-year rule does not show which years each person was asked about.",
+  "recordGaps": [
+    {
+      "group": "maker",
+      "text": "The report names 22 votes and accounts for 21 people by role, but does not name all voters.",
+      "refs": [
+        "panel",
+        "vote",
+        "forms",
+        "funder"
+      ],
+      "unidentifiedMembers": 21,
+      "funderIndirect": true
+    },
+    {
+      "group": "askrigor",
+      "text": "AskRigor could not obtain dated forms, corrected review, full CADILLAC trial report or complete named roster. Register matches and study roles were not all established.",
+      "refs": [
+        "panel",
+        "vote",
+        "forms",
+        "funder",
+        "byline",
+        "model"
+      ],
+      "funder": true
+    }
+  ],
+  "votingCount": 22,
+  "earlierChecks": {
+    "checked": [],
+    "notChecked": [
+      {
+        "text": "A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done.",
+        "refs": [
+          "forms"
+        ]
+      },
+      {
+        "text": "Earlier issuing-body direction on this exact recommendation was not established.",
+        "refs": []
+      }
+    ]
+  }
 }
