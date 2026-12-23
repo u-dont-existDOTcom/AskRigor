@@ -3036,7 +3036,8 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
-          }
+          },
+          "missingDate": "link date"
         },
         {
           "kind": "other",
@@ -5822,7 +5823,8 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
-          }
+          },
+          "missingDate": "link date"
         },
         {
           "kind": "other",
@@ -6785,7 +6787,8 @@
             "undated": false,
             "window": "unknown"
           },
-          "readerDescription": "Personal payment for consulting on racial disparities in thrombotic thrombocytopenic purpura."
+          "readerDescription": "Personal payment for consulting on racial disparities in thrombotic thrombocytopenic purpura.",
+          "missingDate": "link date"
         }
       ],
       "declarationRead": "yes"

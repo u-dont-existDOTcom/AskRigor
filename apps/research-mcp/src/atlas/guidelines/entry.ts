@@ -53,6 +53,7 @@ const earlierChecks = z.object({ checked: z.array(note), notChecked: z.array(not
 const interest = z.object({
   kind: z.enum(["personal", "employer", "study", "practice", "position", "other", "ownership", "earlier stance"]),
   provenance, declarationTiming: declarationTiming.optional(),
+  missingDate: z.enum(["form date","decision date","reporting years","link date"]).optional(),
   ownership: ownership.optional(), earlierStance: earlierStance.optional(),
   relatedResearchRole: z.boolean().optional(),
   // For otherwise unclassified declarations, record whether a financial interest is established or remains possible.

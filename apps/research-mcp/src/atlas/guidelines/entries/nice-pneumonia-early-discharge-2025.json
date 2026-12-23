@@ -568,7 +568,8 @@
             }
           ],
           "provenance": "register",
-          "readerDescription": "GBP 62.50 contracted-services expenses; no service fee. The register gives only a calendar year."
+          "readerDescription": "GBP 62.50 contracted-services expenses; no service fee. The register gives only a calendar year.",
+          "missingDate": "link date"
         }
       ],
       "declarationRead": "no",

@@ -481,7 +481,8 @@
             }
           ],
           "provenance": "register",
-          "readerDescription": "Food and beverage for a glucose sensor (FreeStyle Libre 3)."
+          "readerDescription": "Food and beverage for a glucose sensor (FreeStyle Libre 3).",
+          "missingDate": "form date"
         }
       ],
       "declarationRead": "no",
@@ -614,7 +615,8 @@
             }
           ],
           "provenance": "register",
-          "readerDescription": "A meal for an anticoagulant, Xarelto."
+          "readerDescription": "A meal for an anticoagulant, Xarelto.",
+          "missingDate": "form date"
         }
       ],
       "declarationRead": "no",

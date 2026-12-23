@@ -540,7 +540,8 @@
           "provenance": "other record",
           "relatedResearchRole": true,
           "readerDescription": "Research role in the NordICC screening trial; its figures supplied starting rates for the model, but the trial did not test computer help.",
-          "readerKind": "research roles in studies that did not test computer help"
+          "readerKind": "research roles in studies that did not test computer help",
+          "missingDate": "reporting years"
         }
       ],
       "declarationRead": "no",
@@ -603,7 +604,9 @@
         {
           "kind": "personal",
           "payer": "Medtronic, Olympus, Cosmo IMD and Odin Vision",
-          "relatedProductCompanies": ["Medtronic"],
+          "relatedProductCompanies": [
+            "Medtronic"
+          ],
           "purpose": "Consultancy fees. Medtronic’s 2021 announcement identifies GI Genius as a computer-aided detection device for colorectal polyps, the subject of this advice. The cited 2024 review was not checked for individual products in an official full-text source. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer.",
           "dates": "Disclosed in 2025 report; payment dates not supplied.",
           "inField": "yes",
@@ -723,7 +726,9 @@
         {
           "kind": "personal",
           "payer": "Fujifilm, Pentax, Medtronic and Norgine, among others",
-          "relatedProductCompanies": ["Medtronic"],
+          "relatedProductCompanies": [
+            "Medtronic"
+          ],
           "purpose": "Speaker and consultancy fees; research grants are also listed but their recipient is not specified. Medtronic’s 2021 announcement identifies GI Genius as a computer-aided detection device for colorectal polyps, the subject of this advice. The cited 2024 review was not checked for individual products in an official full-text source. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer.",
           "dates": "Reported 2025; payment dates absent.",
           "inField": "yes",

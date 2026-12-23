@@ -6374,7 +6374,8 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
-          }
+          },
+          "missingDate": "link date"
         },
         {
           "kind": "personal",
@@ -6393,7 +6394,8 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
-          }
+          },
+          "missingDate": "link date"
         },
         {
           "kind": "personal",
@@ -6412,7 +6414,8 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
-          }
+          },
+          "missingDate": "decision date"
         },
         {
           "kind": "personal",
@@ -10662,7 +10665,8 @@
             "register-17-2024"
           ],
           "checkedAgainst": "CMS Open Payments, general payments",
-          "provenance": "register"
+          "provenance": "register",
+          "missingDate": "decision date"
         },
         {
           "kind": "personal",
@@ -10752,7 +10756,8 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
-          }
+          },
+          "missingDate": "link date"
         },
         {
           "kind": "personal",
@@ -10771,7 +10776,8 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
-          }
+          },
+          "missingDate": "link date"
         },
         {
           "kind": "personal",

@@ -101,7 +101,10 @@ const LINK_REASONS = {
   notHealth: ["none", "Not counted: payer is not a health company."],
   dateOutside: ["unknown", "Not placed: outside-record overlap with reporting years missing."],
   dateDeclared: ["unknown", "Not placed: reporting-year overlap not established."],
-  dateForm: ["unknown", "Not placed: the payment is dated, but the member’s form date is missing, so overlap with the reporting years is not established."],
+  dateForm: ["unknown", "Not placed: member’s form date missing; overlap unknown."],
+  dateDecision: ["unknown", "Not placed: decision date missing; overlap unknown."],
+  dateReporting: ["unknown", "Not placed: reporting years missing; outside-record overlap unknown."],
+  dateLink: ["unknown", "Not placed: exact link date missing; overlap unknown."],
   healthUnknown: ["unknown", "Not placed: payer’s health-company status not established."],
   noStake: ["indirect", "Indirect: health-company role without a personal stake."],
   otherHealthField: ["indirect", "Indirect: company role in another health field."],
@@ -123,7 +126,7 @@ const LINK_REASONS = {
 type LinkReason = keyof typeof LINK_REASONS;
 function linkReason(t: Tie, scenario: Scenario = "record"): LinkReason {
   const period = effectivePeriod(t, scenario);
-  const dateMissing = (): LinkReason => t.provenance !== "guideline declaration" ? "dateOutside" : "dateDeclared";
+  const dateMissing = (): LinkReason => t.missingDate==="form date"?"dateForm":t.missingDate==="decision date"?"dateDecision":t.missingDate==="reporting years"?"dateReporting":t.missingDate==="link date"?"dateLink":t.provenance !== "guideline declaration" ? "dateOutside" : "dateDeclared";
   if (t.afterDecision && (scenario !== "threeYears" || (t.kind !== "personal" && t.kind !== "employer"))) return "afterDecision";
   if (isEarlierStance(t)) return "earlier";
   if (t.relatedResearchRole && !METHOD_EXTENSIONS.keepRelatedResearchRole) return "researchExcluded";

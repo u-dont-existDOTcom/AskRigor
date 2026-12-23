@@ -15,7 +15,7 @@ describe("compact reader: one rules-owned outcome per link", () => {
         expect(o.sentence).toBeTruthy();
         if (sentences.has(o.code)) expect(o.sentence).toBe(sentences.get(o.code));
         sentences.set(o.code,o.sentence);
-        if (o.level==="unknown") expect(o.sentence).toMatch(/^Not placed: .* (?:missing|not established)\./u);
+        if (o.level==="unknown") expect(o.sentence).toMatch(/^Not placed: .* (?:missing|not established)/u);
         if (t.financialInterest==="unknown"&&o.level==="unknown") expect(o.reason).toBe("personalUnknown");
       }
     }
@@ -192,5 +192,16 @@ it("small 1: counterfactual names the actual result, never calls removed rows re
     const remaining=text.split(/other unresolved links: |result would rest on /u)[1]?.split(/[;.]/u)[0]??"";
     for(const letter of removed)expect(remaining).not.toMatch(new RegExp("\\b"+letter+"\\b","u"));
     if(!v.withoutStep)expect(text).toMatch(/step 5 requires|would not establish a step or show that all qualifying links are absent/u);
+  }
+});
+
+it("small 2: dated unresolved links state the missing date rather than applying the declaration rule",()=>{
+  for(const e of readGuidelines())for(const p of e.people)for(const t of p.ties){
+    const o=linkOutcome(e,p,t,derive(e,e.checked).step);
+    if(t.missingDate&&o.level==="unknown"&&o.reason.startsWith("date")){
+      expect(o.sentence).toContain(t.missingDate);
+      expect(o.assumedDate).toBe(false);
+    }
+    if(t.provenance!=="guideline declaration"&&t.inPeriod==="unknown"&&o.level==="unknown"&&o.reason.startsWith("date"))expect(t.missingDate).toBeDefined();
   }
 });
