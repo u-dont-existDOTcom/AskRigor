@@ -81,7 +81,8 @@ export function panelChatQuestions(result: FinalizeResearchOutput): string[] {
 }
 
 /** The checked_answer itself must be exactly the bytes covered by the existing receipt. */
-export function checkedDraftPanelPayload(result: FinalizeResearchOutput, secret: string | undefined): CheckedDraftPanelPayload | undefined {
+export function checkedDraftPanelPayload(result: FinalizeResearchOutput, secret: string | undefined,
+  provenance?: string): CheckedDraftPanelPayload | undefined {
   if (secret === undefined || (result.status !== "ready" && result.status !== "ready_with_limits") ||
       result.full_research_next !== undefined || !result.checked_answer?.trim() || result.finalization_receipt === undefined) return;
   const receipt = verifyResearchReceipt(result.finalization_receipt, { secret });
@@ -92,7 +93,7 @@ export function checkedDraftPanelPayload(result: FinalizeResearchOutput, secret:
     state: "checked", fingerprint: hash, checked_at: receipt.issued_at, guidance: PANEL_ANSWER_GUIDANCE,
     disclosures: [...new Set([
       ...result.caveats.filter(line => !chatQuestions.includes(line)), result.reading_summary?.sentence, result.plain_answer_note,
-      result.saved_line, result.check_line,
+      provenance, result.saved_line, result.check_line,
     ].filter((line): line is string => typeof line === "string" && line.trim() !== ""))],
   };
 }

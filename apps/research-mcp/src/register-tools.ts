@@ -3844,7 +3844,8 @@ function defineResearchOperations(
       if (savedLine !== undefined) {
         result.saved_line = result.saved_line === undefined ? savedLine : savedLine + " " + result.saved_line;
       }
-      const panelAnswer = panelTrialEnabled && !researchPending ? checkedDraftPanelPayload(result, secret) : undefined;
+      const panelProvenance = provenance === undefined ? undefined : "Run provenance: " + provenance;
+      const panelAnswer = panelTrialEnabled && !researchPending ? checkedDraftPanelPayload(result, secret, panelProvenance) : undefined;
       // A later failure must invalidate the earlier panel even if this call is outside the account window.
       // Only a same-target signed token/receipt counts as evidence of an earlier C result; no server history.
       // switch: checked-draft-panel-answer
@@ -3921,12 +3922,14 @@ function defineResearchOperations(
           (result.plain_answer?.reason === undefined ? "" : `\nPlain answer: ${result.plain_answer.reason}`) +
           (result.research_map?.note === undefined ? "" : `\nResearch map: ${result.research_map.note}`) +
           "\nRun provenance. " +
-          (provenance === undefined ? "" : `${provenance} ` +
+          (provenance === undefined ? "" : panelAnswer !== undefined
+            ? `Panel disclosure (shown separately): ${panelProvenance} Do not add these run details to chat or the checked draft, or call another check for them. `
+            : `${provenance} ` +
             "Show the protocol versions, server build, runner version when used, and model and reasoning setting when the surface reports them. " +
             "Distinguish details the surface did not provide from those it provided and AskRigor did not accept. ") +
           "For a later answer, send the published reported_model at the top level and use " +
           "later_inputs.reported_execution with {runner_used, runner_version, reasoning} when the surface provides those details." +
-          (provenance === undefined || result.plain_answer_note === undefined
+          (panelAnswer !== undefined || provenance === undefined || result.plain_answer_note === undefined
             ? "" : " Keep these details with the saved comparison too.") +
           (savedCardId === undefined ? "" :
             "\nThe findings-card receipt confirms the save. It does not confirm whether an individual finding is public or reviewed. " +

@@ -1225,6 +1225,46 @@ describe("evidence explorer switch and text fallback", () => {
     } finally { rmSync(directory, { recursive: true, force: true }); }
   });
 
+  it("places the actual version and reported run details in the panel without asking for another check", async () => {
+    const trial = { signIn: { state: "accepted" as const }, runningVersions: { ...replayVersions, build: "abc1234" } };
+    const { finish, setPanelWindow } = await connector("/mcp", SECRET, registerTools, trial);
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
+    expect((await setPanelWindow()).structuredContent?.ok).toBe(true);
+    const input = withSourceReading({ ...fixture(), reported_model: "gpt-5",
+      later_inputs: { ai_readings: "caller", reported_execution: { runner_used: true, runner_version: "1.2.3", reasoning: "high" } },
+    }, { check: { secret: SECRET } });
+    const line = "Run provenance: HRP 20.0.1, Universal 20.0.2, server build abc1234. " +
+      "The surface reported model gpt-5, reasoning high and runner 1.2.3.";
+    const result = await finish(input, "dev", true);
+    const checked = result.structuredContent as FinalizeResearchOutput & {
+      panel_answer: NonNullable<ReturnType<typeof checkedDraftPanelPayload>> };
+    expect(checked.status).toBe("ready_with_limits");
+    expect(checked.panel_answer.disclosures).toContain(line);
+    expect(checked.checked_answer).toBe(input.answer_draft!.trim());
+    expect(render(checked).textContent).toContain(line);
+    const text = (result.content[0] as { text: string }).text;
+    expect(text).toContain("Panel disclosure (shown separately): " + line);
+    expect(text).toContain("Do not add these run details to chat or the checked draft, or call another check for them.");
+    expect(text).not.toContain("Show the protocol versions");
+    const missing = await finish(withSourceReading({ ...fixture(), later_inputs: { ai_readings: "caller" } },
+      { check: { secret: SECRET } }), "dev", true);
+    const missingPanel = (missing.structuredContent as { panel_answer: { disclosures: string[] } }).panel_answer;
+    expect(missingPanel.disclosures).toContain("Run provenance: HRP 20.0.1, Universal 20.0.2, server build abc1234. " +
+      "The surface did not provide a model or a reasoning setting.");
+    const rejected = await finish(withSourceReading({ ...fixture(), reported_model: "invalid@model",
+      later_inputs: { ai_readings: "caller", reported_execution: { runner_used: true, runner_version: "1.2/invalid", reasoning: "high" } },
+    }, { check: { secret: SECRET } }), "dev", true);
+    expect(rejected.structuredContent?.status).toBe("ready_with_limits");
+    const rejectedPanel = (rejected.structuredContent as { panel_answer: { disclosures: string[] } }).panel_answer;
+    expect(rejectedPanel.disclosures).toContain("Run provenance: HRP 20.0.1, Universal 20.0.2, server build abc1234. " +
+      "The surface reported reasoning high. The surface provided a model and a runner version, which AskRigor did not accept.");
+    expect(rejectedPanel.disclosures.join(" ")).not.toContain("invalid@model");
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "off");
+    const off = await finish(input, "dev", true);
+    expect(off.structuredContent).not.toHaveProperty("panel_answer");
+    expect((off.content[0] as { text: string }).text).toContain("Show the protocol versions, server build, runner version when used");
+  });
+
   it("keeps generated save and correction consent questions in chat, not either panel list", async () => {
     const trial = { signIn: { state: "accepted" as const }, findingsLibrary: true };
     const { finish, setPanelWindow } = await connector("/mcp", SECRET, registerTools, trial, true);

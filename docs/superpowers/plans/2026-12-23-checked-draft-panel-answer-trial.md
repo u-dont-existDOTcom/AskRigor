@@ -31,6 +31,7 @@ directly below the checked answer, separate from its fingerprinted bytes, when t
 - Every non-consent `caveats` sentence as returned, including the mobile notice and community-skip sentence, when applicable.
 - `reading_summary.sentence` (the reading comparison/counts).
 - `plain_answer_note` (the comparison with the quick answer).
+- Run provenance (protocol versions, server build and reported model, reasoning and runner details; missing and rejected details are distinguished). It belongs in neither the chat nor the checked draft and prompts no additional check.
 - `saved_line` (the findings/map save or other saved-result line).
 - `check_line` (the final check wording, including the caller-readings suffix if present).
 

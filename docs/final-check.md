@@ -158,6 +158,8 @@ is collapsed; add no finding, number, caution or source absent from the panel. I
 open it, give the latest passing checked_answer word for word in chat, with the fixed disclosures separately. If an
 urgent action is absent from the checked draft, repair and recheck the draft; do not withhold urgent action when the
 check cannot pass. Required fixed disclosures are visible directly under the checked answer, not behind a fold.
+The run provenance line is also there, with protocol versions, server build and the accepted, missing or
+rejected model, runner and reasoning details; do not add it to chat or the draft, or recheck for it.
 Ask each returned findings save offer (including a combined map offer), correction-report question and
 share question as written at the end of chat, after the three sentences and outside their count (or after
 the word-for-word fallback). Show the proposed correction report from the checked draft and its preventing
