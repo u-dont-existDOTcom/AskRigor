@@ -14,17 +14,21 @@ function labelInventory(doc:AuditableDocumentIndex) {
     ids.set(normalized,panels);
   }
   const owners = new Map<string,string>();
-  let references = doc.unread_visual_components?.more_figures ?? 0;
-  const labeled = new Set<string>();
+  const referenceOwners = new Map<string,string>();
+  const known = doc.unread_visual_components;
+  const references = [
+    ...(known?.figures ?? []).map((reference,i)=>({reference,label:known?.figure_labels?.[i] ?? null})),
+    ...(known?.additional_figure_references ?? [])
+  ];
   // XML ids are opaque. Only the article's explicit label can identify a numbered figure.
   const explicitLabel = (value:string | null | undefined) =>
     value && /^(?:fig(?:ure)?\.?\s*)?(s?\d+)([a-z])?\.?$/iu.exec(value.trim());
-  for (const [i] of (doc.unread_visual_components?.figures ?? []).entries()) {
-    const match = explicitLabel(doc.unread_visual_components?.figure_labels?.[i]);
-    if (!match) { references++; continue; }
+  for (const {reference,label} of references) {
+    const match = explicitLabel(label);
+    if (!match) continue;
     const id = match[1]!.toLowerCase();
     add(id,match[2]);
-    labeled.add(id);
+    referenceOwners.set(reference,id);
   }
   for (const block of doc.blocks) {
     if (block.kind === "abstract" || block.kind === "table") continue;
@@ -45,7 +49,7 @@ function labelInventory(doc:AuditableDocumentIndex) {
       add(id,m[2]);
     }
   }
-  return { ids, owners, references:references+labeled.size };
+  return { ids, owners, references, referenceOwners };
 }
 
 const explanation = z.string().trim().min(8).max(500);
@@ -70,15 +74,18 @@ const panel = z.object({
   if (!!p.exclude === !!p.claim || (p.exclude && p.observation))
     ctx.addIssue({code:"custom",message:"Give the affected claim or the reason this panel cannot affect it."});
 });
+const imageReference = z.string().min(1).max(80);
 const figure = z.object({
   id:z.string().trim().regex(/^[Ss]?\d{1,4}$/u),
   caption_block:z.string().min(1).max(80).optional(), caption_blocks:z.array(z.string().min(1).max(80)).min(1).max(40).optional(),
+  image_references:z.array(imageReference).min(1).max(4000).optional(),
   extracted_numbers:z.boolean(),
   panels:z.array(panel).min(1).max(40), receipt:z.string().max(1600).optional(),
   public_copies:z.array(z.url({protocol:/^https$/u}).max(2048)).max(2).optional()
 }).strict();
 export const visualAuditSchema = z.object({
-  figures:z.array(figure).max(100), none_reason:explanation.optional()
+  figures:z.array(figure).max(100), none_reason:explanation.optional(),
+  excluded_image_references:z.array(z.object({reference:imageReference,reason:explanation}).strict()).min(1).max(4000).optional()
 }).strict();
 type Inventory = z.output<typeof visualAuditSchema>;
 type Figure = z.output<typeof figure>;
@@ -90,7 +97,7 @@ const mac = (s:string) => createHmac("sha256",key).update(s).digest("base64url")
 const unique = (ids:string[]) => new Set(ids.map(s=>s.toLowerCase())).size === ids.length;
 function binding(handle:string, doc:Document, f:Figure) {
   return hash(JSON.stringify([handle,doc.source.primary_identifier,doc.source.content_sha256,
-    f.id,f.caption_block,f.caption_blocks,f.panels.map(p=>[p.id,p.exclude]),f.public_copies]));
+    f.id,f.caption_block,f.caption_blocks,f.image_references,f.panels.map(p=>[p.id,p.exclude]),f.public_copies]));
 }
 function issue(bound:string, result:Delivery) {
   const {image,...metadata} = result;
@@ -104,7 +111,8 @@ function verify(bound:string, token:string) {
   return data.bound === bound ? data : undefined;
 }
 export const VISUAL_INPUT = "Study graphs are separate from printed numbers. With the study audit (including reuse) give later_inputs.visual_audit " +
-  "{figures:[{id:'1' (without panel suffix),caption_block:caption block ID if indexed,extracted_numbers:false,panels:[{id:'A',claim:'affected conclusion'}]}]}. " +
+  "{figures:[{id:'1' (published number without panel suffix, or a local ordinal if unnumbered),caption_block:caption block ID if indexed,image_references:[indexed image reference IDs for this figure],extracted_numbers:false,panels:[{id:'A',claim:'affected conclusion'}]}]}. " +
+  "Group all image references belonging to one real figure; a panel image is not another figure. Account for each indexed image reference exactly once, on its figure or in excluded_image_references:[{reference,reason}] for an immaterial non-figure image. Put a labeled figure reference on its figure even if its panels are excluded. " +
   "For separate captions on one figure give caption_blocks with all their IDs. List every figure and panel, using whole for an undivided figure and exclude with a reason instead of claim for immaterial panels. " +
   "If none, give figures:[] and none_reason. Include up to two lawful public_copies article/PDF URLs per figure when available. " +
   "Material figures return pixels for vision inspection. Never infer individuals from means.";
@@ -151,22 +159,35 @@ export async function checkVisualAudit(handle:string, doc:Document, input:Invent
     acquire:(source:Document["source"], id:string, copies:string[]|undefined, panels:string[])=>Promise<Delivery>): Promise<{pending:CallToolResult}|{summary:VisualSummary}> {
   const captions = new Set(doc.blocks.filter(b=>b.kind==="figure_caption").map(b=>b.block_id));
   const known = doc.unread_visual_components;
-  const {ids:labels,owners,references} = labelInventory(doc);
-  // JATS keeps the label outside the caption. Several image references and
-  // unlabeled caption blocks can therefore describe the same figure.
-  const grouped = Math.max(owners.size-new Set(owners.values()).size,
-    (known?.figures.length ?? 0)+(known?.more_figures ?? 0)-references);
-  const minimum = Math.max(labels.size,references,captions.size-grouped);
+  const {ids:labels,owners,references,referenceOwners} = labelInventory(doc);
   const foundLabels = [...labels].map(([id,panels])=>"Figure "+id+(panels.size ? " (panels "+[...panels].join(", ")+")" : ""));
   const inventory = " Indexed captions "+([...captions].slice(0,100).join(", ") || "none")+"; image references "+
-    (known?.figures.join(", ") || "none")+"; recognized labels "+(foundLabels.join(", ") || "none")+"; minimum count "+minimum+".";
-  if (!input || input.figures.length < minimum || !unique(input.figures.map(f=>f.id)) ||
-      (!!input.none_reason !== (input.figures.length===0))) return pending("Not attempted. "+VISUAL_INPUT+inventory);
+    (references.map(({reference,label})=>reference+(label ? " ("+label+")" : "")).join(", ") || "none")+
+    "; recognized labels "+(foundLabels.join(", ") || "none")+".";
+  // Do not infer the number of figures from image or caption counts. Numbered labels are
+  // structural evidence; every other reference must be explicitly assigned or excluded.
+  if (!input || ((captions.size>0 || labels.size>0) && input.figures.length===0) ||
+      !unique(input.figures.map(f=>f.id)) || (!!input.none_reason !== (input.figures.length===0)))
+    return pending("Not attempted. "+VISUAL_INPUT+inventory);
+  if ((known?.more_figures ?? 0) !== (known?.additional_figure_references?.length ?? 0))
+    return pending("Not attempted. The index cannot enumerate all image references; obtain a copy with a complete visual inventory."+inventory);
   for (const [id,panels] of labels) {
     const f = input.figures.find(f=>f.id.toLowerCase()===id);
     if (!f || [...panels].some(panel=>!f.panels.some(p=>p.id.toLowerCase()===panel)))
       return pending("Missing labeled figure "+id+(panels.size ? " or panels "+[...panels].join(", ") : "")+". "+VISUAL_INPUT+inventory);
   }
+  const remainingReferences = new Set(references.map(({reference})=>reference));
+  for (const f of input.figures) {
+    for (const reference of f.image_references ?? []) {
+      if (!remainingReferences.delete(reference) || (referenceOwners.has(reference) && referenceOwners.get(reference)!==f.id.toLowerCase()))
+        return pending("Duplicate, unknown or misassigned image reference "+reference+"."+inventory);
+    }
+  }
+  for (const {reference} of input.excluded_image_references ?? []) {
+    if (!remainingReferences.delete(reference) || referenceOwners.has(reference))
+      return pending("Duplicate, unknown or misassigned excluded image reference "+reference+". Put labeled references on their figure."+inventory);
+  }
+  if (remainingReferences.size) return pending("Account for every indexed image reference."+inventory);
   const remaining = new Set(captions);
   for (const f of input.figures) {
     const blocks = f.caption_blocks ?? (f.caption_block ? [f.caption_block] : []);
@@ -181,6 +202,10 @@ export async function checkVisualAudit(handle:string, doc:Document, input:Invent
   function limit(reason:Reason,id:string) {
     if (!limits.has(reason)) limits.set(reason,[]);
     limits.get(reason)!.push(id);
+  }
+  for (const {reference,reason} of input.excluded_image_references ?? []) {
+    states.push("Image reference "+reference+" excluded — "+reason);
+    limit("excluded","image:"+reference);
   }
   let inspected = false;
   for (const f of input.figures) {
@@ -253,6 +278,7 @@ export function visualDepth(receipts:readonly {kind:string; claims:Readonly<Reco
       const ids = group?.slice(0,-reason.length).trim() ?? "";
       const more = /(?:^| )\+(\d+) more$/u.exec(ids);
       const shown = (more ? ids.slice(0,more.index).trim() : ids).split(", ").filter(Boolean).map(id=>{
+        if (id.startsWith("image:")) return "image reference "+id.slice(6);
         const [figure,panel] = id.split("/");
         return "Figure "+figure+(panel && panel !== "whole" ? ", panel "+panel : " (whole figure)");
       });

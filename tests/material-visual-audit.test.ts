@@ -143,14 +143,16 @@ describe("visual read depth",()=>{
     const parts = indexed("Fig. 1A Study results","Figure 1B. Outcome");
     expect(delivery(await attempt(parts,[both])).image).toBeDefined();
     const jats = {...indexed("Group means","Observed values"),unread_visual_components:{
-      figures:["F0001A","F0001B"],figure_labels:["Figure 1A","Figure 1B"],more_figures:0,tables:[],more_tables:0}};
-    expect(delivery(await attempt(jats,[both])).image).toBeDefined();
-    expect(delivery(await attempt(jats,[{...both,panels:[panel]}])).text).toContain("Missing labeled");
+      figures:["F0001A","F0001B"],more_figures:0,tables:[],more_tables:0}};
+    const grouped = {...both,image_references:["F0001A","F0001B"]};
+    expect(delivery(await attempt(jats,[grouped])).image).toBeDefined();
+    const labeled = {...jats,unread_visual_components:{...jats.unread_visual_components,figure_labels:["Figure 1A","Figure 1B"]}};
+    expect(delivery(await attempt(labeled,[{...grouped,panels:[panel]}])).text).toContain("Missing labeled");
     expect(delivery(await attempt(parts,[{...both,panels:[{...panel,id:"B"}]}])).text).toContain("Missing labeled");
     expect(delivery(await attempt(indexed("Figure 1. Mean","Fig. 2. Change"),
       [{...figure,caption_block:"c1"},{...figure,id:"2",caption_block:"c0"}])).text).toContain("misassigned");
   });
-  it("uses the actual JATS labels and treats opaque XML IDs as counts",async()=>{
+  it("uses the actual JATS labels and assigns opaque XML references without treating their IDs as figure numbers",async()=>{
     const xml = '<article><front><article-meta><title-group><article-title>Invented report</article-title></title-group></article-meta></front>'+
       '<body><sec><title>Results</title><p>Invented study results.</p>'+
       '<fig id="f0005"><label>Figure 1</label><caption><p>First result</p></caption><graphic/></fig>'+
@@ -161,11 +163,71 @@ describe("visual read depth",()=>{
     expect(caps.map(b=>b.figure_label)).toEqual(["Figure 1","Figure 2"]);
     expect(index.unread_visual_components?.figures).toEqual(["f0005","f0010"]);
     const get = vi.fn<Reader>(async()=>({attempts:["fixture"],image:graph()}));
-    const inventory = caps.map((b,i)=>({...figure,id:String(i+1),caption_block:b.block_id}));
+    const inventory = caps.map((b,i)=>({...figure,id:String(i+1),caption_block:b.block_id,image_references:[index.unread_visual_components!.figures[i]!]}));
     expect(delivery(await checkVisualAudit("handle",index,visualAuditSchema.parse({figures:inventory}),get)).image).toBeDefined();
     expect(get.mock.calls[0]?.[1]).toBe("1");
+    const swapped = inventory.map((f,i)=>({...f,image_references:[index.unread_visual_components!.figures[1-i]!]}));
+    expect(delivery(await checkVisualAudit("handle",index,visualAuditSchema.parse({figures:swapped}),get)).text)
+      .toContain("misassigned image reference");
     const renamed = inventory.map((f,i)=>({...f,id:String((i+1)*5)}));
     expect(delivery(await checkVisualAudit("handle",index,visualAuditSchema.parse({figures:renamed}),get)).text).toContain("Missing labeled figure 1");
+  });
+  it.each([{labels:["A","B"]},{labels:[null,null]},{labels:["图甲","图乙"]}])(
+    "accepts one real figure with two image references despite labels $labels", async ({labels}) => {
+      const index:AuditableDocumentIndex = {...doc,unread_visual_components:{
+        figures:["F0001A","F0001B"],figure_labels:labels,more_figures:0,tables:[],more_tables:0}};
+      const grouped = {...figure,image_references:["F0001A","F0001B"],panels:[panel,{...panel,id:"B"}]};
+      const get = vi.fn<Reader>(async()=>({attempts:["fixture"],image:graph()}));
+      expect(delivery(await run(grouped,get,index)).image).toBeDefined();
+      expect(get).toHaveBeenCalledOnce();
+      expect(get.mock.calls[0]?.[1]).toBe("1");
+      for (const image_references of [["F0001A"],["F0001A","F0001A"],["F0001A","unknown"]]) {
+        expect(delivery(await run({...grouped,image_references},get,index)).text).toMatch(/indexed image reference|misassigned image reference/u);
+      }
+      expect(get).toHaveBeenCalledOnce();
+      const first = delivery(await run(grouped,get,index));
+      const revised = {...grouped,image_references:["F0001B","F0001A"],receipt:first.receipt};
+      expect(delivery(await run(revised,get,index)).text).toContain("Wrong or expired visual receipt");
+    });
+  it("requires one owner for every reference, including independent non-figure exclusions",async()=>{
+    const index:AuditableDocumentIndex = {...doc,unread_visual_components:{
+      figures:["part-a","part-b","ornament"],more_figures:0,tables:[],more_tables:0}};
+    const grouped = {...figure,image_references:["part-a","part-b"],panels:[panel,{...panel,id:"B"}]};
+    const excluded_image_references = [{reference:"ornament",reason:"Decorative border with no data"}];
+    const get = vi.fn<Reader>(async()=>({attempts:["fixture"],image:graph()}));
+    const attempt = (figures:unknown[],excluded:unknown[]=excluded_image_references) =>
+      checkVisualAudit("handle",index,visualAuditSchema.parse({figures,excluded_image_references:excluded}),get);
+    expect(delivery(await attempt([grouped])).image).toBeDefined();
+    expect(delivery(await attempt([grouped,{...figure,id:"2",caption_block:undefined,image_references:["part-b"]}])).text)
+      .toContain("Duplicate, unknown or misassigned image reference");
+    expect(delivery(await attempt([grouped],[{reference:"part-a",reason:"Decorative border with no data"},...excluded_image_references])).text)
+      .toContain("Duplicate, unknown or misassigned excluded image reference");
+    const exclusionOnly = {...index,blocks:[],unread_visual_components:{...index.unread_visual_components!,figures:["ornament"]}};
+    const excluded = await checkVisualAudit("handle",exclusionOnly,visualAuditSchema.parse({
+      figures:[],none_reason:"No research figures in the article",excluded_image_references}),get);
+    expect(excluded).toMatchObject({summary:{vis:"excluded",vlim:"image:ornament excluded"}});
+    if (!("summary" in excluded)) throw Error("Missing visual summary");
+    expect(visualDepth([{kind:"study_audit",claims:excluded.summary}]).restrictions.join(" ")).toContain("image reference ornament");
+    expect(get).toHaveBeenCalledOnce();
+  });
+  it("assigns references beyond the public summary's first eight without inventing figures",async()=>{
+    const xml = '<article><front><article-meta><title-group><article-title>Invented report</article-title></title-group></article-meta></front>'+
+      '<body><sec><title>Results</title><p>Invented results.</p>'+
+      Array.from({length:10},(_,i)=>'<fig id="part'+i+'"><label>'+String.fromCharCode(65+i)+'</label><graphic/></fig>').join("")+
+      '</sec></body></article>';
+    const index = toAuditableDocumentIndex(indexJatsStudyDocument({xml,pmcid:"PMC1234567",format:"jats_xml",
+      document_completeness:"full_text_with_body",content_sha256:hash(Buffer.from(xml)),content_bytes:Buffer.byteLength(xml)}));
+    const known = index.unread_visual_components!;
+    expect(known.figures).toHaveLength(8);
+    expect(known.more_figures).toBe(2);
+    expect(known.additional_figure_references).toEqual([{reference:"part8",label:"I"},{reference:"part9",label:"J"}]);
+    const grouped = {...figure,caption_block:undefined,image_references:Array.from({length:10},(_,i)=>"part"+i),
+      panels:Array.from({length:10},(_,i)=>({...panel,id:String.fromCharCode(65+i)}))};
+    const get = vi.fn<Reader>(async()=>({attempts:["fixture"],image:graph()}));
+    expect(delivery(await run({...grouped,image_references:grouped.image_references.slice(0,9)},get,index)).text)
+      .toContain("Account for every indexed image reference");
+    expect(delivery(await run(grouped,get,index)).image).toBeDefined();
+    expect(get).toHaveBeenCalledOnce();
   });
   it.each(["<h4>Fig. 1.</h4>","<figcaption><b>Fig. 1.</b> Outcome</figcaption>"])("reads nested article labels %s",async label=>{
     const html = Buffer.from('<figure>'+label+'<img src="/chart.png"></figure>');

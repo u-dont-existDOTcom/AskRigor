@@ -57,6 +57,9 @@ export const jatsStudyIndexSchema = z.object({
   unread_visual_components: z.object({
     figures: z.array(z.string()).max(8),
     figure_labels: z.array(z.string().min(1).max(120).nullable()).max(8).optional(),
+    // Keep the public summary sample; the visual audit also needs the rest of the exact IDs.
+    additional_figure_references: z.array(z.object({reference:z.string().min(1).max(80),
+      label:z.string().min(1).max(120).nullable()}).strict()).max(3992).optional(),
     tables: z.array(z.string()).max(8),
     more_figures: z.number().int().nonnegative(),
     more_tables: z.number().int().nonnegative(),
@@ -195,6 +198,8 @@ function unreadVisualComponents(
   const sampleLimit = 8;
   const figures: string[] = [];
   const figureLabels: (string | null)[] = [];
+  const additionalFigureReferences: {reference:string;label:string|null}[] = [];
+  const seenFigureReferences = new Set<string>();
   const tables: string[] = [];
   let moreFigures = 0;
   let moreTables = 0;
@@ -210,12 +215,19 @@ function unreadVisualComponents(
       if (fig !== undefined) {
         figure += 1;
         if (["graphic", "inline-graphic"].some((tag) => findNamedDescendants(fig, tag).length > 0)) {
+          let id = reference(node, `figure ${figure}`);
+          if (seenFigureReferences.has(id)) id = `figure ${figure}`;
+          seenFigureReferences.add(id);
+          const text = directNamedText(fig, "label");
+          const label = text && text.length <= 120 ? text : null;
           if (figures.length < sampleLimit) {
-            figures.push(reference(node, `figure ${figure}`));
-            const label = directNamedText(fig, "label");
-            figureLabels.push(label && label.length <= 120 ? label : null);
+            figures.push(id);
+            figureLabels.push(label);
+          } else {
+            moreFigures += 1;
+            if (additionalFigureReferences.length < 3992)
+              additionalFigureReferences.push({reference:id,label});
           }
-          else moreFigures += 1;
         }
       }
       const tab = namedChildren(node, "table-wrap");
@@ -239,7 +251,8 @@ function unreadVisualComponents(
   visit(nodes);
   return figures.length === 0 && tables.length === 0 ? undefined
     : { figures, tables, more_figures: moreFigures, more_tables: moreTables,
-      ...(figureLabels.some(label=>label!==null) ? {figure_labels:figureLabels} : {}) };
+      ...(figureLabels.some(label=>label!==null) ? {figure_labels:figureLabels} : {}),
+      ...(additionalFigureReferences.length ? {additional_figure_references:additionalFigureReferences} : {}) };
 }
 
 type AuxiliaryCoverage = { omittedOversizedBlock: boolean; articleMetadataBlockIds: Set<string> };
