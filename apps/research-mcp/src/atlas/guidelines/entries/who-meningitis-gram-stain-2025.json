@@ -18,6 +18,30 @@
     "wording"
   ],
   "sources": {
+  "period-invitation": {
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK614834/",
+      "page": "Methods §2.2, declarations of interest",
+      "quote": "at the time of the invitation to participate",
+      "depth": "extract",
+      "date": "2026-12-23",
+      "access": "opened"
+    },
+    "period-meetings": {
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK614834/",
+      "page": "Methods §2.4.1, meetings",
+      "quote": "Four GDG meetings were conducted between May 2023 and June 2024.",
+      "depth": "extract",
+      "date": "2026-12-23",
+      "access": "opened"
+    },
+    "period-consultation": {
+      "url": "https://www.who.int/news/item/01-05-2023-public-consultation-of-experts-to-join-the-guideline-development-group-%28gdg%29-for--defeating-meningitis-by-2030-roadmap--meningitis-diagnosis--treatment-and-care-guidelines",
+      "page": "1 May 2023, public consultation of prospective panel members",
+      "quote": "The WHO is considering the following experts to join its Guideline Development Group (GDG).",
+      "depth": "extract",
+      "date": "2026-12-23",
+      "access": "opened"
+    },
     "edition": {
       "url": "https://www.who.int/publications/i/item/9789240108042",
       "page": "Issuer catalogue, publication date",
@@ -502,7 +526,8 @@
       ]
     }
   },
-  "period": "WHO’s standard form asks about pay and support for a person’s research group over the past four years, and public statements over the past three. AskRigor could not find signed forms or individual signing dates in what was published.",
+  "period": "WHO’s form asks about payments and research-group support in the past four years and public statements in the past three. The methods say forms were requested at invitation and signed before participation; WHO consulted on membership in May 2023 and the first meeting was that month. A 2015 payment could fall within four years only on a form signed from that payment date through its fourth anniversary in 2019, not a 2023 form. Individual signing dates were not found.",
+  "periodRefs": ["declaration-window", "period-invitation", "period-meetings", "period-consultation"],
   "coverage": {
     "roster": {
       "complete": true,

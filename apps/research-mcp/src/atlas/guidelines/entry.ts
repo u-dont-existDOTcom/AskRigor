@@ -132,7 +132,7 @@ export const guidelineSchema = z.object({
   checks: z.record(z.enum(Object.keys(CHECKS) as [keyof typeof CHECKS, ...(keyof typeof CHECKS)[]]), processCheck),
   // Distinguish unread individual forms from obtaining only a published summary.
   unreadForms: z.enum(["not obtained","obtained but not read in full"]).optional(),
-  period: text,
+  period: text, periodRefs: refs.optional(),
   coverage: z.object({ roster: coverage, money: coverage, study: coverage, wider: coverage, funders: coverage,
     threeYears: coverage }),
   people: z.array(member), payers: z.array(z.object({ name: text, control: text, direct: answer, indirect: answer.default("unknown"), refs: cited })),
@@ -158,6 +158,7 @@ export const guidelineSchema = z.object({
     for (const id of ids) if (!Object.hasOwn(entry.sources, id)) problem("Unknown evidence reference: " + id);
   };
   verify(entry.recommendationRefs, entry.wording !== null);
+  if (entry.periodRefs) verify(entry.periodRefs, true);
   if (entry.readerContext) for (const fact of Object.values(entry.readerContext)) verify(fact.refs, true, true);
   for (const check of Object.values(entry.checks)) verify(check.refs, check.status !== "Unclear", check.status === "Documented");
   for (const item of Object.values(entry.coverage)) verify(item.refs, item.complete, item.complete);

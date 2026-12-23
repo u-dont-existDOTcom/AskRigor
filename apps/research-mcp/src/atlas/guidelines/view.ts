@@ -581,7 +581,7 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
     : reopened ? "Someone reported an error on this page. AskRigor is checking it again, so the mark is on hold." : "",
     advice: adviceSummary(e), gloss: e.wording && quoteGloss[e.slug], checks: rows,
     summary: countSentence(rows.map(r => r.outcome)), readerEvidence: readerEvidence(e, result),
-    reportingPeriod: line("Reporting years for this recommendation: " + e.period, [...c.money.refs, ...c.threeYears.refs]),
+    reportingPeriod: line("Reporting years for this recommendation: " + e.period, e.periodRefs ?? [...c.money.refs, ...c.threeYears.refs]),
     decisionAssumption,
     ...stepEvidence(e, result.step), possibleHigherStep: result.openSteps.length ? line("The gaps leave open worse " + (result.openSteps.length === 1 ? "step " : "steps ") + result.openSteps.join(", ") + ".", (e.recordGaps ?? []).flatMap(g => g.refs)) : undefined, sections,
     moneyCoverage: line(coverageText + (e.slug === "who-meningitis-gram-stain-2025" ? " " + fundingWords(e, c.money.reason) : ""), c.money.refs), paymentRecordNote: paymentRecordNote(e), hasPaymentTotals: e.people.some(p => paymentSummary(p.ties.flatMap(payments)).hasTotals),
