@@ -217,7 +217,11 @@ describe("checked-in review previews", () => {
           const fold = surface.slice(start, end < 0 ? undefined : end);
           const decoded = [...fold.matchAll(/<dl class="guideline-source-record">([\s\S]*?)<\/dl>/gu)]
             .map(m => [...m[1]!.matchAll(/<dt data-field="([^"]+)">[^<]+<\/dt><dd>([^<]*)<\/dd>/gu)].map(pair => [pair[1], pair[2]]));
-          expect(decoded, id).toEqual(records.map(r => Object.entries(r).map(([k,v]) => [escapeHtml(k), v === "" ? "Empty field" : escapeHtml(v as string)])));
+          if (entry.slug === "uspstf-osteoporosis-age-65-2025" && id === "cms-965334923") {
+            expect(decoded, id).toEqual([]);
+            expect(fold).toContain("Payment row not attributed to the panel member; its fields are not displayed.");
+            expect(fold).toContain(escapeHtml(source.url));
+          } else expect(decoded, id).toEqual(records.map(r => Object.entries(r).map(([k,v]) => [escapeHtml(k), v === "" ? "Empty field" : escapeHtml(v as string)])));
           expect(fold).not.toContain(escapeHtml(source.quote));
         }
       }
@@ -1150,5 +1154,16 @@ it("records the disclosed ESGE spinoff without treating it as a qualifying link 
     expect(top).toContain("involvement in setting up a university spinoff");
     expect(top).toContain("relevance to this advice not established");
     expect(top).toContain("its treatment in the step remain unresolved");
+  }
+});
+
+it("retains the osteoporosis identity gap and register source, not its unattributed row", () => {
+  const e = readGuidelines().find(e => e.slug === "uspstf-osteoporosis-age-65-2025")!;
+  for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
+    expect(page).toContain("The payment was not attributed to the panel member.");
+    const fold = page.split('<li id="src-cms-965334923">')[1]!.split('<li id="src-')[0]!;
+    expect(fold).toContain("Payment row not attributed to the panel member");
+    expect(fold).not.toContain("data-field=");
+    expect(fold).not.toContain("Lilly USA, LLC");
   }
 });

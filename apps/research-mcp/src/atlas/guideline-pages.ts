@@ -72,6 +72,10 @@ const sourceFields: Record<string, string> = {
 const fieldLabel = (field: string) => sourceFields[field.toLowerCase()]
   ?? field.replace(/^name_of_drug_or_biological_or_device_or_medical_supply_(\d+)$/iu, "Product $1").replaceAll("_", " ").replace(/^./u, c => c.toUpperCase());
 function sourceQuotation(e: GuidelineEntry, id: string, quote: string) {
+  // This same-name register row was explicitly not attributed to the member.
+  // Keep the source link and the identity-gap note, not the row's fields.
+  if (e.slug === "uspstf-osteoporosis-age-65-2025" && id === "cms-965334923")
+    return html`<p>Payment row not attributed to the panel member; its fields are not displayed.</p>`;
   const records = sourceRows(quote);
   return records
     ? html`<details><summary>Read source record${records.length === 1 ? "" : "s"} (${records.length})</summary>${sourceLead(e, id)}:${records.map(row =>
