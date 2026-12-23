@@ -3936,10 +3936,14 @@ function defineResearchOperations(
             : checkedInput !== undefined && checkedInput.carried_state === undefined
               ? "\nThis call passed no carried_state. If an earlier final check in this conversation returned " +
                 "carry_forward, pass the latest verified value as carried_state on the next permitted " +
-                "finalize_research call, in this turn or a later one. If the client cannot verify the signed-in " +
-                "account and conversation, keep the last verified state and report that continuity could not be verified. " +
-                `Only for a verified match with no prior state, use this value: ${result.carry_forward}`
-              : "\nOnly if the client verified the account and conversation match, use the following instruction. " +
+                "finalize_research call, in this turn or a later one. An AI in the same signed-in chat uses the " +
+                "state returned in this chat, never from another. A client carrying state between requests must verify " +
+                "the signed-in account and conversation match. If that provenance is uncertain, keep the last " +
+                "verified state and report that continuity could not be verified. " +
+                `If this is the first check in this conversation, use this value: ${result.carry_forward}`
+              : "\nAn AI in the same signed-in chat uses this value from this chat, never from another. " +
+                "A client carrying state between requests must verify the signed-in account and conversation match. " +
+                "If that provenance is uncertain, keep the last verified state and report that continuity could not be verified. " +
                 `Pass this as carried_state in this conversation's next finalize_research call, in this turn or a later one: ${result.carry_forward}`) +
           // Enforcing HRP, stage 1: the findings' ids and dispositions, and the ledger to pass back.
           findingsLedgerGuidance(result.check_findings, result.findings_ledger) +

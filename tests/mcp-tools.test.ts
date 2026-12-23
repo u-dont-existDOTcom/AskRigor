@@ -1083,10 +1083,7 @@ describe("AskRigor MCP tools", () => {
         arguments: { ...dosing, answer_draft: "A synthetic checked answer.", carried_state: state }
       });
       expect(continuation.isError).not.toBe(true);
-      const continuity = "The supplied state has a valid AskRigor signature. On a retry or follow-up, attach the " +
-        "exact state returned by the latest matching check in this signed-in conversation. If the client cannot " +
-        "establish that match, say that continuity could not be verified and keep the last verified state. " +
-        "An answer check and a continuation check each report their own result.";
+      const continuity = "The supplied state has a valid AskRigor signature. On a retry or follow-up, an AI in the same signed-in chat attaches the exact state returned by its latest matching check in this chat, never one from a different conversation. A client carrying state between requests must establish the signed-in account and conversation match. If that provenance is uncertain, say that continuity could not be verified and keep the last verified state. An answer check and a continuation check each report their own result.";
       expect(continuation.structuredContent).toMatchObject({
         status: "ready_with_limits",
         carry_forward: expect.any(String),
