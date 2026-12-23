@@ -8,7 +8,7 @@ import { readerTitle, readerListRow } from "../apps/research-mcp/src/atlas/guide
 import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, guidelineView, markExplanation, PAGE_LIST, pathOf } from "../apps/research-mcp/src/atlas/guidelines/view.js";
 
 import { listAboutCopy, listTwelveCopy, REPORTING_YEARS, timingRuleCopy, ownershipRuleCopy, SCALE_INTRO, SCALE_TITLE, methodNote } from "../apps/research-mcp/src/atlas/guidelines/reader-copy.js";
-import { GUIDELINE_CSS, readerFirstSections, moreDetail, renderGuideline, renderGuidelineList, scale, stepTitle } from "../apps/research-mcp/src/atlas/guideline-pages.js";
+import { GUIDELINE_CSS, readerFirstSections, moreDetail, renderGuideline, renderGuidelineList, readerListIntro, readerListArticle, readerListMethod, scale, stepTitle } from "../apps/research-mcp/src/atlas/guideline-pages.js";
 
 import { ATLAS_CSS } from "../apps/research-mcp/src/atlas/pages.js";
 
@@ -31,16 +31,9 @@ export function renderMarkdown(e: GuidelineEntry) {
 export function renderPreviews(entries: GuidelineEntry[]): Map<string, string> {
   const files = new Map(entries.map(e => [e.slug + ".md", renderMarkdown(e)]));
   const rows = entries.map(e => ({ e, v: guidelineView(e, e.checked) }));
-  const note = markExplanation(rows.map(r => r.v));
-  const index = ["# " + PAGE_LIST, listAboutCopy(), REPORTING_YEARS + " " + timingRuleCopy(), listTwelveCopy(), methodNote(entries), ...(note ? [note] : []), "## " + SCALE_TITLE, SCALE_INTRO + " " + ownershipRuleCopy(), scale().value,
-    ...rows.flatMap(({e,v})=>{
-      const row=readerListRow(e,v);
-      return ["## "+md(row.title),md(row.maker),md(row.advice),"**In short**",...row.summary.map(l=>md(l.text)),
-        "**Result:** "+md(row.result)+(v.mark?" · "+md(MARK):""),link("Read the full page",e.slug+".md")];
-    }),
-    "## " + COMPARISON_TITLE, COMPARISON_NOTE,
-    [COMPARISON_COLUMNS, ["---", "---:", "---:", "---:", "---:"], ...comparisons(entries)]
-      .map(row => "| " + row.join(" | ") + " |").join("\n")];
+  const index = ["# " + PAGE_LIST,readerListIntro().value,
+    ...rows.map(({e,v})=>readerListArticle(e,v,e.slug+".md").value),
+    readerListMethod(entries,rows.map(r=>r.v)).value];
   files.set("README.md", index.join("\n\n") + "\n");
   return files;
 }

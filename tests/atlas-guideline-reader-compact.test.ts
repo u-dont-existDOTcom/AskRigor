@@ -151,3 +151,21 @@ it("G: mandatory reader content stays visible, with one reason for each check an
     expect(duplicate,e.slug).toEqual([]);
   }
 });
+
+import { readerListRow, READER_LIST_SCALE } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
+import { renderPreviews } from "../scripts/render-guideline-entries.mts";
+import { renderGuidelineList } from "../apps/research-mcp/src/atlas/guideline-pages.js";
+it("list: scale and rows expose the facts, all method explanations stay folded",()=>{
+  const entries=readGuidelines(), preview=renderPreviews(entries).get("README.md")!;
+  const before=visibleText(preview);
+  expect(READER_LIST_SCALE).toHaveLength(7);
+  expect(before).toContain("Link found, not placed:");
+  expect(before).toContain("No related link found:");
+  expect(before).not.toMatch(/reporting years|earlier positions|the mark|12 checks|comparison asks/iu);
+  expect(preview).toContain("How these results are worked out");
+  for(const e of entries){
+    const row=readerListRow(e,guidelineView(e,e.checked));
+    for(const t of [row.title,row.maker,row.year,row.advice,row.summary[0]!.text,row.result,row.gaps,row.checked])expect(before).toContain(t);
+  }
+  expect(renderGuidelineList(entries,new URLSearchParams(),entries[0]!.checked,new Set())).toContain("How these results are worked out");
+});

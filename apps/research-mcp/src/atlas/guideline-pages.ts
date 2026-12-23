@@ -3,7 +3,7 @@ import { html, page } from "./pages.js";
 import { disputeForm } from "./person-dispute-pages.js";
 import { PERSON_DISPUTE_LINK } from "./person-claims.js";
 import type { GuidelineEntry } from "./guidelines/entry.js";
-import { anonymousText, readerTitle, readerListRow, readerSummary, readerRecommendation, readerChecked, readerDocumentRows, readerDeclarationRead, readerRegisterCoverage, readerFacts, readerPanelFacts, readerTable, readerTally, readerGaps, readerShortGaps, readerMeaning, readerScaleIntro, readerDefinitions, readerParticipationRule, readerChecks, readerCheckReason, readerLinkReasons, READER_CHECKS_INTRO } from "./guidelines/reader-first.js";
+import { anonymousText, readerTitle, readerListRow, READER_LIST_INTRO, READER_LIST_SCALE, readerSummary, readerRecommendation, readerChecked, readerDocumentRows, readerDeclarationRead, readerRegisterCoverage, readerFacts, readerPanelFacts, readerTable, readerTally, readerGaps, readerShortGaps, readerMeaning, readerScaleIntro, readerDefinitions, readerParticipationRule, readerChecks, readerCheckReason, readerLinkReasons, READER_CHECKS_INTRO } from "./guidelines/reader-first.js";
 import { MARK, MARK_NOTE, MISSING_WORDING } from "./guidelines/derive.js";
 import { aboutCopy, CHECK_RESULT_NOTE, LINK_NOTE, listAboutCopy, listTwelveCopy, REPORTING_YEARS, timingRuleCopy, ownershipRuleCopy, SCALE, SCALE_INTRO, SCALE_TITLE, UNKNOWN, methodNote } from "./guidelines/reader-copy.js";
 import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, datesInWords, EMPTY_SECTION, guidelineView, memberView, registerPaymentGroups, markExplanation, OVERDUE, PAGE_LIST, pathOf, sourceAccess, sourceDepth, sourceLead, votingRuleApplies, TOTALS_NOTE, type Line } from "./guidelines/view.js";
@@ -166,26 +166,32 @@ ${readerSections(e,v).map(s=>html`<section><h3>${s.title}</h3>${s.body}</section
 <p>AskRigor is operated by Mayan Roots LLC. Its <a href="/support/">public support page</a> invites voluntary payments to support development; those payments go to the operator. It does not identify all operating funds.</p>
 </details>`;
 }
+export function readerListIntro() {
+  return html`${READER_LIST_INTRO.map(t=>html`<p>${t}</p>`)}<h2>How to read the result</h2><ul>${READER_LIST_SCALE.map(t=>html`<li>${t}</li>`)}</ul>`;
+}
+export function readerListArticle(e:GuidelineEntry,v:View,href:string) {
+  const row=readerListRow(e,v);
+  return html`<article><h2>${row.title}</h2><p class="guideline-list-maker">${row.maker} · ${row.year}</p><p class="guideline-list-advice">${row.advice}</p>
+<p>${row.summary[0]!.text}</p><p><strong>Result:</strong> ${row.result}</p>${row.gaps?html`<p>Gaps: ${row.gaps}.</p>`:""}<p>Checked ${row.checked}. <a href="${href}">Full page</a></p></article>`;
+}
+export function readerListMethod(entries:readonly GuidelineEntry[],views:View[]) {
+  const markNotice=markExplanation(views);
+  return html`<details><summary>How these results are worked out</summary><p>${listAboutCopy()}</p><p>${REPORTING_YEARS} ${timingRuleCopy()}</p><p>${listTwelveCopy()}</p><p>${methodNote(entries)}</p><p>${ownershipRuleCopy()}</p><p>Earlier positions are shown separately on detail pages.</p>${markNotice?html`<p>${markNotice}</p>`:""}
+<h2>${COMPARISON_TITLE}</h2><p>${COMPARISON_NOTE}</p>
+<table><thead><tr>${COMPARISON_COLUMNS.map(h=>html`<th scope="col">${h}</th>`)}</tr></thead><tbody>
+${comparisons(entries).map(([title,...counts])=>html`<tr><th scope="row">${title}</th>${counts.map(n=>html`<td>${n}</td>`)}</tr>`)}</tbody></table></details>`;
+}
 export function renderGuidelineList(entries: readonly GuidelineEntry[], query: URLSearchParams, day: string,
   reopened: ReadonlySet<string> | undefined) {
   const filtered = entries.filter(e => categories.every(k => !query.get(k) || e[k] === query.get(k)));
   const rows = filtered.map(e => ({ e, v: guidelineView(e, day, reopened?.has(e.slug) ?? "unavailable") }));
-  const markNotice = markExplanation(rows.map(r => r.v));
-  return frame(PAGE_LIST, html`<h1>${PAGE_LIST}</h1><p>${listAboutCopy()}</p><p>${REPORTING_YEARS} ${timingRuleCopy()}</p><p>${listTwelveCopy()}</p><p>${methodNote(filtered)}</p>${markNotice ? html`<p>${markNotice}</p>` : ""}<h2>${SCALE_TITLE}</h2><p>${SCALE_INTRO} ${ownershipRuleCopy()}</p>${scale()}
+  return frame(PAGE_LIST, html`<h1>${PAGE_LIST}</h1>${readerListIntro()}
 <form action="/atlas/guidelines" method="get">${categories.map(k => html`<label>${labels[k]} <select name="${k}">
 <option value="">All</option>${[...new Set(entries.map(e => e[k]))].sort().map(val =>
     html`<option value="${val}"${query.get(k) === val ? html` selected` : ""}>${val}</option>`)}</select></label> `)}
 <button type="submit">Filter</button></form><p>${filtered.length} recommendation${filtered.length === 1 ? "" : "s"}</p>
-${rows.map(({e,v})=>{
-  const row=readerListRow(e,v);
-  return html`<article><h2>${row.title}</h2><p>${row.maker}</p><p>${row.advice}</p>
-<p><strong>In short</strong></p>${row.summary.map(l=>html`<p>${l.text}</p>`)}
-<p><strong>Result:</strong> <span class="step-${v.step}">${row.result}</span>${v.mark?html` · <strong>${MARK}</strong>`:v.hold?html` · ${v.hold}`:""}</p><p><a href="${pathOf(e)}">Read the full page</a></p></article>`;
-})}
-<h2>${COMPARISON_TITLE}</h2><p>${COMPARISON_NOTE}</p>
-<table><thead><tr>${COMPARISON_COLUMNS.map(h => html`<th scope="col">${h}</th>`)}</tr></thead><tbody>
-${comparisons(filtered).map(([title, ...counts]) => html`<tr><th scope="row">${title}</th>${counts.map(n => html`<td>${n}</td>`)}</tr>`)}
-</tbody></table>`);
+${rows.map(({e,v})=>readerListArticle(e,v,pathOf(e)))}
+${readerListMethod(filtered,rows.map(r=>r.v))}`);
 }
 export function renderGuideline(e: GuidelineEntry, day: string, reopened: boolean | "unavailable") {
   const v = guidelineView(e, day, reopened);

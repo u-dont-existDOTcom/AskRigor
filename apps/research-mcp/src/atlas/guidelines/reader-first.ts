@@ -1,6 +1,6 @@
 import type { GuidelineEntry, Member, Tie } from "./entry.js";
 import { derive, isEarlierStance, tieLevel, stepLinks, possibleLevels, dateAssumptionApplies, effectivePeriod, countedByDate, countedByVagueness, money, decisionGroup, participated, linkOutcome } from "./derive.js";
-import { guidelineView, votingRuleApplies, type Line } from "./view.js";
+import { guidelineView, votingRuleApplies, datesInWords, type Line } from "./view.js";
 import { SCALE, SCALE_INTRO, LINK_NOTE, OUTCOME, timingRuleCopy, ownershipRuleCopy, REPORTING_YEARS, STATEMENTS, methodNote, gapOwner, gapText, gapSummary, checkGaps } from "./reader-copy.js";
 
 // Reader-facing facts are assembled from entry fields; the long record remains available in full.
@@ -44,8 +44,8 @@ export function readerDecidingFact(e: GuidelineEntry,v:ReaderView): Line {
   const rows=setting.counted.flatMap(({p,ties})=>ties.map(t=>({p,t})));
   const pending=links(e).filter(({t})=>tieLevel(t)!=="none");
   const ps=members(rows);
-  const panel=e.coverage.roster.complete ? e.people.length+" listed panel members" :
-    e.people.length+" identified members (full panel size unknown)";
+  const panel=e.coverage.roster.complete ? count(e.people.length,"listed panel member") :
+    count(e.people.length,"identified member")+" (full panel size unknown)";
   const scope=ps.length+" of "+panel;
   const refs=rows.flatMap(r=>[...r.p.refs,...r.t.refs]);
   if(v.step===1&&setting.payers.length) return line("A funder stands to gain directly from the advice.",setting.payers.flatMap(p=>p.refs));
@@ -53,13 +53,13 @@ export function readerDecidingFact(e: GuidelineEntry,v:ReaderView): Line {
   if(v.step===1&&setting.leaders.length) return line(count(setting.leaders.length,"panel leader")+" with a direct link among "+panel+".",refs);
   if(ps.length){
     const direct=v.step===2, indirect=v.step===3;
-    const kinds=list(rows.map(({t})=>t.kind==="personal"?"company payments":t.kind==="ownership"?"company founding or ownership roles":t.kind==="study"?"study roles":t.kind==="employer"?"workplace funding":t.kind==="other"?"related roles or relationships":t.kind==="practice"?"treatment income":"related roles"));
+    const kinds=list(rows.map(({t})=>t.kind==="personal"?"company payments":t.kind==="ownership"?"company set-up or ownership":t.kind==="study"?"study roles":t.kind==="employer"?"workplace funding":t.kind==="other"?(t.readerKind??"related roles"):t.kind==="practice"?"treatment income":"related roles"));
     const knownDiscussion=ps.filter(p=>p.leftDiscussion==="no").length;
     const clause=v.step===4?"; all stayed out of discussion and decision":knownDiscussion===ps.length?"; all joined the discussion":"";
-    return line(scope+" have "+(direct?"direct":indirect?"indirect":"qualifying")+" links ("+kinds+")"+clause+".",refs);
+    return line(scope+(ps.length===1?" has ":" have ")+(direct?"direct":indirect?"indirect":"qualifying")+" links ("+kinds+")"+clause+".",refs);
   }
   if(setting.payers.length) return line("A funder has a recorded indirect link.",setting.payers.flatMap(p=>p.refs));
-  if(v.result==="Link found, not placed") return line(members(pending).length+" of "+panel+" have recorded links that cannot yet set a step.",pending.flatMap(r=>r.t.refs));
+  if(v.result==="Link found, not placed") return line(members(pending).length+" of "+panel+(members(pending).length===1?" has a recorded link":" have recorded links")+" that cannot yet set a step.",pending.flatMap(r=>r.t.refs));
   if(!e.people.length) return line("AskRigor could not identify the panel.",e.coverage.roster.refs);
   return line((v.step===5?"No qualifying link was found among ":"No qualifying link is established among ")+panel+".",e.coverage.roster.refs);
 }
@@ -73,8 +73,64 @@ export function readerSummary(e: GuidelineEntry,v:ReaderView):Line[] {
   return [readerDecidingFact(e,v),line(readerResultSentence(v),v.headline.refs),
     line(v.recordsComplete?"The records meet AskRigor’s requirements for completeness.":"The result is not final because of gaps in "+(owners||"the available records")+".",gaps.flatMap(g=>g.refs))];
 }
+// The list uses the same facts and gap owners as the detail. Common gap labels
+// have a short list form; the detail retains the complete stored short label.
+const LIST_GAPS:Record<string,string>={
+  "unspecified goods, product or topic":"goods/products/topics",
+  "incomplete register, ownership, and study checks":"registers/ownership/studies",
+  "unestablished next review":"next review",
+  "different decision and form dates":"decision/form dates",
+  "unavailable Dutch and Swiss records; partial other register and study checks":"Dutch/Swiss/other registers/studies",
+  "unestablished patient preferences":"patient preferences",
+  "unidentified voters":"voter identities",
+  "missing dated forms, roster, review and trial; incomplete register checks":"forms/roster/review/trial/registers",
+  "incomplete member-interest records":"interests",
+  "unestablished voting and withdrawal record":"voting/withdrawals",
+  "unestablished funder role":"funder",
+  "unestablished outside review or final agreement":"outside review/agreement",
+  "missing payment dates and reporting years":"payment/form dates",
+  "missing attendance and form dates; incomplete register, study and funder checks":"attendance/forms/registers/studies/funder",
+  "unidentified leader, voters, funder and fee dates":"leader/voters/funder/fee dates",
+  "unobtained individual forms and incomplete study and payment checks":"forms/studies/payments",
+  "missing application dates and participation":"application dates/participation",
+  "unread individual forms, incomplete register and study checks":"forms/registers/studies",
+  "unestablished injury outcomes and burdens":"injuries/burdens",
+  "missing form dates and voter identities":"form dates/voters",
+  "unobtained individual forms, incomplete study and ballot checks":"forms/studies/ballots",
+  "two members outside CMS coverage":"two members",
+  "five listed physicians not searched":"five physicians not searched",
+  "missing dates and relevance of company work":"company-work dates/relevance",
+  "unobtained forms, ballots and incomplete register, study and funder checks":"forms/ballots/registers/studies/funder",
+  "members outside US jurisdiction":"non-US members",
+  "unestablished search end date":"search end date",
+  "missing payers, dates and attendance":"payers/dates/attendance",
+  "unobtained forms and evidence explanation, incomplete register and study checks":"forms/evidence/registers/studies",
+};
+export function readerListGaps(e:GuidelineEntry) {
+  const groups=(["maker","askrigor","no public register"] as const).flatMap(group=>{
+    const gaps=(e.recordGaps??[]).filter(g=>g.group===group);
+    return gaps.length?[(group==="maker"?"Maker":group==="askrigor"?"AskRigor":"Register coverage")+": "+[...new Set(gaps.map(g=>(LIST_GAPS[g.short??""]??g.short??g.text).replaceAll("/",", ")))].join(", ")]:[];
+  });
+  return groups.join("; ");
+}
+export const READER_LIST_INTRO=[
+  "This list shows how guideline recommendations were made.",
+  "AskRigor reads the public records about links to members and funders and how much is known.",
+  "It does not judge whether the advice is right or whether you should follow it.",
+];
+export const READER_LIST_SCALE=[
+  "Step 1 (most concern): direct link involving a leader, a funder that stands to gain, or a majority of the decision group.",
+  "Step 2: a member with a direct link counts for the discussion or decision.",
+  "Step 3: an indirect link involving a participating or potentially participating member or a funder.",
+  "Step 4: all members with qualifying links stayed out of both discussion and decision; none led the panel.",
+  "Step 5 (least concern): complete records show no qualifying link.",
+  "Link found, not placed: a link is recorded but the missing facts prevent assigning a step.",
+  "No related link found: incomplete records establish no qualifying link, so no step is assigned.",
+];
 export function readerListRow(e: GuidelineEntry,v:ReaderView) {
-  return {title:readerTitle(e),maker:e.issuer,advice:v.advice,summary:readerSummary(e,v),result:v.step?"Step "+v.step+": "+SCALE[v.step-1]!.split(" — ")[0]:v.recordResult};
+  return {title:readerTitle(e),maker:e.issuer,year:e.publicationDate.slice(0,4),advice:v.advice,
+    summary:[readerDecidingFact(e,v)],result:v.step?"Step "+v.step:v.recordResult,
+    gaps:readerListGaps(e),checked:datesInWords(e.checked)};
 }
 export function readerRecommendation(e: GuidelineEntry, v: ReaderView): Line[] {
   const c = e.readerContext;
