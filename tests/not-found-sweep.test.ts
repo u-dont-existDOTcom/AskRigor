@@ -176,6 +176,31 @@ describe("covering the source plan in the final check", () => {
     expect(report([searched(query, "ctgov")]).limits).not.toContain(limit);
   });
 
+  it("flags duplicate entries without falsely reporting a completed source as open", () => {
+    const plan = planResearchCoverage([{ coverage: { kind: "historical_route", target: "leaf infusion" } }],
+      TARGET, "", SECRET)!;
+    const answer_quote = "The archive documents the route but not a measured outcome.";
+    const complete = ["historical_terms", "primary_books", "citation_chains", "specialist_studies"].map((source) => ({
+      task: 1, source, state: "searched", query: "leaf infusion history", link: "https://archive.example/source", answer_quote,
+    }));
+    const missing = { ...complete[0]!, answer_quote: "This sentence is absent." };
+    const report = (results: unknown[]) => check({ answer_draft: `${input().answer_draft}\n\n${answer_quote}` },
+      { research_coverage: { plan, results } });
+    const duplicate = "Give one search entry for older names and terms in task 1.";
+    const mismatch = "For older names and terms in task 1, give the matching search and the answer's own words on what it found.";
+    const limit = "The plan still leaves older names and terms open for leaf infusion.";
+    for (const results of [[...complete, complete[0]], [missing, ...complete]]) {
+      const result = report(results);
+      expect(advisoryNotes(result)).toContain(duplicate);
+      expect(advisoryNotes(result)).not.toContain(mismatch);
+      expect(result.limits.filter((line) => line.includes("The plan still leaves"))).toEqual([]);
+      expect(result.next_steps).toEqual([]);
+    }
+    const incomplete = report([missing, missing, ...complete.slice(1)]);
+    expect(advisoryNotes(incomplete)).toEqual(expect.arrayContaining([duplicate, mismatch]));
+    expect(incomplete.limits).toContain(limit);
+  });
+
   it("keeps a general forum from closing the declared specialist forum or changing its exposure scope", () => {
     const coverage = { kind: "principal_community", target: "近接法の会", why: "専門の掲示板", exposure: "窓への配置",
       route: "間接", duration: "三か月", outcome: "継続使用" } as const;

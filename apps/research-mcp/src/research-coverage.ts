@@ -156,15 +156,16 @@ export function reviewResearchCoverage(input: CoverageDeclaration, context: {
     for (const source of sources[coverage.kind]) {
       const entries = bySource.get(`${task}/${source}`) ?? [];
       const [entry] = entries;
-      if (entries.length === 1 && entry?.state === "searched" &&
-          searchRecorded(entry, coverage, context.receipts, context.forums, context.communityKey) &&
-          entry.answer_quote !== undefined && context.quoteShown(entry.answer_quote)) continue;
       const name = source === "community" ? `the principal community (${coverage.target})` : sourceNames[source];
       if (entries.length > 1) notes.push(`Give one search entry for ${name} in task ${task}.`);
-      if (entry?.state === "searched") {
+      // Duplicates are a declaration problem, not proof that a completed search is missing.
+      if (entries.some((candidate) => candidate.state === "searched" &&
+          searchRecorded(candidate, coverage, context.receipts, context.forums, context.communityKey) &&
+          candidate.answer_quote !== undefined && context.quoteShown(candidate.answer_quote))) continue;
+      if (entries.some((candidate) => candidate.state === "searched")) {
         notes.push(`For ${name} in task ${task}, give the matching search and the answer's own words on what it found.`);
       }
-      if (entry !== undefined && entry.state !== "searched" && entry.reason === undefined) {
+      if (entries.some((candidate) => candidate.state !== "searched" && candidate.reason === undefined)) {
         notes.push(`Give the reason the ${name} search is still open in task ${task}.`);
       }
       limits.push(`The plan still leaves ${sourceNames[source]} open for ${coverage.target}.` +
