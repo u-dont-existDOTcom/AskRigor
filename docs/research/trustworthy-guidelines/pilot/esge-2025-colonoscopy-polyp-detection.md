@@ -32,6 +32,8 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li>
 <li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
 <li><a href="#src-nordicc-study">PubMed 36214590, trial abstract, Conclusions</a></li></ul></details></li>
+<li>Other reported link; relevance to this advice not established — The member reports involvement in setting up a university spinoff concerning AI in endoscopy. The disclosure does not specify an ownership stake, payment or link to the particular computer-assisted detection products or studies used for this advice. The disclosed involvement is recorded, but its link to this recommendation and its treatment in the step remain unresolved.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li></ul></details></li>
 <li>The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group.</li></ul><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
 
 ## What could not be checked
@@ -68,7 +70,8 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li></ul></details></li>
-<li>The records list personal payments, other reported funding or payment records, and other reported links for 2 panel members but do not establish whether they relate to this advice.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>The records list other reported links, personal payments, and other reported funding or payment records for 3 panel members but do not establish whether they relate to this advice.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
 <li><a href="#src-gralnek">p. 7, Conflict of Interest, I. Gralnek</a></li></ul></details></li>
 <li>The records do not establish whether related payments or workplace support fell within the reporting years for 2 panel members. These records have not established a direct link within the reporting years.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
@@ -267,7 +270,20 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Can&#39;t tell. AskRigor checked: The published form.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
-<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li></ul></details></li></ul></details><details><summary>Elena De Cristofaro — ESGE expert panel member · company payments: not fully checked</summary><ul>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li></ul></details></li>
+<li>Raf Bisschops — other link to the subject. Company, organisation or study: University spinoff concerning AI in endoscopy. Dates: Reported in 2025; dates not given.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
+<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
+<li><a href="#src-names">p. 1, authors and affiliations</a></li>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
+<li>The published statement of interests says: “R. Bisschops has received speaker’s and consultancy fees and research grants from Fujifilm, Pentax, Medtronic, and Norgine; consultancy fees from GI supply, CDX diagnostics, Boston Scientific, and Cook; and speaker’s fees from Ipsen and Medivators; he is involved in the set-up of a spinoff from his university regarding AI in endoscopy.”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li></ul></details></li>
+<li>The member reports involvement in setting up a university spinoff concerning AI in endoscopy. The disclosure does not specify an ownership stake, payment or link to the particular computer-assisted detection products or studies used for this advice.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li></ul></details></li>
+<li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Can&#39;t tell. AskRigor checked: The published form.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li></ul></details></li>
+<li>AskRigor&#39;s note: The disclosed involvement is recorded, but its link to this recommendation and its treatment in the step remain unresolved.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li></ul></details></li></ul></details><details><summary>Elena De Cristofaro — ESGE expert panel member · company payments: not fully checked</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>

@@ -392,6 +392,11 @@ function readerEvidence(e: GuidelineEntry) {
     const evidence = group.length <= 3 ? " " + group.map(({ tie }) => `${tie.payer}: ${end(tie.purpose)}`).join(" ") : "";
     known.push(line(`${label}${when} — ${roles(group)}.${breakdown}${evidence}`, group.flatMap(r => r.tie.refs)));
   }
+  // An explicit counting note on a non-payment, other link records a known
+  // disclosure whose relevance/classification has not been established.
+  for (const { tie } of rows.filter(r => r.tie.kind === "other" && r.tie.inField === "unknown" && !otherFunding(r.tie) && r.tie.countingNote)) {
+    known.push(line("Other reported link; relevance to this advice not established — " + end(tie.purpose) + " " + end(tie.countingNote!.text), [...tie.refs, ...tie.countingNote!.refs]));
+  }
   if (!rows.some(r => r.tie.inField === "yes"))
     known.unshift(line("No reported member link was established as relating to this advice in the records checked. This does not establish that there were no such links.", e.coverage.wider.refs));
   if (groups.size) known.push(line("The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group."));

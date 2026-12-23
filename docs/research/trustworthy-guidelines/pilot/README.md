@@ -210,6 +210,8 @@ Reporting years for this recommendation: Members were asked for forms when they 
 
 - Other reported links related to this advice — one panel member. Research Council of Norway and other funders identified by NordICC: Principal investigator of the NordICC screening trial. It supplied baseline effects for the model used in this recommendation; it did not randomise CADe versus no CADe.
 
+- Other reported link; relevance to this advice not established — The member reports involvement in setting up a university spinoff concerning AI in endoscopy. The disclosure does not specify an ownership stake, payment or link to the particular computer-assisted detection products or studies used for this advice. The disclosed involvement is recorded, but its link to this recommendation and its treatment in the step remain unresolved.
+
 - The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group.
 
 **What could not be checked**
@@ -220,7 +222,7 @@ Reporting years for this recommendation: Members were asked for forms when they 
 
 - The records do not identify the funder or who led the panel. The possible-step sentence tests only recorded funders with unknown direct benefit and identified members with unresolved direct links; it cannot test a funder or leader who has not been identified. This does not rule out a more concerning step.
 
-- The records list personal payments, other reported funding or payment records, and other reported links for 2 panel members but do not establish whether they relate to this advice.
+- The records list other reported links, personal payments, and other reported funding or payment records for 3 panel members but do not establish whether they relate to this advice.
 
 - The records do not establish whether related payments or workplace support fell within the reporting years for 2 panel members. These records have not established a direct link within the reporting years.
 

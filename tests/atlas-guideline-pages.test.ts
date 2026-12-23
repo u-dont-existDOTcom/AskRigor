@@ -1134,3 +1134,21 @@ it("explains the omitted unidentified ESGE funder or leader without changing the
     expect(page).toContain("it cannot test a funder or leader who has not been identified. This does not rule out a more concerning step.");
   }
 });
+
+it("records the disclosed ESGE spinoff without treating it as a qualifying link or payment", () => {
+  const e = readGuidelines().find(e => e.slug === "esge-2025-colonoscopy-polyp-detection")!;
+  const member = e.people.find(p => p.name === "Raf Bisschops")!;
+  const tie = member.ties.find(t => t.payer.includes("spinoff"))!;
+  expect(tie).toMatchObject({kind: "other", inField: "unknown", refs: ["bisschops"]});
+  const before = structuredClone(e);
+  const m = before.people.find(p => p.name === member.name)!;
+  m.ties = m.ties.filter(t => !t.payer.includes("spinoff"));
+  for (const scenario of ["record", "threeYears", "employer", "wider"] as const)
+    expect(derive(e, day, scenario)).toEqual(derive(before, day, scenario));
+  for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
+    const top = page.slice(page.indexOf("Links the records show"), page.indexOf("What could not be checked"));
+    expect(top).toContain("involvement in setting up a university spinoff");
+    expect(top).toContain("relevance to this advice not established");
+    expect(top).toContain("its treatment in the step remain unresolved");
+  }
+});
