@@ -11,7 +11,7 @@ import {
   issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest, type ResearchReceiptClaims,
 } from "../apps/research-mcp/src/research-receipts.js";
 
-// Only the live revision lookup is a stand-in. The gate and connector both verify real signatures.
+// No slot is needed by the final check; even a missing in-memory slot keeps valid signed proof.
 vi.mock("../apps/research-mcp/src/source-continuation.js", async (original) => ({
   ...await original<typeof import("../apps/research-mcp/src/source-continuation.js")>(),
   isCurrentSourceRevision: (handle: string, version: string) =>
@@ -91,7 +91,7 @@ describe("the source comparison and the current research plan", () => {
     expect(check([...receipts, finished], changed, carry).full_research_next).toBeUndefined();
   });
 
-  it("uses only fresh authorization at its real issue order and rejects missing, crossed and obsolete proof", () => {
+  it("uses only fresh authorization at its real issue order and rejects missing and crossed proof, not an expired memory slot", () => {
     const original = registration({ fr: "1", plan: ["method_audit.1"] });
     const revised = continuation(current);
     const request = (before: string, after: string, order = 400) =>
@@ -100,19 +100,48 @@ describe("the source comparison and the current research plan", () => {
     expect(request(original, continuation({ ...current, fr: undefined })).full_research_next).toBeUndefined();
     for (const [before, after] of [
       [registration({ sfr: "second" }), revised], [registration({ acct: "foreign" }), revised],
-      [original, continuation({ ...current, acct: "foreign" })], [original, continuation({ ...current, sfv: "old" })],
+      [original, continuation({ ...current, acct: "foreign" })],
       [original, continuation({ ...current, sfr: "evicted" })], [original, continuation({ ...current, t: 99 })],
-      [original, continuation({ ...current, sf: "ambiguous_term" })], [original, continuation({ fr: "1" })],
-      [original, revised.replace("sfc=1", "sfc=0")],
+      [original, continuation({ ...current, sf: "ambiguous_term" })],
     ] as const) {
       const rejected = request(before, after);
       expect(rejected.full_research_next).toBeUndefined();
       expect(rejected.notes?.join(" ")).not.toContain("Task 1");
       expect(rejected.limits.join(" ")).toContain("current source plan could not be verified");
     }
+    const evicted = request(original, continuation({ ...current, sfv: "old" }));
+    expect(evicted.full_research_next?.work).toEqual(work);
+    expect(evicted.limits.join(" ")).not.toContain("current source plan could not be verified");
     const sameTarget = check([original, read, continuation(), page(400)], target, { ...comparison, ...pending });
     expect(sameTarget.full_research_next).toBeUndefined();
     expect(sameTarget.notes?.join(" ")).not.toContain("Task 1 (method_audit)");
+  });
+
+  it("uses a first registration normally when reading could not be completed", () => {
+    const first = registration({ fr: "1", plan: ["full_text.1"] });
+    const result = check([first, read, page(400)], target, { ...comparison, ...pending });
+    expect(result.notes?.join(" ")).toContain("Task 1 (full_text)");
+    const ordinary = check([registration({ fr: "1", plan: ["full_text.1"], sfr: undefined, sfv: undefined }),
+      read, page(400)], target, { ...comparison, ...pending });
+    expect(result.full_research_next).toEqual(ordinary.full_research_next);
+    expect(result.limits.join(" ")).not.toContain("current source plan could not be verified");
+  });
+
+  it("ignores earlier source receipts on a later ordinary target", () => {
+    const ordinary = registration({ target: researchTargetDigest(changed), sf: undefined, sfr: undefined, sfv: undefined,
+      t: 400, plan: ["full_text.1"] });
+    const result = check([registration(), continuation(), ordinary], changed, comparison);
+    expect(result.notes?.join(" ")).toContain("Task 1 (full_text)");
+    expect(result.limits.join(" ")).not.toContain("current source plan could not be verified");
+  });
+
+  it("uses the latest supplied signed continuation for one handle", () => {
+    const old = continuation({ sfv: "old", fr: "1", t: 300, plan: ["method_audit.1"] });
+    const latest = continuation({ sfv: "new", t: 400, plan: ["full_text.1"] });
+    const result = check([latest, old, registration()], target, comparison);
+    expect(result.notes?.join(" ")).toContain("Task 1 (full_text)");
+    expect(result.notes?.join(" ")).not.toContain("Task 1 (method_audit)");
+    expect(result.limits.join(" ")).not.toContain("current source plan could not be verified");
   });
 
   it("keeps signed legacy work and distinguishes a clarified term from a supplied source", () => {
@@ -173,14 +202,20 @@ it("isolates two source lanes for the same words and target and never reviews an
   expect(review).toHaveBeenCalledTimes(1);
   await call(expiredOrdinary, second, research);
   expect(review).toHaveBeenCalledTimes(2);
-  for (const receipts of [[first], [first, research], [research], [first, continuation({ acct, sfl: undefined })],
-    [expiredSource], [expiredSource, light], [expiredOrdinary, first],
-    [first, continuation({ acct, sfv: "old" })], [first, second, light, research], [registration(), continuation()],
-    [first, continuation({ acct, target: researchTargetDigest(changed) })]]) {
+  for (const receipts of [[first, research], [research], [first, continuation({ acct, sfl: undefined })],
+    [expiredSource, light], [first, second, light, research], [registration(), continuation()]]) {
     const skipped = await call(...receipts);
     expect(JSON.stringify(skipped.structuredContent?.notes)).toContain("skipped its draft review");
     expect(JSON.stringify(skipped.content)).toContain("skipped its draft review");
   }
   expect(review).toHaveBeenCalledTimes(2);
   expect(lane).not.toHaveBeenCalled();
+  await call(first, continuation({ acct, sfv: "old" }));
+  expect(review).toHaveBeenCalledTimes(3);
+  for (const receipts of [[first], [expiredSource], [expiredOrdinary, first],
+    [first, continuation({ acct, target: researchTargetDigest(changed) })]]) {
+    const ordinary = await call(...receipts);
+    expect(JSON.stringify(ordinary.structuredContent?.notes ?? [])).not.toContain("skipped its draft review");
+  }
+  expect(lane).toHaveBeenCalledTimes(4);
 });

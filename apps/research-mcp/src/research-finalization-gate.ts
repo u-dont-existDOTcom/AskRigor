@@ -25,7 +25,6 @@ import { COMPLETE_CHECKS_TIP, repeatPassNote, SOURCE_LINE_SHAPE_NOTE } from "./f
 import { FULL_RESEARCH_CONTINUE, FULL_RESEARCH_RESTORE, MAX_FULL_RESEARCH_ACTIONS, fullResearchNextSchema,
   type FullResearchWork } from "./full-research.js";
 import { findingWork, openWorkList, unconfirmedTasks } from "./open-work.js";
-import { isCurrentSourceRevision } from "./source-continuation.js";
 import { RESEARCH_LANES, type ResearchLane } from "./research-steering.js";
 import { communityReadingNotes } from "./community-reading.js";
 import { HRP_CORE_CLAIM, HRP_CORE_NOT_SHOWN } from "./hrp-core.js";
@@ -7201,42 +7200,49 @@ function hasSourceRevision(claims: VerifiedReceipt["claims"]): boolean {
 }
 
 /**
- * Undefined keeps ordinary and legacy registrations on their original path. Null means source work with no
- * unique current proof. The original's question and revision may differ after reading, but its account, handle
- * and prerequisite must be the continuation's. A signed old revision alone never reopens a plan.
+ * Undefined keeps first registrations and other targets on their ordinary path. Null means a continuation
+ * for this target was claimed but lacks a matching signed original. The memory slot limits planner calls;
+ * the final check uses durable signed proof, not the availability of that slot.
  */
 function sourceContinuation(verified: readonly VerifiedReceipt[], account: string, target: string):
   VerifiedReceipt | null | undefined {
   const source = verified.filter(({ kind, claims }) => kind === "plain_answer" && hasSourceRevision(claims));
-  if (source.length === 0) return undefined;
+  const claimed = source.filter(({ claims }) => claims.sfc === "1" && claims.target === target);
+  if (claimed.length === 0) return undefined;
   const own = source.filter(({ claims }) => claims.acct === account && text(claims.sfr) !== "" &&
     text(claims.sfv) !== "" && (claims.sf === "supplied" || claims.sf === "ambiguous_term"));
-  const current = own.filter(({ claims }) => claims.sfc === "1" && claims.target === target &&
-    isCurrentSourceRevision(text(claims.sfr), text(claims.sfv)));
-  const revision = current[0];
-  if (current.length !== 1 || revision === undefined) return null;
+  const revisions = claimed.filter((receipt) => own.includes(receipt));
+  if (revisions.length !== claimed.length || new Set(revisions.map(({ claims }) => claims.sfr)).size !== 1) return null;
+  // Re-registration may have produced several signed revisions for the same question. Use the latest
+  // supplied signed issue order. An omitted later receipt cannot be inferred from an old signed one.
+  const ordered = revisions.sort((a, b) => receiptOrder(b) - receiptOrder(a));
+  const revision = ordered[0]!;
+  if (ordered.some((r, index) => index > 0 && receiptOrder(r) === receiptOrder(revision) &&
+      r.claims.sfv !== revision.claims.sfv)) return null;
   return own.some((parent) => parent.claims.sfc === undefined && parent.claims.sfr === revision.claims.sfr &&
     parent.claims.sf === revision.claims.sf && receiptOrder(parent) < receiptOrder(revision)) ? revision : null;
 }
 
-/** Resolve before starting a review. A local or unverifiable source plan has no paid review or cache fallback. */
+/** Resolve before starting a review. A local or unverifiable continuation has no paid review or cache fallback. */
 export function sourceReviewLane(receipts: readonly string[], secret: string | undefined, account: string | undefined,
   target: string): ResearchLane | null | undefined {
+  if (secret === undefined || account === undefined) return undefined;
   const plain: VerifiedReceipt[] = [];
   for (const token of new Set(receipts)) {
     if (!token.trim().startsWith("rr1~plain_answer~")) continue;
-    if (secret === undefined || account === undefined) return null;
     const verified = verifyResearchReceipt(token, { secret });
-    if (!verified.ok && verified.reason === "expired") {
-      // Check the signature again solely to distinguish an expired ordinary registration from a source
-      // revision. Neither can supply a lane. A source revision still rules out the ordinary review path.
-      const stale = verifyResearchReceipt(token, { secret, maxAgeMs: Number.MAX_SAFE_INTEGER });
-      if (stale.ok && stale.kind === "plain_answer" && !hasSourceRevision(stale.claims)) continue;
+    if (!verified.ok) {
+      if (verified.reason === "expired") {
+        const stale = verifyResearchReceipt(token, { secret, maxAgeMs: Number.MAX_SAFE_INTEGER });
+        if (stale.ok && stale.kind === "plain_answer" && stale.claims.sfc === "1" &&
+          stale.claims.target === target) return null;
+      }
+      continue; // Unverified tokens cannot establish which question they belong to.
     }
-    if (!verified.ok || verified.kind !== "plain_answer") return null;
-    plain.push({ kind: verified.kind, claims: verified.claims, issuedAt: verified.issued_at, index: plain.length });
+    if (verified.kind === "plain_answer") plain.push({
+      kind: verified.kind, claims: verified.claims, issuedAt: verified.issued_at, index: plain.length
+    });
   }
-  if (account === undefined) return undefined;
   const source = sourceContinuation(plain, account, target);
   if (source === undefined) return undefined;
   return RESEARCH_LANES.find((lane) => lane === source?.claims.sfl) ?? null;

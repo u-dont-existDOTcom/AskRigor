@@ -3329,7 +3329,7 @@ function defineResearchOperations(
         : plannedLane(options, asked, researcher!.accountKey, checkedInput!, secret);
       let reviewLaneMissing = false;
       const reviewed = (found: ResearchLane | null | undefined) => {
-        // A deferred review may start after an edit or eviction. Recheck before sending the draft.
+        // Recheck the supplied signed lane before sending the draft; planner-slot eviction does not affect it.
         if (sourceLane !== undefined && (found == null || signedLane() !== found)) {
           reviewLaneMissing = true;
           return undefined;
