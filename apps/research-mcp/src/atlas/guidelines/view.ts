@@ -513,13 +513,22 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
   if (result.industry !== result.withoutIndustry) checkAssumptionLines.push(line("Without those links, the first check would answer " + checkOutcome(result.withoutIndustry) + (result.withoutIndustry === "Can\u0027t tell" ? ": the remaining records do not establish whether the whole panel was free of such payments or stakes during the reporting years." : result.withoutIndustry === "No" ? ": the remaining records establish no such payment or stake." : ": a qualifying payment or stake remains."), result.industryCounted.flatMap(t => t.refs)));
   const earlier = e.people.flatMap(p => p.ties.filter(t => isEarlierStance(t)).map(t => ({ p, t })));
   const earlierPeople = [...new Set(earlier.map(({p}) => p))];
+  const possibleRoles = e.people.flatMap(p => p.possibleEarlierRole ? [{ p, note: p.possibleEarlierRole }] : []);
+  const unresolvedPositions = e.people.flatMap(p => p.ties.filter(t => t.kind === "position").map(t => ({ p, t })));
+  const unresolvedPeople = [...new Set(unresolvedPositions.map(({ p }) => p))];
   const leaders = earlierPeople.filter(p => p.chair);
   const earlierGroup = decisionGroup(e, p => earlierPeople.includes(p));
   const decision = decisionGroup(e, () => true);
   const decisionAssumption = e.people.length ? (decision.listed === e.people.length ? "For the scale, every listed member is treated as someone who could have decided." : `For the scale, ${decision.listed} of the ${e.people.length} listed ${e.people.length === 1 ? "member" : "members"} could have decided; the others are recorded as not deciding.`) + (e.votingCount !== undefined ? ` The report gives ${decision.total} ${decision.total === 1 ? "voter" : "voters"}; the scale uses that number to work out whether a majority had links. It does not establish who voted.` : " It does not establish who voted.") + (decision.missing ? ` The records also leave ${decision.missing} unidentified ${decision.missing === 1 ? "member" : "members"} possible.` : "") : "";
   const earlierLines = [
     ...(leaders.length || (earlierGroup.total && earlierGroup.minimum > earlierGroup.total / 2) ? [line((leaders.length ? "Leader: " + leaders.map(p => p.name).join(", ") + ". " : "") + decisionGroupWords(earlierGroup) + " held earlier positions (" + [...new Set(earlier.map(({t}) => t.earlierStance!.kind))].join(", ") + ").", earlier.flatMap(({ t }) => t.refs))] : []),
-    line(earlierPeople.length + " member" + (earlierPeople.length === 1 ? "" : "s") + " with an established earlier position." + (!e.people.some(p => p.chair) ? " Leader not identified." : leaders.length ? " A leader held one." : " No leader with an established earlier position."), earlier.flatMap(({t}) => t.refs)),
+    line(earlierPeople.length + " member" + (earlierPeople.length === 1 ? "" : "s") + " with an established earlier position" +
+      (possibleRoles.length ? "; " + possibleRoles.length + " possible earlier guideline role" + (possibleRoles.length === 1 ? "" : "s") + " could not be confirmed" : "") +
+      (unresolvedPeople.length ? "; " + unresolvedPeople.length + " member" + (unresolvedPeople.length === 1 ? " has" : "s have") + " an earlier role or text on record but its direction on this exact advice was not established" : "") +
+      "." + (!e.people.some(p => p.chair) ? " Leader not identified." : leaders.length ? " A leader held one." : " No leader with an established earlier position."),
+      [...earlier.flatMap(({t}) => t.refs), ...possibleRoles.flatMap(({note}) => note.refs), ...unresolvedPositions.flatMap(({t}) => t.refs)]),
+    ...possibleRoles.map(({p, note}) => line(p.name + " — possible earlier guideline role, not confirmed. " + note.text, note.refs)),
+    ...unresolvedPositions.map(({p,t}) => line(p.name + " — prior role or text recorded, direction on this exact advice not established. " + t.purpose, t.refs)),
     ...earlier.map(({p,t}) => line(p.name + " — " + t.earlierStance!.kind + ", " + t.earlierStance!.direction + " recommendation. " + participation(e,p) + " " + t.purpose, t.refs)),
     ...(e.issuerEarlierDirection ? [line(e.issuer + " — earlier recommendation, " + e.issuerEarlierDirection + " direction. " + e.issuerPrior.reason, e.issuerPrior.refs)] : []),
     ...(e.earlierChecks?.checked.length ? e.earlierChecks.checked : [{text:"No earlier-position checks recorded.", refs:[]}]).map(n => line("Checked: " + n.text, n.refs)),

@@ -977,14 +977,7 @@
     }
   ],
   "earlierChecks": {
-    "checked": [
-      {
-        "text": "Prior role or text was recorded, but direction on the exact recommendation was not established: The disclosure lists a 2010 article about indications and risks of lumbar epidural steroid injections under previously published opinions. Its population alignment with this exact recommendation was not verified.",
-        "refs": [
-          "position"
-        ]
-      }
-    ],
+    "checked": [],
     "notChecked": [
       {
         "text": "A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done.",

@@ -506,7 +506,16 @@
             "chelmow-acog-authors"
           ]
         }
-      ]
+      ],
+      "possibleEarlierRole": {
+        "text": "PubMed lists David Chelmow alongside Catherine T Witkop and JoAnn V Pinkerton on the 2021 ACOG guideline. Its summary describes a writing team including two obstetrics and gynecology specialists, but the official record checked does not expressly identify him as a member of the writing team. USPSTF records its screening recommendation at age 65.",
+        "refs": [
+          "chelmow",
+          "chelmow-acog-2021",
+          "chelmow-acog-authors",
+          "acog-screening-2021"
+        ]
+      }
     },
     {
       "name": "Tumaini Rucker Coker",
@@ -922,15 +931,6 @@
         "refs": [
           "prior"
         ]
-      },
-      {
-        "text": "PubMed lists David Chelmow alongside Catherine T Witkop and JoAnn V Pinkerton on the 2021 ACOG guideline. Its summary describes a writing team including two obstetrics and gynecology specialists, but the official record checked does not expressly identify him as a member of the writing team. USPSTF records its screening recommendation at age 65.",
-        "refs": [
-          "chelmow",
-          "chelmow-acog-2021",
-          "chelmow-acog-authors",
-          "acog-screening-2021"
-        ]
       }
     ],
     "notChecked": [
@@ -939,13 +939,6 @@
         "refs": [
           "prior",
           "disclosures"
-        ]
-      },
-      {
-        "text": "His specific participation on another guideline writing team was not established; the disclosed chair offices are recorded separately.",
-        "refs": [
-          "chelmow",
-          "chelmow-acog-authors"
         ]
       }
     ]

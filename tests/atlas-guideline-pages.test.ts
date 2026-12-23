@@ -1613,3 +1613,26 @@ it("counts declaration entries separately from register transactions on every me
     }
   }
 });
+
+it("states unresolved earlier roles and directions beside the established count on all entries", () => {
+  for (const e of readGuidelines()) {
+    const v = guidelineView(e, day);
+    const summary = v.earlierLines.find(l => l.text.includes("with an established earlier position"))!;
+    const possible = e.people.filter(p => p.possibleEarlierRole);
+    const unresolved = e.people.filter(p => p.ties.some(t => t.kind === "position"));
+    expect(summary.text.includes("possible earlier guideline role"), e.slug).toBe(possible.length > 0);
+    expect(summary.text.includes("earlier role or text on record"), e.slug).toBe(unresolved.length > 0);
+    if (possible.length) {
+      expect(summary.text).toContain(possible.length + " possible earlier guideline role");
+      for (const p of possible) {
+        expect(summary.refs).toEqual(expect.arrayContaining(p.possibleEarlierRole!.refs));
+        expect(v.earlierLines.some(l => l.text.includes(p.possibleEarlierRole!.text))).toBe(true);
+      }
+    }
+    if (unresolved.length) expect(summary.text).toContain(unresolved.length + " member");
+    if (e.slug.startsWith("uspstf-osteoporosis")) {
+      expect(summary.text).toContain("0 members with an established earlier position; 1 possible earlier guideline role could not be confirmed.");
+      for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) expect(page).toContain(escapeHtml(summary.text));
+    }
+  }
+});

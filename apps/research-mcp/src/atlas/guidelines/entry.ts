@@ -76,6 +76,8 @@ const member = z.object({
   declarationRead: z.enum(["yes", "no", "none published"]), recusal: text, refs: cited, ties: z.array(interest),
   // A published declaration summary is distinct from reading the individual form or checking payment records.
   declarationStatement: z.object({ text, refs: cited }).optional(),
+  // A possible earlier guideline role is not an established earlier stance or a step-setting link.
+  possibleEarlierRole: z.object({ text, refs: cited }).optional(),
   // A register line about this member that is not a link the steps count, shown on the member's own entry.
   notes: z.array(note).optional(),
   // An outside record can be attributed only with cited evidence beyond a matching name.
@@ -146,6 +148,7 @@ export const guidelineSchema = z.object({
   for (const p of entry.people) {
     verify(p.refs, true, true);
     if (p.declarationStatement) verify(p.declarationStatement.refs, true, true);
+    if (p.possibleEarlierRole) verify(p.possibleEarlierRole.refs, true, true);
     for (const n of p.notes ?? []) verify(n.refs, true, true);
     if (p.decided === "yes" && p.leftDecision === "yes") problem("Contradictory decision for " + p.name);
     const matched = new Set<string>();
