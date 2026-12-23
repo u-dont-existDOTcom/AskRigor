@@ -11,7 +11,7 @@ import { escapeHtml } from "../apps/research-mcp/src/atlas/pages.js";
 import { createAtlasPagesHandler, type CreateAtlasPagesHandlerOptions } from "../apps/research-mcp/src/atlas/pages-http.js";
 import { lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { runGuidelineReportsAdmin } from "../apps/research-mcp/src/atlas/person-claims-admin.js";
-import { readerSummary, readerRecommendation, readerReadGroups, readerChecked, readerFacts, readerGaps, readerMeaning, readerMoves, futureLevels, openStepSentence, readerChecks, readerLinkReasons } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
+import { readerSummary, readerRecommendation, readerReadGroups, readerChecked, readerFacts, readerTally, readerGaps, readerMeaning, readerMoves, futureLevels, openStepSentence, readerChecks, readerLinkReasons } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
 import { previewDir, renderMarkdown, renderPreviews } from "../scripts/render-guideline-entries.mts";
 
 import { atStep, day, fixture, guidelineRequest, payment, paymentsFixture, type PageRequest } from "./fixtures/atlas-guideline.js";
@@ -1848,5 +1848,16 @@ it("does not introduce a without-assumptions sentence when the assigned result i
   for(const e of readGuidelines()){
     const v=guidelineView(e,e.checked), m=readerMeaning(e,v);
     expect(m.assumptions.some(l=>/Without those links/u.test(l.text))).toBe(v.listAssumptionLines.some(l=>/Without those links/u.test(l.text)));
+  }
+});
+
+it("partitions the roster into disjoint member rows and displays each link only in its own block",()=>{
+  for(const e of readGuidelines()){
+    const tally=readerTally(e), rows=readerFacts(e).filter(f=>f.rows.length);
+    expect(new Set([...tally.declared,...tally.outside,...tally.none]).size).toBe(e.people.length);
+    expect(tally.declared.length+tally.outside.length+tally.none.length).toBe(e.people.length);
+    expect(rows.every(r=>r.rows.length===1&&r.fields!.length>=4)).toBe(true);
+    for(const p of e.people) for(const t of p.ties.filter(t=>t.kind!=="earlier stance"))
+      expect(rows.filter(r=>r.rows[0]!.p===p&&r.rows[0]!.t===t)).toHaveLength(1);
   }
 });

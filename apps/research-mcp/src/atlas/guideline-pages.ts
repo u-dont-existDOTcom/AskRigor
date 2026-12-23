@@ -3,7 +3,7 @@ import { html, page } from "./pages.js";
 import { disputeForm } from "./person-dispute-pages.js";
 import { PERSON_DISPUTE_LINK } from "./person-claims.js";
 import type { GuidelineEntry } from "./guidelines/entry.js";
-import { readerTitle, readerSummary, readerRecommendation, readerChecked, readerFacts, readerGaps, readerMeaning, readerScaleIntro, readerDefinitions, readerChecks, readerLinkReasons, READER_CHECKS_INTRO } from "./guidelines/reader-first.js";
+import { readerTitle, readerSummary, readerRecommendation, readerChecked, readerFacts, readerTally, readerGaps, readerMeaning, readerScaleIntro, readerDefinitions, readerChecks, readerLinkReasons, READER_CHECKS_INTRO } from "./guidelines/reader-first.js";
 import { MARK, MARK_NOTE, MISSING_WORDING } from "./guidelines/derive.js";
 import { aboutCopy, CHECK_RESULT_NOTE, LINK_NOTE, listAboutCopy, listTwelveCopy, REPORTING_YEARS, timingRuleCopy, ownershipRuleCopy, SCALE, SCALE_INTRO, SCALE_TITLE, UNKNOWN, methodNote } from "./guidelines/reader-copy.js";
 import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, datesInWords, EMPTY_SECTION, guidelineView, memberView, markExplanation, OVERDUE, PAGE_LIST, pathOf, sourceAccess, sourceDepth, sourceLead, votingRuleApplies, TOTALS_NOTE, type Line } from "./guidelines/view.js";
@@ -136,6 +136,14 @@ ${e.translation && html`<p>Translation by ${e.translation.by}: ${e.translation.t
 <li><strong>${c.outcome}</strong> — <em>${c.statement}</em> ${c.text}${guidelineSources(e, c.refs)}${i === 0 && v.checkAssumptionLines.length ? html`<p><strong>Assumptions for the first check</strong></p><ul>${v.checkAssumptionLines.map(l => item(e,l))}</ul>` : ""}</li>`)}</ol>` },
   ];
 }
+function visibleFacts(e: GuidelineEntry) {
+  const facts=readerFacts(e);
+  const tally=readerTally(e);
+  return html`<ul>${tally.lines.map(l=>item(e,l))}</ul>
+${e.people.filter(p=>facts.some(f=>f.rows.some(r=>r.p===p))).map((p,i)=>html`<section class="guideline-member-facts"><h3>Member with a recorded link ${i+1}</h3>
+${facts.filter(f=>f.rows.some(r=>r.p===p)).map(f=>html`<p><strong>${f.text}</strong>${guidelineSources(e,f.refs)}</p><ul>${f.fields?.map(l=>item(e,l))}${f.quotations?.map(l=>html`<li>Quoted record: <q>${l.text}</q>${guidelineSources(e,l.refs)}</li>`)}</ul>`)}</section>`)}
+<ul>${facts.filter(f=>!f.rows.length).map(l=>item(e,l))}</ul>`;
+}
 export function readerFirstSections(e: GuidelineEntry, v: View) {
   const meaning = readerMeaning(e,v);
   const checked = readerChecks(v);
@@ -143,7 +151,7 @@ export function readerFirstSections(e: GuidelineEntry, v: View) {
     { title: "In short", body: html`${readerSummary(e,v).map(l=>html`<p>${l.text}${guidelineSources(e,l.refs)}</p>`)}` },
     { title: "What the guideline says", body: html`${readerRecommendation(e,v).map(l=>html`<p>${l.text}${guidelineSources(e,l.refs)}</p>`)}` },
     { title: "What AskRigor checked", body: html`<ul>${readerChecked(e).map(l=>item(e,l))}</ul>` },
-    { title: "What the records show", body: html`<ul>${readerFacts(e).map(l=>item(e,l))}</ul>` },
+    { title: "What the records show", body: visibleFacts(e) },
     { title: "What could not be checked", body: html`${readerGaps(e).map(g=>html`<h3>${g.heading}</h3><ul>${g.lines.map(l=>item(e,l))}</ul>`)}` },
     { title: "What this means", body: html`<p>${readerScaleIntro}</p>${scale(v.step||undefined)}${readerDefinitions.map(t=>html`<p>${t}</p>`)}<p>${v.reportingPeriod.text}</p>${guidelineSources(e,v.reportingPeriod.refs)}${v.decisionAssumption?html`<p>${v.decisionAssumption}</p>`:""}${twoResults(v)}<p><strong>${meaning.status}</strong></p><ul>${item(e,meaning.why)}${readerLinkReasons(e).map(l=>item(e,l))}${meaning.moves.map(l=>item(e,l))}${meaning.assumptions.map(l=>item(e,l))}</ul><p>${LINK_NOTE}</p>${mark(v)}` },
     { title: "The 12 checks", body: html`<p>${READER_CHECKS_INTRO}</p>${checked.map(g=>html`<h3>${g.label} (${g.checks.length})</h3>${g.outcome==="True"?html`<p>${g.checks.map(c=>c.statement).join(" · ")}</p>`:html`<ul>${g.checks.map(c=>html`${item(e,{text:c.statement+" — "+c.text,refs:c.refs})}${c===v.checks[0]&&v.checkAssumptionLines.length?html`<p>Assumptions for the first check</p><ul>${v.checkAssumptionLines.map(l=>item(e,l))}</ul>`:""}`)}</ul>`}`)}` },
