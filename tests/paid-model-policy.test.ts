@@ -155,3 +155,19 @@ it("a hold exceeding a lane's whole cap reports its own health, logs once per sn
   loader.noteHold("planner", snap, false);
   expect(loader.health()).toBe("ready");
 });
+
+it("deletion or an empty chain is not a stop switch; an off restart admits no snapshot", () => {
+  let file: string | undefined = JSON.stringify(fixtureList());
+  const env = { ASKRIGOR_PAID_MODEL_LIST: "on", ASKRIGOR_PAID_MODEL_LIST_FILE: "/fixture/list" };
+  const read = () => { if (file === undefined) throw Error("fixture missing"); return file; };
+  const clock = () => Date.parse("2026-12-23T22:00:00Z");
+  const loader = createModelListLoader(env, read, () => {}, clock);
+  const fresh = loader.read();
+  file = JSON.stringify({ ...fixtureList(), chain: [] });
+  expect(loader.read()).toEqual(fresh);
+  file = undefined;
+  expect(loader.read()).toEqual(fresh);
+  const restarted = createModelListLoader({ ...env, ASKRIGOR_PAID_MODEL_LIST: "off" }, read, () => {}, clock);
+  expect(restarted.read()).toBeUndefined();
+  expect(restarted.health()).toBe("off");
+});
