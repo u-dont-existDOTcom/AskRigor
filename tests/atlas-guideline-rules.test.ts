@@ -536,3 +536,13 @@ it("requires a recorded provenance for every link", () => {
   const { provenance: _, ...missing } = payment;
   expect(guidelineSchema.safeParse({ ...e, people: [{ ...e.people[0], ties: [missing] }, ...e.people.slice(1)] }).success).toBe(false);
 });
+
+it("bounds possible links when the published voter count exceeds the listed decision members", () => {
+  const e = fixture();
+  e.people[0]!.ties.push(payment);
+  e.votingCount = 5;
+  expect(decisionGroup(e, p => p.ties.length > 0, true)).toMatchObject({
+    listed: 2, matching: 1, missing: 3, total: 5, minimum: 1, maximum: 4,
+  });
+  expect(decisionGroup(e, p => p.ties.length > 0, false).maximum).toBe(1);
+});

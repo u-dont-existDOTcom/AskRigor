@@ -130,7 +130,8 @@ export const participated = (p: Member) => countedInDecision(p) || (p.leftDecisi
 export function decisionGroup(e: GuidelineEntry, matches: (p: Member) => boolean, includeMissing = false) {
   const listed = e.people.filter(countedInDecision);
   const matching = listed.filter(matches).length;
-  const missing = (e.recordGaps ?? []).reduce((n, g) => Math.max(n, g.unidentifiedMembers ?? 0), 0);
+  const recordedMissing = (e.recordGaps ?? []).reduce((n, g) => Math.max(n, g.unidentifiedMembers ?? 0), 0);
+  const missing = Math.max(recordedMissing, (e.votingCount ?? 0) - listed.length);
   const total = e.votingCount ?? listed.length + missing;
   const minimum = e.votingCount === undefined ? matching : Math.min(matching, Math.max(0, total - (listed.length - matching + missing)));
   const maximum = Math.min(total, matching + (includeMissing ? missing : 0));
