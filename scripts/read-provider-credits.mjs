@@ -1,4 +1,5 @@
-import { pathToFileURL } from "node:url";
+import { realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 const providers = Object.freeze({
   openalex: {
@@ -136,6 +137,16 @@ export async function main(args) {
   return args[2] === "--read" && result.status !== "observed" ? 1 : 0;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+function invokedAsMain() {
+  try {
+    return Boolean(process.argv[1]) &&
+      realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1]);
+  } catch {
+    // An importer may have no corresponding on-disk argv[1].
+    return false;
+  }
+}
+
+if (invokedAsMain()) {
   process.exitCode = await main(process.argv.slice(2));
 }

@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { execFileSync, spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, symlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { main, readProviderCredits } from "../scripts/read-provider-credits.mjs";
 
 const token = "synthetic-provider-secret-DO-NOT-PRINT";
@@ -179,4 +182,35 @@ describe("credential-local provider read", () => {
     expect(invalid.status).toBe(2);
     expect(invalid.stdout + invalid.stderr).not.toContain(token);
   });
+  it("executes through a symlinked file and a symlinked folder without ever sending a request", () => {
+    const temporary = mkdtempSync(join(tmpdir(), "credit-reader-link-"));
+    try {
+      const linkedFile = join(temporary, "reader.mjs");
+      const linkedFolder = join(temporary, "scripts");
+      symlinkSync(resolve("scripts/read-provider-credits.mjs"), linkedFile, "file");
+      symlinkSync(resolve("scripts"), linkedFolder, "dir");
+      for (const script of [linkedFile, join(linkedFolder, "read-provider-credits.mjs")]) {
+        for (const args of [["--provider", "openalex"], ["--provider", "openalex", "--read"], ["--nonsense"]]) {
+          const run = spawnSync(process.execPath, [script, ...args], { env: {}, encoding: "utf8", timeout: 4_000 });
+          if (args[0] === "--nonsense") {
+            expect(run.status).toBe(2);
+            expect(run.stdout).toBe("");
+            expect(run.stderr).toContain("Usage:");
+          } else {
+            const read = args.length === 3;
+            expect(run.status).toBe(read ? 1 : 0);
+            expect(run.stderr).toBe("");
+            const lines = run.stdout.trim().split("\n");
+            expect(lines).toHaveLength(1);
+            expect(JSON.parse(lines[0]!)).toMatchObject({
+              status: "unknown", reason: read ? "credential_unavailable" : "read_not_requested", values: null
+            });
+          }
+        }
+      }
+    } finally {
+      rmSync(temporary, { recursive: true, force: true });
+    }
+  });
+
 });
