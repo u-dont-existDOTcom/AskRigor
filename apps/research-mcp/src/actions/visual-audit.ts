@@ -255,11 +255,18 @@ export async function checkVisualAudit(handle:string, doc:Document, input:Invent
     }
   }
   const {vis,vlim} = compactLimits(limits);
+  const guidance:string[] = [];
+  if (limits.has("excluded")) guidance.push("Disclose the exclusions and the reader's reasons for them.");
+  if (affected.length) guidance.push("Place each restriction beside its claim.");
+  if (limits.has("discrepant")) guidance.push("Withhold contradicted conclusions.");
+  if (limits.has("inaccessible") || limits.has("unclear")) guidance.push("Withhold visually unsupported conclusions.");
+  if (limits.has("aggregates only")) guidance.push("Never infer responders from aggregates.");
+  if (affected.length) guidance.push("Affected claims as supplied by the reader — "+affected.join(" / ").slice(0,1400));
   return {summary:{vis:vis || (inspected ? "consistent" : states.length ? "excluded" : "none"),
     vref:hash(JSON.stringify([handle,doc.source.content_sha256,input])),
     vlim,
     note:"Visual audit (server acquisition, reader-reported interpretations). "+(states.join(", ") || "No figures reported.")+
-      " Printed-number checks never verify graphs. "+(limits.size ? "Place each restriction beside its claim. Withhold contradicted or visually unsupported conclusions. Never infer responders from aggregates. Affected claims as supplied by the reader — "+affected.join(" / ").slice(0,1400) : "")}};
+      " Printed-number checks never verify graphs."+(guidance.length ? " "+guidance.join(" ") : "")}};
 }
 
 // Called only on verified study receipts linked to one key source. A later

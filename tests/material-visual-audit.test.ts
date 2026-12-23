@@ -84,6 +84,9 @@ describe("visual read depth",()=>{
     expect(height(345)).toBeGreaterThan(height(145)+90);
     const result = await run({...figure,receipt,panels:[{...panel,observation}]});
     if (!("summary" in result)) throw Error("Missing visual findings");
+    expect(result.summary.note).toContain("Withhold contradicted conclusions.");
+    expect(result.summary.note).toContain("Never infer responders from aggregates.");
+    expect(result.summary.note).toContain("Affected claims as supplied by the reader — 1/A");
     const {vis,vref,vlim} = result.summary;
     const secret = "visual-study-secret-123456789012345678901";
     const token = issueResearchReceipt("study_audit",{id:doc.source.doi,fig:"consistent",vis,vref,vlim},{secret});
@@ -110,6 +113,10 @@ describe("visual read depth",()=>{
     if (!("summary" in result)) throw Error("Missing visual summary");
     expect(visualDepth([{kind:"study_audit",claims:result.summary}]).restrictions.join(" "))
       .toContain("excluded Figure 1 (whole figure) without inspecting");
+    expect(result.summary.note).toContain("Disclose the exclusions");
+    expect(result.summary.note).not.toContain("Affected claims as supplied by the reader");
+    expect(result.summary.note).not.toContain("Withhold contradicted");
+    expect(result.summary.note).not.toContain("Never infer responders");
     expect(fetcher).not.toHaveBeenCalled();
   });
   it("rejects aggregate responder fields and legacy numeric-only receipts",()=>{
