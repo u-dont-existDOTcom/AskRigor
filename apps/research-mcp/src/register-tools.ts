@@ -3701,7 +3701,7 @@ function defineResearchOperations(
           // the card's findings are what its receipt's held places refer to.
           commentsRead,
           discussionThreadsRead,
-          cardFindings: checkedInput.findings_card?.findings.length ?? 0,
+          ...(checkedInput.findings_card === undefined ? {} : { cardFindings: checkedInput.findings_card.findings.length }),
           ...(privacyReading === undefined ? {} : { privacyReading }),
           // AskRigor#477 stage 2: where the research ran, and the public copy, only while public dossiers are on.
           ...(options.mcpSurface === undefined ? {} : { surface: options.mcpSurface }),

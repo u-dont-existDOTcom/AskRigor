@@ -331,22 +331,23 @@ describe("a research dossier's record and its checks", () => {
     expect(noCard?.note).toBeUndefined();
   });
 
-  it("refuses a declared card place outside the actual card even without a YouTube hold", async () => {
+  it("saves an otherwise valid dossier with an unresolvable declared card place, with or without a card", async () => {
     const dossier = complexDossier();
     dossier.findings[0].card_finding = 2;
-    const store = new InMemoryResearchDossierStore();
-    const refused = await saveResearchDossier(store, request({ cardFindings: 1, dossier: { given: true, value: dossier } }));
-    expect(refused?.disposition).toMatchObject({ status: "insufficient", problems: [
-      { path: "findings[0].card_finding", rule: "unknown_reference" },
-    ] });
-    expect(store.snapshot()).toEqual([]);
-    // The actual call tells the dossier there were zero card places if no card came.
-    const noCard = await saveResearchDossier(store, request({ cardId: undefined, cardFindings: 0,
-      dossier: { given: true, value: dossier } }));
-    expect(noCard?.disposition).toMatchObject({ status: "insufficient", problems: [
-      { path: "findings[0].card_finding", rule: "unknown_reference" },
-    ] });
-    expect(store.snapshot()).toEqual([]);
+    for (const options of [
+      { cardFindings: 1 },
+      { cardId: undefined, cardFindings: 0 },
+      { cardId: undefined, cardFindings: undefined },
+    ]) {
+      const store = new InMemoryResearchDossierStore();
+      const saved = await saveResearchDossier(store, request({ ...options, dossier: { given: true, value: dossier } }));
+      expect(saved?.disposition).toMatchObject({ status: "saved" });
+      expect(saved?.note).toContain("Card place did not resolve");
+      expect(saved?.note).toContain("findings[0].card_finding");
+      expect(saved?.note).not.toContain(dossier.findings[0].claim);
+      const read = await store.readVersion(ACCOUNT, store.snapshot()[0]!.versionId);
+      expect(read?.payload?.findings).toHaveLength(dossier.findings.length);
+    }
   });
 
   it("refuses on value, scope, consent and an unpassed check, storing nothing", async () => {
@@ -795,6 +796,32 @@ describe("finalize_research saves the dossier of a free contributor's research",
       people_reports: { status: "not_researched", reason: "No real-world outcome." },
     },
   };
+
+  it("saves the dossier when finalize_research drops a malformed card with a declared place", async () => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const store = new InMemoryResearchDossierStore();
+    const access = await accessService();
+    const finalize = finalizeTool({ researchContributorAccessService: access, findingsLibrary: true,
+      researchDossiers: store,
+      findingsKeep: async () => ({ status: "not_kept", reason: "not_available" }),
+      findingsSave: async () => { throw new Error("The dropped card must not be saved"); },
+    });
+    const dossier = { ...DOSSIER, findings: [{ ...DOSSIER.findings[0], card_finding: 1 }] };
+    const base = call({ research_dossier: dossier });
+    const result = await finalize({ ...base, findings_card: { ...base.findings_card, findings: [{}] } });
+    const structured = result.structuredContent as Record<string, any>;
+    expect(structured.status).toBe("ready_with_limits");
+    expect(structured.findings_card).toMatchObject({ status: "rejected",
+      problems: expect.arrayContaining([expect.stringContaining("malformed findings card was dropped")]) });
+    expect(structured.research_dossier).toMatchObject({ status: "saved", visibility: "private_review" });
+    expect(structured.notes).toEqual(expect.arrayContaining([
+      expect.stringContaining("Card place did not resolve: findings[0].card_finding"),
+    ]));
+    expect(store.snapshot()).toHaveLength(1);
+    const read = await store.readVersion(access.accountKeyForSubject("auth0|free"), store.snapshot()[0]!.versionId);
+    expect(read?.payload?.findings).toMatchObject([{ claim: dossier.findings[0]!.claim }]);
+    expect(read?.payload).not.toHaveProperty("card_number");
+  });
 
   it("saves a free contributor's dossier sent in later_inputs, ends the answer with its line, and changes no blocking check", async () => {
     process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;

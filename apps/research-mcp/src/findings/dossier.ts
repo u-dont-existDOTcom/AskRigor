@@ -746,12 +746,12 @@ export function checkResearchDossier(
       problem(`${at}.draws_on_youtube_comments`, "youtube_comment_material");
     }
     const place = finding.card_finding;
-    if (heldPlaces.size > 0 && place === undefined) {
-      problem(`${at}.card_finding`, "card_finding_undeclared");
-    } else if (typeof place === "number") {
-      if (heldPlaces.has(place)) problem(`${at}.card_finding`, "held_card_finding");
-      // A reference that was actually declared must resolve even without any YouTube hold.
-      else if (context.cardFindings !== undefined && place > context.cardFindings) {
+    // Preserve the existing YouTube hold checks. Ordinary card-place faults are informational,
+    // not a reason to lose an otherwise valid dossier.
+    if (heldPlaces.size > 0) {
+      if (place === undefined) problem(`${at}.card_finding`, "card_finding_undeclared");
+      else if (place !== "none" && heldPlaces.has(place)) problem(`${at}.card_finding`, "held_card_finding");
+      else if (place !== "none" && context.cardFindings !== undefined && place > context.cardFindings) {
         problem(`${at}.card_finding`, "unknown_reference");
       }
     }
@@ -1251,7 +1251,15 @@ export async function saveResearchDossier(
     "limit and eligibility; record what is not represented rather than claiming complete coverage. " +
     "A place is only a declaration, not evidence that the claims mean the same thing. " +
     "Do not call the final check again solely for this note.";
-  const note = [coverageNote, publicationNote].filter((value) => value !== undefined).join(" ");
+  // Undefined means the checked card did not come through (including a dropped card).
+  // Keep that distinct from its signed hold-place bound above; do not truncate held places to zero.
+  const unresolved = checked.input.findings.flatMap((finding, index) =>
+    typeof finding.card_finding === "number" &&
+      (request.cardFindings !== undefined ? finding.card_finding > request.cardFindings : request.cardId === undefined)
+      ? [`findings[${index}].card_finding`] : []);
+  const placeNote = unresolved.length === 0 ? undefined :
+    `Card place did not resolve: ${unresolved.join(", ")}. The dossier was saved independently of the card.`;
+  const note = [coverageNote, placeNote, publicationNote].filter((value) => value !== undefined).join(" ");
   return {
     disposition: {
       status: appended.outcome === "inserted" ? "saved" : "duplicate",
