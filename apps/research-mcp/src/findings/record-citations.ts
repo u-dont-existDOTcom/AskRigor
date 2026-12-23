@@ -5,7 +5,7 @@ import { type ForumPage } from "@askrigor/sources";
 import { exactForumReadUrlDigest } from "../forum-thread-links.js";
 import { NEWS_PAGE_LIMIT, readSignedWebPage } from "../news/web-page.js";
 import { verifyResearchReceipt } from "../research-receipts.js";
-import { quoteTooShort } from "../source-lines.js";
+import { quoteTooShort, recordPageLineMatch } from "../source-lines.js";
 import type { SubmittedRecordCitation } from "./card.js";
 
 export const RECORD_CITATION_GUIDANCE =
@@ -15,7 +15,8 @@ export const RECORD_CITATION_GUIDANCE =
   "read_receipt (research_receipt from that call). Also send that receipt with finalize_research as usual if it " +
   "backs a key source. Use the source’s own identifier, edition or version, and an exact passage locator. " +
   "Say what you read and what it supports. Include the passage that supports the claim. " +
-  "Copy one or more whole sentences exactly as the page has them. Use exactly the URL passed to read_forum_thread.";
+  "Copy one or more whole sentences exactly as the page has them. For a record laid out in lines, copy one or more complete lines. " +
+  "Use exactly the URL passed to read_forum_thread.";
 
 export async function checkRecordCitations(
   findings: ReadonlyArray<{ record_citations?: SubmittedRecordCitation[] | undefined }>,
@@ -69,7 +70,7 @@ export async function checkRecordCitations(
       return { ...citation, evidence: { passage: "read_not_confirmed", receipt } };
     }
     const match = page.find(citation.passage);
-    if (!match.found) {
+    if (!match.found && !recordPageLineMatch(page.lines, citation.passage, page.cut)) {
       return { ...citation, evidence: { passage: page.cut ? "read_not_confirmed" : "not_found", receipt } };
     }
     return { ...citation, evidence: {

@@ -298,7 +298,7 @@ describe("Atlas record citations through private save, owner review and promotio
 
   it.each([
     { name: "missing", readText: "Cedar Register Archive.\nThe reading room opens later than the eastern wing.",
-      label: "AskRigor did not find a whole-sentence match on the page it read.", status: "not_found" },
+      label: "AskRigor did not find a whole-line or whole-sentence match on the page it read.", status: "not_found" },
     { name: "changed", rereadText: RECORD_TEXT.replace("Second edition", "Third edition"),
       label: "The page changed since AskRigor read it.", status: "page_changed" },
   ])("labels a $name passage without turning it into verified support", async ({ label, status, ...text }) => {
@@ -548,7 +548,7 @@ describe("Atlas record citations through private save, owner review and promotio
     const section = html.split('<section aria-labelledby="record-citations">')[1]!.split("</section>")[0]!;
     expect(section).toContain("Reports, books and archival records");
     expect(section).toContain("Passage found on the page AskRigor read. Edition or version as that page states it.");
-    expect(section).toContain("AskRigor did not find a whole-sentence match on the page it read.");
+    expect(section).toContain("AskRigor did not find a whole-line or whole-sentence match on the page it read.");
     expect(section).toContain("AskRigor could not read this source.");
     expect(section.match(/Issuer and record identity unverified\./gu)).toHaveLength(3);
     expect(section.match(/<summary>Read receipt<\/summary>/gu)).toHaveLength(2);

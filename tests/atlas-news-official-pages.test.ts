@@ -406,7 +406,7 @@ describe("finalize_research looks an official notice's quotes up in the page its
   });
 
   it.each(["Appendix C", "2027", "Appendix C."])(
-    "describes whole-sentence matching honestly when the preceding line is %s", async (heading) => {
+    "finds a whole line regardless of the preceding heading %s", async (heading) => {
       const passage = "The invented archive records a reading room that opened on a spring Monday.";
       const original = [heading, passage, filler(40)].join("\n");
       const { call, reader } = await setUp(async (url) => page(original, { url }));
@@ -417,13 +417,32 @@ describe("finalize_research looks an official notice's quotes up in the page its
       const [[whole, partial]] = await checkRecordCitations([{ record_citations: [
         { ...record, passage }, { ...record, passage: passage.slice(0, 48) },
       ] }], SECRET, new Date(), reader);
-      expect(whole!.evidence.passage).toBe(heading.endsWith(".") ? "found" : "not_found");
+      expect(whole!.evidence.passage).toBe("found");
       expect(partial!.evidence.passage).toBe("not_found");
-      if (!heading.endsWith(".")) {
-        expect(atlasRecordEvidenceLabel(whole!)).toContain("did not find a whole-sentence match");
-      }
-      expect(atlasRecordEvidenceLabel(partial!)).toContain("did not find a whole-sentence match");
+      expect(atlasRecordEvidenceLabel(whole!)).toContain("Passage found on the page AskRigor read.");
+      expect(atlasRecordEvidenceLabel(partial!)).toContain("did not find a whole-line or whole-sentence match");
     });
+
+  it("matches consecutive complete lines and line starts through sentence ends, but not a cut sentence or a cut final line", async () => {
+    const heading = "資料 第四部";
+    const entry = "Western reading room opened on a Monday";
+    const continuation = "during the spring of that year. The register also lists the eastern room.";
+    const tail = "Only part of another long archival entry was read";
+    const original = [heading, entry, continuation, tail].join("\n");
+    const receipt = issueResearchReceipt("forum_thread_read", {
+      v: "page", w: forumPageDigest(NOTICE), wu: exactForumReadUrlDigest(NOTICE), tx: forumTextDigest(original),
+    }, { secret: SECRET });
+    const record = { kind: "archival_record" as const, identifier: "Invented register", edition_or_version: "First",
+      locator: heading, claim: entry, url: NOTICE, read_receipt: receipt };
+    const passages = [entry, `${entry} ${continuation}`, `${entry} during the spring of that year.`,
+      `${entry} during the spring`, "reading room opened on a Monday", tail];
+    const [checked] = await checkRecordCitations([{ record_citations: passages.map((passage) => ({ ...record, passage })) }],
+      SECRET, new Date(), async () => page(original, { truncated: true }));
+    expect(checked!.map(({ evidence }) => evidence.passage)).toEqual([
+      "found", "found", "found", "read_not_confirmed", "read_not_confirmed", "read_not_confirmed",
+    ]);
+    expect(checked![0]!.evidence).toMatchObject({ locator_matches_section: false });
+  });
 
   it("checks each record receipt against its own digest, even when the requested URL is shared", async () => {
     const passage = "The invented reading room opened on the first spring Monday.";
