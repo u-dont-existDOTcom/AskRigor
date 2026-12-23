@@ -264,3 +264,15 @@ it("small 6: each uppercase term is stored and explained on first use, or is a r
     }
   }
 });
+
+import { readerDeclarationRead } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
+it("small 7: forms read are plain words with the correct member denominator",()=>{
+  for(const e of readGuidelines()){
+    const forms=e.people.filter(p=>p.declarationRead==="yes").length;
+    const text=readerDeclarationRead(e).text;
+    if(!forms)expect(text).toContain("AskRigor read none of the "+e.people.length+" members’ own forms");
+    else if(forms===e.people.length)expect(text).toContain("AskRigor read all "+forms+" members’ own forms");
+    else expect(text).toContain("AskRigor read "+forms+" of the "+e.people.length+" members’ own forms");
+    expect(text).not.toMatch(/\b0 of \d+ listed individual/gu);
+  }
+});

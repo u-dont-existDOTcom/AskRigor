@@ -228,7 +228,7 @@ export function readerDeclarationRead(e: GuidelineEntry): Line {
   const forms=e.people.filter(p=>p.declarationRead==="yes").length;
   const summary=e.people.some(p=>p.declarationStatement||p.ties.some(t=>t.provenance==="guideline declaration"&&p.declarationRead!=="yes"));
   return line((summary?e.issuer+" published a summary of interests that AskRigor read. ":"")+
-    forms+" of "+e.people.length+" listed individual interest forms were read in full.",[...e.coverage.money.refs,...e.people.flatMap(p=>p.refs)]);
+    "AskRigor read "+(forms===0?"none of the "+e.people.length:forms===e.people.length?"all "+forms:forms+" of the "+e.people.length)+" members’ own forms in full.",[...e.coverage.money.refs,...e.people.flatMap(p=>p.refs)]);
 }
 export type ReaderFact = Line & { rows: LinkRow[]; fields?: Line[]; quotations?: (Line & {record: string})[] };
 const basisLabel = (p: Member,t: Tie) => t.provenance === "guideline declaration" ? p.declarationRead === "yes" ? "Individual interest form" : "Published summary of interests" : t.provenance === "register" && t.kind!=="study" ? "Public register" : "Other public record";
