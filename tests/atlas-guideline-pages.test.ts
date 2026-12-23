@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { InMemoryAtlasPageSource, InMemoryAtlasPersonClaims, InMemoryAtlasPublicationStore } from "@askrigor/evidence-repository";
 import { ABOUT, LINK_NOTE, OUTCOME, SCALE, SCALE_TITLE, UNKNOWN } from "../apps/research-mcp/src/atlas/guidelines/reader-copy.js";
 import { CHECKS, guidelineSchema } from "../apps/research-mcp/src/atlas/guidelines/entry.js";
-import { derive, effectivePeriod, tieLevel, money, countedInDecision, participated, DISCLAIMER, INTRO, MARK, MARK_NOTE, MONEY_QUESTION, STEPS, STUDY_QUESTION } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
+import { stepLinks, derive, effectivePeriod, tieLevel, money, countedInDecision, participated, DISCLAIMER, INTRO, MARK, MARK_NOTE, MONEY_QUESTION, STEPS, STUDY_QUESTION } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
 import { readGuidelines } from "../apps/research-mcp/src/atlas/guidelines/catalog.js";
 import { comparisons, datesInWords, guidelineView, memberDeclaration, memberView, votingRuleApplies } from "../apps/research-mcp/src/atlas/guidelines/view.js";
 import { guidelineSources, guidelineSubjects, renderGuideline, renderGuidelineDispute, renderGuidelineList } from "../apps/research-mcp/src/atlas/guideline-pages.js";
@@ -11,7 +11,7 @@ import { escapeHtml } from "../apps/research-mcp/src/atlas/pages.js";
 import { createAtlasPagesHandler, type CreateAtlasPagesHandlerOptions } from "../apps/research-mcp/src/atlas/pages-http.js";
 import { lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { runGuidelineReportsAdmin } from "../apps/research-mcp/src/atlas/person-claims-admin.js";
-import { readerSummary, readerRecommendation, readerReadGroups, readerChecked, readerFacts, readerTally, participationFacts, readerDeclarationRead, readerGaps, readerMeaning, readerMoves, futureLevels, openStepSentence, readerChecks, readerLinkReasons } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
+import { readerSummary, readerRecommendation, readerReadGroups, readerChecked, readerFacts, readerTally, participationFacts, readerDeclarationRead, readerMemberScope, memberBlockNumber, readerGaps, readerMeaning, readerMoves, futureLevels, openStepSentence, readerChecks, readerLinkReasons } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
 import { previewDir, renderMarkdown, renderPreviews } from "../scripts/render-guideline-entries.mts";
 
 import { atStep, day, fixture, guidelineRequest, payment, paymentsFixture, type PageRequest } from "./fixtures/atlas-guideline.js";
@@ -1780,7 +1780,7 @@ it("carries every unresolved non-stance link through the facts and any move its 
       if(t.kind==="earlier stance" || ![t.inField,t.inPeriod,t.industryPayer].includes("unknown")) continue;
       expect(facts.some(f=>f.rows.some(r=>r.t===t)),e.slug).toBe(true);
       for(const move of m.moves) if(move.rows.some(r=>r.t===t)) {
-        expect(move.text).toContain(t.payer);
+        expect(move.text).toContain(String(memberBlockNumber(e,p)));
         expect(move.refs).toEqual(expect.arrayContaining(t.refs));
       }
     }
@@ -1901,5 +1901,19 @@ it("B4: individual forms and summaries are distinguished throughout every entry"
         for(const quote of f.quotations??[]) expect(quote.record).toBe(record);
       }
     }
+  }
+});
+
+it("B5: later groups use member blocks or explicitly identify their share of the disjoint tally",()=>{
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked), tally=readerTally(e);
+    const selected=stepLinks(e,v.step).counted.map(m=>m.p);
+    const groups=[selected,...readerMoves(e,v).map(m=>[...new Set(m.rows.map(r=>r.p))])];
+    for(const ps of groups){
+      const scope=readerMemberScope(e,ps);
+      expect(scope.declared+scope.outside).toBe(scope.total);
+      expect(scope.declared<=tally.declared.length&&scope.outside<=tally.outside.length).toBe(true);
+    }
+    for(const move of readerMoves(e,v)) for(const r of move.rows) expect(move.text).toContain(String(memberBlockNumber(e,r.p)));
   }
 });

@@ -128,6 +128,18 @@ export function readerTally(e: GuidelineEntry) {
     line(count(none.length,"member")+" with no link recorded.",none.flatMap(p=>p.refs)),
   ]};
 }
+export function readerMemberScope(e: GuidelineEntry, ps: Member[]) {
+  const tally=readerTally(e);
+  return {
+    declared: tally.declared.filter(p=>ps.includes(p)).length,
+    outside: tally.outside.filter(p=>ps.includes(p)).length,
+    total:ps.length,
+    text:ps.length+" members: "+tally.declared.filter(p=>ps.includes(p)).length+" of the "+tally.declared.length+" with reported links, "+tally.outside.filter(p=>ps.includes(p)).length+" of the "+tally.outside.length+" with outside-record-only links",
+  };
+}
+export function memberBlockNumber(e: GuidelineEntry,p: Member) {
+  return e.people.filter(p=>p.ties.some(t=>!isEarlierStance(t))).indexOf(p)+1;
+}
 export function readerFacts(e: GuidelineEntry): ReaderFact[] {
   const fact = (text: string, refs: string[] = [], rows: LinkRow[] = []): ReaderFact => ({...line(text,refs),rows});
   const facts: ReaderFact[]=[];
@@ -230,7 +242,7 @@ export function readerMoves(e: GuidelineEntry,v:ReaderView): ReaderMove[] {
       step===4 ? "Complete records, no qualifying funder link, and proof that every member with a qualifying link stayed out of both the discussion and the decision; none may be a leader." :
       "Complete records establishing that no member or funder had a qualifying link.";
     // The same link rows and gap owners are used in the facts and in all affected move bullets.
-    const evidence = rows.length ? " Records to resolve: "+count(members(rows).length,"member")+" with "+titlesFor(rows)+" ("+list(rows.map(({t})=>t.payer))+")." : "";
+    const evidence = rows.length ? " Records to resolve: member blocks "+list(members(rows).map(p=>String(memberBlockNumber(e,p))))+"." : "";
     const blocked = step===4 ? rows.filter(r=>uncertainRow(r) && v.step===3 && !canSet(r,"direct") && canSet(r,"indirect")) : [];
     const block = blocked.length ? " The "+count(blocked.length,"unresolved link")+" ("+list(blocked.map(r=>r.t.payer))+") cannot change the present step 3 by resolving "+(blocked.length===1?"it":"them")+" alone, but would block step 4 if "+(blocked.length===1?"it qualifies and its member":"they qualify and their members")+" did not stay out of both the discussion and the decision." : "";
     const relevant = gaps.filter(g=>!g.checks?.length || g.checks.some(k=>k==="first"||k==="second") || g.leader&&step===1 || g.funder&&step===1 || g.funderIndirect&&step===3);
