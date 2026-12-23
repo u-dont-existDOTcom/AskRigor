@@ -5,7 +5,7 @@ import { ABOUT, LINK_NOTE, OUTCOME, SCALE, SCALE_TITLE, UNKNOWN } from "../apps/
 import { CHECKS, guidelineSchema } from "../apps/research-mcp/src/atlas/guidelines/entry.js";
 import { derive, DISCLAIMER, INTRO, MARK, MARK_NOTE, MONEY_QUESTION, STEPS, STUDY_QUESTION } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
 import { readGuidelines } from "../apps/research-mcp/src/atlas/guidelines/catalog.js";
-import { guidelineView, memberView } from "../apps/research-mcp/src/atlas/guidelines/view.js";
+import { comparisons, guidelineView, memberView } from "../apps/research-mcp/src/atlas/guidelines/view.js";
 import { guidelineSources, guidelineSubjects, renderGuideline, renderGuidelineDispute, renderGuidelineList } from "../apps/research-mcp/src/atlas/guideline-pages.js";
 import { escapeHtml } from "../apps/research-mcp/src/atlas/pages.js";
 import { createAtlasPagesHandler, type CreateAtlasPagesHandlerOptions } from "../apps/research-mcp/src/atlas/pages-http.js";
@@ -506,6 +506,20 @@ describe("the words and payment lists readers see", () => {
     for (const page of [renderGuidelineList([paymentCase, studyCase], new URLSearchParams(), day, new Set()), renderPreviews([paymentCase, studyCase]).get("README.md")!]) {
       expect(page).toContain("Step 2 requires a direct member link, so one of the first two checks cannot be true.");
       expect(page).toContain("an assigned step of 3, 4 or 5.");
+    }
+  });
+
+  it("separates workplace money from direct payments and explains zero comparison changes", () => {
+    const e = atStep(3);
+    expect(derive(e, day)).toMatchObject({step: 3, industry: "No", mark: true});
+    expect(derive(e, day, "employer")).toMatchObject({step: 2, industry: "Yes", mark: false});
+    const entries = readGuidelines();
+    expect(comparisons(entries)[1]!.slice(1,4)).toEqual([0,0,0]);
+    const paymentExplanation = "Workplace funding can still count as an indirect link on the scale.";
+    for (const page of [renderMarkdown(e), renderGuideline(e, day, false)]) expect(page).toContain(paymentExplanation);
+    for (const page of [renderGuidelineList(entries, new URLSearchParams(), day, new Set()), renderPreviews(entries).get("README.md")!]) {
+      expect(page).toContain(paymentExplanation);
+      expect(page).toContain("A zero in a change column does not mean there was no workplace funding or that no individual check changed.");
     }
   });
 
