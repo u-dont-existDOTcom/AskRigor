@@ -405,6 +405,24 @@
       ]
     },
     {
+      "id": "checked-draft-panel-answer",
+      "setting": "ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER",
+      "modes": ["off", "dev"],
+      "who": "dev",
+      "gates": "Verified signed-in development account, ordinary ChatGPT /mcp route, and affirmative server-side availability of this call's panel; only a passed nonblank draft is presented as the checked answer.",
+      "owner_answer": "Owner approved building the trial on 23 Dec 2026; coordinator go for C, no live trial or release before separate owner approval.",
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Find and review a real per-call host panel availability signal, then obtain separate owner approval for the fixed paired trial.",
+      "next_step_due": null,
+      "note": "Off when unset or unknown. Dev alone cannot activate it: the stateless deployed transport has no availability resolver. Offline synthetic harness only; no new provider call.",
+      "code": [
+        "apps/research-mcp/src/config.ts#ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER",
+        "apps/research-mcp/src/checked-draft-panel-answer.ts#checkedDraftPanelAnswerEnabled"
+      ]
+    },
+    {
       "id": "own-ai-planner",
       "setting": "ASKRIGOR_OWN_AI_PLANNER",
       "modes": [

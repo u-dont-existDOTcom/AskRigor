@@ -540,6 +540,11 @@ export function evidenceExplorerModeFromEnv(value = process.env.ASKRIGOR_EVIDENC
   return researchSwitchMode(value) === "dev" ? "dev" : "off";
 }
 
+/** C trial: unset, unknown and all values other than dev are off. A verified panel signal is separately required. */
+export function checkedDraftPanelAnswerModeFromEnv(value = process.env.ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER): "off" | "dev" {
+  return value === "dev" ? "dev" : "off";
+}
+
 /**
  * Whether the owner's findings actions for the Atlas are open on review_research_contribution (Atlas phase 2 design,
  * section 3): ASKRIGOR_ATLAS_REVIEW set to "enabled". It stays closed until the release has applied migration 0017,

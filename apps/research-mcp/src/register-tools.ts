@@ -75,6 +75,7 @@ import {
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { openWorkFor } from "./open-work.js";
 import { FINAL_CHECK_PANEL_URI } from "./final-check-panel.js";
+import type { CheckedDraftPanelAvailability } from "./checked-draft-panel-answer.js";
 import { evidenceExplorerPanel, evidenceExplorerPanelSchema } from "./evidence-explorer.js";
 import type {
   CallToolResult,
@@ -1149,6 +1150,8 @@ const CONNECTOR_ONLY_OPERATION_NAMES = new Set([
 export type McpSurface = "/mcp" | "/mcp/gemini" | "/mcp/claude";
 
 export interface RegisterToolsOptions {
+  /** Explicit per-call host panel evidence; no deployed transport supplies it. Offline test seam only until reviewed. */
+  checkedDraftPanelAvailability?: CheckedDraftPanelAvailability;
   /** Relevant rule delivery for this request only, set by the authenticated HTTP server. */
   relevantInstructions?: boolean;
   leanCatalog?: boolean;
