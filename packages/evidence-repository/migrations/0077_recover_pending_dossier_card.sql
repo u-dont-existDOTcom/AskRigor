@@ -67,8 +67,12 @@ BEGIN
                WHEN NEW.hold_reasons <@ ARRAY['conflict_check_pending', 'privacy_reading_pending']::text[]
                  AND NEW.privacy_reading_outcome IS DISTINCT FROM 'refused'
                THEN statement_timestamp() + interval '5 minutes'
-               -- A missing exact card is a hold, not authorization to show a dossier. Retry only resolving the card.
-               WHEN NEW.state = 'held' AND NEW.hold_reasons = ARRAY['safety_review_pending']::text[]
+               -- Binding only queues a successor. Confidence comes from the unchanged payload
+               -- and the successor must repeat the conflict check. Never bypass a review decision.
+               WHEN NEW.state = 'held' AND NEW.accepted_at IS NULL AND NEW.revision_of IS NULL
+                 AND NEW.privacy_reading_outcome IS DISTINCT FROM 'refused'
+                 AND NEW.hold_reasons @> ARRAY['safety_review_pending']::text[]
+                 AND NEW.hold_reasons <@ ARRAY['safety_review_pending','not_high_confidence','conflict_check_pending']::text[]
                  AND EXISTS (SELECT 1 FROM research_dossier_versions v WHERE v.version_id = NEW.version_id
                    AND v.payload_json #>> '{stamp,card_pending}' = 'true'
                    AND jsonb_typeof(v.payload_json #> '{stamp,pending_card}') = 'object')
@@ -132,7 +136,10 @@ BEGIN
   SELECT p.* INTO copy FROM research_dossier_public_versions p WHERE p.version_id = target
     ORDER BY p.version_number DESC LIMIT 1 FOR UPDATE;
   IF FOUND AND (copy.state <> 'held' OR copy.accepted_at IS NOT NULL OR copy.erased_at IS NOT NULL
-    OR copy.revision_of IS NOT NULL OR copy.hold_reasons IS DISTINCT FROM ARRAY['safety_review_pending']::text[]) THEN RETURN false; END IF;
+    OR copy.revision_of IS NOT NULL OR copy.privacy_reading_outcome IS NOT DISTINCT FROM 'refused'
+    OR NOT (copy.hold_reasons @> ARRAY['safety_review_pending']::text[]
+      AND copy.hold_reasons <@ ARRAY['safety_review_pending','not_high_confidence','conflict_check_pending']::text[])
+    ) THEN RETURN false; END IF;
   PERFORM 1 FROM dossier_publication_jobs j WHERE j.version_id = target AND NOT j.retired
     AND j.lease = ticket AND j.lease_until > clock_timestamp() FOR UPDATE;
   IF NOT FOUND THEN RETURN false; END IF;

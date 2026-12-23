@@ -63,6 +63,8 @@ DECLARE
   body jsonb;
   next_body jsonb;
   next_digest text;
+  compared text[];
+  expected_holds text[];
   version uuid;
   prior uuid;
   page text;
@@ -73,19 +75,18 @@ DECLARE
     {"findingNumber":3,"state":"unreviewed","shownBy":"automatic_showing","published":{"claim":"independent"}}
   ]';
 BEGIN
-  FOR i IN 0..9 LOOP
+  FOR i IN 0..11 LOOP
     account := encode(sha256(convert_to(gen_random_uuid()::text, 'UTF8')), 'hex');
-    id_key := repeat('c', 63) || i;
+    id_key := repeat('c', 63) || to_hex(i);
     card := 84220 + i;
-    digest := repeat('d', 63) || i;
+    digest := repeat('d', 63) || to_hex(i);
     INSERT INTO research_use_accounts(account_key,status,mode,notice_version,agreement_json,activated_at,
       created_at,updated_at,findings_save) VALUES (account,'ACTIVE','FREE_CONTRIBUTOR',
       'free-contributor-v6-2026-11-15','{"accepted":true}',now(),now(),now(),true);
     SELECT * INTO STRICT consent FROM set_research_dossier_publication_consent(account,true,
       'free-contributor-v7-2026-12-20',NULL);
-    IF i=0 THEN
-      -- Explicit approval of the next revision keeps that page attached. No page
-      -- erasure trigger will clean up the job on the grant trigger's behalf.
+    IF i IN (0,11) THEN
+      -- Explicit owner paths: a page that survives withdrawal and a submission during an outage.
       INSERT INTO research_dossier_owner_accounts(account_key) VALUES (account);
       SELECT * INTO STRICT consent FROM research_dossier_publication_consent(account);
     END IF;
@@ -107,6 +108,16 @@ BEGIN
         'card_safety_findings','[]'::jsonb,
         'checks','["privacy_screen","receipts"]'::jsonb,'not_checked','["value_judgement"]'::jsonb));
     IF i > 5 THEN
+      compared := '{}'::text[];
+      expected_holds := ARRAY['safety_review_pending'];
+      IF i=10 THEN
+        body := jsonb_set(body, '{value,confidence}', '"moderate"'::jsonb);
+        expected_holds := ARRAY['not_high_confidence','safety_review_pending'];
+      ELSIF i=11 THEN
+        -- Compare against the shown dossier from case 6. The first comparison is unavailable.
+        body := jsonb_set(body, '{topic}', '{"key":"paired-6","name":"Synthetic paired 6"}'::jsonb);
+        expected_holds := ARRAY['safety_review_pending','conflict_check_pending'];
+      END IF;
       IF i=8 THEN body := jsonb_set(body, '{stamp,card_safety_findings}', '[1]'::jsonb); END IF;
       IF i=9 THEN body := body #- '{stamp,card_safety_findings}'; END IF;
       body := jsonb_set(body, '{stamp}', ((body->'stamp') - 'card_number' - 'card_sha256') ||
@@ -114,12 +125,21 @@ BEGIN
           'cardSha256',digest,'recordSha256',repeat('e',64),'receiptSha256',repeat('f',64),'thread',id_key)));
       version := gen_random_uuid();
       SELECT * INTO STRICT result FROM append_research_dossier_version(account,id_key,id_key,
-        repeat('a',63)||i,repeat('b',63)||i,body,encode(sha256(convert_to(body::text,'UTF8')),'hex'),
+        repeat('a',63)||to_hex(i),repeat('b',63)||to_hex(i),body,encode(sha256(convert_to(body::text,'UTF8')),'hex'),
         NULL,'[]'::jsonb,NULL,version,clock_timestamp());
       ASSERT result.outcome='inserted', 'pending fixture append failed';
-      SELECT * INTO STRICT result FROM publish_research_dossier_version(account,version,
-        research_dossier_public_projection(body),'{}'::text[],'read','{}'::text[],clock_timestamp());
-      ASSERT result.state='held' AND result.hold_reasons=ARRAY['safety_review_pending']::text[], 'pending card unheld';
+      IF i=11 THEN
+        compared := ARRAY(SELECT c.public_number||'/'||c.version_number
+          FROM research_dossier_conflict_matches(research_dossier_public_projection(body)) c);
+        ASSERT cardinality(compared)=1, 'pending comparison fixture missing';
+        SELECT * INTO STRICT result FROM publish_own_research_dossier(account,version,
+          research_dossier_public_projection(body),compared,'not_read','{}'::text[],clock_timestamp(),
+          encode(sha256(convert_to(body::text,'UTF8')),'hex'));
+      ELSE
+        SELECT * INTO STRICT result FROM publish_research_dossier_version(account,version,
+          research_dossier_public_projection(body),'{}'::text[],'read','{}'::text[],clock_timestamp());
+      END IF;
+      ASSERT result.state='held' AND result.hold_reasons=expected_holds, 'pending card holds changed';
       ASSERT EXISTS (SELECT 1 FROM dossier_publication_jobs WHERE version_id=version AND due_at IS NOT NULL),
         'exact pending card not scheduled';
       UPDATE dossier_publication_jobs SET due_at='-infinity' WHERE version_id=version;
@@ -151,8 +171,16 @@ BEGIN
         prior := version;
         SELECT v.version_id INTO STRICT version FROM research_dossier_versions v WHERE v.previous_version_id=prior;
         SELECT * INTO STRICT result FROM publish_research_dossier_version(account,version,
-          research_dossier_public_projection(next_body),'{}'::text[],'read','{}'::text[],clock_timestamp());
-        IF i=6 THEN
+          research_dossier_public_projection(next_body),compared,'read',
+          CASE WHEN i=11 THEN ARRAY['f1:'||compared[1]||':f1'] ELSE '{}'::text[] END,clock_timestamp());
+        IF i IN (10,11) THEN
+          ASSERT result.state='held' AND result.hold_reasons=ARRAY[
+            CASE WHEN i=10 THEN 'not_high_confidence' ELSE 'important_conflict' END],
+            'binding bypassed confidence or the new conflict check';
+          ASSERT NOT EXISTS (SELECT 1 FROM research_dossier_public_pages WHERE public_number=result.public_number),
+            'recovered held dossier exposed';
+          ASSERT NOT EXISTS (SELECT 1 FROM atlas_publications WHERE card_number=card), 'held pair released';
+        ELSIF i=6 THEN
           ASSERT result.state='shown' AND result.outcome='published', 'ordinary checks did not show recovered safe dossier';
           UPDATE dossier_publication_jobs SET due_at='-infinity' WHERE version_id=version;
           ticket := gen_random_uuid();

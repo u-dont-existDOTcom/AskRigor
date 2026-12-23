@@ -130,7 +130,11 @@ describe("server publication after the research client disconnects", () => {
     expect(deps.publish).toHaveBeenCalledTimes(2);
   });
 
-  it("reconciles a late committed exact card without publishing the pending version", async () => {
+  it.each([
+    { reasons: ["safety_review_pending"] },
+    { reasons: ["not_high_confidence", "safety_review_pending"] },
+    { reasons: ["safety_review_pending", "conflict_check_pending"] },
+  ])("binds a late exact card without publishing the pending version held for $reasons", async ({ reasons }) => {
     const { deps, job, version } = scenario();
     const binding = {cardSha256: "a".repeat(64), recordSha256: "d".repeat(64), receiptSha256: "e".repeat(64), thread: "f".repeat(64)};
     const stamp = { publication_epoch: job.publicationEpoch, card_pending: true, pending_card: binding, card_safety_findings: [1] };
@@ -153,9 +157,14 @@ describe("server publication after the research client disconnects", () => {
     job.accepted = true;
     expect(await runDossierPublicationJob(worker)).toBe("held");
     job.accepted = false;
-    job.holdReasons = ["owner_hold", "safety_review_pending"];
+    for (const reason of ["owner_hold", "important_conflict", "privacy_reading_pending"]) {
+      job.holdReasons = [reason, "safety_review_pending"];
+      expect(await runDossierPublicationJob(worker)).toBe("held");
+    }
+    job.holdReasons = ["not_high_confidence"];
     expect(await runDossierPublicationJob(worker)).toBe("held");
-    job.holdReasons = ["safety_review_pending"];
+    expect(bindPendingCard).not.toHaveBeenCalled();
+    job.holdReasons = reasons;
     const next = { ...payload, stamp: { publication_epoch: job.publicationEpoch, card_safety_findings: [1],
       card_number: 83001, card_sha256: binding.cardSha256, card_record_sha256: binding.recordSha256 } };
     deps.jobs.finish.mockResolvedValueOnce(false);

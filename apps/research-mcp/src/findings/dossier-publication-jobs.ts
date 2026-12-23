@@ -118,8 +118,9 @@ async function attempt(options: DossierPublicationWorker, job: DossierPublicatio
     const parsed = z.object({ cardSha256: hex, recordSha256: hex, receiptSha256: hex, thread: hex }).strict()
       .safeParse(stamp.pending_card);
     if (!parsed.success || !options.findPendingCard || !jobs.bindPendingCard) return "repair";
-    if (job.accepted || (job.publicState !== undefined && (job.publicState !== "held" ||
-      job.holdReasons.some((reason) => reason !== "safety_review_pending")))) return "held";
+    const recoverable = job.publicState === "held" && job.holdReasons.includes("safety_review_pending") &&
+      job.holdReasons.every(reason => ["safety_review_pending", "not_high_confidence", "conflict_check_pending"].includes(reason));
+    if (job.accepted || (job.publicState !== undefined && !recoverable)) return "held";
     if (!await jobs.confirm(job) || !eligible(options)) return "retry";
     const card = await options.findPendingCard(parsed.data);
     if (!Number.isSafeInteger(card) || card! <= 0 || !await jobs.confirm(job) || !eligible(options)) return "retry";
