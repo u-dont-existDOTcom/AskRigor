@@ -2982,5 +2982,6 @@ export const REPORT_CODE_NAMES: ReadonlySet<string> = new Set([
   "youtube_video_not_found",
   "youtube_video_pending",
   "youtube_video_unread",
+  "zero_record_proof_missing",
   "zero_record_search"
 ]);

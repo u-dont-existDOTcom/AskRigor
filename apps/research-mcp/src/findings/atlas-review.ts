@@ -310,6 +310,7 @@ export type AtlasReviewErrorCode = typeof ATLAS_REVIEW_ERROR_CODES[number] | "in
 /** Problems the checks name besides those of numbers, privacy and links, each with what to change. */
 export const ATLAS_CHECK_PROBLEM_CODES = [
   "community_only",
+  "zero_record_proof_missing",
   "source_refused",
   "source_not_on_finding",
   "source_conflict",
@@ -794,7 +795,7 @@ export function refineAtlasReviewInput(
 const publicNumberSchema = z.string().regex(/^F-[1-9][0-9]{3,}$/u);
 const cardIdSchema = z.string().regex(/^ARF-[0-9]{4,}$/u);
 const daySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/u);
-const wouldBecomeSchema = z.enum(["checked", "lead", "recheck", "community_only"]);
+const wouldBecomeSchema = z.enum(["checked", "lead", "recheck", "community_only", "zero_record_proof_missing"]);
 const failureCodeSchema = z.enum(ATLAS_FINDING_PROMOTION_FAILURE_CODES);
 const intentStatusSchema = z.enum(["PENDING", "COMPLETED", "FAILED"]);
 const topicViewSchema = z.object({ key: z.string(), label: z.string(), isNew: z.boolean() }).strict();
@@ -1837,7 +1838,7 @@ export class AtlasReview {
     const declared = cardFieldsOf(focus);
     const privacy = screenTexts(itemTexts(focus, accepted, atlasFiguresOf(focus.finding?.numbers), declared));
     const problems = [...plan.problems];
-    if (community?.refused === true) problems.push(communityOnlyProblem(focus.name));
+    if (community?.refused === true) problems.push(evidenceProblem(focus.name, community));
     if (madeWithOf(focus.record.stamp).protocols.length === 0) problems.push(stampProblem());
     const checks = checksOf({
       item: focus.name, wouldBecome: wouldBecome(focus, recheckOf, community), focus, recheckOf, community, plan,
@@ -2036,7 +2037,7 @@ export class AtlasReview {
     const cardTopic = item.record.card.topic;
     const topicKey = request.topicKey ?? cardTopic?.key;
     const community = item.finding === null ? undefined : communityState({ ...item.finding, sources: kept });
-    if (community?.refused === true) problems.push(communityOnlyProblem(item.name));
+    if (community?.refused === true) problems.push(evidenceProblem(item.name, community));
     const sourceChecks = item.leadOrigin === "open_lead" || kept.length === 0
       ? undefined
       : await this.checkSources(kept, providers);
@@ -3336,7 +3337,8 @@ function decisionFor(decisions: readonly AtlasDecisionView[], ref: ItemRef): Atl
 type WouldBecome = z.infer<typeof wouldBecomeSchema>;
 
 function wouldBecome(item: CardItem, recheckOf: string | undefined, community?: AtlasCommunityCheck): WouldBecome {
-  if (item.finding !== null && (community ?? communityState(item.finding)).refused) return "community_only";
+  const check = community ?? (item.finding === null ? undefined : communityState(item.finding));
+  if (check?.refused) return check.state === "zero_record_proof_missing" ? check.state : "community_only";
   if (recheckOf !== undefined) return "recheck";
   return item.entryKind === "finding" ? "checked" : "lead";
 }
@@ -3347,6 +3349,7 @@ function wouldBecomeWords(value: WouldBecome, recheckOf: string | null | undefin
     case "lead": return "a lead only";
     case "recheck": return `a re-check of ${recheckOf}`;
     case "community_only": return "held: community evidence only (4a)";
+    case "zero_record_proof_missing": return "held: missing proof that all declared searches returned zero records";
   }
 }
 
@@ -3648,7 +3651,12 @@ function prepareOrProblems(
   }
 }
 
-function communityOnlyProblem(name: string) {
+function evidenceProblem(name: string, check: AtlasCommunityCheck) {
+  if (check.state === "zero_record_proof_missing") {
+    return { code: check.state,
+      message: `${name} lacks proof that all declared searches returned zero records. ` +
+        "A new acceptance without a study source requires that proof from the final check." };
+  }
   return {
     code: "community_only" as const,
     message: `${name} rests on community evidence alone (no DOI, PMID, PMCID or NCT source it keeps), which the ` +

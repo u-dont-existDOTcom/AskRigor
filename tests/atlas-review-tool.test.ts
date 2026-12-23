@@ -302,6 +302,25 @@ describe("the findings actions' calls", () => {
     await expect(intents.inspectIntents(null)).rejects.toThrow("ATLAS_INTENT_PAYLOAD_SHA256_MISMATCH");
   });
 
+  it("explains missing zero-record proof for an earlier source-free search at inspection and acceptance", async () => {
+    const h = harness();
+    const claim = "The exact model-name search returned zero records.";
+    await h.save({ ...DOI_CARD, findings: [{ ...DOI_CARD.findings[0]!, claim, answer_quote: claim, sources: [],
+      tags: ["documented_absence"], kind: "nothing_found", direction: "descriptive", numbers: [],
+      searches: [{ database: "pubmed", query: "synthetic model" }],
+    }] }, ["bounded_absence"]);
+    const target = { card: "ARF-0042", finding: 1 };
+    const inspect = await h.call({ action: "inspect_finding", ...target });
+    const accept = await h.call({ action: "accept_finding", ...target, cardSha256: inspect.structured.card.cardSha256 });
+    for (const reply of [inspect, accept]) {
+      expect(reply.structured.checks, reply.text).toMatchObject({ wouldBecome: "zero_record_proof_missing",
+        problems: [{ code: "zero_record_proof_missing" }] });
+      expect(reply.text).toContain("proof that all declared searches returned zero records");
+      expect(reply.text).not.toContain("community evidence");
+    }
+    expect(await h.review.inspectIntents(null)).toEqual([]);
+  });
+
   it("accepts and promotes a source-free verified search without inventing a study", async () => {
     await stubProviders();
     const h = harness();
