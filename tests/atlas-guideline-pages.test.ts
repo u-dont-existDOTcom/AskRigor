@@ -2027,3 +2027,9 @@ it("small 3: each searched osteoporosis member has an official NPI identity with
     expect(memberView(e,p).lines.some(l=>l.text.includes(note.text))).toBe(true);
   }
 });
+
+it("small 4: the dated catalog quotation contains the product whose presence it supports",()=>{
+  const e=readGuidelines().find(e=>e.slug.startsWith("esge"))!;
+  const product=e.people[22]!.ties[0]!.companyProductChecks!.find(c=>c.company==="Pentax")!;
+  expect(product.refs.some(id=>e.sources[id]!.url.includes("Catalogue-Produits-septembre-2020")&&/DISCOVERY/i.test(e.sources[id]!.quote??""))).toBe(true);
+});
