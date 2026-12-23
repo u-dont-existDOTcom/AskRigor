@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   InMemoryAtlasCanonicalStore,
@@ -18,6 +18,8 @@ import { publicDossierOf } from "../apps/research-mcp/src/findings/dossier-publi
 import { dossierPrivacyRule } from "../apps/research-mcp/src/findings/dossier-privacy.js";
 import {
   DOSSIER_FINDING_KINDS,
+  researchDossierDigest,
+  researchDossierInputSchema,
   researchDossierLine,
   saveResearchDossier,
   type ResearchDossierSaveRequest,
@@ -999,4 +1001,25 @@ it.each(DOSSIER_FINDING_KINDS)("keeps backing independent and refuses declared u
   const refused = await saveResearchDossier(new InMemoryResearchDossierStore(), request(withSearch, value));
   expect(refused?.disposition?.problems).toEqual([{ path: "findings[0].youtube_use", rule: "youtube_material" }]);
   expect(refused?.note).toContain(useAdvice);
+});
+
+it("discards youtube_use before the digest and storage as well as the reading texts", async () => {
+  const store = new InMemoryResearchDossierStore();
+  const append = vi.spyOn(store, "append");
+  const fields: string[] = [];
+  const saved = await saveResearchDossier(store, request({
+    ...withSearch, privacyReading: async texts => {
+      fields.push(...texts.map(field => field.path));
+      return { status: "pass" };
+    },
+  }, noneUsed()));
+  expect(saved?.disposition?.status).toBe("saved");
+  const write = append.mock.calls[0]![0];
+  const stored = await store.readVersion(ACCOUNT, store.snapshot()[0]!.versionId);
+  expect.soft(write.inputSha256).toBe(researchDossierDigest(researchDossierInputSchema.parse(dossier())));
+  expect.soft(JSON.stringify(stored!.payload)).not.toContain("youtube_use");
+  expect.soft(JSON.stringify(stored!.payload)).not.toContain(SEARCH);
+  expect(fields).toContain("findings[0].claim");
+  expect.soft(fields.some(path => path.includes("youtube_use"))).toBe(false);
+  expect((await saveResearchDossier(store, request()))?.disposition?.status).toBe("duplicate");
 });
