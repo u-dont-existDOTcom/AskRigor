@@ -561,6 +561,37 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     expect((await gemini.listTools()).tools.map(({ name }) => name)).not.toContain("finalize_research");
   });
 
+  it("does not offer plain-answer registration to a signed-in dev account in caller-owned mode on either Gemini catalog", async () => {
+    vi.stubEnv("ASKRIGOR_OWN_AI_PLANNER", "dev");
+    vi.stubEnv("ASKRIGOR_RESEARCH_PLANNER", "off");
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", secret);
+    const { base, fixture, service } = await start({ gemini: true, notice: true });
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject(PERSON));
+    const token = await geminiToken(fixture, "accept");
+    const registration = { name: "manage_research_access", arguments: { action: "register_plain_answer",
+      plainAnswer: { researchTarget: "How many sides does a square have?",
+        text: "A square has four sides.", claims: ["A square has four sides."] } } };
+    for (const mode of ["off", "dev"]) {
+      vi.stubEnv("ASKRIGOR_GEMINI_FINAL_CHECK", mode);
+      const { result: { tools } } = JSON.parse(await geminiWireResult(base, "tools/list", token));
+      expect(tools.map(({ name }: {name: string}) => name)).not.toContain("manage_research_access");
+      if (mode === "dev") {
+        const compact = tools.find(({ name }: {name: string}) => name === "finalize_research");
+        expect(compact.inputSchema.properties).not.toHaveProperty("later_inputs");
+        expect(compact.inputSchema.properties).not.toHaveProperty("ai_readings");
+      } else {
+        expect(tools.map(({ name }: {name: string}) => name)).not.toContain("finalize_research");
+      }
+      // A cached or direct call can reach the hidden handler, but the Gemini surface supplies no plain-answer signer.
+      const { result } = JSON.parse(await geminiWireResult(base, "tools/call", token, registration));
+      expect(result).toMatchObject({ isError: true, structuredContent: {
+        error: { code: "plain_answer_not_requested",
+          message: "This surface does not offer plain-answer registration or its note." } } });
+      expect(result.structuredContent).not.toHaveProperty("own_ai_planner");
+      expect(result.structuredContent).not.toHaveProperty("plain_answer_receipt");
+    }
+  });
+
   it("returns the exact response to a direct legacy finalize_research call when the account is excluded", async () => {
     vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", undefined);
     const { base, fixture, service } = await start({ gemini: true, notice: true });
@@ -700,11 +731,13 @@ describe("the read-only final check over Gemini's HTTP route", () => {
 
   it("mints a signed-in run, signs each combined protocol page, and checks research without the call record", async () => {
     vi.stubEnv("ASKRIGOR_GEMINI_FINAL_CHECK", "on");
+    vi.stubEnv("ASKRIGOR_OWN_AI_PLANNER", "dev");
     vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", secret);
     const callRecord = { record: vi.fn<ResearchCallRecordStore["record"]>(async () => {}),
       list: vi.fn(async () => []), sweep: vi.fn(async () => 0) };
     const errorLog = { record: vi.fn<ResearchErrorLogStore["record"]>(async () => {}), sweep: vi.fn(async () => 0) };
-    const { base, fixture, signAuth0 } = await start({ gemini: true, notice: true, callRecord, errorLog });
+    const { base, fixture, signAuth0, service } = await start({ gemini: true, notice: true, callRecord, errorLog });
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject(PERSON));
     const anonymous = await connect(base, "/mcp/gemini");
     const indexArgs = { protocol: "hrp", section: "index" };
     const anon = await anonymous.callTool({ name: "load_protocol", arguments: indexArgs });
@@ -778,6 +811,9 @@ describe("the read-only final check over Gemini's HTTP route", () => {
       sections: expect.arrayContaining(names.map((section) => ({ protocol: "hrp", section, status: "served" }))),
     } });
     expect(text(checked)).toContain("AskRigor matched 1 declared source link");
+    for (const field of ["ai_readings", "meaning_judge", "second_reading", "finalization_receipt"]) {
+      expect(checked.structuredContent).not.toHaveProperty(field);
+    }
     const refused = await gemini.callTool({ name: "finalize_research", arguments: {
       run: "forged", receipts: [], sections: [], key_sources: [], answer_draft: "Private draft fixture.",
     } });

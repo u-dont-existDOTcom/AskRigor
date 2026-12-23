@@ -21,6 +21,7 @@ import {
   type FinalizeResearchInput,
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
+import type { MeaningJudge } from "../apps/research-mcp/src/meaning-judge.js";
 import type { ResearchReviewer } from "../apps/research-mcp/src/research-reviewer.js";
 import type { SecondReader } from "../apps/research-mcp/src/second-reader.js";
 import { withCommunitySkip } from "./helpers/community-skip.js";
@@ -297,12 +298,21 @@ describe("a dev account's final check with the switch ASKRIGOR_OWN_AI_PLANNER de
       [undefined, "/mcp/claude"]] as const) {
       vi.stubEnv("ASKRIGOR_OWN_AI_PLANNER", mode);
       const { calls, researchReviewer, secondReader } = readers();
+      // Legacy full handler only: Gemini's published read-only check is a separate registration.
+      const judge = vi.fn<MeaningJudge["judge"]>().mockResolvedValue({
+        cached: false, costUsd: 0, milliseconds: 0, judgment: {
+          status: "ran", youtube: [], comparison: [], sourceLines: [], limits: [], standalone: [],
+        },
+      });
       const finalize = finalizeTool({ researchContributorAccessService: service, researchReviewer, secondReader,
-        mcpSurface: surface });
-      const dev = await finalize(request());
+        meaningJudge: { enabled: true, judge }, mcpSurface: surface });
+      const dev = await finalize(request({ answer_draft: "[Trial](https://doi.org/" + DOI + ") was read in full. " +
+        ANSWER + " The difference was statistically significant." }));
       expect(dev.structuredContent, `${mode} ${surface}`).not.toHaveProperty("ai_readings");
       expect(notesOf(dev), `${mode} ${surface}`).not.toContain(CALLER_READINGS_DEV_NOTE);
       expect(calls, `${mode} ${surface}`).toEqual({ review: 1, second: 1 });
+      expect(judge, `${mode} ${surface}`).toHaveBeenCalledOnce();
+      expect(dev.structuredContent).toMatchObject({ meaning_judge: { status: "ran" } });
     }
   });
 });

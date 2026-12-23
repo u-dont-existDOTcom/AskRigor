@@ -413,6 +413,8 @@ describe("the features' words", () => {
       "reviews it, and AskRigor's own reviewer, second reading and meaning judge no longer run on developer accounts.");
     expect(CALLER_READINGS_IN_APPS).toContain("In Gemini, AskRigor's own readings run as before.");
     expect(readings.forYou).toContain("Gemini server readings");
+    expect(readings.forYou).toContain("legacy full check only");
+    expect(readings.forYou).toContain("published read-only check does not run them");
     for (const amount of ["$1.25", "$3", "$4"]) expect(readings.limit).toContain(amount);
     expect(readings.whoPays).toContain("caller readings");
     expect(readings.whoPays).toContain("AskRigor's owner");

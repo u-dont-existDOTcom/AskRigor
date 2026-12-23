@@ -9,7 +9,8 @@
 > only with `ASKRIGOR_OWN_AI_PLANNER=dev`, a real setting with three values: `off` (the default) is as before; `trial`
 > keeps the blind comparison's two arms, the account's own AI and AskRigor's paid planning call, which stays until the
 > comparison has run and the owner decides; `dev` is parts B and C, and ends the first look on dev accounts. The
-> Gemini route keeps AskRigor's own final readings in every mode. `AGENTS.md` and owner answers 221, 298b and 301a stay
+> Gemini route's hidden legacy full check keeps configured server readings in every mode; its published compact
+> read-only check has no such readings and neither catalog offers plain-answer registration. `AGENTS.md` and owner answers 221, 298b and 301a stay
 > as main has them, and the task lock and state file stay where they were. Which value production gets is the owner's.
 
 ## Owner outcome

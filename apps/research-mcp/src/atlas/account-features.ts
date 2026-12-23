@@ -340,7 +340,7 @@ export function atlasFeatureRows(account: AtlasResearchAccount, server: AtlasSer
     ["draft reviewer", server.researchReviewer],
     ["second reading", server.secondReader],
   ] as const;
-  const readingSettings = "Gemini server readings (where supported): " +
+  const readingSettings = "Gemini server readings (legacy full check only; the published read-only check does not run them): " +
     remainingReadings.map(([name, value]) => name + (value?.on ? " on" : " off")).join(", ") + ".";
   const readingLimits = remainingReadings.map(([name, value]) => name + (value?.on && value.dailyCapUsd !== null
     ? ` has a shared ${dollars(value.dailyCapUsd)} daily budget` : " is off")).join("; ") + ".";

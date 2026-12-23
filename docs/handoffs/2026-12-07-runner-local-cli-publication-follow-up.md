@@ -50,10 +50,12 @@ Publish the existing unpublished `askrigor-runner-deep` repository/branch `deep-
 
 The server-side AskRigor branch establishes the caller-owned contract that the Runner work must consume. It holds
 with `ASKRIGOR_OWN_AI_PLANNER=dev`; with `off` (the default) or `trial` the server plans and reads as before, and the
-Gemini route keeps AskRigor's own final readings in every mode:
+Gemini route is unchanged by the caller-owned switch: its compact catalog does not offer plain-answer registration;
+a direct legacy registration is refused. Its hidden legacy full check keeps configured server-side readings,
+while the published read-only check, when enabled, runs none of the three full readings:
 
 - Development-account planning is caller-owned by default. The invoking app should prefer an authenticated local Claude, Codex or Gemini CLI where available; otherwise it uses its own subscription-backed AI and tools.
-- With `dev`, caller-owned planning and the three caller-owned final readings outside Gemini make no server-paid model API call or fallback. The Gemini route's server readings where supported and separately configured dossier checks remain under their shared caps.
+- With `dev`, caller-owned planning and the three caller-owned final readings outside Gemini make no server-paid model API call or fallback. The Gemini route's legacy full-check readings and separately configured dossier checks remain under their shared caps.
 - All three final AI readings (draft review, second reading and meaning judge) are caller-owned by default for development accounts outside the Gemini route. Deterministic finalization checks and signed receipts remain server-side.
 - There are no AskRigor per-account daily planner/reviewer call ceilings. Provider-owned quotas and subscription allowances remain unchanged.
 - If learn mode is enabled, the server includes the latest 20 structured menu choices and reasons in the caller-owned planning instruction and binds that exact history into the registration digest. A changed history invalidates the old registration; turning learn mode off deletes only AskRigor's stored choices and sends no history; the app/chat/provider may retain copies already returned.

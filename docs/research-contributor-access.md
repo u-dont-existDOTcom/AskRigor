@@ -9,6 +9,10 @@
 > draft also reviews it, and AskRigor's own reviewer, second reading and meaning judge no longer run on developer
 > accounts. In every mode, AskRigor's planning call and review of a draft keep no per-account daily call limit; their
 > shared daily USD caps stay.
+>
+> Gemini's compact catalog omits plain-answer registration in both catalog versions; a direct legacy attempt is
+> refused without a receipt or planning request. The published read-only check, when enabled, does not run the
+> full finalizer's three AI readings. A hidden legacy full-check call retains the configured server readings.
 
 Status: implementation contract for the 2026-09-01 vertical slice
 
