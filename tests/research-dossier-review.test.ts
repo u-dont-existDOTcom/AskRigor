@@ -18,6 +18,8 @@ import { publicDossierOf } from "../apps/research-mcp/src/findings/dossier-publi
 import { dossierPrivacyRule } from "../apps/research-mcp/src/findings/dossier-privacy.js";
 import {
   DOSSIER_FINDING_KINDS,
+  RELEASED_RESEARCH_DOSSIER_INPUT_SCHEMA,
+  researchDossierFromCall,
   researchDossierDigest,
   researchDossierInputSchema,
   researchDossierLine,
@@ -1031,5 +1033,76 @@ it("can miss a paraphrase in another language outside the conclusions", async ()
   value.open_trails = ["Una pista procedía de YouTube."];
   expect((await problemsOf(value, withSearch))?.problems).toContainEqual({
     path: "open_trails[0]", rule: "youtube_reference",
+  });
+});
+
+describe("exact youtube_use inputs and actionable diagnostics", () => {
+  it.each([
+    { use: [] }, { use: ["claim", "claim"] }, { use: ["Search"] }, { use: "search" },
+    { use: ["none"] }, { use: ["details", "none"] }, { use: "None" }, { use: null },
+  ])("rejects $use in both schemas even without a receipt", async ({ use }) => {
+    const value = noneUsed();
+    value.findings[1].youtube_use = use;
+    for (const schema of [researchDossierInputSchema, RELEASED_RESEARCH_DOSSIER_INPUT_SCHEMA]) {
+      expect(schema.safeParse(value).success).toBe(false);
+    }
+    const result = await saveResearchDossier(new InMemoryResearchDossierStore(), request({}, value));
+    expect(result?.disposition?.problems).toEqual([{ path: "findings[1].youtube_use", rule: "youtube_use_required" }]);
+    expect(result?.note).toContain(missingAdvice);
+    expect(result?.note).not.toContain(useAdvice);
+  });
+
+  it("keeps the declaration in the schema that omits population_key and honors the top-level fallback", async () => {
+    const value = noneUsed();
+    const all = ["comments", "claim", "details", "search"];
+    value.findings[1].youtube_use = all;
+    for (const schema of [researchDossierInputSchema, RELEASED_RESEARCH_DOSSIER_INPUT_SCHEMA]) {
+      expect(schema.parse(value).findings[1]!.youtube_use).toEqual(all);
+    }
+    const fallback = researchDossierFromCall({ later_inputs: {}, research_dossier: value });
+    const refused = await saveResearchDossier(new InMemoryResearchDossierStore(), request({ dossier: fallback }));
+    expect(refused?.note).toContain(useAdvice);
+    const nested = researchDossierFromCall({ later_inputs: { research_dossier: noneUsed() }, research_dossier: value });
+    expect((await saveResearchDossier(new InMemoryResearchDossierStore(), request({ dossier: nested })))?.disposition?.status)
+      .toBe("saved");
+    value.findings[1].population_key = "adults";
+    expect(researchDossierInputSchema.safeParse(value).success).toBe(true);
+    expect(RELEASED_RESEARCH_DOSSIER_INPUT_SCHEMA.safeParse(value).success).toBe(false);
+  });
+
+  it.each(["missing", "malformed", "use"])("keeps the path and advice for %s after shortening to 50 problems", async mode => {
+    const value = noneUsed();
+    value.results = Array.from({ length: 60 }, (_, i) => ({ ...value.results[0], id: "r" + i, study: "absent" }));
+    if (mode === "missing") delete value.findings[1].youtube_use;
+    if (mode === "use") value.findings[1].youtube_use = ["claim"];
+    if (mode === "malformed") {
+      value.findings[1].youtube_use = [];
+      for (const result of value.results) delete result.outcome;
+    }
+    const refused = await saveResearchDossier(new InMemoryResearchDossierStore(), request(withSearch, value));
+    expect(refused?.disposition?.problems).toHaveLength(50);
+    expect(refused?.disposition?.problems).toContainEqual({
+      path: "findings[1].youtube_use", rule: mode === "use" ? "youtube_material" : "youtube_use_required",
+    });
+    expect(refused?.note).toContain("findings[1].youtube_use");
+    expect(refused?.note).toContain(mode === "use" ? useAdvice : missingAdvice);
+    if (mode === "use") {
+      expect(refused?.note).toContain(mismatch);
+      expect(refused?.note).not.toContain("Correct this");
+    }
+  });
+
+  it("keeps a signed held position final despite none and a missing sibling declaration", async () => {
+    const value = noneUsed();
+    value.findings[0].card_finding = 2;
+    delete value.findings[1].youtube_use;
+    const refused = await saveResearchDossier(new InMemoryResearchDossierStore(), request({
+      ...withSearch, cardFindings: 2, finalizationReceipt: receipt("finalization", {
+        status: "ready", target: TARGET_DIGEST, answer: ANSWER_DIGEST, held: ["2"],
+      }),
+    }, value));
+    expect(refused?.disposition?.problems).toContainEqual({ path: "findings[0].card_finding", rule: "held_card_finding" });
+    expect(refused?.note).toContain(useAdvice);
+    expect(refused?.note).not.toContain("Correct this");
   });
 });

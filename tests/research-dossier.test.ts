@@ -763,6 +763,27 @@ describe("finalize_research saves the dossier of a free contributor's research",
     expect(store.snapshot()).toEqual([]);
   });
 
+  it("replaces one research's YouTube set with an empty set on another research through the same tool", async () => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const store = new InMemoryResearchDossierStore();
+    const finalize = finalizeTool({ researchContributorAccessService: await accessService(), researchDossiers: store });
+    const save = vi.spyOn(dossierModule, "saveResearchDossier");
+    try {
+      const first = call({ research_dossier: DOSSIER });
+      const details = issueResearchReceipt("youtube_video_metadata", { video: "fixture" }, { secret: SECRET });
+      const refused = await finalize({ ...first, receipts: [...first.receipts, details] });
+      expect(refused.structuredContent?.research_dossier).toMatchObject({ status: "insufficient" });
+      expect(save.mock.calls.at(-1)?.[1].youtubeSources).toEqual(new Set(["details"]));
+      const next = await finalize({ ...call({ research_dossier: DOSSIER }),
+        research_target: "How the body clears another drug in adults" });
+      expect(next.structuredContent?.research_dossier).toMatchObject({ status: "saved" });
+      expect(save.mock.calls.at(-1)?.[1].youtubeSources).toEqual(new Set());
+      expect(store.snapshot()).toHaveLength(1);
+    } finally {
+      save.mockRestore();
+    }
+  });
+
   it("saves a free contributor's dossier sent in later_inputs, ends the answer with its line, and changes no blocking check", async () => {
     process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
     const store = new InMemoryResearchDossierStore();
