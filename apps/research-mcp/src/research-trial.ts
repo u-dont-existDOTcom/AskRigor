@@ -16,7 +16,8 @@ import { z } from "zod";
  * order, with no other account and no setting changed. Like a pause of the planning call (owner answer 395b,
  * research-planner.ts), it is set through manage_research_access, ends by itself, is in this process's memory only, and
  * inspect says nothing of it, so the person's AI is not told of a test. It names its account by digest, never the key,
- * and holds the switch settings and two times; nothing of a question, and it is neither stored nor logged.
+ * and holds the switch settings and two times; nothing of a question, and the window state is never persisted or restored.
+ * Existing enabled account call/research records can retain the tool input and result, not a restorable window.
  * A missing optional setting is off.
  */
 export const RESEARCH_SWITCH_MODES = ["off", "trial", "dev", "on"] as const;
