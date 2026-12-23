@@ -201,6 +201,31 @@ describe("optional prospective dossier publication", () => {
     expect(body).not.toContain("Your standing instruction");
   });
 
+  it("distinguishes disabled pages from explicit owner review through the server", async () => {
+    const owner = { route: "owner" as const, epoch, automaticHistory: true };
+    const disabled = await accountFromServer("disabled", true, owner);
+    expect(disabled).toContain("Dossier pages are off");
+    expect(disabled).toContain("Withdraw permission");
+    expect(disabled).not.toContain("Explicit owner publication");
+    const explicit = await accountFromServer("owner", true, owner);
+    expect(explicit).toContain("Explicit owner publication remains available");
+    expect(explicit).toContain("Withdraw permission");
+    expect(explicit).not.toContain("Allow automatic publication");
+  });
+
+  it("never treats a pause-only epoch as an agreement or a publication in automatic mode", async () => {
+    const paused = { ...off, epoch, automaticHistory: false };
+    const ineligible = await accountFromServer("automatic", true, { ...paused, withdrawalOnly: true });
+    expect(ineligible).not.toContain("Public research dossiers");
+    expect(ineligible).not.toContain(path);
+    const eligible = await accountFromServer("automatic", true, paused);
+    expect(eligible).toContain("Automatic publication is <strong>off</strong>");
+    expect(eligible).toContain("Allow automatic publication");
+    expect(eligible).not.toContain("Withdraw permission");
+    expect(eligible).not.toContain("Remove unreviewed automatic dossiers");
+    expect(eligible).not.toContain(epoch);
+  });
+
   it.each(["off", "owner"] as const)("hides pause-only and designation-only records in %s mode", async mode => {
     const setPublicationConsent = vi.fn(async () => off);
     let current: Permission = { ...off, epoch, withdrawalOnly: true, automaticHistory: false };
