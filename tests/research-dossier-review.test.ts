@@ -1023,3 +1023,13 @@ it("discards youtube_use before the digest and storage as well as the reading te
   expect.soft(fields.some(path => path.includes("youtube_use"))).toBe(false);
   expect((await saveResearchDossier(store, request()))?.disposition?.status).toBe("duplicate");
 });
+
+it("can miss a paraphrase in another language outside the conclusions", async () => {
+  const value = noneUsed();
+  value.open_trails = ["Una pista procedía de la plataforma de vídeos del botón rojo."];
+  expect((await problemsOf(value, withSearch))?.status).toBe("saved");
+  value.open_trails = ["Una pista procedía de YouTube."];
+  expect((await problemsOf(value, withSearch))?.problems).toContainEqual({
+    path: "open_trails[0]", rule: "youtube_reference",
+  });
+});

@@ -1292,6 +1292,26 @@ YouTube and privacy checks).
 The existing `rests_on` rule is unchanged. A declared YouTube use refuses the dossier whatever the conclusion’s kind.
 This includes `not_known` even when a literature search backs it.
 
+In `later_inputs.research_dossier.findings[i].youtube_use`, give `"none"` or an array with one or more
+distinct values from `search`, `details`, `claim` and `comments`. Include YouTube material however obtained.
+A snippet used as evidence counts. If the search only led to an independently checked paper, give `"none"`.
+A nonempty set of source types requires the field on every conclusion. With an empty set it is optional.
+The server refuses any declared use. A mismatch with receipts or the comment flag adds an explanation.
+
+Only verified receipts supplied at this check count. Unbound material counts, even when a discovery receipt
+gets no credit for lack of a target. The gate reports discovery for a different target as `other_research_target`
+and excludes it from the set. Empty results and an unread video alone do not trigger the requirement.
+Search results include unresolved scout candidates and community audit selections. Details include titles on
+pending or completed readings and metadata shown by a video audit. A moment can show a claim even at zero.
+The existing comment declaration and signed card holds still apply.
+
+Limits for the release review
+
+- An omitted receipt can hide material because the server lacks a complete record of the run.
+- A false “none” can pass when the conclusion has independent backing.
+- When a receipt shows YouTube material and the AI omits a declaration at a passing check, the answer proceeds without a saved dossier. The AI should never make a check solely to repair this omission.
+- Outside the conclusions, the only YouTube screen is the spelling check. A paraphrase or another language can pass it.
+
 A final YouTube refusal tells the AI to leave the dossier unsaved for this research. It ends this submission.
 Migration `0071` keeps the rule and field path for 24 hours. A later submission goes through every check again.
 A later submission for the same research can save with “none” if it passes all checks. The earlier refusal is recorded privately for review and does not lock the run.

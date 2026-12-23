@@ -748,6 +748,21 @@ describe("finalize_research saves the dossier of a free contributor's research",
     }
   });
 
+  it("lets the answer pass but saves no dossier when a client omits youtube_use after seeing material", async () => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const store = new InMemoryResearchDossierStore();
+    const finalize = finalizeTool({ researchContributorAccessService: await accessService(), researchDossiers: store });
+    const input = call({ research_dossier: DOSSIER });
+    const details = issueResearchReceipt("youtube_video_metadata", { video: "fixture", access: "complete" }, { secret: SECRET });
+    const result = await finalize({ ...input, receipts: [...input.receipts, details] });
+    expect(result.structuredContent).toMatchObject({
+      status: "ready_with_limits",
+      research_dossier: { status: "insufficient", problems: [{ path: "findings[0].youtube_use", rule: "youtube_use_required" }] },
+    });
+    expect(JSON.stringify(result.content)).toContain("Correct this only at the next final check already needed.");
+    expect(store.snapshot()).toEqual([]);
+  });
+
   it("saves a free contributor's dossier sent in later_inputs, ends the answer with its line, and changes no blocking check", async () => {
     process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
     const store = new InMemoryResearchDossierStore();
