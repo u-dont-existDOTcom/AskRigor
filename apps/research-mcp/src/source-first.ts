@@ -67,7 +67,7 @@ export function sourceScreen(before: Prerequisite, resume?: { glossary: boolean 
     " to Anthropic for one plan with up to two web searches. " +
     "Set later_inputs.source_words_checked=true only after checking every field for sharing. Exclude source passages " +
     "and wording, source identifiers, private names and identifiers, credentials and the reading map. " +
-    "Keep the person’s own HTTP(S) links in asked: AskRigor replaces them with a fixed placeholder before planning. " +
+    "Keep the person’s own links with ://, http:, https:, www., file: or mailto: in asked: AskRigor replaces their ASCII portion with a fixed placeholder. If a preserved non-ASCII suffix could be private link text, plan locally. " +
     "Exclude links from plainAnswer, framing and the glossary. " +
     "A term in the person's own question can stay. " + glossary +
     "If you cannot safely separate the allowed words, omit source_words_checked and the glossary to plan locally. " +
@@ -82,12 +82,20 @@ export function sourceScreen(before: Prerequisite, resume?: { glossary: boolean 
     '"ambiguity_disclosed" for conditional readings. The following screen and menu apply only in this case.';
 }
 
+// Both rejection and transport replacement use the same structural link markers. A scheme
+// before :// is part of the link; a bare :// or other listed marker is still refused/redacted.
+const PLANNER_LINK_START = String.raw`(?:[a-z][a-z0-9+.-]*:\/\/|:\/\/|\b(?:https?:|www\.|file:|mailto:))`;
+const PLANNER_LINK_BODY = String.raw`[\x21\x23-\x26\x28-\x3b\x3d\x3f-\x7e]*`;
+
+export function containsPlannerLink(text: string): boolean {
+  return new RegExp(PLANNER_LINK_START, "i").test(text);
+}
+
 // Only a transport copy of the person's text is changed; registration and permission use the original.
 export function redactPersonLinks(text: string | undefined): string | undefined {
   // A readable non-ASCII path cannot be distinguished from adjoining unspaced prose.
   // Consume the ASCII URL (including percent escapes), not the person's next words or closing quote.
-  return text?.replace(/https?:\/\/[\x21\x23-\x26\x28-\x3b\x3d\x3f-\x7e]+/gi,
-    link => URL.canParse(link) ? "[supplied link]" : link);
+  return text?.replace(new RegExp(PLANNER_LINK_START + PLANNER_LINK_BODY, "gi"), "[supplied link]");
 }
 
 export function prerequisite(declared: SourceFirst | undefined, asked: string | undefined, target: string,

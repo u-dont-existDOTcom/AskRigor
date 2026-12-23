@@ -1,4 +1,5 @@
 import { ANY_FIELD_RUBRIC_CHANGES, ANY_FIELD_RUBRIC_VERSION } from "./health-declaration.js";
+import { containsPlannerLink } from "./source-first.js";
 import { createHash, randomUUID } from "node:crypto";
 import { closeSync, fsyncSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
@@ -579,7 +580,7 @@ export const SOURCE_GLOSSARY_LIMIT = 400;
 // Rebuild a continuation from allowed fields before counting a call. The caller must separate the question from
 // source material. Shape and obvious links are checkable here, the origin of words in free text is not.
 const continuationText = (max: number) => z.string().max(max).refine((s) =>
-  s.trim() !== "" && !/:\/\/|\b(?:https?:|www\.|file:|mailto:)/iu.test(s));
+  s.trim() !== "" && !containsPlannerLink(s));
 const framingItems = z.array(continuationText(FRAMING_LIMITS.item)).max(FRAMING_LIMITS.items);
 export const continuationInput = z.object({
   sourceContinuation: z.object({ key: z.string().trim().min(1), glossary: continuationText(SOURCE_GLOSSARY_LIMIT).optional() }),

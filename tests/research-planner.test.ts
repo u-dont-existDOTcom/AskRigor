@@ -32,6 +32,7 @@ import {
   RESEARCH_PLANNER_SEARCH_RETRY,
   SEARCH_RETRY_MIN_MS,
   createResearchPlanner,
+  continuationInput,
   researchPlanOf,
   researchPlannerBundle,
   type MenuHistoryEntry,
@@ -53,7 +54,7 @@ import { PLANNER_OFF_NOTHING_PAUSED, PLANNER_PAUSE_ENDED, createManageResearchAc
 import { issueResearchReceipt, plainAnswerAccountBinding, verifyResearchReceipt }
   from "../apps/research-mcp/src/research-receipts.js";
 import { createResearchTrialWindows } from "../apps/research-mcp/src/research-trial.js";
-import { redactPersonLinks } from "../apps/research-mcp/src/source-first.js";
+import { containsPlannerLink, redactPersonLinks } from "../apps/research-mcp/src/source-first.js";
 import { OWN_AI_REGISTER } from "../apps/research-mcp/src/own-ai-planner.js";
 import type { ResearchReviewer } from "../apps/research-mcp/src/research-reviewer.js";
 import {
@@ -3274,6 +3275,19 @@ describe("source-first planner transport link boundaries", () => {
   ])("keeps unspaced question words and punctuation in %s", (text, expected) => {
     expect(redactPersonLinks(text)).toBe(expected);
   });
+
+  it.each(["www.example.org/video", "https://example.org/video", "http:example.org", "https:example.org",
+    "ftp://example.org/video", "://example.org/video", "file:///synthetic.txt", "mailto:synthetic@example.org",
+    "https:", "www."])("redacts a person's %s marker and rejects it in other continuation fields", (link) => {
+    const question = link + " is it true? Please go on.";
+    expect(containsPlannerLink(question)).toBe(true);
+    expect(redactPersonLinks(question)).toBe("[supplied link] is it true? Please go on.");
+    expect(containsPlannerLink(redactPersonLinks(question)!)).toBe(false);
+    const source = { sourceContinuation: { key: "synthetic" }, researchTarget: "Question?", quickAnswer: "Answer.",
+      claims: ["Claim."] };
+    expect(continuationInput.safeParse({ ...source, asked: redactPersonLinks(question) }).success).toBe(true);
+    expect(continuationInput.safeParse({ ...source, researchTarget: question }).success).toBe(false);
+  });
 });
 
 describe("ARL-0137: inspect a supplied source before picking a meaning", () => {
@@ -3993,10 +4007,10 @@ describe("ARL-0137: inspect a supplied source before picking a meaning", () => {
       expect(memory.seen).toHaveLength(1);
     });
 
-    it("plans once when the person's first message contains a pasted link, without sharing its URL", async () => {
+    it.each(["https://example.org/invented-source", "www.example.org/invented-source"])(
+      "plans once when the person's first message contains %s, without sharing its URL", async (link) => {
       const memory = transitPlanner();
       const { call } = await tool(memory.planner);
-      const link = "https://example.org/invented-source";
       const linked = asked + " " + link;
       const original = read(await call({ ...start(), later_inputs: { ...start().later_inputs, asked: linked } }));
       const request = resume(original.receipt);
