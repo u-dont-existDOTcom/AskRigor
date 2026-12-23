@@ -781,7 +781,7 @@
             "undated": true,
             "window": "unknown"
           },
-          "readerDescription": "Chair offices at two medical societies that develop guidelines on osteoporosis; no personal payment is reported for these offices.",
+          "readerDescription": "Roles chairing work at two medical societies that develop guidelines on osteoporosis; no personal payment is reported for these roles.",
           "readerKind": "society guideline roles"
         }
       ],
@@ -1055,7 +1055,7 @@
             }
           ],
           "provenance": "register",
-          "readerDescription": "A meal for a diabetes medicine, Ozempic."
+          "readerDescription": "A food and drink payment listed in the register with the diabetes medicine Ozempic."
         }
       ],
       "declarationRead": "no",
@@ -1181,7 +1181,7 @@
             }
           ],
           "provenance": "register",
-          "readerDescription": "A meal for an anticoagulant, Xarelto."
+          "readerDescription": "A food and drink payment listed in the register with the blood-thinning medicine Xarelto."
         }
       ],
       "declarationRead": "no",
@@ -1559,7 +1559,7 @@
     },
     {
       "group": "askrigor",
-      "text": "The stored search identifiers omit five listed physicians. The search was for 2020–2025 general payments, research and ownership; it cannot establish completeness for any individual reporting window.",
+      "text": "AskRigor did not search the payment register for five listed physicians. The search was for 2020–2025 general payments, research and ownership; it cannot establish completeness for any individual reporting window.",
       "refs": [
         "cms-research",
         "roster-nicholson"

@@ -53,7 +53,7 @@ export function readerSummary(e: GuidelineEntry,v:ReaderView):Line[] {
   const scope=readerMemberScope(e,ps);
   const parts=[...(scope.declared?[scope.declared+" of the "+tally.declared.length+" members with links in reported interests"]:[]),
     ...(scope.outside?[scope.outside+" of the "+tally.outside.length+" members with links found only outside those records"]:[])];
-  const first=ps.length?line((rows.length?"AskRigor’s step uses connections of ":"AskRigor found connections not used to assign a step for ")+list(parts)+": "+list(shown.map(({t})=>linkKind(t)))+".",shown.flatMap(({t})=>t.refs)):
+  const first=ps.length?line((rows.length?"The result uses ":"AskRigor found, but did not use, ")+list(shown.map(({t})=>linkKind(t)))+" involving "+list(parts)+".",shown.flatMap(({t})=>t.refs)):
     setting.payers.length?line("A funder has a recorded potential financial gain.",setting.payers.flatMap(p=>p.refs)):
     line(e.people.length?"The available records establish no qualifying member link.":"AskRigor could not identify any panel member.",e.coverage.roster.refs);
   const discussed=ps.filter(p=>p.leftDiscussion==="no").length;
@@ -177,7 +177,7 @@ export function readerUse(e: GuidelineEntry,p:Member,t:Tie,step:number) {
   const selected=stepLinks(e,step).counted.some(m=>m.p===p&&m.ties.includes(t));
   const level=tieLevel(t);
   if(selected) return "Used for the result"+(countedByDate(t)?" on the assumption that the undated reported link falls inside the reporting years":"")+".";
-  if(level==="unknown") return "Unresolved: "+(effectivePeriod(t)==="unknown"?"the records do not show whether the link falls in the years members had to report":t.industryPayer==="unknown"?"the payer's health-company status is not established":"the records do not establish whether this relationship meets the rules for a direct or indirect link")+".";
+  if(level==="unknown") return "Unresolved (not used for the result): "+(effectivePeriod(t)==="unknown"?"the records do not show whether the link falls in the years members had to report":t.industryPayer==="unknown"?"the payer's health-company status is not established":"the records do not establish whether this relationship meets the rules for being used")+".";
   if(level==="none") return "Not used: "+(t.afterDecision?"the record is after the decision":effectivePeriod(t)==="no"?"the link is outside the reporting years":t.inField==="no"&&t.industryPayer==="no"?"the payer is not a health company and the work concerns a different subject":t.industryPayer==="no"?"the payer is not a health company and no qualifying related role is established":t.inField==="no"?"the recorded work is outside the subject of this advice":"the link does not meet the relationship rule")+".";
   if(!participated(p)&&step!==4&&!p.chair) return "Not used for the present result: participation is not established or the member stayed out.";
   return "Not used for the present result: a different qualifying link determines the result.";
@@ -294,7 +294,7 @@ export function readerMoves(e: GuidelineEntry,v:ReaderView): ReaderMove[] {
     // The same link rows and gap owners are used in the facts and in all affected move bullets.
     const evidence = rows.length ? " Records to resolve: member blocks "+list(members(rows).map(p=>String(memberBlockNumber(e,p))))+"." : "";
     const blocked = step===4 ? rows.filter(r=>tieLevel(r.t)==="unknown" && v.step===3 && !canSet(r,"direct") && canSet(r,"indirect")) : [];
-    const block = blocked.length ? " The "+count(blocked.length,"unresolved link")+" ("+list(blocked.map(r=>r.t.payer))+") cannot change the present step 3 by resolving "+(blocked.length===1?"it":"them")+" alone, but would block step 4 if "+(blocked.length===1?"it qualifies and its member":"they qualify and their members")+" did not stay out of both the discussion and the decision." : "";
+    const block = blocked.length ? " Resolving the "+count(blocked.length,"undetermined link")+" ("+list(blocked.map(r=>r.t.payer))+") alone cannot change the present step 3. "+(blocked.length===1?"It could":"Those links could")+" prevent step 4 if "+(blocked.length===1?"it qualifies and the member":"they qualify and their members")+" did not stay out of both discussion and decision." : "";
     const relevant = gaps.filter(g=>!g.checks?.length || g.checks.some(k=>k==="first"||k==="second") || g.leader&&step===1 || g.funder&&step===1 || g.funderIndirect&&step===3);
     const owners = "";
     return {step,rows,...line("What would move it to step "+step+": "+what+evidence+block+owners,[...rows.flatMap(({p,t})=>[...p.refs,...t.refs]),...relevant.flatMap(g=>g.refs)])};
@@ -379,6 +379,7 @@ export function readerCheckReason(e: GuidelineEntry,v:ReaderView,i:number): Line
   const base=hasDraftingNote?fullBase.slice(0,-draftingNote.length).trimEnd():fullBase;
   const rows=i===0&&c.outcome===OUTCOME.unknown?links(e).filter(({t})=>(t.kind==="personal"||t.kind==="ownership")&&tieLevel(t)==="unknown"):[];
   return [...(hasDraftingNote?[line(draftingNote,c.refs)]:[]), ...(rows.length?[line(rows.every(r=>effectivePeriod(r.t)==="unknown")?"The records list "+list(rows.map(r=>r.t.payer))+", but do not establish whether those links fall within the reporting years.":"The records list "+list(rows.map(r=>r.t.payer))+", but leave facts needed to classify those links missing.",rows.flatMap(r=>r.t.refs))]:[]),
+    ...(rows.some(({t})=>t.kind==="personal"&&t.inField==="no")?[line("For the first check, a payment from a health company can count even if it concerned a different product.",rows.filter(({t})=>t.kind==="personal"&&t.inField==="no").flatMap(r=>r.t.refs))]:[]),
     line(base,c.refs),...gaps.map(g=>line(g.text.replace(/The maker\b/gu,e.issuer).replace(/the maker\b/gu,e.issuer),g.refs))];
 }
 export function readerChecks(v: ReaderView) {
@@ -388,7 +389,7 @@ export function readerChecks(v: ReaderView) {
     checks:v.checks.filter(c=>c.outcome===outcome),
   }));
 }
-export const READER_CHECKS_INTRO = (e:GuidelineEntry) => "The step describes links to members and funders. The 12 checks are separate: two are about members’ links, and ten are about what "+e.issuer+" did and reported.";
+export const READER_CHECKS_INTRO = (e:GuidelineEntry) => "The step describes links to members and funders. The 12 checks do not determine that step: two are about members’ links, and ten are about what "+e.issuer+" did and reported.";
 
 // Each classified kind has a concrete reason, not a pointer to a separate method page.
 export function readerLinkReasons(e: GuidelineEntry) {

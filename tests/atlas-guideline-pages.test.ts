@@ -2095,3 +2095,14 @@ it("reader funding check states a drafting-role qualification before the adverse
       expect(readerCheckReason(e,v,index)[0]!.text).toContain("not a finding of commercial influence");
   }
 });
+
+
+it("unplaced personal payments do not read as the explanation for a step",()=>{
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked);
+    const rows=readerFacts(e).filter(f=>f.rows.some(({t})=>tieLevel(t)==="unknown"));
+    for(const f of rows) expect(f.fields!.some(l=>l.text.startsWith("Unresolved (not used for the result)"))).toBe(true);
+    if(v.checks[0]!.outcome===OUTCOME.unknown&&rows.some(f=>f.rows.some(({t})=>t.kind==="personal"&&t.inField==="no")))
+      expect(readerCheckReason(e,v,0).some(l=>l.text.includes("even if it concerned a different product"))).toBe(true);
+  }
+});
