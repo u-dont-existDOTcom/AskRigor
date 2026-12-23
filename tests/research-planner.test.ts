@@ -3276,6 +3276,17 @@ describe("source-first planner transport link boundaries", () => {
     expect(redactPersonLinks(text)).toBe(expected);
   });
 
+  it("does not promise to detect a bare domain and path without a structural link marker", () => {
+    const question = "youtu.be/abc is it true?";
+    expect(containsPlannerLink(question)).toBe(false);
+    expect(redactPersonLinks(question)).toBe(question);
+    const source = { sourceContinuation: { key: "synthetic" }, asked: question,
+      researchTarget: "Question?", quickAnswer: "Answer.", claims: ["Claim."] };
+    const parsed = continuationInput.safeParse(source);
+    expect(parsed.success).toBe(true);
+    if (parsed.success) expect(parsed.data.asked).toBe(question);
+  });
+
   it.each(["www.example.org/video", "https://example.org/video", "http:example.org", "https:example.org",
     "ftp://example.org/video", "://example.org/video", "file:///synthetic.txt", "mailto:synthetic@example.org",
     "https:", "www."])("redacts a person's %s marker and rejects it in other continuation fields", (link) => {

@@ -3117,7 +3117,7 @@ the owner’s eligible development accounts can use the existing Claude API
 planner. At all levels it receives the fixed instructions and schema, date,
 question and clarifications, current target, revised quick answer and claims,
 and optional framing (likely question, premise doubts and redirecting
-questions). A list of messages can repeat the last reply separately. Registration and permission retain the original words; the planner’s copies of the question and latest reply replace parsable HTTP(S) links with a fixed placeholder. A readable non-ASCII path pasted without a delimiter is indistinguishable from adjoining unspaced prose: the ASCII link prefix, including percent escapes, is removed, but the readable suffix stays; if it contains private material, leave source_words_checked unset and plan locally.
+questions). A list of messages can repeat the last reply separately. Registration and permission use the original words; the planner’s copies of the question and latest reply replace text matching `://` (including any scheme before it), `http:`, `https:`, `www.`, `file:` or `mailto:` and its ASCII link suffix with a fixed placeholder. A readable non-ASCII path pasted without a delimiter is indistinguishable from adjoining unspaced prose: the ASCII link prefix, including percent escapes, is removed, but the readable suffix stays; if it contains private material, leave `source_words_checked` unset and plan locally. A bare link such as `youtu.be/abc`, without a scheme or any of these markers, is sent as written if the caller confirms the words are safe to share.
 Earlier menu history stays out at every level.
 
 Only `inspected` permits `later_inputs.source_glossary`, up to 400 characters
@@ -3128,7 +3128,7 @@ drops the glossary first. Clarifying a term alone never adds a glossary.
 Before requesting a plan, the caller checks every field and declares
 `later_inputs.source_words_checked=true`.
 Keep pasted passages, quotations, source identifiers, files,
-private names, credentials and the full reading map out of the request. Links in fields other than the person’s words are refused for planning, as are remaining links after transport redaction.
+private names, credentials and the full reading map out of the request. The same link markers in any planning field, including any left after transport redaction, are refused for planning. A bare link without those markers is not detected by this check.
 The service checks field structure, limits and obvious links. It cannot
 verify the origin of prose. When the caller cannot separate the material,
 it plans locally and the result gives the reason. Account keys, receipts and local matches stay out of the
