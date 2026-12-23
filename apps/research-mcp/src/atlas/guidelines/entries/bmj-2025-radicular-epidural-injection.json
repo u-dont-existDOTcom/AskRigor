@@ -694,7 +694,8 @@
             "self-trial",
             "less",
             "less-author"
-          ]
+          ],
+          "identityPlaces": []
         }
       ]
     },
@@ -783,7 +784,8 @@
           "refs": [
             "roster",
             "cms"
-          ]
+          ],
+          "identityPlaces": []
         }
       ]
     },

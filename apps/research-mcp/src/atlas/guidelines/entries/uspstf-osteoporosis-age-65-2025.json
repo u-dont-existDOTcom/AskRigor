@@ -733,11 +733,25 @@
       },
       "notes": [
         {
-          "text": "Identity match for the stored search identifier: internal medicine, Boston, Massachusetts; the Task Force biography identifies a primary-care clinician in the Department of Medicine at Tufts Medical Center, which the registry names.",
+          "text": "Identity match for the stored search identifier: the registry lists internal medicine in BOSTON, MA; the Task Force biography says “primary care clinician in the Department of Medicine at Tufts Medical Center”.",
           "refs": [
             "npi-1891887725",
             "identity-bio-2",
             "roster-nicholson"
+          ],
+          "identityPlaces": [
+            {
+              "text": "BOSTON, MA",
+              "refs": [
+                "npi-1891887725"
+              ]
+            },
+            {
+              "text": "Tufts Medical Center",
+              "refs": [
+                "identity-bio-2"
+              ]
+            }
           ]
         }
       ]
@@ -791,12 +805,20 @@
             "chelmow-acog-2021",
             "chelmow-acog-authors"
           ],
-          "text": "The USPSTF disclosure names ACOG guideline work on osteoporosis, and the ACOG publication identifies David Chelmow with that same work; this does not establish a writing-team role.",
+          "text": "The member’s disclosure names the American College of Obstetricians and Gynecologist Practice Advisory Committee and osteoporosis guideline work; the cited publication identifies the member with that same work, but does not establish a writing-team role.",
           "refs": [
             "roster-nicholson",
             "chelmow",
             "chelmow-acog-2021",
             "chelmow-acog-authors"
+          ],
+          "identityPlaces": [
+            {
+              "text": "American College of Obstetricians and Gynecologist Practice Advisory Committee",
+              "refs": [
+                "chelmow"
+              ]
+            }
           ]
         }
       ],
@@ -821,11 +843,19 @@
       },
       "notes": [
         {
-          "text": "Identity match for the stored search identifier: obstetrics and gynecology, Richmond, Virginia; the Task Force biography identifies the same specialty at Virginia Commonwealth University in Richmond.",
+          "text": "Identity match for the stored search identifier: the registry lists obstetrics and gynecology in RICHMOND, VA; the Task Force biography says “obstetrics and gynecology”.",
           "refs": [
             "npi-1922192590",
             "identity-bio-3",
             "roster-nicholson"
+          ],
+          "identityPlaces": [
+            {
+              "text": "RICHMOND, VA",
+              "refs": [
+                "npi-1922192590"
+              ]
+            }
           ]
         }
       ]
@@ -855,11 +885,25 @@
       },
       "notes": [
         {
-          "text": "Identity match for the stored search identifier: pediatrics, Washington; the Task Force biography identifies general pediatrics at the University of Washington and Seattle Children’s.",
+          "text": "Identity match for the stored search identifier: the registry lists pediatrics in MERCER ISLAND, WA; the Task Force biography says “University of Washington School of Medicine”.",
           "refs": [
             "npi-1295892149",
             "identity-bio-4",
             "roster-nicholson"
+          ],
+          "identityPlaces": [
+            {
+              "text": "MERCER ISLAND, WA",
+              "refs": [
+                "npi-1295892149"
+              ]
+            },
+            {
+              "text": "University of Washington School of Medicine",
+              "refs": [
+                "identity-bio-4"
+              ]
+            }
           ]
         }
       ]
@@ -910,11 +954,19 @@
       },
       "notes": [
         {
-          "text": "Identity match for the stored search identifier: family medicine, San Antonio, Texas; the Task Force biography identifies Family and Community Medicine at the University of Texas Health Science Center at San Antonio.",
+          "text": "Identity match for the stored search identifier: the registry lists family medicine in SAN ANTONIO, TX; the Task Force biography says “Department of Family and Community Medicine”.",
           "refs": [
             "npi-1285625772",
             "identity-bio-6",
             "roster-nicholson"
+          ],
+          "identityPlaces": [
+            {
+              "text": "SAN ANTONIO, TX",
+              "refs": [
+                "npi-1285625772"
+              ]
+            }
           ]
         }
       ]
@@ -997,7 +1049,8 @@
             "lee-nia-k24",
             "lee-nia-r01",
             "lee-nia-k24-profile"
-          ]
+          ],
+          "identityPlaces": []
         }
       ],
       "registerSearch": {
@@ -1012,11 +1065,19 @@
       },
       "notes": [
         {
-          "text": "Identity match for the stored search identifier: internal medicine, San Francisco, California; the Task Force biography identifies an internist at the University of California, San Francisco and the San Francisco VA.",
+          "text": "Identity match for the stored search identifier: the registry lists internal medicine in SAN FRANCISCO, CA; the Task Force biography says “general internist, geriatrician, and palliative care physician”.",
           "refs": [
             "npi-1477513349",
             "identity-bio-8",
             "roster-nicholson"
+          ],
+          "identityPlaces": [
+            {
+              "text": "SAN FRANCISCO, CA",
+              "refs": [
+                "npi-1477513349"
+              ]
+            }
           ]
         }
       ]
@@ -1064,11 +1125,32 @@
           "records": [
             "cms-1188340607"
           ],
-          "text": "The appointment announcement establishes family medicine at the University of Virginia; the CMS record lists family medicine and Charlottesville, Virginia.",
+          "text": "The appointment announcement establishes family medicine at the University of Virginia; the payment register lists family medicine and Charlottesville, VA.",
           "refs": [
             "roster-nicholson",
             "bio-li",
             "cms-1188340607"
+          ],
+          "identityPlaces": [
+            {
+              "text": "University of Virginia",
+              "refs": [
+                "bio-li"
+              ]
+            },
+            {
+              "text": "Charlottesville",
+              "refs": [
+                "cms-1188340607"
+              ]
+            },
+            {
+              "text": "VA",
+              "refs": [
+                "roster-nicholson",
+                "cms-1188340607"
+              ]
+            }
           ]
         }
       ],
@@ -1084,11 +1166,26 @@
       },
       "notes": [
         {
-          "text": "Identity match for the stored search identifier: family medicine, Charlottesville, Virginia; the Task Force biography identifies family medicine at the University of Virginia.",
+          "text": "Identity match for the stored search identifier: the registry lists family medicine in CHARLOTTESVILLE, VA; the Task Force biography says “family medicine at the University of Virginia”.",
           "refs": [
             "npi-1396734216",
             "identity-bio-9",
-            "roster-nicholson"
+            "roster-nicholson",
+            "bio-li"
+          ],
+          "identityPlaces": [
+            {
+              "text": "CHARLOTTESVILLE, VA",
+              "refs": [
+                "npi-1396734216"
+              ]
+            },
+            {
+              "text": "University of Virginia",
+              "refs": [
+                "bio-li"
+              ]
+            }
           ]
         }
       ]
@@ -1118,11 +1215,19 @@
       },
       "notes": [
         {
-          "text": "Identity match for the stored search identifier: internal medicine, Los Angeles, California; the Task Force biography identifies general internal medicine at the University of California, Los Angeles.",
+          "text": "Identity match for the stored search identifier: the registry lists internal medicine in LOS ANGELES, CA; the Task Force biography says “chief of the Division of General Internal Medicine and Health Services Research”.",
           "refs": [
             "npi-1790704757",
             "identity-bio-10",
             "roster-nicholson"
+          ],
+          "identityPlaces": [
+            {
+              "text": "LOS ANGELES, CA",
+              "refs": [
+                "npi-1790704757"
+              ]
+            }
           ]
         }
       ]
@@ -1191,11 +1296,32 @@
           "records": [
             "cms-1078127607"
           ],
-          "text": "The Task Force biography names family medicine at Case Western Reserve; the CMS record lists family medicine and Cleveland, Ohio.",
+          "text": "The Task Force biography names family medicine at Case Western Reserve University School of Medicine; the payment register lists family medicine and Cleveland, OH.",
           "refs": [
             "roster-nicholson",
             "bio-rao",
             "cms-1078127607"
+          ],
+          "identityPlaces": [
+            {
+              "text": "Case Western Reserve University School of Medicine",
+              "refs": [
+                "bio-rao"
+              ]
+            },
+            {
+              "text": "Cleveland",
+              "refs": [
+                "cms-1078127607"
+              ]
+            },
+            {
+              "text": "OH",
+              "refs": [
+                "roster-nicholson",
+                "cms-1078127607"
+              ]
+            }
           ]
         }
       ],
@@ -1211,11 +1337,26 @@
       },
       "notes": [
         {
-          "text": "Identity match for the stored search identifier: family medicine, Cleveland, Ohio; the Task Force biography identifies family medicine at Case Western Reserve University, and the recommendation’s affiliation list locates it in Cleveland, Ohio.",
+          "text": "Identity match for the stored search identifier: the registry lists family medicine in CLEVELAND, OH; the Task Force biography says “Department of Family Medicine and Community Health at Case Western Reserve University School of Medicine”.",
           "refs": [
             "npi-1023086550",
             "identity-bio-12",
-            "roster-nicholson"
+            "roster-nicholson",
+            "bio-rao"
+          ],
+          "identityPlaces": [
+            {
+              "text": "CLEVELAND, OH",
+              "refs": [
+                "npi-1023086550"
+              ]
+            },
+            {
+              "text": "Case Western Reserve University School of Medicine",
+              "refs": [
+                "bio-rao"
+              ]
+            }
           ]
         }
       ]
@@ -1267,11 +1408,25 @@
       },
       "notes": [
         {
-          "text": "Identity match for the stored search identifier: family medicine, Fulton, Missouri; the Task Force biography identifies family and community medicine at the University of Missouri and a clinical practice in Fulton.",
+          "text": "Identity match for the stored search identifier: the registry lists family medicine in FULTON, MO; the Task Force biography says “clinical practice is in Fulton, Missouri”.",
           "refs": [
             "npi-1124061528",
             "identity-bio-14",
             "roster-nicholson"
+          ],
+          "identityPlaces": [
+            {
+              "text": "FULTON, MO",
+              "refs": [
+                "npi-1124061528"
+              ]
+            },
+            {
+              "text": "Fulton, Missouri",
+              "refs": [
+                "identity-bio-14"
+              ]
+            }
           ]
         }
       ]
@@ -1301,11 +1456,19 @@
       },
       "notes": [
         {
-          "text": "Identity match for the stored search identifier: internal medicine, San Antonio, Texas; the Task Force biography identifies a general internist at the University of Texas Health Science Center at San Antonio.",
+          "text": "Identity match for the stored search identifier: the registry lists internal medicine in SAN ANTONIO, TX; the Task Force biography says “a general internist”.",
           "refs": [
             "npi-1609824846",
             "identity-bio-15",
             "roster-nicholson"
+          ],
+          "identityPlaces": [
+            {
+              "text": "SAN ANTONIO, TX",
+              "refs": [
+                "npi-1609824846"
+              ]
+            }
           ]
         }
       ]
@@ -1357,11 +1520,25 @@
       },
       "notes": [
         {
-          "text": "Identity match for the stored search identifier: pediatrics, Indianapolis, Indiana; the Task Force biography identifies pediatrics at Indiana University School of Medicine.",
+          "text": "Identity match for the stored search identifier: the registry lists pediatrics in INDIANAPOLIS, IN; the Task Force biography says “professor of pediatrics and associate dean of community and translational research at Indiana University School of Medicine”.",
           "refs": [
             "npi-1235174939",
             "identity-bio-17",
             "roster-nicholson"
+          ],
+          "identityPlaces": [
+            {
+              "text": "INDIANAPOLIS, IN",
+              "refs": [
+                "npi-1235174939"
+              ]
+            },
+            {
+              "text": "Indiana University School of Medicine",
+              "refs": [
+                "identity-bio-17"
+              ]
+            }
           ]
         }
       ]

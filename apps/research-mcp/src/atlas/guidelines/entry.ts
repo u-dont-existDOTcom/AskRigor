@@ -13,7 +13,8 @@ const refs = z.array(text);
 const cited = refs.min(1);
 const answer = z.enum(["yes", "no", "unknown"]);
 const coverage = z.object({ complete: z.boolean(), refs, reason: text });
-const note = z.object({ text, refs });
+const identityPlaces = z.array(z.object({text,refs:cited}));
+const note = z.object({ text, refs, identityPlaces: identityPlaces.optional() });
 // A researcher records these judgments against the cited record; never infer them from wording.
 const provenance = z.enum(["guideline declaration", "register", "other record"]);
 const declarationTiming = z.object({
@@ -91,7 +92,7 @@ const member = z.object({
   // A register line about this member that is not a link the steps count, shown on the member's own entry.
   notes: z.array(note).optional(),
   // An outside record can be attributed only with cited evidence beyond a matching name.
-  memberMatches: z.array(z.object({ records: cited, text, refs: cited })).optional(),
+  memberMatches: z.array(z.object({ records: cited, text, refs: cited, identityPlaces: identityPlaces.optional() })).optional(),
 });
 const processCheck = z.object({
   status: z.enum(["Documented", "Falls short", "Unclear", "Does not apply"]), reason: text, refs,
@@ -158,15 +159,24 @@ export const guidelineSchema = z.object({
     verify(entry.votingRule.refs, true, true);
     if (entry.votingRule.tally) { verify(entry.votingRule.tally.refs, true, true); if (entry.votingCount !== entry.votingRule.tally.for + entry.votingRule.tally.against) problem("Voting tally must agree with the reported vote count"); }
   }
+  const placeWords = (value:string) => value.toLowerCase().replace(/[’‘]/gu,"'");
+  const verifyIdentityPlaces = (n:{text:string;refs:string[];identityPlaces?:{text:string;refs:string[]}[]}) => {
+    for(const place of n.identityPlaces??[]){
+      if(!placeWords(n.text).includes(placeWords(place.text))) problem("Identity place is not in the note");
+      if(!place.refs.every(id=>n.refs.includes(id)&&placeWords(entry.sources[id]?.quote??"").includes(placeWords(place.text))))
+        problem("Identity institution or place needs a literal quotation in a cited source");
+    }
+  };
   for (const p of entry.people) {
     verify(p.refs, true, true);
     if (p.registerSearch) verify(p.registerSearch.refs,true);
     if (p.declarationStatement) verify(p.declarationStatement.refs, true, true);
     if (p.possibleEarlierRole) verify(p.possibleEarlierRole.refs, true, true);
-    for (const n of p.notes ?? []) verify(n.refs, true, true);
+    for (const n of p.notes ?? []) { verify(n.refs, true, true); verifyIdentityPlaces(n); }
     if (p.decided === "yes" && p.leftDecision === "yes") problem("Contradictory decision for " + p.name);
     const matched = new Set<string>();
     for (const match of p.memberMatches ?? []) {
+      verifyIdentityPlaces(match);
       verify(match.records, true);
       verify(match.refs, true, true);
       if (!match.refs.some(id => !match.records.includes(id))) problem("Identity match needs corroborating evidence beyond the outside record");

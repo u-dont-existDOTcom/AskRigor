@@ -558,11 +558,25 @@
           "records": [
             "nordicc"
           ],
-          "text": "The ESGE corresponding-author affiliation and the NordICC investigator page both identify the University of Oslo.",
+          "text": "The ESGE corresponding-author affiliation names the University of Oslo; the NordICC investigator page names Universitetet i Oslo, the same university.",
           "refs": [
             "roster",
             "bretthauer-affiliation",
             "nordicc"
+          ],
+          "identityPlaces": [
+            {
+              "text": "University of Oslo",
+              "refs": [
+                "bretthauer-affiliation"
+              ]
+            },
+            {
+              "text": "Universitetet i Oslo",
+              "refs": [
+                "nordicc"
+              ]
+            }
           ]
         }
       ],
@@ -816,11 +830,19 @@
           "records": [
             "spinoff-public-lookup"
           ],
-          "text": "The ESGE byline assigns the member to gastroenterology at University Hospital Leuven; the university research portal describes colonoscopy AI research at Leuven. This is a research profile, not proof of the spinoff’s identity or product.",
+          "text": "The ESGE byline assigns the member to gastroenterology at University Hospital Leuven; the cited research profile describes artificial intelligence research in colonoscopy. This is not proof of the spinoff’s identity or product.",
           "refs": [
             "names",
             "bisschops-affiliation",
             "spinoff-public-lookup"
+          ],
+          "identityPlaces": [
+            {
+              "text": "University Hospital Leuven",
+              "refs": [
+                "bisschops-affiliation"
+              ]
+            }
           ]
         }
       ],

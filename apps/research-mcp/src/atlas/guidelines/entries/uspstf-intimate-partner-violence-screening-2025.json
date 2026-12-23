@@ -490,11 +490,37 @@
           "records": [
             "cms-1125146554"
           ],
-          "text": "The appointment announcement identifies obstetrics and gynecology in metropolitan Atlanta; the CMS row lists that specialty and Jonesboro, Georgia, in the Atlanta area.",
+          "text": "The appointment announcement identifies obstetrics and gynecology at Kaiser Permanente in Atlanta, Georgia; the payment register lists that specialty and Jonesboro, GA. The two recorded cities are not identical.",
           "refs": [
             "roster-silverstein",
             "bio-gibson",
             "cms-1125146554"
+          ],
+          "identityPlaces": [
+            {
+              "text": "Kaiser Permanente",
+              "refs": [
+                "bio-gibson"
+              ]
+            },
+            {
+              "text": "Atlanta, Georgia",
+              "refs": [
+                "bio-gibson"
+              ]
+            },
+            {
+              "text": "Jonesboro",
+              "refs": [
+                "cms-1125146554"
+              ]
+            },
+            {
+              "text": "GA",
+              "refs": [
+                "cms-1125146554"
+              ]
+            }
           ]
         }
       ]
@@ -624,11 +650,32 @@
           "records": [
             "cms-1078127607"
           ],
-          "text": "The Task Force biography names family medicine at Case Western Reserve; the CMS record lists family medicine and Cleveland, Ohio.",
+          "text": "The Task Force biography names family medicine at Case Western Reserve University School of Medicine; the payment register lists family medicine and Cleveland, OH.",
           "refs": [
             "roster-silverstein",
             "bio-rao",
             "cms-1078127607"
+          ],
+          "identityPlaces": [
+            {
+              "text": "Case Western Reserve University School of Medicine",
+              "refs": [
+                "bio-rao"
+              ]
+            },
+            {
+              "text": "Cleveland",
+              "refs": [
+                "cms-1078127607"
+              ]
+            },
+            {
+              "text": "OH",
+              "refs": [
+                "roster-silverstein",
+                "cms-1078127607"
+              ]
+            }
           ]
         }
       ]

@@ -301,3 +301,23 @@ it("small 9: the European polyp register gap explains its US coverage and why it
     }else expect(relevant).toHaveLength(0);
   }
 });
+
+it("small 10: every identity note's place or institution is literally supported by its cited quotations",()=>{
+  const normalized=(s:string)=>s.toLowerCase().replace(/[’‘]/gu,"'");
+  for(const e of readGuidelines()){
+    for(const p of e.people){
+      const notes=[...(p.memberMatches??[]),...(p.notes??[]).filter(n=>n.text.startsWith("Identity match for the stored search identifier:"))];
+      for(const n of notes){
+        expect(n.identityPlaces).toBeDefined();
+        for(const place of n.identityPlaces??[]){
+          expect(normalized(n.text)).toContain(normalized(place.text));
+          expect(place.refs.length).toBeGreaterThan(0);
+          for(const id of place.refs){
+            expect(n.refs).toContain(id);
+            expect(normalized(e.sources[id]!.quote??"")).toContain(normalized(place.text));
+          }
+        }
+      }
+    }
+  }
+});

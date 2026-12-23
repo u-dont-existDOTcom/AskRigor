@@ -578,10 +578,18 @@
           "records": [
             "uk-5752817"
           ],
-          "text": "AskRigor’s recorded Disclosure UK identity check matched the pharmacist role and NHS employer as well as the name; the payment extract itself does not show the employer.",
+          "text": "The roster identifies the pharmacist role and Medway NHS Foundation Trust. AskRigor recorded a matching name, role and employer in its Disclosure UK identity check; the stored payment extract does not show the employer.",
           "refs": [
             "member-al-azeib",
             "uk-5752817"
+          ],
+          "identityPlaces": [
+            {
+              "text": "Medway NHS Foundation Trust",
+              "refs": [
+                "member-al-azeib"
+              ]
+            }
           ]
         }
       ]
@@ -876,10 +884,18 @@
           "records": [
             "uk-4073935"
           ],
-          "text": "AskRigor’s recorded Disclosure UK identity check matched the pharmacist role and NHS employer as well as the name; the payment extract itself does not show the employer.",
+          "text": "The roster identifies the pharmacist role and Cwm Taf Morgannwg University Health Board. AskRigor recorded a matching name, role and employer in its Disclosure UK identity check; the stored payment extract does not show the employer.",
           "refs": [
             "member-tucker",
             "uk-4073935"
+          ],
+          "identityPlaces": [
+            {
+              "text": "Cwm Taf Morgannwg University Health Board",
+              "refs": [
+                "member-tucker"
+              ]
+            }
           ]
         }
       ]
@@ -953,7 +969,8 @@
             "member-wootton",
             "partial",
             "contribution"
-          ]
+          ],
+          "identityPlaces": []
         }
       ]
     },

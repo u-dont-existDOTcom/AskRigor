@@ -4399,6 +4399,37 @@
             "register-0-2023",
             "register-0-2024",
             "register-0-2025"
+          ],
+          "identityPlaces": [
+            {
+              "text": "Sylvester Comprehensive Cancer Center, University of Miami",
+              "refs": [
+                "article-affiliation-1"
+              ]
+            },
+            {
+              "text": "Miami, FL",
+              "refs": [
+                "article-affiliation-1"
+              ]
+            },
+            {
+              "text": "Miami",
+              "refs": [
+                "article-affiliation-1",
+                "register-0-2021",
+                "register-0-2022",
+                "register-0-2023",
+                "register-0-2024",
+                "register-0-2025"
+              ]
+            },
+            {
+              "text": "Cleveland",
+              "refs": [
+                "register-0-2021"
+              ]
+            }
           ]
         }
       ]
@@ -4836,6 +4867,37 @@
             "register-1-2023",
             "register-1-2024",
             "register-1-2025"
+          ],
+          "identityPlaces": [
+            {
+              "text": "City of Hope",
+              "refs": [
+                "article-affiliation-3"
+              ]
+            },
+            {
+              "text": "Duarte, CA",
+              "refs": [
+                "article-affiliation-3"
+              ]
+            },
+            {
+              "text": "Duarte",
+              "refs": [
+                "article-affiliation-3",
+                "register-1-2022",
+                "register-1-2023",
+                "register-1-2024",
+                "register-1-2025"
+              ]
+            },
+            {
+              "text": "Chicago",
+              "refs": [
+                "register-1-2021",
+                "register-1-2025"
+              ]
+            }
           ]
         }
       ]
@@ -5095,6 +5157,31 @@
             "register-2-2023",
             "register-2-2024",
             "register-2-2025"
+          ],
+          "identityPlaces": [
+            {
+              "text": "University of Maryland Greenebaum Comprehensive Cancer Center",
+              "refs": [
+                "article-affiliation-4"
+              ]
+            },
+            {
+              "text": "Baltimore, MD",
+              "refs": [
+                "article-affiliation-4"
+              ]
+            },
+            {
+              "text": "Baltimore",
+              "refs": [
+                "article-affiliation-4",
+                "register-2-2021",
+                "register-2-2022",
+                "register-2-2023",
+                "register-2-2024",
+                "register-2-2025"
+              ]
+            }
           ]
         }
       ]
@@ -5453,6 +5540,41 @@
             "form-1-154-2",
             "australian-register-march-2023",
             "australian-register-september-2022"
+          ],
+          "identityPlaces": [
+            {
+              "text": "Monash Hospital",
+              "refs": [
+                "article-affiliation-5",
+                "australian-practice"
+              ]
+            },
+            {
+              "text": "Monash University",
+              "refs": [
+                "article-affiliation-5"
+              ]
+            },
+            {
+              "text": "Northern Hospital Melbourne",
+              "refs": [
+                "article-affiliation-5"
+              ]
+            },
+            {
+              "text": "Melbourne, Australia",
+              "refs": [
+                "article-affiliation-5",
+                "australian-practice"
+              ]
+            },
+            {
+              "text": "Epping VIC",
+              "refs": [
+                "hospital-address",
+                "australian-register-september-2022"
+              ]
+            }
           ]
         }
       ]
@@ -6093,6 +6215,36 @@
             "register-5-2023",
             "register-5-2024",
             "register-5-2025"
+          ],
+          "identityPlaces": [
+            {
+              "text": "MaineHealth Cancer Center",
+              "refs": [
+                "article-affiliation-7"
+              ]
+            },
+            {
+              "text": "South Portland, ME",
+              "refs": [
+                "article-affiliation-7"
+              ]
+            },
+            {
+              "text": "South Portland",
+              "refs": [
+                "article-affiliation-7",
+                "register-5-2023",
+                "register-5-2024",
+                "register-5-2025"
+              ]
+            },
+            {
+              "text": "Providence",
+              "refs": [
+                "register-5-2021",
+                "register-5-2022"
+              ]
+            }
           ]
         }
       ]
@@ -7290,6 +7442,47 @@
             "register-6-2023",
             "register-6-2024",
             "register-6-2025"
+          ],
+          "identityPlaces": [
+            {
+              "text": "Willamette Valley Cancer Institute",
+              "refs": [
+                "article-affiliation-8"
+              ]
+            },
+            {
+              "text": "Eugene, OR",
+              "refs": [
+                "article-affiliation-8"
+              ]
+            },
+            {
+              "text": "Eugene",
+              "refs": [
+                "article-affiliation-8",
+                "register-6-2022",
+                "register-6-2023",
+                "register-6-2024",
+                "register-6-2025"
+              ]
+            },
+            {
+              "text": "Portland",
+              "refs": [
+                "register-6-2022",
+                "register-6-2023",
+                "register-6-2024",
+                "register-6-2025"
+              ]
+            },
+            {
+              "text": "Houston",
+              "refs": [
+                "register-6-2023",
+                "register-6-2024",
+                "register-6-2025"
+              ]
+            }
           ]
         }
       ]
@@ -7570,6 +7763,33 @@
             "article-affiliation-9",
             "member-7",
             "register-7-2025"
+          ],
+          "identityPlaces": [
+            {
+              "text": "The University of New Mexico",
+              "refs": [
+                "article-affiliation-9"
+              ]
+            },
+            {
+              "text": "Albuquerque, NM",
+              "refs": [
+                "article-affiliation-9"
+              ]
+            },
+            {
+              "text": "Albuquerque",
+              "refs": [
+                "article-affiliation-9",
+                "register-7-2025"
+              ]
+            },
+            {
+              "text": "Ann Arbor",
+              "refs": [
+                "register-7-2025"
+              ]
+            }
           ]
         }
       ]
@@ -8798,6 +9018,43 @@
             "register-8-2023",
             "register-8-2024",
             "register-8-2025"
+          ],
+          "identityPlaces": [
+            {
+              "text": "Dana-Farber Cancer Institute",
+              "refs": [
+                "article-affiliation-10"
+              ]
+            },
+            {
+              "text": "Boston, MA",
+              "refs": [
+                "article-affiliation-10"
+              ]
+            },
+            {
+              "text": "Boston",
+              "refs": [
+                "article-affiliation-10",
+                "register-8-2021",
+                "register-8-2022",
+                "register-8-2023",
+                "register-8-2024",
+                "register-8-2025"
+              ]
+            },
+            {
+              "text": "Brookline",
+              "refs": [
+                "register-8-2021"
+              ]
+            },
+            {
+              "text": "Chicago",
+              "refs": [
+                "register-8-2025"
+              ]
+            }
           ]
         }
       ]
@@ -9805,6 +10062,37 @@
             "register-11-2023",
             "register-11-2024",
             "register-11-2025"
+          ],
+          "identityPlaces": [
+            {
+              "text": "Moffitt Cancer Center",
+              "refs": [
+                "article-affiliation-13"
+              ]
+            },
+            {
+              "text": "Tampa, FL",
+              "refs": [
+                "article-affiliation-13"
+              ]
+            },
+            {
+              "text": "Tampa",
+              "refs": [
+                "article-affiliation-13",
+                "register-11-2021",
+                "register-11-2022",
+                "register-11-2023",
+                "register-11-2024",
+                "register-11-2025"
+              ]
+            },
+            {
+              "text": "Atlanta",
+              "refs": [
+                "register-11-2024"
+              ]
+            }
           ]
         }
       ]
@@ -9907,6 +10195,30 @@
             "register-12-2023",
             "register-12-2024",
             "register-12-2025"
+          ],
+          "identityPlaces": [
+            {
+              "text": "University of Rochester Medical Center",
+              "refs": [
+                "article-affiliation-14"
+              ]
+            },
+            {
+              "text": "Rochester, NY",
+              "refs": [
+                "article-affiliation-14"
+              ]
+            },
+            {
+              "text": "Rochester",
+              "refs": [
+                "article-affiliation-14",
+                "register-12-2021",
+                "register-12-2023",
+                "register-12-2024",
+                "register-12-2025"
+              ]
+            }
           ]
         }
       ]
@@ -10249,6 +10561,29 @@
             "register-15-2022",
             "register-15-2023",
             "register-15-2025"
+          ],
+          "identityPlaces": [
+            {
+              "text": "University of Wisconsin-Madison",
+              "refs": [
+                "article-affiliation-2"
+              ]
+            },
+            {
+              "text": "Madison, WI",
+              "refs": [
+                "article-affiliation-2"
+              ]
+            },
+            {
+              "text": "Madison",
+              "refs": [
+                "article-affiliation-2",
+                "register-15-2022",
+                "register-15-2023",
+                "register-15-2025"
+              ]
+            }
           ]
         }
       ]
@@ -10720,6 +11055,29 @@
             "register-17-2023",
             "register-17-2024",
             "register-17-2025"
+          ],
+          "identityPlaces": [
+            {
+              "text": "Fred Hutchinson Cancer Center",
+              "refs": [
+                "article-affiliation-18"
+              ]
+            },
+            {
+              "text": "Seattle, WA",
+              "refs": [
+                "article-affiliation-18"
+              ]
+            },
+            {
+              "text": "Seattle",
+              "refs": [
+                "article-affiliation-18",
+                "register-17-2023",
+                "register-17-2024",
+                "register-17-2025"
+              ]
+            }
           ]
         }
       ]

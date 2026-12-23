@@ -747,7 +747,8 @@
             "member-oteng-ntim",
             "trial",
             "trialrole"
-          ]
+          ],
+          "identityPlaces": []
         }
       ]
     },

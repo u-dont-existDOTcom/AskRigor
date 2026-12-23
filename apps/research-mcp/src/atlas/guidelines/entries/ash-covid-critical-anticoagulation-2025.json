@@ -2921,7 +2921,7 @@
             "archive-2018-602495079",
             "archive-2018-602495083"
           ],
-          "text": "The ASH roster’s affiliation and the CMS recipient location correspond (University of Pennsylvania / Philadelphia). Where multiple years are available, the register searches group records by recipient profile or professional identifier; some rows may give other locations.",
+          "text": "The ASH roster names University of Pennsylvania; the register lists Philadelphia. Where multiple years are available, the register searches group records by recipient profile or professional identifier; some rows may give other locations.",
           "refs": [
             "may-roster-2",
             "register-2-2019",
@@ -2932,6 +2932,27 @@
             "register-2-2024",
             "archive-2018-602495079",
             "archive-2018-602495083"
+          ],
+          "identityPlaces": [
+            {
+              "text": "University of Pennsylvania",
+              "refs": [
+                "may-roster-2"
+              ]
+            },
+            {
+              "text": "Philadelphia",
+              "refs": [
+                "register-2-2019",
+                "register-2-2020",
+                "register-2-2021",
+                "register-2-2022",
+                "register-2-2023",
+                "register-2-2024",
+                "archive-2018-602495079",
+                "archive-2018-602495083"
+              ]
+            }
           ]
         }
       ]
@@ -4003,7 +4024,7 @@
             "archive-2018-583188785",
             "archive-2018-583167705"
           ],
-          "text": "The ASH roster’s affiliation and the CMS recipient location correspond (Children’s Hospital at Montefiore / Bronx). Where multiple years are available, the register searches group records by recipient profile or professional identifier; some rows may give other locations.",
+          "text": "The ASH roster names Children’s Hospital at Montefiore; the register lists Bronx. Where multiple years are available, the register searches group records by recipient profile or professional identifier; some rows may give other locations.",
           "refs": [
             "may-roster-4",
             "register-4-2019",
@@ -4014,6 +4035,25 @@
             "register-4-2024",
             "archive-2018-583188785",
             "archive-2018-583167705"
+          ],
+          "identityPlaces": [
+            {
+              "text": "Children’s Hospital at Montefiore",
+              "refs": [
+                "may-roster-4"
+              ]
+            },
+            {
+              "text": "Bronx",
+              "refs": [
+                "register-4-2019",
+                "register-4-2020",
+                "register-4-2021",
+                "register-4-2022",
+                "register-4-2023",
+                "register-4-2024"
+              ]
+            }
           ]
         }
       ]
@@ -4384,7 +4424,7 @@
             "register-5-2024",
             "archive-2018-595356085"
           ],
-          "text": "The ASH roster’s affiliation and the CMS recipient location correspond (Weill Cornell Medicine / New York). Where multiple years are available, the register searches group records by recipient profile or professional identifier; some rows may give other locations.",
+          "text": "The ASH roster names Weill Cornell Medicine; the register lists New York. Where multiple years are available, the register searches group records by recipient profile or professional identifier; some rows may give other locations.",
           "refs": [
             "may-roster-5",
             "register-5-2019",
@@ -4393,6 +4433,25 @@
             "register-5-2023",
             "register-5-2024",
             "archive-2018-595356085"
+          ],
+          "identityPlaces": [
+            {
+              "text": "Weill Cornell Medicine",
+              "refs": [
+                "may-roster-5"
+              ]
+            },
+            {
+              "text": "New York",
+              "refs": [
+                "register-5-2019",
+                "register-5-2020",
+                "register-5-2022",
+                "register-5-2023",
+                "register-5-2024",
+                "archive-2018-595356085"
+              ]
+            }
           ]
         }
       ]
@@ -4601,7 +4660,7 @@
             "archive-2018-549089303",
             "archive-2018-549450977"
           ],
-          "text": "The ASH roster’s affiliation and the CMS recipient location correspond (Columbia University / New York). Where multiple years are available, the register searches group records by recipient profile or professional identifier; some rows may give other locations.",
+          "text": "The ASH roster names Columbia University; the register lists New York. Where multiple years are available, the register searches group records by recipient profile or professional identifier; some rows may give other locations.",
           "refs": [
             "may-roster-6",
             "register-6-2019",
@@ -4611,6 +4670,26 @@
             "archive-2018-549089299",
             "archive-2018-549089303",
             "archive-2018-549450977"
+          ],
+          "identityPlaces": [
+            {
+              "text": "Columbia University",
+              "refs": [
+                "may-roster-6"
+              ]
+            },
+            {
+              "text": "New York",
+              "refs": [
+                "register-6-2019",
+                "register-6-2022",
+                "register-6-2023",
+                "register-6-2024",
+                "archive-2018-549089299",
+                "archive-2018-549089303",
+                "archive-2018-549450977"
+              ]
+            }
           ]
         }
       ]
@@ -4873,7 +4952,7 @@
             "register-7-2023",
             "register-7-2024"
           ],
-          "text": "The ASH roster’s affiliation and the CMS recipient location correspond (ProHealth Care / New Hyde Park, New York). Where multiple years are available, the register searches group records by recipient profile or professional identifier; some rows may give other locations.",
+          "text": "The ASH roster names ProHealth Care; the register lists New Hyde Park, NY. Where multiple years are available, the register searches group records by recipient profile or professional identifier; some rows may give other locations.",
           "refs": [
             "may-roster-7",
             "register-7-2019",
@@ -4881,6 +4960,20 @@
             "register-7-2022",
             "register-7-2023",
             "register-7-2024"
+          ],
+          "identityPlaces": [
+            {
+              "text": "ProHealth Care",
+              "refs": [
+                "may-roster-7"
+              ]
+            },
+            {
+              "text": "New Hyde Park, NY",
+              "refs": [
+                "may-roster-7"
+              ]
+            }
           ]
         }
       ]
@@ -5110,11 +5203,26 @@
             "archive-2018-569325809",
             "archive-2018-602513203"
           ],
-          "text": "The ASH roster’s affiliation and the CMS recipient location correspond (Yale School of Medicine / New Haven). Where multiple years are available, the register searches group records by recipient profile or professional identifier; some rows may give other locations.",
+          "text": "The ASH roster names Yale School of Medicine; the register lists New Haven. Where multiple years are available, the register searches group records by recipient profile or professional identifier; some rows may give other locations.",
           "refs": [
             "may-roster-10",
             "archive-2018-569325809",
             "archive-2018-602513203"
+          ],
+          "identityPlaces": [
+            {
+              "text": "Yale School of Medicine",
+              "refs": [
+                "may-roster-10"
+              ]
+            },
+            {
+              "text": "New Haven",
+              "refs": [
+                "archive-2018-569325809",
+                "archive-2018-602513203"
+              ]
+            }
           ]
         }
       ]
@@ -5198,10 +5306,24 @@
           "records": [
             "register-11-2019"
           ],
-          "text": "The ASH roster’s affiliation and the CMS recipient location correspond (University of Kansas / Kansas City). Where multiple years are available, the register searches group records by recipient profile or professional identifier; some rows may give other locations.",
+          "text": "The ASH roster names University of Kansas; the register lists Kansas City. Where multiple years are available, the register searches group records by recipient profile or professional identifier; some rows may give other locations.",
           "refs": [
             "may-roster-11",
             "register-11-2019"
+          ],
+          "identityPlaces": [
+            {
+              "text": "University of Kansas",
+              "refs": [
+                "may-roster-11"
+              ]
+            },
+            {
+              "text": "Kansas City",
+              "refs": [
+                "register-11-2019"
+              ]
+            }
           ]
         }
       ]
@@ -5298,11 +5420,26 @@
             "register-13-2021",
             "register-13-2023"
           ],
-          "text": "The ASH roster’s affiliation and the CMS recipient location correspond (Kaiser Permanente Oakland Medical Center / Oakland). Where multiple years are available, the register searches group records by recipient profile or professional identifier; some rows may give other locations.",
+          "text": "The ASH roster names Kaiser Permanente, Oakland Medical Center; the register lists Oakland. Where multiple years are available, the register searches group records by recipient profile or professional identifier; some rows may give other locations.",
           "refs": [
             "may-roster-13",
             "register-13-2021",
             "register-13-2023"
+          ],
+          "identityPlaces": [
+            {
+              "text": "Kaiser Permanente, Oakland Medical Center",
+              "refs": [
+                "may-roster-13"
+              ]
+            },
+            {
+              "text": "Oakland",
+              "refs": [
+                "may-roster-13",
+                "register-13-2021"
+              ]
+            }
           ]
         }
       ]
@@ -6286,7 +6423,7 @@
             "archive-2018-618245407",
             "archive-2018-618245409"
           ],
-          "text": "The ASH roster’s affiliation and the CMS recipient location correspond (Washington University in St. Louis / St. Louis). Where multiple years are available, the register searches group records by recipient profile or professional identifier; some rows may give other locations.",
+          "text": "The ASH roster names Washington University in St. Louis; the register lists Saint Louis. Where multiple years are available, the register searches group records by recipient profile or professional identifier; some rows may give other locations.",
           "refs": [
             "may-roster-15",
             "register-15-2019",
@@ -6314,6 +6451,44 @@
             "archive-2018-615394953",
             "archive-2018-618245407",
             "archive-2018-618245409"
+          ],
+          "identityPlaces": [
+            {
+              "text": "Washington University in St. Louis",
+              "refs": [
+                "may-roster-15"
+              ]
+            },
+            {
+              "text": "Saint Louis",
+              "refs": [
+                "register-15-2019",
+                "archive-2018-549356217",
+                "archive-2018-559717355",
+                "archive-2018-560543199",
+                "archive-2018-560885840",
+                "archive-2018-560886710",
+                "archive-2018-560885941",
+                "archive-2018-560885291",
+                "archive-2018-560887335",
+                "archive-2018-560885343",
+                "archive-2018-560887107",
+                "archive-2018-560887691",
+                "archive-2018-560888491",
+                "archive-2018-560887229",
+                "archive-2018-560888763",
+                "archive-2018-561168143",
+                "archive-2018-561325917",
+                "archive-2018-562223549",
+                "archive-2018-562358767",
+                "archive-2018-562487235",
+                "archive-2018-610376491",
+                "archive-2018-610380293",
+                "archive-2018-615394953",
+                "archive-2018-618245407",
+                "archive-2018-618245409"
+              ]
+            }
           ]
         }
       ]
