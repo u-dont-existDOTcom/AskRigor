@@ -45,6 +45,39 @@ function witnessList(e: GuidelineEntry, v: View) {
   return html`<p>${count}.</p>${list(v.witnesses.slice(0, 3))}${n > 3
     ? html`<details><summary>Show ${n - 3} more</summary>${list(v.witnesses.slice(3))}</details>` : ""}<p>${LINK_NOTE}</p>`;
 }
+// Some public registers supply rows, not narrative quotations. Show every original
+// field and value as a labelled record; ordinary quotations remain verbatim.
+function sourceRows(quote: string): Record<string, string>[] | undefined {
+  if (!/^[\s]*[\[{]/u.test(quote)) return;
+  let parsed: unknown;
+  try { parsed = JSON.parse(quote); }
+  catch { try { parsed = JSON.parse("[" + quote + "]"); } catch { return; } }
+  const rows = Array.isArray(parsed) ? parsed : [parsed];
+  if (!rows.length || !rows.every(row => row !== null && typeof row === "object" && !Array.isArray(row)
+    && Object.values(row).every(value => typeof value === "string"))) return;
+  return rows as Record<string, string>[];
+}
+const sourceFields: Record<string, string> = {
+  record_id: "Record identifier", covered_recipient_first_name: "Recipient first name",
+  covered_recipient_middle_name: "Recipient middle name", covered_recipient_last_name: "Recipient last name",
+  covered_recipient_npi: "Recipient professional identifier", covered_recipient_specialty_1: "Recipient specialty",
+  recipient_city: "Recipient city", recipient_state: "Recipient state",
+  applicable_manufacturer_or_applicable_gpo_making_payment_name: "Company reporting the payment",
+  total_amount_of_payment_usdollars: "Amount in US dollars", date_of_payment: "Payment date",
+  nature_of_payment_or_transfer_of_value: "Type of payment or benefit",
+  third_party_payment_recipient_indicator: "Third-party recipient indicator",
+  third_party_equals_covered_recipient_indicator: "Third party is the listed recipient",
+  product_category_or_therapeutic_area_1: "Product category or therapeutic area",
+};
+const fieldLabel = (field: string) => sourceFields[field.toLowerCase()]
+  ?? field.replace(/^name_of_drug_or_biological_or_device_or_medical_supply_(\d+)$/iu, "Product $1").replaceAll("_", " ").replace(/^./u, c => c.toUpperCase());
+function sourceQuotation(e: GuidelineEntry, id: string, quote: string) {
+  const records = sourceRows(quote);
+  return records
+    ? html`<details><summary>Read source record${records.length === 1 ? "" : "s"} (${records.length})</summary>${sourceLead(e, id)}:${records.map(row =>
+      html`<dl class="guideline-source-record">${Object.entries(row).map(([key, value]) => html`<dt data-field="${key}">${fieldLabel(key)}</dt><dd>${value === "" ? "Empty field" : value}</dd>`)}</dl>`)}</details>`
+    : html`<details><summary>Read quotation</summary>${sourceLead(e, id)}: <q>${quote}</q></details>`;
+}
 export function recordSections(e: GuidelineEntry, v: View) {
   const money = v.moneyCoverage;
   const members = e.people.map(p => memberView(e, p, v.step));
@@ -55,7 +88,7 @@ export function recordSections(e: GuidelineEntry, v: View) {
       html`<details><summary>${m.summary}</summary><ul>${m.lines.map(l => item(e, l))}</ul></details>`) : html`<p>${EMPTY_SECTION}</p>`}` },
     ...v.sections.filter(s => s.lines.length).map(s => ({ title: s.title, body: html`<ul>${s.lines.map(l => item(e, l))}</ul>` })),
     { title: "Every source", body: html`<ul>${Object.entries(e.sources).map(([id,s]) => html`
-<li id="src-${id}"><a href="${s.url}">${sourceLabel(s.page)}</a>${s.makerUrl ? html` · <a href="${s.makerUrl}">Publisher’s source</a>` : ""} · ${sourceAccess[s.access]} · ${sourceDepth[s.depth]} · checked ${datesInWords(s.date)}${s.quote === null ? "" : html`<details><summary>Read quotation</summary>${sourceLead(e, id)}: <q>${s.quote}</q></details>`}</li>`)}</ul>` },
+<li id="src-${id}"><a href="${s.url}">${sourceLabel(s.page)}</a>${s.makerUrl ? html` · <a href="${s.makerUrl}">Publisher’s source</a>` : ""} · ${sourceAccess[s.access]} · ${sourceDepth[s.depth]} · checked ${datesInWords(s.date)}${s.quote === null ? "" : sourceQuotation(e, id, s.quote)}</li>`)}</ul>` },
   ];
 }
 export function readerSections(e: GuidelineEntry, v: View) {
@@ -129,6 +162,9 @@ export const GUIDELINE_CSS = `
 .guideline-preview summary { padding-block: 0.3rem; cursor: pointer; }
 .guideline-preview li { margin-block: .55rem; }
 .guideline-preview .guideline-sources { font-size: .92em; }
+.guideline-source-record { border: 1px solid currentColor; padding: .55rem; margin-block: .65rem; }
+.guideline-source-record dt { font-weight: 600; }
+.guideline-source-record dd { margin: 0 0 .4rem; }
 .guideline-scale strong, .guideline-preview .step-0 { display: inline-block; padding: .05em .45em; color: #111; }
 .step-0 { background: #bbb; } .step-1 { background: #df706c; } .step-2 { background: #ffa650; }
 .step-3 { background: #edd765; } .step-4 { background: #b5d992; } .step-5 { background: #68ae85; }

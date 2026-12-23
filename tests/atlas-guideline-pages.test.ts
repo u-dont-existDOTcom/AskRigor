@@ -200,7 +200,27 @@ describe("checked-in review previews", () => {
       // ("Approved" in a declaration form), so the page is drawn once more with every quotation taken out.
       const ownWords = { ...entry, sources: Object.fromEntries(Object.entries(entry.sources)
         .map(([id, source]) => [id, { ...source, quote: source.quote === null ? null : "." }])) };
-      expect(Object.values(entry.sources).filter(s => s.quote !== null).every(s => page.includes(escapeHtml(s.quote!)))).toBe(true);
+      for (const [id, source] of Object.entries(entry.sources)) {
+        if (source.quote === null) continue;
+        let parsed: unknown;
+        try { parsed = JSON.parse(source.quote); } catch { try { parsed = JSON.parse("[" + source.quote + "]"); } catch { parsed = null; } }
+        const records = (Array.isArray(parsed) ? parsed : [parsed]).filter(r => r !== null && typeof r === "object" && !Array.isArray(r));
+        if (!records.length || records.some(r => Object.values(r).some(v => typeof v !== "string"))) {
+          expect(page).toContain(escapeHtml(source.quote));
+          continue;
+        }
+        // Independently parse every stored structured record, and compare all fields,
+        // including blank values and the original field names, on both reader surfaces.
+        for (const surface of [page, markdown]) {
+          const start = surface.indexOf('<li id="src-' + id + '">');
+          const end = surface.indexOf('<li id="src-', start + 1);
+          const fold = surface.slice(start, end < 0 ? undefined : end);
+          const decoded = [...fold.matchAll(/<dl class="guideline-source-record">([\s\S]*?)<\/dl>/gu)]
+            .map(m => [...m[1]!.matchAll(/<dt data-field="([^"]+)">[^<]+<\/dt><dd>([^<]*)<\/dd>/gu)].map(pair => [pair[1], pair[2]]));
+          expect(decoded, id).toEqual(records.map(r => Object.entries(r).map(([k,v]) => [escapeHtml(k), v === "" ? "Empty field" : escapeHtml(v as string)])));
+          expect(fold).not.toContain(escapeHtml(source.quote));
+        }
+      }
       expect(textOf(renderGuideline(ownWords, day, false).replace(escapeHtml(MARK_NOTE), "")))
         .not.toMatch(/\b(?:safe|trusted|trustworthy|vetted|approved|recommended by AskRigor)\b/iu);
       expect(page).toContain(escapeHtml(entry.title)); expect(markdown).toContain(entry.title);
