@@ -144,6 +144,7 @@ describe("Atlas intent payloads", () => {
       receipt: { receipt_sha256: "d".repeat(64), page_digest: "e".repeat(16), text_digest: "b".repeat(32) } } };
     expect(recheckedAtlasRecords([cedar, birch, pine], [willow, fresh])).toEqual([fresh, birch, pine]);
     expect(recheckedAtlasRecords([cedar, birch, pine], [elm, willow])).toEqual([elm, cedar, birch]);
+    expect(recheckedAtlasRecords([cedar], [changed])).toEqual([cedar]);
     expect(recheckedAtlasRecords([cedar, birch], [changed, unread, willow])).toEqual([cedar, birch, willow]);
     expect(recheckedAtlasRecords([unread, willow], [fresh, fresh])).toEqual([fresh, willow]);
     const laterEdition = { ...fresh, edition_or_version: "Second edition" };

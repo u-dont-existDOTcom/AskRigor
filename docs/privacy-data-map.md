@@ -1025,6 +1025,11 @@ covers all those text fields before any save. For a public page the existing
 reader signed, the save may reread it and keep the read receipt’s SHA-256 with
 the page and extracted-text digests and the result of the passage match. The
 card excludes the submitted page URL, raw read receipt and complete page text.
+Keeping the submitted address would expand retained data to raw locators, which
+can contain identifiers or tracking parameters. The digests bind the private
+check but are not a publicly usable link, so a public reader cannot independently
+open the exact page from this citation. Any change to retention or display of
+the address awaits the owner’s release decision.
 Separately enabled private call logs and research records can include tool
 arguments and results under their own retention settings.
 
