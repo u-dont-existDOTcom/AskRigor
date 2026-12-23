@@ -1213,6 +1213,8 @@ it("does not state exact subject overlap for a vague ownership link or overstate
   const entries = readGuidelines();
   const pneumonia = entries.find(e => e.slug === "nice-pneumonia-early-discharge-2025")!;
   expect(guidelineView(pneumonia, day).headline.text).toContain("2 panel members have a direct link under the counting rules.");
+  expect(renderGuidelineList([pneumonia], new URLSearchParams(), day, new Set())).not.toContain("identifies Head as");
+  expect(renderMarkdown(pneumonia)).toContain("Led by Jennifer Head, founder of Midnight Health");
   const esge = entries.find(e => e.slug === "esge-2025-colonoscopy-polyp-detection")!;
   expect(guidelineView(esge, day).earlierLines.map(l => l.text).join("\n")).toContain("Who voted is not published; the scale uses the recorded count of 19 voters without assuming who voted.");
   const bmj = entries.find(e => e.slug === "bmj-2025-colonoscopy-polyp-detection")!;

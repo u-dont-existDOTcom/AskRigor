@@ -394,7 +394,7 @@ Reporting years for this recommendation: Members reported ties from the 12 month
 
 **Links the records show**
 
-- Ownership interest (Midnight Health (medical-device consultancy)); direct link. The public workshop identifies Head as Midnight Health’s founder; the other NICE register confirms the business introduces medical technologies to the UK. Neither identifies a product or client for pneumonia early discharge or establishes that the field excludes it. Counted because the declaration does not rule out an overlap.
+- Ownership interest (Midnight Health (medical-device consultancy)); direct link. The public workshop identifies the member as Midnight Health’s founder; the other NICE register confirms the business introduces medical technologies to the UK. Neither identifies a product or client for pneumonia early discharge or establishes that the field excludes it. Counted because the declaration does not rule out an overlap.
 
 - Study roles related to this advice — one panel member. Study sponsors listed in evidence review B: Contributed substantially to the early-discharge trial’s initial study concept and data acquisition. NICE included the study and excluded him from drafting these recommendations.
 

@@ -34,7 +34,7 @@ The National Institute for Health and Care Excellence says to consider letting a
 ## Links the records show
 
 <ul>
-<li>Ownership interest (Midnight Health (medical-device consultancy)); direct link. The public workshop identifies Head as Midnight Health’s founder; the other NICE register confirms the business introduces medical technologies to the UK. Neither identifies a product or client for pneumonia early discharge or establishes that the field excludes it. Counted because the declaration does not rule out an overlap.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Ownership interest (Midnight Health (medical-device consultancy)); direct link. The public workshop identifies the member as Midnight Health’s founder; the other NICE register confirms the business introduces medical technologies to the UK. Neither identifies a product or client for pneumonia early discharge or establishes that the field excludes it. Counted because the declaration does not rule out an overlap.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-head-start">Public register p. 21, Jennifer Head, row continued on p. 22</a></li>
 <li><a href="#src-head">Jennifer Head, pp. 21–22, November 2022 declaration</a></li>
 <li><a href="#src-head-company">3 April 2025 MedTech UK Market Entry Workshop</a></li>
@@ -300,7 +300,7 @@ The National Institute for Health and Care Excellence says to consider letting a
 <li><a href="#src-head">Jennifer Head, pp. 21–22, November 2022 declaration</a></li>
 <li><a href="#src-head-company">3 April 2025 MedTech UK Market Entry Workshop</a></li>
 <li><a href="#src-head-other-register">Medical Technologies Advisory Committee interests register, p. 5, declared 11 December 2024</a></li></ul></details></li>
-<li>Ownership: too vague; personal stake: Yes. Counted because the declaration does not rule out an overlap. The public workshop identifies Head as Midnight Health’s founder; the other NICE register confirms the business introduces medical technologies to the UK. Neither identifies a product or client for pneumonia early discharge or establishes that the field excludes it.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Ownership: too vague; personal stake: Yes. Counted because the declaration does not rule out an overlap. The public workshop identifies the member as Midnight Health’s founder; the other NICE register confirms the business introduces medical technologies to the UK. Neither identifies a product or client for pneumonia early discharge or establishes that the field excludes it.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-head-start">Public register p. 21, Jennifer Head, row continued on p. 22</a></li>
 <li><a href="#src-head">Jennifer Head, pp. 21–22, November 2022 declaration</a></li>
 <li><a href="#src-head-company">3 April 2025 MedTech UK Market Entry Workshop</a></li>
