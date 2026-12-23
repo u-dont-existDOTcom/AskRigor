@@ -663,7 +663,7 @@
           "purpose": "Reported coauthor of a trial of epidural steroid injections for spinal stenosis. Leadership and operational responsibility for the trial could not be confirmed.",
           "dates": "Trial report 3 July 2014.",
           "inField": "yes",
-          "inPeriod": "no",
+          "inPeriod": "unknown",
           "inThreeYears": "no",
           "checkedAgainst": "The published form and the study summary listed in an index",
           "refs": [
@@ -679,7 +679,8 @@
           },
           "relatedResearchRole": true,
           "readerDescription": "Coauthor of a trial of epidural steroid injections for spinal stenosis; leadership of that trial was not established.",
-          "readerKind": "study authorship"
+          "readerKind": "study authorship",
+          "missingDate": "reporting years"
         }
       ],
       "declarationRead": "no",
@@ -731,7 +732,7 @@
           "purpose": "The disclosure lists a 2010 article about indications and risks of lumbar epidural steroid injections under previously published opinions. Its population alignment with this exact recommendation was not verified.",
           "dates": "2010",
           "inField": "unknown",
-          "inPeriod": "no",
+          "inPeriod": "unknown",
           "inThreeYears": "no",
           "checkedAgainst": "The published form",
           "refs": [
@@ -742,7 +743,8 @@
             "undated": false,
             "window": "unknown"
           },
-          "readerDescription": "A published 2010 article on lumbar epidural steroid injections; applicability to this particular recommendation remains uncertain."
+          "readerDescription": "A published 2010 article on lumbar epidural steroid injections; applicability to this particular recommendation remains uncertain.",
+          "missingDate": "reporting years"
         },
         {
           "kind": "personal",

@@ -540,3 +540,12 @@ it("round 4 item 2: study-outcome sentence does not assert a stronger role than 
     }
   }
 });
+it("round 4 item 3: absent reporting years leave dated ambiguous roles unplaced",()=>{
+  const e=readGuidelines().find(e=>e.slug==="bmj-2025-radicular-epidural-injection")!;
+  for(const i of [13,15]){
+    const p=e.people[i]!,t=p.ties[0]!;
+    expect(t.inPeriod).toBe("unknown");
+    expect(t.missingDate).toBe("reporting years");
+    expect(linkOutcome(e,p,t,derive(e,e.checked).step).reason).toBe("dateReporting");
+  }
+});
