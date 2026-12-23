@@ -1387,3 +1387,10 @@ it("separates published declarations from incomplete checking on every member li
     expect(page.match(/declared no relevant conflicts of interest · individual forms and payment records not fully checked/gu)).toHaveLength(19);
   }
 });
+
+it("keeps the examples of payment attached to the payment definition across every entry and the index", () => {
+  for (const e of readGuidelines()) for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
+    expect(page, e.slug).toContain("A personal payment means a health company paid the member directly. It can include a fee, meals or travel.");
+    expect(page.indexOf("It can include a fee, meals or travel."), e.slug).toBeLessThan(page.indexOf("A personal ownership stake in a health company also counts for the first check."));
+  }
+});
