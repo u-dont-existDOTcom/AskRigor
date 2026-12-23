@@ -6991,7 +6991,7 @@
   "payers": [
     {
       "name": "American Society of Hematology",
-      "control": "ASH is a nonprofit medical specialty society; AskRigor found no direct financial gain if the advice is followed. ASH funded the original guideline and composed its panel. The 2025 summary records final approval of the recommendations by ASH committees. Under the same rule used for self-funded guidelines, panel formation and final approval are more than financial support. This does not show that ASH changed a recommendation.",
+      "control": "ASH is a nonprofit medical specialty society; AskRigor found no financial gain from following the advice . ASH funded the original guideline and composed its panel. The 2025 summary records final approval of the recommendations by ASH committees. Under the same rule used for self-funded guidelines, panel formation and final approval are more than financial support. This does not show that ASH changed a recommendation.",
       "direct": "no",
       "refs": [
         "original-funding",

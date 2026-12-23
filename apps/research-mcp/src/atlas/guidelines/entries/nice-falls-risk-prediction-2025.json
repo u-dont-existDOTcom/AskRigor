@@ -614,7 +614,8 @@
             "withdraw",
             "model"
           ],
-          "provenance": "register"
+          "provenance": "register",
+          "readerDescription": "Led development of the electronic falls prediction tool that the guideline evaluated."
         }
       ],
       "declarationRead": "no"

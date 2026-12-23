@@ -786,7 +786,8 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
-          }
+          },
+          "readerDescription": "Immunization training talk for a nonprofit."
         }
       ],
       "declarationRead": "no"
@@ -955,6 +956,12 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
+          },
+          "declarationQuote": {
+            "text": "Advisor to the GSK Ebola Vaccine programme in 2015 and the Siemens Diagnostic Programme in 2018 and 2019 (paid).",
+            "refs": [
+              "solomon"
+            ]
           }
         },
         {
@@ -973,6 +980,12 @@
           "declarationTiming": {
             "undated": true,
             "window": "unknown"
+          },
+          "declarationQuote": {
+            "text": "The Pandemic Institute (since September 2021), which has received funding from Innova, CSL Seqirus, Aviva and DAM Health (unpaid).",
+            "refs": [
+              "institution"
+            ]
           }
         },
         {
@@ -991,7 +1004,8 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
-          }
+          },
+          "readerDescription": "Ebola vaccine programme advice."
         }
       ],
       "declarationRead": "no"

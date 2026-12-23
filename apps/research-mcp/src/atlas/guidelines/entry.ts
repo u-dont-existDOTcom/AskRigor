@@ -56,6 +56,8 @@ const interest = z.object({
   // For otherwise unclassified declarations, record whether a financial interest is established or remains possible.
   financialInterest: answer.optional(),
   payer: text, purpose: text,
+  // Short plain description of a link for the reader overview, supported by its existing refs.
+  readerDescription: text.optional(), readerKind: text.optional(),
   // Verbatim form language is source-bound, separate from the editorial description.
   declarationQuote: z.object({ text, refs: cited }).optional(), countingNote: note.optional(), dates: text, inField: answer, inPeriod: answer, inThreeYears: answer,
   // Each item is one listed payment. A record can name several, or give no amount or currency.
@@ -121,7 +123,7 @@ export const guidelineSchema = z.object({
   issuerEarlierDirection: z.enum(["same", "opposite"]).optional(),
   votingCount: z.number().int().positive().optional(),
   // A maker's published financial-interest voting rule; membership is derived from the recorded links.
-  votingRule: z.object({ text, refs: cited, memberNote: text }).optional(),
+  votingRule: z.object({ text, refs: cited, memberNote: text, tally: z.object({ for: z.number().int().nonnegative(), against: z.number().int().nonnegative(), refs: cited }).optional() }).optional(),
   gaps: z.array(text), checked: day, recheckBy: day, minutes: z.number().nonnegative(),
   timing: z.literal("single-entry fix").optional(),
   history: z.array(z.object({ date: day, text })).min(1),
@@ -147,6 +149,7 @@ export const guidelineSchema = z.object({
   if (new Set(entry.people.map(p => p.name)).size !== entry.people.length) problem("Duplicate panel member");
   if (entry.votingRule) {
     verify(entry.votingRule.refs, true, true);
+    if (entry.votingRule.tally) { verify(entry.votingRule.tally.refs, true, true); if (entry.votingCount !== entry.votingRule.tally.for + entry.votingRule.tally.against) problem("Voting tally must agree with the reported vote count"); }
   }
   for (const p of entry.people) {
     verify(p.refs, true, true);

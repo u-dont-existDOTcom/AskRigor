@@ -11,7 +11,7 @@ import { escapeHtml } from "../apps/research-mcp/src/atlas/pages.js";
 import { createAtlasPagesHandler, type CreateAtlasPagesHandlerOptions } from "../apps/research-mcp/src/atlas/pages-http.js";
 import { lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { runGuidelineReportsAdmin } from "../apps/research-mcp/src/atlas/person-claims-admin.js";
-import { readerSummary, readerRecommendation, readerReadGroups, readerChecked } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
+import { readerSummary, readerRecommendation, readerReadGroups, readerChecked, readerFacts } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
 import { previewDir, renderMarkdown, renderPreviews } from "../scripts/render-guideline-entries.mts";
 
 import { atStep, day, fixture, guidelineRequest, payment, paymentsFixture, type PageRequest } from "./fixtures/atlas-guideline.js";
@@ -1696,5 +1696,18 @@ it("only lists reached documents as checked and distinguishes their actual acces
     expect(actual).toEqual(Object.keys(e.sources).filter(id=>e.sources[id]!.access!=="not reached").sort());
     expect(rows[0]!.text).toContain(String(e.people.filter(p=>p.declarationRead==="yes").length) + " of " + e.people.length);
     expect(rows.at(-1)!.text).toContain("did not judge whether the advice is right");
+  }
+});
+
+it("carries every recorded non-stance link into anonymous factual groups, with actual source references", () => {
+  for (const e of readGuidelines()) {
+    const facts = readerFacts(e);
+    for (const p of e.people) for (const t of p.ties.filter(t=>t.kind!=="earlier stance")) {
+      const group = facts.find(f=>f.rows.some(r=>r.p===p && r.t===t));
+      expect(group, e.slug).toBeDefined();
+      expect(group!.text).toContain(t.payer);
+      expect(group!.refs).toEqual(expect.arrayContaining(t.refs));
+    }
+    for (const fact of facts) for (const p of e.people) expect(fact.text.includes(p.name),e.slug).toBe(false);
   }
 });

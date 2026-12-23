@@ -567,7 +567,8 @@
               "currency": "GBP"
             }
           ],
-          "provenance": "register"
+          "provenance": "register",
+          "readerDescription": "GBP 62.50 contracted-services expenses; no service fee. The register gives only a calendar year."
         }
       ],
       "declarationRead": "no",
@@ -654,7 +655,8 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
-          }
+          },
+          "readerDescription": "University research contract on vaccine-preventable lower respiratory illness; the member reported no personal payment."
         }
       ],
       "declarationRead": "no"
@@ -698,7 +700,8 @@
                 "head"
               ]
             }
-          }
+          },
+          "readerDescription": "Ownership of a medical-device marketing consultancy; its disclosure reports no work for respiratory products or companies since formation and no payments or benefits in kind."
         }
       ],
       "declarationRead": "no"
@@ -862,7 +865,8 @@
               "currency": "GBP"
             }
           ],
-          "provenance": "register"
+          "provenance": "register",
+          "readerDescription": "GBP 310 contracted-services fees plus travel and expenses; the service and product were not identified."
         }
       ],
       "declarationRead": "no",
@@ -933,7 +937,8 @@
             "partial",
             "contribution"
           ],
-          "provenance": "register"
+          "provenance": "register",
+          "readerDescription": "Helped design the early-discharge trial and collect its data. NICE included that trial and excluded the member from drafting the recommendation."
         }
       ],
       "declarationRead": "no",

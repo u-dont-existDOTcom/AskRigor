@@ -506,7 +506,9 @@
           "declarationTiming": {
             "undated": true,
             "window": "unknown"
-          }
+          },
+          "readerDescription": "Chair offices at two medical societies that develop guidelines on osteoporosis; no personal payment is reported for these offices.",
+          "readerKind": "society guideline roles"
         }
       ],
       "declarationRead": "no",
@@ -629,7 +631,8 @@
           "declarationTiming": {
             "undated": true,
             "window": "unknown"
-          }
+          },
+          "readerDescription": "Federal grants for mentoring hospital care research and research on prognosis in hospitalised older adults, not osteoporosis screening."
         }
       ],
       "declarationRead": "no",
@@ -683,7 +686,8 @@
               "currency": "USD"
             }
           ],
-          "provenance": "register"
+          "provenance": "register",
+          "readerDescription": "A meal for a diabetes medicine, Ozempic."
         }
       ],
       "declarationRead": "no",
@@ -761,7 +765,8 @@
               "currency": "USD"
             }
           ],
-          "provenance": "register"
+          "provenance": "register",
+          "readerDescription": "A meal for an anticoagulant, Xarelto."
         }
       ],
       "declarationRead": "no",

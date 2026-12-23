@@ -524,6 +524,12 @@
           "declarationTiming": {
             "undated": true,
             "window": "unknown"
+          },
+          "declarationQuote": {
+            "text": "received an honorarium to speak at a conference (under 2000 USD)",
+            "refs": [
+              "member-afolabi"
+            ]
           }
         }
       ],
@@ -670,6 +676,12 @@
           "declarationTiming": {
             "undated": true,
             "window": "unknown"
+          },
+          "declarationQuote": {
+            "text": "Received honorarium fees for consulting activities and travel to conferences",
+            "refs": [
+              "member-joseph"
+            ]
           }
         }
       ],
@@ -720,7 +732,8 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
-          }
+          },
+          "readerDescription": "Chief investigator of TAPS2, the exchange-transfusion feasibility trial weighed by WHO."
         }
       ],
       "declarationRead": "no",

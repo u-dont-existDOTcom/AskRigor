@@ -576,7 +576,8 @@
           "declarationTiming": {
             "undated": true,
             "window": "unknown"
-          }
+          },
+          "readerDescription": "Institutional contract research, including a postoperative delirium model."
         }
       ],
       "declarationRead": "no"
@@ -638,7 +639,8 @@
           "declarationTiming": {
             "undated": true,
             "window": "unknown"
-          }
+          },
+          "readerDescription": "Institutional support for basic research reported as unrelated to this article."
         }
       ],
       "declarationRead": "no"
@@ -675,7 +677,9 @@
             "undated": false,
             "window": "unknown"
           },
-          "relatedResearchRole": true
+          "relatedResearchRole": true,
+          "readerDescription": "Coauthor of a trial of epidural steroid injections for spinal stenosis; leadership of that trial was not established.",
+          "readerKind": "study authorship"
         }
       ],
       "declarationRead": "no",
@@ -736,7 +740,8 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
-          }
+          },
+          "readerDescription": "A published 2010 article on lumbar epidural steroid injections; applicability to this particular recommendation remains uncertain."
         },
         {
           "kind": "personal",
@@ -763,7 +768,8 @@
               "date": "13 October 2022"
             }
           ],
-          "provenance": "register"
+          "provenance": "register",
+          "readerDescription": "Two food and beverage transfers for ReActiv8, USD 113.77 and USD 177.46; the connection to these injections was not established."
         }
       ],
       "declarationRead": "no",
@@ -822,7 +828,8 @@
           "declarationTiming": {
             "undated": true,
             "window": "unknown"
-          }
+          },
+          "readerDescription": "Conference travel, hotel and registration, with the patch reported as unrelated to the article."
         }
       ],
       "declarationRead": "no"

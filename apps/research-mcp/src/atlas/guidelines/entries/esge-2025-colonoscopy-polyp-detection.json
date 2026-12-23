@@ -290,12 +290,21 @@
       "memberRecord": "context"
     },
     "reader-strength": {
-      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2017_s_0043_119219.pdf#page=3",
-      "page": "ESGE guideline, definition of strength",
-      "quote": "a weak recommendation means that the decision is more nuanced and some clinicians might not choose the recommended approach",
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=6",
+      "page": "Discussion, weak recommendation",
+      "quote": "depending on their values and preferences for benefits, harms, and burden",
+      "date": "2026-12-23",
       "depth": "extract",
       "access": "opened",
+      "memberRecord": "context"
+    },
+    "reader-vote-tally": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=6",
+      "page": "Voting results and final recommendation",
+      "quote": "Six panel members (31.6%) voted against recommending CADe for colonoscopy, while 13 (68.4%) voted for recommending CADe",
       "date": "2026-12-23",
+      "depth": "extract",
+      "access": "opened",
       "memberRecord": "context"
     }
   },
@@ -466,7 +475,9 @@
             "nordicc-study"
           ],
           "provenance": "other record",
-          "relatedResearchRole": true
+          "relatedResearchRole": true,
+          "readerDescription": "Research role in the NordICC screening trial; its figures supplied starting rates for the model, but the trial did not test computer help.",
+          "readerKind": "research roles in studies not testing the intervention"
         }
       ],
       "declarationRead": "no",
@@ -553,7 +564,8 @@
               "cade-medtronic-device",
               "antonelli"
             ]
-          }
+          },
+          "readerDescription": "Consultancy fees from several companies; Medtronic’s GI Genius spots colorectal polyps."
         }
       ],
       "declarationRead": "no",
@@ -671,7 +683,8 @@
               "cade-medtronic-device",
               "bisschops"
             ]
-          }
+          },
+          "readerDescription": "Speaking and consultancy fees; grants were also reported, but the recipient of the grants is not specified. Medtronic sells GI Genius."
         },
         {
           "kind": "ownership",
@@ -709,6 +722,12 @@
                 "spinoff-public-lookup"
               ]
             }
+          },
+          "declarationQuote": {
+            "text": "involved in the set-up of a spinoff from his university regarding AI in endoscopy.",
+            "refs": [
+              "bisschops"
+            ]
           }
         }
       ],
@@ -917,6 +936,12 @@
           "declarationTiming": {
             "undated": true,
             "window": "unknown"
+          },
+          "declarationQuote": {
+            "text": "speaker fees from Olympus and Mayoli",
+            "refs": [
+              "pellise"
+            ]
           }
         },
         {
@@ -942,7 +967,13 @@
             "undated": true,
             "window": "unknown"
           },
-          "financialInterest": "unknown"
+          "financialInterest": "unknown",
+          "declarationQuote": {
+            "text": "consulted Olympus through her hospital and received material from Fujifilm.",
+            "refs": [
+              "pellise"
+            ]
+          }
         }
       ],
       "declarationRead": "no",
@@ -1138,7 +1169,13 @@
             "undated": true,
             "window": "unknown"
           },
-          "financialInterest": "unknown"
+          "financialInterest": "unknown",
+          "declarationQuote": {
+            "text": "collaboration with Olympus, Pentax, Medtronic, Motus GI, ERGO GI, and ERBE.",
+            "refs": [
+              "gralnek"
+            ]
+          }
         }
       ],
       "declarationRead": "no",
@@ -1295,7 +1332,14 @@
       "vote",
       "discuss"
     ],
-    "memberNote": "The unnamed three may include this member."
+    "memberNote": "The unnamed three may include this member.",
+    "tally": {
+      "for": 13,
+      "against": 6,
+      "refs": [
+        "reader-vote-tally"
+      ]
+    }
   },
   "readerContext": {
     "maker": {
@@ -1313,7 +1357,7 @@
       ]
     },
     "strengthMeaning": {
-      "text": "The choice is nuanced and some clinicians may choose differently.",
+      "text": "The choice depends on what patients and clinicians value about benefits, harms and burden.",
       "refs": [
         "reader-strength"
       ]

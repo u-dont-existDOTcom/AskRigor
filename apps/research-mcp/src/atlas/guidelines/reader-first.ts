@@ -14,14 +14,14 @@ type ReaderView = ReturnType<typeof guidelineView>;
 type LinkRow = { p: Member; t: Tie };
 const links = (e: GuidelineEntry): LinkRow[] => e.people.flatMap(p => p.ties.filter(t => !isEarlierStance(t)).map(t => ({p,t})));
 const members = (rows: LinkRow[]) => [...new Set(rows.map(r => r.p))];
-const linkKind = (t: Tie) => t.kind === "personal" ? "personal payments or fees"
+const linkKind = (t: Tie) => t.readerKind ?? (t.kind === "personal" ? "personal payments or fees"
   : t.kind === "employer" ? "workplace funding or support"
-  : t.kind === "study" ? "roles in studies used as evidence"
+  : t.kind === "study" ? t.inField === "yes" ? "roles in studies used as evidence" : t.inField === "no" ? "roles in studies not used as evidence" : "study roles whose use as evidence was not established"
   : t.kind === "ownership" ? "company founding, ownership or rights"
   : t.kind === "practice" ? "income from providing the treatment"
   : t.kind === "other" && t.relatedResearchRole ? "roles in related research"
   : t.kind === "position" ? "earlier roles or texts with the direction on this advice not established"
-  : "other work or relationships";
+  : "other work or relationships");
 const linkSubject = (t: Tie) => t.kind === "study" ? "" : t.inField === "yes" ? " about this advice" :
   t.inField === "no" ? " about a different subject" : " whose relation to this advice was not established";
 const titlesFor = (rows: LinkRow[]) => list(rows.map(({t}) => linkKind(t) + linkSubject(t)));
@@ -100,4 +100,61 @@ export function readerChecked(e: GuidelineEntry): Line[] {
   const forms = e.people.filter(p=>p.declarationRead==="yes").length;
   return [line(`${forms} of ${count(e.people.length,"listed individual declaration")} were read in full.`,e.people.filter(p=>p.declarationRead==="yes").flatMap(p=>p.refs)), ...groups,
     line("AskRigor did not judge whether the advice is right or whether you should follow it.")];
+}
+
+export type ReaderFact = Line & { rows: LinkRow[] };
+const basisLabel = (t: Tie) => t.provenance === "guideline declaration" ? "in the maker’s declaration records" : t.provenance === "register" ? "in a public payment register" : "in other public records";
+const timeLabel = (t: Tie) => t.afterDecision ? "after the decision" : t.kind === "study" ? "study timing as recorded" : t.inPeriod === "yes" ? "within the reporting years" : t.inPeriod === "no" ? "outside the reporting years" : "the reporting-year overlap is not established by dates";
+function rowsForFacts(e: GuidelineEntry) {
+  const rows = links(e);
+  const groups = new Map<string, LinkRow[]>();
+  for (const r of rows) {
+    const t = r.t;
+    const key = [linkKind(t),linkSubject(t),basisLabel(t),timeLabel(t), t.industryPayer ?? "",t.ownership?.personalStake ?? ""].join("|");
+    if (!groups.has(key)) groups.set(key,[]);
+    groups.get(key)!.push(r);
+  }
+  return [...groups.values()];
+}
+const anonymousText = (e: GuidelineEntry, text: string) => e.people.reduce((s,p)=>s.replaceAll(p.name,"the member"),text);
+export function readerFacts(e: GuidelineEntry): ReaderFact[] {
+  const fact = (text: string, refs: string[] = [], rows: LinkRow[] = []): ReaderFact => ({...line(text,refs),rows});
+  const facts: ReaderFact[] = [fact(e.coverage.roster.complete ? "The panel had " + count(e.people.length,"listed member") + "." :
+    "AskRigor could identify " + count(e.people.length,"member") + "; the list is incomplete.",e.coverage.roster.refs)];
+  const declarations = new Map<string,Member[]>();
+  for (const p of e.people) if (p.declarationStatement) {
+    const text = p.declarationStatement.text;
+    if (!declarations.has(text)) declarations.set(text,[]);
+    declarations.get(text)!.push(p);
+  }
+  for (const [text,ps] of declarations) facts.push(fact(count(ps.length,"member") + " — " + text + " in the maker’s statement.",ps.flatMap(p=>p.declarationStatement!.refs)));
+  for (const group of rowsForFacts(e)) {
+    const t = group[0]!.t, ps = members(group);
+    const payers = list(group.map(({t})=>t.payer));
+    const payerCheck = t.industryPayer === "unknown" ? " The payer’s status as a health company is not established." : "";
+    const ownershipCheck = t.kind === "ownership" && t.ownership?.personalStake === "unknown" ? " The record does not establish a personal ownership stake." : "";
+    const details = [...new Set(group.flatMap(({t})=>{
+      const quote = t.declarationQuote?.text;
+      // Show source words only when they add the actual ambiguous declaration, without exposing a member name.
+      const quoted = quote && (t.kind === "ownership" || t.inField === "unknown" || t.industryPayer === "unknown") &&
+        !e.people.some(p=>quote.includes(p.name)) && !/\b(?:direct|indirect|step|counted|placed)\b/iu.test(quote);
+      const description = t.readerDescription ? anonymousText(e,t.readerDescription) : "";
+      const amounts = group.length <= 4 ? (t.payments ?? []).filter(p=>p.amount!==null).map(p=>(p.currency ?? "currency unknown")+" "+p.amount) : [];
+      return [description, quoted ? "The declaration says “"+quote+"”." : "",amounts.length ? "Listed amount"+(amounts.length===1?"":"s")+": "+list(amounts)+"." : ""].filter(Boolean);
+    }))].map(sentence).join(" ");
+    facts.push(fact(count(ps.length,"member")+" with "+linkKind(t)+linkSubject(t)+" "+basisLabel(t)+": "+payers+"; "+timeLabel(t)+"."+payerCheck+ownershipCheck+(details ? " "+details : ""), group.flatMap(({t})=>[...t.refs,...(t.declarationQuote?.refs??[])]),group));
+  }
+  if (!links(e).some(({t})=>t.kind==="personal" && t.inField==="yes" && (t.industryPayer??"yes")==="yes")) facts.push(fact("In the records reached, no member had an established personal payment from a health company related to this advice.",e.coverage.money.refs));
+  if (!links(e).some(({t})=>t.kind==="study" && t.inField==="yes")) facts.push(fact("In the records reached, no member was established as having run or funded a study the advice uses as evidence.",e.coverage.study.refs));
+  const discussed = e.people.filter(p=>p.leftDiscussion==="no").length;
+  const decisions = e.people.filter(p=>p.decided==="yes" && p.leftDecision==="no").length;
+  const satOut = e.people.filter(p=>p.leftDiscussion==="yes" && p.leftDecision==="yes").length;
+  const uncertain = e.people.filter(p=>p.leftDiscussion==="unknown" || p.leftDecision==="unknown").length;
+  const participation = [discussed ? count(discussed,"member")+" took part in discussion" : "",decisions ? count(decisions,"member")+" individually recorded as taking part in the decision" : "",satOut ? count(satOut,"member")+" stayed out of both" : "",uncertain ? "individual participation not fully established for "+count(uncertain,"member") : ""].filter(Boolean);
+  if (e.votingCount !== undefined) participation.push(count(e.votingCount,"vote")+" reported without establishing each individual voter");
+  if (e.votingRule?.tally) participation.push(e.votingRule.tally.for+" for the advice and "+e.votingRule.tally.against+" against");
+  if (participation.length) facts.push(fact(participation.join("; ")+".",[...e.people.flatMap(p=>p.refs),...(e.votingRule?.tally?.refs??[])]));
+  if (e.votingRule) facts.push(fact(e.votingRule.text,e.votingRule.refs));
+  for (const p of e.payers) facts.push(fact("Guideline funder: "+p.name+". "+sentence(p.control),p.refs));
+  return facts;
 }
