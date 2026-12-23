@@ -1141,10 +1141,12 @@
       "group": "askrigor",
       "text": "The supporting recommendation names the studies. AskRigor did not verify when the search ended.",
       "refs": [
-        "evidence"
+        "evidence",
+        "update"
       ],
       "checks": [
-        "search"
+        "search",
+        "currency"
       ],
       "short": "the search end date"
     },
@@ -1191,17 +1193,6 @@
         "review"
       ],
       "short": "objections to this advice from outside reviewers or how they were handled"
-    },
-    {
-      "group": "askrigor",
-      "text": "The guideline says what would prompt an update. AskRigor could not tell when the search for studies of the test ended.",
-      "refs": [
-        "update"
-      ],
-      "checks": [
-        "currency"
-      ],
-      "short": "the search end date for studies of the test"
     }
   ],
   "issuerEarlierDirection": "same",

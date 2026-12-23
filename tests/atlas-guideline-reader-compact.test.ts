@@ -693,3 +693,18 @@ it("round 4 item 12: maker evidence limitations are not labeled as AskRigor acce
     for(const gap of e.recordGaps??[])expect(groups.find(g=>g.group===gap.group)?.lines.some(l=>l.text===gap.short)).toBe(true);
   }
 });
+it("round 4 item 13: each disputed gap fact is stored once with all relevant checks",()=>{
+  const entries=readGuidelines();
+  const meningitis=entries.find(e=>e.slug==="who-meningitis-gram-stain-2025")!;
+  const search=meningitis.recordGaps!.filter(g=>g.short?.includes("search end date"));
+  expect(search).toHaveLength(1);
+  expect(search[0]!.checks).toEqual(["search","currency"]);
+  const ipv=entries.find(e=>e.slug==="uspstf-intimate-partner-violence-screening-2025")!;
+  expect(ipv.recordGaps!.filter(g=>g.short?.includes("every form date"))).toHaveLength(1);
+  const sickle=entries.find(e=>e.slug==="who-sickle-cell-transfusion-2025")!;
+  const omitted=sickle.people.flatMap(p=>p.ties).filter(t=>t.payer==="Payer not named in this summary");
+  expect(omitted).toHaveLength(2);
+  const gap=sickle.recordGaps!.find(g=>g.checks?.includes("interests"))!;
+  expect(gap.refs.sort()).toEqual(omitted.flatMap(t=>t.refs).sort());
+  expect(gap.short).toContain("two fee links");
+});

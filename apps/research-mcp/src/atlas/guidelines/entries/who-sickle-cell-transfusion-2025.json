@@ -404,8 +404,9 @@
     },
     "interests": {
       "status": "Unclear",
-      "reason": "One payer is unnamed and some fees have no dates. That leaves AskRigor unable to classify the ties of every panel member.",
+      "reason": "Two recorded fee links have unnamed payers and no stated dates. That leaves AskRigor unable to classify all member links.",
       "refs": [
+        "member-afolabi",
         "member-joseph"
       ]
     },
@@ -867,7 +868,7 @@
   "recordGaps": [
     {
       "group": "maker",
-      "text": "Published summary omits some payers and dates; the roster does not identify who attended each decision.",
+      "text": "The roster does not identify who attended each decision.",
       "refs": [
         "chair",
         "member-bey",
@@ -880,7 +881,7 @@
         "hrp-department"
       ],
       "funderIndirect": true,
-      "short": "every payer or payment date, or who attended each decision"
+      "short": "who attended each decision"
     },
     {
       "group": "askrigor",
@@ -922,14 +923,15 @@
     },
     {
       "group": "maker",
-      "text": "WHO’s published interest summary omits payer identities and dates for some fees.",
+      "text": "WHO’s published summary leaves the payers unnamed on two recorded fee links and does not give their dates.",
       "refs": [
+        "member-afolabi",
         "member-joseph"
       ],
       "checks": [
         "interests"
       ],
-      "short": "one payer’s identity or some fee dates"
+      "short": "payer identities and dates on two fee links"
     },
     {
       "group": "askrigor",

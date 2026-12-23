@@ -813,7 +813,7 @@
   "recordGaps": [
     {
       "group": "maker",
-      "text": "The Task Force-hosted statement and review do not give all the form dates or identify who voted on this particular decision.",
+      "text": "The Task Force-hosted statement and review do not identify who voted on this particular decision.",
       "refs": [
         "roster-silverstein",
         "vote",
@@ -827,11 +827,11 @@
         "approval"
       ],
       "funderIndirect": true,
-      "short": "every form date or who voted on this decision"
+      "short": "who voted on this decision"
     },
     {
       "group": "askrigor",
-      "text": "AskRigor could not open the JAMA article to look for individual journal forms; it reached the Task Force-hosted statement and review. It did not match every member against the people who ran or funded the studies, and did not recover an earlier topic-specific ballot or recusal list.",
+      "text": "AskRigor could not open the JAMA article to look for individual journal forms; it reached the Task Force-hosted statement and review. It did not match every member against the people who ran or funded the studies.",
       "refs": [
         "roster-silverstein",
         "vote",
@@ -850,7 +850,7 @@
         "second",
         "interests"
       ],
-      "short": "individual journal forms, all study roles or topic-specific ballot and withdrawal records"
+      "short": "individual journal forms or all study roles"
     },
     {
       "group": "askrigor",
