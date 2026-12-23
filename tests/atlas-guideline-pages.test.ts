@@ -491,8 +491,21 @@ describe("the words and payment lists readers see", () => {
     }
     for (const page of [renderGuidelineList(entries, new URLSearchParams(), day, new Set()), renderPreviews(entries).get("README.md")!]) {
       expect(page).toContain("AskRigor counts a listed member in the decision unless the record says they did not take part.");
-      expect(page).toContain("a step from 2 to 5.");
+      expect(page).toContain("an assigned step of 3, 4 or 5.");
+      expect(page).not.toContain("a step from 2 to 5.");
       expect(page).not.toContain("a step from 1 to 5");
+    }
+  });
+
+  it("explains why a step 2 direct member link cannot meet all twelve checks", () => {
+    const paymentCase = atStep(2);
+    const studyCase = atStep(2);
+    studyCase.people[0]!.ties[0] = {...studyCase.people[0]!.ties[0]!, kind: "study", inField: "yes"};
+    expect(derive(paymentCase, day)).toMatchObject({step: 2, industry: "Yes", mark: false});
+    expect(derive(studyCase, day)).toMatchObject({step: 2, ranStudy: "Yes", mark: false});
+    for (const page of [renderGuidelineList([paymentCase, studyCase], new URLSearchParams(), day, new Set()), renderPreviews([paymentCase, studyCase]).get("README.md")!]) {
+      expect(page).toContain("Step 2 requires a direct member link, so one of the first two checks cannot be true.");
+      expect(page).toContain("an assigned step of 3, 4 or 5.");
     }
   });
 

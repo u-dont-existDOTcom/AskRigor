@@ -354,7 +354,7 @@ Of the 12 checks, the published record shows that 7 are true and 2 are not true.
 
 ## What would change under different rules?
 
-The mark means the recommendation passed AskRigor’s checks on how it was made and what was disclosed. It requires all 12 checks to be true, the original advice to be available to read and a step from 2 to 5. Other personal interests and the publisher’s earlier advice are recorded on each page but do not by themselves withhold the mark. Each row changes one rule at a time. The numbers count recommendations. The last column counts recommendations where either set of rules leaves a question about links or the step unanswered.
+The mark means the recommendation passed AskRigor’s checks on how it was made and what was disclosed. It requires all 12 checks to be true, the original advice to be available to read and an assigned step of 3, 4 or 5. Step 2 requires a direct member link, so one of the first two checks cannot be true. Step 1 and no assigned step also rule out the mark. Other personal interests and the publisher’s earlier advice are recorded on each page but do not by themselves withhold the mark. Each row changes one rule at a time. The numbers count recommendations. The last column counts recommendations where either set of rules leaves a question about links or the step unanswered.
 
 | Rule changed | Mark changes | Step changes | Mark, step or both change | Information missing under either rule |
 | --- | ---: | ---: | ---: | ---: |
