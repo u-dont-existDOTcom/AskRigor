@@ -529,84 +529,226 @@
       "quote": "professor of pediatrics and associate dean of community and translational research at Indiana University School of Medicine",
       "depth": "extract",
       "access": "indexed extract"
+    },
+    "process-comparator": {
+      "url": "https://www.uspreventiveservicestaskforce.org/home/getfilebytoken/R_cAa3AjFGQ2np_aQnzQGA",
+      "page": "Evidence report Methods, p. E2",
+      "quote": "compared with no screening among persons without known",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-databases": {
+      "url": "https://www.uspreventiveservicestaskforce.org/home/getfilebytoken/R_cAa3AjFGQ2np_aQnzQGA",
+      "page": "Evidence report Methods p. E2",
+      "quote": "PubMed, Embase, and the Cochrane Library",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-selection": {
+      "url": "https://www.uspreventiveservicestaskforce.org/home/getfilebytoken/R_cAa3AjFGQ2np_aQnzQGA",
+      "page": "Evidence report Methods p. E2",
+      "quote": "randomized clinical trials (RCTs) and systematic reviews",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-grade": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening",
+      "page": "Recommendation summary",
+      "quote": "Grade: B",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-burden": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening",
+      "page": "Response to public comment",
+      "quote": "it uses a low dose of radiation",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-balance": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening",
+      "page": "USPSTF Assessment",
+      "quote": "The USPSTF concludes with moderate certainty that screening for osteoporosis to prevent osteoporotic fractures in women 65 years or older has moderate net benefit.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-authors": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening",
+      "page": "Authors of the Recommendation Statement",
+      "quote": "The authors of this recommendation statement include Task Force members serving at the time of publication and former members who made significant contributions to the recommendation.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-recusals": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening",
+      "page": "Conflict of Interest Disclosures",
+      "quote": "No Task Force members had a level 3 COI recusal from this topic.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-honoraria": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening",
+      "page": "Conflict of Interest Disclosures",
+      "quote": "All members of the USPSTF receive travel reimbursement and an honorarium for participating in USPSTF meetings.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-drafting": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening",
+      "page": "Role of the Funder/Sponsor",
+      "quote": "the writing and preparation of the final recommendation statement",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-outside-review": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening",
+      "page": "Role of the Funder/Sponsor",
+      "quote": "coordination of expert review and public comment of the draft evidence report and draft recommendation statement",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-manual-link": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening",
+      "page": "USPSTF Assessment",
+      "quote": "For more details on the methods the USPSTF uses to determine the net benefit, see the USPSTF Procedure Manual.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-update-trigger": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/sites/default/files/2023-11/procedure-manual-2023.pdf",
+      "page": "§2.6 PDF p. 22",
+      "quote": "New evidence has potential to change recommendation grade",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-update-audit": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/sites/default/files/2023-11/procedure-manual-2023.pdf",
+      "page": "§2.6 PDF p. 22",
+      "quote": "A regular audit of information sources is conducted to locate newly published research and/or guidelines that are relevant to topics in the Task Force portfolio.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-web-disclosures": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening",
+      "page": "Conflict of Interest Disclosures",
+      "quote": "No other level 3 disclosures were reported.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
     }
   },
   "checks": {
     "scope": {
       "status": "Documented",
-      "reason": "The statement describes the screening, what it was compared with and who it was for. This page covers only the group named above.",
+      "reason": "The statement identifies women aged 65 or older and screening for osteoporosis; the evidence review explicitly compares screening with no screening.",
       "refs": [
         "rec",
-        "search"
+        "process-comparator"
       ]
     },
     "search": {
       "status": "Documented",
-      "reason": "The review explains which studies qualified, how the reviewers searched and when they last checked for new studies.",
+      "reason": "The evidence report names its databases, specifies eligible trials and gives the last surveillance date (31 July 2024).",
       "refs": [
+        "process-databases",
+        "process-selection",
         "search"
       ]
     },
     "outcomes": {
       "status": "Documented",
-      "reason": "The review and the panel’s explanation describe benefits, harms and gaps in the evidence, including the difference in the risk of a fracture.",
+      "reason": "The panel weighs fracture prevention and harms of screening and treatment, judges a moderate net benefit and explains its choice of the low-radiation DXA test.",
       "refs": [
         "outcomes",
-        "search"
+        "process-burden",
+        "process-balance",
+        "certainty"
       ]
     },
     "certainty": {
       "status": "Documented",
-      "reason": "The panel gives a grade and says how sure it is about the balance of benefits and harms.",
+      "reason": "The statement gives a grade B recommendation and separately says the panel has moderate certainty in its assessment of net benefit.",
       "refs": [
-        "rec",
+        "process-grade",
         "certainty"
       ]
     },
     "values": {
       "status": "Unclear",
-      "reason": "The panel considered public comments. AskRigor could not tell who spoke for the people affected by this question or which priorities they were asked about.",
+      "reason": "The statement describes comments on the draft, but AskRigor could not establish which input came from affected people or carers and how their priorities shaped the trade-off.",
       "refs": [
         "comments"
       ]
     },
     "interests": {
-      "status": "Unclear",
-      "reason": "The statement names the panel. It does not give every form date, every person’s interests or how every interest was handled.",
+      "status": "Documented",
+      "reason": "The PDF lists 18 members, reports honoraria and travel, identifies two members’ further interests and says there were no other disclosures; the web statement uses the narrower wording about no other level 3 disclosures.",
       "refs": [
+        "roster-nicholson",
+        "process-honoraria",
+        "lee",
         "disclosures",
-        "period"
+        "chelmow",
+        "process-web-disclosures"
       ]
     },
     "voting": {
       "status": "Unclear",
-      "reason": "The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice.",
+      "reason": "The maker says nobody had a level 3 recusal, but the author list includes current and former members; AskRigor could not establish exactly who was eligible to decide this recommendation.",
       "refs": [
-        "vote",
-        "disclosures"
+        "process-authors",
+        "process-recusals",
+        "vote"
       ]
     },
     "funding": {
       "status": "Falls short",
-      "reason": "AHRQ supported operations and commissioned the evidence review. It helped develop and write the statement but had no role in final approval. Its drafting role goes beyond financial support.",
+      "reason": "AHRQ supported the Task Force and helped write and prepare the recommendation; the statement also says AHRQ had no role in final approval. Drafting goes beyond financial support.",
       "refs": [
         "fund",
+        "process-drafting",
         "approval"
-      ]
+      ],
+      "notTrueBasis": {
+        "kind": "the record says so",
+        "part": "the maker explicitly describes funder participation in drafting",
+        "refs": [
+          "fund",
+          "process-drafting",
+          "approval"
+        ]
+      }
     },
     "review": {
       "status": "Unclear",
-      "reason": "The statement reports public comments, including a request to specify a screening interval. AskRigor could not establish how outside reviewers’ disagreements were handled.",
+      "reason": "The statement reports actual public comments and AHRQ’s coordination of expert review, but AskRigor did not establish the rule used to settle disagreements on this advice.",
       "refs": [
-        "comments"
+        "comments",
+        "process-outside-review"
       ]
     },
     "currency": {
-      "status": "Unclear",
-      "reason": "The edition and evidence surveillance date are public. The Task Force aims to update topics every five years, but AskRigor found no plan specific to reviewing this edition.",
+      "status": "Documented",
+      "reason": "The current Task Force recommendation follows its stated process of aiming to update topics every five years, supported by a regular audit and earlier review when evidence may change the grade.",
       "refs": [
-        "search",
-        "updates"
+        "process-manual-link",
+        "updates",
+        "process-update-audit",
+        "process-update-trigger"
       ]
     }
   },
@@ -770,7 +912,13 @@
       "ties": [
         {
           "kind": "other",
-          "readerPayers": {"names": ["Women’s Preventive Services Initiative", "American College of Obstetricians and Gynecologists"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Women’s Preventive Services Initiative",
+              "American College of Obstetricians and Gynecologists"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists",
           "namedCompanies": [
             "Women’s Preventive Services Initiative",
@@ -1011,7 +1159,12 @@
       "ties": [
         {
           "kind": "other",
-          "readerPayers": {"names": ["US National Institute on Aging"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "US National Institute on Aging"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "US National Institute on Aging",
           "purpose": "Two US federal research grants reported outside the submitted work: the current (2026) indexed NIH award title describes mentoring research to individualise hospital care (K24AG066998); the indexed NIH award record describes prognosis of hospitalised older adults with or without dementia (R01AG079982). Neither award is for osteoporosis screening. The disclosure does not establish that the funds were paid personally.",
           "dates": "At publication; the declaration does not give a payment date.",
@@ -1102,7 +1255,12 @@
       "ties": [
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Novo Nordisk Inc"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Novo Nordisk Inc"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Novo Nordisk Inc",
           "purpose": "CMS reports food and beverage, $14.82 for Ozempic. The listed product is a diabetes medicine, outside this screening question.",
           "dates": "01/10/2025",
@@ -1274,7 +1432,12 @@
       "ties": [
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Janssen Pharmaceuticals, Inc"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Janssen Pharmaceuticals, Inc"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Janssen Pharmaceuticals, Inc",
           "purpose": "CMS reports food and beverage, $18.10 for XARELTO. The listed product is an anticoagulant, outside this screening question.",
           "dates": "01/16/2024",
@@ -1673,14 +1836,14 @@
     },
     {
       "group": "askrigor",
-      "text": "The panel considered public comments. AskRigor could not tell who spoke for the people affected by this question or which priorities they were asked about.",
+      "text": "input from affected people or carers and how it affected the decision remain unconfirmed",
       "refs": [
         "comments"
       ],
       "checks": [
         "values"
       ],
-      "short": "who spoke for affected patients or what priorities they were asked about"
+      "short": "input from affected people or carers and how it affected the decision remain unconfirmed"
     },
     {
       "group": "maker",
@@ -1696,26 +1859,28 @@
     },
     {
       "group": "askrigor",
-      "text": "The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice.",
+      "text": "who was eligible to decide this recommendation remains unconfirmed",
       "refs": [
-        "vote",
-        "disclosures"
+        "process-authors",
+        "process-recusals",
+        "vote"
       ],
       "checks": [
         "voting"
       ],
-      "short": "the final voter and withdrawal list"
+      "short": "who was eligible to decide this recommendation remains unconfirmed"
     },
     {
       "group": "askrigor",
-      "text": "The statement reports public comments, including a request to specify a screening interval. AskRigor could not establish how outside reviewers’ disagreements were handled.",
+      "text": "the rule used to resolve disagreements during review remains unconfirmed",
       "refs": [
-        "comments"
+        "comments",
+        "process-outside-review"
       ],
       "checks": [
         "review"
       ],
-      "short": "how outside reviewers’ disagreements were handled"
+      "short": "the rule used to resolve disagreements during review remains unconfirmed"
     },
     {
       "group": "maker",
@@ -1806,5 +1971,6 @@
     "American College of Obstetricians and Gynecologists",
     "US National Institute on Aging"
   ],
-  "unreadForms": "not obtained"
+  "unreadForms": "not obtained",
+  "processCheckDate": "2026-12-23"
 }
