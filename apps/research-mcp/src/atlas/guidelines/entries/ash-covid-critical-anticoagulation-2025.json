@@ -2250,59 +2250,198 @@
       "access": "opened",
       "date": "2026-12-23",
       "memberRecord": "context"
+    },
+    "process-scope": {
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=6",
+      "page": "PDF p. 6",
+      "quote": "patients with COVID-19–related critical illness who do not have suspected or conﬁrmed VTE or another indication for anticoagulation",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-certainty": {
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=6",
+      "page": "PDF p. 6",
+      "quote": "conditional recommendation based on very low certainty in the evidence about effects",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-database": {
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=782",
+      "page": "PDF p. 782",
+      "quote": "The following databases were searched since August 2020:",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-eligibility": {
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=5",
+      "page": "PDF p. 5",
+      "quote": "modiﬁed to focus on inclusion of only randomized controlled trials",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-balance": {
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=7",
+      "page": "PDF p. 7",
+      "quote": "the trivial-to-small beneﬁts do not outweigh the trivial harms",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-burden": {
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=7",
+      "page": "PDF p. 7",
+      "quote": "little to no effect on length of hospital admission",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-threshold": {
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=6",
+      "page": "PDF p. 6",
+      "quote": "decision threshold survey that included the members of the panel",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-oldvalues": {
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC7869684.1/PMC7869684.1.pdf#page=9",
+      "page": "PDF p. 9",
+      "quote": "we used the evidence from the ASH guidelines on management of VTE",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-published": {
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=5",
+      "page": "PDF p. 5",
+      "quote": "updated “Participant Information Forms” for all panel members",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-outside": {
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=6",
+      "page": "PDF p. 6",
+      "quote": "external review by stakeholders including allied organizations, other medical professionals, patients, and the public",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-consensus": {
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC7869684.1/PMC7869684.1.pdf#page=9",
+      "page": "PDF p. 9",
+      "quote": "voting was only to be used if consensus did not",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-methods": {
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=5",
+      "page": "PDF p. 5",
+      "quote": "we followed the same methods as reported in publications to date",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-plan": {
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=5",
+      "page": "PDF p. 5",
+      "quote": "Going forward, ASH will maintain these guidelines through regular review and scheduled revision.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-maker": {
+      "url": "https://www.hematology.org/resources/clinical-practice-guidelines/venous-thromboembolism-guidelines/ash-guidelines-on-use-of-anticoagulation-in-patients-with-covid-19",
+      "page": "ASH COVID-19 guideline page, implementation tools",
+      "quote": "ASH guidelines are reviewed annually by expert work groups convened by ASH.",
+      "depth": "full text",
+      "access": "opened",
+      "date": "2026-12-23"
     }
   },
   "checks": {
     "scope": {
       "status": "Documented",
-      "reason": "Defines critical illness and exclusions; compares two blood thinner doses.",
+      "reason": "Recommendation 1a identifies critically ill patients with COVID-19 without another indication for anticoagulation and compares standard prophylactic with intermediate-intensity treatment.",
       "refs": [
+        "process-scope",
         "wording"
       ]
     },
     "search": {
       "status": "Documented",
-      "reason": "Recommendation 1a links to a dated search and the comparison trials used.",
+      "reason": "The supplementary search narrative names the databases, the updated protocol restricts the comparison to randomized trials, and the guideline dates the latest search to June 2023.",
       "refs": [
+        "process-database",
+        "process-eligibility",
         "search"
       ]
     },
     "outcomes": {
       "status": "Documented",
-      "reason": "Death, clot and bleeding estimates are uncertain in absolute and relative terms: 16 fewer deaths per 1,000, ranging from 85 fewer to 67 more.",
+      "reason": "The panel compared mortality and clot outcomes with major bleeding and hospital or intensive-care stay; it judged the small possible benefits did not outweigh the harms.",
       "refs": [
-        "outcomes"
+        "outcomes",
+        "process-balance",
+        "process-burden"
       ]
     },
     "certainty": {
       "status": "Documented",
-      "reason": "Conditional recommendation with very low certainty.",
+      "reason": "Recommendation 1a is conditional, with very low certainty in the evidence.",
       "refs": [
-        "wording"
+        "process-certainty"
       ]
     },
     "values": {
       "status": "Unclear",
-      "reason": "Three patient representatives are listed; individual circumstances matter, but AskRigor could not confirm research on preferences.",
+      "reason": "Patient representatives were listed and the later summary describes a panel threshold survey; AskRigor could not establish which patient input informed this recommendation or how it shaped the trade-off.",
       "refs": [
-        "values",
         "may-roster-1",
         "may-roster-18",
-        "may-roster-20"
+        "may-roster-20",
+        "process-threshold",
+        "process-oldvalues"
       ]
     },
     "interests": {
       "status": "Documented",
-      "reason": "The society publishes members’ forms, updates and one withdrawal; this page separates ties before and after the April 2021 decision.",
+      "reason": "The earlier decision supplement contains named forms for all 22 listed members, including the one who withdrew from the decision; the updated summary points to the later forms as well.",
       "refs": [
+        "process-published",
         "form-21-79-6",
-        "form-16-75-7",
-        "form-21-82-2"
+        "may-form-0",
+        "may-form-1",
+        "may-form-2",
+        "may-form-3",
+        "may-form-4",
+        "may-form-5",
+        "may-form-6",
+        "may-form-7",
+        "may-form-8",
+        "may-form-9",
+        "may-form-10",
+        "may-form-11",
+        "may-form-12",
+        "may-form-13",
+        "may-form-14",
+        "may-form-15",
+        "may-form-16",
+        "may-form-17",
+        "may-form-18",
+        "may-form-19",
+        "may-form-20",
+        "may-form-21"
       ]
     },
     "voting": {
-      "status": "Documented",
-      "reason": "The April 2021 update lists the panel and one withdrawal; later forms identify participants in recommendation 1a. Individual votes are incomplete.",
+      "status": "Unclear",
+      "reason": "The forms identify the April 2021 withdrawal and individual participation for some members, but AskRigor could not establish who was entitled to decide for every listed member or the exclusions at the later revision.",
       "refs": [
         "form-21-79-6",
         "form-16-75-7",
@@ -2311,30 +2450,68 @@
     },
     "funding": {
       "status": "Falls short",
-      "reason": "This check is not true when a funder, including the maker itself, guided panel selection, helped develop or draft the advice, or controlled final approval. ASH funded the guideline, formed its panel and gave final approval through committees in 2025. This does not show that ASH changed a recommendation.",
+      "reason": "ASH wholly funded the project and formed the panel; ASH committees approved the final version, so the funding independence condition is not met.",
       "refs": [
         "original-funding",
         "original-panel",
         "payer"
-      ]
+      ],
+      "notTrueBasis": {
+        "kind": "the record says so",
+        "part": "ASH formed the panel and controlled final approval",
+        "refs": [
+          "original-funding",
+          "original-panel",
+          "payer"
+        ]
+      }
     },
     "review": {
       "status": "Documented",
-      "reason": "Interested people could comment on the final draft; the guideline reports how the panel handled the one response.",
+      "reason": "The executive summary describes a public and stakeholder comment round and says the same methods were followed; the original methods specify consensus with voting if consensus fails.",
       "refs": [
+        "process-outside",
+        "process-methods",
+        "process-consensus",
         "public"
       ]
     },
     "currency": {
       "status": "Documented",
-      "reason": "The panel updated the study comparison through June 2023; its final summary says ongoing updates ended.",
+      "reason": "The continuous living phase ended, but the guideline expressly plans regular review and scheduled revision; the maker’s guideline page specifies annual review by ASH expert work groups.",
       "refs": [
-        "currency"
+        "currency",
+        "process-plan",
+        "process-maker"
       ]
     }
   },
   "period": "The forms published with the May 2021 material ask about current ties and the previous 24 months, with updates while members serve. The stored signatures are dated 5–24 June 2020 and 2 March 2021 (participant forms, supplement 4). For recommendation 1a, AskRigor uses 7 April 2021 as the cutoff.",
-  "periodRefs": ["may-date-0", "may-date-1", "may-date-2", "may-date-3", "may-date-4", "may-date-5", "may-date-6", "may-date-7", "may-date-8", "may-date-9", "may-date-10", "may-date-11", "may-date-12", "may-date-13", "may-date-14", "may-date-15", "may-date-16", "may-date-17", "may-date-18", "may-date-19", "may-date-20", "may-date-21", "form-16-19-7"],
+  "periodRefs": [
+    "may-date-0",
+    "may-date-1",
+    "may-date-2",
+    "may-date-3",
+    "may-date-4",
+    "may-date-5",
+    "may-date-6",
+    "may-date-7",
+    "may-date-8",
+    "may-date-9",
+    "may-date-10",
+    "may-date-11",
+    "may-date-12",
+    "may-date-13",
+    "may-date-14",
+    "may-date-15",
+    "may-date-16",
+    "may-date-17",
+    "may-date-18",
+    "may-date-19",
+    "may-date-20",
+    "may-date-21",
+    "form-16-19-7"
+  ],
   "coverage": {
     "roster": {
       "complete": true,
@@ -2409,7 +2586,12 @@
       "ties": [
         {
           "kind": "employer",
-          "readerPayers": {"names": ["Novo Nordisk"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Novo Nordisk"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Novo Nordisk",
           "purpose": "Concizumab clinical trial in hemophilia A. Role on the form: Local investigator.",
           "dates": "ongoing",
@@ -2428,7 +2610,12 @@
         },
         {
           "kind": "employer",
-          "readerPayers": {"names": ["Spark Therapeutics"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Spark Therapeutics"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Spark Therapeutics",
           "purpose": "Gene therapy clinical trial in hemophilia A. Role on the form: Local investigator.",
           "dates": "ongoing",
@@ -2481,7 +2668,12 @@
       "ties": [
         {
           "kind": "employer",
-          "readerPayers": {"names": ["Alexion"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Alexion"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Alexion",
           "purpose": "Warm AIHA. Role on the form: Local PI.",
           "dates": "Current",
@@ -2500,7 +2692,12 @@
         },
         {
           "kind": "employer",
-          "readerPayers": {"names": ["Novartis"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Novartis"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Novartis",
           "purpose": "ITP. Role on the form: Local PI.",
           "dates": "Current",
@@ -2519,7 +2716,12 @@
         },
         {
           "kind": "employer",
-          "readerPayers": {"names": ["Novo Nordisk"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Novo Nordisk"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Novo Nordisk",
           "purpose": "Hemophilia. Role on the form: Local PI.",
           "dates": "Current",
@@ -2538,7 +2740,12 @@
         },
         {
           "kind": "employer",
-          "readerPayers": {"names": ["Pfizer"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Pfizer"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Pfizer",
           "purpose": "Hemophilia. Role on the form: Local PI.",
           "dates": "Current",
@@ -2557,7 +2764,12 @@
         },
         {
           "kind": "employer",
-          "readerPayers": {"names": ["Spark"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Spark"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Spark",
           "purpose": "Hemophilia. Role on the form: Local PI.",
           "dates": "Current",
@@ -2576,7 +2788,12 @@
         },
         {
           "kind": "employer",
-          "readerPayers": {"names": ["Takeda"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Takeda"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Takeda",
           "purpose": "TTP. Role on the form: Local PI.",
           "dates": "Current",
@@ -2595,7 +2812,12 @@
         },
         {
           "kind": "position",
-          "readerPayers": {"names": ["Anticoagulation Forum"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Anticoagulation Forum"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Anticoagulation Forum",
           "purpose": "Co-authored COVID-19 anticoagulation guidance. The row does not specify a prior position on intermediate dosing.",
           "dates": "Before June 2020",
@@ -2615,7 +2837,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["MingSight Pharmaceuticals"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "MingSight Pharmaceuticals"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "MingSight Pharmaceuticals",
           "purpose": "Consulting, USD 1,250.",
           "dates": "2023",
@@ -2641,7 +2868,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["PFIZER INC."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "PFIZER INC."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "PFIZER INC.",
           "purpose": "Education. Products: XYNTHA. The register names no other recipient.",
           "dates": "2019-03-15 USD 12.75 (record 672338599)",
@@ -2656,7 +2888,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Novo Nordisk Inc"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Novo Nordisk Inc"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Novo Nordisk Inc",
           "purpose": "Grant. No product named. The register names no other recipient.",
           "dates": "2020-01-27 USD 500.81 (record 744802679)",
@@ -2671,7 +2908,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Novartis Pharmaceuticals Corporation"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Novartis Pharmaceuticals Corporation"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Novartis Pharmaceuticals Corporation",
           "purpose": "Compensation for services other than consulting, including serving as faculty or as a speaker at a venue other than a continuing education program. Products: PROMACTA. The register names no other recipient.",
           "dates": "2020-06-12 USD 111.28 (record 725667767)",
@@ -2686,7 +2928,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["CSL Behring"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "CSL Behring"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "CSL Behring",
           "purpose": "Compensation for services other than consulting, including serving as faculty or as a speaker at a venue other than a continuing education program. Products: Kcentra. The register names no other recipient. FDA labels Kcentra for urgent reversal of vitamin K antagonist therapy. This row does not establish a stake in the heparin doses compared here.",
           "dates": "2020-12-16 USD 4,809.32 (record 748311219)",
@@ -2702,7 +2949,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["CSL Behring"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "CSL Behring"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "CSL Behring",
           "purpose": "Education. Products: Idelvion. The register names no other recipient.",
           "dates": "2020-09-23 USD 55.00 (record 728969749)",
@@ -2717,7 +2969,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Genentech, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Genentech, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Genentech, Inc.",
           "purpose": "Education. Products: HEMLIBRA. The register names no other recipient.",
           "dates": "2021-01-06 USD 49.95 (record 835884889), 2021-01-06 USD 49.95 (record 835884891), 2021-01-06 USD 49.95 (record 835884893)",
@@ -2732,7 +2989,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Novartis Pharmaceuticals Corporation"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Novartis Pharmaceuticals Corporation"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Novartis Pharmaceuticals Corporation",
           "purpose": "Food and Beverage. No product named. The register names no other recipient.",
           "dates": "2022-09-21 USD 50.53 (record 893587603)",
@@ -2748,7 +3010,12 @@
         },
         {
           "kind": "other",
-          "readerPayers": {"names": ["CSL Behring"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "CSL Behring"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "CSL Behring",
           "purpose": "Compensation for services other than consulting, including serving as faculty or as a speaker at a venue other than a continuing education program. Products: Kcentra. CMS names a different recipient for this payment. AskRigor cannot tell whether it went to the member’s employer. FDA labels Kcentra for urgent reversal of vitamin K antagonist therapy. This row does not establish a stake in the heparin doses compared here.",
           "dates": "2022-07-29 USD 6,400.14 (record 940901341)",
@@ -2765,7 +3032,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["GENZYME CORPORATION"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "GENZYME CORPORATION"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "GENZYME CORPORATION",
           "purpose": "Compensation for services other than consulting, including serving as faculty or as a speaker at a venue other than a continuing education program. No product named. The register names no other recipient.",
           "dates": "2023-07-28 USD 2,769.00 (record 1050062657)",
@@ -2781,7 +3053,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Novartis Pharmaceuticals Corporation"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Novartis Pharmaceuticals Corporation"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Novartis Pharmaceuticals Corporation",
           "purpose": "Food and Beverage. No product named. The register names no other recipient.",
           "dates": "2023-12-07 USD 210.12 (record 1000086157)",
@@ -2797,7 +3074,12 @@
         },
         {
           "kind": "other",
-          "readerPayers": {"names": ["CSL Behring"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "CSL Behring"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "CSL Behring",
           "purpose": "Compensation for services other than consulting, including serving as faculty or as a speaker at a venue other than a continuing education program. Products: Kcentra. CMS names a different recipient for this payment. AskRigor cannot tell whether it went to the member’s employer. FDA labels Kcentra for urgent reversal of vitamin K antagonist therapy. This row does not establish a stake in the heparin doses compared here.",
           "dates": "2023-05-10 USD 6,056.60 (record 1043017729)",
@@ -2814,7 +3096,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Novartis Pharmaceuticals Corporation"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Novartis Pharmaceuticals Corporation"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Novartis Pharmaceuticals Corporation",
           "purpose": "Travel and Lodging. No product named. The register names no other recipient.",
           "dates": "2023-12-07 USD 291.89 (record 1000087227), 2023-12-07 USD 514.17 (record 1000086335)",
@@ -2830,7 +3117,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["SOBI, INC"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "SOBI, INC"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "SOBI, INC",
           "purpose": "Food and Beverage. Products: DOPTELET. The register names no other recipient.",
           "dates": "2024-01-17 USD 42.50 (record 1141415400)",
@@ -2846,7 +3138,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["PFIZER INC."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "PFIZER INC."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "PFIZER INC.",
           "purpose": "Consulting Fee. Products: BEQVEZ. The register names no other recipient.",
           "dates": "2024-03-05 USD 2,000.00 (record 1131628694)",
@@ -2862,7 +3159,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["CSL Behring"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "CSL Behring"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "CSL Behring",
           "purpose": "Compensation for services other than consulting, including serving as faculty or as a speaker at a venue other than a continuing education program. Products: Kcentra. The register names no other recipient. FDA labels Kcentra for urgent reversal of vitamin K antagonist therapy. This row does not establish a stake in the heparin doses compared here.",
           "dates": "2024-03-10 USD 13,235.00 (record 1134642983)",
@@ -2879,7 +3181,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["GENZYME CORPORATION"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "GENZYME CORPORATION"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "GENZYME CORPORATION",
           "purpose": "Travel and Lodging. Associated products: LEMTRADA. No Third Party Payment.",
           "dates": "2018-02-08 USD 226.52 (record 602495079)",
@@ -2894,7 +3201,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["GENZYME CORPORATION"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "GENZYME CORPORATION"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "GENZYME CORPORATION",
           "purpose": "Compensation for services other than consulting, including serving as faculty or as a speaker at a venue other than a continuing education program. Associated products: LEMTRADA. No Third Party Payment.",
           "dates": "2018-02-08 USD 1,560.00 (record 602495083)",
@@ -2909,7 +3221,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Synergy CRO"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Synergy CRO"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Synergy CRO",
           "purpose": "Paid consultancy for clinical trial safety monitoring and pharmacovigilance. The declaration says the company does not make or sell health products or services used for diagnosis or treatment.",
           "dates": "Current in June 2020",
@@ -3003,7 +3320,13 @@
       "ties": [
         {
           "kind": "other",
-          "readerPayers": {"names": ["Janssen", "Society of Hospital Medicine"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Janssen",
+              "Society of Hospital Medicine"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Janssen via Society of Hospital Medicine",
           "purpose": "For the Society of Hospital Medicine, Dr. Dane will develop educational materials about the prophylaxis of venous thromboembolism. The project is funded by Janssen and is expected to continue for 2 years. Dr. Dane will not receive any direct payments from Janssen.",
           "dates": "Reported 25 June 2020",
@@ -3023,7 +3346,13 @@
         },
         {
           "kind": "other",
-          "readerPayers": {"names": ["Alexion", "Pharmacy Times Continuing Education"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Alexion",
+              "Pharmacy Times Continuing Education"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Alexion via Pharmacy Times Continuing Education",
           "purpose": "Educational grant for continuing education on atypical hemolytic uremic syndrome.",
           "dates": "Reported 29 June 2020",
@@ -3048,7 +3377,13 @@
         },
         {
           "kind": "other",
-          "readerPayers": {"names": ["Biomarin", "Pharmacy Times Continuing Education"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Biomarin",
+              "Pharmacy Times Continuing Education"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Biomarin via Pharmacy Times Continuing Education",
           "purpose": "USD 200 in indirect payments for peer review.",
           "dates": "Reported 31 August 2020",
@@ -3075,7 +3410,12 @@
         },
         {
           "kind": "other",
-          "readerPayers": {"names": ["HOPA"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "HOPA"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "HOPA",
           "purpose": "Honorarium and conference registration described as expected for an April 2021 presentation on COVID-19 thrombosis. Receipt by 7 April is unconfirmed.",
           "dates": "Reported 3 December 2020",
@@ -3095,7 +3435,13 @@
         },
         {
           "kind": "other",
-          "readerPayers": {"names": ["Sanofi Genzyme", "Pharmacy Times Continuing Education"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Sanofi Genzyme",
+              "Pharmacy Times Continuing Education"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Sanofi Genzyme, via PTCE",
           "purpose": "Grant supporting education on acquired thrombotic thrombocytopenic purpura; indirect payment reported via PTCE.",
           "dates": "July 2021",
@@ -3122,7 +3468,13 @@
         },
         {
           "kind": "other",
-          "readerPayers": {"names": ["Alexion Pharmaceuticals", "Pharmacy Times Continuing Education"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Alexion Pharmaceuticals",
+              "Pharmacy Times Continuing Education"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Alexion Pharmaceuticals, via PTCE",
           "purpose": "Grant supporting education on atypical hemolytic uremic syndrome; indirect payment from PTCE.",
           "dates": "8 March 2022",
@@ -3149,7 +3501,13 @@
         },
         {
           "kind": "other",
-          "readerPayers": {"names": ["Bristol Myers Squibb", "Pharmacy Times Continuing Education"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Bristol Myers Squibb",
+              "Pharmacy Times Continuing Education"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Bristol Myers Squibb, via PTCE",
           "purpose": "Company-funded continuing education presentation on beta thalassemia.",
           "dates": "June 2022",
@@ -3175,7 +3533,13 @@
         },
         {
           "kind": "other",
-          "readerPayers": {"names": ["Apellis Pharmaceuticals", "Pharmacy Times Continuing Education"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Apellis Pharmaceuticals",
+              "Pharmacy Times Continuing Education"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Apellis Pharmaceuticals, via PTCE",
           "purpose": "Industry grant for peer-reviewed PTCE work on paroxysmal nocturnal hemoglobinuria.",
           "dates": "July 2022",
@@ -3201,7 +3565,13 @@
         },
         {
           "kind": "other",
-          "readerPayers": {"names": ["Vertex Pharmaceuticals", "Pharmacy Times Continuing Education"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Vertex Pharmaceuticals",
+              "Pharmacy Times Continuing Education"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Vertex Pharmaceuticals, via PTCE",
           "purpose": "Industry grant for peer-reviewed PTCE work on sickle cell disease.",
           "dates": "September 2022",
@@ -3234,7 +3604,12 @@
       "ties": [
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Octapharma"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Octapharma"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Octapharma",
           "purpose": "Travel support/meals",
           "dates": "March 2019",
@@ -3253,7 +3628,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Spire Learning"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Spire Learning"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Spire Learning",
           "purpose": "Lecturer",
           "dates": "ongoing",
@@ -3273,7 +3653,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Genentech"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Genentech"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Genentech",
           "purpose": "Ad board/consultant",
           "dates": "June 18, 2020",
@@ -3292,7 +3677,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Octapharma"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Octapharma"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Octapharma",
           "purpose": "Speaker Panel",
           "dates": "June 18, 2020",
@@ -3311,7 +3701,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Genentech USA, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Genentech USA, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Genentech USA, Inc.",
           "purpose": "Travel and Lodging. Products: HEMLIBRA. The register names no other recipient.",
           "dates": "2019-06-17 USD 274.85 (record 681190987), 2019-06-17 USD 660.65 (record 681294431)",
@@ -3326,7 +3721,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Pharmacyclics LLC, An AbbVie Company"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Pharmacyclics LLC, An AbbVie Company"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Pharmacyclics LLC, An AbbVie Company",
           "purpose": "Food and Beverage. Products: Imbruvica. The register names no other recipient.",
           "dates": "2019-02-06 USD 16.24 (record 665699645), 2019-05-25 USD 17.01 (record 665704915)",
@@ -3341,7 +3741,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Genentech USA, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Genentech USA, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Genentech USA, Inc.",
           "purpose": "Consulting Fee. Products: HEMLIBRA. The register names no other recipient.",
           "dates": "2019-06-17 USD 3,100.00 (record 681165982)",
@@ -3356,7 +3761,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Genentech USA, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Genentech USA, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Genentech USA, Inc.",
           "purpose": "Food and Beverage. Products: HEMLIBRA. The register names no other recipient.",
           "dates": "2019-06-17 USD 83.49 (record 681231645), 2019-06-18 USD 233.88 (record 681158801)",
@@ -3371,7 +3781,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Octapharma USA, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Octapharma USA, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Octapharma USA, Inc.",
           "purpose": "Food and Beverage. Products: NUWIQ. The register names no other recipient.",
           "dates": "2019-05-09 USD 83.50 (record 692220821)",
@@ -3386,7 +3801,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Octapharma USA, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Octapharma USA, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Octapharma USA, Inc.",
           "purpose": "Honoraria. No product named. The register names no other recipient.",
           "dates": "2020-07-09 USD 2,000.00 (record 735922643)",
@@ -3401,7 +3821,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Genentech USA, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Genentech USA, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Genentech USA, Inc.",
           "purpose": "Travel and Lodging. Products: HEMLIBRA. The register names no other recipient.",
           "dates": "2021-11-11 USD 306.44 (record 835925233)",
@@ -3417,7 +3842,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Genentech USA, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Genentech USA, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Genentech USA, Inc.",
           "purpose": "Food and Beverage. Products: HEMLIBRA. The register names no other recipient.",
           "dates": "2021-11-11 USD 138.46 (record 835925236), 2021-11-12 USD 436.79 (record 835925239)",
@@ -3433,7 +3863,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Octapharma USA, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Octapharma USA, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Octapharma USA, Inc.",
           "purpose": "Honoraria. Products: NUWIQ. The register names no other recipient.",
           "dates": "2021-07-12 USD 1,000.00 (record 812973797)",
@@ -3449,7 +3884,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["CSL Behring"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "CSL Behring"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "CSL Behring",
           "purpose": "Food and Beverage. No product named. The register names no other recipient.",
           "dates": "2021-05-19 USD 40.14 (record 820257717)",
@@ -3465,7 +3905,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Genentech USA, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Genentech USA, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Genentech USA, Inc.",
           "purpose": "Consulting Fee. Products: HEMLIBRA. The register names no other recipient.",
           "dates": "2021-11-11 USD 4,675.00 (record 835925231)",
@@ -3481,7 +3926,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["CSL Behring"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "CSL Behring"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "CSL Behring",
           "purpose": "Honoraria. No product named. The register names no other recipient.",
           "dates": "2021-05-19 USD 1,370.00 (record 820257711)",
@@ -3497,7 +3947,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Bayer HealthCare Pharmaceuticals Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Bayer HealthCare Pharmaceuticals Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Bayer HealthCare Pharmaceuticals Inc.",
           "purpose": "Food and Beverage. Products: Kovaltry, Jivi, Kogenate FS. The register names no other recipient.",
           "dates": "2022-08-18 USD 60.61 (record 929757567)",
@@ -3513,7 +3968,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Genentech USA, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Genentech USA, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Genentech USA, Inc.",
           "purpose": "Food and Beverage. Products: HEMLIBRA. The register names no other recipient.",
           "dates": "2022-11-03 USD 150.00 (record 950644747), 2022-11-04 USD 150.00 (record 950644707), 2022-12-10 USD 117.79 (record 950718461)",
@@ -3529,7 +3989,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Octapharma USA, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Octapharma USA, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Octapharma USA, Inc.",
           "purpose": "Honoraria. Products: WILATE - VON WILLEBRAND FACTOR/COAGULATION FACTOR VIII COMPLEX (HUMAN). The register names no other recipient.",
           "dates": "2022-09-08 USD 3,000.00 (record 937550997)",
@@ -3545,7 +4010,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Octapharma USA, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Octapharma USA, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Octapharma USA, Inc.",
           "purpose": "Travel and Lodging. Products: WILATE - VON WILLEBRAND FACTOR/COAGULATION FACTOR VIII COMPLEX (HUMAN). The register names no other recipient.",
           "dates": "2022-09-08 USD 78.52 (record 937551015), 2022-09-08 USD 130.68 (record 937551009), 2022-09-08 USD 216.64 (record 937551019), 2022-09-08 USD 354.50 (record 937551001), 2022-09-08 USD 419.50 (record 937551005)",
@@ -3561,7 +4031,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Octapharma USA, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Octapharma USA, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Octapharma USA, Inc.",
           "purpose": "Food and Beverage. Products: WILATE - VON WILLEBRAND FACTOR/COAGULATION FACTOR VIII COMPLEX (HUMAN). The register names no other recipient.",
           "dates": "2022-09-08 USD 18.95 (record 937551027), 2022-09-08 USD 21.28 (record 937551023), 2022-09-08 USD 188.93 (record 937551031)",
@@ -3577,7 +4052,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Bio Products Laboratory USA, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Bio Products Laboratory USA, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Bio Products Laboratory USA, Inc.",
           "purpose": "Food and Beverage. Products: Coagadex. The register names no other recipient.",
           "dates": "2022-08-30 USD 172.30 (record 937420893)",
@@ -3593,7 +4073,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Bayer HealthCare Pharmaceuticals Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Bayer HealthCare Pharmaceuticals Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Bayer HealthCare Pharmaceuticals Inc.",
           "purpose": "Consulting Fee. Products: Jivi. The register names no other recipient.",
           "dates": "2022-10-26 USD 1,024.00 (record 929858305)",
@@ -3609,7 +4094,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Genentech USA, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Genentech USA, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Genentech USA, Inc.",
           "purpose": "Travel and Lodging. Products: HEMLIBRA. The register names no other recipient.",
           "dates": "2022-11-03 USD 34.00 (record 950644655), 2022-11-03 USD 42.50 (record 950644621), 2022-11-03 USD 371.85 (record 950644777)",
@@ -3625,7 +4115,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Boehringer Ingelheim Pharmaceuticals, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Boehringer Ingelheim Pharmaceuticals, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Boehringer Ingelheim Pharmaceuticals, Inc.",
           "purpose": "Consulting Fee. Products: PRADAXA. The register names no other recipient. The cited label concerns treatment and recurrence in children. Its overlap with the adult inpatient prophylactic dose comparison is unconfirmed.",
           "dates": "2022-01-18 USD 2,550.00 (record 887582763)",
@@ -3642,7 +4137,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Genentech USA, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Genentech USA, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Genentech USA, Inc.",
           "purpose": "Consulting Fee. Products: HEMLIBRA. The register names no other recipient.",
           "dates": "2022-11-03 USD 4,685.00 (record 950644817)",
@@ -3658,7 +4158,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["GENZYME CORPORATION"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "GENZYME CORPORATION"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "GENZYME CORPORATION",
           "purpose": "Travel and Lodging. No product named. The register names no other recipient.",
           "dates": "2023-04-22 USD 228.93 (record 1049643181), 2023-04-22 USD 301.61 (record 1049643229), 2023-04-22 USD 807.80 (record 1049643225)",
@@ -3674,7 +4179,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["GENZYME CORPORATION"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "GENZYME CORPORATION"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "GENZYME CORPORATION",
           "purpose": "Consulting Fee. No product named. The register names no other recipient.",
           "dates": "2023-04-22 USD 9,230.00 (record 1049643217)",
@@ -3690,7 +4200,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Genentech USA, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Genentech USA, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Genentech USA, Inc.",
           "purpose": "Travel and Lodging. Products: Hemlibra. The register names no other recipient.",
           "dates": "2023-11-16 USD 205.13 (record 1040395947), 2023-11-16 USD 242.65 (record 1040395971), 2023-11-16 USD 345.73 (record 1040395955)",
@@ -3706,7 +4221,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Octapharma USA, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Octapharma USA, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Octapharma USA, Inc.",
           "purpose": "Food and Beverage. Products: WILATE - VON WILLEBRAND FACTOR/COAGULATION FACTOR VIII COMPLEX (HUMAN). The register names no other recipient.",
           "dates": "2023-05-23 USD 17.69 (record 1042720675), 2023-05-23 USD 19.30 (record 1042720683)",
@@ -3722,7 +4242,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["GENZYME CORPORATION"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "GENZYME CORPORATION"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "GENZYME CORPORATION",
           "purpose": "Food and Beverage. No product named. The register names no other recipient.",
           "dates": "2023-04-22 USD 48.59 (record 1049643207), 2023-04-22 USD 49.04 (record 1049643199), 2023-04-22 USD 50.00 (record 1049643193), 2023-04-22 USD 69.99 (record 1049643211), 2023-04-22 USD 126.85 (record 1049643187)",
@@ -3738,7 +4263,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Genentech USA, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Genentech USA, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Genentech USA, Inc.",
           "purpose": "Food and Beverage. Products: Hemlibra. The register names no other recipient.",
           "dates": "2023-03-11 USD 120.04 (record 1040395937)",
@@ -3754,7 +4284,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Octapharma USA, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Octapharma USA, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Octapharma USA, Inc.",
           "purpose": "Travel and Lodging. Products: WILATE - VON WILLEBRAND FACTOR/COAGULATION FACTOR VIII COMPLEX (HUMAN). The register names no other recipient.",
           "dates": "2023-05-23 USD 92.31 (record 1042720669), 2023-05-23 USD 246.44 (record 1042720661)",
@@ -3770,7 +4305,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Octapharma USA, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Octapharma USA, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Octapharma USA, Inc.",
           "purpose": "Honoraria. Products: WILATE - VON WILLEBRAND FACTOR/COAGULATION FACTOR VIII COMPLEX (HUMAN). The register names no other recipient.",
           "dates": "2023-05-23 USD 3,000.00 (record 1042720657)",
@@ -3786,7 +4326,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Genentech USA, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Genentech USA, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Genentech USA, Inc.",
           "purpose": "Consulting Fee. Products: Hemlibra. The register names no other recipient.",
           "dates": "2023-11-16 USD 5,310.00 (record 1040395965)",
@@ -3802,7 +4347,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["BioMarin Pharmaceutical Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "BioMarin Pharmaceutical Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "BioMarin Pharmaceutical Inc.",
           "purpose": "Travel and Lodging. Products: ROCTAVIAN. The register names no other recipient.",
           "dates": "2024-09-07 USD 91.67 (record 1127059519), 2024-09-07 USD 268.95 (record 1127059543), 2024-09-07 USD 303.97 (record 1127059557), 2024-09-17 USD 1,207.88 (record 1127057523)",
@@ -3818,7 +4368,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Octapharma USA, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Octapharma USA, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Octapharma USA, Inc.",
           "purpose": "Travel and Lodging. Products: WILATE - VON WILLEBRAND FACTOR/COAGULATION FACTOR VIII COMPLEX (HUMAN). The register names no other recipient.",
           "dates": "2024-09-28 USD 256.14 (record 1142313658), 2024-09-28 USD 7,712.00 (record 1142313656)",
@@ -3834,7 +4389,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Octapharma USA, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Octapharma USA, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Octapharma USA, Inc.",
           "purpose": "Food and Beverage. Products: NUWIQ. The register names no other recipient.",
           "dates": "2024-10-18 USD 7.00 (record 1142313662), 2024-10-18 USD 17.00 (record 1142313664)",
@@ -3850,7 +4410,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Genentech USA, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Genentech USA, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Genentech USA, Inc.",
           "purpose": "Food and Beverage. Products: Hemlibra. The register names no other recipient.",
           "dates": "2024-10-25 USD 86.19 (record 1133030622), 2024-10-25 USD 110.77 (record 1133030627), 2024-10-25 USD 120.00 (record 1133030611), 2024-10-25 USD 148.08 (record 1133030607), 2024-12-08 USD 118.39 (record 1133030631)",
@@ -3866,7 +4431,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["GENZYME CORPORATION"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "GENZYME CORPORATION"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "GENZYME CORPORATION",
           "purpose": "Travel and Lodging. No product named. The register names no other recipient.",
           "dates": "2024-06-01 USD 132.39 (record 1139580254), 2024-06-01 USD 341.33 (record 1139580242), 2024-06-01 USD 380.31 (record 1139580240), 2024-06-01 USD 608.55 (record 1139580238)",
@@ -3882,7 +4452,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["BioMarin Pharmaceutical Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "BioMarin Pharmaceutical Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "BioMarin Pharmaceutical Inc.",
           "purpose": "Food and Beverage. Products: ROCTAVIAN. The register names no other recipient.",
           "dates": "2024-09-07 USD 86.61 (record 1127059607), 2024-09-07 USD 107.23 (record 1127059579), 2024-09-07 USD 124.79 (record 1127059593), 2024-09-07 USD 171.47 (record 1127059565)",
@@ -3898,7 +4473,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["BioMarin Pharmaceutical Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "BioMarin Pharmaceutical Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "BioMarin Pharmaceutical Inc.",
           "purpose": "Compensation for services other than consulting, including serving as faculty or as a speaker at a venue other than a continuing education program. Products: ROCTAVIAN. The register names no other recipient.",
           "dates": "2024-09-07 USD 3,910.00 (record 1127059509), 2024-10-25 USD 3,910.00 (record 1127063062)",
@@ -3914,7 +4494,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["GENZYME CORPORATION"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "GENZYME CORPORATION"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "GENZYME CORPORATION",
           "purpose": "Food and Beverage. Products: ALTUVIIIO. The register names no other recipient.",
           "dates": "2024-09-14 USD 131.43 (record 1139580264)",
@@ -3930,7 +4515,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["GENZYME CORPORATION"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "GENZYME CORPORATION"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "GENZYME CORPORATION",
           "purpose": "Consulting Fee. No product named. The register names no other recipient.",
           "dates": "2024-06-01 USD 12,465.00 (record 1139580252)",
@@ -3946,7 +4536,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["GENZYME CORPORATION"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "GENZYME CORPORATION"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "GENZYME CORPORATION",
           "purpose": "Food and Beverage. No product named. The register names no other recipient.",
           "dates": "2024-06-01 USD 60.84 (record 1139580246), 2024-06-01 USD 70.00 (record 1139580248), 2024-06-01 USD 83.88 (record 1139580250), 2024-06-01 USD 164.01 (record 1139580244)",
@@ -3962,7 +4557,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Octapharma USA, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Octapharma USA, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Octapharma USA, Inc.",
           "purpose": "Travel and Lodging. Products: NUWIQ. The register names no other recipient.",
           "dates": "2024-10-18 USD 62.62 (record 1142313666)",
@@ -3978,7 +4578,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Octapharma USA, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Octapharma USA, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Octapharma USA, Inc.",
           "purpose": "Honoraria. Products: NUWIQ. The register names no other recipient.",
           "dates": "2024-10-18 USD 2,400.00 (record 1142313660)",
@@ -3994,7 +4599,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Genentech USA, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Genentech USA, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Genentech USA, Inc.",
           "purpose": "Travel and Lodging. Products: Hemlibra. The register names no other recipient.",
           "dates": "2024-10-25 USD 577.26 (record 1133030619)",
@@ -4010,7 +4620,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Genentech USA, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Genentech USA, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Genentech USA, Inc.",
           "purpose": "Consulting Fee. Products: Hemlibra. The register names no other recipient.",
           "dates": "2024-10-25 USD 5,310.00 (record 1133030614)",
@@ -4026,7 +4641,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Pharmacyclics LLC, An AbbVie Company"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Pharmacyclics LLC, An AbbVie Company"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Pharmacyclics LLC, An AbbVie Company",
           "purpose": "Food and Beverage. Associated products: Imbruvica. No Third Party Payment.",
           "dates": "2018-08-08 USD 13.54 (record 583188785)",
@@ -4041,7 +4661,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Pharmacyclics LLC, An AbbVie Company"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Pharmacyclics LLC, An AbbVie Company"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Pharmacyclics LLC, An AbbVie Company",
           "purpose": "Food and Beverage. Associated products: Imbruvica. No Third Party Payment.",
           "dates": "2018-03-19 USD 13.89 (record 583167705)",
@@ -4056,7 +4681,13 @@
         },
         {
           "kind": "other",
-          "readerPayers": {"names": ["ATHN", "Takeda"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "ATHN",
+              "Takeda"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "ATHN and Takeda",
           "purpose": "The 2017 HTRS DREAM award was sponsored by ATHN and Takeda. The declaration does not give the recipient of the funds or an amount.",
           "dates": "2017",
@@ -4165,7 +4796,12 @@
       "ties": [
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Apellis Pharmaceutical"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Apellis Pharmaceutical"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Apellis Pharmaceutical",
           "purpose": "Advisory Board (1 day)",
           "dates": "31 Dec 2019",
@@ -4184,7 +4820,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Bio Products Laboratory"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Bio Products Laboratory"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Bio Products Laboratory",
           "purpose": "Advisory Board (1 day)",
           "dates": "June 16, 2020",
@@ -4203,7 +4844,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Sanofi Genzyme"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Sanofi Genzyme"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Sanofi Genzyme",
           "purpose": "Advisory Board (1 day)",
           "dates": "June 16, 2020",
@@ -4223,7 +4869,10 @@
         },
         {
           "kind": "other",
-          "readerPayers": {"names": [], "moreUnnamed": true},
+          "readerPayers": {
+            "names": [],
+            "moreUnnamed": true
+          },
           "payer": "IMPACT study",
           "purpose": "Principal investigator of the IMPACT trial. ASH required recusal. Inclusion among the trials for 1a is unconfirmed.",
           "dates": "19 February 2021",
@@ -4245,7 +4894,12 @@
         },
         {
           "kind": "other",
-          "readerPayers": {"names": ["Pharmacosmos"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Pharmacosmos"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Pharmacosmos",
           "purpose": "One-day advisory board. The update does not specify compensation.",
           "dates": "October 2023",
@@ -4265,7 +4919,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Celgene Corporation"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Celgene Corporation"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Celgene Corporation",
           "purpose": "Food and Beverage. Products: Revlimid. The register names no other recipient.",
           "dates": "2019-03-29 USD 23.21 (record 672765011), 2019-05-09 USD 20.65 (record 672779035)",
@@ -4280,7 +4939,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Bio Products Laboratory USA, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Bio Products Laboratory USA, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Bio Products Laboratory USA, Inc.",
           "purpose": "Food and Beverage. Products: Coagadex. The register names no other recipient.",
           "dates": "2019-05-09 USD 130.45 (record 692563761)",
@@ -4295,7 +4959,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Shire North American Group Inc"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Shire North American Group Inc"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Shire North American Group Inc",
           "purpose": "Food and Beverage. Products: HYQVIA. The register names no other recipient.",
           "dates": "2019-09-05 USD 33.04 (record 637812583)",
@@ -4310,7 +4979,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["GENZYME CORPORATION"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "GENZYME CORPORATION"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "GENZYME CORPORATION",
           "purpose": "Consulting Fee. No product named. The register names no other recipient.",
           "dates": "2020-05-11 USD 5,393.00 (record 744142389)",
@@ -4325,7 +4999,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Bayer HealthCare Pharmaceuticals Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Bayer HealthCare Pharmaceuticals Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Bayer HealthCare Pharmaceuticals Inc.",
           "purpose": "Food and Beverage. Products: Jivi, Kovaltry, Kogenate FS. The register names no other recipient.",
           "dates": "2022-12-10 USD 107.86 (record 929757581)",
@@ -4341,7 +5020,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["GENZYME CORPORATION"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "GENZYME CORPORATION"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "GENZYME CORPORATION",
           "purpose": "Food and Beverage. No product named. The register names no other recipient.",
           "dates": "2022-08-16 USD 97.71 (record 938822521)",
@@ -4357,7 +5041,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["PFIZER INC."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "PFIZER INC."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "PFIZER INC.",
           "purpose": "Food and Beverage. No product named. The register names no other recipient.",
           "dates": "2022-08-16 USD 99.65 (record 949365303)",
@@ -4373,7 +5062,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Pharmacosmos Therapeutics Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Pharmacosmos Therapeutics Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Pharmacosmos Therapeutics Inc.",
           "purpose": "Travel and Lodging. Products: MONOFERRIC. The register names no other recipient.",
           "dates": "2023-09-22 USD 12,809.05 (record 1046246520)",
@@ -4389,7 +5083,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Pharmacosmos Therapeutics Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Pharmacosmos Therapeutics Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Pharmacosmos Therapeutics Inc.",
           "purpose": "Food and Beverage. Products: MONOFERRIC. The register names no other recipient.",
           "dates": "2023-10-09 USD 104.99 (record 1046246529)",
@@ -4405,7 +5104,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Genentech USA, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Genentech USA, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Genentech USA, Inc.",
           "purpose": "Food and Beverage. Products: Hemlibra. The register names no other recipient.",
           "dates": "2023-03-11 USD 77.26 (record 1040448161)",
@@ -4421,7 +5125,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["PFIZER INC."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "PFIZER INC."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "PFIZER INC.",
           "purpose": "Food and Beverage. No product named. The register names no other recipient.",
           "dates": "2023-03-10 USD 100.00 (record 1049386911)",
@@ -4437,7 +5146,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Pharmacosmos Therapeutics Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Pharmacosmos Therapeutics Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Pharmacosmos Therapeutics Inc.",
           "purpose": "Consulting Fee. Products: MONOFERRIC. The register names no other recipient.",
           "dates": "2023-10-30 USD 3,750.00 (record 1046246539)",
@@ -4453,7 +5167,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Pharmacosmos Therapeutics Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Pharmacosmos Therapeutics Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Pharmacosmos Therapeutics Inc.",
           "purpose": "Travel and Lodging. Products: MONOFERRIC. The register names no other recipient.",
           "dates": "2024-09-18 USD 8,467.40 (record 1154821241)",
@@ -4469,7 +5188,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["GENZYME CORPORATION"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "GENZYME CORPORATION"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "GENZYME CORPORATION",
           "purpose": "Food and Beverage. Products: CABLIVI. The register names no other recipient.",
           "dates": "2024-12-04 USD 38.07 (record 1139639593)",
@@ -4485,7 +5209,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Pharmacosmos Therapeutics Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Pharmacosmos Therapeutics Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Pharmacosmos Therapeutics Inc.",
           "purpose": "Honoraria. Products: MONOFERRIC. The register names no other recipient.",
           "dates": "2024-10-31 USD 10,000.00 (record 1154821243)",
@@ -4501,7 +5230,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Celgene Corporation"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Celgene Corporation"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Celgene Corporation",
           "purpose": "Food and Beverage. Associated products: Revlimid. No Third Party Payment.",
           "dates": "2018-08-09 USD 24.36 (record 595356085)",
@@ -4584,7 +5318,12 @@
       "ties": [
         {
           "kind": "employer",
-          "readerPayers": {"names": ["GBT Therapeutics"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "GBT Therapeutics"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "GBT Therapeutics",
           "purpose": "New treatment for sickle cell anemia. Role on the form: Local PI.",
           "dates": "06/30/20",
@@ -4603,7 +5342,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Alnylam Pharmaceuticals Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Alnylam Pharmaceuticals Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Alnylam Pharmaceuticals Inc.",
           "purpose": "Food and Beverage. Products: GIVLARRI. The register names no other recipient.",
           "dates": "2019-07-23 USD 33.82 (record 701569509)",
@@ -4618,7 +5362,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Janssen Pharmaceuticals, Inc"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Janssen Pharmaceuticals, Inc"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Janssen Pharmaceuticals, Inc",
           "purpose": "Food and Beverage. Products: XARELTO. The register names no other recipient.",
           "dates": "2019-01-15 USD 32.22 (record 658519089), 2019-04-30 USD 18.24 (record 658519093)",
@@ -4634,7 +5383,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Celgene Corporation"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Celgene Corporation"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Celgene Corporation",
           "purpose": "Food and Beverage. Products: REBLOZYL. The register names no other recipient.",
           "dates": "2022-09-21 USD 20.09 (record 932707993)",
@@ -4650,7 +5404,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Novartis Pharmaceuticals Corporation"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Novartis Pharmaceuticals Corporation"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Novartis Pharmaceuticals Corporation",
           "purpose": "Food and Beverage. Products: PROMACTA. The register names no other recipient.",
           "dates": "2023-08-14 USD 24.82 (record 991657587)",
@@ -4666,7 +5425,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Novartis Pharmaceuticals Corporation"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Novartis Pharmaceuticals Corporation"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Novartis Pharmaceuticals Corporation",
           "purpose": "Food and Beverage. Products: Fabhalta. The register names no other recipient.",
           "dates": "2024-03-14 USD 25.50 (record 1086959421)",
@@ -4682,7 +5446,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Alexion Pharmaceuticals, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Alexion Pharmaceuticals, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Alexion Pharmaceuticals, Inc.",
           "purpose": "Education. Products: ULTOMIRIS. The register names no other recipient.",
           "dates": "2024-08-05 USD 15.00 (record 1093917516)",
@@ -4698,7 +5467,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Agios Pharmaceuticals, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Agios Pharmaceuticals, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Agios Pharmaceuticals, Inc.",
           "purpose": "Education. Products: PYRUKYND. The register names no other recipient.",
           "dates": "2024-09-17 USD 16.53 (record 1149646732)",
@@ -4714,7 +5488,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Janssen Pharmaceuticals, Inc"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Janssen Pharmaceuticals, Inc"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Janssen Pharmaceuticals, Inc",
           "purpose": "Food and Beverage. Associated products: XARELTO. No Third Party Payment.",
           "dates": "2018-01-30 USD 38.20 (record 549089299)",
@@ -4730,7 +5509,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Janssen Pharmaceuticals, Inc"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Janssen Pharmaceuticals, Inc"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Janssen Pharmaceuticals, Inc",
           "purpose": "Food and Beverage. Associated products: XARELTO. No Third Party Payment.",
           "dates": "2018-06-12 USD 37.12 (record 549089303)",
@@ -4746,7 +5530,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Janssen Pharmaceuticals, Inc"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Janssen Pharmaceuticals, Inc"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Janssen Pharmaceuticals, Inc",
           "purpose": "Education. Associated products: XARELTO. No Third Party Payment.",
           "dates": "2018-07-24 USD 38.00 (record 549450977)",
@@ -4833,7 +5622,12 @@
       "ties": [
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Gilead Sciences, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Gilead Sciences, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Gilead Sciences, Inc.",
           "purpose": "Food and Beverage. No product named. The register names no other recipient.",
           "dates": "2019-10-23 USD 18.55 (record 681521815)",
@@ -4848,7 +5642,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["GlaxoSmithKline, LLC."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "GlaxoSmithKline, LLC."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "GlaxoSmithKline, LLC.",
           "purpose": "Consulting Fee. No product named. The register names no other recipient.",
           "dates": "2021-06-29 USD 2,070.00 (record 802945655), 2021-11-30 USD 10,725.00 (record 801617645)",
@@ -4864,7 +5663,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["AbbVie Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "AbbVie Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "AbbVie Inc.",
           "purpose": "Food and Beverage. Products: VRAYLAR. The register names no other recipient.",
           "dates": "2021-09-15 USD 22.50 (record 794672935)",
@@ -4880,7 +5684,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Gilead Sciences, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Gilead Sciences, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Gilead Sciences, Inc.",
           "purpose": "Education. Products: Descovy. The register names no other recipient.",
           "dates": "2021-05-11 USD 11.92 (record 845873625)",
@@ -4896,7 +5705,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Regeneron Pharmaceuticals, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Regeneron Pharmaceuticals, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Regeneron Pharmaceuticals, Inc.",
           "purpose": "Consulting Fee. No product named. The register names no other recipient.",
           "dates": "2021-11-05 USD 1,875.00 (record 809681101)",
@@ -4912,7 +5726,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Smith+Nephew, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Smith+Nephew, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Smith+Nephew, Inc.",
           "purpose": "Food and Beverage. Products: COLLAGENASE SANTYL. The register names no other recipient.",
           "dates": "2021-07-28 USD 118.39 (record 843063433)",
@@ -4928,7 +5747,12 @@
         },
         {
           "kind": "other",
-          "readerPayers": {"names": ["PFIZER INC."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "PFIZER INC."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "PFIZER INC.",
           "purpose": "Compensation for services other than consulting, including serving as faculty or as a speaker at a venue other than a continuing education program. Products: PAXLOVID. CMS names a different recipient for this payment. AskRigor cannot tell whether it went to the member’s employer.",
           "dates": "2022-07-22 USD 1,850.00 (record 949492603), 2022-10-20 USD 812.00 (record 949358517), 2022-10-21 USD 3,700.00 (record 949496325)",
@@ -4944,7 +5768,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Sentynl Therapeutics, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Sentynl Therapeutics, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Sentynl Therapeutics, Inc.",
           "purpose": "Consulting Fee. No product named. The register names no other recipient.",
           "dates": "2022-05-24 USD 800.00 (record 957797983)",
@@ -4960,7 +5789,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Regeneron Healthcare Solutions, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Regeneron Healthcare Solutions, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Regeneron Healthcare Solutions, Inc.",
           "purpose": "Consulting Fee. No product named. The register names no other recipient.",
           "dates": "2022-09-09 USD 1,746.50 (record 927185939)",
@@ -4976,7 +5810,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["PFIZER INC."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "PFIZER INC."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "PFIZER INC.",
           "purpose": "Compensation for services other than consulting, including serving as faculty or as a speaker at a venue other than a continuing education program. Products: PAXLOVID. The register names no other recipient.",
           "dates": "2023-07-28 USD 2,960.00 (record 1049942519), 2023-09-11 USD 462.00 (record 1050025687)",
@@ -4992,7 +5831,12 @@
         },
         {
           "kind": "other",
-          "readerPayers": {"names": ["PFIZER INC."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "PFIZER INC."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "PFIZER INC.",
           "purpose": "Compensation for services other than consulting, including serving as faculty or as a speaker at a venue other than a continuing education program. Products: PAXLOVID. CMS names a different recipient for this payment. AskRigor cannot tell whether it went to the member’s employer.",
           "dates": "2023-01-27 USD 3,250.00 (record 1049142003)",
@@ -5008,7 +5852,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Shionogi Inc"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Shionogi Inc"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Shionogi Inc",
           "purpose": "Consulting Fee. No product named. The register names no other recipient.",
           "dates": "2024-04-01 USD 2,200.00 (record 1154340490)",
@@ -5024,7 +5873,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Melinta Therapeutics, LLC"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Melinta Therapeutics, LLC"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Melinta Therapeutics, LLC",
           "purpose": "Food and Beverage. Products: Rezzayo, Kimyrsa. The register names no other recipient.",
           "dates": "2024-12-13 USD 22.66 (record 1140483836)",
@@ -5040,7 +5894,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["PFIZER INC."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "PFIZER INC."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "PFIZER INC.",
           "purpose": "Compensation for services other than consulting, including serving as faculty or as a speaker at a venue other than a continuing education program. Products: PAXLOVID. The register names no other recipient.",
           "dates": "2024-01-11 USD 370.00 (record 1131311307), 2024-03-12 USD 7,030.00 (record 1131311217), 2024-12-31 USD 1,912.50 (record 1131233413)",
@@ -5056,7 +5915,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Insmed, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Insmed, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Insmed, Inc.",
           "purpose": "Education. Products: Arikayce. The register names no other recipient.",
           "dates": "2024-10-08 USD 16.24 (record 1089557886)",
@@ -5121,7 +5985,12 @@
       "ties": [
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Sanofi"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Sanofi"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Sanofi",
           "purpose": "Consultancy",
           "dates": "Dec. 2019",
@@ -5141,7 +6010,12 @@
         },
         {
           "kind": "employer",
-          "readerPayers": {"names": ["Sanofi"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Sanofi"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Sanofi",
           "purpose": "STEP CAT Study: stepping down to prophylactic doses of enoxaparin after 6 months of full dose for cancer-associated thrombosis. Role on the form: (c) Site co- investigator.",
           "dates": "Dec 2019",
@@ -5161,7 +6035,12 @@
         },
         {
           "kind": "employer",
-          "readerPayers": {"names": ["Sanofi Global"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Sanofi Global"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Sanofi Global",
           "purpose": "Dr. Kahn is a member of an international steering committee that will review the literature on potential value/harms of post-discharge thromboprophylaxis in hospitalized medical patients. This research will be funded by Sanofi Global through a transfer of value to Dr. Kahn’s institution.",
           "dates": "Reported 19 March 2021",
@@ -5209,7 +6088,12 @@
       "ties": [
         {
           "kind": "position",
-          "readerPayers": {"names": ["Dutch internist society"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Dutch internist society"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Dutch internist society",
           "purpose": "Was an author of a guidance document by the Dutch internist society on management of COVID-19 coagulopathy (published April 2020), which states that thrombosis prophylaxis should be offered to all patients admitted to the hospital with or because of COVID-19 and that high-intensity prophylaxis may be considered in patients admitted to an ICU because of or with COVID-19. The declaration describes higher-intensity prophylaxis, but does not identify whether its regimen corresponds to ASH’s intermediate-intensity comparison or the population without another indication for anticoagulation. Direction on this exact recommendation is not established.",
           "dates": "April 2020",
@@ -5228,7 +6112,12 @@
         },
         {
           "kind": "other",
-          "readerPayers": {"names": ["Boston Scientific"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Boston Scientific"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Boston Scientific",
           "purpose": "National coordinator and steering committee member of HI-PEITHO, industry-sponsored pulmonary embolism research excluding COVID-19.",
           "dates": "Reported 11 August 2020",
@@ -5247,7 +6136,12 @@
         },
         {
           "kind": "other",
-          "readerPayers": {"names": ["BSCI"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "BSCI"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "BSCI",
           "purpose": "Unrestricted research grant supporting ICHOM-VTE. The row does not establish who received the funds.",
           "dates": "Reported 20 January 2022",
@@ -5291,7 +6185,12 @@
       "ties": [
         {
           "kind": "position",
-          "readerPayers": {"names": ["Yale New Haven Health System"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Yale New Haven Health System"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Yale New Haven Health System",
           "purpose": "Working group member for institutional anticoagulation dosing guidance in COVID-19; this row does not specify the direction on 1a.",
           "dates": "Ongoing in 2020",
@@ -5310,7 +6209,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Alexion Pharmaceuticals, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Alexion Pharmaceuticals, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Alexion Pharmaceuticals, Inc.",
           "purpose": "Food and Beverage. Associated products: SOLIRIS. No Third Party Payment.",
           "dates": "2018-07-26 USD 119.75 (record 569325809)",
@@ -5325,7 +6229,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Genentech USA, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Genentech USA, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Genentech USA, Inc.",
           "purpose": "Food and Beverage. No product named. No Third Party Payment.",
           "dates": "2018-03-09 USD 94.28 (record 602513203)",
@@ -5390,7 +6299,12 @@
       "ties": [
         {
           "kind": "other",
-          "readerPayers": {"names": ["Boehringer Ingelheim"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Boehringer Ingelheim"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Boehringer Ingelheim",
           "purpose": "Institutional study of empagliflozin in CKD. The investigator reports receiving no direct or indirect compensation.",
           "dates": "September 2022 (corrected in 2023)",
@@ -5412,7 +6326,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Boehringer Ingelheim International GmbH"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Boehringer Ingelheim International GmbH"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Boehringer Ingelheim International GmbH",
           "purpose": "Food and Beverage. Products: JARDIANCE. The register names no other recipient.",
           "dates": "2019-01-14 USD 32.25 (record 708444635), 2019-01-14 USD 32.25 (record 708445097), 2019-01-14 USD 70.50 (record 708444631)",
@@ -5427,7 +6346,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Boehringer Ingelheim International GmbH"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Boehringer Ingelheim International GmbH"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Boehringer Ingelheim International GmbH",
           "purpose": "Travel and Lodging. Products: JARDIANCE. The register names no other recipient.",
           "dates": "2019-01-14 USD 164.18 (record 708444999), 2019-01-14 USD 203.18 (record 708444971), 2019-01-14 USD 566.98 (record 708444939)",
@@ -5511,7 +6435,12 @@
       "ties": [
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Philips Electronics North America Corporation"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Philips Electronics North America Corporation"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Philips Electronics North America Corporation",
           "purpose": "Food and Beverage. Products: (9520) IGT Devices Und. The register names no other recipient.",
           "dates": "2021-05-04 USD 18.00 (record 853260789)",
@@ -5527,7 +6456,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Philips Electronics North America Corporation"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Philips Electronics North America Corporation"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Philips Electronics North America Corporation",
           "purpose": "Food and Beverage. Products: (9520) IGT Devices Und. The register names no other recipient.",
           "dates": "2021-03-18 USD 18.18 (record 853260791)",
@@ -5542,7 +6476,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["CSL Behring"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "CSL Behring"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "CSL Behring",
           "purpose": "Education. Products: HEMGENIX. The register names no other recipient.",
           "dates": "2023-03-20 USD 59.63 (record 1042994311), 2023-03-20 USD 59.63 (record 1042994447)",
@@ -5613,7 +6552,12 @@
       "ties": [
         {
           "kind": "employer",
-          "readerPayers": {"names": ["Bayer"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Bayer"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Bayer",
           "purpose": "Voyager PAD study. Role on the form: Local PI.",
           "dates": "10.03.202 0",
@@ -5650,7 +6594,12 @@
       "ties": [
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Amgen Inc"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Amgen Inc"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Amgen Inc",
           "purpose": "Study Meeting Meal (Discuss Prostate Cancer Research possibilities using VA data); amount USD 114.24",
           "dates": "8/21/2019",
@@ -5675,7 +6624,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Amgen Inc"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Amgen Inc"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Amgen Inc",
           "purpose": "Coffee Meeting (Nplate); amount USD 8.81",
           "dates": "10/08/2019",
@@ -5701,7 +6655,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Amgen Inc"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Amgen Inc"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Amgen Inc",
           "purpose": "Coffee Meeting (Nplate); amount USD 5.01",
           "dates": "2/19/2019",
@@ -5726,7 +6685,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Amgen Inc"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Amgen Inc"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Amgen Inc",
           "purpose": "Lunch Meeting (Xgeva); amount USD 26.03",
           "dates": "6/17/2019",
@@ -5751,7 +6715,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["AstraZeneca"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "AstraZeneca"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "AstraZeneca",
           "purpose": "Travel/Lodging/Food for Mandatory Investigator Meeting (see indirect below); amount USD 1253.49",
           "dates": "11/10/2018",
@@ -5778,7 +6747,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Bayer HealthCare Pharmaceuticals"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Bayer HealthCare Pharmaceuticals"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Bayer HealthCare Pharmaceuticals",
           "purpose": "Consulting Fee – Radium 223; amount USD 5000.00",
           "dates": "12/08/2018",
@@ -5803,7 +6777,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Bayer HealthCare Pharmaceuticals"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Bayer HealthCare Pharmaceuticals"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Bayer HealthCare Pharmaceuticals",
           "purpose": "Travel/Lodging Food for Consulting Meeting (above); amount USD 1234.69",
           "dates": "12/08/2018",
@@ -5828,7 +6807,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Janssen"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Janssen"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Janssen",
           "purpose": "Food (unsure reason); amount USD 111.39",
           "dates": "9/26/2018",
@@ -5853,7 +6837,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Pfizer"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Pfizer"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Pfizer",
           "purpose": "Consulting Fee (Understanding patients with cancer associated thrombosis); amount USD 2925.00",
           "dates": "10/29/2018",
@@ -5878,7 +6867,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Pfizer"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Pfizer"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Pfizer",
           "purpose": "Travel/Lodging (for above consulting); amount USD 265.16",
           "dates": "10/29/2018",
@@ -5903,7 +6897,12 @@
         },
         {
           "kind": "employer",
-          "readerPayers": {"names": ["AstraZeneca Pharmaceuticals LP"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "AstraZeneca Pharmaceuticals LP"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "AstraZeneca Pharmaceuticals LP $13,297.13",
           "purpose": "The member reported a prostate cancer trial at the VA comparing abiraterone/olaparib with abiraterone/placebo in first-line metastatic castration-resistant prostate cancer. Funding went to the VA for a research coordinator. The member reported being site principal investigator, with accrual closed and transfer of the role to a colleague effective 1 June 2020.",
           "dates": "Last payment 12/31/19",
@@ -5934,7 +6933,12 @@
         },
         {
           "kind": "employer",
-          "readerPayers": {"names": ["Astellas Pharma Global"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Astellas Pharma Global"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Astellas Pharma Global $16,150.00",
           "purpose": "The member reported an observational prostate cancer study at the VA, with funding to the VA for a research coordinator. The member reported being site principal investigator, with accrual closed and transfer of the role to a colleague effective 1 June 2020.",
           "dates": "Last payment 7/14/19",
@@ -5965,7 +6969,10 @@
         },
         {
           "kind": "other",
-          "readerPayers": {"names": [], "moreUnnamed": true},
+          "readerPayers": {
+            "names": [],
+            "moreUnnamed": true
+          },
           "payer": "Expert review; payer unnamed",
           "purpose": "Anticoagulant-Related Bleeding Malpractice Case: $4811.25, work ended 10/15/2019",
           "dates": "15 October 2019",
@@ -5991,7 +6998,10 @@
         },
         {
           "kind": "other",
-          "readerPayers": {"names": [], "moreUnnamed": true},
+          "readerPayers": {
+            "names": [],
+            "moreUnnamed": true
+          },
           "payer": "Expert review; payer unnamed",
           "purpose": "Post-op PE Malpractice Case: $2718.75, work ended 5/29/2019.",
           "dates": "29 May 2019",
@@ -6017,7 +7027,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Health Services Advisory Group"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Health Services Advisory Group"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Health Services Advisory Group",
           "purpose": "Dr. Sanfilippo received direct payments of $2,100 from Health Services Advisory Group for serving as Research Consultant on Risk factors for anticoagulant associated bleeding.",
           "dates": "Reported 31 August 2020",
@@ -6044,7 +7059,12 @@
         },
         {
           "kind": "other",
-          "readerPayers": {"names": ["Covington & Burling LLP"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Covington & Burling LLP"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Covington & Burling LLP",
           "purpose": "Dr. Sanfilippo received direct payments of $900 from Covington & Burling LLP $900 for an expert case review of a now closed case on anticoagulant associated bleeding.",
           "dates": "Reported 31 August 2020",
@@ -6070,7 +7090,12 @@
         },
         {
           "kind": "position",
-          "readerPayers": {"names": ["Washington University in St. Louis"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Washington University in St. Louis"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Washington University in St. Louis",
           "purpose": "Co-wrote institutional guidelines for COVID coagulopathy at WUSTL.",
           "dates": "Current on May 2021 form",
@@ -6089,7 +7114,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Health Services Advisory Group"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Health Services Advisory Group"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Health Services Advisory Group",
           "purpose": "Direct payment of USD 1,300 for research consulting on anticoagulant-associated bleeding.",
           "dates": "July 2021",
@@ -6117,7 +7147,12 @@
         },
         {
           "kind": "employer",
-          "readerPayers": {"names": ["Sanofi"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Sanofi"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Sanofi",
           "purpose": "Paid the institution for a talk about cancer and VTE.",
           "dates": "Reported 24 January 2022",
@@ -6137,7 +7172,12 @@
         },
         {
           "kind": "other",
-          "readerPayers": {"names": ["Quinn Johnston"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Quinn Johnston"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Quinn Johnston",
           "purpose": "Expert case review paid USD 1,125.",
           "dates": "June 2022",
@@ -6163,7 +7203,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Amgen Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Amgen Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Amgen Inc.",
           "purpose": "Food and Beverage. Products: Nplate, XGEVA. The register names no other recipient.",
           "dates": "2019-02-19 USD 5.01 (record 662611297), 2019-06-07 USD 26.03 (record 662611299)",
@@ -6178,7 +7223,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Amgen Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Amgen Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Amgen Inc.",
           "purpose": "Food and Beverage. Products: Kyprolis. The register names no other recipient.",
           "dates": "2019-08-21 USD 78.66 (record 662611305)",
@@ -6193,7 +7243,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Amgen Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Amgen Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Amgen Inc.",
           "purpose": "Food and Beverage. Products: Blincyto. The register names no other recipient.",
           "dates": "2019-08-20 USD 35.58 (record 662611301)",
@@ -6208,7 +7263,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Amgen Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Amgen Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Amgen Inc.",
           "purpose": "Food and Beverage. Products: KANJINTI, Nplate, XGEVA. The register names no other recipient.",
           "dates": "2019-10-08 USD 8.81 (record 662611303)",
@@ -6223,7 +7283,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Janssen Scientific Affairs, LLC"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Janssen Scientific Affairs, LLC"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Janssen Scientific Affairs, LLC",
           "purpose": "Food and Beverage. Associated products: XARELTO. No Third Party Payment.",
           "dates": "2018-09-26 USD 111.39 (record 549356217)",
@@ -6239,7 +7304,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["AstraZeneca AB"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "AstraZeneca AB"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "AstraZeneca AB",
           "purpose": "Travel and Lodging. Associated products: LYNPARZA. No Third Party Payment.",
           "dates": "2018-11-10 USD 109.97 (record 559717355)",
@@ -6254,7 +7324,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["AstraZeneca AB"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "AstraZeneca AB"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "AstraZeneca AB",
           "purpose": "Travel and Lodging. Associated products: LYNPARZA. No Third Party Payment.",
           "dates": "2018-11-09 USD 686.10 (record 560543199)",
@@ -6269,7 +7344,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Bayer HealthCare Pharmaceuticals Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Bayer HealthCare Pharmaceuticals Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Bayer HealthCare Pharmaceuticals Inc.",
           "purpose": "Food and Beverage. Associated products: Xofigo. No Third Party Payment.",
           "dates": "2018-12-08 USD 61.75 (record 560885840)",
@@ -6284,7 +7364,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Bayer HealthCare Pharmaceuticals Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Bayer HealthCare Pharmaceuticals Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Bayer HealthCare Pharmaceuticals Inc.",
           "purpose": "Travel and Lodging. Associated products: Xofigo. No Third Party Payment.",
           "dates": "2018-12-08 USD 20.00 (record 560886710)",
@@ -6299,7 +7384,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Bayer HealthCare Pharmaceuticals Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Bayer HealthCare Pharmaceuticals Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Bayer HealthCare Pharmaceuticals Inc.",
           "purpose": "Food and Beverage. Associated products: Xofigo. No Third Party Payment.",
           "dates": "2018-12-08 USD 48.32 (record 560885941)",
@@ -6314,7 +7404,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Bayer HealthCare Pharmaceuticals Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Bayer HealthCare Pharmaceuticals Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Bayer HealthCare Pharmaceuticals Inc.",
           "purpose": "Food and Beverage. Associated products: Xofigo. No Third Party Payment.",
           "dates": "2018-12-08 USD 21.48 (record 560885291)",
@@ -6329,7 +7424,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Bayer HealthCare Pharmaceuticals Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Bayer HealthCare Pharmaceuticals Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Bayer HealthCare Pharmaceuticals Inc.",
           "purpose": "Consulting Fee. Associated products: Xofigo. No Third Party Payment.",
           "dates": "2018-12-08 USD 5,000.00 (record 560887335)",
@@ -6344,7 +7444,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Bayer HealthCare Pharmaceuticals Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Bayer HealthCare Pharmaceuticals Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Bayer HealthCare Pharmaceuticals Inc.",
           "purpose": "Travel and Lodging. Associated products: Xofigo. No Third Party Payment.",
           "dates": "2018-11-26 USD 514.40 (record 560885343)",
@@ -6359,7 +7464,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Bayer HealthCare Pharmaceuticals Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Bayer HealthCare Pharmaceuticals Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Bayer HealthCare Pharmaceuticals Inc.",
           "purpose": "Travel and Lodging. Associated products: Xofigo. No Third Party Payment.",
           "dates": "2018-12-08 USD 240.90 (record 560887107)",
@@ -6374,7 +7484,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Bayer HealthCare Pharmaceuticals Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Bayer HealthCare Pharmaceuticals Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Bayer HealthCare Pharmaceuticals Inc.",
           "purpose": "Food and Beverage. Associated products: Xofigo. No Third Party Payment.",
           "dates": "2018-12-08 USD 77.85 (record 560887691)",
@@ -6389,7 +7504,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Bayer HealthCare Pharmaceuticals Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Bayer HealthCare Pharmaceuticals Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Bayer HealthCare Pharmaceuticals Inc.",
           "purpose": "Travel and Lodging. Associated products: Xofigo. No Third Party Payment.",
           "dates": "2018-12-07 USD 122.50 (record 560888491)",
@@ -6404,7 +7524,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Bayer HealthCare Pharmaceuticals Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Bayer HealthCare Pharmaceuticals Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Bayer HealthCare Pharmaceuticals Inc.",
           "purpose": "Food and Beverage. Associated products: Xofigo. No Third Party Payment.",
           "dates": "2018-12-08 USD 17.42 (record 560887229)",
@@ -6419,7 +7544,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Bayer HealthCare Pharmaceuticals Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Bayer HealthCare Pharmaceuticals Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Bayer HealthCare Pharmaceuticals Inc.",
           "purpose": "Food and Beverage. Associated products: Xofigo. No Third Party Payment.",
           "dates": "2018-12-07 USD 110.07 (record 560888763)",
@@ -6434,7 +7564,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["AstraZeneca AB"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "AstraZeneca AB"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "AstraZeneca AB",
           "purpose": "Food and Beverage. Associated products: LYNPARZA. No Third Party Payment.",
           "dates": "2018-11-10 USD 29.07 (record 561168143)",
@@ -6449,7 +7584,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["AstraZeneca AB"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "AstraZeneca AB"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "AstraZeneca AB",
           "purpose": "Travel and Lodging. Associated products: LYNPARZA. No Third Party Payment.",
           "dates": "2018-11-09 USD 179.67 (record 561325917)",
@@ -6464,7 +7604,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["AstraZeneca AB"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "AstraZeneca AB"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "AstraZeneca AB",
           "purpose": "Food and Beverage. Associated products: LYNPARZA. No Third Party Payment.",
           "dates": "2018-11-10 USD 37.71 (record 562223549)",
@@ -6479,7 +7624,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["AstraZeneca AB"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "AstraZeneca AB"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "AstraZeneca AB",
           "purpose": "Food and Beverage. Associated products: LYNPARZA. No Third Party Payment.",
           "dates": "2018-11-10 USD 101.01 (record 562358767)",
@@ -6494,7 +7644,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["AstraZeneca AB"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "AstraZeneca AB"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "AstraZeneca AB",
           "purpose": "Travel and Lodging. Associated products: LYNPARZA. No Third Party Payment.",
           "dates": "2018-11-09 USD 109.96 (record 562487235)",
@@ -6509,7 +7664,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["PFIZER INC."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "PFIZER INC."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "PFIZER INC.",
           "purpose": "Travel and Lodging. Associated products: ELIQUIS. No Third Party Payment.",
           "dates": "2018-09-22 USD 265.16 (record 610376491)",
@@ -6525,7 +7685,12 @@
         },
         {
           "kind": "other",
-          "readerPayers": {"names": ["PFIZER INC."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "PFIZER INC."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "PFIZER INC.",
           "purpose": "Consulting Fee. Associated products: ELIQUIS. Entity.",
           "dates": "2018-10-29 USD 2,925.00 (record 610380293)",
@@ -6541,7 +7706,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["CSL Behring"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "CSL Behring"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "CSL Behring",
           "purpose": "Food and Beverage. Associated products: Afstyla. No Third Party Payment.",
           "dates": "2018-03-08 USD 77.52 (record 615394953)",
@@ -6556,7 +7726,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Novartis Pharmaceuticals Corporation"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Novartis Pharmaceuticals Corporation"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Novartis Pharmaceuticals Corporation",
           "purpose": "Food and Beverage. Associated products: ENTRESTO. No Third Party Payment.",
           "dates": "2018-08-06 USD 13.86 (record 618245407)",
@@ -6571,7 +7746,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Novartis Pharmaceuticals Corporation"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Novartis Pharmaceuticals Corporation"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Novartis Pharmaceuticals Corporation",
           "purpose": "Food and Beverage. Associated products: ENTRESTO. No Third Party Payment.",
           "dates": "2018-08-22 USD 14.12 (record 618245409)",
@@ -6711,7 +7891,12 @@
       "ties": [
         {
           "kind": "other",
-          "readerPayers": {"names": ["Evidence Prime"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Evidence Prime"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Evidence Prime",
           "purpose": "Unpaid support for GRADEpro development.",
           "dates": "Ongoing as declared",
@@ -6749,7 +7934,12 @@
       "ties": [
         {
           "kind": "personal",
-          "readerPayers": {"names": ["BMS-Pfizer"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "BMS-Pfizer"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "BMS-Pfizer",
           "purpose": "consultant meetings, presentation",
           "dates": "April 31, 2020 (as printed; April has 30 days)",
@@ -6769,7 +7959,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Leo Pharma"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Leo Pharma"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Leo Pharma",
           "purpose": "consultant meetings",
           "dates": "May 14, 2020",
@@ -6788,7 +7983,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Portola"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Portola"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Portola",
           "purpose": "consultant meetings",
           "dates": "October 27, 2019",
@@ -6807,7 +8007,12 @@
         },
         {
           "kind": "employer",
-          "readerPayers": {"names": ["Novartis"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Novartis"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Novartis",
           "purpose": "Inflammation in Ph Negative MPNs (non- interventional, investigator initiated). Role on the form: Co- investigat or.",
           "dates": "ongoing",
@@ -6826,7 +8031,12 @@
         },
         {
           "kind": "employer",
-          "readerPayers": {"names": ["Thrombosis Canada"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Thrombosis Canada"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Thrombosis Canada",
           "purpose": "Thrombosis Canada said it would pay Ottawa Hospital Research Institute for Deborah Siegal’s talk. The member reported receiving no fee for the talk. The member gave the talk on cancer-related blood clots on 13 October 2020 for World Thrombosis Day. Thrombosis Canada is a nonprofit.",
           "dates": "October 2020",
@@ -6847,7 +8057,10 @@
         },
         {
           "kind": "employer",
-          "readerPayers": {"names": [], "moreUnnamed": true},
+          "readerPayers": {
+            "names": [],
+            "moreUnnamed": true
+          },
           "payer": "Thrombosis-Canada VECTOR Annual Meeting / Best of Hematology Virtual Conference",
           "purpose": "In October 2020 and January 2021, Dr. Siegal gave two educational presentations relevant to the content of the ASH guidelines: (1) Venous Thromboembolism after Hospitalization for COVID-19, Thrombosis-Canada VECTOR Annual Meeting, and (2) COVID-19 and Thrombosis, Best of Hematology Virtual Conference. Both presentations paid honorarium to the member’s institution.",
           "dates": "October 2020 and January 2021",
@@ -6867,7 +8080,10 @@
         },
         {
           "kind": "employer",
-          "readerPayers": {"names": [], "moreUnnamed": true},
+          "readerPayers": {
+            "names": [],
+            "moreUnnamed": true
+          },
           "payer": "Institutions organizing the presentations named in the row",
           "purpose": "The member reported five educational presentations on anticoagulation, bleeding and cancer-associated thrombosis between October 2020 and March 2021; the disclosure describes them as unrelated to this guideline and says all honoraria were paid to the member’s institution. The presentation titles and dates are in the form quotation.",
           "dates": "October 2020 to March 2021",
@@ -6893,7 +8109,10 @@
         },
         {
           "kind": "employer",
-          "readerPayers": {"names": [], "moreUnnamed": true},
+          "readerPayers": {
+            "names": [],
+            "moreUnnamed": true
+          },
           "payer": "Payers not named in the form",
           "purpose": "Indirect funding via the institution for three presentations, including two in March 2021, on VTE, DOAC use and bleeding.",
           "dates": "Two March 2021 dates; reported August 2021",
@@ -6914,7 +8133,10 @@
         },
         {
           "kind": "employer",
-          "readerPayers": {"names": [], "moreUnnamed": true},
+          "readerPayers": {
+            "names": [],
+            "moreUnnamed": true
+          },
           "payer": "Payer not named in the form",
           "purpose": "Indirect funding via the institution for a presentation on thrombosis prevention in COVID-19.",
           "dates": "2 June 2021",
@@ -6936,7 +8158,10 @@
         },
         {
           "kind": "employer",
-          "readerPayers": {"names": [], "moreUnnamed": true},
+          "readerPayers": {
+            "names": [],
+            "moreUnnamed": true
+          },
           "payer": "Payers of the four presentations; no company specified",
           "purpose": "Four presentations with honoraria to the institute. Anticoagulation, cancer-associated thrombosis, restarting after major bleeding and DOAC bleed management.",
           "dates": "April to September 2022",
@@ -6957,7 +8182,12 @@
         },
         {
           "kind": "employer",
-          "readerPayers": {"names": ["AstraZeneca"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "AstraZeneca"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "AstraZeneca",
           "purpose": "ANDEXXA regional advisory board, CAD 734.50, to the research institute.",
           "dates": "14 December 2022",
@@ -6983,7 +8213,12 @@
         },
         {
           "kind": "employer",
-          "readerPayers": {"names": ["AstraZeneca"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "AstraZeneca"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "AstraZeneca",
           "purpose": "Consulting fees, CAD 3,450, to the research institute.",
           "dates": "29 January 2023",
@@ -7009,7 +8244,12 @@
         },
         {
           "kind": "employer",
-          "readerPayers": {"names": ["AstraZeneca"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "AstraZeneca"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "AstraZeneca",
           "purpose": "ANDEXXA consultancy meeting, CAD 2,070, to the research institute.",
           "dates": "6 February 2023",
@@ -7035,7 +8275,12 @@
         },
         {
           "kind": "employer",
-          "readerPayers": {"names": ["AstraZeneca"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "AstraZeneca"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "AstraZeneca",
           "purpose": "Consulting fees, CAD 1,300, to the research institute.",
           "dates": "31 April 2023 (as printed; April has 30 days)",
@@ -7061,7 +8306,12 @@
         },
         {
           "kind": "employer",
-          "readerPayers": {"names": ["Servier"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Servier"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Servier",
           "purpose": "DOAC prescribing and management of bleeding, $2,260, to the research institute; currency not stated in this row.",
           "dates": "2 February 2023",
@@ -7087,7 +8337,12 @@
         },
         {
           "kind": "employer",
-          "readerPayers": {"names": ["Servier"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Servier"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Servier",
           "purpose": "Management of DOAC-related bleeding, $2,260, to the research institute; currency not stated in this row.",
           "dates": "12 April 2023",
@@ -7147,7 +8402,12 @@
       "ties": [
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Takeda"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Takeda"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Takeda",
           "purpose": "TTP patient Advisory Board",
           "dates": "9/10/2020",
@@ -7166,7 +8426,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Sanofi"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Sanofi"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Sanofi",
           "purpose": "Direct payment for consulting on racial disparities in TTP.",
           "dates": "Reported 27 January 2022",
@@ -7221,7 +8486,12 @@
       "ties": [
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Fresenius Pharmaceuticals"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Fresenius Pharmaceuticals"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Fresenius Pharmaceuticals",
           "purpose": "Advisory Board for intravenous iron (hoourarium of $1,000 CAD)",
           "dates": "April 10, 2019",
@@ -7246,7 +8516,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Fresenius Kabi"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Fresenius Kabi"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Fresenius Kabi",
           "purpose": "Advisory board for an enoxaparin biosimilar, CAD 1,600.",
           "dates": "October 2022",
@@ -7273,7 +8548,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Pfizer Pharmaceuticals"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Pfizer Pharmaceuticals"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Pfizer Pharmaceuticals",
           "purpose": "Dalteparin advisory board. The October entry says $800; the later update records CAD 850. Both amounts describe the October event.",
           "dates": "October 2022",
@@ -7300,7 +8580,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Pfizer Pharmaceuticals"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Pfizer Pharmaceuticals"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Pfizer Pharmaceuticals",
           "purpose": "Speaker fee for Monoferric (iron isomaltoside), CAD 2,000.",
           "dates": "April 2023",
@@ -7326,7 +8611,12 @@
         },
         {
           "kind": "other",
-          "readerPayers": {"names": ["Inari Medical"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Inari Medical"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Inari Medical",
           "purpose": "Advisory board, USD 1,500.",
           "dates": "August 2023",
@@ -7352,7 +8642,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Pfizer Pharmaceuticals"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Pfizer Pharmaceuticals"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Pfizer Pharmaceuticals",
           "purpose": "Speaker fee, USD 1,100.",
           "dates": "September 2023",
@@ -7378,7 +8673,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Pfizer Pharmaceuticals"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Pfizer Pharmaceuticals"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Pfizer Pharmaceuticals",
           "purpose": "Advisory board, USD 1,500.",
           "dates": "September 2023",
@@ -7526,17 +8826,31 @@
     },
     {
       "group": "askrigor",
-      "text": "Three patient representatives are listed; individual circumstances matter, but AskRigor could not confirm research on preferences.",
+      "text": "patient or carer input to the thresholds and its use in the decision remain unconfirmed",
       "refs": [
-        "values",
         "may-roster-1",
         "may-roster-18",
-        "may-roster-20"
+        "may-roster-20",
+        "process-threshold",
+        "process-oldvalues"
       ],
       "checks": [
         "values"
       ],
-      "short": "the research used on patient preferences"
+      "short": "patient or carer input to the thresholds and its use in the decision remain unconfirmed"
+    },
+    {
+      "group": "askrigor",
+      "text": "the complete decision-eligibility and exclusion record for recommendation 1a remains unconfirmed",
+      "short": "the complete decision-eligibility and exclusion record for recommendation 1a remains unconfirmed",
+      "checks": [
+        "voting"
+      ],
+      "refs": [
+        "form-21-79-6",
+        "form-16-75-7",
+        "form-16-38-7"
+      ]
     }
   ],
   "earlierChecks": {
@@ -7591,7 +8905,12 @@
     "TTP": "thrombotic thrombocytopenic purpura"
   },
   "readerPayerNames": [
-    {"name":"Alexion Pharmaceuticals","aliases":["Alexion Pharmaceuticals, Inc."]},
+    {
+      "name": "Alexion Pharmaceuticals",
+      "aliases": [
+        "Alexion Pharmaceuticals, Inc."
+      ]
+    },
     {
       "name": "Novo Nordisk",
       "aliases": [
@@ -7623,5 +8942,15 @@
       ]
     }
   ],
-  "readerNonCompanyPayers": ["Anticoagulation Forum", "HOPA", "Dutch internist society", "Yale New Haven Health System", "Washington University in St. Louis", "Thrombosis Canada", "Society of Hospital Medicine", "ATHN"]
+  "readerNonCompanyPayers": [
+    "Anticoagulation Forum",
+    "HOPA",
+    "Dutch internist society",
+    "Yale New Haven Health System",
+    "Washington University in St. Louis",
+    "Thrombosis Canada",
+    "Society of Hospital Medicine",
+    "ATHN"
+  ],
+  "processCheckDate": "2026-12-23"
 }
