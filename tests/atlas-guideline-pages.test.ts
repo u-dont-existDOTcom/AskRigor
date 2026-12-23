@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { InMemoryAtlasPageSource, InMemoryAtlasPersonClaims, InMemoryAtlasPublicationStore } from "@askrigor/evidence-repository";
 import { ABOUT, LINK_NOTE, OUTCOME, SCALE, SCALE_TITLE, UNKNOWN } from "../apps/research-mcp/src/atlas/guidelines/reader-copy.js";
 import { CHECKS, guidelineSchema } from "../apps/research-mcp/src/atlas/guidelines/entry.js";
-import { derive, effectivePeriod, tieLevel, DISCLAIMER, INTRO, MARK, MARK_NOTE, MONEY_QUESTION, STEPS, STUDY_QUESTION } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
+import { derive, effectivePeriod, tieLevel, money, countedInDecision, participated, DISCLAIMER, INTRO, MARK, MARK_NOTE, MONEY_QUESTION, STEPS, STUDY_QUESTION } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
 import { readGuidelines } from "../apps/research-mcp/src/atlas/guidelines/catalog.js";
 import { comparisons, guidelineView, memberView } from "../apps/research-mcp/src/atlas/guidelines/view.js";
 import { guidelineSources, guidelineSubjects, renderGuideline, renderGuidelineDispute, renderGuidelineList } from "../apps/research-mcp/src/atlas/guideline-pages.js";
@@ -1280,4 +1280,34 @@ it("uses official records rather than the two third-party copies", () => {
   expect(esge.sources["cade-medtronic-device"]!.quote).toContain("identify colorectal polyps");
   expect(osteoporosis.sources["chelmow-acog-copy"]).toBeUndefined();
   expect(osteoporosis.sources["chelmow-acog-authors"]!.quote).toContain("David Chelmow; Catherine T Witkop; JoAnn V Pinkerton");
+});
+
+it("keeps scale assumptions and first-check assumptions in their own lists across the pilot", () => {
+  for (const e of readGuidelines()) {
+    const v = guidelineView(e, day);
+    for (const a of v.stepCounted) {
+      const p = e.people.find(p => p.name === a.person)!;
+      const t = p.ties.find(t => t.payer === a.payer && t.purpose === a.purpose)!;
+      const level = tieLevel(t);
+      const majority = e.votingCount ?? e.people.filter(countedInDecision).length;
+      const direct = e.people.filter(p => countedInDecision(p) && p.ties.some(t => tieLevel(t) === "direct")).length;
+      expect(v.step === 1 ? level === "direct" && (p.chair || (countedInDecision(p) && direct > majority / 2)) :
+        v.step === 2 ? level === "direct" && participated(p) :
+        v.step === 3 ? level === "indirect" && participated(p) :
+        v.step === 4 && (level === "direct" || level === "indirect") && p.leftDiscussion === "yes" && p.leftDecision === "yes", e.slug).toBe(true);
+    }
+    for (const a of v.industryCounted) {
+      const t = e.people.find(p => p.name === a.person)!.ties.find(t => t.payer === a.payer && t.purpose === a.purpose)!;
+      expect(money(t), e.slug).toBe("yes");
+      expect(a.vague, e.slug).toBe(false);
+    }
+    for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
+      expect(page.includes("Assumptions for this step"), e.slug).toBe(v.stepCounted.length > 0);
+      expect(page.includes("Assumptions for the first check"), e.slug).toBe(v.industryCounted.length > 0);
+    }
+  }
+  const e = readGuidelines().find(e => e.slug.startsWith("esge-"))!;
+  const v = guidelineView(e, day);
+  expect(v.stepCounted.some(a => a.person === e.people[14]!.name)).toBe(false);
+  expect(v.industryCounted.some(a => a.person === e.people[14]!.name)).toBe(true);
 });

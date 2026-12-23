@@ -1,5 +1,5 @@
 import { type CHECKS, type GuidelineEntry, type Member, type Tie } from "./entry.js";
-import { decisionGroup, decisionGroupWords, countedInDecision, countedByDate, countedByVagueness, dateAssumptionApplies, effectivePeriod, derive, isEarlierStance, money, participated, tieLevel, type Scenario } from "./derive.js";
+import { stepLinks, decisionGroup, decisionGroupWords, countedInDecision, countedByDate, countedByVagueness, dateAssumptionApplies, effectivePeriod, derive, isEarlierStance, money, participated, tieLevel, type Scenario } from "./derive.js";
 
 import { adviceSummary, countSentence, formCoverage, missingMoney, moneyStatement, OUTCOME, type Outcome, plainContext, plainRole, quoteGloss, readings, STATEMENTS, STUDY } from "./reader-copy.js";
 
@@ -251,7 +251,7 @@ function checks(e: GuidelineEntry, result: Result): Check[] {
   if (result.ranStudy === "Yes" && ["nice-pneumonia-early-discharge-2025", "ash-aml-treatment-duration-2026"].includes(e.slug))
     studyReason += " AskRigor counts this role as a study link.";
   if (result.ranStudy === "No") studyReason = "The records checked for the whole panel show no such role. " + studyReason;
-  return [panelCheck(moneyStatement(), result.industry, moneyReason + (result.industry !== result.withoutIndustry ? ` Without the links counted because of undated declarations or unresolved overlap, the first check would answer ${checkOutcome(result.withoutIndustry)}.` : ""), [...(first ? first.refs : [...c.money.refs, ...c.roster.refs]), ...result.counted.flatMap(t => t.refs)]),
+  return [panelCheck(moneyStatement(), result.industry, moneyReason, [...(first ? first.refs : [...c.money.refs, ...c.roster.refs]), ...result.industryCounted.flatMap(t => t.refs)]),
     panelCheck(STUDY, result.ranStudy, studyReason, [...studies.flatMap(t => t.refs), ...c.study.refs]),
     ...Object.entries(STATEMENTS).map(([key, statement]) => {
       const c = e.checks[key as keyof typeof CHECKS];
@@ -387,16 +387,7 @@ function stepEvidence(e: GuidelineEntry, step: number) {
   }
   if (step === 5) return { witnesses, headline: line("The records checked show no qualifying link for any panel member or funder during the period covered.",
     Object.values(e.coverage).flatMap(c => c.refs)) };
-  const members = e.people.map(p => ({ p, ties: p.ties.filter(t => {
-    const level = tieLevel(t);
-    return step === 4 ? level === "direct" || level === "indirect" : level === (step === 3 ? "indirect" : "direct");
-  }) })).filter(m => m.ties.length);
-  const leaders = members.filter(m => m.p.chair);
-  const payers = e.payers.filter(p => step === 1 ? p.direct === "yes" : step === 3 && p.indirect === "yes");
-  const linkedGroup = decisionGroup(e, p => members.some(m => m.p === p));
-  const majority = step === 1 && e.coverage.roster.complete && linkedGroup.minimum > linkedGroup.total / 2;
-  const counted = step === 1 ? members.filter(m => m.p.chair || (majority && countedInDecision(m.p)))
-    : step === 4 ? members : members.filter(m => participated(m.p));
+  const { members, leaders, payers, linkedGroup, majority, counted } = stepLinks(e, step);
   for (const { p, ties } of counted) {
     const t = ties[0]!;
     const key = t.refs[0]!;
@@ -473,10 +464,12 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
   const groups = [...new Set((e.recordGaps ?? []).map(g => groupLabels[g.group]))];
   const completeness = result.recordsComplete ? "Records complete" : "Records incomplete" + (groups.length ? " — gaps: " + groups.join("; ") : "");
   const recordResult = result.step ? "Step " + result.step : result.result + (!e.coverage.roster.complete && e.people.length ? " among " + e.people.length + (e.people.length === 1 ? " identified member" : " identified members") : "");
-  const assumptionLines = result.counted.map(t => line(t.person + " — " + t.payer + ": " +
-    [t.undated && "counted because the dates were not published", t.vague && "counted because the declaration does not rule out an overlap"].filter(Boolean).join("; ") + ".", t.refs));
-  if (result.step !== result.withoutStep || result.result !== result.withoutResult) assumptionLines.push(line("Without those links: " + (result.withoutStep ? "step " + result.withoutStep : result.withoutResult) + ".", result.counted.flatMap(t => t.refs)));
-  const listCheckAssumptions = result.industry !== result.withoutIndustry ? [line("Without those links, the first check would answer " + checkOutcome(result.withoutIndustry) + ".", result.counted.flatMap(t => t.refs))] : [];
+  const assumptionLine = (t: Result["stepCounted"][number]) => line(t.person + " — " + t.payer + ": " +
+    [t.undated && "counted because the dates were not published", t.vague && "counted because the declaration does not rule out an overlap"].filter(Boolean).join("; ") + ".", t.refs);
+  const assumptionLines = result.stepCounted.map(assumptionLine);
+  const checkAssumptionLines = result.industryCounted.map(assumptionLine);
+  if (result.step !== result.withoutStep || result.result !== result.withoutResult) assumptionLines.push(line("Without those links: " + (result.withoutStep ? "step " + result.withoutStep : result.withoutResult) + ".", result.stepCounted.flatMap(t => t.refs)));
+  if (result.industry !== result.withoutIndustry) checkAssumptionLines.push(line("Without those links, the first check would answer " + checkOutcome(result.withoutIndustry) + ".", result.industryCounted.flatMap(t => t.refs)));
   const earlier = e.people.flatMap(p => p.ties.filter(t => isEarlierStance(t)).map(t => ({ p, t })));
   const earlierPeople = [...new Set(earlier.map(({p}) => p))];
   const leaders = earlierPeople.filter(p => p.chair);
@@ -510,8 +503,8 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
   ];
   // List rows remain anonymous; named record lines and source folds are on the detail page.
   const anonymous = (l: Line) => line(e.people.reduce((text,p) => text.replaceAll(p.name, "a panel member"), l.text), l.refs);
-  return { ...result, recordResult, completeness, earlierLines, assumptionLines, unplacedLines,
-    listEarlierLines: earlierLines.map(anonymous), listAssumptionLines: [...assumptionLines, ...listCheckAssumptions].map(anonymous), listUnplacedLines: unplacedLines.map(anonymous), mark: result.mark && !reopened, hold: reopened === "unavailable" ? "AskRigor could not check right now whether an error has been reported on this page, so the mark is on hold."
+  return { ...result, recordResult, completeness, earlierLines, assumptionLines, checkAssumptionLines, unplacedLines,
+    listEarlierLines: earlierLines.map(anonymous), listAssumptionLines: assumptionLines.map(anonymous), listCheckAssumptionLines: checkAssumptionLines.map(anonymous), listUnplacedLines: unplacedLines.map(anonymous), mark: result.mark && !reopened, hold: reopened === "unavailable" ? "AskRigor could not check right now whether an error has been reported on this page, so the mark is on hold."
     : reopened ? "Someone reported an error on this page. AskRigor is checking it again, so the mark is on hold." : "",
     advice: adviceSummary(e), gloss: e.wording && quoteGloss[e.slug], checks: rows,
     summary: countSentence(rows.map(r => r.outcome)), readerEvidence: readerEvidence(e),

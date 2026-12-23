@@ -60,12 +60,14 @@ export function countedByDate(t: Tie, scenario: Scenario = "record"): boolean {
 export function countedByVagueness(t: Tie, scenario: Scenario = "record"): boolean {
   return vagueAssumptionApplies(t) && tieLevel(t, scenario) === "direct" && tieLevel(withoutVagueness(t), scenario) !== "direct";
 }
-function withoutAssumed(t: Tie, scenario: Scenario): Tie {
-  // Remove only the assumption, not the rest of the evidence.
-  let result = t;
-  if (countedByDate(t, scenario)) result = withoutDate(result);
-  if (countedByVagueness(t, scenario)) result = withoutVagueness(result);
-  return result;
+// The date can qualify a link for the scale, the first check, or both.
+function dateForScale(t: Tie, scenario: Scenario) {
+  const level = tieLevel(t, scenario);
+  return dateAssumptionApplies(t, scenario) && (level === "direct" || level === "indirect") &&
+    tieLevel(withoutDate(t), scenario) !== level;
+}
+function dateForFirstCheck(t: Tie, scenario: Scenario) {
+  return dateAssumptionApplies(t, scenario) && money(t, scenario) === "yes" && money(withoutDate(t), scenario) !== "yes";
 }
 
 function both(left: Fact, right: Fact): Fact {
@@ -142,6 +144,21 @@ export function decisionGroup(e: GuidelineEntry, matches: (p: Member) => boolean
 export function decisionGroupWords(group: ReturnType<typeof decisionGroup>) {
   return (group.minimum === group.maximum ? String(group.minimum) : `between ${group.minimum} and ${group.maximum}`) +
     " of " + group.total + " members counted in the decision";
+}
+
+// One selection of member links for the assigned step, also used by the reader.
+export function stepLinks(e: GuidelineEntry, step: number, scenario: Scenario = "record") {
+  const members = step > 0 && step < 5 ? e.people.map(p => ({ p, ties: p.ties.filter(t => {
+    const level = tieLevel(t, scenario);
+    return step === 4 ? level === "direct" || level === "indirect" : level === (step === 3 ? "indirect" : "direct");
+  }) })).filter(m => m.ties.length) : [];
+  const leaders = members.filter(m => m.p.chair);
+  const linkedGroup = decisionGroup(e, p => members.some(m => m.p === p));
+  const majority = step === 1 && e.coverage.roster.complete && linkedGroup.minimum > linkedGroup.total / 2;
+  const counted = step === 1 ? members.filter(m => m.p.chair || (majority && countedInDecision(m.p)))
+    : step === 4 ? members.filter(m => !m.p.chair && recused(m.p)) : members.filter(m => participated(m.p));
+  const payers = e.payers.filter(p => step === 1 ? p.direct === "yes" : step === 3 && p.indirect === "yes");
+  return { members, leaders, linkedGroup, majority, counted, payers };
 }
 
 function recordsComplete(e: GuidelineEntry, scenario: Scenario) {
@@ -270,11 +287,23 @@ export function derive(e: GuidelineEntry, asOf: string, scenario: Scenario = "re
     : "AskRigor could not place this guideline on the scale, because what was published does not show enough about everyone involved.");
   if (step === 1) otherReasons.push(label === STEPS[1] ? "What was published shows that someone leading the panel had money ties." : "The published records put this advice at the highest level of concern on the scale below.");
   const details = resultDetails(e, scenario, step);
-  const without = { ...e, people: e.people.map(person => ({ ...person, ties: person.ties.map(t => withoutAssumed(t, scenario)) })) };
-  const withoutStep = interests(without, scenario).step;
-  const withoutResult = resultDetails(without, scenario, withoutStep).result;
-  const withoutIndustry = panelAnswer(without.people.flatMap(p => p.ties.map(t => money(t, scenario))),
+  const stepTies = new Set(stepLinks(e, step, scenario).counted.flatMap(m => m.ties));
+  const assumptionRows = (forStep: boolean) => e.people.flatMap(person => person.ties.flatMap(tie => {
+    if (forStep && !stepTies.has(tie)) return [];
+    const undated = forStep ? dateForScale(tie, scenario) : dateForFirstCheck(tie, scenario);
+    const vague = forStep && countedByVagueness(tie, scenario);
+    return undated || vague ? [{ person: person.name, payer: tie.payer, purpose: tie.purpose, refs: tie.refs, undated, vague }] : [];
+  }));
+  const stepCounted = assumptionRows(true), industryCounted = assumptionRows(false);
+  const withoutStepLinks = { ...e, people: e.people.map(person => ({ ...person, ties: person.ties.map(t => {
+    if (!stepTies.has(t)) return t;
+    const noDate = dateForScale(t, scenario) ? withoutDate(t) : t;
+    return countedByVagueness(t, scenario) ? withoutVagueness(noDate) : noDate;
+  }) })) };
+  const withoutStep = interests(withoutStepLinks, scenario).step;
+  const withoutResult = resultDetails(withoutStepLinks, scenario, withoutStep).result;
+  const withoutIndustry = panelAnswer(ties.map(t => money(dateForFirstCheck(t, scenario) ? withoutDate(t) : t, scenario)),
     c.roster.complete && (scenario === "threeYears" ? c.threeYears.complete : c.money.complete) && (scenario !== "employer" || c.wider.complete));
-  return { industry, ranStudy, step, label, ...details, withoutStep, withoutResult, withoutIndustry, mark: !unmet.length && !otherReasons.length,
+  return { industry, ranStudy, step, label, ...details, stepCounted, industryCounted, withoutStep, withoutResult, withoutIndustry, mark: !unmet.length && !otherReasons.length,
     unmet, otherReasons, overdue: e.recheckBy < asOf };
 }

@@ -128,11 +128,11 @@ ${e.translation && html`<p>Translation by ${e.translation.by}: ${e.translation.t
     { title: "Earlier positions", body: html`<ul>${v.earlierLines.map(l => item(e,l))}</ul>` },
     { title: "Links the records show", body: html`<ul>${v.readerEvidence.known.map(l => item(e, l))}</ul><p>${LINK_NOTE}</p>` },
     { title: "What could not be checked", body: html`<ul>${v.readerEvidence.gaps.map(l => item(e, l))}</ul>` },
-    { title: SCALE_TITLE, body: html`<p>${SCALE_INTRO}</p>${v.decisionAssumption ? html`<p>${v.decisionAssumption}</p>` : ""}${twoResults(v)}${scale(v.step || undefined)}<p><strong>${v.headline.text}</strong></p>${v.assumptionLines.length ? html`<ul>${v.assumptionLines.map(l => item(e,l))}</ul>` : ""}${v.unplacedLines.length ? html`<ul>${v.unplacedLines.map(l => item(e,l))}</ul>` : ""}${guidelineSources(e, v.headline.refs)}${v.possibleHigherStep ? html`<p><strong>${v.possibleHigherStep.text}</strong></p>${guidelineSources(e, v.possibleHigherStep.refs)}` : ""}` },
+    { title: SCALE_TITLE, body: html`<p>${SCALE_INTRO}</p>${v.decisionAssumption ? html`<p>${v.decisionAssumption}</p>` : ""}${twoResults(v)}${scale(v.step || undefined)}<p><strong>${v.headline.text}</strong></p>${v.assumptionLines.length ? html`<p><strong>Assumptions for this step</strong></p><ul>${v.assumptionLines.map(l => item(e,l))}</ul>` : ""}${v.unplacedLines.length ? html`<ul>${v.unplacedLines.map(l => item(e,l))}</ul>` : ""}${guidelineSources(e, v.headline.refs)}${v.possibleHigherStep ? html`<p><strong>${v.possibleHigherStep.text}</strong></p>${guidelineSources(e, v.possibleHigherStep.refs)}` : ""}` },
     { title: v.step === 0 ? "Why the records leave the step uncertain" : v.step === 5 ? "Whose records were checked?" : "Whose links explain this step?", body: html`${witnessList(e, v)}${mark(v)}` },
-    { title: "12 checks on how the advice was made", body: html`<p>${CHECK_RESULT_NOTE}</p><p>${v.summary}</p><ol class="guideline-checks">${v.checks.map(c =>
+    { title: "12 checks on how the advice was made", body: html`<p>${CHECK_RESULT_NOTE}</p><p>${v.summary}</p><ol class="guideline-checks">${v.checks.map((c, i) =>
       html`
-<li><strong>${c.outcome}</strong> — <em>${c.statement}</em> ${c.text}${guidelineSources(e, c.refs)}</li>`)}</ol>` },
+<li><strong>${c.outcome}</strong> — <em>${c.statement}</em> ${c.text}${guidelineSources(e, c.refs)}${i === 0 && v.checkAssumptionLines.length ? html`<p><strong>Assumptions for the first check</strong></p><ul>${v.checkAssumptionLines.map(l => item(e,l))}</ul>` : ""}</li>`)}</ol>` },
   ];
 }
 export function renderGuidelineList(entries: readonly GuidelineEntry[], query: URLSearchParams, day: string,
@@ -148,7 +148,7 @@ export function renderGuidelineList(entries: readonly GuidelineEntry[], query: U
 ${rows.map(({ e, v }) => html`<article><h2><a href="${pathOf(e)}">${e.title}</a></h2>
 <p>${v.advice}</p><p>${v.reportingPeriod.text}</p><p><strong>Links the records show</strong></p><ul>${v.readerEvidence.known.map(l => html`<li>${l.text}</li>`)}</ul>
 <p><strong>What could not be checked</strong></p><ul>${v.readerEvidence.gaps.map(l => html`<li>${l.text}</li>`)}</ul>
-${twoResults(v)}<p>${v.headline.text}</p>${v.listAssumptionLines.map(l => html`<p>${listEvidence(e,l)}</p>`)}${v.listUnplacedLines.map(l => html`<p>${listEvidence(e,l)}</p>`)}<p><strong>Earlier positions</strong></p><ul>${v.listEarlierLines.map(l => html`<li>${listEvidence(e,l)}</li>`)}</ul>${v.decisionAssumption ? html`<p>${v.decisionAssumption}</p>` : ""}${v.possibleHigherStep ? html`<p>${v.possibleHigherStep.text}</p>` : ""}<p>${v.summary}</p>${mark(v)}</article>`)}
+${twoResults(v)}<p>${v.headline.text}</p>${v.listAssumptionLines.length ? html`<p><strong>Assumptions for this step</strong></p><ul>${v.listAssumptionLines.map(l => html`<li>${listEvidence(e,l)}</li>`)}</ul>` : ""}${v.listCheckAssumptionLines.length ? html`<p><strong>Assumptions for the first check</strong></p><ul>${v.listCheckAssumptionLines.map(l => html`<li>${listEvidence(e,l)}</li>`)}</ul>` : ""}${v.listUnplacedLines.map(l => html`<p>${listEvidence(e,l)}</p>`)}<p><strong>Earlier positions</strong></p><ul>${v.listEarlierLines.map(l => html`<li>${listEvidence(e,l)}</li>`)}</ul>${v.decisionAssumption ? html`<p>${v.decisionAssumption}</p>` : ""}${v.possibleHigherStep ? html`<p>${v.possibleHigherStep.text}</p>` : ""}<p>${v.summary}</p>${mark(v)}</article>`)}
 <h2>${COMPARISON_TITLE}</h2><p>${COMPARISON_NOTE}</p>
 <table><thead><tr>${COMPARISON_COLUMNS.map(h => html`<th scope="col">${h}</th>`)}</tr></thead><tbody>
 ${comparisons(filtered).map(([title, ...counts]) => html`<tr><th scope="row">${title}</th>${counts.map(n => html`<td>${n}</td>`)}</tr>`)}
