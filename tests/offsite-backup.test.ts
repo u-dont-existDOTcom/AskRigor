@@ -35,6 +35,7 @@ const EXCLUDED = [
   "living_evidence.research_full_call_log",
   "living_evidence.research_full_call_log_erasures",
   "living_evidence.gemini_oauth_store",
+  "living_evidence.dossier_privacy_marks",
 ];
 const TOC = [
   ";", "; Archive created at 2026-12-13 03:10:02 UTC", ";     dbname: askrigor_living_evidence", ";",
@@ -42,6 +43,7 @@ const TOC = [
   "374; 1259 23475 TABLE living_evidence research_full_call_log askrigor_migrator",
   "380; 1259 23580 TABLE living_evidence research_full_call_log_erasures askrigor_migrator",
   "385; 1259 23710 TABLE living_evidence gemini_oauth_store askrigor_migrator",
+  "386; 1259 23711 TABLE living_evidence dossier_privacy_marks askrigor_migrator",
   "6137; 0 20003 TABLE DATA living_evidence schema_migrations askrigor_migrator",
   "6283; 0 23523 TABLE DATA living_evidence research_record_steps askrigor_migrator",
   "",
@@ -519,7 +521,7 @@ async function expectDatabaseKeptWithoutSecrets(result: Run, epoch: string, run:
   expect(restored.stderr).toBe("");
   expect(restored.status).toBe(0);
   expect(restored.stdout).toMatch(new RegExp(`^Restored copy ${run} of askrigor_living_evidence into restore_check: `
-    + "148 tables, latest migration 0057_research_save_lock_wait, and the 4 tables left out of the copy are empty\\.\\n", "u"));
+    + "148 tables, latest migration 0057_research_save_lock_wait, and the 5 tables left out of the copy are empty\\.\\n", "u"));
   expect(readFileSync(join(work, "restored.bin"), "utf8")).toBe(plain);
   const unlocked = await restore(["restore-secrets", join(work, "cfg", "read"), join(work, "cfg", "identity"), run,
     join(work, "unlocked")]);
@@ -628,6 +630,7 @@ describe("the daily locked copy", () => {
       writeFileSync(join(work, "leaky-toc.txt"), TOC + "6290; 0 23475 TABLE DATA living_evidence research_full_call_log askrigor_migrator\n");
       // Owner decision 508, 4b: rows of Gemini's sign-in links fail the run as well.
       writeFileSync(join(work, "gemini-toc.txt"), TOC + "6295; 0 23710 TABLE DATA living_evidence gemini_oauth_store askrigor_migrator\n");
+      writeFileSync(join(work, "marks-toc.txt"), TOC + "6296; 0 23711 TABLE DATA living_evidence dossier_privacy_marks askrigor_migrator\n");
       writeFileSync(join(work, "empty-toc.txt"), TOC.split("\n").filter((line) => !line.includes("TABLE DATA")).join("\n"));
       // PostgreSQL 18's statistics entries, here for an index on a left-out log: the entry names the index, not the log.
       writeFileSync(join(work, "statistics-toc.txt"),
@@ -643,6 +646,7 @@ describe("the daily locked copy", () => {
           /held planner statistics, which can repeat values of the tables that stay out of the copy/u],
         [{ TOC: join(work, "leaky-toc.txt") }, /held rows of a table that stays out of the copy/u],
         [{ TOC: join(work, "gemini-toc.txt") }, /held rows of a table that stays out of the copy/u],
+        [{ TOC: join(work, "marks-toc.txt") }, /held rows of a table that stays out of the copy/u],
         [{ TOC: join(work, "empty-toc.txt") }, /holds no table data/u],
       ];
       for (const [index, [extra, message]] of cases.entries()) {
@@ -1186,6 +1190,8 @@ describe("what the copy leaves out", () => {
     // Owner decision 508, 4b: Gemini's sign-in links stay out of the copy, so this row of the data map stays true.
     { doc: PRIVACY_MAP, heading: "## Research processing and retention", sentence: "the table has no off-host backup",
       tables: ["living_evidence.gemini_oauth_store"] },
+    { doc: PRIVACY_MAP, heading: "## Research processing and retention", sentence: "Its rows are excluded from the daily locked copy",
+      tables: ["living_evidence.dossier_privacy_marks"] },
     { doc: README, heading: "### Research error log", sentence: "--exclude-table-data=living_evidence.research_error_log",
       tables: ["living_evidence.research_error_log"] },
     { doc: README, heading: "#### Sign-in diagnostics and full call log",
@@ -1216,6 +1222,12 @@ describe("what the copy leaves out", () => {
     // The restore carries the same list, so it can refuse a manifest that names fewer.
     expect(list("excluded_table_data", read("infra/living-evidence-production/restore-offsite-backup.sh")))
       .toEqual(list("excluded_table_data"));
+  });
+
+  it("requires the short-lived dossier privacy marks to be excluded in both backup and restore", () => {
+    expect(list("excluded_table_data")).toContain("living_evidence.dossier_privacy_marks");
+    expect(list("excluded_table_data", read("infra/living-evidence-production/restore-offsite-backup.sh")))
+      .toContain("living_evidence.dossier_privacy_marks");
   });
 
   it("finds no other sentence matching its English phrases for keeping data out of backups (a promise worded otherwise passes unseen)", () => {
@@ -1652,7 +1664,7 @@ describe("restoring on a trusted machine", () => {
       expect(result.stderr).toBe("");
       expect(result.status).toBe(0);
       expect(result.stdout).toBe(`Restored copy ${RUN} of askrigor_living_evidence into restore_check: 148 tables, `
-        + "latest migration 0057_research_save_lock_wait, and the 4 tables left out of the copy are empty.\n"
+        + "latest migration 0057_research_save_lock_wait, and the 5 tables left out of the copy are empty.\n"
         + "The table count, the latest migration and which core tables exist match the manifest.\n"
         + "Rows of the core tables, counted by the backup just before the dump, then restored:\n"
         + CORE.map((table, index) => `  ${table} ${CORE_ROWS[index]} ${CORE_ROWS[index]}\n`).join("")
@@ -1766,6 +1778,11 @@ describe("restoring on a trusted machine", () => {
           s3.objects.set(`daily/${RUN}/manifest.txt`, Buffer.from(genuineManifest
             .replace("excluded-table-data living_evidence.gemini_oauth_store\n", "")));
         }, /^The manifest does not list living_evidence\.gemini_oauth_store among the tables left out of the copy\./mu],
+        ["a manifest that leaves out the dossier privacy marks", () => {
+          expect(genuineManifest).toContain("excluded-table-data living_evidence.dossier_privacy_marks\n");
+          s3.objects.set(`daily/${RUN}/manifest.txt`, Buffer.from(genuineManifest
+            .replace("excluded-table-data living_evidence.dossier_privacy_marks\n", "")));
+        }, /^The manifest does not list living_evidence\.dossier_privacy_marks among the tables left out of the copy\./mu],
       ];
       for (const [name, change, message, given] of cases) {
         writeFileSync(join(work, "cfg", "read"), credentialFile(s3.port, READ_KEY), { mode: 0o600 });
@@ -1960,7 +1977,7 @@ describe("restoring on a trusted machine", () => {
       + "living_evidence.research_full_call_log_erasures).");
   });
 
-  it("refuses a restore that held rows the copy should have left out, of a log or of Gemini's sign-in links",
+  it("refuses a restore that held rows the copy should have left out, of a log, Gemini's sign-in links or dossier privacy marks",
     { timeout: 60_000 }, async () => {
       await made();
       const result = await restore(args(), { EXCLUDED_ROWS: "1" });
@@ -1969,6 +1986,9 @@ describe("restoring on a trusted machine", () => {
       const gemini = await restore(args(), { ROWS_IN: "living_evidence.gemini_oauth_store" });
       expect(gemini.status).toBe(1);
       expect(gemini.stderr).toMatch(/holds rows of living_evidence\.gemini_oauth_store, which the copy should leave out/u);
+      const marks = await restore(args(), { ROWS_IN: "living_evidence.dossier_privacy_marks" });
+      expect(marks.status).toBe(1);
+      expect(marks.stderr).toMatch(/holds rows of living_evidence\.dossier_privacy_marks, which the copy should leave out/u);
     });
 });
 

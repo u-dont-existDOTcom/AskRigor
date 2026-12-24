@@ -15,7 +15,7 @@ import {
 } from "./helpers/offsite-backup-fixtures.js";
 
 // Owner decisions 501b and 508, end to end with real PostgreSQL, pg_dump, pg_restore, tar, age and curl: the migrated
-// schema with synthetic rows in a kept table, in each left-out log and in Gemini's sign-in links goes out locked through
+// schema with synthetic rows in kept and excluded tables, including short-lived dossier privacy marks, goes out locked through
 // the fake bucket, with invented secret files beside it, comes back with the read key, unlocks with the identity and
 // restores into a second, empty database, where every kept table matches and the left-out tables are empty; the secret
 // files unlock into a new private directory, byte for byte. Then, with the copy hidden and its manifest overwritten as a
@@ -34,7 +34,7 @@ const TARGET = `offsite_restore_check${RUN_SUFFIX}`;
 const RECOVERED = `offsite_restore_version${RUN_SUFFIX}`;
 const WITHOUT_LOG = `offsite_restore_absent${RUN_SUFFIX}`;
 const ROLE = "askrigor_reader";
-const LEFT_OUT = ["research_error_log", "research_full_call_log", "research_full_call_log_erasures", "gemini_oauth_store"];
+const LEFT_OUT = ["research_error_log", "research_full_call_log", "research_full_call_log_erasures", "gemini_oauth_store", "dossier_privacy_marks"];
 // The server's secret files the copy sends (owner decision 508, 3c), with invented values, under a directory that stands
 // in for the server's root.
 const SECRET_CONTENT: Record<string, string> = {
@@ -62,6 +62,8 @@ VALUES (repeat('d',64),'00000000-0000-4000-8000-000000000501',now() + interval '
 INSERT INTO living_evidence.gemini_oauth_store (model,key,payload,expires_at)
 VALUES ('AccessToken',decode(repeat('ab',32),'hex'),convert_to('synthetic gemini sign-in sentinel ' || repeat('x',8),'UTF8'),
   now() + interval '1 hour');
+INSERT INTO living_evidence.dossier_privacy_marks (thread_key,run_key,rule,path,expires_at)
+VALUES (repeat('a',64),repeat('b',64),'direct_identifier','findings[0].claim',now() + interval '24 hours');
 `;
 // Replaces only the host's Compose hop and the trusted machine's container hop. Everything behind them is real.
 const DOCKER = `#!/usr/bin/env bash
@@ -175,7 +177,7 @@ describe.skipIf(URL_TEXT === undefined)("the off-server locked copy on real Post
       expect(restored.stderr).toBe("");
       expect(restored.status).toBe(0);
       expect(restored.stdout).toMatch(new RegExp(`^Restored copy \\d{4}-\\d{2}-\\d{2}T\\d{6}Z of askrigor_living_evidence into ${TARGET}: `
-        + "\\d+ tables, latest migration \\d{4}_[a-z0-9_]+, and the 4 tables left out of the copy are empty\\.\\n"
+        + "\\d+ tables, latest migration \\d{4}_[a-z0-9_]+, and the 5 tables left out of the copy are empty\\.\\n"
         + "The table count, the latest migration and which core tables exist match the manifest\\.\\n", "u"));
       // The kept row is in the copy, and the manifest counted it.
       expect(restored.stdout).toContain("\n  living_evidence.research_record_steps 1 1\n");

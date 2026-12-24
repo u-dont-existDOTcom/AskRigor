@@ -102,13 +102,15 @@ done < "$credentials"
 
 run_pattern='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{6}Z$'
 # The tables whose data stays out of every copy, the same list as offsite-backup.sh's (tests/offsite-backup.test.ts
-# compares them): three logs, and Gemini's sign-in links (owner decision 508, 4b). A manifest that does not name all of
-# them is refused, so the row check after the restore never rests on the copy's own manifest alone.
+# compares them): three logs, Gemini's sign-in links (owner decision 508, 4b), and short-lived dossier privacy marks
+# (migration 0071, a 24-hour window). A manifest that does not name all of them is refused, so the row check after
+# the restore never rests on the copy's own manifest alone.
 excluded_table_data=(
   living_evidence.research_error_log
   living_evidence.research_full_call_log
   living_evidence.research_full_call_log_erasures
   living_evidence.gemini_oauth_store
+  living_evidence.dossier_privacy_marks
 )
 # The server's secret files in each run's locked file of secrets, the same list as offsite-backup.sh's (the tests
 # compare them). The archive names each without its leading "/"; the restore writes each under its last name. Each may
