@@ -1,0 +1,378 @@
+{
+  "made": {
+    "commit": "23795dae0dbd2e28f29ae1c7ba56f69111e13793",
+    "how": "Ran atlasReaderRefreshScenario() against this exact main tree after building the workspace packages. Vitest substitutes a fixed person-dispute token; all other response body bytes (including CSS, SVG, XML and downloads) are hashed unchanged, with status and byte length. No HTTP listener."
+  },
+  "pages": {
+    "public /atlas": {
+      "status": 200,
+      "bytes": 6722,
+      "sha256": "14b17348887d7e1d8ce4091bddbf1f32c5ffed5cb9f10461c2c61aa732128551"
+    },
+    "public /atlas/atlas.css": {
+      "status": 200,
+      "bytes": 14007,
+      "sha256": "46eee73217cb3671ad82ffeb9f4ede5277ac633d02541767527766ef6d08fef7"
+    },
+    "public /atlas/changes": {
+      "status": 200,
+      "bytes": 3607,
+      "sha256": "5e28b0142b057d2601bf9c132822990b94067579b36bae953ce95f58a0d5e073"
+    },
+    "public /atlas/findings": {
+      "status": 200,
+      "bytes": 4715,
+      "sha256": "abbd9498416e9c64ade34a691c7c037de7a77b7176035c090f7073f352708232"
+    },
+    "public /atlas/findings?before=P-1003": {
+      "status": 200,
+      "bytes": 4014,
+      "sha256": "b45e13039da13968f0726c93ecc6546bfb90538992a1da2aa33441e9108c18ba"
+    },
+    "public /atlas/challenges": {
+      "status": 200,
+      "bytes": 2556,
+      "sha256": "dffd96d8390b154ecdc78f8d02a9560e62364146045a4cba942bee1851b90c75"
+    },
+    "public /atlas/topics": {
+      "status": 200,
+      "bytes": 2294,
+      "sha256": "600666aef17f43a6220b1d3c6b0c35b598c25d7046ed5fc8bd964bd847a56c7e"
+    },
+    "public /atlas/topics?after=invented-dossier-only&after_label=Invented+dossier-only+topic": {
+      "status": 200,
+      "bytes": 2264,
+      "sha256": "70862fa868291cbbabc21c92159a1302012d0a7761b5fc131f654f909a0aa98e"
+    },
+    "public /atlas/health": {
+      "status": 200,
+      "bytes": 3786,
+      "sha256": "373e9a249a7b1c475216540a2ba5b536fb1f26e9ced1d60de8d4527132dc62bd"
+    },
+    "public /atlas/health/colds-flu-and-infections": {
+      "status": 200,
+      "bytes": 2213,
+      "sha256": "144f20b41cebb48b35ffe50479e5156472390d129a6b5e333fdfd86b0473e4de"
+    },
+    "public /atlas/health/dizziness-balance-and-ears": {
+      "status": 200,
+      "bytes": 2223,
+      "sha256": "b674d26cdc3071730229988d3609ca1cd3b9c7cc1cd0574c59f55abdff5ae8a2"
+    },
+    "public /atlas/health/neck-and-back-pain": {
+      "status": 200,
+      "bytes": 2180,
+      "sha256": "a21e5ab206376811b4c714f205bb49d945ec66c86f73669b292276f48059cf4e"
+    },
+    "public /atlas/health/joints-muscles-and-pain": {
+      "status": 200,
+      "bytes": 2208,
+      "sha256": "6031b2e1a7ffe51e0e6b648b9ff6ae3953bdf754539ac10e0a2562278992ce43"
+    },
+    "public /atlas/health/diet-and-weight": {
+      "status": 200,
+      "bytes": 2165,
+      "sha256": "e6fc9ecf2c39d486bb6f2a053fa909a7e2e99c00bc42ce088606b9c0b9d5b932"
+    },
+    "public /atlas/health/blood-sugar": {
+      "status": 200,
+      "bytes": 2145,
+      "sha256": "32d9c5f33a392b695fdd6ffb50105bd5e46c63ba0b1f5752942a41251f014b2b"
+    },
+    "public /atlas/health/heart-and-blood-pressure": {
+      "status": 200,
+      "bytes": 2210,
+      "sha256": "71561f3e3bab4115f325d16d9e5a8503968cb163d23b49ed1111f7b3a438230f"
+    },
+    "public /atlas/health/sleep": {
+      "status": 200,
+      "bytes": 4435,
+      "sha256": "234587745611c0b7ce146852609ad1766875f0d4e3e59656a92c09077bcadfef"
+    },
+    "public /atlas/health/mental-health-and-stress": {
+      "status": 200,
+      "bytes": 2210,
+      "sha256": "7f8deb35658c779eb326e1cc9592b545a8b0ecae6f390bbddd6ede45c83d0e64"
+    },
+    "public /atlas/health/gut-health": {
+      "status": 200,
+      "bytes": 2140,
+      "sha256": "74bc1603c44efcb3975caa1b9ae4a24f54678909f28cbaca278b7409f01eeeb3"
+    },
+    "public /atlas/health/womens-health": {
+      "status": 200,
+      "bytes": 2164,
+      "sha256": "81a0ec1895b6d17582f590e8c2973ede774c913239fc9dc8e980efb08cdc4508"
+    },
+    "public /atlas/health/mens-health": {
+      "status": 200,
+      "bytes": 2154,
+      "sha256": "a18953536f4ef7e94e44057c59d9da77fdd0a26cc51b6e38a8c8e0339d50fcc9"
+    },
+    "public /atlas/health/strength-and-fitness": {
+      "status": 200,
+      "bytes": 2190,
+      "sha256": "e2f1b91c1b18905428901f9d6e27233048b5b56de05e6d20a630d7d80cd78fc9"
+    },
+    "public /atlas/health/supplements": {
+      "status": 200,
+      "bytes": 2145,
+      "sha256": "c2c7e06b24fa73501f1da1cb3190b8445b78e5d3e202c2a84e05d7a2b5a5b1e9"
+    },
+    "public /atlas/health/long-term-illnesses": {
+      "status": 200,
+      "bytes": 2185,
+      "sha256": "181dbe36c3cf2ee4d88b2508f275b4ac4f4ef76f8a1e46b6eacdb0f1fe9a97ed"
+    },
+    "public /atlas/health/skin-hair-and-nails": {
+      "status": 200,
+      "bytes": 2188,
+      "sha256": "0ec5d460c98a16ecd5171f397777b2cbf3dcbeaa07dd3e56c9b5c1c34aea7098"
+    },
+    "public /atlas/health/eyes": {
+      "status": 200,
+      "bytes": 2110,
+      "sha256": "3f1f352a528385d52eff957ecfda90920ea5d70333f72adc4a677abdc6f6ce6c"
+    },
+    "public /atlas/health/brain-and-memory": {
+      "status": 200,
+      "bytes": 2170,
+      "sha256": "f7a38e7e7e7989483a48818b5949542ca8ec0d50ee70bd31050282e7d1798f1e"
+    },
+    "public /atlas/health/bladder-and-kidneys": {
+      "status": 200,
+      "bytes": 2185,
+      "sha256": "df9f5dec18dbdfc2f3d2ae12af77d4de83fb677bb79c5f9e07575a5a2469e2fe"
+    },
+    "public /atlas/health/hospital-care": {
+      "status": 200,
+      "bytes": 2155,
+      "sha256": "cce7bbc13b789b1d8bdd1e4762795d8db0324bea9941038083e89b5de03fe63a"
+    },
+    "public /atlas/health/toxins-and-detox": {
+      "status": 200,
+      "bytes": 2170,
+      "sha256": "e87c76daa40619aa0ee4dafca602dfe1135181a97a68ed4c27bfc1031ad7c7e6"
+    },
+    "public /atlas/health/home-and-environment": {
+      "status": 200,
+      "bytes": 2190,
+      "sha256": "656d62b6ba09df56daf3b9a217845b21b25d363b1c6be0c88138801e864f809e"
+    },
+    "public /atlas/map": {
+      "status": 200,
+      "bytes": 9248,
+      "sha256": "ffc8b8c8bcca6bec7d669b0dea3e3d45b0fed7e3b21afeefee637e30ca2e7d4f"
+    },
+    "public /atlas/comment-maps": {
+      "status": 200,
+      "bytes": 7211,
+      "sha256": "654501b578043546e2d459fafe128d9ee2679bd1e6fc887282ac6450323f148f"
+    },
+    "public /atlas/research-requests": {
+      "status": 200,
+      "bytes": 5921,
+      "sha256": "b577bc43fe7a1a28649dc50c3181c8e80fa00c97d4857eb586d81bdd27d480af"
+    },
+    "public /atlas/search": {
+      "status": 200,
+      "bytes": 3183,
+      "sha256": "1418b7cb6b32608c0174258c6128e8db2bd1dac137b6bde6a56d34d7dad51b69"
+    },
+    "public /atlas/search?q=zentarine": {
+      "status": 200,
+      "bytes": 5647,
+      "sha256": "c2c51c86096836c0d6d12ce00c30eba4acf3c6e7c90320a57586410acdc65a17"
+    },
+    "public /atlas/search?q=not-found": {
+      "status": 200,
+      "bytes": 3302,
+      "sha256": "d969ec518fcdda49c7684b19ec2c336cc5bf6f33146f28286c98507cb7afaaf0"
+    },
+    "public /atlas/sitemap.xml": {
+      "status": 200,
+      "bytes": 166,
+      "sha256": "4d3c612d67c7ba906a9378549502db90454b8cdb96f509d2e39f3a2c62c85d0e"
+    },
+    "public /atlas/users": {
+      "status": 200,
+      "bytes": 3172,
+      "sha256": "8bb5919619eb0e2cff10fbca1517cd3f7a93710effa1cec01e6b27a012c0fed8"
+    },
+    "public /atlas/users.svg": {
+      "status": 200,
+      "bytes": 602,
+      "sha256": "8e327002810f0811d59ecf84c0f627cab1e53eb1d890cd5df304bf59c551dc47"
+    },
+    "public /atlas/topics/velmor-syndrome": {
+      "status": 200,
+      "bytes": 44602,
+      "sha256": "3b2c15570eb6b6cd7d1f85a75433efad96033082a01e010b0862782135947634"
+    },
+    "public /atlas/topics/velmor-syndrome?page=2": {
+      "status": 200,
+      "bytes": 13052,
+      "sha256": "a9fe5cf553bb62f9fa0db7be669c699b280ac3cad585675a08d9a2f077d23581"
+    },
+    "public /atlas/topics/invented-dossier-only": {
+      "status": 200,
+      "bytes": 4164,
+      "sha256": "78450fa4687904e9c58d8df8f1a324b644ab439f48b2d2bc839d1a8c89c85ff5"
+    },
+    "public /atlas/findings/P-1001": {
+      "status": 200,
+      "bytes": 7445,
+      "sha256": "17d9d5f87ba9deffe0088845e1c1bb23818360696efe13921402b397fbb1580d"
+    },
+    "public /atlas/findings/P-1002": {
+      "status": 200,
+      "bytes": 5585,
+      "sha256": "b58c0f9cf8f055134613da56d7b0517fa6b54964741d63c202d022d575b8f535"
+    },
+    "public /atlas/findings/P-1003": {
+      "status": 200,
+      "bytes": 5434,
+      "sha256": "c1b22707a75cadeb14f09dd9dab494a930a866c3ba1e33403b991e38b7238a5e"
+    },
+    "public /atlas/dossiers/D-1001": {
+      "status": 200,
+      "bytes": 5315,
+      "sha256": "775dd650a19ea806cfaf4a94541fe9b433802d77e31418ca01edfb0e2ea26a20"
+    },
+    "public /atlas/dossiers/D-1022": {
+      "status": 200,
+      "bytes": 5339,
+      "sha256": "e9d2fd15bbff7b5aeb06675eac8864204b5995d9a89f023cccf5e0cc2dbe6fe5"
+    },
+    "public /atlas/reports/R-1001": {
+      "status": 200,
+      "bytes": 2986,
+      "sha256": "21221680b0ad3f1f3cca7788973795a7574c518c1122e07bd0994af330822ba4"
+    },
+    "public /atlas/share": {
+      "status": 200,
+      "bytes": 2149,
+      "sha256": "828985609dc7f692e4f01d77fda216ab895c58de0e9a0f45e0c186fb9fae73f1"
+    },
+    "public /atlas/account": {
+      "status": 200,
+      "bytes": 2085,
+      "sha256": "3730c0c19652dd7ac04ce07f7294f924457fa18e9279829a101a22a32ad8194e"
+    },
+    "public /atlas/account/comments": {
+      "status": 200,
+      "bytes": 2097,
+      "sha256": "55c5ec1f171f11ec2aea3164c48e6fca772c45482c134c4dbb9ba923b8d6d624"
+    },
+    "public /atlas/account/reports": {
+      "status": 200,
+      "bytes": 2078,
+      "sha256": "e1cb146fbde0f4f038a9b7e01338e6ddea4575d355b8689b65ddacfb94e6c4bc"
+    },
+    "public /atlas/account/private": {
+      "status": 200,
+      "bytes": 2065,
+      "sha256": "6885a547bd9ffaf42e75961b631fc7694811d73d48406575630fd1fabbed4dc5"
+    },
+    "public /atlas/account/research-record/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
+      "status": 403,
+      "bytes": 2084,
+      "sha256": "397a2274fab6db4cd9332bfb447337ff5b8d60fceaa7fe51a14f6db5ded4f992"
+    },
+    "public /atlas/auth/callback": {
+      "status": 400,
+      "bytes": 2179,
+      "sha256": "8af5bcd4895649e26860c95f591d35e4792651be18ff6744ad44ee16705eaaa2"
+    },
+    "public /atlas/findings/P-1001/person": {
+      "status": 404,
+      "bytes": 2037,
+      "sha256": "2bee9a95fa90c5671eb3eb6bfba526bec438209137779543611b10e53f6dde86"
+    },
+    "public /atlas/findings/P-9999": {
+      "status": 404,
+      "bytes": 2057,
+      "sha256": "c1002f9201d2e9dcfdee7822d8eac0aee73e2d89155b43faee3128ae8aded32e"
+    },
+    "public /atlas/dossiers/D-9999": {
+      "status": 404,
+      "bytes": 2057,
+      "sha256": "051d02fa74928cb569a43053dfcf7819bafbdcdee7665e068f56017129704f08"
+    },
+    "public /atlas/does-not-exist": {
+      "status": 404,
+      "bytes": 2037,
+      "sha256": "2bee9a95fa90c5671eb3eb6bfba526bec438209137779543611b10e53f6dde86"
+    },
+    "signed-in /atlas/account": {
+      "status": 200,
+      "bytes": 7550,
+      "sha256": "40cde28a875a6d4ea2ed5ef4401bb8dedcf31710cca33987efa31e665cc2463c"
+    },
+    "signed-in /atlas/account/comments": {
+      "status": 200,
+      "bytes": 2415,
+      "sha256": "ceed350ca8ba673a6d97bb4d221b06b7b2983617e6e8ddb0a278552b5414523c"
+    },
+    "signed-in /atlas/account/reports": {
+      "status": 200,
+      "bytes": 2338,
+      "sha256": "3f6cc223f3674402fe113dd794003435cc31cf28aa09ee63b9cc8ef578bb9cfd"
+    },
+    "signed-in /atlas/share": {
+      "status": 200,
+      "bytes": 5350,
+      "sha256": "b6da77bc7e88261c792c441a7e40d04343d88700f4e42f82d5b51afce7ff824d"
+    },
+    "signed-in /atlas/findings/P-1001": {
+      "status": 200,
+      "bytes": 8672,
+      "sha256": "479ec6c6279348c7dbf7d6324c73024f6ed51dd5977556fee394cbde29f866bd"
+    },
+    "signed-in /atlas/reports/R-1001": {
+      "status": 200,
+      "bytes": 2857,
+      "sha256": "62a24bc93ffdd11bf2f487c117a5de287bcd1e76a6daba60623ae3f5234895cf"
+    },
+    "signed-in /atlas/account/research-record/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
+      "status": 200,
+      "bytes": 3601,
+      "sha256": "4814e78d31be5775b4dd8c1a666b35432a3125faebd3ff3c78b77373c1a649b2"
+    },
+    "signed-in /atlas/account/research-record/ungrouped": {
+      "status": 200,
+      "bytes": 3438,
+      "sha256": "88aeb171a8aa63b537ef93992ebea23eb4701b1261f75be10428e86bbb0be363"
+    },
+    "signed-in /atlas/account/research-record/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/download": {
+      "status": 200,
+      "bytes": 786,
+      "sha256": "8774357311688374dec2f1418839719f21f09baf62dd8c6d943fc960146adb07"
+    },
+    "signed-in /atlas/account/research-record/all/download": {
+      "status": 200,
+      "bytes": 1102,
+      "sha256": "62b756072001c86b817075bfc2029ef7f78876ce1972ff7574e45edae0c65cb3"
+    },
+    "signed-in /atlas/account/research-record/ungrouped/download": {
+      "status": 200,
+      "bytes": 750,
+      "sha256": "534376e11064cc7cf7656109d243a9e47f6da634f93a06fc50408d47becbe905"
+    },
+    "owner /atlas/account/private": {
+      "status": 200,
+      "bytes": 3187,
+      "sha256": "882cf87610e648eb06934e032ef476435516a5e05505faabf9309b698132e89b"
+    },
+    "person mark /atlas/findings/P-1001": {
+      "status": 200,
+      "bytes": 5869,
+      "sha256": "81c6350bf7f68807cd2dab4e246e397c2b1d5c07794395d83c9db5553fe7a96a"
+    },
+    "person mark /atlas/findings/P-1001/person": {
+      "status": 200,
+      "bytes": 5714,
+      "sha256": "b6787e9b98996c75d5be4171879e1f741647227da15704731b85d04c2b6294b9"
+    }
+  }
+}
