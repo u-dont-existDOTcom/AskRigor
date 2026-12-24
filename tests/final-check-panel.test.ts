@@ -1832,12 +1832,19 @@ describe("C's checked Markdown view", () => {
       "Benefit was real (p<0.05, [BMJ 2019](https://example.org/b)), and **harms** were rare.\n\n" +
       "| Group | Risk |\n| --- | --- |\n| A | <1% ([X](https://example.org/x)) |\n\n" +
       "<5% of people ([Study](https://example.org/s)) had **pain**.\n\n" +
-      "p<0.05, [Another](https://example.org/c), >1 and **benefits**.");
+      "p<0.05, [Another](https://example.org/c), >1 and **benefits**.\n\n" +
+      "Vitamin D <LLN had lower risk ([Smith 2020](https://example.org/d), **NNT 12**).\n\n" +
+      "<LLN ([Study](https://example.org/e)), **at baseline**.\n\n" +
+      "<div>[Literal tag, real Markdown](https://example.org/f) **text**</div>");
     expect(view.all("a").map(x => x.getAttribute("href"))).toEqual([
       "https://example.org/a", "https://example.org/b", "https://example.org/x",
-      "https://example.org/s", "https://example.org/c",
+      "https://example.org/s", "https://example.org/c", "https://example.org/d",
+      "https://example.org/e", "https://example.org/f",
     ]);
-    expect(view.all("strong").map(x => x.textContent)).toEqual(["harms", "pain", "benefits"]);
+    expect(view.all("strong").map(x => x.textContent)).toEqual(["harms", "pain", "benefits", "NNT 12", "at baseline", "text"]);
+    expect(view.textContent).toContain("<LLN");
+    expect(view.textContent).toContain("<div>");
+    expect(view.all("div").filter(x => x.getAttribute("class") !== "checked-answer-table")).toEqual([]);
     expect(view.all("p")[0]!.textContent).toContain("<1 in 100");
     expect(view.all("p")[1]!.textContent).toContain("p<0.05");
     expect(view.all("td")[1]!.textContent).toContain("<1%");
@@ -1846,13 +1853,20 @@ describe("C's checked Markdown view", () => {
   });
   it("formats a link inside bold text without making unsafe destinations clickable", () => {
     const view = formatted("**[Smith 2020](https://example.org/s)** found less pain. " +
-      "**[Unsafe](javascript:alert(1))** stays literal.");
+      "**[Unsafe](javascript:alert(1))** stays literal. " +
+      "**[Study](https://example.org/a**b)**, **[A**B](https://example.org/label)**, " +
+      "**Escaped \\** still bold**, **code `x**y` still bold**.");
     const bold = view.all("strong");
     expect(bold[0]!.all("a")[0]!.getAttribute("href")).toBe("https://example.org/s");
     expect(bold[0]!.all("bdi")[0]!.textContent).toBe("Smith 2020");
     expect(bold[0]!.textContent).toBe("Smith 2020 (example.org)");
     expect(bold[1]!.all("a")).toEqual([]);
     expect(bold[1]!.textContent).toBe("[Unsafe](javascript:alert(1))");
+    expect(bold[2]!.all("a")[0]?.getAttribute("href")).toBe("https://example.org/a**b");
+    expect(bold[3]!.all("bdi")[0]?.textContent).toBe("A**B");
+    expect(bold[4]!.textContent).toBe("Escaped \\** still bold");
+    expect(bold[5]!.all("code")[0]?.textContent).toBe("x**y");
+    expect(bold[5]!.textContent).toBe("code x**y still bold");
   });
   it("uses auto direction for each block and isolates link labels and mixed-direction cells", () => {
     const arabic = "العنوان";

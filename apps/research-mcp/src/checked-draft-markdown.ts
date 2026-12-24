@@ -10,26 +10,41 @@ function renderCheckedDraftMarkdown(doc, parent, checkedText) {
     container.appendChild(node);
     return node;
   };
+  // The closing-mark reader uses the same token boundaries as the renderer.
+  // A skipped atom owns its interior; its punctuation cannot end an outer span.
+  const readUntil = (text, from, matches, skip = () => 0) => {
+    for (let at = from; at < text.length;) {
+      const through = skip(text, at);
+      if (through > at) { at = through; continue; }
+      if (matches(text, at)) return at;
+      at++;
+    }
+    return -1;
+  };
+  const escapeEnd = (text, at) => text[at] === "\\" && at + 1 < text.length ? at + 2 : 0;
   const linkAt = (text, start) => {
-    let close = start + 1;
-    while (close < text.length && text[close] !== "]") {
-      if (text[close] === "[" || /[\r\n]/.test(text[close])) return null;
-      if (text[close] === "\\" && close + 1 < text.length) close++;
-      close++;
-    }
-    if (text[close + 1] !== "(") return null;
-    let end = close + 2, depth = 1;
-    for (; end < text.length; end++) {
-      if (text[end] === "\\" && end + 1 < text.length) { end++; continue; }
-      if (text[end] === "(") depth++;
-      else if (text[end] === ")" && --depth === 0) break;
-    }
-    if (end >= text.length) return { end: text.length, literal: true };
+    const close = readUntil(text, start + 1, (source, at) => /[\[\]\r\n]/u.test(source[at]), escapeEnd);
+    if (close < 0 || text[close] !== "]" || text[close + 1] !== "(") return null;
+    let depth = 1;
+    const end = readUntil(text, close + 2, (source, at) => {
+      if (source[at] === "(") depth++;
+      return source[at] === ")" && --depth === 0;
+    }, escapeEnd);
+    if (end < 0) return { end: text.length, literal: true };
     const raw = text.slice(close + 2, end).trim();
     const destination = raw.startsWith("<") && raw.endsWith(">") ? raw.slice(1, -1) : raw;
     return { end: end + 1, label: text.slice(start + 1, close), destination };
   };
-  const tagStart = (text, at) => text[at] === "<" && /[A-Za-z\/!?]/u.test(text[at + 1] ?? "");
+  const codeEnd = (text, at) => text.charCodeAt(at) === 96
+    ? readUntil(text, at + 1, (source, index) => source.charCodeAt(index) === 96) : -1;
+  const inlineAtomEnd = (text, at) => {
+    const escaped = escapeEnd(text, at);
+    if (escaped) return escaped;
+    const code = codeEnd(text, at);
+    if (code > at + 1) return code + 1;
+    const open = text[at] === "[" ? at : text[at] === "!" && text[at + 1] === "[" ? at + 1 : -1;
+    return open < 0 ? 0 : linkAt(text, open)?.end ?? 0;
+  };
   function inline(container, text) {
     let plain = "";
     const flush = () => {
@@ -38,11 +53,6 @@ function renderCheckedDraftMarkdown(doc, parent, checkedText) {
     for (let i = 0; i < text.length;) {
       const char = text[i];
       if (char === "\\" && i + 1 < text.length) { plain += text.slice(i, i + 2); i += 2; continue; }
-      if (tagStart(text, i)) {
-        const close = text.indexOf(">", i + 1);
-        const end = close < 0 ? text.length : close + 1;
-        plain += text.slice(i, end); i = end; continue;
-      }
       if (char === "!" && text[i + 1] === "[") {
         const image = linkAt(text, i + 1);
         const end = image?.end ?? i + 2;
@@ -70,13 +80,13 @@ function renderCheckedDraftMarkdown(doc, parent, checkedText) {
         }
       }
       if (text.startsWith("**", i)) {
-        const end = text.indexOf("**", i + 2);
+        const end = readUntil(text, i + 2, (source, at) => source.startsWith("**", at), inlineAtomEnd);
         if (end > i + 2) {
           flush(); inline(add("strong", container), text.slice(i + 2, end)); i = end + 2; continue;
         }
       }
       if (char.charCodeAt(0) === 96) {
-        const end = text.indexOf(char, i + 1);
+        const end = codeEnd(text, i);
         if (end > i + 1) { flush(); add("code", container, text.slice(i + 1, end)); i = end + 1; continue; }
       }
       plain += char; i++;
@@ -155,8 +165,7 @@ function renderCheckedDraftMarkdown(doc, parent, checkedText) {
     const beginParagraph = i++;
     while (i < lines.length && lines[i].trim() && !blockStart(i)) i++;
     const paragraph = lines.slice(beginParagraph, i).join("\n");
-    if (tagStart(paragraph.trimStart(), 0)) add("p", parent, paragraph);
-    else inline(add("p", parent), paragraph);
+    inline(add("p", parent), paragraph);
   }
 }
 `;
