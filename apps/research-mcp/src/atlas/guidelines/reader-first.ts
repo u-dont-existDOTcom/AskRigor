@@ -1,7 +1,7 @@
 import type { GuidelineEntry, Member, Tie } from "./entry.js";
 import { derive, isEarlierStance, tieLevel, stepLinks, possibleLevels, unresolvedKindLevels, dateAssumptionApplies, effectivePeriod, countedByDate, countedByVagueness, money, decisionGroup, countedInDecision, participated, linkOutcome } from "./derive.js";
 import { guidelineView, votingRuleApplies, datesInWords, type Line } from "./view.js";
-import { SCALE, SCALE_INTRO, DIRECT_LINK_DEFINITION, INDIRECT_LINK_DEFINITION, LINK_NOTE, OUTCOME, timingRuleCopy, ownershipRuleCopy, REPORTING_YEARS, STATEMENTS, methodNote, gapOwner, gapText, gapSummary, checkGaps } from "./reader-copy.js";
+import { SCALE, SCALE_INTRO, DIRECT_LINK_DEFINITION, INDIRECT_LINK_DEFINITION, LINK_NOTE, OUTCOME, timingRuleCopy, ownershipRuleCopy, REPORTING_YEARS, STATEMENTS, methodNote, gapOwner, checkGapOwnerSentence, checkGaps } from "./reader-copy.js";
 
 // Reader-facing facts are assembled from entry fields; the long record remains available in full.
 const line = (text: string, refs: string[] = []): Line => ({ text, refs: [...new Set(refs)] });
@@ -625,8 +625,7 @@ export function readerCheckReason(e: GuidelineEntry,v:ReaderView,i:number): Line
   const c=v.checks[i]!;
   const key=["first","second",...Object.keys(STATEMENTS)][i]!;
   const gaps=c.outcome===OUTCOME.unknown?checkGaps(e,key):[];
-  const suffix=gaps.length?" "+gaps.map(g=>gapSummary(e,g)).join("; ")+".":"";
-  const fullBase=suffix&&c.text.endsWith(suffix)?c.text.slice(0,-suffix.length):c.text;
+  const suffix=gaps.length?" "+checkGapOwnerSentence(gaps):"";
   if(i===0){
     const table=readerTable(e,v.step);
     const yes=table.filter(g=>g.outcome.money==="yes");
@@ -637,9 +636,9 @@ export function readerCheckReason(e: GuidelineEntry,v:ReaderView,i:number): Line
       const chosen=available.find(g=>g.rows[0]!.t.kind==="personal"&&g.outcome.selected)??available.find(g=>g.rows[0]!.t.kind==="personal")??available[0]!;
       return [line((chosen.rows[0]!.t.kind==="personal"?"A personal payment from a health company":"A qualifying personal ownership stake")+(fixed.length?" is established by ":" counts under the undated-declaration rule: ")+rowWords([chosen.letter])+".",chosen.refs)];
     }
-    if(unknown.length) return [line("Even payments about other products can count for this check. The records cannot establish that payments or qualifying stakes were absent: "+rowWords(unknown.map(g=>g.letter))+(unknown.length===1?" remains":" remain")+" unresolved.",unknown.flatMap(g=>g.refs))];
+    if(unknown.length) return [line("Even payments about other products can count for this check. The records cannot establish that payments or qualifying stakes were absent: "+rowWords(unknown.map(g=>g.letter))+(unknown.length===1?" remains":" remain")+" unresolved."+suffix,[...unknown.flatMap(g=>g.refs),...gaps.flatMap(g=>g.refs)])];
   }
-  return [line(fullBase,c.refs)];
+  return [line(c.text,c.refs)];
 }
 export function readerChecks(v: ReaderView) {
   return [OUTCOME.unmet,OUTCOME.unknown,OUTCOME.met].map(outcome=>({

@@ -164,4 +164,11 @@ export const gapOwner = (e: GuidelineEntry, group: NonNullable<GuidelineEntry["r
 export const gapText = (e: GuidelineEntry, g: NonNullable<GuidelineEntry["recordGaps"]>[number]) => gapOwner(e,g.group)+": "+g.text;
 export const checkGaps = (e: GuidelineEntry,key:string) => (e.recordGaps??[]).filter(g=>g.checks?.includes(key));
 
-export const gapSummary = (e: GuidelineEntry,g: NonNullable<GuidelineEntry["recordGaps"]>[number]) => gapOwner(e,g.group)+": "+(g.short??g.text);
+export function checkGapOwnerSentence(gaps: NonNullable<GuidelineEntry["recordGaps"]>) {
+  const groups = new Set(gaps.map(g => g.group));
+  const maker = groups.has("maker"), checking = groups.has("askrigor");
+  const owner = maker && checking ? "There are gaps in the maker’s published records and in AskRigor’s checking."
+    : maker ? "The gap is in the maker’s published records." : checking ? "The gap is in AskRigor’s checking." : "";
+  const register = groups.has("no public register") ? "The US payment register does not cover some of the members; see the separate register-coverage gap below." : "";
+  return [owner, register].filter(Boolean).join(" ");
+}

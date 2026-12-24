@@ -757,3 +757,15 @@ it("fresh reader: specific source-bound wording and comparison mark are consiste
 import { firstResult, firstListFact, firstCompleteness } from "../apps/research-mcp/src/atlas/guidelines/reader-rebuild.js";
 
 import { escapeHtml } from "../apps/research-mcp/src/atlas/pages.js";
+
+it("correction gate 1: the check gives its gap owner without repeating any recorded gap", () => {
+  for (const e of readGuidelines()) {
+    const v = guidelineView(e, e.checked);
+    for (const c of v.checks) {
+      for (const g of e.recordGaps ?? []) {
+        expect(c.text, e.slug + ": " + c.statement).not.toContain(g.text);
+        if (g.short) expect(c.text, e.slug + ": " + c.statement).not.toContain(g.short);
+      }
+    }
+  }
+});
