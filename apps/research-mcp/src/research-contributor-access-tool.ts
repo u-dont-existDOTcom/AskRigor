@@ -3122,7 +3122,7 @@ async function planResearchAction(
   const classificationRequest = atlasClassification && firstMenu && account.mode === "FREE_CONTRIBUTOR" &&
     account.findingsSave && !callSavingOff && result.lane !== "light";
   const resultWith = (status?: HrpCoreStatus, core?: HrpCore, slip?: string, plain = plainGuidance,
-    classification: "include" | "defer" | "omit" = classificationRequest ? "include" : "omit"): CallToolResult => {
+    includeClassification = classificationRequest): CallToolResult => {
     const text = planResearchText(result, new Set(plan.done ?? []), numbered, plan.research_target, youDecide,
       problems, learnMode, chatGpt, plain);
     const said = status === "load_it" ? hrpCoreElsewhere(status, plain, hrp?.relevantInstructions) : undefined;
@@ -3147,11 +3147,10 @@ async function planResearchAction(
         ok: true,
         researchMenu: result,
         ...(structuredProblems.length === 0 ? {} : { problems: structuredProblems }),
-        next_step: `${planNextStep(result, learnMode, chatGpt, plain)}${step === undefined ? "" : ` ${step}`}` +
-          (classification === "defer" ? " Once, on your next already-needed AskRigor search, read or menu, put this menu's plain_answer_receipt in later_inputs.atlas_classification_after_core. No extra call." : ""),
+        next_step: `${planNextStep(result, learnMode, chatGpt, plain)}${step === undefined ? "" : ` ${step}`}`,
         ...(youDecide === undefined ? {} : { you_decide_later_inputs: youDecide }),
         ...(recognised === undefined ? {} : { additions_recognised: recognised }),
-        ...(classification === "include" ? { atlas_classification_guidance: ATLAS_CLASSIFICATION_GUIDANCE } : {}),
+        ...(includeClassification ? { atlas_classification_guidance: ATLAS_CLASSIFICATION_GUIDANCE } : {}),
         ...(dossierRequest ? { research_dossier_request: { instruction: RESEARCH_DOSSIER_REQUEST,
           shape: researchDossierShape(publicDossiers), guards: RESEARCH_DOSSIER_GUARDS } } : {}),
         ...(upFront ? { what_stops: whatStops() } : {}),
@@ -3176,10 +3175,10 @@ async function planResearchAction(
   // Measured before the sentence on what a menu's reading left out or moved, which withResearchMenuReading adds when the AI
   // gave fields that are not the menu's: some hundred bytes, on a limit an app's own is above.
   const slip = hrp.receipt(core);
-  const fit = (classification: "include" | "defer" | "omit") =>
-    fittingCoreResult((plain) => resultWith("here", core, slip, plain, classification), hrp.shown, chatGpt, plainGuidance);
-  // HRP's core wins. The caller can carry the existing signed registration on its next ordinary research call.
-  return (classificationRequest ? fit("include") ?? fit("defer") : undefined) ?? fit("omit") ?? resultWith("load_it");
+  const fit = (includeClassification: boolean) =>
+    fittingCoreResult((plain) => resultWith("here", core, slip, plain, includeClassification), hrp.shown, chatGpt, plainGuidance);
+  // HRP's core wins; an optional Atlas declaration may be omitted without another call.
+  return (classificationRequest ? fit(true) : undefined) ?? fit(false) ?? resultWith("load_it");
 }
 
 /** Turns the plain-answer note off or on for an account asked for a plain answer; only the choice is stored. */

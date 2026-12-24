@@ -13,7 +13,6 @@ import {
   researchAccountReference,
 } from "@askrigor/evidence-repository";
 import { narrowRegistration } from "./helpers/narrow-core-result.js";
-import * as coreLimits from "../apps/research-mcp/src/hrp-core.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { GEMINI_FINAL_CHECK_INPUT } from "../apps/research-mcp/src/gemini-final-check.js";
@@ -41,7 +40,7 @@ import { currentHrpCore, registerTools, type RegisterToolsOptions } from "../app
 import { createManageResearchAccessHandler, manageResearchAccessInputSchema, manageResearchAccessOutputSchema,
   type ResearchContributorToolOptions } from "../apps/research-mcp/src/research-contributor-access-tool.js";
 import { researchPlanOf, type ResearchPlanner } from "../apps/research-mcp/src/research-planner.js";
-import { issueResearchReceipt, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
+import { issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { goOnMark, menuDigest, type ResearchMenuInput } from "../apps/research-mcp/src/research-steering.js";
 import { createResearchTrialWindows } from "../apps/research-mcp/src/research-trial.js";
 import { clientResultBytes, resultForClient } from "../apps/research-mcp/src/tool-result.js";
@@ -662,54 +661,56 @@ describe("the core with plan_research, when the registration has no room for it"
     }
   });
 
-  it.each([true, false])("keeps the actual core ahead of Atlas placing instructions (ChatGPT: %s)", async chatGpt => {
-    vi.stubEnv("ASKRIGOR_ATLAS_READER_PAGES", "enabled");
+  it.each([
+    { relevantInstructions: true, chatGpt: true }, { relevantInstructions: true, chatGpt: false },
+    { relevantInstructions: false, chatGpt: true }, { relevantInstructions: false, chatGpt: false },
+  ])("keeps the exact core ahead of placing at real client limits (%j)", async ({ relevantInstructions, chatGpt }) => {
     vi.stubEnv("ASKRIGOR_FINDINGS_LIBRARY", "enabled");
-    const core = (await currentHrpCore(true))!;
-    const { menu, planned, call } = await plannedBy("on");
-    const { later, registered } = await menu(chatGpt);
+    vi.stubEnv("ASKRIGOR_ATLAS_READER_PAGES", "disabled");
+    const core = (await currentHrpCore(relevantInstructions))!;
+    // Sign the registration's core=plan state as a fixture. The existing registration tests exercise its issuance.
+    // Neither this registration state nor the menu uses an artificially narrowed client window.
+    const baseline = await plannedBy("on", { lane: "research" }, { relevantInstructions });
+    const receipt = issueResearchReceipt("plain_answer", {
+      acct: plainAnswerAccountBinding(SECRET, baseline.access.accountKeyForSubject("auth0|dev")),
+      target: researchTargetDigest(LONG.researchTarget), core: "plan",
+    }, { secret: SECRET });
+    const researchMenu: ResearchMenuInput = { research_target: LONG.researchTarget, plain_answer_receipt: receipt,
+      steering_choice: "none", steering_could_help: false,
+      tasks: [{ task: "Find trials of the rinse", kind: "full_text", could_change: "conclusion", sources: 1 }] };
+    const later = { researchMenu };
+    const without = await baseline.planned(later, chatGpt);
+    expect(without.isError).not.toBe(true);
+    expect(planData(without).hrp_core_status).toBe("here");
+    expect(planData(without).hrp_core).toEqual(hrpCoreStructured(core));
+
+    // Measure a single structured copy beside the real baseline result, including the client's actual text view.
+    const candidate = resultForClient("manage_research_access", {
+      ...without, content: chatGpt ? without.content : without.content.slice(0, -2),
+      structuredContent: { ...without.structuredContent, atlas_classification_guidance: ATLAS_CLASSIFICATION_GUIDANCE },
+    }, chatGpt);
+    const whole = (r: Result) => Buffer.byteLength(JSON.stringify({ content: r.content,
+      structuredContent: r.structuredContent }), "utf8");
+    const fits = chatGpt ? whole(candidate) <= HRP_CORE_RESULT_LIMITS.chatGptBytes :
+      sizeOf(candidate, false) <= HRP_CORE_RESULT_LIMITS.structuredCharacters && whole(candidate) <= HRP_CORE_RESULT_LIMITS.wholeBytes;
+    // The short relevant-instructions core fits with guidance for both clients; the full one cannot fit beside it
+    // in the 49,000-character structured window. ChatGPT's different limit is measured with its own text view.
+    if (relevantInstructions) expect(fits).toBe(true);
+    if (!relevantInstructions && !chatGpt) expect(fits).toBe(false);
+
+    vi.stubEnv("ASKRIGOR_ATLAS_READER_PAGES", "enabled");
+    const { planned } = await plannedBy("on", { lane: "research" }, { relevantInstructions });
     const result = await planned(later, chatGpt);
     expect(result.isError).not.toBe(true);
     expect(planData(result).hrp_core_status).toBe("here");
     expect(planData(result).hrp_core).toEqual(hrpCoreStructured(core));
     expect(sizeOf(result, chatGpt)).toBeLessThanOrEqual(chatGpt ?
       HRP_CORE_RESULT_LIMITS.chatGptBytes : HRP_CORE_RESULT_LIMITS.structuredCharacters);
-    if (!chatGpt) expect(Buffer.byteLength(JSON.stringify({ content: result.content,
-      structuredContent: result.structuredContent }), "utf8")).toBeLessThanOrEqual(HRP_CORE_RESULT_LIMITS.wholeBytes);
+    if (!chatGpt) expect(whole(result)).toBeLessThanOrEqual(HRP_CORE_RESULT_LIMITS.wholeBytes);
     expect(texts(result)).not.toContain(ATLAS_CLASSIFICATION_GUIDANCE);
-    // The actual current core and a single copy may fit; exercise the genuine size fallback too,
-    // without replacing HRP with invented text. Narrow only the result's client window, after registration.
-    let deferred = result;
-    if (result.structuredContent?.atlas_classification_guidance !== undefined) {
-      expect(result.structuredContent.atlas_classification_guidance).toBe(ATLAS_CLASSIFICATION_GUIDANCE);
-      const { atlas_classification_guidance: _guidance, ...structuredContent } = result.structuredContent;
-      const withoutGuidance = sizeOf({ ...result, structuredContent }, chatGpt);
-      const limits = { ...HRP_CORE_RESULT_LIMITS,
-        ...(chatGpt ? { chatGptBytes: withoutGuidance + 500 } : { structuredCharacters: withoutGuidance + 500 }) };
-      const window = vi.spyOn(coreLimits, "HRP_CORE_RESULT_LIMITS", "get").mockReturnValue(limits);
-      try {
-        deferred = await planned(later, chatGpt);
-      } finally {
-        window.mockRestore();
-      }
-      expect(planData(deferred).hrp_core_status).toBe("here");
-      expect(planData(deferred).hrp_core).toEqual(hrpCoreStructured(core));
-      expect(sizeOf(deferred, chatGpt)).toBeLessThanOrEqual(chatGpt ? limits.chatGptBytes : limits.structuredCharacters);
-    }
-    expect(deferred.structuredContent).not.toHaveProperty("atlas_classification_guidance");
-    expect(planData(deferred).next_step).toContain("later_inputs.atlas_classification_after_core");
-    const receipt = data(registered).research_receipt;
-    const args = { protocol: "hrp", section: "RawCountsAndDenominators" };
-    const marked = { ...args, later_inputs: { atlas_classification_after_core: receipt } };
-    const nextRead = await call("load_protocol", marked, { subject: "auth0|dev", chatGpt });
-    expect(nextRead.isError).not.toBe(true);
-    expect(nextRead.structuredContent?.atlas_classification_guidance).toBe(ATLAS_CLASSIFICATION_GUIDANCE);
-    expect(texts(nextRead)).not.toContain(ATLAS_CLASSIFICATION_GUIDANCE);
-    const ordinary = await call("load_protocol", args, { subject: "auth0|dev", chatGpt });
-    expect(ordinary.structuredContent).not.toHaveProperty("atlas_classification_guidance");
-    const other = await call("load_protocol", marked, { subject: "auth0|person", chatGpt });
-    expect(other.structuredContent).not.toHaveProperty("atlas_classification_guidance");
-    const next = await planned({ ...later, researchMenu: { ...later.researchMenu, done: [1] } }, chatGpt);
+    expect(result.structuredContent?.atlas_classification_guidance).toBe(fits ? ATLAS_CLASSIFICATION_GUIDANCE : undefined);
+    expect(planData(result).next_step).toBe(planData(without).next_step);
+    const next = await planned({ researchMenu: { ...researchMenu, done: [1] } }, chatGpt);
     expect(next.structuredContent).not.toHaveProperty("atlas_classification_guidance");
   });
 
