@@ -1800,7 +1800,7 @@
       "checks": [
         "currency"
       ],
-      "short": "when the next review will happen or what would prompt it"
+      "short": "when the next review is due or what triggers it"
     },
     {
       "group": "askrigor",
@@ -1841,7 +1841,7 @@
       "checks": [
         "review"
       ],
-      "short": "the journal page for records of outside review"
+      "short": "the journal’s outside-review record"
     },
     {
       "group": "askrigor",

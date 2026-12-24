@@ -525,7 +525,7 @@
 ## What could not be checked
 
 <p><strong>BMJ Rapid Recommendations’ published records do not say:</strong></p><ul>
-<li>what one absent declaration contained, or some payment dates or reporting years<details class="guideline-sources"><summary>Source references (9)</summary><ul>
+<li>one member’s interests, some payment dates or reporting years<details class="guideline-sources"><summary>Source references (9)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
@@ -542,7 +542,7 @@
 <li><a href="#src-process-round24-last-declaration-3">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
 <li><a href="#src-process-round24-last-funding-patients">Article PDF p. 7, Patient and public involvement</a></li>
 <li><a href="#src-process-round24-last-funding-affiliation">Article PDF p. 7, author affiliations</a></li></ul></details></li></ul><p><strong>AskRigor did not obtain or check:</strong></p><ul>
-<li>individual attendance records, exact form dates, all register records, study roles or funder benefit<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<li>individual attendance, form dates, all register records, study roles or funder benefit<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
@@ -557,13 +557,13 @@
 <li><a href="#src-process-round24-last-search-guideline">Article PDF p. 1, summary</a></li></ul></details></li>
 <li>the journal page, for a possible correction<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-responses">Publisher rapid responses; plain fetch refused</a></li></ul></details></li>
-<li>who else could decide or stepped aside<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>remaining decision eligibility and withdrawals<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-process-patient-votes">BMJ article PDF p. 7</a></li>
 <li><a href="#src-process-round24-last-declaration-7">Appendix 1, saved 12 December copy, PDF p. 9, member row</a></li>
 <li><a href="#src-responses">Publisher rapid responses; plain fetch refused</a></li></ul></details></li>
-<li>the review timetable or update trigger<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li>review timetable or update trigger<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li>
 <li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li>
 <li><a href="#src-process-round24-last-currency-method">Full guideline PDF p. 24, Methods</a></li></ul></details></li></ul>

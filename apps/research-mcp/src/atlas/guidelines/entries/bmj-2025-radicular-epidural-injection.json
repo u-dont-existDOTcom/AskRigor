@@ -1793,7 +1793,7 @@
         "responses"
       ],
       "funderIndirect": true,
-      "short": "what one absent declaration contained, or some payment dates or reporting years",
+      "short": "one member’s interests, some payment dates or reporting years",
       "checks": [
         "interests"
       ]
@@ -1816,7 +1816,7 @@
         "first",
         "second"
       ],
-      "short": "individual attendance records, exact form dates, all register records, study roles or funder benefit"
+      "short": "individual attendance, form dates, all register records, study roles or funder benefit"
     },
     {
       "group": "maker",
@@ -1861,7 +1861,7 @@
     {
       "group": "askrigor",
       "text": "who else could decide and who stepped aside remain unconfirmed",
-      "short": "who else could decide or stepped aside",
+      "short": "remaining decision eligibility and withdrawals",
       "checks": [
         "voting"
       ],
@@ -1876,7 +1876,7 @@
     {
       "group": "askrigor",
       "text": "review timetable or update trigger remains unconfirmed",
-      "short": "the review timetable or update trigger",
+      "short": "review timetable or update trigger",
       "checks": [
         "currency"
       ],
