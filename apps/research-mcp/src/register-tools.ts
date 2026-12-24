@@ -3952,16 +3952,16 @@ function defineResearchOperations(
               `English: ${result.plain_answer_note}`) +
           (result.plain_answer?.reason === undefined ? "" : `\nPlain answer: ${result.plain_answer.reason}`) +
           (result.research_map?.note === undefined ? "" : `\nResearch map: ${result.research_map.note}`) +
-          (panelUnchecked ? "" : "\nRun provenance. " +
+          (panelUnchecked ? "\n" : "\nRun provenance. " +
           (provenance === undefined ? "" : panelAnswer !== undefined
             ? `Panel disclosure (shown separately): ${panelProvenance} Do not add these run details to chat or the checked draft, or call another check for them. `
             : `${provenance} ` +
             "Show the protocol versions, server build, runner version when used, and model and reasoning setting when the surface reports them. " +
-            "Distinguish details the surface did not provide from those it provided and AskRigor did not accept. ") +
+            "Distinguish details the surface did not provide from those it provided and AskRigor did not accept. ")) +
           "For a later answer, send the published reported_model at the top level and use " +
           "later_inputs.reported_execution with {runner_used, runner_version, reasoning} when the surface provides those details." +
-          (panelAnswer !== undefined || provenance === undefined || result.plain_answer_note === undefined
-            ? "" : " Keep these details with the saved comparison too.")) +
+          (panelUnchecked || panelAnswer !== undefined || provenance === undefined || result.plain_answer_note === undefined
+            ? "" : " Keep these details with the saved comparison too.") +
           (savedCardId === undefined ? "" :
             "\nThe findings-card receipt confirms the save. It does not confirm whether an individual finding is public or reviewed. " +
             "For each finding and dossier, report the saved state, visibility, and review status independently. A public finding awaiting review is already public. " +

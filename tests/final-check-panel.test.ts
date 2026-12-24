@@ -1181,6 +1181,17 @@ describe("evidence explorer switch and text fallback", () => {
     expect((await finish(input, "dev", true)).structuredContent?.checked_answer).toBe(input.answer_draft);
   });
 
+  const nextRunInstruction = "For a later answer, send the published reported_model at the top level and use " +
+    "later_inputs.reported_execution with {runner_used, runner_version, reasoning} when the surface provides those details.";
+  function expectUncheckedRunInstruction(text: string) {
+    expect(text.split(nextRunInstruction)).toHaveLength(2);
+    for (const line of ["Run provenance.", "Run provenance:", "The surface reported model gpt-5",
+      "runner 1.2.3", "Show the protocol versions", "Distinguish details the surface did not provide",
+      "Do not add these run details", "Keep these details with the saved comparison too."]) {
+      expect(text).not.toContain(line);
+    }
+  }
+
   it("presents unfinished full research only as unchecked in the registered trial result", async () => {
     const { finish, setPanelWindow, account } = await connector("/mcp", SECRET, registerTools,
       { signIn: { state: "accepted" as const } });
@@ -1189,7 +1200,7 @@ describe("evidence explorer switch and text fallback", () => {
     const sign = (kind: Parameters<typeof issueResearchReceipt>[0], claims: Parameters<typeof issueResearchReceipt>[1]) =>
       issueResearchReceipt(kind, claims, { secret: SECRET });
     const work = [{ kind: "key_study" as const, index: 0 }];
-    const input = withSourceReading({ ...fixture(),
+    const input = withSourceReading({ ...fixture(), reported_model: "gpt-5",
       receipts: [
         sign("plain_answer", { acct: plainAnswerAccountBinding(SECRET, account),
           target: researchTargetDigest(fixture().research_target), claims: [plainAnswerClaimDigest("Synthetic claim")], t: 100, fr: "1" }),
@@ -1197,7 +1208,8 @@ describe("evidence explorer switch and text fallback", () => {
       ],
       key_sources: [{ ...fixture().key_sources[0]!, read_depth: "abstract_only", status: "lead_only" }],
       plain_answer_comparison: [{ claim: "Synthetic claim", outcome: "not_checked" }],
-      later_inputs: { ai_readings: "caller", full_research_pending: work },
+      later_inputs: { ai_readings: "caller", full_research_pending: work,
+        reported_execution: { runner_used: true, runner_version: "1.2.3", reasoning: "high" } },
     }, { check: { secret: SECRET } });
     const result = await finish(input, "dev", true);
     const checked = result.structuredContent as FinalizeResearchOutput;
@@ -1208,6 +1220,7 @@ describe("evidence explorer switch and text fallback", () => {
     expect(checked).not.toHaveProperty("check_line");
     expect(checked).not.toHaveProperty("plain_answer_note");
     const summary = (result.content[0] as { text: string }).text;
+    expectUncheckedRunInstruction(summary);
     expect(summary).toContain("This check did not pass or finish.");
     expect(summary).toContain(checked.full_research_next!.next_step);
     expect(summary).toContain("Remaining work:");
@@ -1233,7 +1246,10 @@ describe("evidence explorer switch and text fallback", () => {
     const ordinary = await finish(input, "dev", true);
     expect(ordinary.structuredContent).not.toHaveProperty("panel_answer");
     expect(ordinary.structuredContent).toHaveProperty("check_line");
-    expect((ordinary.content[0] as { text: string }).text).toContain("without another check");
+    const ordinaryText = (ordinary.content[0] as { text: string }).text;
+    expect(ordinaryText).toContain("without another check");
+    expect(ordinaryText.split(nextRunInstruction)).toHaveLength(2);
+    expect(ordinaryText).toContain("The surface reported model gpt-5, reasoning high and runner 1.2.3.");
   });
 
   it("retains the stopped check's short reason alongside the unchecked panel warning on the tool wire", async () => {
@@ -1241,10 +1257,12 @@ describe("evidence explorer switch and text fallback", () => {
       { signIn: { state: "accepted" as const } });
     vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
     expect((await setPanelWindow()).structuredContent?.ok).toBe(true);
-    const input = withSourceReading({ ...fixture(), later_inputs: { ai_readings: "caller" },
+    const input = withSourceReading({ ...fixture(), reported_model: "gpt-5",
+      later_inputs: { ai_readings: "caller", reported_execution: { runner_used: true, runner_version: "1.2.3", reasoning: "high" } },
       answer_draft: "No source link.\n\n" + COMPLETE_CHECKS_TIP }, { check: { secret: SECRET } });
     let result = await finish(input, "dev", true);
-    expect(result.structuredContent?.status).toBe("not_ready");
+    expect(result.structuredContent).toMatchObject({ status: "not_ready", panel_answer: { state: "unchecked" } });
+    expectUncheckedRunInstruction((result.content[0] as { text: string }).text);
     for (let attempt = 1; attempt < 3; attempt++) {
       result = await finish({ ...input, round_token: result.structuredContent?.round_token }, "dev", true);
     }
@@ -1259,6 +1277,7 @@ describe("evidence explorer switch and text fallback", () => {
     ]));
     expect(root.textContent).not.toContain("What AskRigor checked");
     expect((result.content[0] as { text: string }).text).toContain(stopped.unchecked_line!);
+    expectUncheckedRunInstruction((result.content[0] as { text: string }).text);
   });
 
   it("counts only listed limits when a registered pass has just the correction question", async () => {
