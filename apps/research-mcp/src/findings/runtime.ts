@@ -1,5 +1,6 @@
 import {
   PostgresAtlasModerationStore,
+  PostgresAtlasClassificationStore,
   PostgresAtlasPlacementStore,
   PostgresAtlasReportReviewStore,
   PostgresAtlasGlanceStore,
@@ -128,6 +129,7 @@ function createFindingsServiceFromEnv(): FindingsSaveService {
     // Decision 171, section 4B: an ordinary free contributor's card is published at save; a developer's card waits for
     // the actual supervisor decision path, and the owner's Atlas actions remain open to moderate published findings.
     const publications = createAtlasPublicationStoreFromEnv();
+    const review = researchContributionReviewConfigFromEnv();
     const tokenProvider = new GitHubInstallationTokenProvider({
       appId,
       installationId,
@@ -160,6 +162,9 @@ function createFindingsServiceFromEnv(): FindingsSaveService {
       // Owner answer 173: the findings a saved card leaves out are held for the owner's review, through the
       // research-access role.
       held: heldYouTubeFindingsStoresFromEnv().access,
+      ...(review === undefined ? {} : { classifications: new PostgresAtlasClassificationStore({
+        connectionString: review.connectionString, schema: review.schema, ssl: review.ssl,
+      }) }),
     });
   } catch {
     throw new Error(CONFIGURATION_ERROR);

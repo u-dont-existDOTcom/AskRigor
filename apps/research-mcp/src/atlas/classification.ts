@@ -1,4 +1,4 @@
-import { atlasPlaceByKey } from "./health-tree.js";
+import { atlasPlaceByKey, READER_HEALTH } from "./health-tree.js";
 import { atlasSearchFold } from "./search.js";
 import { contactDetailKinds, linkKinds } from "./contact-check.js";
 import { pageGuardProblems } from "./page-guard.js";
@@ -45,8 +45,9 @@ function placesOf(raw: unknown, problems: string[]): DeclaredPlaces | undefined 
   const place = (value: unknown, path: string, group?: "problem" | "kind"): { key: string; reason: string } | undefined => {
     if (!record(value) || typeof value.key !== "string") return fail(path, "expected place key");
     const p = atlasPlaceByKey(value.key, true);
-    if (!p || (group === "problem" && p.group !== "problem" && p.key !== "society-and-history") ||
-        (group === "kind" && p.group !== "kind") || (!group && p.group === undefined))
+    const actualGroup = READER_HEALTH.subcategories.find(entry => entry.key === value.key)?.group;
+    if (!p || (group === "problem" && actualGroup !== "problem" && p.key !== "society-and-history") ||
+        (group === "kind" && actualGroup !== "kind") || (!group && actualGroup === undefined))
       return fail(path + ".key", "unknown or wrong group");
     const why = textProblem(value.reason, 1, 150);
     if (why) return fail(path + ".reason", why);

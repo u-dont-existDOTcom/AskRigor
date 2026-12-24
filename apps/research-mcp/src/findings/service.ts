@@ -1,3 +1,5 @@
+import { declaredPlaceKeys, type ClassificationEntry } from "../atlas/classification.js";
+import type { AtlasClassificationStore } from "@askrigor/evidence-repository";
 import { atlasBasisFromReceipt,
   normalizedFindingsText
 } from "./card.js";
@@ -66,6 +68,8 @@ export interface FindingsSaveContext {
    */
   account?: FindingsSaveAccount;
   /** Only for this final check. Never serialized with a card or its receipt. */
+  classification?: readonly ClassificationEntry[];
+  onClassificationFailure?: () => void;
   onOmitted?: (cardId: string, positions: readonly number[]) => void;
   onPublication?: (cardId: string, findings: readonly SavedPublication[]) => void;
 }
@@ -199,6 +203,7 @@ export interface FindingsSaveServiceOptions {
    * through the research-access role. Without it they are not kept.
    */
   held?: Pick<HeldYouTubeFindingsStore, "hold">;
+  classifications?: Pick<AtlasClassificationStore, "save">;
 }
 
 /**
@@ -441,6 +446,24 @@ export class FindingsSaveService {
         ...(context.account?.mode === "PAID_PRIVATE" ? { paidPrivate: true } : {}),
         ...(context.account?.requiresSupervisorReview === true ? { supervisorReviewRequired: true } : {}),
       });
+      // Keep each declaration at its original finding's kept ordinal. The strict card/digest never changes.
+      // Do this after the queue confirms the card, before asynchronous publishing. A failed sidecar is advisory.
+      if (context.classification?.length) {
+        try {
+          if (!this.options.classifications) throw new Error("classification_store_unavailable");
+          for (const entry of context.classification) {
+            const ordinal = stored.kept.indexOf(entry.index);
+            if (ordinal < 0) continue;
+            const { places, topic_tags } = entry.declaration;
+            await this.options.classifications.save({
+              cardNumber: queued.issueNumber, cardSha256, findingNumber: ordinal + 1, declaredAt: now.toISOString(),
+              ...(places === undefined ? {} : { places, placeKeys: declaredPlaceKeys(places) }),
+              ...(topic_tags === undefined ? {} : { topicTags: topic_tags }),
+              problems: entry.problems,
+            });
+          }
+        } catch { try { context.onClassificationFailure?.(); } catch { /* advisory */ } }
+      }
       // Owner answer 173: the findings the stored card leaves out are held apart from it, in the background.
       if (stored.findingsLeftOut > 0) {
         this.holdLeftOut(queued.issueNumber, cardSha256, now, input.findings_card, stored.kept, bases);

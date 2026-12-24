@@ -130,6 +130,13 @@ GRANT EXECUTE ON FUNCTION living_evidence.set_atlas_placements_with_also_in(json
   TO askrigor_research_review;
 GRANT EXECUTE ON FUNCTION living_evidence.inspect_atlas_placements_with_also_in()
   TO askrigor_research_review;
+-- Migration 0079: saving AI declarations and explicit reviewer overrides.
+GRANT EXECUTE ON FUNCTION living_evidence.save_atlas_classification(integer,text,smallint,jsonb,text[],jsonb,jsonb,timestamptz)
+  TO askrigor_research_review;
+GRANT EXECUTE ON FUNCTION living_evidence.inspect_atlas_classifications(timestamptz,timestamptz,text,smallint,integer)
+  TO askrigor_research_review;
+GRANT EXECUTE ON FUNCTION living_evidence.set_atlas_placements_with_override(jsonb,timestamptz)
+  TO askrigor_research_review;
 -- Owner answer 229a (migration 0026): the check's queue and its verdicts on people's reports.
 GRANT EXECUTE ON FUNCTION living_evidence.inspect_atlas_reports(text, bigint, integer)
   TO askrigor_research_review;
