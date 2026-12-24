@@ -31,6 +31,7 @@ import {
   livingEvidenceReuseConfigFromEnv,
   ncbiConfigFromEnv,
   dossierPagesEnabledFromEnv,
+  atlasReaderPagesEnabledFromEnv,
   researchContributionReviewConfigFromEnv,
   SERVICE_VERSION,
 } from "../config.js";
@@ -222,6 +223,7 @@ export function createAtlasReviewFromEnv(env: NodeJS.ProcessEnv = process.env): 
         schema: review.schema,
         ssl: review.ssl,
       })),
+      atlasReaderPages: atlasReaderPagesEnabledFromEnv(env.ASKRIGOR_ATLAS_READER_PAGES),
       // Owner answer 229a: where items sit under Health, through the same role's two placement functions.
       placements: announcingPlacementStore(new PostgresAtlasPlacementStore({
         connectionString: review.connectionString,

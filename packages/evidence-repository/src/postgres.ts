@@ -262,6 +262,7 @@ export class PostgresEvidenceRepository {
       "0047_atlas_publication_topics",
       "0048_atlas_caller_topic_review",
       "0049_atlas_reviewed_duplicate",
+      "0052_atlas_also_in",
       "0053_research_sign_in_diagnostics",
       "0054_research_full_call_log",
       "0055_research_record",

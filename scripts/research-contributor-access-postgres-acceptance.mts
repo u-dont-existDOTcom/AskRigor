@@ -25,6 +25,7 @@ import {
   PostgresAtlasNewsStore,
   PostgresAtlasPageSource,
   PostgresAtlasParticipationStore,
+  PostgresAtlasPlacementStore,
   PostgresAtlasPromotionStore,
   PostgresAtlasPublicationStore,
   PostgresAtlasReader,
@@ -75,6 +76,7 @@ import {
   type LivingEvidenceContribution,
   type ResearchErrorLogEntry,
 } from "../packages/evidence-repository/src/index.js";
+import { prepareResearchRecordBackfill, backfillResearchRecord } from "../packages/evidence-repository/src/research-record-backfill.js";
 import { readAtlasStateWith } from "../packages/evidence-repository/src/atlas-postgres.js";
 import { buildStagedAnalysis } from "../apps/research-mcp/src/analysis-staging.js";
 import { NOT_CHECKED_LABEL, loadAtlasFinding, loadAtlasHome } from "../apps/research-mcp/src/atlas/page-data.js";
@@ -146,6 +148,104 @@ async function main(): Promise<void> {
   );
 }
 
+/** Install main's exact migration list at 23795dae0 in a disposable schema, without 0052. Then exercise the real
+ * candidate migrator twice. A fresh install alone would not demonstrate a late lower-numbered migration. */
+async function verifyLateAtlas0052(adminUrl: string, admin: Pool, checks: string[]): Promise<void> {
+  const schema = `atlas_0052_upgrade_${process.pid}`;
+  const mainIds = [
+    "0001_living_evidence", "0002_research_frontier", "0003_community_forum_synthetic_lab",
+    "0004_community_forum_composer_frontier_queues", "0005_community_forum_hostile_lifecycle_research", "0006_community_forum_closed_loop_hostile",
+    "0007_community_forum_privacy_provenance_matrix", "0008_public_evidence_gap_intake", "0009_research_contributor_access",
+    "0010_research_contribution_review", "0011_research_use_notice_v2", "0012_research_contribution_merging",
+    "0013_research_plain_answer_note", "0014_research_map_consent", "0015_research_detailed_lesson_reports",
+    "0016_research_use_notice_v3", "0017_atlas_findings", "0018_atlas_card_fields",
+    "0019_held_youtube_findings", "0020_research_use_notice_v4", "0021_atlas_publications",
+    "0022_atlas_votes_comments", "0023_research_findings_save_switch", "0024_atlas_kept_for_research",
+    "0025_atlas_placements", "0026_atlas_reports", "0027_atlas_glance_rows",
+    "0028_research_use_notice_v5", "0029_atlas_research_behind", "0030_atlas_challenges",
+    "0031_research_notice_acceptance", "0032_research_call_record", "0033_research_steering",
+    "0034_research_call_record_plan_next", "0035_research_menu_learning", "0036_research_use_notice_v6",
+    "0037_research_dossiers", "0038_research_proposal_idempotency_index", "0039_gemini_oauth_store",
+    "0040_research_dossier_publications", "0041_atlas_show_saved_findings", "0042_atlas_person_readings",
+    "0043_atlas_news_items", "0044_research_notice_sign_in_page", "0045_research_error_log",
+    "0046_research_review_identity_index", "0047_atlas_publication_topics", "0048_atlas_caller_topic_review",
+    "0049_atlas_reviewed_duplicate", "0053_research_sign_in_diagnostics", "0054_research_full_call_log",
+    "0055_research_record", "0056_research_call_record_insertion_order", "0057_research_save_lock_wait",
+    "0058_research_record_pending_marker", "0060_atlas_reviewed_duplicate_hash", "0062_lean_chatgpt_log_route",
+    "0068_owner_dossier_publication", "0071_dossier_privacy_marks", "0072_zero_record_search",
+  ];
+  const repository = new PostgresEvidenceRepository({ connectionString: adminUrl, schema });
+  const client = await admin.connect();
+  const ledger = async () => (await client.query(`SELECT migration_id, migration_sha256, applied_at::text
+    FROM ${schema}.schema_migrations ORDER BY migration_id`)).rows;
+  const homes = async () => (await client.query(`SELECT * FROM ${schema}.atlas_placements ORDER BY item_number`)).rows;
+  const placementView = async () => (await client.query(`SELECT * FROM ${schema}.atlas_placements_with_also_in ORDER BY item_number`)).rows;
+  const definitions = async () => (await client.query(`SELECT pg_get_viewdef('${schema}.atlas_placements_with_also_in'::regclass) AS view,
+    pg_get_functiondef('${schema}.set_atlas_placements_with_also_in(jsonb,timestamptz)'::regprocedure) AS setter,
+    pg_get_functiondef('${schema}.inspect_atlas_placements_with_also_in()'::regprocedure) AS inspector,
+    (SELECT pg_get_triggerdef(oid) FROM pg_trigger WHERE tgrelid = '${schema}.atlas_placements'::regclass
+       AND tgname = 'atlas_home_claims_its_place') AS trigger`)).rows;
+  let created = false;
+  try {
+    // No existing schema is reused. Mirror main's SQL+ledger order and its 0055 historical import in the empty fixture.
+    await client.query(`CREATE SCHEMA ${schema}`);
+    created = true;
+    await client.query("BEGIN");
+    for (const id of mainIds) {
+      const sql = await readFile(new URL(`../packages/evidence-repository/migrations/${id}.sql`, import.meta.url), "utf8");
+      const hash = createHash("sha256").update(sql).digest("hex");
+      await client.query(sql.replaceAll("__SCHEMA__", schema));
+      if (id === "0055_research_record") {
+        await prepareResearchRecordBackfill(client, hash, {});
+        await client.query("COMMIT");
+        await backfillResearchRecord(client, {});
+      }
+      await client.query(`INSERT INTO ${schema}.schema_migrations (migration_id, migration_sha256) VALUES ($1,$2)`, [id, hash]);
+    }
+    await client.query("COMMIT");
+    const before = await ledger();
+    assert(isDeepStrictEqual(before.map(({ migration_id }) => migration_id), mainIds), "ATLAS_0052_MAIN_LEDGER");
+    assert((await client.query(`SELECT to_regclass('${schema}.atlas_also_in') AS placement`)).rows[0]?.placement === null,
+      "ATLAS_0052_ALREADY_INSTALLED");
+    // An existing, invented home saved by the old image must remain unchanged during the upgrade.
+    await client.query(`SELECT ${schema}.set_atlas_placements($1::jsonb,$2::timestamptz)`,
+      [JSON.stringify([{ item: "P-9201", category: "health", subcategory: "sleep" }]), NOW]);
+    const oldHomes = await homes();
+    assert(oldHomes.length === 1, "ATLAS_0052_PREEXISTING_HOME");
+    await repository.migrate();
+    const upgraded = await ledger();
+    assert(isDeepStrictEqual(upgraded.filter(({ migration_id }) => migration_id !== "0052_atlas_also_in"), before),
+      "ATLAS_0052_HIGHER_MIGRATION_LEDGER_CHANGED");
+    const added = upgraded.filter(({ migration_id }) => migration_id === "0052_atlas_also_in");
+    const migrationSql = await readFile(new URL("../packages/evidence-repository/migrations/0052_atlas_also_in.sql", import.meta.url), "utf8");
+    assert(added.length === 1 && added[0]!.migration_sha256 === createHash("sha256").update(migrationSql).digest("hex"),
+      "ATLAS_0052_LATE_LEDGER_MISSING");
+    assert(isDeepStrictEqual(await homes(), oldHomes) && (await placementView())[0]?.also_in.length === 0,
+      "ATLAS_0052_EXISTING_HOME_CHANGED");
+    await client.query(`SELECT ${schema}.set_atlas_placements_with_also_in($1::jsonb,$2::timestamptz)`,
+      [JSON.stringify([{ item: "P-9201", category: "health", subcategory: "sleep", also_in: [
+        { category: "health", subcategory: "vaccines" }, { category: "society-and-history", subcategory: "society-and-history" },
+      ] }]), NOW]);
+    const saved = await placementView();
+    assert(saved.length === 1 && saved[0]?.also_in.length === 2, "ATLAS_0052_SECONDARIES_NOT_SAVED");
+    const layout = await definitions();
+    await repository.migrate();
+    assert(isDeepStrictEqual(await ledger(), upgraded) && isDeepStrictEqual(await placementView(), saved) &&
+      isDeepStrictEqual(await homes(), oldHomes) && isDeepStrictEqual(await definitions(), layout), "ATLAS_0052_SECOND_RUN_CHANGED_STATE");
+    checks.push("atlas_0052_applies_after_main_0072_and_replay_preserves_ledger_homes_secondary_rows_and_definitions");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    try {
+      await repository.close();
+      if (created) await client.query(`DROP SCHEMA ${schema} CASCADE`);
+    } finally {
+      client.release();
+    }
+  }
+}
+
 async function verify(
   adminUrl: string,
   accessUrl: string,
@@ -206,6 +306,7 @@ async function verify(
     );
     assert(migrationRows.rowCount === 1, "MIGRATION_0009_NOT_APPLIED");
     checks.push("migration_0009_applied");
+    await verifyLateAtlas0052(adminUrl, admin, checks);
 
     const canonicalBefore = await canonicalCounts(admin);
     const freeView = await service.acceptFreeContributor(FREE_SUBJECT, {
@@ -3092,7 +3193,8 @@ const ATLAS_MODERATION_FUNCTIONS = [
 // Owner answers 229a and 231a: migration 0024's two functions for findings kept for research.
 const ATLAS_KEPT_FUNCTIONS = ["inspect_atlas_kept_publications", "keep_atlas_publications"] as const;
 // Owner answer 229a: migration 0025's two placement functions, for the review role.
-const ATLAS_PLACEMENT_FUNCTIONS = ["inspect_atlas_placements", "set_atlas_placements"] as const;
+const ATLAS_PLACEMENT_FUNCTIONS = ["inspect_atlas_placements", "set_atlas_placements",
+  "inspect_atlas_placements_with_also_in", "set_atlas_placements_with_also_in"] as const;
 // Owner answer 229a: migration 0026's report functions, four for the access role and two for the review role.
 const ATLAS_REPORT_ACCESS_FUNCTIONS = [
   "forget_atlas_reports", "set_atlas_report_answer", "submit_atlas_report", "take_down_atlas_report",
@@ -5680,6 +5782,50 @@ export async function verifyAtlasScenario(context: { adminUrl: string; schema: s
 }
 
 /** The owner's Atlas decisions through the review role, and the runner's canonical writes. */
+async function verifyAtlasPlacementAdapters(context: {
+  reviewUrl: string;
+  readerUrl: string;
+  schema: string;
+  checks: string[];
+  at: string;
+}): Promise<void> {
+  const { reviewUrl, readerUrl, schema, checks, at } = context;
+  const placements = new PostgresAtlasPlacementStore({ connectionString: reviewUrl, schema });
+  const pages = new PostgresAtlasPageSource({ connectionString: readerUrl, schema });
+  const home = { itemNumber: "P-9201", categoryKey: "health", subcategoryKey: "vaccines" };
+  const other = { itemNumber: "R-9202", categoryKey: "health", subcategoryKey: "sleep" };
+  const alsoIn = [{ categoryKey: "health", subcategoryKey: "cancer" },
+    { categoryKey: "society-and-history", subcategoryKey: "society-and-history" }];
+  const items = [home.itemNumber, other.itemNumber];
+  try {
+    assert(await placements.setPlacements([{ ...home, alsoIn }, other], at) === 2, "ATLAS_PLACEMENT_ADAPTER_WRITE");
+    const written = (await placements.listPlacements()).filter(({ itemNumber }) => items.includes(itemNumber));
+    assert(isDeepStrictEqual(written, [{ ...home, placedAt: at, alsoIn }, { ...other, placedAt: at }]),
+      "ATLAS_PLACEMENT_ADAPTER_LIST");
+    await pages.read(async (reads) => {
+      assert(isDeepStrictEqual(await reads.listPlacements({ alsoIn: true, items: [home.itemNumber] }), [{ ...home, alsoIn }]),
+        "ATLAS_PLACEMENT_PAGE_ADAPTER_FILTERED_SECONDARIES");
+      assert(isDeepStrictEqual(await reads.listPlacements({ alsoIn: false, items }), [home, other]),
+        "ATLAS_PLACEMENT_PAGE_ADAPTER_FILTERED_HOMES");
+      assert(isDeepStrictEqual(await reads.listPlacements({ alsoIn: true, items: [] }), []),
+        "ATLAS_PLACEMENT_PAGE_ADAPTER_EMPTY_FILTER");
+    });
+    await placements.setPlacements([home], at);
+    assert(isDeepStrictEqual((await placements.listPlacements()).find(({ itemNumber }) => itemNumber === home.itemNumber),
+      { ...home, placedAt: at, alsoIn }), "ATLAS_PLACEMENT_ADAPTER_OMISSION_PRESERVES_SECONDARIES");
+    await placements.setPlacements([{ ...home, alsoIn: [] }], at);
+    assert(isDeepStrictEqual(await pages.read((reads) => reads.listPlacements({ alsoIn: true, items: [home.itemNumber] })),
+      [{ ...home, alsoIn: [] }]), "ATLAS_PLACEMENT_ADAPTER_EXPLICIT_CLEAR");
+    assert(await placements.setPlacements(items.map((itemNumber) =>
+      ({ itemNumber, categoryKey: null, subcategoryKey: null })), at) === 2, "ATLAS_PLACEMENT_ADAPTER_REMOVE");
+    assert(!(await placements.listPlacements()).some(({ itemNumber }) => items.includes(itemNumber)),
+      "ATLAS_PLACEMENT_ADAPTER_REMOVED_ITEMS");
+    checks.push("atlas_placement_typescript_adapters_round_trip_through_review_and_reader_roles");
+  } finally {
+    await Promise.all([placements.close(), pages.close()]);
+  }
+}
+
 export async function verifyAtlasStorage(context: {
   adminUrl: string;
   reviewUrl: string;
@@ -6364,6 +6510,81 @@ export async function verifyAtlasStorage(context: {
       `SELECT set_atlas_placements('[{"item":"P-9001","category":"Health","subcategory":"sleep"}]'::jsonb, now())`,
     )), "ATLAS_PLACEMENT_INPUT_INVALID");
     checks.push("atlas_placements_set_by_the_review_role_and_read_by_the_reader");
+
+    // Owner answer 453. Exercise both interfaces through their actual roles on the upgraded database.
+    const home = { item: "P-9001", category: "health", subcategory: "vaccines" };
+    const extra = [{ category: "health", subcategory: "cancer" },
+      { category: "society-and-history", subcategory: "society-and-history" }];
+    const writeAlsoIn = (client: import("pg").PoolClient, changes: object[]) =>
+      client.query<{ changed: number }>(
+        "SELECT set_atlas_placements_with_also_in($1::jsonb, now()) AS changed", [JSON.stringify(changes)]);
+    const readAlsoIn = (client: import("pg").PoolClient) => client.query<{ item_number: string; subcategory_key: string;
+      also_in: Array<{ categoryKey: string; subcategoryKey: string }> }>(
+      "SELECT item_number, subcategory_key, also_in FROM atlas_placements_with_also_in WHERE item_number = 'P-9001'");
+    await asRole("askrigor_reader", async (client) => {
+      await expectMessage(() => writeAlsoIn(client, [home]), "permission denied");
+    });
+    await asRole("askrigor_research_access", async (client) => {
+      await expectMessage(() => client.query("SELECT * FROM inspect_atlas_placements_with_also_in()"), "permission denied");
+    });
+    await asRole("askrigor_research_review", async (client) => {
+      await expectMessage(() => client.query("SELECT * FROM atlas_also_in"), "permission denied");
+    });
+    await asRole("askrigor_research_review", (client) =>
+      expectMessage(() => writeAlsoIn(client, Array.from({ length: 201 }, () => home)), "ATLAS_PLACEMENT_INPUT_INVALID"));
+    await asRole("askrigor_research_review", (client) =>
+      expectMessage(() => client.query("SELECT set_atlas_placements_with_also_in($1::jsonb, NULL)",
+        [JSON.stringify([home])]), "ATLAS_PLACEMENT_INPUT_INVALID"));
+    await asRole("askrigor_research_review", async (client) => {
+      const inspect = () => client.query<{ placement_item: string; placement_also_in: unknown[] }>(
+        "SELECT placement_item, placement_also_in FROM inspect_atlas_placements_with_also_in()");
+      const result = await writeAlsoIn(client, [{ ...home, also_in: extra }]);
+      assert(result.rows[0]?.changed === 1, "ATLAS_ALSO_IN_CHANGED_COUNT");
+      assert((await inspect()).rows[0]?.placement_also_in.length === 2, "ATLAS_ALSO_IN_REVIEW_READ");
+
+      // The role helper rolls back. Read the same fixture through both roles in this one transaction.
+      await client.query("SET LOCAL ROLE askrigor_reader");
+      const { rows } = await readAlsoIn(client);
+      assert(rows.length === 1 && rows[0]!.subcategory_key === home.subcategory &&
+        rows[0]!.also_in.map((place) => place.subcategoryKey).join() === "cancer,society-and-history",
+        "ATLAS_ALSO_IN_READER_READ");
+      const legacy = await client.query<{ subcategory_key: string }>(
+        "SELECT subcategory_key FROM atlas_placements WHERE item_number = 'P-9001'");
+      assert(legacy.rows.length === 1 && legacy.rows[0]!.subcategory_key === home.subcategory, "ATLAS_ALSO_IN_LEGACY_READ");
+
+      await client.query("SET LOCAL ROLE askrigor_research_review");
+      for (const also_in of [[...extra, { category: "health", subcategory: "eyes" }], [extra[0], extra[0]],
+        [{ category: home.category, subcategory: home.subcategory }], [{ category: "Health", subcategory: "eyes" }]]) {
+        await client.query("SAVEPOINT invalid_atlas_places");
+        await expectMessage(() => writeAlsoIn(client, [
+          { ...home, item: "P-9002" }, { ...home, also_in },
+        ]), "ATLAS_PLACEMENT_INPUT_INVALID");
+        await client.query("ROLLBACK TO SAVEPOINT invalid_atlas_places");
+        await client.query("RELEASE SAVEPOINT invalid_atlas_places");
+      }
+      // Re-sending a home alone keeps both extras. A legacy writer moving home to an extra removes that duplicate.
+      await writeAlsoIn(client, [home]);
+      const prior = await inspect();
+      assert(prior.rows.length === 1 && prior.rows[0]?.placement_also_in.length === 2, "ATLAS_ALSO_IN_UNEXPECTED_CHANGE");
+      await client.query("SELECT set_atlas_placements($1::jsonb, now())",
+        [JSON.stringify([{ ...home, subcategory: "cancer" }])]);
+      await client.query("SET LOCAL ROLE askrigor_reader");
+      const moved = (await readAlsoIn(client)).rows[0];
+      assert(moved?.subcategory_key === "cancer" && moved.also_in.map((place) => place.subcategoryKey).join() ===
+        "society-and-history", "ATLAS_ALSO_IN_LEGACY_MOVE");
+
+      await client.query("SET LOCAL ROLE askrigor_research_review");
+      await writeAlsoIn(client, [{ ...home, also_in: [] }]);
+      assert((await inspect()).rows[0]?.placement_also_in.length === 0, "ATLAS_ALSO_IN_WAS_NOT_CLEARED");
+      await writeAlsoIn(client, [{ ...home, also_in: extra }]);
+      await client.query("SELECT set_atlas_placements($1::jsonb, now())",
+        [JSON.stringify([{ ...home, category: null, subcategory: null }])]);
+      await client.query("SET LOCAL ROLE askrigor_reader");
+      assert((await client.query("SELECT 1 FROM atlas_also_in WHERE item_number = 'P-9001'")).rows.length === 0,
+        "ATLAS_ALSO_IN_HOME_DELETE_DID_NOT_CASCADE");
+    });
+    checks.push("atlas_also_in_bounds_roles_and_legacy_home_reads_writes_and_deletes");
+    await verifyAtlasPlacementAdapters({ reviewUrl, readerUrl, schema, checks, at: tick() });
 
     // Owner answer 229a (migration 0026): a report through the access role, the check's verdict through the review
     // role, an answer from someone else and never from its author, its take-down; a refused report keeps no text.

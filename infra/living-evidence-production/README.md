@@ -1919,3 +1919,25 @@ sizes or declarations, prepare a new checked revision before publication.
 Rollback by restoring the previous setting and restarting the service. Verify
 dossier routes are closed. The earlier image ignores the additive entry
 points. Leave saved research intact. Remove a designation if consent ends.
+
+### Atlas placement migration 0052
+
+The existing `atlas_placements` relation remains the source of home placements. `atlas_also_in` holds up to two
+secondary rows per home in slots 1 and 2. `atlas_placements_with_also_in` exposes `item_number`, `category_key`,
+`subcategory_key`, `placed_at` and `also_in`. The default SELECT privileges let `askrigor_reader` read both
+`atlas_also_in` and `atlas_placements_with_also_in`. The review role keeps the two legacy functions and gains
+`set_atlas_placements_with_also_in(jsonb, timestamptz)` and `inspect_atlas_placements_with_also_in()`. The access role
+and PUBLIC receive neither.
+
+After running `migrate`, re-run `/usr/local/bin/provision-research-review-role` before the new image serves.
+`PostgresAtlasPlacementStore` always calls those two new functions. Until the script grants EXECUTE to the review
+role, `place_items` and `list_unplaced` fail with “permission denied”.
+
+Stage B2 can check the new columns and grants with the release kit's migration checks. In the acceptance database,
+the same checks use the actual role provisioning and exercise the old and new functions against the upgraded schema.
+
+An image-only rollback keeps every home and secondary row. The previous image reads the home table and uses the
+old review functions. Its public category tree shows the existing paths it recognizes. Secondary places and homes
+in newly added categories become visible again with the new reader pages. The attachment follows the home row's
+lifetime even during rollback, and the home's new place takes precedence if an old writer moves it to an existing
+secondary place.
