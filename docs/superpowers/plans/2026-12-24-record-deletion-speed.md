@@ -1,6 +1,6 @@
-# Research-record deletion speed — migration 0082 (plan only)
+# Research-record deletion speed — migration 0082
 
-Status: awaiting coordinator approval. Base `b3b91cade39b014fc84df1253ffa35458f2a1aba`. No migration, runtime code, release, setting or provider change has been made.
+Base `b3b91cade39b014fc84df1253ffa35458f2a1aba`. The opening sections record the pre-approval scratch plan; the later sections record the approved draft implementation and measurements. Nothing is merged or released; all database measurements use disposable synthetic data.
 
 ## Reproduction (PostgreSQL 17.6, disposable local cluster)
 
@@ -113,3 +113,27 @@ Membership associations are resolved by windows over keyed receipt, bound-ID, dr
 Run `node --import tsx scripts/research-record-speed-acceptance.mts --compare` against disposable PostgreSQL. The test loads the original 0055 membership, deletion and diagnostic-trigger bodies verbatim into a rolled-back transaction; it compares those to the installed 0082 bodies on the same records. The small record has 20 primary-account steps, 23 membership pairs across five groups (including four ungrouped), distinct and ambiguous receipts, explicit versus bound precedence, Gemini, conversation fallback, a final without a hint, cross-research verified receipts and a saved finding verifying another final. It also holds a result shared by remaining and removed steps, an old orphan, failure notices, and another account with the same result hash and diagnostic UUID.
 
 All nine trials match exactly: confirmed all (reverse-order expected groups), confirmed group, ungrouped, nonexistent group with old orphan sweep, nonexistent confirmed group, stale confirmation, malformed confirmation, invalid group, invalid key. Before/after snapshots include step IDs and result hashes, membership pairs and list JSON, diagnostic IDs and erasure expiries, failure rows, preferences and whether each clock mark is set. The group trial explicitly retains the shared step and result; the no-op sweeps only the old orphan; all deletes retire all target rows and keep the other account. Function catalog rights/security/configuration match; reapplying 0082 preserves them. Existing lock/route/role/retention tests remain in the contributor-access acceptance. All trials passed locally.
+
+
+## Step 5 — two-size deletion and plan acceptance
+
+Disposable PostgreSQL 17.6, receipts/registrations/verified receipt arrays and results of at least 8,316 bytes, same three catalog states (confirmed -1, 1, N rows). Each timed deletion rolls back; setup, verification and rollback are excluded. The acceptance asserts actual remaining steps/results/copies and erasure markers, flags, confirmation cleanup and retention. For ungrouped, remove grouping hints from the second half before timing, leaving the first final's own verified receipts intact. Revocation uses the existing transaction-local confirmation; retention separately seeds N diagnostic rows and markers with half expired. No live setting or server is used.
+
+All 48 timed operations passed:
+
+| Deletion | Never 20k | Never 40k | Nearly empty 20k | Nearly empty 40k | Full 20k | Full 40k |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| all | 1,059 ms | 2,951 ms | 957 ms | 2,259 ms | 1,400 ms | 2,455 ms |
+| all-confirmed | 1,605 ms | 2,874 ms | 1,445 ms | 3,653 ms | 1,832 ms | 3,604 ms |
+| group | 1,048 ms | 2,339 ms | 1,084 ms | 2,452 ms | 1,317 ms | 2,566 ms |
+| group-confirmed | 1,561 ms | 3,767 ms | 1,912 ms | 4,084 ms | 1,619 ms | 3,436 ms |
+| ungrouped | 848 ms | 1,522 ms | 983 ms | 1,878 ms | 922 ms | 1,940 ms |
+| ungrouped-confirmed | 1,266 ms | 2,488 ms | 1,253 ms | 3,164 ms | 1,328 ms | 2,726 ms |
+| confirmed-revoke | 1,134 ms | 2,566 ms | 1,081 ms | 2,552 ms | 1,372 ms | 2,880 ms |
+| diagnostic-retention | 14 ms | 34 ms | 12 ms | 44 ms | 13 ms | 26 ms |
+
+Record deletion/revocation ratios range from 1.75× to 2.79×, rather than the old near-quadratic growth. Retention was 12–44 ms in the stale case (3.67× for this very short operation), 14–34 ms never analyzed and 13–26 ms fully analyzed. The ratio gate is 3.5× plus 50 ms fixed scheduling tolerance, with a five-second timeout at 20k and ten seconds at 40k; observed all under 4.1 seconds, including 40k. These are synthetic measurements, not production latency guarantees.
+
+All six actual orphan cleanup EXPLAIN plans use `result_hash = ANY ((InitPlan 1).col1)` in the target primary-key index condition; never-analyzed uses Bitmap Index Scan, both stale and full use Index Scan. The full-statistics EXCEPT inputs may use sequential scans (one pass each), but no plan applies the array as a per-row deletion target filter. The acceptance explicitly checks those two properties. No planner flags were changed.
+
+Local standalone scale command exited zero; workspace typecheck passed. Hosted exact-head acceptance and deterministic verification are the final gate.

@@ -53,14 +53,15 @@ async function inTransaction<T>(c: PoolClient, fn: () => Promise<T>): Promise<T>
   try { return await fn(); } finally { await c.query("ROLLBACK"); }
 }
 
-async function measure(c: PoolClient, label: string, sql: string, args: unknown[], verify: (rows: any[]) => void) {
+async function measure(c: PoolClient, label: string, sql: string, args: unknown[], verify: (rows: any[]) => void | Promise<void>, prepare?: () => Promise<void>, timeout = limit) {
   return inTransaction(c, async () => {
-    await c.query(`SET LOCAL statement_timeout='${limit}ms'`);
+    await prepare?.();
+    await c.query(`SET LOCAL statement_timeout='${timeout}ms'`);
     const start = performance.now();
     try {
       const { rows } = await c.query(sql, args);
       const ms = Math.round(performance.now() - start);
-      verify(rows);
+      await verify(rows);
       return { label, ms, status: "ok" as const };
     } catch (error) {
       if ((error as { code?: string }).code !== "57014") throw error;
@@ -144,6 +145,7 @@ export async function verifyResearchRecordSpeed(adminUrl: string, checks: string
   assert.deepEqual(failures, [], "Receipt-bearing research record operations must finish within five seconds");
   checks.push("research_record_receipt_grouping_list_and_deletion_within_five_seconds_in_all_three_statistics_states");
   await compareResearchRecordFunctions(adminUrl, checks);
+  await verifyResearchRecordScaling(adminUrl, checks);
 }
 
 // Compare with the actual installed 0055 bodies, not a second implementation
@@ -277,9 +279,141 @@ export async function compareResearchRecordFunctions(adminUrl: string, checks: s
   checks.push("research_record_0082_memberships_list_and_deleted_rows_match_0055_with_shared_ambiguous_orphan_and_cross_account_cases");
 }
 
+// Test both sizes and all three catalog states without timing data generation,
+// rollback or assertions. The 40k cap scales with the original 20k five-second
+// limit; the ratio assertion also catches a near-quadratic increase.
+export async function verifyResearchRecordScaling(adminUrl: string, checks: string[]) {
+  const reports: { state:Statistics; n:number; measurements:Awaited<ReturnType<typeof measure>>[] }[] = [];
+  for(const state of states){
+    for(const n of [20_000,40_000]){
+      await withSpeedFixture(adminUrl,state,n,async(c,s)=>{
+        const timeout=limit*n/20_000;
+        const expected=[{id:groupId(1),stepCount:n/2},{id:groupId(n/2+1),stepCount:n/2}];
+        const conditions={
+          all:"true",group:"id<="+(n/2),ungrouped:"id>"+(n/2)
+        };
+        const measurements:Awaited<ReturnType<typeof measure>>[]=[];
+        const counts=async()=> (await c.query(`SELECT
+          (SELECT count(*)::int FROM ${s}.research_record_steps WHERE account_key=$1) AS steps,
+          (SELECT count(*)::int FROM ${s}.research_record_results WHERE account_key=$1) AS results,
+          (SELECT count(*)::int FROM ${s}.research_full_call_log WHERE account_key=$1) AS copies,
+          (SELECT count(*)::int FROM ${s}.research_full_call_log_erasures WHERE account_key=$1) AS markers,
+          (SELECT count(*)::int FROM ${s}.research_record_failures WHERE account_key=$1) AS failures`,[key])).rows[0];
+        for(const mode of ["all","group","ungrouped"] as const){
+          const removed=mode==="all"?n:n/2;
+          const group=mode==="all"?"all":mode==="group"?expected[0]!.id:"ungrouped";
+          const snapshot=mode==="all"?expected:mode==="group"?[expected[0]]:[{id:"ungrouped",stepCount:n/2}];
+          // Dates reflect the existing acceptance fixture; older steps must not
+          // leave a diagnostic erasure marker after the 720-hour window.
+          const expectedMarkers=(await c.query(`SELECT count(*)::int AS count FROM ${s}.research_record_steps
+            WHERE account_key=$1 AND (${conditions[mode]}) AND received_at>clock_timestamp()-interval '720 hours'`,[key])).rows[0].count;
+          for(const confirmed of [false,true]){
+            const label=mode+(confirmed?"-confirmed":"");
+            const m=await measure(c,label,`SELECT ${s}.delete_research_record($1,$2,$3::jsonb) AS deleted`,
+              [key,group,confirmed?JSON.stringify(snapshot):null],async rows=>{
+                assert.equal(rows[0].deleted,true);
+                assert.deepEqual(await counts(),{steps:n-removed,results:n-removed,copies:(n-removed)/5,markers:expectedMarkers,failures:mode==="all"?0:1},label);
+                const account=(await c.query(`SELECT keep_research_record,research_record_changed_at IS NOT NULL AS changed,
+                  research_record_notice_reset_at IS NOT NULL AS reset FROM ${s}.research_use_accounts WHERE account_key=$1`,[key])).rows[0];
+                assert.deepEqual(account,{keep_research_record:true,changed:mode==="all",reset:mode==="all"});
+              },async()=>{
+                await c.query(`INSERT INTO ${s}.research_record_failures(account_key,day,call_id) VALUES($1,current_date,'scale-failure')`,[key]);
+                if(mode==="ungrouped"){
+                  // The first research's final still verifies its own half.
+                  // Remove all avenues of membership for the other half.
+                  await c.query(`UPDATE ${s}.research_record_steps SET registration=${receipt("0")},target_registration_id=NULL,
+                    conversation_digest=NULL,verified_receipts='{}',finalized=false,findings_saved=false
+                    WHERE account_key=$1 AND id>$2`,[key,n/2]);
+                }
+              },timeout);
+            measurements.push(m);
+          }
+        }
+        // Inspect the actual orphan-cleanup plan after deleting half the rows,
+        // for the planner state seen by the real function. In particular the
+        // = ANY list must not be linearly tested for every row of a full scan.
+        await inTransaction(c,async()=>{
+          await c.query(`DELETE FROM ${s}.research_record_steps WHERE account_key=$1 AND id<=$2`,[key,n/2]);
+          const plan=(await c.query(`EXPLAIN (FORMAT JSON) DELETE FROM ${s}.research_record_results r
+            WHERE account_key=$1::char(64) AND result_hash=ANY(ARRAY(
+              SELECT result_hash FROM ${s}.research_record_results WHERE account_key=$1::char(64)
+              EXCEPT SELECT result_hash FROM ${s}.research_record_steps WHERE account_key=$1::char(64)))`,[key])).rows[0]["QUERY PLAN"][0].Plan;
+          console.log(JSON.stringify({orphanCleanupPlan:{state,n,plan}}));
+          // A full scan of the inputs to EXCEPT is fine; applying the array
+          // as a per-row filter on the deletion target is the quadratic risk.
+          const nodes = (node:any):any[] => [node,...(node.Plans??[]).flatMap(nodes)];
+          const planNodes=nodes(plan);
+          assert.ok(planNodes.some(node=>/result_hash = ANY/.test(node["Index Cond"]??"")),
+            "orphan hash array must be used in the target index condition");
+          assert.ok(planNodes.every(node=>!/result_hash = ANY/.test(node.Filter??"")),
+            "orphan hash array must not be scanned once per result row");
+        });
+        const revoke=await measure(c,"confirmed-revoke",`UPDATE ${s}.research_use_accounts SET
+          status='REVOKED',mode=NULL,activated_at=NULL,revoked_at=now() WHERE account_key=$1 RETURNING status`,[key],async rows=>{
+            assert.equal(rows[0].status,"REVOKED");
+            const remaining=await counts();
+            assert.equal(remaining.steps,0);assert.equal(remaining.results,0);assert.equal(remaining.copies,0);assert.equal(remaining.failures,0);
+          },async()=>{
+            // This is the existing transaction-local confirmation supplied by
+            // revokeAccount, in the disposable acceptance only.
+            await c.query("SELECT set_config('askrigor.confirm_research_record_deletion','on',true)");
+            await c.query(`INSERT INTO ${s}.research_record_failures(account_key,day,call_id) VALUES($1,current_date,'scale-failure')`,[key]);
+          },timeout);
+        measurements.push(revoke);
+        const expire=await measure(c,"diagnostic-retention",`SELECT ${s}.expire_research_full_call_log() AS removed`,[],async rows=>{
+          assert.equal(rows[0].removed,n/2);
+          assert.deepEqual(await counts(),{steps:n,results:n,copies:n/2,markers:n/2,failures:0});
+        },async()=>{
+          // 20k/40k diagnostic rows and markers, half expired and half kept.
+          // Re-establish the requested catalog state with the same technique
+          // as the main fixture (TRUNCATE resets relation size/statistics).
+          await c.query(`TRUNCATE ${s}.research_full_call_log,${s}.research_full_call_log_erasures`);
+          const fill=async(from:number,to:number)=>{
+            await c.query(`INSERT INTO ${s}.research_full_call_log(account_key,call_id,received_at,duration_ms,route,app,tool,outcome,payload,daily_cap)
+              SELECT $1::text,${call("i")},now()-(CASE WHEN i<=$4::int/2 THEN interval '721 hours' ELSE interval '1 hour' END),
+                1,'/mcp','chatgpt','acquire_open_full_text','answered',${payload},200 FROM generate_series($2::int,$3::int) i`,[key,from,to,n]);
+            await c.query(`INSERT INTO ${s}.research_full_call_log_erasures(account_key,call_id,expires_at)
+              SELECT $1::text,${call("i")},now()+(CASE WHEN i<=$4::int/2 THEN interval '-1 hour' ELSE interval '1 hour' END)
+              FROM generate_series($2::int,$3::int) i`,[key,from,to,n]);
+          };
+          if(state==="nearly-empty"){
+            await fill(1,1);
+            await c.query(`ANALYZE ${s}.research_full_call_log,${s}.research_full_call_log_erasures`);
+          }
+          await fill(state==="nearly-empty"?2:1,n);
+          if(state==="full") await c.query(`ANALYZE ${s}.research_full_call_log,${s}.research_full_call_log_erasures`);
+          const stats=(await c.query(`SELECT relname,reltuples FROM pg_class WHERE relnamespace=$1::regnamespace AND relname=ANY($2::text[]) ORDER BY relname`,
+            [s,["research_full_call_log","research_full_call_log_erasures"]])).rows;
+          for(const row of stats) assert.equal(Number(row.reltuples),state==="never"?-1:state==="nearly-empty"?1:n);
+        },timeout);
+        measurements.push(expire);
+        const report={state,n,measurements}; reports.push(report);
+        console.log(JSON.stringify({deletionScaling:report}));
+        assert.deepEqual(measurements.filter(m=>m.status!=="ok" || m.ms>=timeout),[],state+" "+n+" deletion timeouts");
+      });
+    }
+  }
+  const ratios=[];
+  for(const state of states){
+    const small=reports.find(r=>r.state===state&&r.n===20_000)!;
+    const large=reports.find(r=>r.state===state&&r.n===40_000)!;
+    for(const m of small.measurements){
+      const big=large.measurements.find(r=>r.label===m.label)!;
+      const ratio=big.ms/Math.max(m.ms,1);
+      ratios.push({state,label:m.label,ms20k:m.ms,ms40k:big.ms,ratio:Number(ratio.toFixed(2))});
+      // A small fixed allowance prevents a millisecond-scale scheduler hiccup
+      // failing the test; it does not excuse a 4x increase on the slow paths.
+      assert.ok(big.ms<=3.5*m.ms+50,JSON.stringify(ratios.at(-1)));
+    }
+  }
+  console.log(JSON.stringify({deletionScalingRatios:ratios}));
+  checks.push("research_record_all_group_ungrouped_confirmed_revoke_and_diagnostic_retention_scale_at_20000_and_40000_in_three_statistics_states");
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (!process.env.DATABASE_URL) throw new Error("Disposable DATABASE_URL required");
-  if (process.argv.includes("--compare")) await compareResearchRecordFunctions(process.env.DATABASE_URL, []);
+  if (process.argv.includes("--scale")) await verifyResearchRecordScaling(process.env.DATABASE_URL, []);
+  else if (process.argv.includes("--compare")) await compareResearchRecordFunctions(process.env.DATABASE_URL, []);
   else if (process.argv.includes("--verify")) await verifyResearchRecordSpeed(process.env.DATABASE_URL, []);
   else await measureReceiptGrouping(process.env.DATABASE_URL);
 }
