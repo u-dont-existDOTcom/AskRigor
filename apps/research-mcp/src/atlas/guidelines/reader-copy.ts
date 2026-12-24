@@ -1,5 +1,5 @@
 // Editorial copy for the pilot. The original recommendation and evidence remain in the entry.
-import type { CHECKS, GuidelineEntry } from "./entry.js";
+import type { CHECKS, GuidelineEntry, Tie } from "./entry.js";
 import { METHOD_EXTENSIONS } from "./derive.js";
 
 const PANEL = "The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision.";
@@ -172,3 +172,8 @@ export function checkGapOwnerSentence(gaps: NonNullable<GuidelineEntry["recordGa
   const register = groups.has("no public register") ? "The US payment register does not cover some of the members; see the separate register-coverage gap below." : "";
   return [owner, register].filter(Boolean).join(" ");
 }
+
+// The first check is broader than the advice-specific five-step scale.
+export const firstCheckUnrelatedSentence = (example?: Tie) => example?.inField === "no"
+  ? (example.declaredUnrelated ? " The member declared it unrelated to this advice; this check counts any health company." : " This check counts any health company.")
+  : "";

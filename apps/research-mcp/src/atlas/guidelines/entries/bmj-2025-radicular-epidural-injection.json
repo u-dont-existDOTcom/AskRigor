@@ -1392,6 +1392,7 @@
             "moreUnnamed": false
           },
           "purpose": "Reported stock, stock options or another ownership stake in a digital-health business described as unrelated to the article.",
+          "declaredUnrelated": true,
           "readerDescription": "Ownership in a digital-health business described as unrelated to this advice.",
           "dates": "Reported in the 2025 declaration list; dates absent.",
           "inField": "no",
@@ -1559,6 +1560,7 @@
           },
           "payer": "Grünenthal",
           "purpose": "Conference travel, hotel costs and registration. The declaration reports sponsorship and describes the patch as unrelated to the article.",
+          "declaredUnrelated": true,
           "dates": "Reported in 2025 edition; dates absent.",
           "inField": "no",
           "inPeriod": "unknown",

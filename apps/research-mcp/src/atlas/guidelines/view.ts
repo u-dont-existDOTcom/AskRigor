@@ -1,7 +1,7 @@
 import { type CHECKS, type GuidelineEntry, type Member, type Tie } from "./entry.js";
 import { stepLinks, decisionGroup, decisionGroupWords, countedInDecision, countedByDate, countedByVagueness, dateAssumptionApplies, effectivePeriod, derive, isEarlierStance, money, participated, tieLevel, type Scenario } from "./derive.js";
 
-import { checkGaps, checkGapOwnerSentence,  adviceSummary, countSentence, formCoverage, missingMoney, moneyStatement, OUTCOME, type Outcome, plainContext, plainRole, quoteGloss, readings, STATEMENTS, STUDY } from "./reader-copy.js";
+import { checkGaps, checkGapOwnerSentence, firstCheckUnrelatedSentence, adviceSummary, countSentence, formCoverage, missingMoney, moneyStatement, OUTCOME, type Outcome, plainContext, plainRole, quoteGloss, readings, STATEMENTS, STUDY } from "./reader-copy.js";
 
 const formatDay = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 export function datesInWords(text: string) {
@@ -286,6 +286,7 @@ function checks(e: GuidelineEntry, result: Result): Check[] {
   const moneyReason = result.industry === "Yes" ? (first && dateAssumptionApplies(first) ?
     `The records identify ${first?.kind === "ownership" ? "a personal ownership interest in" : "at least one personal payment from"} ${end(first?.payer ?? "a health company")} Its dates were not published; it is assumed to fall within the reporting years.` :
     `The records identify ${first?.kind === "ownership" ? "a personal ownership interest in" : "at least one personal payment in those years from"} ${end(first?.payer ?? "a health company")}`)
+    + firstCheckUnrelatedSentence(first)
     : result.industry === "No" ? "The declarations checked for the whole panel show no such payment."
     : missingMoney[e.slug] ?? (!c.roster.complete ? "The list of members is incomplete, so the records cannot answer for everyone." : c.money.reason);
   let studyReason = c.study.reason;

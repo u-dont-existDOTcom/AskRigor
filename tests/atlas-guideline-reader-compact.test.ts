@@ -769,3 +769,23 @@ it("correction gate 1: the check gives its gap owner without repeating any recor
     }
   }
 });
+
+import { money, dateAssumptionApplies } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
+it("correction gate 3: unrelated first-check examples explain its broader scope without attributing an undeclared judgment", () => {
+  let unrelated = 0, explicitlyDeclared = 0;
+  for (const e of readGuidelines()) {
+    const candidates = e.people.flatMap(p => p.ties.filter(t => money(t) === "yes"));
+    const example = candidates.find(t => t.kind === "personal" && !dateAssumptionApplies(t))
+      ?? candidates.find(t => !dateAssumptionApplies(t)) ?? candidates[0];
+    const c = guidelineView(e,e.checked).checks[0]!;
+    expect(c.text.includes("this check counts any health company.") || c.text.includes("This check counts any health company.")).toBe(example?.inField === "no");
+    expect(c.text.includes("The member declared it unrelated to this advice;")).toBe(example?.inField === "no" && example.declaredUnrelated === true);
+    if (example?.inField === "no") {
+      unrelated++;
+      expect(c.outcome).toBe("Not true");
+      if (example.declaredUnrelated) explicitlyDeclared++;
+    }
+  }
+  expect(unrelated).toBeGreaterThan(1);
+  expect(explicitlyDeclared).toBeGreaterThan(0);
+});

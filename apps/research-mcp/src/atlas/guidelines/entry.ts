@@ -76,6 +76,8 @@ const interest = z.object({
     if(new Set(v.names).size!==v.names.length)ctx.addIssue({code:"custom",message:"Duplicate reader payer name"});
   }).optional(),
   companyProductChecks: z.array(z.object({company:text,status:answer,text,refs:cited})).optional(),
+  // Explicit source judgment: the member, not AskRigor, described the link as unrelated.
+  declaredUnrelated: z.literal(true).optional(),
   // Verbatim form language is source-bound, separate from the editorial description.
   declarationQuote: z.object({ text, refs: cited }).optional(), countingNote: note.optional(), dates: text, inField: answer, inPeriod: answer, inThreeYears: answer,
   // Each item is one listed payment. A record can name several, or give no amount or currency.
@@ -88,6 +90,7 @@ const interest = z.object({
 }).superRefine((tie, ctx) => {
   const issue = (message: string) => ctx.addIssue({ code: "custom", message });
   if (tie.kindUnestablished && tie.kind !== "other") issue("Unestablished kind belongs to a recorded other link");
+  if (tie.declaredUnrelated && (tie.inField !== "no" || tie.provenance !== "guideline declaration")) issue("An unrelated declaration requires a declaration record and a different field");
   if (tie.declarationQuote && tie.provenance !== "guideline declaration") issue("A declaration quotation requires guideline declaration provenance");
   if (tie.declarationTiming && tie.provenance !== "guideline declaration") issue("Declaration timing requires guideline declaration provenance");
   if ((tie.kind === "ownership") !== !!tie.ownership) issue("Ownership details belong to an ownership link");
