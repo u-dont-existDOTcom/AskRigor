@@ -1,6 +1,7 @@
 import { verifyLargeRecordDeletion } from "./research-record-large-deletion-acceptance.mts";
 import { verifyResearchRecord } from "./research-record-postgres-acceptance.mts";
 import { printResearchLogs } from "./read-research-error-log.mts";
+import { rejects } from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -1675,7 +1676,7 @@ async function verifyResearchDossiers(context: {
   const applied = await admin.query(`SELECT migration_id FROM ${SCHEMA}.schema_migrations
     WHERE migration_id = '0037_research_dossiers'`);
   assert(applied.rowCount === 1, "MIGRATION_0037_NOT_APPLIED");
-  const tables = ["research_dossiers", "research_dossier_versions", "research_dossier_identifiers",
+  const tables = ["dossier_privacy_marks", "research_dossiers", "research_dossier_versions", "research_dossier_identifiers",
     "research_dossier_requests", "research_dossier_events"];
   const snapshot = async () => JSON.stringify({
     tables: (await admin.query(`SELECT c.relname, c.relacl::text AS acl FROM pg_class c
@@ -1716,6 +1717,8 @@ async function verifyResearchDossiers(context: {
     [`${SCHEMA}.append_research_dossier_version(text, text, text, text, text, jsonb, text, integer, jsonb, uuid, uuid, timestamptz)`]:
       "askrigor_research_access",
     [`${SCHEMA}.latest_research_dossier_version(text, text)`]: "askrigor_research_access",
+    [`${SCHEMA}.dossier_privacy_history(text, text, text, jsonb)`]: "askrigor_research_access",
+    [`${SCHEMA}.erase_dossier_privacy_history(text)`]: "askrigor_research_review",
     [`${SCHEMA}.read_research_dossier_version(text, uuid)`]: "askrigor_research_access",
     [`${SCHEMA}.erase_research_dossiers(text, timestamptz)`]: "askrigor_research_review",
     [`${SCHEMA}.withdraw_research_dossiers_on_revocation()`]: "none",
@@ -1763,6 +1766,26 @@ async function verifyResearchDossiers(context: {
       expectedPreviousVersionId: expected, versionId: deterministicUuid(`dossier-acceptance:version:${version++}`), at,
     };
   };
+  const history = { accountKey, threadKey: hex("refusal"), runKey: hex("run"), at, marks: [] };
+  const mark = { rule: "personal_relation", path: "studies[0].design" };
+  await store.privacyHistory({ ...history, marks: [mark, mark] });
+  assert(stableJson(await new PostgresResearchDossierStore(restricted, SCHEMA).privacyHistory(history)) ===
+    stableJson([mark]), "DOSSIER_PRIVATE_MARK_SURVIVES_RECONNECT");
+  assert(!(await store.privacyHistory({ ...history, runKey: hex("other run") })).length, "DOSSIER_MARK_ISOLATED");
+  await expectCode(() => store.privacyHistory({ ...history, marks: [{ ...mark, path: "a refused sentence" }] }), "23514");
+  const finalReasons = [
+    { rule: "held_card_finding", path: "findings[1].card_finding" },
+    { rule: "youtube_comment_material", path: "findings[0].draws_on_youtube_comments" },
+    { rule: "youtube_reference", path: "open_trails[0]" },
+    { rule: "youtube_reference", path: "open_trails[1]" },
+  ];
+  const marked = await store.privacyHistory({ ...history, runKey: hex("final reasons"), marks: [...finalReasons].reverse() });
+  assert(stableJson(marked) === stableJson(finalReasons), "DOSSIER_FINAL_YOUTUBE_REASONS_MISSING");
+  const forget = new PostgresResearchDossierEraser({ connectionString: context.reviewUrl, schema: SCHEMA });
+  try {
+    await forget.eraseThread(history);
+    assert(!(await store.privacyHistory(history)).length, "DOSSIER_PRIVATE_MARK_ERASED");
+  } finally { await forget.close(); }
   const dossierOne = hex("dossier:one");
   const threadOne = hex("thread:one");
   const first = await store.append(appendInput("one", dossierOne, threadOne, null, 4242));
@@ -1819,6 +1842,14 @@ async function verifyResearchDossiers(context: {
     const refused = await store.append({ ...appendInput(`refused-${label}`, hex(`dossier:${label}`), hex(`thread:${label}`), null),
       accountKey: key });
     assert(refused.outcome === "account_refused", `DOSSIER_ACCOUNT_NOT_REFUSED_${label}`);
+    // Includes a valid, active free account with saving on but the earlier v5 notice.
+    const input = { ...history, accountKey: key, threadKey: hex(`thread:${label}`) };
+    const refusedHistory = { message: "RESEARCH_DOSSIER_ACCOUNT_REFUSED" };
+    await rejects(() => store.privacyHistory({ ...input, marks: [mark] }), refusedHistory);
+    await rejects(() => store.privacyHistory(input), refusedHistory);
+    const count = await admin.query(`SELECT 1 FROM ${SCHEMA}.dossier_privacy_marks WHERE thread_key = $1`,
+      [input.threadKey]);
+    assert(count.rowCount === 0, `DOSSIER_INELIGIBLE_MARK_WRITTEN_${label}`);
   }
   const unknown = await store.append({ ...appendInput("unknown", hex("dossier:unknown"), hex("thread:unknown"), null),
     accountKey: hex("account:unknown") });
@@ -1826,6 +1857,7 @@ async function verifyResearchDossiers(context: {
   await expectPermissionDenied(() => restricted.query(`INSERT INTO ${SCHEMA}.research_dossier_events
     (version_id, event, happened_at) VALUES ($1, 'accepted', now())`, [first.outcome === "inserted" ? first.versionId : null]));
   checks.push("dossier_append_refuses_paid_stale_notice_saving_off_and_unknown_accounts");
+  checks.push("dossier_marks_and_append_apply_the_same_notice_and_account_gate");
 
   // Versions change only by erasure; events never change.
   await expectMessage(() => admin.query(`UPDATE ${SCHEMA}.research_dossier_versions SET card_number = 1
@@ -3099,9 +3131,10 @@ const HELD_REVIEW_FUNCTIONS = [
 const HELD_ACCESS_FUNCTIONS = ["hold_youtube_findings"] as const;
 // Migration 0037 (AskRigor#477 stage 1): the access role's three dossier functions and the review role's erasure.
 const DOSSIER_ACCESS_FUNCTIONS = [
+  "dossier_privacy_history",
   "append_research_dossier_version", "latest_research_dossier_version", "read_research_dossier_version",
 ] as const;
-const DOSSIER_REVIEW_FUNCTIONS = ["erase_research_dossiers"] as const;
+const DOSSIER_REVIEW_FUNCTIONS = ["erase_research_dossiers", "erase_dossier_privacy_history"] as const;
 // Migration 0043 (Atlas news, stage 1): the access role stages; the review role commits, withdraws and reads.
 const ATLAS_NEWS_ACCESS_FUNCTIONS = ["stage_atlas_news_card"] as const;
 const ATLAS_NEWS_REVIEW_FUNCTIONS = ["commit_atlas_news_day", "inspect_atlas_news", "withdraw_atlas_news_items"] as const;
@@ -3109,6 +3142,7 @@ const ATLAS_NEWS_REVIEW_FUNCTIONS = ["commit_atlas_news_day", "inspect_atlas_new
 // functions its two role scripts grant (the access role's second is the conflict candidates, as its script says; the
 // review role's eleven as its script lists them).
 const DOSSIER_PUBLICATION_ACCESS_FUNCTIONS = [
+  "inspect_own_research_dossier", "publish_own_research_dossier",
   "publish_research_dossier_version", "research_dossier_conflict_candidates",
 ] as const;
 const DOSSIER_PUBLICATION_REVIEW_FUNCTIONS = [
@@ -4444,9 +4478,16 @@ export async function verifyAtlasPublications(context: {
     checks.push("atlas_challenge_marks_are_kept_read_by_the_pages_without_who_marked_them_and_cleared_whole");
     checks.push("atlas_challenge_marks_take_the_joiners_scripts_need_and_refuse_other_format_characters");
 
-    await store.publish({ cardNumber: 7003, cardSha256: atlasHex("synthetic-publication-card-c"),
-      findings: [draft(1), draft(2)], publishedAt: tick(), revive: false });
+    // Seed a copy from before zero-record receipts. Today's admission check would refuse a new copy like it.
+    const earlier: AtlasPublishedFinding = { ...published("No matching trial was found."), kind: "nothing_found",
+      direction: "descriptive", numbers: [], searches: [{ database: "pubmed", query: "synthetic model" }],
+      sources: [], verified_bases: ["bounded_absence"] };
+    await admin.query(`SELECT publication_number FROM ${schema}.publish_atlas_findings(7003, $1, $2::jsonb, $3, false)`,
+      [atlasHex("synthetic-publication-card-c"), JSON.stringify([draft(1, { published: earlier }), draft(2)]), tick()]);
     await store.decide({ cardNumber: 7003, findingNumber: 1, state: "accepted", atlasNumber: "F-1003", decidedAt: tick() });
+    const copies = await store.inspect({ cardNumbers: [7003], limit: 5 });
+    assert(copies.length === 2 && copies.some(row => row.state === "accepted" &&
+      isDeepStrictEqual(row.published, earlier)), "ATLAS_EARLIER_SEARCH_RECORD_CHANGED");
     const forgotten = await store.withdraw({ reason: "card_forgotten", cardNumbers: [7003], withdrawnAt: tick() });
     const forgottenAgain = await store.withdraw({ reason: "card_forgotten", cardNumbers: [7003], withdrawnAt: tick() });
     const rows = await admin.query<{ state: string; card_sha256: string | null; published_json: unknown;
@@ -4456,7 +4497,7 @@ export async function verifyAtlasPublications(context: {
     );
     assert(
       forgotten.length === 2 && forgottenAgain.length === 0 && rows.rows.length === 2 &&
-        rows.rows[0]!.state === "accepted" && rows.rows[0]!.published_json !== null &&
+        rows.rows[0]!.state === "accepted" && isDeepStrictEqual(rows.rows[0]!.published_json, earlier) &&
         rows.rows[1]!.state === "withdrawn" && rows.rows[1]!.published_json === null &&
         rows.rows.every((row) => row.card_sha256 === null && row.card_forgotten_at !== null),
       "ATLAS_PUBLICATION_FORGET_MISMATCH",

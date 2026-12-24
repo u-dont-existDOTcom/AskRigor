@@ -28,6 +28,7 @@ import {
   type ResearchFullCallLogStore,
   type ResearchRecordStore,
   type ResearchDossierPublisher,
+  type OwnerDossierPublisher,
   type ResearchDossierStore,
   type TermsPageAnswerStore,
 } from "@askrigor/evidence-repository";
@@ -60,6 +61,7 @@ import {
   researchContributionReviewConfigFromEnv,
   researchDossiersEnabledFromEnv,
   publicDossiersEnabledFromEnv,
+  ownerDossiersEnabledFromEnv,
   researchSessionCheckpointConfigFromEnv,
   researchActionsAreEnabled,
   SERVER_INSTRUCTIONS,
@@ -158,6 +160,8 @@ import { geminiFinalCheckForAccount } from "./research-trial.js";
 export type McpToolCatalogProfile = "standard" | "gemini";
 
 export interface AskRigorMcpServerOptions {
+  /** Resolved after verified dev-account sign-in; defaults to the legacy delivery. */
+  relevantInstructions?: boolean;
   /** Standard registration with the trial publication, after the HTTP dev check. */
   leanCatalog?: boolean;
   /** The HTTP route resolves account-scoped modes before creating a request's server. */
@@ -169,6 +173,7 @@ export interface AskRigorMcpServerOptions {
   atlasNews?: AtlasNewsOptions;
   /** AskRigor#477 stage 2: where a saved dossier's public copy is published; none without it. */
   researchDossierPublisher?: ResearchDossierPublisher;
+  ownerDossiers?: OwnerDossierPublisher;
   infoAccess?: InfoAccessClient;
   publicEvidenceGapReviewService?: PublicEvidenceGapIntakeService;
   oauthResourceMetadataUrl?: URL;
@@ -548,6 +553,8 @@ export function createAskRigorHttpServer(
   // Each publication drops the pages' cache, so a shown dossier shows at once.
   const researchDossierPublisher = configuredPublisher === undefined ? undefined
     : announcingDossierPublisher(configuredPublisher);
+  const ownerDossiers = researchDossiers !== undefined && ownerDossiersEnabledFromEnv()
+    ? researchAccessStore?.dossierPublisher() : undefined;
   const researchContributorAccessService =
     options.researchContributorAccessService ??
     (researchContributorAccessConfig === undefined || researchAccessStore === undefined
@@ -641,6 +648,7 @@ export function createAskRigorHttpServer(
     ...(researchDossiers === undefined ? {} : { researchDossiers }),
     ...(atlasNews === undefined ? {} : { atlasNews }),
     ...(researchDossierPublisher === undefined ? {} : { researchDossierPublisher }),
+    ...(ownerDossiers === undefined ? {} : { ownerDossiers }),
     publicEvidenceGapReviewService,
     oauthResourceMetadataUrl,
     allowedReviewerSubjects: oauthResourceServer?.reviewerSubjects,
@@ -665,6 +673,7 @@ export function createAskRigorHttpServer(
     ...(researchDossiers === undefined ? {} : { researchDossiers }),
     ...(atlasNews === undefined ? {} : { atlasNews }),
     ...(researchDossierPublisher === undefined ? {} : { researchDossierPublisher }),
+    ...(ownerDossiers === undefined ? {} : { ownerDossiers }),
     publicEvidenceGapReviewService,
     oauthResourceMetadataUrl: claudeOAuthResourceServer === undefined
       ? undefined
@@ -990,6 +999,11 @@ export function createAskRigorHttpServer(
         } else {
           const serverOptions = claudeSurface ? claudeMcpServerOptions(signIn) : mcpServerOptions(profile, signIn);
           if (leanSurface) serverOptions.leanCatalog = true;
+          // switch: relevant-instructions
+          // Request-local: never infer the account from an unverified client header or cached catalog.
+          serverOptions.relevantInstructions = process.env.ASKRIGOR_RELEVANT_INSTRUCTIONS === "dev" &&
+            signIn?.state === "accepted" && researchContributorAccessService !== undefined &&
+            leanAccount(request, researchContributorAccessService);
           // Each stateless Gemini request selects its catalog after bearer verification, including tools/list.
           if (geminiSurface) {
             serverOptions.geminiFinalCheckMode = geminiFinalCheckForRequest(request, researchContributorAccessService)

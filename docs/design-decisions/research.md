@@ -1,5 +1,15 @@
 ## Research and sources
 
+<a id="question-specific-instruction-delivery"></a>
+
+**Select instructions for the current question and step**
+
+The owner requested question-specific loading on 20 December 2026. Some clients already chose extra sections, but the two core requests alone still sent over 69 KB. Even an intermediate arithmetic step received rules about clinical safety and writing the final answer.
+
+The draft serves the exact selection rule from HRP Architecture and Universal's priority and untrusted-input boundaries first. The client that understands the request chooses exact additional sections or rules. Health interpretation and safety claims, including undetected harm, have separate declarations that expand to the appropriate safeguards. A question that touches both needs both. The initial rule is not evidence that the client chose well or followed the rules. Receipts track the starting text that the current server supplies.
+
+Publication groups stay available for historical comparison. No canonical XML, account setting, data source or release is changed by this decision. Assess missed as well as excess instructions before rollout.
+
 <a id="six-method-rules"></a>
 
 **Check patient importance, AI benchmarks, analysis choices, pooled studies, low power and reference classes.**

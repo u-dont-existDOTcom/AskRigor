@@ -10,6 +10,7 @@ import {
 } from "./later-inputs.js";
 import { sourceIdentifierOf } from "./atlas/page-data.js";
 import { atlasReuseSchema, checkAtlasReuse, atlasSourceDigest, checkedAtlasSources } from "./atlas/reuse.js";
+import { dossierYouTubeSources, type YouTubeSource } from "./findings/dossier-youtube.js";
 import { RESEARCH_DOSSIER_CARD_SENTENCE, researchDossierDispositionSchema } from "./findings/dossier-disposition.js";
 import { preventingRuleSchema } from "./protocol-rule-names.js";
 import { rule, joinRules, ruleText, ruleParts, type RuleInput, type CheckRule } from "./check-rules.js";
@@ -2023,6 +2024,8 @@ export interface FinalizeResearchOptions {
   newsPubmedFallback?: { doi: string; pmid: string };
   /** Told whether this research read YouTube comments, for a kept copy of a card that wasn't saved to leave them out. */
   onCommentsRead?: (read: boolean) => void;
+  /** For this call's dossier only. Neither identifiers nor receipt contents leave the gate here. */
+  onYouTubeSources?: (sources: ReadonlySet<YouTubeSource>) => void;
   /**
    * AskRigor#477 stage 1: a research dossier can be saved for this account and call (researchDossierAllowed, and no
    * short look-up), so the card guidance also says the dossier's own value test (Codex's red team of the instruction
@@ -2077,7 +2080,7 @@ export interface FinalizeResearchOptions {
    * HRP's core was given in this research (hrpCoreShown). `account` is the binding its plain-answer receipts sign. It
    * changes nothing else the check finds, stops or holds.
    */
-  hrpCore?: { account: string };
+  hrpCore?: { account: string; digest?: string };
   // This research's map on the connector (owner answer 143a, 2026-10-21). "offer": a paid private account, whose save
   // offer also asks, in the same sentence, to file the map, so one yes saves the card and files it; the finalization
   // receipt then signs the offer and this account. "remind": a free contributor account, whose map is filed without
@@ -2791,6 +2794,7 @@ export function finalizeResearch(
   // Owner answer 219b: whether this research read YouTube comments, for the findings card, by an audit or outside one.
   const commentsRead = commentVideos.size > 0 || directlyReadComments;
   options.onCommentsRead?.(commentsRead);
+  options.onYouTubeSources?.(dossierYouTubeSources(verified, targetDigest, commentsRead));
   const readVideos = new Set([...audited.keys(), ...communityRead]);
   let materialVideos: string[] = [];
   let saturated = false;
@@ -4807,8 +4811,14 @@ export function finalizeResearch(
     // P1): a forum-only answer was never asked, so AskRigor#475's reminder never
     // ran for it; owner answer 354b, after Codex's recheck: it is asked only when
     // it can hold such a finding, not for every verified read.
+    // A search that returned zero records is also evidence in its own right. Do not suppress the card request merely
+    // because no paper was returned. Preserve the usual declaration that the finding is a bounded search absence.
+    const completeZeroSearch = ({ kind, claims }: VerifiedReceipt): boolean => kind === "literature_search" &&
+      ["pubmed", "europepmc", "ctgov"].includes(text(claims.src)) && text(claims.n) === "0" &&
+      text(claims.ret) === "0" && text(claims.x) === "1" && text(claims.pa) === "";
     const citable = validatedIds.size > 0 || leadSources.length > 0 || auditedAtAll.size > 0 ||
-      materialVideos.length > 0 || (communityThreads.size > 0 && literatureQueries.size > 0);
+      materialVideos.length > 0 || (communityThreads.size > 0 && literatureQueries.size > 0) ||
+      (notLocated && verified.some(completeZeroSearch));
     if (!fullResearchPending && findingsOpen(options) && input.findings_card === undefined && !parsed.droppedFindingsCard && citable) {
       cardRequested = true;
       requireDeclaration(
@@ -4834,6 +4844,13 @@ export function finalizeResearch(
       }
       // Video IDs are case-sensitive, so they are compared as given.
       const videoAudited = (id: string) => auditedAtAll.has(id);
+      const zeroResultSearch: ResearchBehindContext["zeroResultSearch"] = ({ database, query, date_range: range }) =>
+        verified.some((receipt) => {
+          const { claims } = receipt;
+          return completeZeroSearch(receipt) && text(claims.src) === database &&
+            text(claims.q) === discoveryQueryDigest([query]) &&
+            text(claims.dr) === (range === undefined ? "" : `${range.start}/${range.end}`);
+        });
       findingsCard = findingsCardCheck(input.findings_card, {
         shown: (quote) => showing(quote).length > 0,
         studyAudited: auditedStudy,
@@ -4859,19 +4876,30 @@ export function finalizeResearch(
           comparableThread: (url) => readThreadOf(url) ?? comparableUrl(url),
           threadCapacity: (url) => threadCapacity(readsOf(url)),
           literatureSearched: (query) => verified.some(({ kind, claims }) => kind === "literature_search" &&
-            text(claims.q) === discoveryQueryDigest([query]))
+            text(claims.q) === discoveryQueryDigest([query])),
+          zeroResultSearch
         }
       });
       if (findingsCard.status === "checked") {
         const work = input.findings_card.findings.map(({ sources, answer_quote: quote, forum_signal: signal }) =>
           verifiedWork(sources, quote, signal?.threads));
-        cardBases = work.map(basesOf);
+        // A bounded claim alone says nothing about the number of records returned. Sign the
+        // narrower basis per finding, even when papers are also present at the time of checking.
+        const findingsInCard = input.findings_card.findings;
+        cardBases = work.map((evidence, index) => {
+          const bases = basesOf(evidence);
+          const finding = findingsInCard[index]!;
+          if (bases.includes("bounded_absence") && finding.kind === "nothing_found" &&
+            finding.direction === "descriptive" && finding.searches?.length && finding.searches.every(zeroResultSearch)) {
+            bases.push("zero_record_search");
+          }
+          return bases;
+        });
         // Owner answer 219b: a finding drawn from YouTube comments is held privately for the owner's review and never
         // published. Beside what the card itself shows (a video among its sources, community_checked, audited comments
         // behind it), that is the AI's declaration, in any language; once this call's receipts show comments were
         // read, a finding without one is held too, the safe direction, and a note asks for it. One declared false is
         // saved as before; a declaration of true holds its finding whether or not comments were read here.
-        const findingsInCard = input.findings_card.findings;
         const heldOtherwise = (index: number) => heldByCardFields(findingsInCard[index]!, cardBases![index]) ||
           findingsInCard[index]!.draws_on_youtube_comments === true ||
           (commentsRead && findingsInCard[index]!.draws_on_youtube_comments === undefined);
@@ -5549,7 +5577,7 @@ export function finalizeResearch(
   }
   // Owner answer 412a, option c: research with no receipt of HRP's core. A note about the call, never a step or a limit.
   if (options.hrpCore !== undefined && verified.some(({ kind }) => !NOT_RESEARCH_KINDS.has(kind)) &&
-      !hrpCoreShown(verified, options.hrpCore.account)) {
+      !hrpCoreShown(verified, options.hrpCore.account, options.hrpCore.digest)) {
     notes.push(checkedBy("call", HRP_CORE_NOT_SHOWN));
   }
   // Stage 1 of enforcing HRP (design-v2 of 17 Nov 2026): every problem found, admitted as a step or given as a note,
@@ -7233,8 +7261,9 @@ const NOT_RESEARCH_KINDS: ReadonlySet<ResearchReceiptKind> = new Set(["plain_ans
  * Whether a receipt passed here shows that HRP's core was given in this research (owner answer 412a, option c): this
  * account's plain answer, whose registration handed it over, or load_protocol's own receipt for it.
  */
-function hrpCoreShown(verified: readonly VerifiedReceipt[], account: string): boolean {
+function hrpCoreShown(verified: readonly VerifiedReceipt[], account: string, digest?: string): boolean {
   return verified.some(({ kind, claims }) => HRP_CORE_CLAIM.test(text(claims.hrp)) &&
+    (digest === undefined || text(claims.hrp) === digest) &&
     (kind === "protocol_core" || (kind === "plain_answer" && text(claims.acct) === account)));
 }
 

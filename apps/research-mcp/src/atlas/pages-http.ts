@@ -31,7 +31,7 @@ import {
   devAccountKeysFromEnv,
   geminiFinalCheckModeFromEnv,
   livingEvidenceReuseConfigFromEnv,
-  publicDossiersEnabledFromEnv,
+  dossierPagesEnabledFromEnv,
   researchContributionReviewConfigFromEnv,
   researchContributorAccessConfigFromEnv,
   researchAccessPoolOptions,
@@ -2236,7 +2236,7 @@ export function createAtlasPagesHandlerFromEnv(env: NodeJS.ProcessEnv = process.
       ...(personSince === undefined ? {} : { personClaimsSince: personSince }),
     });
     // AskRigor#477 stage 2: the dossiers' shown copies, through the same reader, only with ASKRIGOR_PUBLIC_DOSSIERS.
-    dossiers = readerOptions === undefined || !publicDossiersEnabledFromEnv(env.ASKRIGOR_PUBLIC_DOSSIERS) ? undefined
+    dossiers = readerOptions === undefined || !dossierPagesEnabledFromEnv(env.ASKRIGOR_PUBLIC_DOSSIERS) ? undefined
       : new PostgresPublicDossierPageSource(readerOptions);
   } catch {
     source = undefined;

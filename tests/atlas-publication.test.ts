@@ -87,6 +87,25 @@ function recordOf(card: object, bases: string[][] = [], savedAt = NOW.toISOStrin
 }
 
 describe("what the Atlas publishes of a finding", () => {
+  it("publishes a source-free documented search only with a signed zero-record basis and search scope", () => {
+    const record = recordOf(VELMOR_CARD);
+    const finding: StoredFinding = { ...record.card.findings[0]!, kind: "nothing_found", direction: "descriptive",
+      claim: "The exact model name returned zero PubMed records.", sources: [], numbers: [],
+      searches: [{ database: "pubmed", query: '"invented model X"[Title/Abstract]' }],
+      verified_bases: ["bounded_absence", "zero_record_search"] };
+    const withFinding = (entry: StoredFinding) => ({ ...record, card: { ...record.card, findings: [entry] } });
+    const valid = planCardPublication({ record: withFinding(finding), setAside: false, route: { route: "save", account: FREE } });
+    expect(valid.drafts).toHaveLength(1);
+    expect(valid.drafts[0]!.published).toMatchObject({ sources: [], searches: finding.searches,
+      verified_bases: ["bounded_absence", "zero_record_search"], kind: "nothing_found", direction: "descriptive" });
+    for (const invalid of [{ ...finding, verified_bases: ["bounded_absence" as const] },
+      { ...finding, verified_bases: ["zero_record_search" as const] }, { ...finding, verified_bases: [] }, { ...finding, searches: [] },
+      { ...finding, direction: "no_effect" as const }, { ...finding, kind: "effect" as const }]) {
+      expect(planCardPublication({ record: withFinding(invalid), setAside: false,
+        route: { route: "save", account: FREE } }).drafts).toEqual([]);
+    }
+  });
+
   it("projects an owner's topic only when the stored card declares none, without changing the card", () => {
     const record = recordOf(VELMOR_CARD);
     const { topic: declared, ...card } = record.card;
