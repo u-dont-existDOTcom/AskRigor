@@ -5,6 +5,8 @@ import { expect, it, vi } from "vitest";
 import Anthropic from "@anthropic-ai/sdk";
 import { createResearchPlanner, researchPlanOf, type ResearchPlannerSource } from "../apps/research-mcp/src/research-planner.js";
 import { createResearchReviewer, answerReviewOf } from "../apps/research-mcp/src/research-reviewer.js";
+import { capsBesideTheReviewUsd, dossierPrivacyReaderOf } from "../apps/research-mcp/src/register-tools.js";
+import { DOSSIER_PRIVACY_READING_MODEL } from "../apps/research-mcp/src/findings/dossier-privacy-reading.js";
 import { paidModelNotice } from "../apps/research-mcp/src/research-steering.js";
 const DAY = "2026-12-23";
 const time = Date.parse(DAY + "T21:30:00Z");
@@ -397,4 +399,84 @@ it("the same words cost no second plan within the hour after caller declaration 
   expect((await planner.plan(source, "fixture-account")).cached).toBe(false);
   expect(f.send).toHaveBeenCalledTimes(2);
   expect(JSON.parse(f.files.get("/fixture/planner-state")!).spent_usd).toBeCloseTo(0.032);
+});
+
+it("list mode keeps dossier-only readings on one durable planner cap while planning is off", async () => {
+  const f = setup(plan);
+  Object.assign(f.env, { ASKRIGOR_RESEARCH_PLANNER: "off", ASKRIGOR_DOSSIER_PRIVACY_READING: "on",
+    ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD: "1.5" });
+  // The dossier-only path should not depend on availability of the separate planning list or second adapter.
+  f.files.delete("/fixture/list");
+  f.files.delete("/fixture/openai");
+  const initial = { schema_version: 1, utc_day: DAY, spent_usd: 0.4, account_calls: {} };
+  f.files.set("/fixture/planner-state", JSON.stringify(initial));
+  const reviewState = f.files.get("/fixture/review-state");
+  const planner = createResearchPlanner(f.deps);
+  expect(Object.keys(planner).sort()).toEqual(
+    ["dailyCapUsd", "enabled", "lane", "plan", "readDossierConflicts", "readDossierPrivacy"]);
+  expect(planner.enabled).toBe(false);
+  expect(planner.dailyCapUsd).toBe(1.5);
+  expect(capsBesideTheReviewUsd({ enabled: true, dailyCapUsd: 1 }, planner)).toBe(2.5);
+  expect((await planner.plan(source, "fixture-account")).planning).toEqual({ status: "skipped", reason: "off" });
+  expect(await planner.lane(source.asked, "fixture-account", source.researchTarget)).toBeUndefined();
+  expect(f.send).not.toHaveBeenCalled();
+  expect(f.files.get("/fixture/planner-state")).toBe(JSON.stringify(initial));
+  const reply = (data: unknown) => ({ ...claude("end_turn", data), model: DOSSIER_PRIVACY_READING_MODEL,
+    usage: { input_tokens: 1000, output_tokens: 100, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 } }) as Anthropic.Beta.BetaMessage;
+  const spend = () => JSON.parse(f.files.get("/fixture/planner-state")!);
+  f.send.mockImplementationOnce(async () => {
+    expect(spend().spent_usd).toBeCloseTo(0.41); // $0.01 privacy hold
+    return reply({ decision: "pass", reason: "none", path: "" });
+  }).mockImplementationOnce(async () => {
+    expect(spend().spent_usd).toBeCloseTo(0.42015); // $0.02 conflict hold after settling $0.00015
+    return reply({ conflicts: [] });
+  });
+  const privacy = dossierPrivacyReaderOf({ dossierPrivacyReading: true, researchPlanner: planner })!;
+  expect(await privacy([{ path: "question", text: "Invented cube question" }])).toEqual({ status: "pass" });
+  expect(spend().spent_usd).toBeCloseTo(0.40015);
+  expect(await planner.readDossierConflicts!("{}")).toEqual({ status: "reply", reply: { conflicts: [] } });
+  expect(spend().spent_usd).toBeCloseTo(0.40030);
+  expect(spend().account_calls).toEqual({});
+  expect(f.files.get("/fixture/review-state")).toBe(reviewState);
+  expect(f.send).toHaveBeenCalledTimes(2);
+  expect(f.openSend).not.toHaveBeenCalled();
+  for (const args of f.send.mock.calls) expect((args as unknown as [Anthropic.Beta.MessageCreateParamsNonStreaming])[0].model)
+    .toBe(DOSSIER_PRIVACY_READING_MODEL);
+});
+
+it("dossier-only list mode refuses invalid or unwritable state and both-off initializes no client", async () => {
+  for (const bad of ["missing", "invalid", "unwritable"] as const) {
+    const f = setup(plan);
+    Object.assign(f.env, { ASKRIGOR_RESEARCH_PLANNER: "off", ASKRIGOR_DOSSIER_PRIVACY_READING: "on" });
+    if (bad === "missing") f.files.delete("/fixture/planner-state");
+    if (bad === "invalid") f.files.set("/fixture/planner-state", "{}");
+    const planner = createResearchPlanner({ ...f.deps, ...(bad === "unwritable" ?
+      { writeFile: () => { throw Error("fixture disk failure"); } } : {}) });
+    expect(await planner.readDossierPrivacy!([{ path: "question", text: "Invented cube question" }]))
+      .toEqual({ status: "unavailable", reason: "daily_budget" });
+    expect(await planner.readDossierConflicts!("{}")).toEqual({ status: "unavailable", reason: "daily_budget" });
+    expect(f.send).not.toHaveBeenCalled();
+    expect(f.openSend).not.toHaveBeenCalled();
+  }
+  const f = setup(plan);
+  Object.assign(f.env, { ASKRIGOR_RESEARCH_PLANNER: "off", ASKRIGOR_DOSSIER_PRIVACY_READING: "off" });
+  const client = vi.fn(f.deps.client);
+  const off = createResearchPlanner({ ...f.deps, client });
+  expect(Object.keys(off).sort()).toEqual(["enabled", "lane", "plan"]);
+  expect(capsBesideTheReviewUsd({ enabled: true, dailyCapUsd: 1 }, off)).toBe(1);
+  expect(client).not.toHaveBeenCalled();
+  expect(f.readFile).not.toHaveBeenCalled();
+});
+
+it("a single listed Claude refusal without iterations cannot send to the second company", async () => {
+  const f = setup(plan);
+  f.files.set("/fixture/list", JSON.stringify({ ...policy(), chain: ["fixture-claude-one", "fixture-openai"] }));
+  const message = claude("refusal", {});
+  f.send.mockResolvedValue({ ...message, model: "fixture-claude-one",
+    usage: { ...message.usage, iterations: undefined } });
+  const result = await createResearchPlanner(f.deps).plan(source, "fixture-account");
+  expect(result.planning).toEqual({ status: "skipped", reason: "refusal" });
+  expect(result.costUsd).toBeCloseTo(0.016);
+  expect(f.send).toHaveBeenCalledOnce();
+  expect(f.openSend).not.toHaveBeenCalled();
 });
