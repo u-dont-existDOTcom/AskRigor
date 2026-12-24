@@ -228,6 +228,39 @@ describe("the in-memory writer with the card's fields", () => {
     expect(JSON.stringify(canonical.snapshot())).not.toContain("zentarine children");
   });
 
+  it("withdraws and erases a stored search without adding proof to any version", async () => {
+    const canonical = store();
+    const payload = { ...accept(phase2Content("No trial in children was found.", {
+      ...NOTHING_FOUND_FIELDS, searchScope: [NOTHING_FOUND_FIELDS.searchScope[0]], numbers: [],
+      tags: ["documented_absence"], verifiedBases: ["bounded_absence"],
+    })), sources: [] };
+    // Replay the historical row with its original digest. New accepts go through prepareAtlasFindingIntent.
+    await canonical.contributeAtlasFinding({ intentId: ids(1), publicNumber: "F-1001", intentKind: "accept",
+      payload: payload as unknown as AtlasFindingIntent, payloadSha256: sha256(stableJson(payload)),
+      createdAt: "2026-11-04T09:00:00.000Z" });
+    await canonical.contributeAtlasFinding(stored(ids(2), "F-1001", { schema: SCHEMA, kind: "withdraw",
+      publicNumber: "F-1001", version: 1, note: "Withdrawn.", decidedWith: DECIDED_WITH }));
+    await canonical.contributeAtlasFinding(stored(ids(3), "F-1001", { schema: SCHEMA, kind: "erase",
+      publicNumber: "F-1001", version: 2, scope: "all_versions", reasonCode: "could_identify_a_person",
+      decidedWith: DECIDED_WITH }));
+    const versions = (await canonical.readAtlasState({})).findings[0]!.versions;
+    expect(versions).toHaveLength(2);
+    for (const { content } of versions) {
+      expect(content.verifiedBases).toEqual(["bounded_absence"]);
+      expect(content.wording).toBe(ATLAS_ERASED_TEXT);
+      expect(content.searchScope).toEqual([{ database: "pubmed", query: ATLAS_ERASED_TEXT }]);
+    }
+  });
+
+  it("requires the zero-record proof at the source-free accept intent itself", () => {
+    const attempt = (verifiedBases: string[]) => prepareAtlasFindingIntent({
+      ...accept(phase2Content("No trial in children was found.", { ...NOTHING_FOUND_FIELDS, numbers: [], verifiedBases })),
+      sources: [],
+    });
+    expect(() => attempt(["bounded_absence"])).toThrow(/sources/u);
+    expect(() => attempt(["bounded_absence", "zero_record_search"])).not.toThrow();
+  });
+
   it("clears the same texts from the finding's earlier intents, and keeps a missing field missing", () => {
     const nothing = prepareAtlasFindingIntent(accept(phase2Content("No trial in children was found.", {
       ...NOTHING_FOUND_FIELDS, numbers: [], verifiedBases: ["bounded_absence"],

@@ -21,7 +21,17 @@ export async function fullCallLogPreference(service: Pick<ResearchContributorAcc
 export function scrubResearchJson(input: unknown, scrub: readonly string[]): string {
   const omitAuth = (text: string) => scrub.reduce(
     (clean, secret) => secret.length === 0 ? clean : clean.replaceAll(secret, "[auth omitted]"), text);
-  return JSON.stringify(input ?? null, (_key, value: unknown) => {
+  return JSON.stringify(input ?? null, (key, value: unknown) => {
+    // Both argument locations reach these records before dossier validation, including
+    // on interrupted calls. Remove even malformed declarations before any byte cap.
+    if (key === "research_dossier" && value && typeof value === "object" && "findings" in value &&
+        Array.isArray(value.findings)) {
+      value = { ...value, findings: value.findings.map(finding => {
+        if (!finding || typeof finding !== "object" || Array.isArray(finding)) return finding;
+        const { youtube_use: _use, ...rest } = finding;
+        return rest;
+      }) };
+    }
     if (typeof value === "string") return omitAuth(value);
     if (value === null || typeof value !== "object" || Array.isArray(value)) return value;
     const fields = Object.keys(value);
