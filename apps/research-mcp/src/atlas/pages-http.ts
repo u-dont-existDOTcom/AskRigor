@@ -71,7 +71,7 @@ import {
 } from "./account-features.js";
 import { announcingParticipationStore, atlasChanges, type AtlasChangeSignal } from "./change-signal.js";
 import { loadAtlasHealth, loadAtlasSubcategory, renderAtlasHealth, renderAtlasSubcategory } from "./health-pages.js";
-import { HEALTH, READER_HEALTH, SOCIETY_AND_HISTORY, SOCIETY_AND_HISTORY_PATH } from "./health-tree.js";
+import { HEALTH, SOCIETY_AND_HISTORY, SOCIETY_AND_HISTORY_PATH } from "./health-tree.js";
 import {
   OWN_REPORTS_PATH,
   SHARE_PATH,
@@ -102,6 +102,7 @@ import {
   loadAtlasHome,
   loadAtlasOwnComments,
   loadAtlasTopic,
+  atlasReaderPlacement,
   withReaderTexts,
   type AtlasFindingModel,
   type AtlasFindingParticipationView,
@@ -935,19 +936,22 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     Promise<RenderedAtlasPage> => {
     const path = reportPath(publicId);
     const [report, placements] = await source.read(async (reads) =>
-      [await reads.readReport(publicId, session?.participantKey ?? null), await reads.listPlacements()] as const);
+      [await reads.readReport(publicId, session?.participantKey ?? null),
+        await reads.listPlacements(options.readerPages === true ? { alsoIn: true, items: [publicId] } : undefined)] as const);
     const reader = participation === undefined ? undefined
       : session === undefined ? signedOutReader(path) : await readerFor(participation, path, session, done);
     // A report with a text a page would refuse is left out, as on the lists (the review of #422, fourth round).
     if (report === null || !reportShowable(report)) return checked({ status: 404, html: renderAtlasNotFound(reader) });
     const placed = placements.find(({ itemNumber }) => itemNumber === publicId);
-    const health = options.readerPages === true ? READER_HEALTH : HEALTH;
-    const subcategory = placed?.categoryKey === health.key
-      ? health.subcategories.find(({ key }) => key === placed.subcategoryKey) ?? null : null;
+    const readerPlacement = options.readerPages === true
+      ? atlasReaderPlacement([publicId], new Map(placements.map((row) => [row.itemNumber, row]))) : undefined;
+    const subcategory = placed?.categoryKey === HEALTH.key
+      ? HEALTH.subcategories.find(({ key }) => key === placed.subcategoryKey) ?? null : null;
+    const placeView = options.readerPages === true ? { readerPlacement } : { subcategory };
     const answersOn = participation?.reports !== undefined;
-    const view = !answersOn ? { subcategory }
-      : session === undefined ? { subcategory, signInHref: signInHref(participation!.settings, path) }
-        : { subcategory, viewer: { csrf: csrfToken(participation!.settings, session, `answer:${publicId}`),
+    const view = !answersOn ? placeView
+      : session === undefined ? { ...placeView, signInHref: signInHref(participation!.settings, path) }
+        : { ...placeView, viewer: { csrf: csrfToken(participation!.settings, session, `answer:${publicId}`),
           own: report.viewer?.own ?? false, answer: report.viewer?.answer ?? null } };
     return checked({ status: 200, html: renderAtlasReport(report, view, reader) });
   };

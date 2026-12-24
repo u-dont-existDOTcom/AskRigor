@@ -1133,7 +1133,7 @@ export class InMemoryAtlasPageSource implements AtlasPageSource {
         return (await this.stores.placements?.listPlacements() ?? [])
           .filter(({ itemNumber }) => items === undefined || items.has(itemNumber))
           .map(({ itemNumber, categoryKey, subcategoryKey, alsoIn }) => ({ itemNumber, categoryKey, subcategoryKey,
-            ...(options?.alsoIn === true && alsoIn !== undefined ? { alsoIn } : {}) }));
+            ...(options?.alsoIn === true ? { alsoIn: alsoIn ?? [] } : {}) }));
       },
     };
   }

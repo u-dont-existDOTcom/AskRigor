@@ -6,7 +6,7 @@ import {
 } from "@askrigor/evidence-repository";
 import { z } from "zod";
 
-import { ATLAS_PLACE_KEYS, atlasPlaceByKey, atlasPlaceOf } from "./health-tree.js";
+import { ATLAS_PLACE_KEYS, ATLAS_READER_PLACE_KEYS, atlasPlaceByKey, atlasPlaceOf } from "./health-tree.js";
 
 /**
  * Where Atlas items sit in the categories (owner answer 229a, 3 Nov 2026: "All the health things should be in Health
@@ -27,7 +27,7 @@ export const UNPLACED_PER_PAGE = 50;
 const INSPECT_PAGE = 100;
 
 const ITEM = /^[PFR]-[1-9][0-9]{3,}$/u;
-const placeKey = z.string().refine((key) => ATLAS_PLACE_KEYS.includes(key), "Use a place key from list_unplaced.");
+const placeKey = z.string().refine((key) => ATLAS_READER_PLACE_KEYS.includes(key), "Use a place key from list_unplaced.");
 
 /** later_inputs.placements on place_items. */
 export const placementsInputSchema = z.array(z.object({
@@ -71,16 +71,17 @@ export interface AtlasPlacementResult {
 }
 
 const clip = (text: string, length: number) => text.length <= length ? text : `${text.slice(0, length - 1).trimEnd()}…`;
-const subcategories = () => ATLAS_PLACE_KEYS.map((key) => ({ key, label: atlasPlaceByKey(key)!.label }));
-const storageOf = (key: string) => ({ categoryKey: atlasPlaceByKey(key)!.categoryKey, subcategoryKey: key });
-const labelOf = (key: string) => {
-  const place = atlasPlaceByKey(key)!;
+const keysOf = (readerPages: boolean) => readerPages ? ATLAS_READER_PLACE_KEYS : ATLAS_PLACE_KEYS;
+const subcategories = (readerPages: boolean) => keysOf(readerPages).map((key) => ({ key, label: atlasPlaceByKey(key, readerPages)!.label }));
+const storageOf = (key: string, readerPages: boolean) => ({ categoryKey: atlasPlaceByKey(key, readerPages)!.categoryKey, subcategoryKey: key });
+const labelOf = (key: string, readerPages: boolean) => {
+  const place = atlasPlaceByKey(key, readerPages)!;
   return place.key === place.categoryKey ? place.label : `${place.categoryLabel} > ${place.label}`;
 };
 
 export class AtlasPlacementReview {
   constructor(private readonly deps: { placements: AtlasPlacementStore; publications?: AtlasPublicationStore;
-    now: () => Date }) {}
+    now: () => Date; readerPages?: boolean }) {}
 
   async run(request: AtlasPlacementRequest): Promise<AtlasPlacementResult> {
     return request.action === "place_items" ? await this.place(request.placements) : await this.unplaced(request.cursor);
@@ -88,7 +89,10 @@ export class AtlasPlacementReview {
 
   private async place(placements: AtlasPlacementRequest["placements"]): Promise<AtlasPlacementResult> {
     const parsed = placementsInputSchema.safeParse(placements);
-    if (!parsed.success) {
+    const readerPages = this.deps.readerPages === true;
+    const keys = keysOf(readerPages);
+    if (!parsed.success || parsed.data.some(({ subcategory, also_in = [] }) =>
+      (subcategory !== null && !keys.includes(subcategory)) || also_in.some((key) => !keys.includes(key)))) {
       return { ok: false, text: "place_items needs later_inputs.placements: 1 to 200 entries of {item, subcategory, " +
         "also_in?}. Use each item once, a home key or null, and up to two different extra keys.", error: { code: "invalid_request",
         message: "later_inputs.placements is missing or not valid." } };
@@ -97,8 +101,8 @@ export class AtlasPlacementReview {
     try {
       changed = await this.deps.placements.setPlacements(parsed.data.map(({ item, subcategory, also_in }) => ({
         itemNumber: item,
-        ...(subcategory === null ? { categoryKey: null, subcategoryKey: null } : storageOf(subcategory)),
-        ...(also_in === undefined ? {} : { alsoIn: also_in.map(storageOf) }),
+        ...(subcategory === null ? { categoryKey: null, subcategoryKey: null } : storageOf(subcategory, readerPages)),
+        ...(also_in === undefined ? {} : { alsoIn: also_in.map((key) => storageOf(key, readerPages)) }),
       })), this.deps.now().toISOString());
     } catch (error) {
       if (error instanceof AtlasPlacementError) {
@@ -108,17 +112,18 @@ export class AtlasPlacementReview {
       throw error;
     }
     const lines = parsed.data.map(({ item, subcategory, also_in }) =>
-      subcategory === null ? `${item}: out of the tree` : `${item}: ${labelOf(subcategory)}` +
-        (also_in === undefined || also_in.length === 0 ? "" : ` (also in ${also_in.map(labelOf).join(", ")})`));
+      subcategory === null ? `${item}: out of the tree` : `${item}: ${labelOf(subcategory, readerPages)}` +
+        (also_in === undefined || also_in.length === 0 ? "" : ` (also in ${also_in.map((key) => labelOf(key, readerPages)).join(", ")})`));
     return {
       ok: true,
       outcome: "items_placed",
       text: `${changed} placement(s) set or removed. ${lines.join("; ")}.`,
-      placements: { changed, subcategories: subcategories(), unplaced: [], nextCursor: null },
+      placements: { changed, subcategories: subcategories(readerPages), unplaced: [], nextCursor: null },
     };
   }
 
   private async unplaced(cursor: string | undefined): Promise<AtlasPlacementResult> {
+    const readerPages = this.deps.readerPages === true;
     const before = cursor === undefined ? undefined : /^u([1-9][0-9]{3,})$/u.exec(cursor)?.[1];
     if (cursor !== undefined && before === undefined) {
       return { ok: false, text: "That cursor is not one list_unplaced returned.",
@@ -130,7 +135,7 @@ export class AtlasPlacementReview {
     }
     // As on the pages, a placement counts only where it names a subcategory the tree has.
     const placed = new Set((await this.deps.placements.listPlacements())
-      .filter(({ categoryKey, subcategoryKey }) => atlasPlaceOf(categoryKey, subcategoryKey) !== undefined)
+      .filter(({ categoryKey, subcategoryKey }) => atlasPlaceOf(categoryKey, subcategoryKey, readerPages) !== undefined)
       .map(({ itemNumber }) => itemNumber));
     // A publication kept for AskRigor's research shows on no list, so it needs no place (owner answers 229a and 231a).
     const kept = new Set((await this.deps.publications.inspectKept()).map(({ publicationNumber }) => publicationNumber));
@@ -160,7 +165,7 @@ export class AtlasPlacementReview {
         : `${unplaced.length} shown publication(s) sit in no subcategory yet${nextCursor === null ? "" : " (more with " +
           "the cursor)"}. Place them with place_items and later_inputs.placements: [{item, subcategory, also_in?}]. ` +
           "Use keys from placements.subcategories for the home and up to two other places.",
-      placements: { changed: null, subcategories: subcategories(), unplaced, nextCursor },
+      placements: { changed: null, subcategories: subcategories(readerPages), unplaced, nextCursor },
     };
   }
 }

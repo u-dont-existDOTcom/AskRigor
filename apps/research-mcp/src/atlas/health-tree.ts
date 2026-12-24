@@ -55,12 +55,12 @@ export const CATEGORY_KEY = /^[a-z][a-z0-9-]{0,59}$/u;
 export const healthPath = (subcategoryKey?: string) =>
   subcategoryKey === undefined ? "/atlas/health" : `/atlas/health/${subcategoryKey}`;
 
-export function categoryOf(key: string): AtlasCategory | undefined {
-  return ATLAS_CATEGORIES.find((category) => category.key === key);
+export function categoryOf(key: string, readerPages = false): AtlasCategory | undefined {
+  return (readerPages ? ATLAS_READER_CATEGORIES : ATLAS_CATEGORIES).find((category) => category.key === key);
 }
 
-export function subcategoryOf(categoryKey: string, subcategoryKey: string): AtlasSubcategory | undefined {
-  return categoryOf(categoryKey)?.subcategories.find((entry) => entry.key === subcategoryKey);
+export function subcategoryOf(categoryKey: string, subcategoryKey: string, readerPages = false): AtlasSubcategory | undefined {
+  return categoryOf(categoryKey, readerPages)?.subcategories.find((entry) => entry.key === subcategoryKey);
 }
 
 const kind = (key: string, label: string): AtlasSubcategory => Object.freeze({ key, label, group: "kind" });
@@ -91,7 +91,8 @@ export const SOCIETY_AND_HISTORY: AtlasCategory = Object.freeze({
 });
 export const SOCIETY_AND_HISTORY_PATH = "/atlas/society-and-history";
 
-export const ATLAS_CATEGORIES: readonly AtlasCategory[] = Object.freeze([READER_HEALTH, SOCIETY_AND_HISTORY]);
+export const ATLAS_CATEGORIES: readonly AtlasCategory[] = Object.freeze([HEALTH]);
+export const ATLAS_READER_CATEGORIES: readonly AtlasCategory[] = Object.freeze([READER_HEALTH, SOCIETY_AND_HISTORY]);
 
 export interface AtlasPlace extends AtlasSubcategory {
   categoryKey: string;
@@ -100,22 +101,24 @@ export interface AtlasPlace extends AtlasSubcategory {
 }
 
 /** A top-level category without subcategories uses its own key in both storage fields. */
-export function atlasPlaceOf(categoryKey: string, subcategoryKey: string): AtlasPlace | undefined {
-  const category = categoryOf(categoryKey);
+export function atlasPlaceOf(categoryKey: string, subcategoryKey: string, readerPages = false): AtlasPlace | undefined {
+  const category = categoryOf(categoryKey, readerPages);
   if (category === undefined) return undefined;
   const place = category.subcategories.length === 0 && category.key === subcategoryKey
-    ? category : subcategoryOf(categoryKey, subcategoryKey);
+    ? category : subcategoryOf(categoryKey, subcategoryKey, readerPages);
   if (place === undefined) return undefined;
   return { key: place.key, label: place.label, categoryKey, categoryLabel: category.label,
     path: category === SOCIETY_AND_HISTORY ? SOCIETY_AND_HISTORY_PATH : healthPath(place.key) };
 }
 
-export const ATLAS_PLACE_KEYS = ATLAS_CATEGORIES.flatMap(({ key, subcategories }) =>
+const placeKeys = (categories: readonly AtlasCategory[]) => categories.flatMap(({ key, subcategories }) =>
   subcategories.length === 0 ? [key] : subcategories.map((entry) => entry.key));
+export const ATLAS_PLACE_KEYS = placeKeys(ATLAS_CATEGORIES);
+export const ATLAS_READER_PLACE_KEYS = placeKeys(ATLAS_READER_CATEGORIES);
 
-export function atlasPlaceByKey(key: string): AtlasPlace | undefined {
-  for (const { key: categoryKey } of ATLAS_CATEGORIES) {
-    const place = atlasPlaceOf(categoryKey, key);
+export function atlasPlaceByKey(key: string, readerPages = false): AtlasPlace | undefined {
+  for (const { key: categoryKey } of readerPages ? ATLAS_READER_CATEGORIES : ATLAS_CATEGORIES) {
+    const place = atlasPlaceOf(categoryKey, key, readerPages);
     if (place !== undefined) return place;
   }
   return undefined;

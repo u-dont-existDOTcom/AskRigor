@@ -137,10 +137,14 @@ Not done: keeping a page's text; looking any other line up in a page (source lin
 Why: the owner, 4 Nov: "so we don't lose findings on technicalities".\
 Decided: 4 Nov 2026 (owner answer 242a).
 
+<a id="atlas-reader-pages"></a>
+
 **A finding's page leads with the finding said for a reader: the takeaway as the title, how much in people out of 100, how sure and why, whom it applies to, what was studied, what it shows and doesn't, and what would change it; the research record stays below. Lists show the takeaway.**\
 Why: the owner, 18 Nov 2026 (340c): "people want to see at a glance a title that tells them basically what they need to know", "HOW MUCH DOES IT HELP?"; and 1 Dec 2026, that the finding pages "aren't readable or useful" and don't follow AskRigor's own reporting protocol (HRP's CountsOutOf100WithEvidenceGrade, BottomLineEvenWhenUncertain, PlainLanguageThenTechnicalNuance). The research AI writes a finding for researchers while the papers are open; nothing turned it into words for a reader.\
 How: reader texts are reviewed in Git (`atlas/reader-texts.ts`), each written from the papers and checked sentence by sentence by a model from another company, with a blind glance test; the program checks only exact things (lengths, the page guard, contact details, numbers in the title also in the how-much line). Sites that already track a topic's research (c19early.org, IPAK-EDU's Live Culture Evidence Map; the owner, 6 Nov and 1 Dec 2026) are linked on the topics he named, as leads to studies, not as verdicts.\
 Not done: rewriting a finding's own claim (it stays as the research record); a pooled result across study designs, as c19early shows; a reader text for a finding with person marks. · Decided: 18 Nov 2026 (owner answers 340c, 350a); built 1 Dec 2026 behind `ASKRIGOR_ATLAS_READER_PAGES`, not yet released.
+
+<a id="atlas-reader-study-charts"></a>
 
 **A study chart draws a mark for every study it lists, or for none: a study whose number the page doesn't hold is never shown blank beside one that has a mark. Results on a finding's page carry a fixed word for how sure: none when high, "probably" when moderate, "possibly" when low, "unclear" when very low.**\
 Why: the owner, 1 Dec 2026 (451c), asked for evidence maps people can see at a glance, like c19early's; his vaccine rule (21 Nov 2026) is "balanced or not at all". The first mockup drew the US asthma study's results for P-1284 and nothing for the Danish study four times its size that found no link, because the page held only that study's conclusion: the eye reads a blank row as no evidence. The fixed words follow Cochrane's plain-language summaries, so a reader learns one word per grade instead of each text's own hedges.\
@@ -148,6 +152,8 @@ How: `studiesSection` in `atlas/pages.ts` draws marks only when every row has a 
 Not done: pictures of people (squares out of 400) for low-certainty links, the category tree, the research AI recording study results, and the Vaccines page's framing, all waiting for the owner's question 453; a pooled number; p-values. · Decided: 2 Dec 2026 (the reviewer's design choice, under the owner's 451c and his vaccine rule); built behind `ASKRIGOR_ATLAS_READER_PAGES`, not yet released.
 
 ## How readers find Atlas items
+
+<a id="atlas-reader-tree"></a>
 
 **Let readers browse Health by problem or by kind.** Someone looking for a vaccine should find it under Vaccines, even when the finding’s home is a health problem. An item has one home and up to two more places. Keep the home in the trail. The first place in each group lists the item with its own findings or reports. Further places in that group list it under “Also about this, filed elsewhere”. Society and history stands on its own outside Health.
 

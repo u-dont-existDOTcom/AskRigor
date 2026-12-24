@@ -1158,6 +1158,8 @@ export interface AtlasReviewDependencies {
   participation?: AtlasModerationStore;
   /** Where items sit under Health (owner answer 229a), through the review role's two placement functions. */
   placements?: AtlasPlacementStore;
+  /** Only the reader layout makes the additional place keys available. */
+  atlasReaderPages?: boolean;
   /** People's reports (owner answer 229a), through the review role's two report functions. */
   reports?: AtlasReportReviewStore;
   /** A problem's rows at a glance, through the review role's three glance functions. */
@@ -1552,7 +1554,7 @@ export class AtlasReview {
       return errorOf("review_service_unavailable", "The Atlas's categories are not configured: they need the review " +
         "database. Nothing was changed.");
     }
-    const result = await new AtlasPlacementReview({ placements, now: this.now,
+    const result = await new AtlasPlacementReview({ placements, now: this.now, readerPages: this.deps.atlasReaderPages === true,
       ...(this.deps.publications === undefined ? {} : { publications: this.deps.publications }) }).run({
       action,
       ...(request.placements === undefined ? {} : { placements: request.placements }),
