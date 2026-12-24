@@ -436,7 +436,7 @@ describe("Atlas classification instructions (owner answer 567a)", () => {
     });
     const initial = await plan();
     expect(initial.structuredContent?.atlas_classification_guidance).toBe(ATLAS_CLASSIFICATION_GUIDANCE);
-    expect(initial.content.filter(part => part.text === ATLAS_CLASSIFICATION_GUIDANCE)).toHaveLength(1);
+    expect(initial.content.filter(part => part.text === ATLAS_CLASSIFICATION_GUIDANCE)).toHaveLength(0);
     expect((await plan({ done: [1] })).structuredContent).not.toHaveProperty("atlas_classification_guidance");
     await service.setFindingsSave("auth0|person", false);
     expect((await plan()).structuredContent).not.toHaveProperty("atlas_classification_guidance");

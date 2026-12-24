@@ -2,6 +2,7 @@
 // for section "core", once, and names the further sections. Behind ASKRIGOR_HRP_CORE (off by default). Invented question
 // and answer; the protocol text is the repository's own.
 import { createHash } from "node:crypto";
+import { ATLAS_CLASSIFICATION_GUIDANCE } from "../apps/research-mcp/src/atlas/classification-guidance.js";
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -658,6 +659,42 @@ describe("the core with plan_research, when the registration has no room for it"
         .toEqual(planData(off));
       expect(texts(off)[0]).toBe(texts(result)[0]);
     }
+  });
+
+  it.each([true, false])("keeps the actual core ahead of Atlas placing instructions (ChatGPT: %s)", async chatGpt => {
+    vi.stubEnv("ASKRIGOR_ATLAS_READER_PAGES", "enabled");
+    vi.stubEnv("ASKRIGOR_FINDINGS_LIBRARY", "enabled");
+    const core = (await currentHrpCore(true))!;
+    const { menu, planned, call } = await plannedBy("on");
+    const { later, registered } = await menu(chatGpt);
+    const result = await planned(later, chatGpt);
+    expect(result.isError).not.toBe(true);
+    expect(planData(result).hrp_core_status).toBe("here");
+    expect(planData(result).hrp_core).toEqual(hrpCoreStructured(core));
+    expect(sizeOf(result, chatGpt)).toBeLessThanOrEqual(chatGpt ?
+      HRP_CORE_RESULT_LIMITS.chatGptBytes : HRP_CORE_RESULT_LIMITS.structuredCharacters);
+    if (!chatGpt) expect(Buffer.byteLength(JSON.stringify({ content: result.content,
+      structuredContent: result.structuredContent }), "utf8")).toBeLessThanOrEqual(HRP_CORE_RESULT_LIMITS.wholeBytes);
+    expect(texts(result)).not.toContain(ATLAS_CLASSIFICATION_GUIDANCE);
+    if (!chatGpt) expect(result.structuredContent).not.toHaveProperty("atlas_classification_guidance");
+    if (result.structuredContent?.atlas_classification_guidance === undefined) {
+      expect(planData(result).next_step).toContain("later_inputs.atlas_classification_after_core");
+      const receipt = data(registered).research_receipt;
+      const args = { protocol: "hrp", section: "RawCountsAndDenominators" };
+      const marked = { ...args, later_inputs: { atlas_classification_after_core: receipt } };
+      const next = await call("load_protocol", marked, { subject: "auth0|dev", chatGpt });
+      expect(next.isError).not.toBe(true);
+      expect(next.structuredContent?.atlas_classification_guidance).toBe(ATLAS_CLASSIFICATION_GUIDANCE);
+      expect(texts(next)).not.toContain(ATLAS_CLASSIFICATION_GUIDANCE);
+      const ordinary = await call("load_protocol", args, { subject: "auth0|dev", chatGpt });
+      expect(ordinary.structuredContent).not.toHaveProperty("atlas_classification_guidance");
+      const other = await call("load_protocol", marked, { subject: "auth0|person", chatGpt });
+      expect(other.structuredContent).not.toHaveProperty("atlas_classification_guidance");
+    } else {
+      expect(result.structuredContent.atlas_classification_guidance).toBe(ATLAS_CLASSIFICATION_GUIDANCE);
+    }
+    const next = await planned({ ...later, researchMenu: { ...later.researchMenu, done: [1] } }, chatGpt);
+    expect(next.structuredContent).not.toHaveProperty("atlas_classification_guidance");
   });
 
   it("comes once: not with an answer to the menu, a re-plan or a menu that names an earlier one", async () => {

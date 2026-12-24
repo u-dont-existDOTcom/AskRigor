@@ -1,3 +1,4 @@
+import { ATLAS_CLASSIFICATION_GUIDANCE } from "../apps/research-mcp/src/atlas/classification-guidance.js";
 import { createHash } from "node:crypto";
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -1298,7 +1299,8 @@ describe("finalize_research, save_research_findings and the findings library", (
   // AskRigor#475: the card was asked for only in a note a passing check puts off "for a later answer", so a safety
   // finding reached the Atlas only when the owner asked. A free contributor's first pass with no card now says the
   // card belongs to this answer, in its text and in what an app reading only the structured content sees.
-  it("asks a free contributor's first pass with no card for it in this turn, and saves the card the next call sends", async () => {
+  it.each([false, true])("asks a free contributor's first pass with no card for it in this turn, and saves the card the next call sends (Atlas pages: %s)", async atlasPages => {
+    vi.stubEnv("ASKRIGOR_ATLAS_READER_PAGES", atlasPages ? "enabled" : "disabled");
     process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
     const { calls, findingsSave } = recorder();
     const service = await accessService();
@@ -1307,7 +1309,9 @@ describe("finalize_research, save_research_findings and the findings library", (
     const first = await finalize(withoutCard, "auth0|free");
     const output = first.structuredContent as unknown as FinalizeResearchOutput & { round_token?: string };
     expect(output).toMatchObject({ status: "ready_with_limits",
-      findings_card: { status: "absent", problems: [FINDINGS_CARD_REMINDER] } });
+      findings_card: { status: "absent", problems: [FINDINGS_CARD_REMINDER,
+        ...(atlasPages ? [ATLAS_CLASSIFICATION_GUIDANCE] : [])] } });
+    expect((first.content as Array<{ text: string }>)[0]!.text).not.toContain(ATLAS_CLASSIFICATION_GUIDANCE);
     expect(output.notes?.some((note) => note.startsWith(FINDINGS_CARD_REQUEST_START))).toBe(true);
     expect(output).not.toHaveProperty("turn_already_passed");
     expect((first.content as Array<{ text: string }>)[0]!.text).toContain(`\nFindings card: ${FINDINGS_CARD_REMINDER}`);

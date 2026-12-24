@@ -50,7 +50,7 @@ import { GEMINI_RECEIPT_MAX_LENGTH, GEMINI_RUN_MAX_LENGTH, GEMINI_RUN_ROUTE, gem
   type ByteRange, type GeminiRunTool, type ProtocolEvidence, type RunBinding, type RunReceipt } from "./gemini-run-receipts.js";
 import { devFeatureEnabled, ownAiPlannerTrial, researchTrialWindows, switchHolds, type ResearchSwitchModes, type ResearchTrialSwitch, type ResearchTrialWindows }
   from "./research-trial.js";
-import { HRP_CORE_CLAIM, HRP_CORE_COMES_WITH_PLAN, HRP_CORE_HELD_ALREADY, hrpCoreDigest, hrpCoreReceiptUse, type HrpCore }
+import { HRP_CORE_CLAIM, HRP_CORE_COMES_WITH_PLAN, HRP_CORE_HELD_ALREADY, HRP_CORE_RESULT_LIMITS, hrpCoreDigest, hrpCoreReceiptUse, type HrpCore }
   from "./hrp-core.js";
 import {
   answerReviewNote, researchReviewerFromEnv, type ResearchReviewer, type ResearchReviewerCall,
@@ -224,6 +224,8 @@ import {
   INSPECT_REMINDER_WAIT_MS,
   clientResultBytes,
   forTextClients,
+  isChatGptCall,
+  resultForClient,
   protocolErrorResult,
   protocolRequestError,
   successfulToolResult
@@ -1137,6 +1139,10 @@ const DISCOVERY_OPERATION_NAMES = new Set([
   "search_youtube_comments", "survey_youtube_community", "scout_gemini_youtube_candidates",
   "search_reddit_threads", "search_research_frontiers",
 ]);
+// A deferred optional declaration may ride an ordinary reading, search or next menu, never a final check or write.
+const ATLAS_CLASSIFICATION_DELIVERY_OPERATIONS = new Set([...DISCOVERY_OPERATION_NAMES,
+  "manage_research_access", "load_protocol", "resolve_doi", "acquire_open_full_text", "continue_open_full_text",
+  "fetch_clinical_trial", "read_forum_thread", "get_youtube_video"]);
 const RESEARCH_ACCESS_CONTROL_OPERATION_NAMES = new Set([
   "manage_research_access",
   "submit_research_contribution",
@@ -3965,8 +3971,7 @@ function defineResearchOperations(
           (result.previous_check === undefined ? "" :
             `\nThe previous final check in this conversation did not pass (${result.previous_check.open.join(", ") || "steps open"}), ` +
               "so an answer given after it went out unchecked; if one did, this answer says what changed from it.") +
-          (researchPending ? "" : cardReminder !== undefined ? `\nFindings card: ${cardReminder}` +
-              (atlasReaderPagesEnabledFromEnv() ? `\n${ATLAS_CLASSIFICATION_GUIDANCE}` : "")
+          (researchPending ? "" : cardReminder !== undefined ? `\nFindings card: ${cardReminder}`
             : card.status === "absent" || card.status === "private"
             ? ""
             : `\nFindings card: ${card.status}` +
@@ -4226,6 +4231,47 @@ function withPlainFinalizeReminder(execute: ResearchOperationHandler, options: R
       !plainGuidanceForCall(options, extra)) return result;
     return { ...result, content: result.content.map((block) => block.type === "text" && block.text === FINALIZE_REMINDER
       ? { ...block, text: FINALIZE_REMINDER_PLAIN } : block) };
+  };
+}
+
+/**
+ * A stateless continuation: the caller supplies its signed registration once, on an ordinary subsequent call.
+ * Never turn missing guidance into another required call. Do not displace a reading or other primary result.
+ */
+function withDeferredAtlasClassification(name: string, execute: ResearchOperationHandler,
+  options: RegisterToolsOptions): ResearchOperationHandler {
+  if (!ATLAS_CLASSIFICATION_DELIVERY_OPERATIONS.has(name)) return execute;
+  return async (input, extra) => {
+    const later = input.later_inputs;
+    if (later === null || typeof later !== "object" || Array.isArray(later) ||
+        !Object.hasOwn(later, "atlas_classification_after_core")) return execute(input, extra);
+    const { atlas_classification_after_core: receipt, ...rest } = later as Record<string, unknown>;
+    const result = await execute({ ...input, later_inputs: rest }, extra);
+    if (result.isError === true || result.structuredContent === undefined || result.structuredContent.ok === false ||
+        result.structuredContent.atlas_classification_guidance !== undefined || extra?.surface === "action" ||
+        (name === "manage_research_access" && input.action !== "plan_research") ||
+        !atlasReaderPagesEnabledFromEnv() || !(options.findingsLibrary ?? findingsLibraryEnabledFromEnv()) ||
+        findingsSaveOff(input) || typeof receipt !== "string") return result;
+    const secret = researchReceiptSecretFromEnv();
+    if (secret === undefined) return result;
+    const verified = verifyResearchReceipt(receipt, { secret });
+    if (!verified.ok || verified.kind !== "plain_answer" || verified.claims.core !== HRP_CORE_COMES_WITH_PLAN) return result;
+    const account = await withinDeadline(researchUseAccount(extra, options.researchContributorAccessService),
+      INSPECT_REMINDER_WAIT_MS, undefined);
+    if (account?.mode !== "FREE_CONTRIBUTOR" || !account.findingsSave ||
+        verified.claims.acct !== plainAnswerAccountBinding(secret, account.accountKey)) return result;
+    const menu = rest.researchMenu;
+    const target = input.research_target ?? rest.research_target ??
+      (menu !== null && typeof menu === "object" ? (menu as Record<string, unknown>).research_target : undefined);
+    if (typeof target === "string" && verified.claims.target !== researchTargetDigest(target)) return result;
+    const candidate = { ...result, structuredContent: { ...result.structuredContent,
+      atlas_classification_guidance: ATLAS_CLASSIFICATION_GUIDANCE } };
+    const chatGpt = isChatGptCall(extra);
+    const { content, structuredContent } = resultForClient(name, candidate, chatGpt);
+    const bytes = Buffer.byteLength(JSON.stringify({ content, structuredContent }), "utf8");
+    const fits = chatGpt ? bytes <= HRP_CORE_RESULT_LIMITS.chatGptBytes :
+      JSON.stringify(structuredContent).length <= HRP_CORE_RESULT_LIMITS.structuredCharacters && bytes <= HRP_CORE_RESULT_LIMITS.wholeBytes;
+    return fits ? candidate : result;
   };
 }
 
@@ -6171,7 +6217,9 @@ function collectResearchOperations(
         ? discoveryOutputSchema.safeExtend({ gemini_receipt: z.string().optional(),
           ...(name === "load_protocol" ? { run: z.string().optional() } : {}) })
         : discoveryOutputSchema;
-      const outputSchema = openToolOutputSchema(runtimeOutputSchema, publishedOutputSchema);
+      const atlasOutputSchema = ATLAS_CLASSIFICATION_DELIVERY_OPERATIONS.has(name)
+        ? runtimeOutputSchema.safeExtend({ atlas_classification_guidance: z.string().optional() }) : runtimeOutputSchema;
+      const outputSchema = openToolOutputSchema(atlasOutputSchema, publishedOutputSchema);
       // 12 Nov 2026: plan_research's menu is read in its own names before the inputs are checked, and a menu still not
       // readable is refused with an example built from the call's own (withResearchMenuReading).
       const evolvingExecute = name === "manage_research_access"
@@ -6238,7 +6286,7 @@ function collectResearchOperations(
         inputSchema: evolving.inputSchema,
         publishedInputSchema: evolving.publishedInputSchema,
         runtimeInputSchema: evolving.runtimeSchema,
-        runtimeOutputSchema,
+        runtimeOutputSchema: atlasOutputSchema,
         outputSchema,
         annotations,
         actionEnabled:
@@ -6247,7 +6295,7 @@ function collectResearchOperations(
           !PRIVATE_MCP_OPERATION_NAMES.has(name) &&
           !RESEARCH_ACCESS_CONTROL_OPERATION_NAMES.has(name) &&
           !CONNECTOR_ONLY_OPERATION_NAMES.has(name),
-        execute: withPlainFinalizeReminder(guardedExecute, options),
+        execute: withDeferredAtlasClassification(name, withPlainFinalizeReminder(guardedExecute, options), options),
         mcpConfig
       }));
       return undefined;

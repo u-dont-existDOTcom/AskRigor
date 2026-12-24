@@ -3118,9 +3118,11 @@ async function planResearchAction(
     result.lane !== "light";
   // The result as it is, or with what becomes of HRP's core (owner answer 412a): the core itself with its receipt, or the
   // sentence to load it.
-  const resultWith = (status?: HrpCoreStatus, core?: HrpCore, slip?: string, plain = plainGuidance): CallToolResult => {
-    const classificationRequest = atlasClassification && firstMenu && account.mode === "FREE_CONTRIBUTOR" &&
-      account.findingsSave && !callSavingOff && result.lane !== "light";
+  const firstMenu = plan.menu_digest === undefined && plan.person_answered !== true && (plan.done ?? []).length === 0;
+  const classificationRequest = atlasClassification && firstMenu && account.mode === "FREE_CONTRIBUTOR" &&
+    account.findingsSave && !callSavingOff && result.lane !== "light";
+  const resultWith = (status?: HrpCoreStatus, core?: HrpCore, slip?: string, plain = plainGuidance,
+    classification: "include" | "defer" | "omit" = classificationRequest ? "include" : "omit"): CallToolResult => {
     const text = planResearchText(result, new Set(plan.done ?? []), numbered, plan.research_target, youDecide,
       problems, learnMode, chatGpt, plain);
     const said = status === "load_it" ? hrpCoreElsewhere(status, plain, hrp?.relevantInstructions) : undefined;
@@ -3135,7 +3137,6 @@ async function planResearchAction(
         ...(core === undefined ? [] : [{ type: "text" as const, text: hrpCoreText(core, chatGpt, plain) }]),
         ...(slip === undefined ? [] : [{ type: "text" as const, text: `research_receipt: ${slip} ${HRP_CORE_RECEIPT_USE}` }]),
         ...(said === undefined ? [] : [{ type: "text" as const, text: said }]),
-        ...(classificationRequest ? [{ type: "text" as const, text: ATLAS_CLASSIFICATION_GUIDANCE }] : []),
         ...(dossierRequest
           ? [{ type: "text" as const, text: `${RESEARCH_DOSSIER_REQUEST} ${researchDossierShape(publicDossiers)} ` +
             RESEARCH_DOSSIER_GUARDS }]
@@ -3146,10 +3147,11 @@ async function planResearchAction(
         ok: true,
         researchMenu: result,
         ...(structuredProblems.length === 0 ? {} : { problems: structuredProblems }),
-        next_step: `${planNextStep(result, learnMode, chatGpt, plain)}${step === undefined ? "" : ` ${step}`}`,
+        next_step: `${planNextStep(result, learnMode, chatGpt, plain)}${step === undefined ? "" : ` ${step}`}` +
+          (classification === "defer" ? " Once, on your next already-needed AskRigor search, read or menu, put this menu's plain_answer_receipt in later_inputs.atlas_classification_after_core. No extra call." : ""),
         ...(youDecide === undefined ? {} : { you_decide_later_inputs: youDecide }),
         ...(recognised === undefined ? {} : { additions_recognised: recognised }),
-        ...(classificationRequest ? { atlas_classification_guidance: ATLAS_CLASSIFICATION_GUIDANCE } : {}),
+        ...(classification === "include" ? { atlas_classification_guidance: ATLAS_CLASSIFICATION_GUIDANCE } : {}),
         ...(dossierRequest ? { research_dossier_request: { instruction: RESEARCH_DOSSIER_REQUEST,
           shape: researchDossierShape(publicDossiers), guards: RESEARCH_DOSSIER_GUARDS } } : {}),
         ...(upFront ? { what_stops: whatStops() } : {}),
@@ -3163,7 +3165,6 @@ async function planResearchAction(
   // an earlier one, no answer of the person's to one and no task done. A light look-up gets none; the receipt says whether
   // the registration handed it over, the AI said it holds it, or it comes here (AskRigor planned the research, and that
   // result had no room for it); for any other plain answer nothing is served or said of it.
-  const firstMenu = plan.menu_digest === undefined && plan.person_answered !== true && (plan.done ?? []).length === 0;
   if (hrp === undefined || read === undefined || !firstMenu) return resultWith();
   if (isLightLane(plan)) return resultWith("not_for_this");
   if (read.hrpCore === undefined) return resultWith();
@@ -3175,8 +3176,10 @@ async function planResearchAction(
   // Measured before the sentence on what a menu's reading left out or moved, which withResearchMenuReading adds when the AI
   // gave fields that are not the menu's: some hundred bytes, on a limit an app's own is above.
   const slip = hrp.receipt(core);
-  return fittingCoreResult((plain) => resultWith("here", core, slip, plain), hrp.shown, chatGpt, plainGuidance) ??
-    resultWith("load_it");
+  const fit = (classification: "include" | "defer" | "omit") =>
+    fittingCoreResult((plain) => resultWith("here", core, slip, plain, classification), hrp.shown, chatGpt, plainGuidance);
+  // HRP's core wins. The caller can carry the existing signed registration on its next ordinary research call.
+  return (classificationRequest ? fit("include") ?? fit("defer") : undefined) ?? fit("omit") ?? resultWith("load_it");
 }
 
 /** Turns the plain-answer note off or on for an account asked for a plain answer; only the choice is stored. */
