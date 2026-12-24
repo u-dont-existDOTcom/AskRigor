@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { atlasTrackersLine } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { atlasPageProblems } from "../apps/research-mcp/src/atlas/page-guard.js";
@@ -8,6 +8,7 @@ import {
   ATLAS_READER_TEXT_LIMITS,
   ATLAS_READER_TEXTS,
   atlasReaderText,
+  readerFindingDigest,
   readerTextProblems,
   type AtlasReaderText,
 } from "../apps/research-mcp/src/atlas/reader-texts.js";
@@ -79,7 +80,6 @@ describe("reader texts", () => {
     for (const [number, text] of Object.entries(ATLAS_READER_TEXTS)) {
       expect(number).toMatch(/^P-[1-9][0-9]{3,}$/u);
       expect(readerTextProblems(text), number).toEqual([]);
-      expect(atlasReaderText(number)).toBe(text);
     }
   });
 
@@ -97,6 +97,7 @@ describe("reader texts", () => {
     ["a source that is not an identifier", { numbersFrom: ["https://example.org/paper"] }],
     ["no source for its numbers", { numbersFrom: [] }],
     ["a day not written YYYY-MM-DD", { written: "1 Dec 2026" }],
+    ["an invalid finding digest", { findingDigest: "not-a-digest" }],
   ])("refuses %s", (_name, change) => {
     expect(readerTextProblems({ ...READER, ...change } as AtlasReaderText)).not.toEqual([]);
   });
@@ -107,26 +108,86 @@ describe("reader texts", () => {
   });
 
   it("gives a finding no reader text unless one is written for it", () => {
-    expect(atlasReaderText("P-1001")).toBeUndefined();
-    expect(atlasReaderText("constructor")).toBeUndefined();
-    expect(atlasReaderText("__proto__")).toBeUndefined();
+    expect(atlasReaderText(finding())).toBeUndefined();
+    expect(atlasReaderText(finding({ publicationNumber: "constructor" }))).toBeUndefined();
+    expect(atlasReaderText(finding({ publicationNumber: "__proto__" }))).toBeUndefined();
   });
 });
 
+// Public finding projection read on 24 Dec, used only to exercise the actual binding.
+const BOUND_READER = finding({"publicationNumber":"P-1251","claim":"EAET reduced pain intensity more than pain-focused CBT in two randomized trials of older veterans; fibromyalgia superiority was less consistent.","certainty":"moderate","sources":[{"identifiers":[{"scheme":"doi","value":"10.1001/jamanetworkopen.2024.15842"}],"title":null,"year":null},{"identifiers":[{"scheme":"doi","value":"10.1093/pm/pnaa145"}],"title":null,"year":null},{"identifiers":[{"scheme":"doi","value":"10.1097/j.pain.0000000000001036"}],"title":null,"year":null}]});
+const UNBOUND_READER = finding({"publicationNumber":"P-1284","claim":"In Daley's observational cohort, the aluminum–persistent asthma association attenuated but remained above one in fully vaccinated children without eczema; residual confounding prevents causal attribution.","certainty":"low","sources":[{"identifiers":[{"scheme":"doi","value":"10.1016/j.acap.2022.08.006"}],"title":null,"year":null}]});
+const escaped = (text: string) => text.replaceAll("'", "&#39;");
+const readerPage = (shown: ShownFinding) => renderAtlasFinding(withReaderTexts({
+  finding: shown, siblings: [], participation: null, readerLayout: true,
+}));
+const readerList = (shown: ShownFinding) => renderAtlasTopic(withReaderTexts({ topic: shown.topic!,
+  sections: [{ id: "effects", heading: "Effects", findings: [shown] }], connections: [], readerLayout: true,
+} as unknown as AtlasTopicModel));
+
 describe("withReaderTexts", () => {
   it("attaches a written text to each finding in a model, and nothing else changes", () => {
-    const shown = finding({ publicationNumber: "P-1284" });
+    const shown = BOUND_READER;
     const model = { finding: shown, siblings: [finding()], participation: null };
     const attached = withReaderTexts(model);
-    expect(attached.finding.reader).toBe(ATLAS_READER_TEXTS["P-1284"]);
+    expect(attached.finding.reader).toBe(ATLAS_READER_TEXTS["P-1251"]);
     expect(attached.siblings[0]!.reader).toBeUndefined();
     expect({ ...attached.finding, reader: undefined }).toEqual({ ...shown, reader: undefined });
     expect(model.finding.reader).toBeUndefined();
   });
 
   it("never attaches one to a finding that carries a person mark", () => {
-    const marked = finding({ publicationNumber: "P-1284", personClaims: {} as ShownFinding["personClaims"] });
+    const marked = { ...BOUND_READER, reader: ATLAS_READER_TEXTS["P-1251"], personClaims: {} as ShownFinding["personClaims"] };
     expect(withReaderTexts({ finding: marked }).finding.reader).toBeUndefined();
+  });
+
+  it("uses a matching digest on both the page and the list", () => {
+    const text = ATLAS_READER_TEXTS["P-1251"]!;
+    expect(readerFindingDigest(BOUND_READER)).toBe(text.findingDigest);
+    expect(readerPage(BOUND_READER)).toContain(escaped(text.title));
+    expect(readerList(BOUND_READER)).toContain(escaped(text.title));
+  });
+
+  it.each([
+    ["claim", { claim: "The corrected claim is a different finding." }],
+    ["certainty", { certainty: "low" }],
+    ["dropped source", { sources: BOUND_READER.sources.slice(1) }],
+    ["added source", { sources: [...BOUND_READER.sources, ...finding().sources] }],
+  ] as const)("falls back on the page and list after a changed %s, even on a previously attached model", (_name, change) => {
+    const text = ATLAS_READER_TEXTS["P-1251"]!;
+    const shown = { ...withReaderTexts({ finding: BOUND_READER }).finding, ...change };
+    expect(withReaderTexts({ finding: shown }).finding.reader).toBeUndefined();
+    for (const html of [readerPage(shown), readerList(shown)]) {
+      expect(html).toContain(escaped(shown.claim));
+      expect(html).not.toContain(escaped(text.title));
+      expect(html).not.toContain(escaped(text.howMuchLine!));
+    }
+  });
+
+  it("ignores source order and identifier order", () => {
+    const reordered = { ...BOUND_READER, sources: [...BOUND_READER.sources].reverse() };
+    expect(readerFindingDigest(reordered)).toBe(readerFindingDigest(BOUND_READER));
+    expect(readerPage(reordered)).toContain(escaped(ATLAS_READER_TEXTS["P-1251"]!.title));
+    expect(readerList(reordered)).toContain(escaped(ATLAS_READER_TEXTS["P-1251"]!.title));
+    const combined = { ...BOUND_READER, sources: [{ ...BOUND_READER.sources[0]!,
+      identifiers: BOUND_READER.sources.flatMap(source => source.identifiers) }] };
+    const reversed = { ...combined, sources: [{ ...combined.sources[0]!, identifiers: [...combined.sources[0]!.identifiers].reverse() }] };
+    expect(readerFindingDigest(reversed)).toBe(readerFindingDigest(combined));
+  });
+
+  it("never displays an unbound entry and reports only its P number once", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const text = ATLAS_READER_TEXTS["P-1284"]!;
+      expect(text.findingDigest).toBeUndefined();
+      for (const html of [readerPage(UNBOUND_READER), readerList(UNBOUND_READER)]) {
+        expect(html).toContain(escaped(UNBOUND_READER.claim));
+        expect(html).not.toContain(escaped(text.title));
+        expect(html).not.toContain(escaped(text.howMuchLine!));
+        expect(html).not.toContain("Atlas reader text unbound or changed");
+      }
+      expect(warn.mock.calls).toEqual([["Atlas reader text unbound or changed: P-1284"]]);
+    } finally { warn.mockRestore(); }
   });
 
   it("is off unless ASKRIGOR_ATLAS_READER_PAGES is enabled", () => {
@@ -178,6 +239,18 @@ describe("a finding's page in the reader layout", () => {
     expect(html).not.toContain("Numbers from:");
     expect(html).not.toContain("The finding as the research recorded it");
     expect(html).toContain("More about this finding");
+  });
+
+  it.each([
+    [[], "What was searched"],
+    [["bounded_absence"], "What was searched"],
+    [["zero_record_search"], "What was searched, and found nothing"],
+  ] as const)("uses the right search heading for verified bases %j", (bases, heading) => {
+    const html = page(finding({ searches: [{ database: "pubmed", query: "invented zentarine", dateRange: null }],
+      verifiedBases: [...bases] }));
+    expect(html).toContain(`<summary><h2>${heading}</h2></summary>`);
+    expect(html).toContain("invented zentarine");
+    if (heading === "What was searched") expect(html).not.toContain("What was searched, and found nothing");
   });
 
   it("says plainly when a finding with no reader text gives no counts", () => {

@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import type { ShownFinding } from "./page-data.js";
 import { contactDetailKinds } from "./contact-check.js";
 import { pageGuardProblems, withoutFormatCharacters } from "./page-guard.js";
 
@@ -23,6 +25,8 @@ import { pageGuardProblems, withoutFormatCharacters } from "./page-guard.js";
  * review, never by a word list.
  */
 export interface AtlasReaderText {
+  /** SHA-256 of the shown finding this wording was checked against. Unbound texts are never shown. */
+  findingDigest?: string;
   /** The takeaway as one true sentence in everyday words: what happens, which way, roughly how much, how sure. */
   title: string;
   /** The question the finding answers, as a person would ask it. */
@@ -231,6 +235,7 @@ function studiesProblems(text: AtlasReaderText, sentenceNumbers: ReadonlySet<str
 /** What is wrong with a reader text, by the exact rules above; empty when nothing is. */
 export function readerTextProblems(text: AtlasReaderText): string[] {
   const problems: string[] = [];
+  if (text.findingDigest !== undefined && !/^[a-f0-9]{64}$/u.test(text.findingDigest)) problems.push("findingDigest: not SHA-256");
   const limits = ATLAS_READER_TEXT_LIMITS;
   const texts: Array<[keyof AtlasReaderText, string, number]> = [
     ["title", text.title, limits.title],
@@ -333,6 +338,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     },
   },
   "P-1283": {
+    findingDigest: "9401d81c4f59885f76b957baab02dba39677c895c83068b4076d709651c7e99f",
     title: "In 89 coastal hunter-gatherer groups, inequality tracked aquatic diets, not population density",
     question: "Why did some hunter-gatherer peoples develop ranks and slavery while others stayed fairly equal?",
     howMuch: "Not about health. Inequality was scored 0 to 3 (unequal food sharing, ranks within kin groups, " +
@@ -364,6 +370,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "political-unit size: no clear link",
   },
   "P-1279": {
+    findingDigest: "89bbe06b71e6d117e4dea48fbc555ad6717b379ae1d42f7936dc5d3a241a38d7",
     title: "In 1,173 archaeological sites, house sizes were more unequal in top-ranked settlements",
     question: "Were house sizes more unequal in past settlements at the top of their local size ranking than in " +
       "small ones at the bottom?",
@@ -396,6 +403,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "inequality than bottom ones (0 to 1)",
   },
   "P-1276": {
+    findingDigest: "306a30b0244198fa68117acfa1ec2f5e697964c0302f8f652bc46a75892eaff1",
     title: "Saying visitors were donors made senior congressional meetings far more common",
     question: "Does being known as a campaign donor make a meeting with your member of Congress or their chief of " +
       "staff more likely?",
@@ -427,6 +435,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "donors, against 2.4 in 100 when not",
   },
   "P-1251": {
+    findingDigest: "00b7a7b9824584a1b65e75d5e6725810d8afbb62708bf8131807fb2bcae39f66",
     title: "Emotional awareness and expression therapy eased older veterans' pain more than CBT",
     question: "Does emotional awareness and expression therapy ease chronic pain more than CBT?",
     howMuch: "In the larger veteran trial, right after treatment 63 in 100 given emotional awareness and " +
@@ -458,6 +467,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "months; fibromyalgia: no clear edge",
   },
   "P-1248": {
+    findingDigest: "8b6c6372afdd3ffd0903b691d1cd9d5207c58b5d0844187cf4e99f0834e8b532",
     title: "MDMA results can differ with the product taken and how it's given",
     question: "Why do reports about MDMA's safety and benefits sometimes disagree?",
     howMuch: "A guide to reading MDMA evidence, backed by careful but small lab trials. Blood sodium fell too " +
@@ -486,6 +496,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "against them by Gemini 4 (Google); its corrections are in.",
   },
   "P-1247": {
+    findingDigest: "92edb83cd15c5b47875bb6a7b2a981ef1b344d0e4dd125b4edcff48831f0b402",
     title: "Unlike research MDMA, street MDMA varies widely in strength and content",
     question: "Is the MDMA sold on the street the same as the MDMA tested in studies?",
     howMuch: "Of 222 MDMA powders or crystals seized in New South Wales, Australia (2021 to 2025), purity " +
@@ -515,6 +526,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "sentence by sentence against them by Gemini 4 (Google); its corrections are in.",
   },
   "P-1246": {
+    findingDigest: "3ced243ab999fe8127bacf84735be06707561431b80b56cabdb019284741130c",
     title: "MDMA often pushed blood sodium below normal, except in one fluid-limited study",
     question: "Can the way MDMA is taken, such as how much people drink or how hot it is, change its harms?",
     howMuch: "In careful Swiss lab trials, blood sodium fell below normal (under 135 mmol/L; 133 on average in " +
@@ -540,6 +552,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "checked sentence by sentence against them by Gemini 4 (Google); its corrections are in.",
   },
   "P-1245": {
+    findingDigest: "f33dabe06c815f7fd18a430bfff21bba2dc6bc567c2c09dcbe59a826ae5d7670",
     title: "A review of MDMA, empathy and emotion recognition prints self-contradicting numbers",
     question: "Can the numbers in the 2025 review of MDMA's effects on empathy and emotion recognition be trusted?",
     howMuch: "About the paper's printed numbers, not people; the clashes can be seen in the published text. One " +
@@ -570,6 +583,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "unknown",
   },
   "P-1244": {
+    findingDigest: "e942c30f555e1aa8be460dc983aa0f1904b621102d095cdb89d02f0c89e2c0c0",
     title: "Lab tests: MDMA slightly raised concern for others but lowered fear recognition",
     question: "Does MDMA really make people better at understanding others' feelings?",
     howMuch: "In a controlled lab trial, on the higher of two MDMA doses, 21 volunteers identified fearful faces " +
@@ -600,6 +614,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "to 9): 4.70 on MDMA against 4.45",
   },
   "P-1242": {
+    findingDigest: "1ced3b8f3cbc4d8677a1ec65efe74b89e746d67f4e7ec93469b8fedc0583a3cb",
     title: "Stool-test and colonoscopy invitations had similar risk of bowel cancer death",
     question: "Does inviting people to stool tests prevent as many bowel cancer deaths as inviting them to " +
       "colonoscopy?",
@@ -630,6 +645,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "1,000 invited to one colonoscopy",
   },
   "P-1238": {
+    findingDigest: "09e72e33395010e2bb8a5e0df65650837a771c9fde3979c8e4df7d99ea2aa8fe",
     title: "Offering colonoscopy prevented about 3 bowel cancers per 1,000; cancer deaths unclear",
     question: "Does offering or having a screening colonoscopy lower the chance of getting or dying of bowel " +
       "cancer, and by how much?",
@@ -661,6 +677,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "deaths: no clear difference",
   },
   "P-1227": {
+    findingDigest: "1f43ff5147727e21e08f3cbdf75aa3779b0482a1730d157efda454c03df888c4",
     title: "Scyllo-inositol went with more serious medical problems in one Alzheimer's trial",
     question: "Did scyllo-inositol, a form of inositol tested as an Alzheimer's drug, cause serious harm?",
     howMuch: "Over up to 78 weeks (less on the two higher doses, stopped early), serious medical problems hit " +
@@ -723,6 +740,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "100 of earlier patients",
   },
   "P-1223": {
+    findingDigest: "285028cecf70232a7ba85259cd5be7ac048e6218c76346f40a860496a43e7db4",
     title: "One small study found less chemotherapy drug in the blood with resveratrol-copper",
     question: "Could taking resveratrol with copper weaken chemotherapy by lowering the amount of drug in the " +
       "blood?",
@@ -755,6 +773,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "cycle, 65% in the second",
   },
   "P-1221": {
+    findingDigest: "54af6e5d57aee300e40d74396cc3a8ffe36deb8a4d680eb9460f66c93401b9e4",
     title: "Tiny trial: IP6 with inositol beat vitamin C on wellbeing during chemotherapy",
     question: "Does IP6 (phytic acid) taken with inositol help women through breast-cancer chemotherapy?",
     howMuch: "The study gave questionnaire scores out of 100, not counts of people helped; all 7 women per " +
@@ -785,6 +804,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "women per group",
   },
   "P-1220": {
+    findingDigest: "8d476b9e0284dbedadf5131d47c34e36cd49bbaa5852ec7c3de5bf3ff11c6c25",
     title: "In one small diabetes trial, IP6 capsules lowered two blood sugar markers",
     question: "Does taking IP6 (phytate) improve blood sugar control in type 2 diabetes?",
     howMuch: "The study gave averages, not counts of people helped. In 33 adults, after 12 weeks on IP6, HbA1c " +
@@ -839,6 +859,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     howMuchLine: "13 of 17 feeding studies found less of some mineral absorbed; how much less isn't given",
   },
   "P-1218": {
+    findingDigest: "49c0095f802a56d19f8d04af8a096b64feb7c0d89d3c3ded15a27c2a27347864",
     title: "One two-week trial: IP6 kept uric acid slightly lower than dummy drinks",
     question: "Does IP6 (phytic acid) lower high uric acid, which can lead to gout?",
     howMuch: "The study gave average blood uric acid, not counts of people helped. In the 25 people its main " +
@@ -867,6 +888,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "7.72); with all 28, could be chance",
   },
   "P-1216": {
+    findingDigest: "5f17086fd35684abd3957a45b1b83d307ade25725ec85ebcfb66bd94b7aa8628",
     title: "Testosterone rose about a fifth on D-chiro-inositol in two tiny uncontrolled studies",
     question: "Does D-chiro-inositol raise testosterone in men?",
     howMuch: "Each study measured hormone levels before and after, with no comparison group. In 10 men aged 30 " +
@@ -894,6 +916,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "group",
   },
   "P-1185": {
+    findingDigest: "ad4e41a1912f7f27b2f458592dde288d50f95031c2dda04bd0c1b2313c9eaa2d",
     title: "One survey, no comparison: most patients' dental pain eased after leaf rinse",
     question: "Does a mouth rinse of boiled nguiguis leaves ease dental pain?",
     howMuch: "Pain eased in 97 in 100 patients who rinsed with boiled nguiguis leaves after having a tooth " +
@@ -924,6 +947,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "no comparison group",
   },
   "P-1183": {
+    findingDigest: "3c55a77b83e10b2df2079c0c36fbf99c3585eea1c605431c3cdf3121c0449d91",
     title: "In epileptic rats, injected THC doubled seizure activity; injected CBD cut it",
     question: "Do the THC and CBD in cannabis make absence seizures worse or better?",
     howMuch: "Rats, not people. In 11 rats, higher doses of injected THC more than doubled the time spent in " +
@@ -986,6 +1010,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "against 43 in 100 on dummy: 20 more",
   },
   "P-1177": {
+    findingDigest: "9eae330baf6fd40d507fc5a886042cd88fc0bae7b3c927268df426d0d245e6c2",
     title: "Maker-funded trial: 24% on Urox cut night trips to one or none",
     question: "Does the Urox herbal blend cut how often people get up at night to urinate?",
     howMuch: "Among people who had been getting up at least twice a night, 24 in 100 on Urox (17 of 70) were down " +
@@ -1016,6 +1041,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     howMuchLine: "24 in 100 on Urox got down to once a night or less, against under 2 in 100 on dummy capsules",
   },
   "P-1176": {
+    findingDigest: "46db8cd8449aa48aa69b04fdc362506cd9745e6a1199b45e433de215dbf395a8",
     title: "Half had fewer epileptic spikes while smelling; a third had more afterwards",
     question: "Does smelling a scent calm or trigger epileptic brain activity in temporal lobe epilepsy?",
     howMuch: "Of 55 people with temporal lobe epilepsy, 28 (about half) had clearly fewer spikes per minute during " +
@@ -1047,6 +1073,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "more than before and 9 fewer",
   },
   "P-1169": {
+    findingDigest: "d1ed92b44d731407e6efaff057b98b089fbc203778fc010658d040f5fdc2c2c3",
     title: "Small trial: diabetes drug liraglutide beat usual capsules for bile acid diarrhea",
     question: "Does liraglutide work better than the usual capsules for bile acid diarrhea?",
     howMuch: "After 6 weeks, 77 in 100 on liraglutide (20 of 26) had at least a quarter fewer bowel movements " +
@@ -1076,6 +1103,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "about 27 more in 100",
   },
   "P-1168": {
+    findingDigest: "915188f05371ac43a0da0d8b8cd676755ec751caf2b85c1e900e748fb5839caa",
     title: "Yoga done lying down modestly eased ME/CFS in one small trial",
     question: "Can yoga done lying down help people with ME/CFS, including those mostly in bed?",
     howMuch: "On a doctor-rated 0-to-9 scale of daily functioning (9 means bedbound and needing constant " +
@@ -1108,6 +1136,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "alone",
   },
   "P-1157": {
+    findingDigest: "31c12c78ea600741b91473856cf00d10f85f3e5e6eee554b34e20b21475025d1",
     title: "Facial eczema improved fast with tea compresses and cream; tea's role untested",
     question: "Do black tea compresses help eczema on the face?",
     howMuch: "There was no comparison group, so the study can't say how many improved because of the " +
@@ -1137,6 +1166,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "comparison group",
   },
   "P-1153": {
+    findingDigest: "9a91672348572e41560c9eb7de7a3436d496cacbbc8920c262632dff50ffdf08",
     title: "In one trial, berberine eased IBS diarrhea; it mostly returned after stopping",
     question: "Does berberine ease diarrhea-type irritable bowel syndrome (IBS), and does the benefit last " +
       "after stopping?",
@@ -1198,6 +1228,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "22 against 49 in 100 dropped out",
   },
   "P-1145": {
+    findingDigest: "92fe5d6dc3f7bf1a24a8aa4808ed145d0eb0be931b9b4f804f88a20871881466",
     title: "In one trial, biofeedback eased constipation much more than ankle nerve stimulation",
     question: "For women with both hard-to-empty bowels and urine leaks when they cough or strain, does " +
       "biofeedback training or electrical stimulation at the ankle help more?",
@@ -1232,6 +1263,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "with ankle stimulation alone",
   },
   "P-1093": {
+    findingDigest: "32b196b1787fca05f514998fec30aa1a44b141c442947357e0d911809a2ac750",
     title: "Far fewer healed ulcers came back on DMSO in one old trial",
     question: "Can DMSO taken by mouth keep a healed duodenal ulcer from coming back?",
     howMuch: "Over one year, the ulcer came back in 2 of 31 people taking DMSO (about 6 in 100) and in 14 of " +
@@ -1265,6 +1297,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "over one year",
   },
   "P-1081": {
+    findingDigest: "8a6783822643cdb7ade8df1a2805b5e25c5f5443914a63e8a4cb2fde0917a4cf",
     title: "One trial: diet advice cut young children's cold days by a third",
     question: "Can eating green vegetables, beef, whole milk and butter help young children who keep catching " +
       "colds?",
@@ -1388,6 +1421,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "crusting time didn't clearly differ",
   },
   "P-1032": {
+    findingDigest: "2a86a03f1976cb26a5693caa5b0647d0655ff2bfce832f528226bd5f9108ea78",
     title: "Galphimia may cause fewer, milder side effects than alprazolam, one trial suggests",
     question: "Does the herb Galphimia glauca cause fewer or milder side effects than alprazolam when taken for " +
       "anxiety?",
@@ -1421,6 +1455,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "with the herb",
   },
   "P-1031": {
+    findingDigest: "4e87a2e0232aa82edb87e20a8e3bef3e15e5fb66486cf048a25ca9421a36ab24",
     title: "Anxiety faded for many on Galphimia or alprazolam; one trial, no placebo",
     question: "Does the Mexican herb Galphimia glauca ease anxiety as well as the anti-anxiety drug alprazolam?",
     howMuch: "Among those who finished 10 weeks, 47 of 69 on Galphimia extract (68 in 100) and 38 of 66 on " +
@@ -1451,6 +1486,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "trial can't tell from chance",
   },
   "P-1014": {
+    findingDigest: "cfd6093af80cff0393654b5e9f711f7e759a188a1d56bae1426b2f7d7f2b8812",
     title: "A mineral powder cut swallowed lead's absorption by 86-90% in healthy adults",
     question: "Can a purified zeolite (clinoptilolite) powder stop the body taking in lead you swallow?",
     howMuch: "This counts lead reaching the blood, not health effects, so there are no people-out-of-100 " +
@@ -1490,8 +1526,30 @@ export function readerTextNumbers(text: AtlasReaderText): ReadonlySet<string> {
     text.wouldChange].flatMap((value) => typeof value === "string" ? numbersIn(value) : []));
 }
 
-/** A shown finding's reader text, when it has one that passes the exact checks; undefined otherwise. */
-export function atlasReaderText(publicationNumber: string): AtlasReaderText | undefined {
+type ReaderFinding = Pick<ShownFinding, "publicationNumber" | "claim" | "certainty" | "sources">;
+
+/** Bind to the public projection, not the publication number or the database's pre-projection fields.
+ * Source order (including the order of identifiers within a source) is not part of the finding's identity. */
+export function readerFindingDigest(finding: Pick<ReaderFinding, "claim" | "certainty" | "sources">): string {
+  const identifiers = finding.sources.flatMap(({ identifiers }) => identifiers.map(({ scheme, value }) =>
+    `${scheme}:${value}`)).sort();
+  return createHash("sha256").update(JSON.stringify([finding.claim, finding.certainty, identifiers]), "utf8").digest("hex");
+}
+
+// Once per publication per server process, without the finding's or reader's text.
+const reportedUnbound = new Set<string>();
+
+/** A shown finding's checked reader text, only when its binding still matches; otherwise use the finding itself. */
+export function atlasReaderText(finding: ReaderFinding): AtlasReaderText | undefined {
+  const { publicationNumber } = finding;
   const text = Object.hasOwn(ATLAS_READER_TEXTS, publicationNumber) ? ATLAS_READER_TEXTS[publicationNumber] : undefined;
-  return text === undefined || readerTextProblems(text).length > 0 ? undefined : text;
+  if (text === undefined) return undefined;
+  if (text.findingDigest === undefined || text.findingDigest !== readerFindingDigest(finding)) {
+    if (!reportedUnbound.has(publicationNumber)) {
+      reportedUnbound.add(publicationNumber);
+      console.warn(`Atlas reader text unbound or changed: ${publicationNumber}`);
+    }
+    return undefined;
+  }
+  return readerTextProblems(text).length > 0 ? undefined : text;
 }

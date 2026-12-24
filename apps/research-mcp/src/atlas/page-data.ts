@@ -257,9 +257,13 @@ export function withReaderTexts<T>(model: T): T {
     const entries = Object.entries(value).map(([key, child]): [string, unknown] => [key, walk(child)]);
     const object = Object.fromEntries(entries) as Record<string, unknown>;
     if (typeof object.publicationNumber === "string" && typeof object.claim === "string" &&
-      object.status !== null && typeof object.status === "object" && object.personClaims === undefined) {
-      const reader = atlasReaderText(object.publicationNumber);
-      if (reader !== undefined) object.reader = reader;
+      object.status !== null && typeof object.status === "object" && Array.isArray(object.sources)) {
+      // Re-walking a model must not preserve a reader text whose binding no longer matches (or a person mark).
+      delete object.reader;
+      if (object.personClaims === undefined) {
+        const reader = atlasReaderText(object as unknown as ShownFinding);
+        if (reader !== undefined) object.reader = reader;
+      }
     }
     return object;
   };
