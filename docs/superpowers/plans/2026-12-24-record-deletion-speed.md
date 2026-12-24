@@ -137,3 +137,23 @@ Record deletion/revocation ratios range from 1.75× to 2.79×, rather than the o
 All six actual orphan cleanup EXPLAIN plans use `result_hash = ANY ((InitPlan 1).col1)` in the target primary-key index condition; never-analyzed uses Bitmap Index Scan, both stale and full use Index Scan. The full-statistics EXCEPT inputs may use sequential scans (one pass each), but no plan applies the array as a per-row deletion target filter. The acceptance explicitly checks those two properties. No planner flags were changed.
 
 Local standalone scale command exited zero; workspace typecheck passed. Hosted exact-head acceptance and deterministic verification are the final gate.
+
+## Coordinator's last read-path round (comment 8029469503)
+
+The review of the previous head confirms semantic equivalence and points out the remaining statistics-sensitive reader. Do not modify the deletion or trigger again. In the same unreleased 0082, select the ordered, paginated metadata/IDs before text lookups, never access results for ID-only reads, and retain the exact existing contract. Compare old/new on reproducible random accounts and all store query shapes. Measure the real seven read paths (five requested plus the paged and whole-record timeline variants) at 5k/20k, all three statistics states; print timings against the live 1.5s reference, with a broad five-second safety timeout and a fourfold-size ratio/plan gate rather than a fixed 1.5s failure on shared CI. No new setting or planner option.
+
+### Read round 1 — regression against the accepted deletion-only 0082 head
+
+Using the same PostgreSQL 17.6 synthetic 8 KiB fixture, half the steps belong to one receipt-bearing research and half have no valid grouping hint. The first final verifies its half, and the timeline includes registration dividers. The actual store query projections and metadata/ID/text assertions run; EXPLAIN reads the installed SQL function bodies (not opaque outer Function Scans). Here are the unmodified reader timings, ms; timeout is the test's five-second safety stop (the coordinator independently measured over 60s).
+
+| Read | Never 5k | Never 20k | Nearly-empty 5k | Nearly-empty 20k | Full 5k | Full 20k |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| list | 82 | 306 | 87 | 423 | 88 | 390 |
+| steps-first-50 | 74 | 331 | 133 | 517 | 75 | 423 |
+| exportIds | 80 | 423 | 2432 | 5005 timeout | 79 | 405 |
+| ungroupedTimelineIds | 72 | 479 | 1995 | 5004 timeout | 81 | 440 |
+| stepsById | 3 | 12 | 6 | 28 | 4 | 12 |
+| ungroupedTimelinePage | 71 | 411 | 107 | 627 | 86 | 297 |
+| wholeRecordIds | 29 | 126 | 3465 | 5006 timeout | 32 | 102 |
+
+The new regression exited 1 against the unchanged reader. The three large stale ID exports timed out, and ID-only reads accessed the results table even in the faster plans. Stale first-50 plan used an account-only result index condition (50 loops × 8,375 rows = 418,750 result rows); the corresponding 5k whole-record plan processed 12.5 million rows. The regression also detects repeated non-keyed table scans, repeated membership scans, and reads of more result rows than selected text IDs. No runtime function changed in this commit.

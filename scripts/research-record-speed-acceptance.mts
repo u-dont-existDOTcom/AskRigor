@@ -19,7 +19,7 @@ const call = (i: string) => `md5('speed:' || (${i})::text)::uuid`;
 const groupId = (i: number) => digest("call:" + createHash("md5").update("speed:" + i).digest("hex").replace(/^(........)(....)(....)(....)(............)$/, "$1-$2-$3-$4-$5"));
 const tableNames = ["research_record_steps", "research_record_results", "research_full_call_log", "research_full_call_log_erasures"];
 
-async function seed(c: PoolClient, s: string, account: string, from: number, to: number, n: number) {
+async function seed(c: PoolClient, s: string, account: string, from: number, to: number, n: number, readShape = false) {
   const args = [account, from, to, n];
   await c.query(`INSERT INTO ${s}.research_record_results(account_key,result_hash,result_text)
     SELECT $1,sha256(convert_to(result,'UTF8')),result FROM (
@@ -32,14 +32,17 @@ async function seed(c: PoolClient, s: string, account: string, from: number, to:
     FROM generate_series($2::int,$3::int) i
   ), inserted AS (
     INSERT INTO ${s}.research_record_steps(id,account_key,call_id,received_at,route,app,tool,outcome,
-      arguments_text,result_hash,conversation_digest,registration,target_registration_id,receipts,verified_receipts,finalized,findings_saved)
+      arguments_text,result_hash,conversation_digest,registration,target_registration_id,receipts,verified_receipts,finalized,findings_saved,run_start)
     OVERRIDING SYSTEM VALUE
     SELECT i,$1,${call("i")}::text,date_trunc('day',now())-((i-1)/400+1)*interval '1 day'+(i%400)*interval '1 second',
       '/mcp','chatgpt','acquire_open_full_text','answered',jsonb_build_object('paper',i)::text,
-      sha256(convert_to(result,'UTF8')), ${receipt("start_id")},${receipt("start_id")},
-      CASE WHEN i%2=0 THEN start_id END, ARRAY[${receipt("i")}],
-      CASE WHEN i=end_id THEN ARRAY(SELECT ${receipt("v")} FROM generate_series(start_id,end_id) v) ELSE '{}'::text[] END,
-      i=end_id,i=end_id
+      sha256(convert_to(result,'UTF8')),
+      ${readShape ? `CASE WHEN i <= $4::int/2 THEN ${receipt("start_id")} END` : receipt("start_id")},
+      ${readShape ? `CASE WHEN i <= $4::int/2 THEN ${receipt("start_id")} ELSE ${receipt("0")} END` : receipt("start_id")},
+      CASE WHEN i%2=0 ${readShape ? "AND i <= $4::int/2" : ""} THEN start_id END, ARRAY[${receipt("i")}],
+      CASE WHEN i=end_id ${readShape ? "AND i <= $4::int/2" : ""} THEN ARRAY(SELECT ${receipt("v")} FROM generate_series(start_id,end_id) v) ELSE '{}'::text[] END,
+      i=end_id ${readShape ? "AND i <= $4::int/2" : ""},i=end_id ${readShape ? "AND i <= $4::int/2" : ""},
+      ${readShape ? "i=$4::int/2+1" : "false"}
     FROM p RETURNING id,account_key,call_id,received_at,arguments_text
   )
   INSERT INTO ${s}.research_full_call_log(account_key,call_id,received_at,duration_ms,route,app,tool,outcome,payload,daily_cap)
@@ -73,7 +76,7 @@ async function measure(c: PoolClient, label: string, sql: string, args: unknown[
 // A new schema for each state avoids ANALYZE/catalog residue from earlier fixtures.
 // The caller must pass the disposable acceptance database, never a runtime database.
 export async function withSpeedFixture(adminUrl: string, state: Statistics, n: number,
-    fn: (c: PoolClient, s: string) => Promise<void>) {
+    fn: (c: PoolClient, s: string) => Promise<void>, readShape = false) {
   assert.ok(["127.0.0.1", "localhost", "[::1]"].includes(new URL(adminUrl).hostname), "Disposable loopback PostgreSQL only");
   const s = `speed_${state.replace("-", "_")}_${n}`;
   const pool = new Pool({ connectionString: adminUrl });
@@ -90,10 +93,10 @@ export async function withSpeedFixture(adminUrl: string, state: Statistics, n: n
       (account_key,status,mode,activated_at,created_at,updated_at,keep_research_record,keep_full_call_log)
       SELECT k,'ACTIVE','PAID_PRIVATE',now(),now(),now(),true,true FROM unnest($1::text[]) k`, [[key, other]]);
     if (state === "nearly-empty") {
-      await seed(c, s, key, 1, 1, n);
+      await seed(c, s, key, 1, 1, n, readShape);
       for (const table of tableNames) await c.query(`ANALYZE ${s}.${table}`);
     }
-    await seed(c, s, key, state === "nearly-empty" ? 2 : 1, n, n);
+    await seed(c, s, key, state === "nearly-empty" ? 2 : 1, n, n, readShape);
     if (state === "full") for (const table of tableNames) await c.query(`ANALYZE ${s}.${table}`);
     const stats = (await c.query(`SELECT relname,reltuples,relpages FROM pg_class
       WHERE relnamespace=$1::regnamespace AND relname=ANY($2::text[]) ORDER BY relname`, [s, tableNames])).rows;
@@ -102,11 +105,11 @@ export async function withSpeedFixture(adminUrl: string, state: Statistics, n: n
       count(*) FILTER (WHERE finalized)::int AS finals,sum(cardinality(verified_receipts))::int AS verified,
       min(octet_length(r.result_text))::int AS min_result_bytes
       FROM ${s}.research_record_steps t JOIN ${s}.research_record_results r USING (account_key,result_hash)`)).rows[0];
-    assert.deepEqual(metadata, { steps:n, receipts:n, registrations:n, bound:n/2, finals:2, verified:n, min_result_bytes: metadata.min_result_bytes });
+    assert.deepEqual(metadata, { steps:n, receipts:n, registrations:n, bound:readShape ? n/4 : n/2, finals:readShape ? 1 : 2, verified:readShape ? n/2 : n, min_result_bytes: metadata.min_result_bytes });
     assert.ok(metadata.min_result_bytes >= 8000);
     const stepStats = stats.find(row=>row.relname==="research_record_steps");
     assert.equal(Number(stepStats.reltuples), state==="never" ? -1 : state==="nearly-empty" ? 1 : n);
-    console.log(JSON.stringify({ statistics:state, n, stats, metadata }));
+    console.log(JSON.stringify({ statistics:state, n, stats, metadata, ...(readShape ? {readShape:true} : {}) }));
     await fn(c, s);
   } finally {
     await repository.close();
@@ -144,6 +147,7 @@ export async function verifyResearchRecordSpeed(adminUrl: string, checks: string
     .map(m=>`${row.state}/${m.label}: ${m.status} ${m.ms}ms`));
   assert.deepEqual(failures, [], "Receipt-bearing research record operations must finish within five seconds");
   checks.push("research_record_receipt_grouping_list_and_deletion_within_five_seconds_in_all_three_statistics_states");
+  await verifyResearchRecordReads(adminUrl, checks);
   await compareResearchRecordFunctions(adminUrl, checks);
   await verifyResearchRecordScaling(adminUrl, checks);
 }
@@ -410,9 +414,130 @@ export async function verifyResearchRecordScaling(adminUrl: string, checks: stri
   checks.push("research_record_all_group_ungrouped_confirmed_revoke_and_diagnostic_retention_scale_at_20000_and_40000_in_three_statistics_states");
 }
 
+// Exercise the SQL used by the account-page store, including the two export
+// passes. Read the installed SQL body for EXPLAIN: a Function Scan alone hides
+// the inner plan where the statistics-dependent fan-out occurs.
+const readParameterTypes = {
+  p_key:"text",p_group:"text",p_from:"timestamptz",p_to:"timestamptz",
+  p_after:"timestamptz",p_after_id:"bigint",p_limit:"integer",p_offset:"integer",
+  p_ids:"bigint[]",p_ids_only:"boolean",
+};
+async function explainRead(c: PoolClient,s: string,name: string,args: unknown[],analyze: boolean) {
+  const {rows}=await c.query(`SELECT prosrc FROM pg_proc WHERE pronamespace=$1::regnamespace AND proname=$2`,[s,name]);
+  assert.equal(rows.length,1);
+  const types=name==="list_research_record" ? {p_key:"text"} : readParameterTypes;
+  const params=Object.entries(types);
+  const sql=rows[0].prosrc.replace(/\bp_[a-z_]+\b/g,(param:string)=>{
+    const i=params.findIndex(([p])=>p===param);
+    assert.ok(i>=0,param);
+    return `($${i+1}::${params[i]![1]})`;
+  });
+  const plan=await inTransaction(c,async()=>{
+    await c.query("SET LOCAL statement_timeout='5000ms'");
+    return (await c.query(`EXPLAIN (${analyze ? "ANALYZE, BUFFERS, " : ""}FORMAT JSON) ${sql}`,args)).rows[0]["QUERY PLAN"][0].Plan;
+  });
+  const nodes=(node:any):any[]=>[node,...(node.Plans??[]).flatMap(nodes)];
+  return nodes(plan);
+}
+
+export async function verifyResearchRecordReads(adminUrl: string, checks: string[]) {
+  const reports:{state:Statistics;n:number;measurements:Awaited<ReturnType<typeof measure>>[]}[]=[];
+  const faults:string[]=[];
+  for(const state of states){
+    for(const n of [5_000,20_000]){
+      await withSpeedFixture(adminUrl,state,n,async(c,s)=>{
+        const ordered=(await c.query(`SELECT id::text,encode(result_hash,'hex') AS hash,
+          (run_start OR (registration IS NOT NULL AND registration=ANY(receipts))) AS "registrationDivider"
+          FROM ${s}.research_record_steps WHERE account_key=$1 ORDER BY received_at,id`,[key])).rows;
+        const grouped=ordered.filter(r=>Number(r.id)<=n/2);
+        const timeline=ordered.filter(r=>Number(r.id)>n/2||r.registrationDivider);
+        const batch=timeline.slice(0,5); // RECORD_DOWNLOAD_BATCH_SIZE
+        const page=grouped.slice(0,50);
+        const args=(group:string,limit:number|null=null,ids:string[]|null=null,only=false)=>[key,group,null,null,null,null,limit,0,ids,only];
+        const checkText=(rows:any[],expected:any[])=>{
+          assert.deepEqual(rows.map(r=>r.id),expected.map(r=>r.id));
+          for(let i=0;i<rows.length;i++){
+            assert.equal(digest(rows[i].result_text),expected[i].hash);
+            assert.equal(JSON.parse(rows[i].arguments_text).paper,Number(expected[i].id));
+          }
+        };
+        const specs=[
+          {label:"list",name:"list_research_record",args:[key],projection:"",verify:(rows:any[])=>{
+            assert.deepEqual(rows[0].result.groups.map(({id,stepCount}:any)=>({id,stepCount})).sort((a:any,b:any)=>a.id.localeCompare(b.id)),
+              [{id:groupId(1),stepCount:n/2},{id:"ungrouped",stepCount:n/2}].sort((a,b)=>a.id.localeCompare(b.id)));
+          }},
+          {label:"steps-first-50",name:"read_research_record_steps",args:args(groupId(1),50),projection:"*",verify:(r:any[])=>checkText(r,page)},
+          {label:"exportIds",name:"read_research_record_steps",args:args(groupId(1),null,null,true),projection:"id",verify:(r:any[])=>assert.deepEqual(r.map(x=>x.id),grouped.map(x=>x.id))},
+          {label:"ungroupedTimelineIds",name:"read_research_record_steps",args:args("ungrouped-timeline",null,null,true),projection:'id,"registrationDivider"',verify:(r:any[])=>assert.deepEqual(r,timeline.map(({id,registrationDivider})=>({id,registrationDivider})))},
+          {label:"stepsById",name:"read_research_record_steps",args:args("all",null,batch.map(r=>r.id).reverse()),projection:"*",verify:(r:any[])=>checkText(r,batch)},
+          {label:"ungroupedTimelinePage",name:"read_research_record_steps",args:args("ungrouped-timeline",51,null,true),projection:'id,"registrationDivider"',verify:(r:any[])=>assert.deepEqual(r,timeline.slice(0,51).map(({id,registrationDivider})=>({id,registrationDivider})))},
+          {label:"wholeRecordIds",name:"read_research_record_steps",args:args("all",null,null,true),projection:'id,"registrationDivider"',verify:(r:any[])=>assert.deepEqual(r,ordered.map(({id,registrationDivider})=>({id,registrationDivider})))},
+        ];
+        const measurements=[];
+        for(const spec of specs){
+          const label=`${state}/${n}/${spec.label}`;
+          const sql=spec.name==="list_research_record"?`SELECT ${s}.${spec.name}($1) AS result`:
+            `SELECT ${spec.projection} FROM ${s}.${spec.name}(${spec.args.map((_,i)=>"$"+(i+1)).join(",")})`;
+          const m=await measure(c,spec.label,sql,spec.args,spec.verify);
+          measurements.push(m);
+          if(m.status!=="ok") faults.push(label+" timed out");
+          // A plan with actual loops proves the inner scan count, not just a
+          // planner estimate. On a failed baseline get its non-running plan.
+          let nodes:any[];
+          try {nodes=await explainRead(c,s,spec.name,spec.args,m.status==="ok");}
+          catch(error){if((error as {code?:string}).code!=="57014")throw error;faults.push(label+" EXPLAIN ANALYZE timed out");nodes=await explainRead(c,s,spec.name,spec.args,false);}
+          const only=spec.args[9]===true;
+          const relations=nodes.filter(p=>p["Relation Name"]||p["Function Name"]==="research_record_memberships");
+          const brief=relations.map(p=>({type:p["Node Type"],relation:p["Relation Name"]??p["Function Name"],loops:p["Actual Loops"]??null,
+            rows:p["Actual Rows"]??null,index:p["Index Cond"]??p["Recheck Cond"]??null,filter:p.Filter??null}));
+          console.log(JSON.stringify({readPlan:label,nodes:brief}));
+          if(only && relations.some(p=>p["Relation Name"]==="research_record_results"&&(p["Actual Loops"]??1)>0))
+            faults.push(label+" ID-only plan reads results");
+          if(!only && spec.name==="read_research_record_steps" && m.status==="ok"){
+            const selected=spec.label==="steps-first-50"?page.length:batch.length;
+            const fetched=relations.filter(p=>p["Relation Name"]==="research_record_results")
+              .reduce((sum,p)=>sum+(p["Actual Rows"]??0)*(p["Actual Loops"]??0),0);
+            if(fetched!==selected) faults.push(label+" result rows read "+fetched+" for "+selected+" chosen IDs");
+          }
+          for(const p of nodes){
+            const loops=p["Actual Loops"]??0, rows=p["Actual Rows"]??0;
+            if(loops>1 && rows*loops>8*n)faults.push(label+" repeated "+p["Node Type"]+" "+rows*loops+" rows");
+            if(p["Function Name"]==="research_record_memberships" && loops>1)faults.push(label+" repeated membership function");
+            if(loops>1 && ["research_record_steps","research_record_results"].includes(p["Relation Name"])){
+              const cond=p["Index Cond"]??p["Recheck Cond"]??"";
+              const exact=p["Relation Name"]==="research_record_steps"?/\bid\s*=/.test(cond):/\baccount_key\s*=/.test(cond)&&/\bresult_hash\s*=/.test(cond);
+              if(!exact) faults.push(label+" repeated non-keyed table scan "+p["Relation Name"]);
+            }
+          }
+        }
+        const report={state,n,measurements};
+        reports.push(report);
+        console.log(JSON.stringify({recordReads:report,liveReadLimitMs:1500}));
+      },true);
+    }
+  }
+  const ratios=[];
+  for(const state of states){
+    const small=reports.find(r=>r.state===state&&r.n===5_000)!;
+    const large=reports.find(r=>r.state===state&&r.n===20_000)!;
+    for(const m of small.measurements){
+      const bigger=large.measurements.find(x=>x.label===m.label)!;
+      const ratio=bigger.ms/Math.max(m.ms,1);
+      ratios.push({state,label:m.label,ms5k:m.ms,ms20k:bigger.ms,ratio:Number(ratio.toFixed(2))});
+      // Four times as many steps, with n log n sorts and runner jitter. The
+      // wide guard rejects quadratic growth without making 1.5s a flaky gate.
+      if(bigger.ms>7*m.ms+150)faults.push(`${state}/${m.label} grew ${ratio.toFixed(2)}x`);
+    }
+  }
+  console.log(JSON.stringify({readScalingRatios:ratios}));
+  assert.deepEqual(faults,[],"Research record read plans and scaling");
+  checks.push("research_record_list_group_page_export_ids_ungrouped_timeline_and_id_batch_scale_without_repeated_scans");
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (!process.env.DATABASE_URL) throw new Error("Disposable DATABASE_URL required");
-  if (process.argv.includes("--scale")) await verifyResearchRecordScaling(process.env.DATABASE_URL, []);
+  if (process.argv.includes("--reads")) await verifyResearchRecordReads(process.env.DATABASE_URL, []);
+  else if (process.argv.includes("--scale")) await verifyResearchRecordScaling(process.env.DATABASE_URL, []);
   else if (process.argv.includes("--compare")) await compareResearchRecordFunctions(process.env.DATABASE_URL, []);
   else if (process.argv.includes("--verify")) await verifyResearchRecordSpeed(process.env.DATABASE_URL, []);
   else await measureReceiptGrouping(process.env.DATABASE_URL);
