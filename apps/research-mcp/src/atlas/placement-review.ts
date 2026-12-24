@@ -55,7 +55,8 @@ export const atlasPlacementsSchema = z.object({
   }).strict()).max(UNPLACED_PER_PAGE),
   nextCursor: z.string().nullable(),
   declarations: z.array(z.object({ source: z.literal("AI declaration"), publication:z.string().nullable(),
-    findingNumber:z.number(), places:z.unknown(), topicTags:z.unknown(), problems:z.array(z.string()), declaredAt:z.string() }).strict()).optional(),
+    findingNumber:z.number(), places:z.unknown(), topicTags:z.unknown(), problems:z.array(z.string()),
+    cutFields:z.array(z.string()).optional().describe("Paths whose displayed text is cut, not the full original."), declaredAt:z.string() }).strict()).optional(),
 }).strict();
 export type AtlasPlacements = z.infer<typeof atlasPlacementsSchema>;
 
@@ -117,9 +118,17 @@ export class AtlasPlacementReview {
     const last = selected.at(-1);
     const nextCursor = rows.length > 50 && last ? "d" + Buffer.from(JSON.stringify(
       [since,last.declaredAt,last.cursorDigest,last.findingNumber])).toString("base64url") : null;
-    const declarations = selected.map(({cursorDigest: _digest,...row})=>({source:"AI declaration" as const,...row}));
+    const declarations = selected.map(({cursorDigest: _digest,...row}) => {
+      const cutFields = row.problems.flatMap(problem => {
+        const cut = /^(places\.(?:problem|kind|further)\.(?:reason|suggested_name)): cut to (?:150|40) characters$/u.exec(problem);
+        return cut ? [cut[1]!] : [];
+      });
+      return {source:"AI declaration" as const,...row,...(cutFields.length ? {cutFields: [...new Set(cutFields)]} : {})};
+    });
     return {ok:true,outcome:"unplaced_listed",
       text:`${declarations.length} AI declaration(s) since ${since}; reasons and suggestions are AI-written, not reviewer decisions. ` +
+        (declarations.some(row => row.cutFields?.length)
+          ? "Every field listed in cutFields is cut: it shows only the beginning, not the whole original text. " : "") +
         JSON.stringify(declarations) + (nextCursor ? " Next cursor: " + nextCursor : ""),
       placements:{changed:null,subcategories:subcategories(true),unplaced:[],nextCursor,declarations}};
   }

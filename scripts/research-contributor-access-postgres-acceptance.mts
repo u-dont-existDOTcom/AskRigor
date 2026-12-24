@@ -4950,10 +4950,10 @@ export async function verifyAtlasPages(context: {
     const manual = new PostgresAtlasPlacementStore({connectionString:reviewUrl,schema});
     try {
       const keys = ["gut-health","supplements"];
-      const declared = {problem:{type:"place",key:"gut-health",reason:"Synthetic outcome"},
+      const declared = {problem:{type:"place",key:"gut-health",reason:"x".repeat(150)},
         kind:{type:"place",key:"supplements",reason:"Synthetic kind"}};
       const write = {cardNumber:card,cardSha256:digest,findingNumber:1,places:declared,placeKeys:keys,
-        topicTags:[{name:"Synthetic tag",other_names:[]}],problems:[],declaredAt:tick()};
+        topicTags:[{name:"Synthetic tag",other_names:[]}],problems:["places.problem.reason: cut to 150 characters"],declaredAt:tick()};
       await declarationStore.save(write);
       // The confirmed sidecar predates publication, regardless of the reader switch.
       rows = await store.publish({
@@ -4997,7 +4997,8 @@ export async function verifyAtlasPages(context: {
       await declarationStore.save({cardNumber:card,cardSha256:digest,findingNumber:1,problems:["places.kind.key: wrong group"],declaredAt:tick()});
       const recent = await declarationStore.inspect("2026-11-06T00:00:00Z");
       assert(recent.some(r=>r.publication===p && isDeepStrictEqual(r.places,declared) &&
-        r.problems[0]==="places.kind.key: wrong group"),"ATLAS_DECLARATION_VALID_PRIOR_PRESERVED");
+        r.problems[0]==="places.kind.key: wrong group" &&
+        r.problems.includes("places.problem.reason: cut to 150 characters")),"ATLAS_DECLARATION_VALID_PRIOR_AND_CUT_PRESERVED");
       await manual.setPlacements([{itemNumber:p,categoryKey:null,subcategoryKey:null}],tick());
       await declarationStore.save({...write,declaredAt:tick()});
       assert((await source.read(reads=>reads.listPlacements({alsoIn:true,items:[p]})))[0]?.cleared===true,

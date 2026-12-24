@@ -37,7 +37,12 @@ BEGIN
     places = coalesce(EXCLUDED.places, old.places),
     place_keys = coalesce(EXCLUDED.place_keys, old.place_keys),
     topic_tags = coalesce(EXCLUDED.topic_tags, old.topic_tags),
-    problems = EXCLUDED.problems,
+    -- When a later declaration does not replace the valid places, their cut markers must remain with those texts.
+    problems = EXCLUDED.problems || CASE WHEN EXCLUDED.places IS NULL THEN
+      coalesce((SELECT jsonb_agg(marker) FROM jsonb_array_elements_text(old.problems) AS cut(marker)
+        WHERE marker ~ '^places[.](problem|kind|further)[.](reason|suggested_name): cut to (150|40) characters$'
+          AND NOT (EXCLUDED.problems ? marker)), '[]'::jsonb)
+      ELSE '[]'::jsonb END,
     declared_at = greatest(old.declared_at, EXCLUDED.declared_at)
   WHERE old.declared_at <= EXCLUDED.declared_at;
 END

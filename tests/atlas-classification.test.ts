@@ -1,3 +1,5 @@
+import { InMemoryAtlasPlacements } from "@askrigor/evidence-repository";
+import { AtlasPlacementReview, atlasPlacementsSchema } from "../apps/research-mcp/src/atlas/placement-review.js";
 import { describe, expect, it } from "vitest";
 import { splitAtlasClassification, declaredPlaceKeys, classificationProblems } from "../apps/research-mcp/src/atlas/classification.js";
 import { ATLAS_CLASSIFICATION_GUIDANCE } from "../apps/research-mcp/src/atlas/classification-guidance.js";
@@ -70,6 +72,24 @@ describe("optional Atlas classification, outside the strict card", () => {
     expect(tooMany.problems).toContain("topic_tags: entries after the fifth were dropped");
     expect(split({topic_tags:[]}).entries[0]?.declaration.topic_tags).toEqual([]);
     expect(split({topic_tags:[{name:"@contact",other_names:[]}]}).entries[0]?.declaration.topic_tags).toBeUndefined();
+  });
+  it("marks the cut field in the reviewers' list, without labelling complete reasons as cut", async () => {
+    const e = split({ places: { ...places, problem: { ...places.problem, reason: "x".repeat(151) } } }).entries[0]!;
+    const date = "2026-12-24T00:00:00.000Z";
+    const review = new AtlasPlacementReview({ placements: new InMemoryAtlasPlacements(), now: () => new Date(date),
+      readerPages: true, classifications: { save: async () => {}, effective: async () => [], inspect: async () => [{
+        publication: "P-1001", findingNumber: 1, places: e.declaration.places!, topicTags: [], problems: e.problems,
+        declaredAt: date, cursorDigest: "a".repeat(64)
+      }, {
+        publication: "P-1002", findingNumber: 1, places, topicTags: [], problems: [],
+        declaredAt: date, cursorDigest: "b".repeat(64)
+      }] } });
+    const listed = await review.run({ action: "list_unplaced", classificationSince: "2026-12-24" });
+    expect(listed.text).toContain("it shows only the beginning, not the whole original text");
+    const rows = atlasPlacementsSchema.parse(listed.placements).declarations!;
+    expect(rows[0]?.cutFields).toEqual(["places.problem.reason"]);
+    expect(rows[0]?.problems).toEqual(["places.problem.reason: cut to 150 characters"]);
+    expect(rows[1]).not.toHaveProperty("cutFields");
   });
   it("contains all exact live keys", () => {
     expect(ATLAS_READER_PLACE_KEYS).toHaveLength(31);
