@@ -3575,7 +3575,7 @@ function defineResearchOperations(
       const publication = savedFindingReport(options.atlasLookupSource ?? ATLAS_LOOKUP_SOURCE,
         atlasOrigin(process.env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN));
       const callSavingOff = findingsSaveOff(input);
-      let classificationFailed = false;
+      const classificationFailure: { reason?: "different_card" | "unavailable" } = {};
       // switch: developer-findings-review
       const ownerSave = atlasReviewAvailable && devResearcher && researcher?.mode === "FREE_CONTRIBUTOR" &&
         researcher.findingsSave && !callSavingOff && !isActionCall(extra) && findingsReviewAccess(extra, options).authorized;
@@ -3608,7 +3608,7 @@ function defineResearchOperations(
           // Decision 171, section 4B: the account checks for publishing the card in the Atlas at its save.
           account: findingsSaveAccount(account),
           ...(classification.entries.length ? {classification: classification.entries,
-            onClassificationFailure: () => { classificationFailed = true; }} : {}),
+            onClassificationFailure: (reason) => { classificationFailure.reason = reason ?? "unavailable"; }} : {}),
           onPublication: publication.observe,
           onOmitted: publication.omit,
         }).then(savedFindings, () => ({ status: "not_saved" as const, reason: "queue_service_unavailable" }));
@@ -3657,7 +3657,7 @@ function defineResearchOperations(
           ...(atlasReaderPagesEnabledFromEnv() ? [ATLAS_CLASSIFICATION_GUIDANCE] : [])];
       }
       const atlasDeclarationNotes = [...classificationProblems(classification.entries),
-        ...(classificationFailed ? ["Atlas declaration storage was unavailable; the card save was not blocked."] : [])];
+        ...(classificationFailure.reason === "different_card" ? ["Atlas declaration was not attached: the save joined a different stored card or finding order."] : classificationFailure.reason ? ["Atlas declaration storage was unavailable; the card save was not blocked."] : [])];
       if (atlasDeclarationNotes.length) result.notes = [...(result.notes ?? []), ...atlasDeclarationNotes];
       // The privacy notice says a card's id lets its deletion be requested, and a kept copy's does too.
       if (keptCardId !== undefined && result.finalization_receipt !== undefined) {
@@ -4114,7 +4114,7 @@ function registerFindingsSave(
         return reply({ status: "call_saving_off", retryable: false });
       }
       const entries = (input as typeof input & { atlasClassificationEntries?: ClassificationEntry[] }).atlasClassificationEntries ?? [];
-      let classificationFailed = false;
+      const classificationFailure: { reason?: "different_card" | "unavailable" } = {};
       const saved = await (options.findingsSave ?? saveResearchFindings)({
         findings_card: input.findings_card,
         finalization_receipt: input.finalization_receipt,
@@ -4126,11 +4126,11 @@ function registerFindingsSave(
         // Decision 171, section 4B: a paid private card is never published at its save; a free contributor's is.
         account: findingsSaveAccount(account),
         ...(entries.length ? {classification: entries,
-          onClassificationFailure: () => { classificationFailed = true; }} : {}),
+          onClassificationFailure: (reason) => { classificationFailure.reason = reason ?? "unavailable"; }} : {}),
       });
       const response = reply(saved);
       const problems = [...classificationProblems(entries),
-        ...(classificationFailed ? ["Atlas declaration storage was unavailable; the card save was not blocked."] : [])];
+        ...(classificationFailure.reason === "different_card" ? ["Atlas declaration was not attached: the save joined a different stored card or finding order."] : classificationFailure.reason ? ["Atlas declaration storage was unavailable; the card save was not blocked."] : [])];
       if (problems.length) response.content.push({ type: "text", text: problems.join(" ") });
       return response;
     },

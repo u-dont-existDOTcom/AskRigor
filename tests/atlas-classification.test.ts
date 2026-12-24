@@ -38,6 +38,9 @@ describe("optional Atlas classification, outside the strict card", () => {
     const e = split({topic_tags:[{name:"Café",other_names:["coffee","https://example.com"]},{name:"CAFE",other_names:["café","Kaffee"]}]}).entries[0]!;
     expect(e.declaration.topic_tags).toEqual([{name:"Café",other_names:["coffee","Kaffee"]}]);
     expect(e.problems).toEqual(["topic_tags[0].other_names[1]: link"]);
+    const tooMany = split({topic_tags:Array.from({length:6},(_,i)=>({name:`Tag ${i}`,other_names:[]}))}).entries[0]!;
+    expect(tooMany.declaration.topic_tags).toHaveLength(5);
+    expect(tooMany.problems).toContain("topic_tags: entries after the fifth were dropped");
     expect(split({topic_tags:[]}).entries[0]?.declaration.topic_tags).toEqual([]);
     expect(split({topic_tags:[{name:"@contact",other_names:[]}]}).entries[0]?.declaration.topic_tags).toBeUndefined();
   });

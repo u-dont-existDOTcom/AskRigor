@@ -69,7 +69,7 @@ export interface FindingsSaveContext {
   account?: FindingsSaveAccount;
   /** Only for this final check. Never serialized with a card or its receipt. */
   classification?: readonly ClassificationEntry[];
-  onClassificationFailure?: () => void;
+  onClassificationFailure?: (reason?: "different_card") => void;
   onOmitted?: (cardId: string, positions: readonly number[]) => void;
   onPublication?: (cardId: string, findings: readonly SavedPublication[]) => void;
 }
@@ -438,6 +438,7 @@ export class FindingsSaveService {
       const publisher = this.options.publisher;
       const queued = await this.options.queue.submit({
         record,
+        ...(context.classification?.length ? { checkClassificationIdentity: true as const } : {}),
         fingerprint: findingsCardFingerprint(input.findings_card),
         receiptSha256: createHash("sha256").update(input.finalization_receipt, "utf8").digest("hex"),
         thread: findingsThreadKey(secret, input.contributor, target),
@@ -448,7 +449,9 @@ export class FindingsSaveService {
       });
       // Keep each declaration at its original finding's kept ordinal. The strict card/digest never changes.
       // Do this after the queue confirms the card, before asynchronous publishing. A failed sidecar is advisory.
-      if (context.classification?.length) {
+      if (context.classification?.length && queued.classificationIdentityMismatch) {
+        try { context.onClassificationFailure?.("different_card"); } catch { /* advisory */ }
+      } else if (context.classification?.length) {
         try {
           if (!this.options.classifications) throw new Error("classification_store_unavailable");
           for (const entry of context.classification) {

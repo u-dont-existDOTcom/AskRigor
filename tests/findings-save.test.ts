@@ -451,6 +451,24 @@ describe("findings library save", () => {
     expect(storedRecord(github.issues[0]!.body).card.findings[0]).not.toHaveProperty("atlas_classification");
   });
 
+  it("does not attach a declaration to a different card joined by duplicate fingerprint", async () => {
+    const github = new FakeGitHub();
+    const write = vi.fn(async () => undefined);
+    const save = service(github, { classifications: { save: write } });
+    await save.save(saveInput(), CONTEXT);
+    const other = { ...CARD, public_value: { ...CARD.public_value, who_else: "Older adults with hip osteoarthritis" } };
+    const dropped = vi.fn();
+    const classification = [{ index: 0, declaration: { places: {
+      problem: { type: "place" as const, key: "gut-health", reason: "Example outcome" },
+      kind: { type: "does_not_apply" as const },
+    } }, problems: [] }];
+    await expect(save.save(saveInput({ findings_card: other, contributor: BOB,
+      finalization_receipt: finalization({ receipts: 8, findings: findingsCardDigest(findingsCardSchema.parse(other)) }),
+    }), { ...CONTEXT, classification, onClassificationFailure: dropped })).resolves.toMatchObject({ status: "existing_card" });
+    expect(write).not.toHaveBeenCalled();
+    expect(dropped).toHaveBeenCalledWith("different_card");
+  });
+
   it("saves nothing when every finding rests on YouTube comments", async () => {
     const card = { ...CARD, findings: [{ ...CARD.findings[0], sources: ["aaaaaaaaaaa"], tags: ["community_checked"] }] };
     const github = new FakeGitHub();

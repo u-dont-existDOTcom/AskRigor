@@ -83,9 +83,10 @@ function placesOf(raw: unknown, problems: string[]): DeclaredPlaces | undefined 
 }
 
 function tagsOf(raw: unknown, problems: string[]): TopicTag[] | undefined {
-  if (!Array.isArray(raw) || raw.length > 5) { problems.push("topic_tags: expected zero to five tags"); return undefined; }
+  if (!Array.isArray(raw)) { problems.push("topic_tags: expected zero to five tags"); return undefined; }
+  if (raw.length > 5) problems.push("topic_tags: entries after the fifth were dropped");
   const tags = new Map<string, TopicTag>();
-  raw.forEach((v, i) => {
+  raw.slice(0, 5).forEach((v, i) => {
     const path = `topic_tags[${i}]`;
     if (!record(v) || !exact(v, ["name", "other_names"]) || !Array.isArray(v.other_names)) {
       problems.push(path + ": expected name and other_names"); return;
