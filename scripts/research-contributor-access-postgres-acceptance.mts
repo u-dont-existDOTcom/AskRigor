@@ -215,7 +215,7 @@ async function verifyLateAtlas0052(adminUrl: string, admin: Pool, checks: string
     assert(oldHomes.length === 1, "ATLAS_0052_PREEXISTING_HOME");
     await repository.migrate();
     const upgraded = await ledger();
-    assert(isDeepStrictEqual(upgraded.filter(({ migration_id }) => !["0052_atlas_also_in","0079_atlas_classification"].includes(migration_id)), before),
+    assert(isDeepStrictEqual(upgraded.filter(({ migration_id }) => !["0052_atlas_also_in","0079_atlas_classification","0080_atlas_topic_tags"].includes(migration_id)), before),
       "ATLAS_0052_HIGHER_MIGRATION_LEDGER_CHANGED");
     const added = upgraded.filter(({ migration_id }) => migration_id === "0052_atlas_also_in");
     const migrationSql = await readFile(new URL("../packages/evidence-repository/migrations/0052_atlas_also_in.sql", import.meta.url), "utf8");
@@ -4680,9 +4680,13 @@ export async function verifyAtlasPublications(context: {
       await insert({ publication_number: "P-9996", card_sha256: eraseDigest, state: "accepted", atlas_number: "F-9998" });
       await declarations.save(erasedWrite);
       assert(await sidecarExists(), "ATLAS_DECLARATION_ERASURE_FIXTURE_MISSING");
+      assert(await declarations.correctTags("F-9998",[{name:"Synthetic erase tag",other_names:[]}],tick()),
+        "ATLAS_TAG_ERASURE_FIXTURE_MISSING");
       const erased = await store.eraseTexts("F-9998", tick());
       assert(erased.length === 1 && erased[0]!.cardSha256 === eraseDigest && erased[0]!.textsErasedAt !== null &&
         !(await sidecarExists()), "ATLAS_DECLARATION_ERASURE_TRIGGER_MISMATCH");
+      assert((await admin.query(`SELECT 1 FROM ${schema}.atlas_topic_tag_overrides WHERE publication_number='P-9996'`)).rowCount===0,
+        "ATLAS_TAG_OVERRIDE_SURVIVED_ERASURE");
       await declarations.save({ ...erasedWrite, declaredAt: tick() });
       assert(!(await sidecarExists()), "ATLAS_DECLARATION_RESURRECTED_AFTER_ERASURE");
       checks.push("atlas_declaration_cannot_be_saved_again_after_publication_text_erasure");
@@ -5007,6 +5011,12 @@ export async function verifyAtlasPages(context: {
       const effectiveTags = async (item:string) => (await admin.query(
         `SELECT topic_tags FROM ${schema}.atlas_topic_tags_visible WHERE item_number=$1`,[item])).rows[0]?.topic_tags;
       assert(isDeepStrictEqual(await effectiveTags(p),write.topicTags),"ATLAS_TAG_DECLARATION_MISSING");
+      // A raw recorded person mark must remove even a tag-only reader projection immediately.
+      await admin.query(`INSERT INTO ${schema}.atlas_person_readings(subject_kind,subject_id,sentences,updated_at)
+        VALUES('publication',$1,$2::jsonb,$3)`,[p,JSON.stringify([{label:"person"}]),tick()]);
+      assert(await effectiveTags(p)===undefined,"ATLAS_TAG_PERSON_MARK_VISIBLE");
+      await admin.query(`DELETE FROM ${schema}.atlas_person_readings WHERE subject_kind='publication' AND subject_id=$1`,[p]);
+      assert(isDeepStrictEqual(await effectiveTags(p),write.topicTags),"ATLAS_TAG_MARK_REMOVAL_NOT_FRESH");
       assert(await effectiveTags(rows[2]!.publicationNumber) === undefined,"ATLAS_TAG_HELD_VISIBLE");
       const corrected = [{name:"Reviewer name",other_names:["Reviewer alias"]}];
       assert(await declarationStore.correctTags(p,corrected,tick()),"ATLAS_TAG_CORRECTION_FAILED");
@@ -5032,6 +5042,16 @@ export async function verifyAtlasPages(context: {
     assert(rows.length === 5 && rows[2]!.state === "held", "ATLAS_PAGES_PUBLISH_MISMATCH");
     await store.decide({ cardNumber: card, findingNumber: 2, state: "accepted", atlasNumber: checked.public_number,
       decidedAt: tick() });
+    const tagReview = new PostgresAtlasClassificationStore({connectionString:reviewUrl,schema});
+    try {
+      const tags = [{name:"Synthetic corrected F",other_names:[]}];
+      assert(await tagReview.correctTags(checked.public_number,tags,tick()),"ATLAS_TAG_F_CORRECTION_FAILED");
+      const projected = await source.read(reads=>reads.listTopicTags!());
+      assert(projected.some(r=>r.itemNumber===accepted && isDeepStrictEqual(r.topicTags,tags)),"ATLAS_TAG_F_CORRECTION_NOT_VISIBLE");
+      assert(await tagReview.correctTags(accepted!,[],tick()),"ATLAS_TAG_P_CLEAR_AFTER_F_FAILED");
+      assert((await source.read(reads=>reads.listTopicTags!())).some(r=>r.itemNumber===accepted && isDeepStrictEqual(r.topicTags,[])),
+        "ATLAS_TAG_P_CLEAR_AFTER_F_NOT_VISIBLE");
+    } finally { await tagReview.close(); }
     await store.decide({ cardNumber: card, findingNumber: 4, state: "rejected", atlasNumber: null, decidedAt: tick() });
     await store.decide({ cardNumber: card, findingNumber: 5, state: "accepted", atlasNumber: withdrawn.public_number,
       decidedAt: tick() });

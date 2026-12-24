@@ -6,7 +6,7 @@ import { noteSearchAttempt } from "../research-error-log-attempts.js";
 import { getResearchFrontier, type ResearchFrontierReader } from "../research-frontier-tool.js";
 import { searchResearchFrontiers, researchFrontierSearchOutputSchema, type ResearchFrontierCatalogReader } from "../research-frontier-search-tool.js";
 import { issueResearchReceipt, researchTargetDigest, type ResearchReceiptOptions } from "../research-receipts.js";
-import { loadAtlasFindings, loadAtlasSearchIndex, loadAtlasTopic, NOT_CHECKED_LABEL, searchAtlasIndex, type ShownFinding } from "./page-data.js";
+import { loadAtlasFindings, loadAtlasSearchIndex, withFreshAtlasSearchTags, loadAtlasTopic, NOT_CHECKED_LABEL, searchAtlasIndex, type ShownFinding } from "./page-data.js";
 import { machineFinding } from "./person-claims.js";
 import { personMarkSinceFromEnv } from "./person-reading.js";
 import { atlasSearchQuery } from "./search.js";
@@ -40,6 +40,7 @@ const findingSchema = z.object({
   sources: z.array(identifiers),
   links: z.array(z.object({ atlasNumber: z.string(), relation: z.enum(["same_as", "narrows", "contradicts", "replaces"]), direction: z.enum(["incoming", "outgoing"]) }).strict()),
   page_url: z.url(),
+  also_called: z.array(z.string()).optional(),
 }).strict();
 export const atlasLookupOutputSchema = z.object({
   record_type: z.literal("atlas_lookup"),
@@ -60,6 +61,7 @@ export interface AtlasLookupDependencies {
   receipt?: ResearchReceiptOptions;
   now?: () => Date;
   origin?: string;
+  readerPages?: boolean;
 }
 export function configuredAtlasLookupSource(env: NodeJS.ProcessEnv = process.env): AtlasPageSource | undefined {
   try {
@@ -125,18 +127,24 @@ export async function lookupAtlas(raw: unknown, dependencies: AtlasLookupDepende
     const topicKey = input.topic_key === undefined ? {} : { topicKey: input.topic_key };
     // The search page's order (best matches first) or, for a topic alone, the newest first.
     let findings: ShownFinding[];
+    const alsoCalled = new Map<string,string[]>();
     if (query === undefined) {
       const page = await loadAtlasFindings(dependencies.source, { includeKept: true, ...topicKey });
       findings = page.findings.slice(0, input.limit);
       output.has_more = page.before !== null || page.findings.length > input.limit;
     } else {
-      const index = await loadAtlasSearchIndex(dependencies.source, true);
+      const ordinary = await loadAtlasSearchIndex(dependencies.source, true);
+      const index = dependencies.readerPages ? await withFreshAtlasSearchTags(dependencies.source,ordinary) : ordinary;
       noteSearchAttempt("atlas");
       const search = searchAtlasIndex(index, { search: query, ...topicKey });
-      findings = search.results.slice(0, input.limit).map(({ finding }) => finding);
+      findings = search.results.slice(0, input.limit).map(({ finding, alsoCalled: names }) => {
+        if (names?.length) alsoCalled.set(finding.publicationNumber,names);
+        return finding;
+      });
       output.has_more = search.total > findings.length;
     }
-    output.findings = findings.map((finding) => publicFinding(finding, origin));
+    output.findings = findings.map((finding) => ({...publicFinding(finding, origin),
+      ...(alsoCalled.has(finding.publicationNumber) ? {also_called:alsoCalled.get(finding.publicationNumber)!} : {})}));
     const topics = [...new Set([...(input.topic_key === undefined ? [] : [input.topic_key]),
       ...findings.flatMap(({ topic }) => topic === null ? [] : [topic.key])])];
     // Topic leads do not need to contain the query's words; they are open leads of the matched topic.

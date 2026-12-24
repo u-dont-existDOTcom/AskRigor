@@ -2414,7 +2414,14 @@ people's own reports of what they tried for a health problem and what happened, 
   paths (not the refused input), and declaration time. The existing card, receipt, publication and canonical finding
   JSON are unchanged. Reviewers may read the declaration and faults; the reader role can read only the effective
   place keys of visible, non-kept publications without a manual placement, not the raw declarations. A marker
-  records a reviewer's explicit placement or removal. Tags are not publicly displayed or searched in this draft.
+  records a reviewer's explicit placement or removal. With reader pages on, migration 0080 exposes effective tag names
+  and alternate names (not the raw declaration or its private identity) only for shown, non-kept, non-erased
+  publications without person marks. The public finding displays a tag only if another shown finding shares a folded
+  name; the list uses that exact relation. Search may show the actual matching alternate name after ordinary results.
+  The reader checks current visibility in a fresh snapshot, including the Release B sentence view. An authorized
+  reviewer can replace or explicitly clear one finding's tags independently of places and subsequent declarations;
+  its separate override is erased with the publication texts or card forget. No existing findings are tagged by
+  this migration. With reader pages off there is no tag projection, display or search.
   The sidecar is removed on card forget or publication text erasure. Valid declarations can be saved with reader
   pages off. These words are screened for recognizable contact details, links, prohibited control characters and
   page-guard patterns; this cannot establish that a name is not a person's name, that an alias means the same thing,

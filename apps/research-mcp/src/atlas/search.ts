@@ -161,3 +161,18 @@ export function matchFoldedAtlasSearch(search: PreparedAtlasSearch, folded: read
   return { rank, asTyped: folded.some(({ text }) => text.includes(search.typed)),
     foundIn: ATLAS_SEARCH_FIELDS.filter((field) => found.has(field)) };
 }
+
+
+/** Whole-word other-name matches supplement ordinary text; ordinary matches retain their exact prior semantics.
+ * Return only the actual public names that supplied otherwise missing query words. */
+export function matchAtlasOtherNames(search: PreparedAtlasSearch, texts: readonly AtlasSearchText[],
+  names: readonly {name:string;folded:string}[]): string[] | undefined {
+  const matched = new Set<string>();
+  for (const word of search.words) {
+    if (texts.some(({text})=>occurrence(text,word)>0)) continue;
+    const supplying = names.filter(({folded})=>occurrence(folded,word)===2);
+    if (!supplying.length) return undefined;
+    for (const {name} of supplying) matched.add(name);
+  }
+  return matched.size ? [...matched] : undefined;
+}

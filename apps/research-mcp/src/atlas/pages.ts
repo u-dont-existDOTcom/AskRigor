@@ -408,6 +408,16 @@ const FILTER_WORDS = { all: "All", checked: "Checked", unreviewed: NOT_CHECKED_L
 export function renderAtlasFindings(model: AtlasFindingsModel, reader?: AtlasPageReader): string {
   const filters = Object.entries(FILTER_WORDS).map(([filter, label]) => html`<li><a
 href="/atlas/findings?filter=${filter}"${filter === model.filter ? html` aria-current="page"` : ""}>${label}</a></li>`);
+  if (model.tag !== undefined) {
+    const {from,name} = model.tag;
+    const href = `/atlas/findings?from=${encodeURIComponent(from)}&tag=${encodeURIComponent(name)}`;
+    return page({path:"/atlas/findings",title:"Shared tags | AskRigor Atlas",current:"findings",reader,noindex:true,
+      description:"Other findings sharing a topic tag.",
+      body:html`<h1>${name ? `Other findings tagged ${name}` : "Other findings"}</h1>
+<p><a href="/atlas/findings">See all findings</a></p>
+${model.findings.length===0 ? html`<p>No other shown finding shares this tag.</p>` : findingList(model.findings)}
+${model.before===null ? "" : html`<p><a rel="next" href="${href}&amp;before=${model.before}">Older findings</a></p>`}`});
+  }
   return page({ path: "/atlas/findings", title: "All findings | AskRigor Atlas", current: "findings", reader,
     noindex: unreviewedOnly(model.findings),
     description: "Every finding published in the AskRigor Atlas, newest first.",
@@ -510,8 +520,8 @@ ${results === null ? "" : html`<h2>Results for “${queryText(model.text)}”</h
       : html`${count(results.total)} ${results.total === 1 ? "finding matches" : "findings match"}${results.pages === 1 ? "" : html`, page ${results.page} of ${results.pages}`}.`}</p>
 ${results.results.length === 0 ? (results.total === 0 ? "" : html`<p>There are no results on this page. <a href="${new SafeHtml(searchPageHref(model.text, 1))}">Go to the first page of results</a>.</p>`)
     : html`<ul class="finding-list">
-${results.results.map(({ finding, foundIn, relatedForm }) => findingItem(finding,
-    html`<p class="meta">${relatedForm === true ? "Related inositol family form; " : ""}Found in ${joined(foundIn.map((field) => html`${FOUND_IN_WORDS[field]}`), ", ")}.</p>`))}</ul>`}
+${results.results.map(({ finding, foundIn, relatedForm, alsoCalled }) => findingItem(finding,
+    alsoCalled?.length ? html`<p class="meta">also called: ${joined(alsoCalled.map(name=>html`${name}`), ", ")}</p>` : html`<p class="meta">${relatedForm === true ? "Related inositol family form; " : ""}Found in ${joined(foundIn.map((field) => html`${FOUND_IN_WORDS[field]}`), ", ")}.</p>`))}</ul>`}
 ${pager.length === 0 ? "" : html`<nav aria-label="Search result pages"><p>${joined(pager, " · ")}</p></nav>`}`}` });
 }
 
@@ -1996,6 +2006,7 @@ ${alsoIn.length === 0 ? "" : html`<p class="meta">Also in: ${joined(alsoIn.map((
 `}${finding.kept ? html`<p class="notice-line" role="note">${KEPT_FOR_RESEARCH_LINE}</p>
 ` : ""}${personBanner(finding)}${question}
 <h1 class="${text === undefined ? "claim" : "takeaway"}">${text?.title ?? personText(finding, "claim")}</h1>
+${model.topicTagLinks?.length ? html`<p class="meta">Tags: ${joined(model.topicTagLinks.map(name=>html`<a href="/atlas/findings?from=${finding.publicationNumber}&amp;tag=${encodeURIComponent(name)}">${name}</a>`)," · ")}</p>` : ""}
 ${labelLine(finding)}${jumpLinks(parts)}${glanceSection(finding)}${text === undefined ? "" : studiesSection(text)}${text === undefined ? "" : html`<section aria-labelledby="means">
 <h2 id="means">What it shows, and what it doesn’t</h2>
 <p>${text.means}</p>

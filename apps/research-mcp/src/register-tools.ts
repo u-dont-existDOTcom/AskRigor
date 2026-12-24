@@ -2619,6 +2619,7 @@ function defineResearchOperations(
     },
     async (input) => atlasLookupToolResult(input, {
       source: options.atlasLookupSource ?? ATLAS_LOOKUP_SOURCE,
+      readerPages: atlasReaderPagesEnabledFromEnv(),
       reader: options.atlasLookupReader ?? RESEARCH_FRONTIER_READER,
       ...(researchReceiptSecretFromEnv() === undefined ? {} : { receipt: { secret: researchReceiptSecretFromEnv()! } }),
     }),
