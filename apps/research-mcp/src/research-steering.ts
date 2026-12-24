@@ -1283,7 +1283,7 @@ export const ANSWER_REVIEW_ASKED = "At the final check, give later_inputs.asked 
 export function paidModelNotice(kind: "plan" | "review" | "additions", env: NodeJS.ProcessEnv = process.env): string {
   if (!modelListEnabled(env)) return "";
   const material = kind === "review" ? "the question, their relevant words and your draft answer" : kind === "additions"
-    ? "the question, their relevant words, quick answer, claims, framing, checked plan and any enabled learning history"
+    ? "the question, their relevant words, quick answer, claims, framing and checked plan"
     : "the question, their relevant words, quick answer, claims, framing and any enabled learning history";
   return " Tell the person before sending: AskRigor " + (kind === "review" ? "may send " : "sends ") + material + " (including health details if present) to Anthropic. " +
     "Anthropic may keep it under its own privacy terms." +

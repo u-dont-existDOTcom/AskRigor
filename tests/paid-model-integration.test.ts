@@ -164,6 +164,20 @@ it("new disclosure names possible recipients only under separate switches", () =
     for (const notice of [first, both]) expect(notice).not.toMatch(/30 days|zero retention|Opus|GPT-\d|Claude/i);
   }
 });
+it("paid notices distinguish additions from the learning-history bundle", () => {
+  const env = { ASKRIGOR_PAID_MODEL_LIST: "on", ASKRIGOR_PAID_OPENAI_FALLBACK: "on" };
+  expect(paidModelNotice("plan", env)).toContain("any enabled learning history");
+  expect(paidModelNotice("additions", env)).toContain("framing and checked plan");
+  expect(paidModelNotice("additions", env)).not.toContain("learning history");
+  expect(paidModelNotice("review", env)).not.toContain("learning history");
+});
+it("the paid planner and review privacy map names both account records", () => {
+  const map = readFileSync(new URL("../docs/privacy-data-map.md", import.meta.url), "utf8");
+  for (const action of ["planning call", "review of a draft answer"]) {
+    const row = map.split("\n").find(line => line.startsWith("| AskRigor's own " + action + " on "));
+    expect(row).toContain("If the account enables the full call log, the private research record, or both, the original input follows the retention rules of each enabled record.");
+  }
+});
 it("live-path fake provider errors, empty/cut-off and foreign-language non-refusals do not cross companies", async () => {
   const messages = [claude("max_tokens", plan), claude("end_turn", "Je ne peux pas répondre."),
     { ...claude("end_turn", plan), content: [] }];
