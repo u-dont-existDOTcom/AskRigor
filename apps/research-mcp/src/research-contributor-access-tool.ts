@@ -1654,6 +1654,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         }
         // Owner answer 301a: with the planner's texts, a dev account whose drafts AskRigor reviews is asked to give the
         // person's words again at the final check.
+        // switch: research-reviewer, paid-model-list
         const reviewerEnabled = devAccount && (planner?.enabled === true || modelListEnabled(process.env)) &&
           options.researchReviewer?.()?.enabled === true;
         const reviewed = planner?.enabled === true && reviewerEnabled;
@@ -1927,6 +1928,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       // payload as JSON; ChatGPT receives it directly. Neither path needs an additional orders block.
       const senseReference = senseGuidance === undefined ? undefined
         : "Sense-check reader guidance is in sense_check. It gives no permission to send the question, the draft or the research to another service.";
+      // switch: research-reviewer, paid-model-list
       const reviewDisclosure = parsed.action === "inspect" && access.status === "ACTIVE" && devAccount &&
         modelListEnabled(process.env) && options.researchReviewer?.()?.enabled === true
         ? paidModelNotice("review") : undefined;

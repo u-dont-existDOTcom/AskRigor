@@ -2,7 +2,10 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { modelListEnabled, parseModelList, type PaidModelList } from "./paid-model-policy.js";
 
-export type ModelListHealth = "off" | "ready" | "missing" | "invalid" | "stale" | "hold_exceeds_cap";
+type ModelListReadHealth = "off" | "ready" | "missing" | "invalid" | "stale";
+// This is an operational health-only value, not a private final-check diagnostic code.
+const HOLD_EXCEEDS_CAP = "hold_exceeds_cap" as const;
+export type ModelListHealth = ModelListReadHealth | typeof HOLD_EXCEEDS_CAP;
 export interface ModelSnapshot { list: PaidModelList; identity: string }
 export function createModelListLoader(env: NodeJS.ProcessEnv, read: (path: string) => string,
   log: (category: string) => void, now: () => number = Date.now) {
@@ -58,7 +61,7 @@ export function createModelListLoader(env: NodeJS.ProcessEnv, read: (path: strin
       }
     },
     health(): ModelListHealth {
-      return state === "ready" && [...capacity.values()].some(Boolean) ? "hold_exceeds_cap" : state;
+      return state === "ready" && [...capacity.values()].some(Boolean) ? HOLD_EXCEEDS_CAP : state;
     },
     retained(): boolean { return retained; },
   };
