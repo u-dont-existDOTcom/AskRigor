@@ -28,9 +28,10 @@ const exact = (v: Record<string, unknown>, keys: string[]) =>
   Object.keys(v).every(k => keys.includes(k)) && keys.every(k => Object.hasOwn(v, k));
 const charCount = (s: string) => [...s].length;
 
-function textProblem(value: unknown, min: number, max: number): string | undefined {
-  if (typeof value !== "string" || value.trim() !== value || charCount(value) < min || charCount(value) > max)
-    return `expected ${min}–${max} trimmed characters`;
+function textProblem(value: unknown, min: number, max?: number): string | undefined {
+  if (typeof value !== "string" || value.trim() !== value || charCount(value) < min ||
+      (max !== undefined && charCount(value) > max))
+    return max === undefined ? `expected at least ${min} trimmed characters` : `expected ${min}–${max} trimmed characters`;
   if (/(?![\u200c\u200d])[\p{Cc}\p{Cf}]/u.test(value)) return "control or format character";
   if (pageGuardProblems(value).length) return "page guard";
   if (contactDetailKinds(value).length) return "contact details";
@@ -42,6 +43,16 @@ function placesOf(raw: unknown, problems: string[]): DeclaredPlaces | undefined 
   const fail = (path: string, why: string) => { problems.push(`places.${path}: ${why}`); return undefined; };
   if (!record(raw) || !Object.keys(raw).every(k => ["problem", "kind", "further"].includes(k)))
     return fail("group", "expected problem, kind and optional further");
+  const cuts: string[] = [];
+  const placeText = (value: unknown, path: string, limit: number): string | undefined => {
+    // Screen the whole original string, including the suffix we will not keep.
+    const why = textProblem(value, 1);
+    if (why) return fail(path, why);
+    const points = [...(value as string)];
+    if (points.length <= limit) return value as string;
+    cuts.push(`places.${path}: cut to ${limit} characters`);
+    return points.slice(0, limit).join("");
+  };
   const place = (value: unknown, path: string, group?: "problem" | "kind"): { key: string; reason: string } | undefined => {
     if (!record(value) || typeof value.key !== "string") return fail(path, "expected place key");
     const p = atlasPlaceByKey(value.key, true);
@@ -49,17 +60,15 @@ function placesOf(raw: unknown, problems: string[]): DeclaredPlaces | undefined 
     if (!p || (group === "problem" && actualGroup !== "problem" && p.key !== "society-and-history") ||
         (group === "kind" && actualGroup !== "kind") || (!group && actualGroup === undefined))
       return fail(path + ".key", "unknown or wrong group");
-    const why = textProblem(value.reason, 1, 150);
-    if (why) return fail(path + ".reason", why);
-    return { key: value.key, reason: value.reason as string };
+    const reason = placeText(value.reason, path + ".reason", 150);
+    return reason === undefined ? undefined : { key: value.key, reason };
   };
   const choice = (v: unknown, path: "problem" | "kind"): PlaceChoice | undefined => {
     if (!record(v)) return fail(path, "expected one choice");
     if (v.type === "does_not_apply" && exact(v, ["type"])) return { type: v.type };
     if (v.type === "no_fitting_place" && exact(v, ["type", "suggested_name"])) {
-      const why = textProblem(v.suggested_name, 1, 40);
-      if (why) return fail(path + ".suggested_name", why);
-      return { type: v.type, suggested_name: v.suggested_name as string };
+      const suggested_name = placeText(v.suggested_name, path + ".suggested_name", 40);
+      return suggested_name === undefined ? undefined : { type: v.type, suggested_name };
     }
     if (v.type === "place" && exact(v, ["type", "key", "reason"])) {
       const p = place(v, path, path);
@@ -79,6 +88,7 @@ function placesOf(raw: unknown, problems: string[]): DeclaredPlaces | undefined 
   if (further && problem.type !== "place" && kind.type !== "place") return fail("further", "requires a problem or kind place");
   const keys = [problem.type === "place" ? problem.key : undefined, kind.type === "place" ? kind.key : undefined, further?.key].filter(Boolean);
   if (new Set(keys).size !== keys.length) return fail("further", "duplicate place");
+  problems.push(...cuts);
   return { problem, kind, ...(further ? { further } : {}) };
 }
 
@@ -158,4 +168,4 @@ export function splitAtlasClassificationCall(raw: Record<string, unknown>): { in
 }
 
 export const classificationProblems = (entries: readonly ClassificationEntry[]): string[] =>
-  entries.flatMap(e => e.problems.map(p => `Finding ${e.index + 1}, AI Atlas classification dropped: ${p}.`));
+  entries.flatMap(e => e.problems.map(p => `Finding ${e.index + 1}, AI Atlas classification ${p.includes(": cut to ") ? "shortened" : "dropped"}: ${p}.`));

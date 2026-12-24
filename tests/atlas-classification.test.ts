@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { splitAtlasClassification, declaredPlaceKeys } from "../apps/research-mcp/src/atlas/classification.js";
+import { splitAtlasClassification, declaredPlaceKeys, classificationProblems } from "../apps/research-mcp/src/atlas/classification.js";
 import { ATLAS_CLASSIFICATION_GUIDANCE } from "../apps/research-mcp/src/atlas/classification-guidance.js";
 import { ATLAS_READER_PLACE_KEYS } from "../apps/research-mcp/src/atlas/health-tree.js";
 
@@ -28,6 +28,33 @@ describe("optional Atlas classification, outside the strict card", () => {
     expect(e.declaration.topic_tags).toEqual([{name:"MDMA",other_names:["ecstasy"]}]);
     expect(e.problems.some(p=>p.startsWith(path))).toBe(true);
   });
+  it("keeps places and cuts only reasons and suggestions at whole code points", () => {
+    const reason = "Measured the outcome " + "x".repeat(128) + "𐐀" + " continued";
+    const suggested = "A".repeat(39) + "𐐀" + " more";
+    const { entries } = split({ places: { problem: { ...places.problem, reason },
+      kind: { type: "no_fitting_place", suggested_name: suggested },
+      further: { key: "medicines", reason } }, topic_tags: [{name: suggested, other_names: []}] });
+    const e = entries[0]!;
+    expect(e.declaration.places).toEqual({
+      problem: { ...places.problem, reason: [...reason].slice(0, 150).join("") },
+      kind: { type: "no_fitting_place", suggested_name: [...suggested].slice(0, 40).join("") },
+      further: { key: "medicines", reason: [...reason].slice(0, 150).join("") }
+    });
+    expect(e.declaration.topic_tags).toBeUndefined();
+    expect(e.problems).toEqual(["places.problem.reason: cut to 150 characters",
+      "places.kind.suggested_name: cut to 40 characters", "places.further.reason: cut to 150 characters",
+      "topic_tags[0].name: expected 2–40 trimmed characters"]);
+    expect(classificationProblems(entries)[0]).toContain("shortened: places.problem.reason: cut");
+  });
+  it.each([" https://example.com", " reader@example.com", "\u0000end", " ARF-1234"])(
+    "checks even the discarded suffix before keeping a place (%j)", suffix => {
+      for (const p of [{ ...places, problem: { ...places.problem, reason: "x".repeat(150) + suffix } },
+        { ...places, kind: { type: "no_fitting_place", suggested_name: "x".repeat(40) + suffix } }]) {
+        const e = split({ places: p }).entries[0]!;
+        expect(e.declaration.places).toBeUndefined();
+        expect(e.problems.some(problem => problem.includes("cut to"))).toBe(false);
+      }
+    });
   it("accepts no place, outside health and kind only", () => {
     for(const p of [{problem:none,kind:none},{problem:choice("society-and-history"),kind:none},
       {problem:{type:"no_fitting_place",suggested_name:"A new problem"},kind:choice("medicines")}]) {
