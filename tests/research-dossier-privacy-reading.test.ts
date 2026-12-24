@@ -448,11 +448,41 @@ describe("finalize_research with the reading on", () => {
 });
 
 import { readerRequest, createReaderLimits, dispatchReader, startReaderSweep, type ReaderCommand } from "../apps/research-mcp/src/server.js";
-import { READER_RUBRIC, researchDossierLine, dossierScreenTexts, researchDossierDigest } from "../apps/research-mcp/src/findings/dossier.js";
+import { READER_RUBRIC, researchDossierLine, dossierScreenTexts, researchDossierDigest, passesOwnReaderScreen }
+  from "../apps/research-mcp/src/findings/dossier.js";
 import { renderDossierPage } from "../apps/research-mcp/src/atlas/dossier-pages.js";
 import { ownerDossierAction, publicDossierOf } from "../apps/research-mcp/src/findings/dossier-publication.js";
 import { announcingDossierReview } from "../apps/research-mcp/src/atlas/change-signal.js";
 import { AtlasDossierReview, readPendingDossierPrivacy } from "../apps/research-mcp/src/atlas/dossier-review.js";
+
+describe("the own reader's second privacy screen for search operands", () => {
+  const cases = [
+    ["PubMed PMID, stamped", "pubmed", "12121212[pmid]", ["12121212"], true],
+    ["PubMed PMID, unstamped", "pubmed", "12121212[pmid]", ["34343434"], false],
+    ["PubMed UID, stamped", "pubmed", "42[uid]", ["42"], true],
+    ["PubMed UID, unstamped", "pubmed", "42[uid]", [], false],
+    ["Europe PMC bare, stamped", "europepmc", "EXT_ID:12121212", ["12121212"], true],
+    ["Europe PMC bare, unstamped", "europepmc", "EXT_ID:12121212", [], false],
+    ["Europe PMC quoted, stamped", "europepmc", 'EXT_ID:"12121212"', ["12121212"], true],
+    ["Europe PMC quoted, unstamped", "europepmc", 'EXT_ID:"12121212"', [], false],
+    ["Europe PMC group, both stamped", "europepmc", "EXT_ID:(12121212 OR 42)", ["12121212", "42"], true],
+    ["Europe PMC group, one unstamped", "europepmc", "EXT_ID:(12121212 OR 42)", ["12121212"], false],
+    ["another database, stamped", "openalex", "12121212[pmid]", ["12121212"], false],
+    ["another database, unstamped", "openalex", "12121212[pmid]", [], false],
+  ] as const;
+
+  it.each(cases)("%s", (_name, database, query, verified_search_pmids, passes) => {
+    const stamp = { privacy_reader: "own_reader", privacy_reading: "pass", verified_search_pmids };
+    const dossier = publicDossierOf({
+      question: "Does an invented device improve sleep?",
+      topic: { key: "invented-device", name: "Invented device" },
+      searches: [{ id: "q1", database, query, records_found: 0 }],
+      stamp,
+    });
+    expect(passesOwnReaderScreen(dossier, stamp)).toBe(passes);
+    expect(dossier.searches[0]!.query).toBe(query);
+  });
+});
 
 describe("private dossiers with a named reader", () => {
   afterEach(() => vi.unstubAllEnvs());
