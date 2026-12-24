@@ -510,6 +510,33 @@ describe("private dossiers with a named reader", () => {
     }
   });
 
+  it("limits a caller through askrigor.com by the address its proxy sends, whatever the caller claims", async () => {
+    trial();
+    const secret = Buffer.alloc(32, 7).toString("base64url");
+    vi.stubEnv("ASKRIGOR_ATLAS_PROXY_SECRET", secret);
+    vi.stubEnv("ASKRIGOR_ATLAS_PUBLIC_ORIGIN", undefined);
+    const through = (address: string) =>
+      ({ host: "askrigor.com", "x-askrigor-client-ip": address, "x-askrigor-proxy-secret": secret });
+    for (const [route, capacity, body] of [["pair", 8, '{"action":"start"}'], ["check", 12, '{"action":"peek"}']] as const) {
+      const path = "/atlas/reader/" + route;
+      const limits = createReaderLimits();
+      // A new claimed address on every call gains nothing.
+      for (let n = 0; n < capacity; n++) {
+        expect((await dispatch(path, limits, `198.51.100.${n}`, through("192.0.2.1"), body)).calls).toBe(1);
+      }
+      expect(await dispatch(path, limits, "198.51.100.99", through("192.0.2.1"), body))
+        .toEqual({ status: 429, read: false, calls: 0 });
+      // Another person behind the same proxy is not held back by the first.
+      expect((await dispatch(path, limits, "198.51.100.99", through("192.0.2.2"), body)).calls).toBe(1);
+      // Without the proxy's secret, the forwarded address is not believed.
+      const forged = { ...through("192.0.2.3"), "x-askrigor-proxy-secret": Buffer.alloc(32, 8).toString("base64url") };
+      for (let n = 0; n < capacity; n++) {
+        expect((await dispatch(path, limits, "203.0.113.5", { ...forged, "x-askrigor-client-ip": `192.0.2.${10 + n}` }, body)).calls).toBe(1);
+      }
+      expect((await dispatch(path, limits, "203.0.113.5", { ...forged, "x-askrigor-client-ip": "192.0.2.90" }, body)).status).toBe(429);
+    }
+  });
+
   it("uses the same notice and saving rule at the trigger as at verdict", async () => {
     const migration = await readFile(new URL("../packages/evidence-repository/migrations/0078_dossier_reader.sql",
       import.meta.url), "utf8");

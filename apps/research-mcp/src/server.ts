@@ -156,7 +156,7 @@ import { sha256, stableJson } from "@askrigor/evidence-repository";
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { startDossierPrivacySweep } from "./atlas/dossier-review.js";
-import { createAtlasPagesHandlerFromEnv, type AtlasPagesHandler } from "./atlas/pages-http.js";
+import { atlasReaderAddressFromEnv, createAtlasPagesHandlerFromEnv, type AtlasPagesHandler } from "./atlas/pages-http.js";
 import { atlasNewsFromEnv, type AtlasNewsOptions } from "./news/runtime.js";
 import { createAccountTermsRoutes, type AccountTermsRoutes } from "./account-terms/routes.js";
 import { accountTermsSettingsFromEnv } from "./account-terms/tokens.js";
@@ -1587,7 +1587,9 @@ export async function dispatchReader(request: IncomingMessage, response: ServerR
   response.setHeader("cache-control", "no-store");
   if (!command || !readerEnabled()) { response.writeHead(404).end(); return true; }
   const limit = path === pair ? limits.pair : limits.check;
-  if (!limit.consume(addressLimitKey(resolveClientIp(request, trustedHeader)))) {
+  // Through askrigor.com the caller's address is the one its proxy sends with its secret, as for the pages beside these
+  // routes; a header the caller writes is never the address there.
+  if (!limit.consume(addressLimitKey(atlasReaderAddressFromEnv(request, resolveClientIp(request, trustedHeader))))) {
     response.writeHead(429, { "retry-after": "60", connection: "close" }).end();
     return true;
   }

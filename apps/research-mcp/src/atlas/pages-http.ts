@@ -762,6 +762,17 @@ export function atlasReaderAddress(request: IncomingMessage, publicHost: string 
   return connectionAddress;
 }
 
+/** The proxy's secret, as the other secrets: 32 random bytes in canonical base64url, else none. */
+const proxySecretFrom = (env: NodeJS.ProcessEnv): string | null =>
+  secretFromBase64Url(env.ASKRIGOR_ATLAS_PROXY_SECRET) === undefined ? null : env.ASKRIGOR_ATLAS_PROXY_SECRET!.trim();
+
+/** atlasReaderAddress by the pages' own settings, for a route under /atlas that the pages' handler doesn't serve. */
+export function atlasReaderAddressFromEnv(request: IncomingMessage, connectionAddress: string,
+  env: NodeJS.ProcessEnv = process.env): string {
+  return atlasReaderAddress(request, hostOf(publicOriginFrom(env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN) ?? null), connectionAddress,
+    proxySecretFrom(env));
+}
+
 /** Whether a header holds exactly the secret, compared in constant time. */
 function sameSecret(header: string | string[] | undefined, secret: string): boolean {
   if (typeof header !== "string") return false;
@@ -2203,14 +2214,11 @@ export function createAtlasPagesHandlerFromEnv(env: NodeJS.ProcessEnv = process.
   const personClaims: { store?: AtlasPersonClaimStore } | undefined = personSince === undefined || source === undefined
     ? undefined : started.store === undefined ? {} : { store: started.store };
   const participation = atlasParticipationFromEnv(env, shared);
-  // The proxy's secret, as the other secrets: 32 random bytes in canonical base64url, else none.
-  const proxySecret = secretFromBase64Url(env.ASKRIGOR_ATLAS_PROXY_SECRET) === undefined ? null
-    : env.ASKRIGOR_ATLAS_PROXY_SECRET!.trim();
   return createAtlasPagesHandler({
     enabled: true,
     researchRequests: env.ASKRIGOR_ATLAS_RESEARCH_REQUESTS === "enabled",
     publicOrigin: publicOriginFrom(env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN) ?? null,
-    proxySecret,
+    proxySecret: proxySecretFrom(env),
     source,
     ...(participation === undefined ? {} : { participation }),
     userCounts: publicUserCountsFromEnv(env, shared.userCounts),
