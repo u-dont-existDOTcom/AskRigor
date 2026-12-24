@@ -69,6 +69,7 @@ import {
   type AtlasFindingIntent,
   type AtlasFindingPromotionRun,
   type AtlasIntentView,
+  type AtlasPageReads,
   type AtlasNewsDayCommit,
   type AtlasPublicationDraft,
   type AtlasPublishedFinding,
@@ -6780,6 +6781,22 @@ export async function verifyAtlasStorage(context: {
         "ATLAS_GLANCE_ROWS_MISMATCH");
     });
     checks.push("atlas_glance_rows_proposed_shown_on_the_owners_yes_and_withdrawn");
+    // These fixtures normally live in rollback-only role checks. Commit at the page-read checkpoints so
+    // the real reader connection sees them, then continue through the roles and remove the fixtures below.
+    const readCommittedPages = async <T>(
+      client: import("pg").PoolClient, work: (reads: AtlasPageReads) => Promise<T>,
+    ): Promise<T> => {
+      await client.query("COMMIT");
+      const pages = new PostgresAtlasPageSource({ connectionString: readerUrl, schema });
+      try {
+        return await pages.read(work);
+      } finally {
+        await pages.close();
+        await client.query("BEGIN");
+        await client.query("SET LOCAL ROLE askrigor_reader");
+        await client.query(`SET LOCAL search_path TO ${schema}, public`);
+      }
+    };
     // Migration 0081: keep the review's new keys separate from the legacy reader's data.
     // The SELECTs marked old reader below are from main b3b91cade39b014fc84df1253ffa35458f2a1aba.
     // The report text and glance row parsers are unchanged from that commit.
@@ -6872,6 +6889,17 @@ export async function verifyAtlasStorage(context: {
       await client.query(readerPlacesSql.replaceAll("__SCHEMA__", schema));
       await client.query("SET LOCAL ROLE askrigor_reader");
       assert(isDeepStrictEqual(await projected(), beforeReplay), "ATLAS_REPORT_READER_REPLAY_CHANGED_ROWS");
+      const reportItems = [both, kindOnly, move, clear];
+      const readPlacements = () => readCommittedPages(client, async (reads) =>
+        (await reads.listPlacements({ alsoIn: true })).filter(({ itemNumber }) => reportItems.includes(itemNumber)));
+      const newPlace = (itemNumber: string, subcategoryKey: string, alsoIn: { categoryKey: string; subcategoryKey: string }[] = []) =>
+        ({ itemNumber, categoryKey: "health", subcategoryKey, alsoIn, automatic: true });
+      assert(isDeepStrictEqual(await readPlacements(), [
+        newPlace(both, "cancer", [{ categoryKey: "health", subcategoryKey: "medicines" }]),
+        newPlace(kindOnly, "vaccines"),
+        newPlace(move, "lungs-breathing-and-allergies"),
+        newPlace(clear, "cancer"),
+      ]), "ATLAS_REPORT_PAGE_READER_PLACES_MISMATCH");
       await client.query("SET LOCAL ROLE askrigor_research_review");
       await client.query("SELECT set_atlas_placements($1::jsonb, now())",
         [JSON.stringify([{ item: move, category: "health", subcategory: "sleep" }])]);
@@ -6883,6 +6911,11 @@ export async function verifyAtlasStorage(context: {
       const moved = await oldPlacement();
       assert(moved.find(({ item_number }) => item_number === move)?.subcategory_key === "sleep" &&
         !moved.some(({ item_number }) => item_number === clear), "ATLAS_REPORT_MANUAL_MOVE_OR_CLEAR_MISSING");
+      assert(isDeepStrictEqual(await readPlacements(), [
+        newPlace(both, "cancer", [{ categoryKey: "health", subcategoryKey: "medicines" }]),
+        newPlace(kindOnly, "vaccines"),
+        { itemNumber: move, categoryKey: "health", subcategoryKey: "sleep", alsoIn: [] },
+      ]), "ATLAS_REPORT_PAGE_READER_MANUAL_MOVE_OR_CLEAR_MISMATCH");
       await client.query("SET LOCAL ROLE askrigor_research_access");
       assert((await client.query<{ removed: boolean }>("SELECT take_down_atlas_report($1, $2) AS removed",
         [author, both])).rows[0]?.removed === true, "ATLAS_REPORT_READER_TAKEDOWN_FAILED");
@@ -6891,8 +6924,10 @@ export async function verifyAtlasStorage(context: {
       await client.query("RESET ROLE");
       assert((await client.query("SELECT 1 FROM atlas_report_reader_places")).rows.length === 0,
         "ATLAS_REPORT_READER_PLACES_NOT_ERASED");
+      await client.query("COMMIT");
     });
     checks.push("atlas_report_reader_places_atomic_groups_legacy_reads_roles_and_manual_removal_or_forget");
+    checks.push("atlas_report_page_reader_uses_each_new_home_once_and_honours_manual_move_or_clear");
 
     await asRole("askrigor_research_review", async (client) => {
       const row = JSON.stringify({ category: "health", subcategory: "gut-health", rowClass: "lead",
@@ -6932,14 +6967,34 @@ export async function verifyAtlasStorage(context: {
       await client.query("SET LOCAL ROLE askrigor_reader");
       assert((await visible()).rows[0]?.problem_key === "cancer", "ATLAS_GLANCE_READER_REPLAY_CHANGED_ROW");
       await client.query("SET LOCAL ROLE askrigor_research_review");
+      // A legacy proposal without a new key must keep its old place in both reader layouts.
+      const legacyId = (await client.query<{ row_public_id: string }>(
+        "SELECT row_public_id FROM propose_atlas_glance_row($1::jsonb,$2::timestamptz)", [row, now])).rows[0]!.row_public_id;
+      await client.query("SELECT * FROM set_atlas_glance_row_state($1,'shown',$2::timestamptz)", [legacyId, now]);
+      const glancePlaces = await readCommittedPages(client, async (reads) => {
+        const placesOf = (rows: Awaited<ReturnType<AtlasPageReads["listGlanceRows"]>>) => rows
+          .filter(({ publicId }) => publicId === id || publicId === legacyId)
+          .map(({ publicId, subcategoryKey }) => ({ publicId, subcategoryKey }));
+        return { reader: placesOf(await reads.listGlanceRows(true)), legacy: placesOf(await reads.listGlanceRows()) };
+      });
+      assert(isDeepStrictEqual(glancePlaces, {
+        reader: [{ publicId: id, subcategoryKey: "cancer" }, { publicId: legacyId, subcategoryKey: "gut-health" }],
+        legacy: [{ publicId: id, subcategoryKey: "gut-health" }, { publicId: legacyId, subcategoryKey: "gut-health" }],
+      }), "ATLAS_GLANCE_PAGE_READER_PLACES_MISMATCH");
+      await client.query("SET LOCAL ROLE askrigor_research_review");
       await client.query("SELECT * FROM set_atlas_glance_row_state($1,'withdrawn',$2::timestamptz)", [id, now]);
       await client.query("SET LOCAL ROLE askrigor_reader");
       assert((await visible()).rows.length === 0, "ATLAS_GLANCE_READER_WITHDRAWN_VISIBLE");
       await client.query("RESET ROLE");
       assert((await client.query("SELECT 1 FROM atlas_glance_reader_places WHERE row_number=$1", [number])).rows.length === 0,
         "ATLAS_GLANCE_READER_WITHDRAWN_PLACE_NOT_ERASED");
+      // Restore the isolation of the original rollback-only acceptance fixtures.
+      await client.query("DELETE FROM atlas_glance_rows WHERE row_number=ANY($1::bigint[])",
+        [[number, Number(legacyId.slice(2))]]);
+      await client.query("COMMIT");
     });
     checks.push("atlas_glance_reader_place_atomic_groups_owner_visibility_legacy_reads_and_withdrawal");
+    checks.push("atlas_glance_page_reader_uses_new_place_and_legacy_fallback");
     await expectMessage(() => asRole("askrigor_research_review", (client) => client.query(
       `SELECT * FROM record_atlas_finding_intent($1::uuid, 'withdraw', 'F-1001', '{}'::jsonb, $2, NULL,
          $3::timestamptz, NULL)`,
