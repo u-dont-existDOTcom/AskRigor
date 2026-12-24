@@ -215,7 +215,7 @@ async function verifyLateAtlas0052(adminUrl: string, admin: Pool, checks: string
     assert(oldHomes.length === 1, "ATLAS_0052_PREEXISTING_HOME");
     await repository.migrate();
     const upgraded = await ledger();
-    assert(isDeepStrictEqual(upgraded.filter(({ migration_id }) => !["0052_atlas_also_in","0079_atlas_classification","0080_atlas_topic_tags"].includes(migration_id)), before),
+    assert(isDeepStrictEqual(upgraded.filter(({ migration_id }) => !["0052_atlas_also_in","0079_atlas_classification","0080_atlas_topic_tags","0081_atlas_report_glance_reader_places"].includes(migration_id)), before),
       "ATLAS_0052_HIGHER_MIGRATION_LEDGER_CHANGED");
     const added = upgraded.filter(({ migration_id }) => migration_id === "0052_atlas_also_in");
     const migrationSql = await readFile(new URL("../packages/evidence-repository/migrations/0052_atlas_also_in.sql", import.meta.url), "utf8");
@@ -3203,6 +3203,7 @@ const ATLAS_REPORT_ACCESS_FUNCTIONS = [
 ] as const;
 const ATLAS_REPORT_REVIEW_FUNCTIONS = ["decide_atlas_report", "inspect_atlas_reports"] as const;
 // The owner, 3 Nov: migration 0027's three functions for a problem's rows at a glance.
+const ATLAS_REPORT_GLANCE_READER_FUNCTIONS = ["decide_atlas_report_with_reader_places", "propose_atlas_glance_row_with_reader_place", "inspect_atlas_glance_rows_reader_places"] as const;
 const ATLAS_GLANCE_FUNCTIONS = ["inspect_atlas_glance_rows", "propose_atlas_glance_row", "set_atlas_glance_row_state"] as const;
 // The owner, 6 Nov: migration 0030's two functions for findings that challenge the usual view.
 const ATLAS_CHALLENGE_FUNCTIONS = ["inspect_atlas_challenges", "mark_atlas_challenges"] as const;
@@ -6589,7 +6590,7 @@ export async function verifyAtlasStorage(context: {
     assert(
       executable.rows.map(({ proname }) => proname).join() ===
         [...ATLAS_REVIEW_FUNCTIONS, ...ATLAS_PUBLICATION_FUNCTIONS, ...ATLAS_MODERATION_FUNCTIONS,
-          ...ATLAS_KEPT_FUNCTIONS, ...ATLAS_PLACEMENT_FUNCTIONS, ...ATLAS_REPORT_REVIEW_FUNCTIONS, ...ATLAS_GLANCE_FUNCTIONS,
+          ...ATLAS_KEPT_FUNCTIONS, ...ATLAS_PLACEMENT_FUNCTIONS, ...ATLAS_REPORT_REVIEW_FUNCTIONS, ...ATLAS_GLANCE_FUNCTIONS, ...ATLAS_REPORT_GLANCE_READER_FUNCTIONS,
           ...ATLAS_CHALLENGE_FUNCTIONS, ...ATLAS_SHOW_FUNCTIONS, ...ATLAS_PERSON_FUNCTIONS,
           ...CONTRIBUTION_REVIEW_FUNCTIONS, ...HELD_REVIEW_FUNCTIONS, ...DOSSIER_REVIEW_FUNCTIONS,
           ...ATLAS_NEWS_REVIEW_FUNCTIONS, ...DOSSIER_PUBLICATION_REVIEW_FUNCTIONS].sort().join(),

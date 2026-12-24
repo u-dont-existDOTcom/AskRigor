@@ -151,6 +151,13 @@ GRANT EXECUTE ON FUNCTION living_evidence.set_atlas_glance_row_state(text, text,
   TO askrigor_research_review;
 GRANT EXECUTE ON FUNCTION living_evidence.inspect_atlas_glance_rows(text, bigint, integer)
   TO askrigor_research_review;
+-- Reader places for reports and glance rows; never grant the underlying sidecars.
+GRANT EXECUTE ON FUNCTION living_evidence.decide_atlas_report_with_reader_places(text,text,text,text,jsonb,text,text,timestamptz,text,text)
+  TO askrigor_research_review;
+GRANT EXECUTE ON FUNCTION living_evidence.propose_atlas_glance_row_with_reader_place(jsonb,timestamptz,text)
+  TO askrigor_research_review;
+GRANT EXECUTE ON FUNCTION living_evidence.inspect_atlas_glance_rows_reader_places(text,bigint,integer)
+  TO askrigor_research_review;
 -- The owner, 6 Nov (migration 0030): findings that challenge the usual view, marked and cleared by P number.
 GRANT EXECUTE ON FUNCTION living_evidence.mark_atlas_challenges(text[], text, text, text, text, text, timestamptz)
   TO askrigor_research_review;
