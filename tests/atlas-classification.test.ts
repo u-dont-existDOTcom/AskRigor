@@ -1,0 +1,48 @@
+import { describe, expect, it } from "vitest";
+import { splitAtlasClassification, declaredPlaceKeys } from "../apps/research-mcp/src/atlas/classification.js";
+import { ATLAS_CLASSIFICATION_GUIDANCE } from "../apps/research-mcp/src/atlas/classification-guidance.js";
+import { ATLAS_READER_PLACE_KEYS } from "../apps/research-mcp/src/atlas/health-tree.js";
+
+const choice = (key: string) => ({ type: "place", key, reason: "Outcome measured here" });
+const none = { type: "does_not_apply" };
+const places = { problem: choice("gut-health"), kind: choice("supplements") };
+const split = (atlas_classification: unknown) => splitAtlasClassification({ findings: [{ claim: "same", atlas_classification }] });
+
+describe("optional Atlas classification, outside the strict card", () => {
+  it("strips the group and preserves original ordinal and problem-first home", () => {
+    const {card, entries} = splitAtlasClassification({ findings: [{claim:"omitted"}, {claim:"same", atlas_classification:{places}}] });
+    expect(card).toEqual({findings:[{claim:"omitted"},{claim:"same"}]});
+    expect(entries[0]?.index).toBe(1);
+    expect(declaredPlaceKeys(entries[0]!.declaration.places!)).toEqual(["gut-health","supplements"]);
+  });
+  it.each([
+    [{ ...places, kind: choice("gut-health") }, "places.kind.key"],
+    [{ ...places, further: { key: "gut-health", reason: "Outcome" } }, "places.further"],
+    [{ problem: choice("society-and-history"), kind: choice("medicines") }, "places.kind/further"],
+    [{ problem: none, kind: none, further: { key: "gut-health", reason: "Outcome" } }, "places.further"],
+    [{ ...places, problem: { ...places.problem, reason: "https://example.com" } }, "places.problem.reason"],
+    [{ ...places, problem: { ...places.problem, reason: "ARF-1234" } }, "places.problem.reason"],
+  ])("drops the entire places group and identifies the fault (%j)", (raw, path) => {
+    const e = split({ places:raw, topic_tags:[{name:"MDMA",other_names:["ecstasy"]}] }).entries[0]!;
+    expect(e.declaration.places).toBeUndefined();
+    expect(e.declaration.topic_tags).toEqual([{name:"MDMA",other_names:["ecstasy"]}]);
+    expect(e.problems.some(p=>p.startsWith(path))).toBe(true);
+  });
+  it("accepts no place, outside health and kind only", () => {
+    for(const p of [{problem:none,kind:none},{problem:choice("society-and-history"),kind:none},
+      {problem:{type:"no_fitting_place",suggested_name:"A new problem"},kind:choice("medicines")}]) {
+      expect(split({places:p}).entries[0]?.problems).toEqual([]);
+    }
+  });
+  it("folds duplicates, drops an alias without dropping its tag and preserves empty vs all-invalid", () => {
+    const e = split({topic_tags:[{name:"Café",other_names:["coffee","https://example.com"]},{name:"CAFE",other_names:["café","Kaffee"]}]}).entries[0]!;
+    expect(e.declaration.topic_tags).toEqual([{name:"Café",other_names:["coffee","Kaffee"]}]);
+    expect(e.problems).toEqual(["topic_tags[0].other_names[1]: link"]);
+    expect(split({topic_tags:[]}).entries[0]?.declaration.topic_tags).toEqual([]);
+    expect(split({topic_tags:[{name:"@contact",other_names:[]}]}).entries[0]?.declaration.topic_tags).toBeUndefined();
+  });
+  it("contains all exact live keys", () => {
+    expect(ATLAS_READER_PLACE_KEYS).toHaveLength(31);
+    for (const key of ATLAS_READER_PLACE_KEYS) expect(ATLAS_CLASSIFICATION_GUIDANCE).toContain(key);
+  });
+});
