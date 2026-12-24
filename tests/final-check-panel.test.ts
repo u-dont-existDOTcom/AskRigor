@@ -1807,7 +1807,9 @@ describe("C's checked Markdown view", () => {
   }
   it("renders headings, bold, lists, tables and links from the checked bytes, labelling the URL parser's real host", () => {
     const text = "# Heading\n\n**Important** [Trusted](https://trusted.example@actual.example:8443/a(b))" +
-      " [Books](https://bücher.example/).\n\n- One\n- Two\n\n3. Third\n4. Fourth\n\n" +
+      " [Books](https://bücher.example/)." +
+      " [DOI](https://doi.org/10.1016/S0140-6736(20)30183-5)" +
+      " [Escaped DOI](https://doi.org/10.1016/S0140-6736\\(20\\)30183-5).\n\n- One\n- Two\n\n3. Third\n4. Fourth\n\n" +
       "| A | B |\n| --- | :---: |\n| left | right |";
     const view = formatted(text);
     expect(view.all("h1")[0]!.textContent).toBe("Heading");
@@ -1819,9 +1821,11 @@ describe("C's checked Markdown view", () => {
     const links = view.all("a");
     expect(links.map(a => a.getAttribute("href"))).toEqual([
       "https://trusted.example@actual.example:8443/a(b)", "https://xn--bcher-kva.example/",
+      "https://doi.org/10.1016/S0140-6736(20)30183-5", "https://doi.org/10.1016/S0140-6736(20)30183-5",
     ]);
     expect(view.all("span").filter(x => x.getAttribute("class") === "checked-answer-link-host")
-      .map(x => [x.textContent, x.getAttribute("dir")])).toEqual([[" (actual.example:8443)", "ltr"], [" (xn--bcher-kva.example)", "ltr"]]);
+      .map(x => [x.textContent, x.getAttribute("dir")])).toEqual([[" (actual.example:8443)", "ltr"], [" (xn--bcher-kva.example)", "ltr"],
+        [" (doi.org)", "ltr"], [" (doi.org)", "ltr"]]);
     for (const link of links) {
       expect(link.getAttribute("rel")).toBe("noopener noreferrer");
       expect(link.getAttribute("target")).toBe("_blank");
@@ -1890,6 +1894,7 @@ describe("C's checked Markdown view", () => {
   it("keeps unsafe and unsupported destinations literal and does not construct an image or HTML", () => {
     const literals = ["[JS](javascript:alert(1))", "[Mixed JS](JaVaScRiPt:alert(1))",
       "[Data](data:text/html,x)", "[File](file:///tmp/example)", "[Encoded](java%73cript:alert(1))",
+      "[Backslash](https://example.org/a\\b)", "[Escaped backslash](https://example.org/a\\\\b)",
       "![image](https://image.example/p.png)", "![inline](data:image/png;base64,AA)",
       "<img src=x onerror=alert(1)>", "<iframe src=https://remote.example/>", "<script>alert(1)</script>"];
     const view = formatted(literals.join(" ") + " [HTTP](http://real.example/x)");

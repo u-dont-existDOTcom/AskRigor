@@ -32,7 +32,10 @@ function renderCheckedDraftMarkdown(doc, parent, checkedText) {
     }, escapeEnd);
     if (end < 0) return { end: text.length, literal: true };
     const raw = text.slice(close + 2, end).trim();
-    const destination = raw.startsWith("<") && raw.endsWith(">") ? raw.slice(1, -1) : raw;
+    // Markdown escapes ASCII punctuation, not arbitrary characters. Do not let
+    // the URL parser silently turn any remaining backslashes into path slashes.
+    const destination = (raw.startsWith("<") && raw.endsWith(">") ? raw.slice(1, -1) : raw)
+      .replace(/\\([\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e])/gu, "$1");
     return { end: end + 1, label: text.slice(start + 1, close), destination };
   };
   const codeEnd = (text, at) => text.charCodeAt(at) === 96
@@ -62,7 +65,7 @@ function renderCheckedDraftMarkdown(doc, parent, checkedText) {
         const link = linkAt(text, i);
         if (link) {
           let url;
-          if (!link.literal && link.destination && !/\s/u.test(link.destination)) {
+          if (!link.literal && link.destination && !/[\s\\]/u.test(link.destination)) {
             try { url = new URL(link.destination); } catch { /* literal */ }
           }
           if (url && (url.protocol === "http:" || url.protocol === "https:") && url.host) {
