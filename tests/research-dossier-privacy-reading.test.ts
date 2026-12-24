@@ -601,7 +601,7 @@ describe("private dossiers with a named reader", () => {
   });
 });
 
-import { checkedReply, checkOnce, readerArgs } from "../scripts/own-dossier-reader.mts";
+import { checkedReply, checkOnce, readerArgs, runHelper } from "../scripts/own-dossier-reader.mts";
 
 describe("the laptop helper, with a stub reader only", () => {
   const init = { type: "system", subtype: "init", tools: ["StructuredOutput"], mcp_servers: [], apiKeySource: "none" };
@@ -622,6 +622,25 @@ describe("the laptop helper, with a stub reader only", () => {
       [init, { ...success, structured_output: { ...verdict, path: "question" } }]]) {
       expect(() => checkedReply(events, fields)).toThrow();
     }
+  });
+  it("replaces a revoked key once in a terminal and never pairs from a timer", async () => {
+    const dead = { key: "a".repeat(64), ticket: "b".repeat(64) };
+    const fresh = { key: "c".repeat(64) };
+    const pair = vi.fn(async () => fresh);
+    const forget = vi.fn(async () => {});
+    const send = vi.fn(async (key: string) => ({ status: key === dead.key ? "not_paired" : "empty" }));
+    const deps = { pair, forget, send };
+    for (const state of [undefined, dead]) {
+      await expect(runHelper(state, false, deps)).rejects.toThrow("not paired");
+    }
+    expect(pair).not.toHaveBeenCalled();
+    expect(forget).not.toHaveBeenCalled();
+    await expect(runHelper(dead, true, deps)).resolves.toBe("No dossier waiting.");
+    expect(forget).toHaveBeenCalledExactlyOnceWith();
+    expect(pair).toHaveBeenCalledTimes(1);
+    expect(send).toHaveBeenLastCalledWith(fresh.key, { action: "peek" });
+    await expect(runHelper(dead, true, { ...deps, send: async () => ({ status: "unavailable" }) })).rejects.toThrow();
+    expect(forget).toHaveBeenCalledTimes(1);
   });
   it("starts nothing on empty, probes before claiming, and recovers a committed result without rereading", async () => {
     const state = { key: "0".repeat(64) };
@@ -678,6 +697,7 @@ describe("the signed-in reader section", () => {
     const paired = render({ paired: true, pairedAt: ago, lastSeen: ago, key: "DO_NOT_RENDER",
       jobs: [{ status: "waiting", written: ago, expires: soon }] })!;
     expect(paired).toContain("csrf-reader-revoke");
+    expect(paired).toContain("If your laptop says it isn't paired, revoke access here and pair again.");
     expect(paired).toContain("has not checked for a day");
     expect(paired).not.toContain("DO_NOT_RENDER");
     expect(paired).not.toContain("csrf-reader-pair");

@@ -246,7 +246,7 @@ BEGIN
     IF acct IS NULL THEN RETURN '{"status":"pending"}'; END IF;
   ELSIF op IN ('peek','claim','prepare','settle') THEN
     SELECT account_key INTO acct FROM dossier_reader_account WHERE reader_hash = q->>'reader';
-    IF acct IS NULL THEN RETURN denied; END IF;
+    IF acct IS NULL THEN RETURN '{"status":"not_paired"}'; END IF;
   END IF;
   IF op IN ('exchange','peek','claim','prepare','settle') AND
      NOT coalesce((q->'dev') ? left(acct,12),false) THEN RETURN denied; END IF;

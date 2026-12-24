@@ -183,13 +183,33 @@ export async function checkOnce(state: State, send: (data: Reply) => Promise<Rep
   return message;
 }
 
+const notPaired = new Error("This laptop is not paired. Run check once in a terminal.");
+export async function runHelper(state: State | undefined, interactive: boolean, deps = {
+  pair, forget: () => rm(file, { force: true }), send: (key: string, data: Reply) => post("check", data, key),
+}) {
+  const check = (current: State) => checkOnce(current, async data => {
+    const reply = await deps.send(current.key, data);
+    if (reply.status === "not_paired") throw notPaired;
+    return reply;
+  });
+  if (state) {
+    try { return await check(state); }
+    catch (error) {
+      // A network failure, trial restriction or service outage must never discard a valid credential.
+      if (error !== notPaired || !interactive) throw error;
+      await deps.forget();
+    }
+  }
+  if (!interactive) throw notPaired;
+  return check(await deps.pair());
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     if (process.argv.slice(2).join(" ") !== "check once") throw unavailable();
-    const state = await load() ?? await pair();
-    console.log(await checkOnce(state, data => post("check", data, state.key)));
-  } catch {
-    console.error("Reader unavailable");
+    console.log(await runHelper(await load(), !!process.stdin.isTTY && !!process.stdout.isTTY));
+  } catch (error) {
+    console.error(error === notPaired ? notPaired.message : "Reader unavailable");
     process.exitCode = 1;
   }
 }

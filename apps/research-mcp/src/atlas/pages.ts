@@ -2218,6 +2218,7 @@ ${data.paired || data.confirming ? html`<p>${data.paired
     ? `Your reader key was issued on ${time(data.pairedAt)}. Last used ${data.lastSeen ? time(data.lastSeen) : "never"}.`
     : "Code confirmed. Leave the helper running to finish pairing."}</p>
 ${asleep ? html`<p>Your reader has not checked for a day while a dossier waits. Run the helper on your laptop.</p>` : ""}
+<p>If your laptop says it isn't paired, revoke access here and pair again.</p>
 <p>Revoking access erases waiting copies and restores AskRigor’s usual reading service for future dossiers.</p>
 <form method="post" action="/atlas/account/reader-revoke">${hiddenFields(csrf("reader-revoke"), ACCOUNT_PATH)}
 <button type="submit" class="quiet">Revoke reader access</button></form>` : enabled ? html`

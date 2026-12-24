@@ -1819,7 +1819,7 @@ async function verifyResearchDossiers(context: {
     one.digest = digest(one.candidate);
     assert((await cmd("queue", one)).status === "waiting", "READER_QUEUE");
     assert((await cmd("queue", one)).status === "waiting", "READER_QUEUE_DUPLICATE");
-    assert((await cmd("peek", { reader: hex("wrong"), dev })).status === "unavailable", "WRONG_READER");
+    assert((await cmd("peek", { reader: hex("wrong"), dev })).status === "not_paired", "WRONG_READER");
     assert((await cmd("peek", { reader, dev: [] })).status === "unavailable", "WRONG_TRIAL");
     await withoutFix("claim_ignores_queued_rubric", "'digest',j.digest);",
       "'digest',j.digest,'rubric',j.candidate->'rubric');", "claim", { ...auth, ticket: hex("legacy") },
@@ -1889,15 +1889,21 @@ async function verifyResearchDossiers(context: {
       [account, on]);
     await saving(false);
     await saving(true);
+    // Simulate losing the exchange reply. The page must still show the pairing and let its owner revoke it.
+    const another = { code: hex("other code"), proof: hex("other proof") };
+    await cmd("begin_pair", another);
+    assert((await cmd("page", { account })).paired === true &&
+      (await cmd("confirm", { account, code: another.code })).status === "unavailable", "LOST_PAIR_SHADOWED");
     await cmd("queue", make("revoked"));
     await cmd("revoke",{account});
-    assert((await cmd("peek",auth)).status === "unavailable", "REVOKED_READER");
+    await withoutFix("revoked_reader", `IF acct IS NULL THEN RETURN '{"status":"not_paired"}';`,
+      "IF acct IS NULL THEN RETURN denied;", "peek", auth, reply => reply.status === "not_paired");
     assert((await cmd("policy",{account,version:next.candidate.versionId})).status === "own_reader",
       "UNPAIR_LOST_PROVENANCE");
     checks.push("own_reader_pairing_claim_expiry_single_verdict_private_save_and_erasure");
-    await cmd("begin_pair", pair);
-    await cmd("confirm", { account, code: pair.code });
-    assert((await cmd("exchange", { proof: pair.proof, ...auth })).status === "paired", "PAIR_AGAIN");
+    assert((await cmd("confirm", { account, code: another.code })).status === "confirmed" &&
+      (await cmd("exchange", { proof: another.proof, reader: hex("new reader"), dev })).status === "paired", "PAIR_AGAIN");
+    assert((await cmd("peek", auth)).status === "not_paired", "OLD_KEY_RESTORED");
     for (const [label, status] of [["revoked", "revoked"], ["paused", "saving_off"],
       ["latter", "expired"], ["slot0", "switched_off"]] as const) {
       const again = make(label, label === "latter" ? "same" : label);
