@@ -1261,6 +1261,29 @@ describe("evidence explorer switch and text fallback", () => {
     expect((result.content[0] as { text: string }).text).toContain(stopped.unchecked_line!);
   });
 
+  it("counts only listed limits when a registered pass has just the correction question", async () => {
+    const { finish, setPanelWindow } = await connector("/mcp", SECRET, registerTools,
+      { signIn: { state: "accepted" as const } });
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
+    expect((await setPanelWindow()).structuredContent?.ok).toBe(true);
+    const change = "The synthetic assertion is corrected.";
+    // An omitted report is a nonblocking declaration note, not another limit.
+    // This is a real limited pass whose only limit is the chat consent question.
+    const input = withSourceReading({ ...fixture({ not_relevant_basis: "emergency_before_triage",
+      answer_draft: "[Texte lu] [Étude](https://doi.org/10.1000/depth).\n\n" + change,
+      corrections: [{ retracted: "The earlier assertion was wrong.", change, by_user: true }],
+    }), later_inputs: { ai_readings: "caller" } }, { check: { secret: SECRET } });
+    const result = await finish(input, "dev", true);
+    const checked = result.structuredContent as FinalizeResearchOutput;
+    expect(checked.status, JSON.stringify(checked.next_steps)).toBe("ready_with_limits");
+    expect(checked).toMatchObject({ panel_answer: { state: "checked" }, limits: [CORRECTION_REPORT_OFFER] });
+    const root = render(checked);
+    expect(root.children[0]!.textContent).toBe("✓ AskRigor checked a draft of this answer. The answer in the chat may be worded differently.");
+    expect(root.textContent).not.toContain("0 limits below");
+    expect(root.textContent).not.toContain(CORRECTION_REPORT_OFFER);
+    expect((result.content[0] as { text: string }).text).toContain(CORRECTION_REPORT_OFFER);
+  });
+
   it("shows every fixed disclosure under the answered panel and always asks the share question in chat", async () => {
     const directory = mkdtempSync(resolve(".panel-share-fixture-"));
     try {

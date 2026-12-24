@@ -203,7 +203,7 @@ function renderFinalCheck(doc, structuredContent) {
   if (passing) {
     line = !hasCheckedDraft ? "AskRigor's final check result does not include a checked draft."
       : "\u2713 AskRigor checked a draft of this answer" +
-        (result.status === "ready" ? "." : ", with " + limits + (limits === 1 ? " limit below." : " limits below.")) +
+        (limits === 0 ? "." : ", with " + limits + (limits === 1 ? " limit below." : " limits below.")) +
         " The answer in the chat may be worded differently.";
   }
   if (result.status === "not_ready") line = "AskRigor's final check asked for more work on this draft.";
