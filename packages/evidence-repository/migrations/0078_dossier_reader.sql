@@ -232,7 +232,8 @@ BEGIN
     DELETE FROM dossier_reader_job WHERE ended_at <= t - lifetime;
     PERFORM finish_dossier_reading(id, jsonb_build_object('status',
       CASE WHEN expires_at <= t THEN 'expired' ELSE 'switched_off' END))
-      FROM dossier_reader_job WHERE ended_at IS NULL AND (expires_at <= t OR q->>'enabled' = 'false');
+      FROM dossier_reader_job WHERE ended_at IS NULL AND (expires_at <= t OR q->>'enabled' = 'false'
+        OR NOT coalesce((q->'dev') ? left(account_key,12), false));
     RETURN '{"status":"ok"}';
   END IF;
   IF op = 'begin_pair' THEN

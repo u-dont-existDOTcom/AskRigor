@@ -8,7 +8,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 
-import { Pool } from "pg";
+import { Pool, type PoolClient } from "pg";
 
 import {
   ATLAS_PUBLICATION_SCHEMA,
@@ -1795,7 +1795,8 @@ async function verifyResearchDossiers(context: {
     // Replay an operation with one old behavior in a session-local function. The
     // transaction always rolls back, so the real operation sees the same fixture.
     const withoutFix = async (label: string, current: string, old: string, op: Parameters<typeof cmd>[0], q: Record<string, unknown>,
-      check: (answer: Record<string, unknown>) => boolean) => {
+      check: (answer: Record<string, unknown>) => boolean,
+      observe?: (connection: Pool | PoolClient) => Promise<Record<string, unknown>>) => {
       const db = await admin.connect();
       try {
         await db.query("BEGIN");
@@ -1806,11 +1807,12 @@ async function verifyResearchDossiers(context: {
           LANGUAGE plpgsql SET search_path = ${SCHEMA}, pg_catalog, pg_temp AS $probe$
           ${sql.replace(current, old)} $probe$`);
         const prior = (await db.query("SELECT pg_temp.prior_reader($1,$2) AS answer", [op, q])).rows[0].answer;
-        assert(!check(prior), label + "_MISSED_BREAK");
+        assert(!check(observe ? await observe(db) : prior), label + "_MISSED_BREAK");
       } finally {
         try { await db.query("ROLLBACK"); } finally { db.release(); }
       }
-      assert(check(await cmd(op, q)), label);
+      const actual = await cmd(op, q);
+      assert(check(observe ? await observe(admin) : actual), label);
       checks.push(label + "_failed_without_fix_and_passed_with_it");
     };
     const one = make("reader-v1");
@@ -1915,8 +1917,14 @@ async function verifyResearchDossiers(context: {
     }
     assert((await cmd("queue", one)).status === "refused" && (await cmd("queue", next)).status === "stored" &&
       (await cmd("queue", make("former", "same"))).status === "superseded", "FINAL_RESULTS_REOPENED");
-    await cmd("sweep", { enabled: false });
-
+    const trialCopy = async (connection: Pool | PoolClient) => (await connection.query(
+      `SELECT candidate IS NULL AS cleared, result->>'status' AS status FROM ${SCHEMA}.dossier_reader_job
+       WHERE account_key=$1 AND request_key=$2`, [account, hex("request:slot0")])).rows[0];
+    await cmd("sweep", { enabled: true, dev });
+    assert(!(await trialCopy(admin)).cleared, "ENROLLED_WAIT_ERASED");
+    await withoutFix("left_trial", "OR NOT coalesce((q->'dev') ? left(account_key,12), false)", "",
+      "sweep", { enabled: true, dev: [] }, row => row.cleared === true && row.status === "switched_off", trialCopy);
+    assert((await cmd("policy", { account })).status === "reader_enrolled", "LEFT_TRIAL_PAID_FALLBACK");
   }
   const history = { accountKey, threadKey: hex("refusal"), runKey: hex("run"), at, marks: [] };
   const mark = { rule: "personal_relation", path: "studies[0].design" };

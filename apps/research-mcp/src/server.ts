@@ -1561,7 +1561,7 @@ export function startReaderSweep(command: ReaderCommand, available: boolean) {
   const expire = async () => {
     if (running) return;
     running = true;
-    try { await command("sweep", { enabled: readerEnabled() && available }); }
+    try { await command("sweep", { enabled: readerEnabled() && available, dev: [...devAccountKeysFromEnv()] }); }
     catch { console.warn("askrigor_reader_expiry_failed"); }
     finally { running = false; }
   };

@@ -488,6 +488,20 @@ describe("private dossiers with a named reader", () => {
     }
   });
 
+  it("supplies the current trial list on every sweep even while enabled", async () => {
+    trial();
+    vi.useFakeTimers();
+    const command = vi.fn(async () => ({ status: "ok" }));
+    try {
+      const timer = startReaderSweep(command, true);
+      expect(command).toHaveBeenCalledWith("sweep", { enabled: true, dev: [ACCOUNT.slice(0, 12)] });
+      vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", "");
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(command).toHaveBeenLastCalledWith("sweep", { enabled: true, dev: [] });
+      clearInterval(timer);
+    } finally { vi.useRealTimers(); }
+  });
+
   it("never overlaps a slow sweep, including the first run", async () => {
     trial();
     vi.useFakeTimers();
@@ -775,6 +789,12 @@ describe("the signed-in reader section", () => {
     expect(paired).toContain("has not checked for a day");
     expect(paired).not.toContain("DO_NOT_RENDER");
     expect(paired).not.toContain("csrf-reader-pair");
+  });
+  it("does not tell an account outside the trial to run the reader before cleanup", () => {
+    const text = render({ paired: true, pairedAt: ago, jobs: [{ status: "waiting", written: ago, expires: soon }] }, false)!;
+    expect(text).toContain("switched off");
+    expect(text).not.toContain("Waiting for your reader");
+    expect(text).not.toContain("Run the helper");
   });
   it("shows the last unanswered attempt only after its claim expired", () => {
     const job = { status: "waiting", written: ago, expires: soon, triedAt: ago };

@@ -2180,11 +2180,12 @@ export function readerSection(data: Record<string, unknown>, enabled: boolean, c
   if (!enabled && !data.paired && !data.confirming && !jobs.length && !pending.length) return;
   const time = (value: unknown) => new Date(String(value)).toUTCString();
   const dayAgo = now.getTime() - 86_400_000;
-  const asleep = jobs.some(j => j.status === "waiting" && Date.parse(String(j.written)) <= dayAgo) &&
+  const asleep = enabled && jobs.some(j => j.status === "waiting" && Date.parse(String(j.written)) <= dayAgo) &&
     (!data.lastSeen || Date.parse(String(data.lastSeen)) <= dayAgo);
   const outcome = (job: Record<string, unknown>) => {
     switch (job.status) {
-      case "waiting": return (job.triedAt ? `Your reader tried this on ${time(job.triedAt)} and gave no answer. ` : "") +
+      case "waiting": return !enabled ? "Reader service switched off. This waiting copy is due for deletion."
+        : (job.triedAt ? `Your reader tried this on ${time(job.triedAt)} and gave no answer. ` : "") +
         `Waiting for your reader until ${time(job.expires)}.`;
       case "stored": return `Your reader reported a pass. Stored privately as ${job.number}, version ${job.version}.`;
       case "duplicate": return `Already stored as ${job.number}, version ${job.version}.`;
