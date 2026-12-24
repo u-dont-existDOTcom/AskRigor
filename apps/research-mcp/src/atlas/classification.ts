@@ -60,7 +60,8 @@ function placesOf(raw: unknown, problems: string[]): DeclaredPlaces | undefined 
     if (!p || (group === "problem" && actualGroup !== "problem" && p.key !== "society-and-history") ||
         (group === "kind" && actualGroup !== "kind") || (!group && actualGroup === undefined))
       return fail(path + ".key", "unknown or wrong group");
-    const reason = placeText(value.reason, path + ".reason", 150);
+    // Surrounding whitespace in a reviewer's reason is harmless; interior controls and unsafe text still fail.
+    const reason = placeText(typeof value.reason === "string" ? value.reason.trim() : value.reason, path + ".reason", 150);
     return reason === undefined ? undefined : { key: value.key, reason };
   };
   const choice = (v: unknown, path: "problem" | "kind"): PlaceChoice | undefined => {

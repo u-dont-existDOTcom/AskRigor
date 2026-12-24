@@ -57,6 +57,29 @@ describe("optional Atlas classification, outside the strict card", () => {
         expect(e.problems.some(problem => problem.includes("cut to"))).toBe(false);
       }
     });
+  it("trims surrounding whitespace from every reason before screening or counting, without a note", () => {
+    const full = "x".repeat(150);
+    const { entries } = split({ places: {
+      problem: { ...places.problem, reason: "  Measured here \n" },
+      kind: { ...places.kind, reason: full + " \n" },
+      further: { key: "medicines", reason: "\n Another measured outcome \t" },
+    } });
+    expect(entries[0]!.declaration.places).toEqual({
+      problem: { ...places.problem, reason: "Measured here" },
+      kind: { ...places.kind, reason: full },
+      further: { key: "medicines", reason: "Another measured outcome" },
+    });
+    expect(entries[0]!.problems).toEqual([]);
+    const cut = split({ places: { ...places, problem: { ...places.problem, reason: "  " + full + "x \n" } } }).entries[0]!;
+    expect(cut.declaration.places?.problem).toEqual({ ...places.problem, reason: full });
+    expect(cut.problems).toEqual(["places.problem.reason: cut to 150 characters"]);
+  });
+  it.each([" \n\t ", " Measured\n here ", " https://example.com ", " reader@example.com "])(
+    "still refuses empty or unsafe reasons after trimming (%j)", reason => {
+      const e = split({ places: { ...places, problem: { ...places.problem, reason } } }).entries[0]!;
+      expect(e.declaration.places).toBeUndefined();
+      expect(e.problems[0]).toMatch(/^places\.problem\.reason:/u);
+    });
   it("accepts no place, outside health and kind only", () => {
     for(const p of [{problem:none,kind:none},{problem:choice("society-and-history"),kind:none},
       {problem:{type:"no_fitting_place",suggested_name:"A new problem"},kind:choice("medicines")}]) {
