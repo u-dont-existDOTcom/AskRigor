@@ -268,7 +268,7 @@ it("a listed light plan still supplies its lane when the final check's target is
   expect(f.openSend).not.toHaveBeenCalled();
 });
 
-it("definite HTTP errors release the real hold; connection loss and timeout retain it", async () => {
+it("definite HTTP errors release the real hold; connection loss and timeout retain the attempted share", async () => {
   for (const status of [429, 529, 400, 401]) {
     const f = setup(plan);
     f.send.mockImplementation(async () => {
@@ -291,8 +291,8 @@ it("definite HTTP errors release the real hold; connection loss and timeout reta
       if (mode === "connection") throw Error("fixture disconnect");
       return new Promise<Anthropic.Beta.BetaMessage>(() => {});
     });
-    expect((await createResearchPlanner(f.deps).plan(source, "fixture-account")).costUsd).toBeCloseTo(2.68);
-    expect(JSON.parse(f.files.get("/fixture/planner-state")!).spent_usd).toBeCloseTo(2.68);
+    expect((await createResearchPlanner(f.deps).plan(source, "fixture-account")).costUsd).toBeCloseTo(2);
+    expect(JSON.parse(f.files.get("/fixture/planner-state")!).spent_usd).toBeCloseTo(2);
     expect(f.openSend).not.toHaveBeenCalled();
   }
 });

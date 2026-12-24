@@ -54,15 +54,31 @@ it("reserves all potential steps, settles only known charges, and never starts a
     async () => { now = 100; return { status: "refusal", costUsd: 0.02 }; }, second)).toMatchObject({ status: "timeout", costUsd: 0.02 });
   expect(second).not.toHaveBeenCalled();
 });
-it("denies unaffordable reservation before send; uncertain charge keeps the hold", async () => {
+it.each([1.308, 0.8, 0.2])("counts known Claude charge %s plus only the uncertain OpenAI share", async (firstCost) => {
+  const prices = { input: 4, output: 25, cacheWrite: 5, cacheRead: 0.2, search: 0.01 };
+  const fixture = { claudes: [{ ...model("anthropic"), maxInputTokens: 25_000 }],
+    openai: { ...model("openai"), maxInputTokens: 25_000 }, ceiling: prices };
+  // The whole hold is 1.090: Claude 0.745, OpenAI 0.345. Both steps run.
+  const settle = vi.fn();
+  const reserveSpend = vi.fn((_amount: number) => settle);
+  const second = vi.fn(async () => ({ status: "error" as const }));
+  const result = await runReservedChain(fixture, enabled, 100, () => 0, { reserveSpend },
+    async () => ({ ...refusal, costUsd: firstCost }), second);
+  expect(reserveSpend.mock.calls[0]?.[0]).toBeCloseTo(1.09);
+  expect(second).toHaveBeenCalledOnce();
+  expect(result.costUsd).toBeCloseTo(firstCost + 0.345);
+  expect(settle).toHaveBeenCalledOnce();
+  expect(settle.mock.calls[0]?.[0]).toBeCloseTo(firstCost + 0.345);
+});
+it("denies unaffordable reservation before send; uncertain charge keeps only its step’s hold", async () => {
   const send = vi.fn(async () => ({ status: "timeout" as const }));
   expect(await runReservedChain(chain, enabled, 100, () => 0, { reserveSpend: () => undefined }, send, send))
     .toMatchObject({ budgetDenied: true, costUsd: 0 });
   expect(send).not.toHaveBeenCalled();
   const settle = vi.fn();
   expect(await runReservedChain(chain, enabled, 100, () => 0, { reserveSpend: () => settle }, send, send))
-    .toMatchObject({ status: "timeout", costUsd: chainReservation(chain) });
-  expect(settle).toHaveBeenCalledExactlyOnceWith(chainReservation(chain));
+    .toMatchObject({ status: "timeout", costUsd: 1.365 });
+  expect(settle).toHaveBeenCalledExactlyOnceWith(1.365);
 });
 
 import { reserveExistingSpend } from "../apps/research-mcp/src/paid-model-chain.js";

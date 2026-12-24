@@ -118,14 +118,20 @@ export async function dispatchPaidChain(chain: ModelChain, env: NodeJS.ProcessEn
  */
 export const PAID_SEARCH_LIMIT = 2;
 export const PAID_OUTPUT_LIMIT = 8_000;
-export function chainReservation(chain: ModelChain): number {
-  const models = [...chain.claudes, ...(chain.openai === undefined ? [] : [chain.openai])];
+function reservationShares(chain: ModelChain): { claude: number; openai: number } {
   // Use the reviewed file ceiling for admission estimates. An unlisted answering model
   // is settled at the server ceiling, so its actual charge can exceed this estimate.
   const p = chain.ceiling;
-  return models.reduce((total, model) => total + (model.maxInputTokens *
+  const share = (model: PaidModel) => (model.maxInputTokens *
     Math.max(p.input, p.cacheWrite, p.cacheRead) + PAID_OUTPUT_LIMIT * (model.provider === "anthropic" ? PAID_SEARCH_LIMIT + 1 : 1) * p.output) / 1e6 +
-    PAID_SEARCH_LIMIT * p.search, 0);
+    PAID_SEARCH_LIMIT * p.search;
+  // Claude's fallbacks form one HTTP request; an unknown bill for that request retains their combined share.
+  return { claude: chain.claudes.reduce((total, model) => total + share(model), 0),
+    openai: chain.openai === undefined ? 0 : share(chain.openai) };
+}
+export function chainReservation(chain: ModelChain): number {
+  const shares = reservationShares(chain);
+  return shares.claude + shares.openai;
 }
 
 /** UTC day high-water mark; a wall-clock correction cannot replenish a running cap. */
@@ -148,14 +154,13 @@ export async function runReservedChain(chain: ModelChain, env: NodeJS.ProcessEnv
   claude: (models: readonly PaidModel[], signal: AbortSignal, waitMs: number) => Promise<PaidReply>,
   openai: (model: PaidModel, signal: AbortSignal, waitMs: number) => Promise<PaidReply>): Promise<PaidChainResult> {
   if (deadline <= now()) return { status: "timeout", costUsd: 0 };
-  const held = chainReservation(chain);
-  const settle = spend.reserveSpend(held);
+  const shares = reservationShares(chain);
+  const settle = spend.reserveSpend(shares.claude + shares.openai);
   if (!settle) return { status: "error", budgetDenied: true, costUsd: 0 };
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
-  let charged = 0;
-  let uncertain = false;
-  const bounded = async (send: (waitMs: number) => Promise<PaidReply>): Promise<PaidReply> => {
+  let settledUsd = 0;
+  const bounded = async (share: number, send: (waitMs: number) => Promise<PaidReply>): Promise<PaidReply> => {
     const remaining = deadline - now();
     if (controller.signal.aborted || remaining <= 0) return { status: "timeout", costUsd: 0 };
     let reply: PaidReply;
@@ -166,23 +171,22 @@ export async function runReservedChain(chain: ModelChain, env: NodeJS.ProcessEnv
         }, remaining); })]);
     } catch { reply = { status: "error" }; }
     finally { clearTimeout(timer); }
-    if (reply.costUsd === undefined || !Number.isFinite(reply.costUsd) || reply.costUsd < 0) uncertain = true;
-    else charged += reply.costUsd;
+    // Count each attempted step separately: an overrun cannot offset another step’s unknown bill.
+    settledUsd += nonnegative(reply.costUsd) ?? share;
     // A reply after the deadline may be billed but is not evidence for another send.
     return now() >= deadline ? { status: "timeout", costUsd: reply.costUsd } : reply;
   };
   try {
-    const replies = await dispatchPaidChain(chain, env, (models) => bounded((ms) => claude(models, controller.signal, ms)),
-      (model) => bounded((ms) => openai(model, controller.signal, ms)));
+    const replies = await dispatchPaidChain(chain, env, (models) => bounded(shares.claude, (ms) => claude(models, controller.signal, ms)),
+      (model) => bounded(shares.openai, (ms) => openai(model, controller.signal, ms)));
     const final = replies.at(-1)!;
-    return { ...final, costUsd: uncertain ? Math.max(held, charged) : charged };
+    return { ...final, costUsd: settledUsd };
   } catch {
-    uncertain = true;
-    return { status: "error", costUsd: Math.max(held, charged) };
+    return { status: "error", costUsd: settledUsd };
   } finally {
     controller.abort();
     clearTimeout(timer);
-    settle(uncertain ? Math.max(held, charged) : charged);
+    settle(settledUsd);
   }
 }
 
