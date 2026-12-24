@@ -1676,7 +1676,8 @@ async function verifyResearchDossiers(context: {
   const applied = await admin.query(`SELECT migration_id FROM ${SCHEMA}.schema_migrations
     WHERE migration_id = '0037_research_dossiers'`);
   assert(applied.rowCount === 1, "MIGRATION_0037_NOT_APPLIED");
-  const tables = ["dossier_privacy_marks", "research_dossiers", "research_dossier_versions", "research_dossier_identifiers",
+  const tables = ["dossier_reader_account", "dossier_reader_pair", "dossier_reader_job",
+    "dossier_privacy_marks", "research_dossiers", "research_dossier_versions", "research_dossier_identifiers",
     "research_dossier_requests", "research_dossier_events"];
   const snapshot = async () => JSON.stringify({
     tables: (await admin.query(`SELECT c.relname, c.relacl::text AS acl FROM pg_class c
@@ -1714,6 +1715,8 @@ async function verifyResearchDossiers(context: {
     assert(sequence.rows[0]?.allowed === false, `DOSSIER_SEQUENCE_PRIVILEGE_${role}`);
   }
   const functions: Record<string, string> = {
+    [`${SCHEMA}.dossier_reader(text, jsonb)`]: "askrigor_research_access",
+    [`${SCHEMA}.reader_holds_copy(text)`]: "askrigor_research_review",
     [`${SCHEMA}.append_research_dossier_version(text, text, text, text, text, jsonb, text, integer, jsonb, uuid, uuid, timestamptz)`]:
       "askrigor_research_access",
     [`${SCHEMA}.latest_research_dossier_version(text, text)`]: "askrigor_research_access",
@@ -1766,6 +1769,88 @@ async function verifyResearchDossiers(context: {
       expectedPreviousVersionId: expected, versionId: deterministicUuid(`dossier-acceptance:version:${version++}`), at,
     };
   };
+  {
+    // 0078. Use a separate account so the dossier version/erasure counts below stay independent.
+    const who = "auth0|synthetic-own-reader";
+    await service.acceptFreeContributor(who, FREE_AGREEMENT);
+    const account = service.accountKeyForSubject(who);
+    const dev = [account.slice(0, 12)];
+    const cmd = store.readerCommand.bind(store);
+    const pair = { code: hex("short code"), proof: hex("pair proof") };
+    const reader = hex("reader");
+    const auth = { reader, dev };
+    assert((await cmd("begin_pair", pair)).status === "pairing", "PAIR_START");
+    assert((await cmd("confirm", { account, code: pair.code })).status === "confirmed", "PAIR_CONFIRM");
+    assert((await cmd("confirm", { account: accountKey, code: pair.code })).status === "unavailable", "PAIR_REUSE");
+    assert((await cmd("exchange", { proof: pair.proof, ...auth })).status === "paired", "PAIR_EXCHANGE");
+    assert((await cmd("exchange", { proof: pair.proof, ...auth })).status !== "paired", "PAIR_EXCHANGE_REUSE");
+    const make = (label: string, group = label) => {
+      const row = appendInput(label, hex(group), hex("thread" + group), null);
+      const candidate = { ...row, accountKey: account, runKey: hex("run:" + label),
+        fields: [{ path: "question", text: row.payload.question }], rubric: "test",
+        payload: { ...row.payload, stamp: { privacy_reading: "pass", privacy_reader: "own_reader",
+          written_at: at.toISOString(), finalized_at: at.toISOString() } }, correctUntil: at.toISOString() };
+      return { account, candidate, digest: digest(candidate) };
+    };
+    const one = make("reader-v1");
+    assert((await cmd("queue", one)).status === "waiting", "READER_QUEUE");
+    assert((await cmd("queue", one)).status === "waiting", "READER_QUEUE_DUPLICATE");
+    assert((await cmd("peek", { reader: hex("wrong"), dev })).status === "unavailable", "WRONG_READER");
+    assert((await cmd("peek", { reader, dev: [] })).status === "unavailable", "WRONG_TRIAL");
+    const tickets = [hex("first"), hex("other")];
+    const claim = await Promise.all(tickets.map(ticket => cmd("claim", { ...auth, ticket })));
+    assert(claim.filter(r => r.status === "claimed").length === 1, "DOUBLE_CLAIM");
+    const oldTicket = tickets[claim.findIndex(r => r.status === "claimed")];
+    await admin.query(`UPDATE ${SCHEMA}.dossier_reader_job SET claimed_until = now() - interval '1 minute'
+      WHERE account_key=$1`, [account]);
+    const ticket = hex("fresh");
+    const fresh = await new PostgresResearchDossierStore(restricted, SCHEMA).readerCommand("claim", { ...auth, ticket });
+    assert(fresh.digest === one.digest && !("candidate" in fresh), "READER_RECLAIM");
+    const binding = { ...auth, digest: one.digest, ticket };
+    assert((await cmd("prepare", { ...binding, ticket: oldTicket })).status === "unavailable", "DEAD_TICKET");
+    assert((await cmd("prepare", { ...binding, digest: hex("changed") })).status === "unavailable", "WRONG_DIGEST");
+    const pass = { decision: "pass", reason: "none", path: "" };
+    const refusal = await cmd("settle", { ...binding, decision: "refuse", reason: "contact_details", path: "question" });
+    assert(refusal.status === "refused" && (await cmd("settle", { ...binding, ...pass })).status === "refused",
+      "REFUSAL_OVERWRITTEN");
+    assert((await store.readVersion(account, one.candidate.versionId)) === null, "REFUSED_READER_STORED");
+    const next = make("reader-v2");
+    await cmd("queue", next);
+    const second = { ...auth, ticket: hex("store"), digest: next.digest };
+    await cmd("claim", second);
+    const prepared = await cmd("prepare", second);
+    const savedAt = String(prepared.at);
+    const payload = { ...next.candidate.payload, stamp: { ...next.candidate.payload.stamp, saved_at: savedAt } };
+    const write = { ...pass, ...second, savedAt, payload, payloadSha256: digest(payload) };
+    assert((await cmd("settle", { ...write, payload: { ...payload, question: "Changed" } })).status === "unavailable",
+      "READER_MUTATION");
+    const stored = await cmd("settle", write);
+    assert(stored.status === "stored" && stableJson(await cmd("peek", second)) === stableJson(stored), "LOST_REPLY");
+    assert(stableJson((await store.readVersion(account,next.candidate.versionId))?.payload) === stableJson(payload),
+      "READER_STORED_EXACT_OBJECT");
+    const publicAttempt = await restricted.query(`SELECT outcome FROM ${SCHEMA}.publish_own_research_dossier(
+      $1,$2,'{}','{}','read','{}',now(),$3)`, [account, next.candidate.versionId,write.payloadSha256]);
+    assert(publicAttempt.rows[0].outcome === "own_reader_private", "READER_PRIVATE_ONLY");
+    await cmd("queue", make("former","same"));
+    await cmd("queue", make("latter","same"));
+    for (let i = 0; i < 9; i++) await cmd("queue", make("slot"+i));
+    assert((await cmd("queue", make("overflow"))).status === "full", "READER_LIMIT");
+    await admin.query(`UPDATE ${SCHEMA}.dossier_reader_job SET expires_at=now() WHERE account_key=$1 AND
+      thread_key=$2`,[account,hex("threadsame")]);
+    await cmd("sweep",{ enabled:false });
+    const states = (await admin.query(`SELECT result->>'status' AS state, candidate IS NULL AS cleared
+      FROM ${SCHEMA}.dossier_reader_job WHERE account_key=$1`,[account])).rows;
+    assert(states.every(r => r.cleared) && ["expired","switched_off","superseded","stored","refused"].every(
+      state => states.some(r => r.state === state)), "READER_RETENTION");
+    assert((await cmd("policy",{account})).status === "reader_enrolled", "SWITCH_OFF_PAID_FALLBACK");
+    await cmd("queue", make("revoked"));
+    await cmd("revoke",{account});
+    assert((await cmd("peek",auth)).status === "unavailable", "REVOKED_READER");
+    assert((await cmd("policy",{account,version:next.candidate.versionId})).status === "own_reader_private",
+      "UNPAIR_PUBLISHES");
+    checks.push("own_reader_pairing_claim_expiry_single_verdict_private_save_and_erasure");
+
+  }
   const history = { accountKey, threadKey: hex("refusal"), runKey: hex("run"), at, marks: [] };
   const mark = { rule: "personal_relation", path: "studies[0].design" };
   await store.privacyHistory({ ...history, marks: [mark, mark] });
@@ -3125,11 +3210,11 @@ const HELD_REVIEW_FUNCTIONS = [
 ] as const;
 const HELD_ACCESS_FUNCTIONS = ["hold_youtube_findings"] as const;
 // Migration 0037 (AskRigor#477 stage 1): the access role's three dossier functions and the review role's erasure.
-const DOSSIER_ACCESS_FUNCTIONS = [
+const DOSSIER_ACCESS_FUNCTIONS = ["dossier_reader",
   "dossier_privacy_history",
   "append_research_dossier_version", "latest_research_dossier_version", "read_research_dossier_version",
 ] as const;
-const DOSSIER_REVIEW_FUNCTIONS = ["erase_research_dossiers", "erase_dossier_privacy_history"] as const;
+const DOSSIER_REVIEW_FUNCTIONS = ["reader_holds_copy", "erase_research_dossiers", "erase_dossier_privacy_history"] as const;
 // Migration 0043 (Atlas news, stage 1): the access role stages; the review role commits, withdraws and reads.
 const ATLAS_NEWS_ACCESS_FUNCTIONS = ["stage_atlas_news_card"] as const;
 const ATLAS_NEWS_REVIEW_FUNCTIONS = ["commit_atlas_news_day", "inspect_atlas_news", "withdraw_atlas_news_items"] as const;

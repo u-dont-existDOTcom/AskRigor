@@ -156,6 +156,7 @@ export const CONFLICT_CANDIDATES_PER_PAGE = 200;
 // Only the explicitly requested, hash-bound action can use this entry. Regular publication
 // through an accepted contributor notice never invokes it.
 export interface OwnerDossierPublisher {
+  privateReadingReason?(account: string, version: string): Promise<string | undefined>;
   inspectOwn(accountKey: string, number: string, version: number): Promise<{
     versionId: string; payload: Record<string, unknown>; digest: string;
   } | null>;
@@ -378,6 +379,7 @@ export type ResearchDossierImportanceRevisionResult =
 
 /** The review role's side: the owner's review, and AskRigor's check of held copies. */
 export interface ResearchDossierPublicationReviewStore {
+  readerHoldsCopy?(number: string): Promise<boolean>;
   list(state: ResearchDossierPublicState | undefined, limit: number): Promise<ResearchDossierPublicationRow[]>;
   inspect(publicNumber: string): Promise<ResearchDossierPublicationDetail[]>;
   decide(input: ResearchDossierDecisionInput): Promise<ResearchDossierDecisionResult>;
@@ -707,6 +709,12 @@ export class PostgresResearchDossierPublisher implements ResearchDossierPublishe
   constructor(private readonly pool: Pool, private readonly schema: string,
     private readonly reads: Pool = pool) {}
 
+  async privateReadingReason(account: string, version: string): Promise<string | undefined> {
+    const { rows } = await this.pool.query<{ status: string }>(
+      `SELECT ${this.schema}.dossier_reader('policy',$1::jsonb)->>'status' AS status`, [JSON.stringify({ account, version })]);
+    return rows[0]!.status === "ordinary" ? undefined : rows[0]!.status;
+  }
+
   async inspectOwn(accountKey: string, number: string, version: number) {
     if (!HEX_64.test(accountKey) || !/^ARD-[0-9]{4,12}$/u.test(number) ||
       !Number.isSafeInteger(version) || version < 1) return null;
@@ -740,6 +748,7 @@ export class PostgresResearchDossierPublisher implements ResearchDossierPublishe
     );
     const row = result.rows[0];
     if (row === undefined) throw new Error("RESEARCH_DOSSIER_PUBLISH_RESULT_MISSING");
+    if (row.outcome === "own_reader_private" || row.outcome === "reader_enrolled") return { outcome: "version_refused" };
     if (row.outcome === "account_refused" || row.outcome === "version_refused" || row.outcome === "payload_refused" ||
       row.outcome === "comparison_stale") {
       return { outcome: row.outcome };
@@ -874,6 +883,12 @@ export class PostgresResearchDossierPublicationReview implements ResearchDossier
   constructor(options: PostgresAtlasStoreOptions) {
     this.schema = assertSafeAtlasSchema(options.schema ?? "living_evidence");
     this.pool = atlasPool(options);
+  }
+
+  async readerHoldsCopy(number: string): Promise<boolean> {
+    const { rows } = await this.pool.query<{ held: boolean }>(
+      `SELECT ${this.schema}.reader_holds_copy($1) AS held`, [number]);
+    return rows[0]!.held;
   }
 
   async list(state: ResearchDossierPublicState | undefined, limit: number): Promise<ResearchDossierPublicationRow[]> {

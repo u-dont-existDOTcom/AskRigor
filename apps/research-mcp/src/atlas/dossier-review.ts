@@ -212,6 +212,7 @@ interface Admission {
 export async function admitAfterPrivacy(store: ResearchDossierPublicationReviewStore, publicNumber: string,
   versionNumber: number, conflictReader: DossierConflictReader | undefined, now: () => Date): Promise<Admission> {
   for (let attempt = 0; attempt < 3; attempt += 1) {
+    if (await store.readerHoldsCopy?.(publicNumber)) return { result: { outcome: "waiting" }, pairs: [] };
     const copies = await store.inspect(publicNumber);
     const copy = copies.find((other) => other.versionNumber === versionNumber);
     if (copy === undefined) return { result: { outcome: "not_found" }, pairs: [] };
@@ -264,6 +265,7 @@ export async function readPendingDossierPrivacy(store: ResearchDossierPublicatio
     return admitted.result.outcome;
   };
   for (const copy of await store.privacyPending(options.limit ?? 5)) {
+    if (await store.readerHoldsCopy?.(copy.publicNumber)) continue;
     const reading = await readPublicCopy(reader, copy.payload);
     const recorded = await store.recordPrivacyReading({ publicNumber: copy.publicNumber,
       versionNumber: copy.versionNumber, contentSha256: copy.payloadSha256, reading, at: options.now() });
@@ -696,6 +698,9 @@ export class AtlasDossierReview {
    */
   private async prepareShow(request: AtlasDossierRequest, copy: ResearchDossierPublicationDetail,
     content: Record<string, unknown>): Promise<PreparedShow | { refusal: AtlasDossierResult }> {
+    if (await this.deps.store.readerHoldsCopy?.(copy.publicNumber)) {
+      return { refusal: refused("This account uses its own reader. Public comparisons are on hold.") };
+    }
     const listed: ResearchDossierTopicCopy[] = [];
     for (;;) {
       const last = listed.at(-1);
@@ -871,6 +876,9 @@ export class AtlasDossierReview {
     if ((target.state !== "held" && target.state !== "taken_down") || target.privacyRead ||
       target.laterPrivacyReading !== null || target.payload === null || target.payloadSha256 === null) {
       return notReadable();
+    }
+    if (await this.deps.store.readerHoldsCopy?.(dossier)) {
+      return refused("This account uses its own reader. No paid reading was made.");
     }
     const reading = await readPublicCopy(this.deps.privacyReader, target.payload);
     const recorded = await this.deps.store.recordPrivacyReading({ publicNumber: dossier, versionNumber: version,

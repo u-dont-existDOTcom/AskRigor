@@ -439,3 +439,103 @@ describe("finalize_research with the reading on", () => {
     expect(calls).toHaveLength(1);
   });
 });
+
+import { readerRequest, type ReaderCommand } from "../apps/research-mcp/src/server.js";
+import { READER_RUBRIC, dossierScreenTexts, researchDossierDigest } from "../apps/research-mcp/src/findings/dossier.js";
+import { ownerDossierAction } from "../apps/research-mcp/src/findings/dossier-publication.js";
+import { AtlasDossierReview, readPendingDossierPrivacy } from "../apps/research-mcp/src/atlas/dossier-review.js";
+
+describe("private dossiers with a named reader", () => {
+  afterEach(() => vi.unstubAllEnvs());
+  const trial = () => {
+    vi.stubEnv("ASKRIGOR_OWN_DOSSIER_READER", "on");
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", ACCOUNT);
+  };
+  const neverPaid = () => vi.fn(async (): Promise<never> => { throw new Error("paid client invoked"); });
+
+  it("queues the whole checked version, covers its text and never buys a fallback", async () => {
+    trial();
+    const paid = neverPaid();
+    const command = vi.fn(async (op: string, _q: Record<string, unknown>) =>
+      op === "policy" ? { status: "reader_enrolled" } : { status: "waiting", expires: "later" });
+    const store = Object.assign(new InMemoryResearchDossierStore(), { readerCommand: command });
+    const value = { ...DOSSIER, topic: { ...DOSSIER.topic, other_names: ["Night symptoms"], related: ["sleep"] },
+      studies: [{ ...DOSSIER.studies[0], design: "Trial", dose: "Small", route: "Oral", comparator: "Control",
+        decision_reason: "Relevant", form: "Powder" }], forms: ["Powder"],
+      results: [{ ...DOSSIER.results[0], follow_up: "Two weeks", comparator: "Control", provenance: "reported",
+        figure: { kind: "value", value: 1, unit: "points", measure: "Count" } }],
+      findings: [{ ...DOSSIER.findings[0], population_key: "adults", form: "Powder" }],
+      open_trails: ["Larger studies"], value: { ...DOSSIER.value, quick_answer: "Unknown", confidence: "high" } };
+    const ask = { ...request(paid), dossier: { given: true, value }, prepareOwnerCopy: true,
+      publication: { publisher: { publish: paid, conflictCandidates: paid }, conflictReader: paid } };
+    const result = await saveResearchDossier(store, ask);
+    expect(result?.disposition, JSON.stringify(result)).toMatchObject({ reason: "waiting_for_reader" });
+    const { candidate, digest } = command.mock.calls.find(([op]) => op === "queue")![1] as any;
+    expect(researchDossierDigest(JSON.parse(JSON.stringify(candidate)))).toBe(digest);
+    expect(candidate.payload.stamp).toMatchObject({ written_at: NOW.toISOString(), privacy_reader: "own_reader" });
+    expect(candidate.payload.stamp).not.toHaveProperty("saved_at");
+    expect(candidate.fields).toEqual(dossierReadingTexts(researchDossierInputSchema.parse(value)));
+    const paths = new Set([...candidate.fields.map((f: DossierText) => f.path),
+      ...dossierScreenTexts(researchDossierInputSchema.parse(value)).map(([path]) => path)]);
+    // Only fixed schema codes, verified identifiers and server metadata may escape both screens.
+    const walk = (obj: unknown, path: string) => {
+      if (typeof obj === "string") {
+        if (path === "schema" || path.startsWith("stamp.") || /^studies\[\d+\]\.(read|identifiers\[)/u.test(path) ||
+          /(?:^|\.)(saves_work|judged_by|confidence|database|kind|decision|direction|certainty|provenance|operation|status|importance|start|end)$/u.test(path)) return;
+        expect(paths.has(path), path).toBe(true);
+      } else if (Array.isArray(obj)) obj.forEach((item, i) => walk(item, path + "[" + i + "]"));
+      else if (obj && typeof obj === "object") for (const [k,v] of Object.entries(obj)) walk(v, path ? path + "." + k : k);
+    };
+    walk(candidate.payload, "");
+    expect(store.snapshot()).toEqual([]);
+    expect((await saveResearchDossier(store, { ...ask, dossier: { given: true,
+      value: { ...value, question: "Email me at name@example.com" } } }))?.disposition?.status).toBe("insufficient");
+    vi.stubEnv("ASKRIGOR_OWN_DOSSIER_READER", "");
+    expect((await saveResearchDossier(store, ask))?.disposition?.reason).toBe("own_reader_reader_switched_off");
+    expect(command.mock.calls.filter(([op]) => op === "queue")).toHaveLength(1);
+    expect(paid).not.toHaveBeenCalled();
+  });
+
+  it("keeps the account and internal operations out of both HTTP inputs, and checks the exact verdict", async () => {
+    trial();
+    const candidate = { rubric: READER_RUBRIC, payload: { question: "Invented", stamp: {} },
+      fields: [{ path: "question", text: "Invented" }] };
+    const digest = researchDossierDigest(candidate);
+    const cmd = vi.fn<ReaderCommand>(async op => op === "prepare"
+      ? { status: "prepared", candidate, at: NOW.toISOString() } : { status: "stored" });
+    const send = (data: unknown) => readerRequest(cmd, "/atlas/reader/check", "Bearer " + "a".repeat(64), data);
+    await expect(send({ action: "peek", account: ACCOUNT })).rejects.toThrow();
+    await expect(send({ action: "prepare" })).rejects.toThrow();
+    const answer = (decision: string, reason: string, path: string) =>
+      send({ action: "verdict", digest, ticket: "b".repeat(64), verdict: { decision, reason, path } });
+    expect(await answer("pass", "none", "question")).toEqual({ status: "unavailable" });
+    expect(await answer("refuse", "birth_date", "missing")).toEqual({ status: "unavailable" });
+    candidate.payload.question = "Changed";
+    expect(await answer("pass", "none", "")).toEqual({ status: "unavailable" });
+    expect(cmd.mock.calls.find(([op]) => op === "settle")).toBeUndefined();
+    candidate.payload.question = "Invented";
+    expect(await answer("pass", "none", "")).toEqual({ status: "stored" });
+    expect(cmd.mock.calls.at(-1)?.[1].payload).toEqual({ question: "Invented", stamp: { saved_at: NOW.toISOString() } });
+  });
+
+  it("blocks paid privacy and conflict clients during owner publication, manual review and both sweeps", async () => {
+    const paid = neverPaid();
+    const payload = { stamp: { privacy_reader: "own_reader" } };
+    const sha256 = researchDossierDigest(payload);
+    const owner = { inspectOwn: async () => ({ versionId: "id", digest: sha256, payload }),
+      privateReadingReason: async () => "own_reader_private", publishOwn: paid, conflictCandidates: paid };
+    expect(await ownerDossierAction(owner, ACCOUNT, "publish_own_dossier",
+      { number: "ARD-1001", version: 1, decision: "publish_reviewed", sha256 }, paid))
+      .toMatchObject({ reason: "own_reader_private" });
+    const copy = { publicNumber: "D-1001", versionNumber: 1, privacyRead: false, laterPrivacyReading: null,
+      state: "held", payload: {}, payloadSha256: sha256, namesLivingPerson: false, livingPersonDecision: null };
+    const store = { readerHoldsCopy: async () => true, inspect: async () => [copy],
+      privacyPending: async () => [copy], admissionPending: async () => [copy], showCandidates: paid } as any;
+    await readPendingDossierPrivacy(store, paid, { now: () => NOW, conflictReader: paid });
+    const review = new AtlasDossierReview({ store, privacyReader: paid, conflictReader: paid, now: () => NOW } as any);
+    expect((await review.run({ action: "read_dossier_privacy", dossier: copy.publicNumber } as any)).ok).toBe(false);
+    copy.privacyRead = true;
+    expect((await review.run({ action: "show_dossier", dossier: copy.publicNumber } as any)).ok).toBe(false);
+    expect(paid).not.toHaveBeenCalled();
+  });
+});

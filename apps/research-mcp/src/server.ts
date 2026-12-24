@@ -149,6 +149,11 @@ import { toolListVersionOf } from "./tool-list-currency.js";
 import type { AtlasReview } from "./findings/atlas-review.js";
 import { createAtlasReviewFromEnv } from "./findings/runtime.js";
 import { announcingDossierPublisher } from "./atlas/change-signal.js";
+import { READER_RUBRIC, readerEnabled } from "./findings/dossier.js";
+import { dossierPrivacyReadingOf, type DossierText } from "./findings/dossier-privacy-reading.js";
+import { sha256, stableJson } from "@askrigor/evidence-repository";
+import { randomBytes } from "node:crypto";
+import { z } from "zod";
 import { startDossierPrivacySweep } from "./atlas/dossier-review.js";
 import { createAtlasPagesHandlerFromEnv, type AtlasPagesHandler } from "./atlas/pages-http.js";
 import { atlasNewsFromEnv, type AtlasNewsOptions } from "./news/runtime.js";
@@ -704,12 +709,16 @@ export function createAskRigorHttpServer(
     }
     return version;
   };
+  const readerStore = researchDossiers ?? researchAccessStore?.dossierStore();
+  const readerCommand = readerStore?.readerCommand?.bind(readerStore);
   const httpServer = createServer(async (request, response) => {
     const pathname = exactOriginFormPath(request.url);
     if (pathname === undefined) {
       if (!atlasPagesHandler.refuseTarget(request, response)) response.writeHead(404).end();
       return;
     }
+
+    if (await dispatchReader(request, response, pathname, researchDossiers ? readerCommand : undefined)) return;
 
     const updateMcpHandshakeDiagnostic = mcpHandshakeDiagnosticsEnabled
       ? attachMcpHandshakeDiagnostic(
@@ -1059,6 +1068,14 @@ export function createAskRigorHttpServer(
   // server once the reader is available again, while public dossiers, the owner's review and the reading are all on.
   // One held for the reading alone that it passes shows by itself if it otherwise qualifies, after a fresh conflict
   // check on the planner's path (Codex's third review).
+  if (readerCommand) {
+    const expire = () => void readerCommand("sweep", { enabled: readerEnabled() && !!researchDossiers })
+      .catch(() => console.warn("askrigor_reader_expiry_failed"));
+    expire();
+    const sweep = setInterval(expire, 60_000);
+    sweep.unref();
+    httpServer.once("close", () => clearInterval(sweep));
+  }
   const dossierPrivacyReader = atlasReview === undefined || !publicDossiersEnabledFromEnv() ? undefined
     : dossierPrivacyReaderOf();
   if (atlasReview !== undefined && dossierPrivacyReader !== undefined) {
@@ -1472,4 +1489,96 @@ function writeJsonRpcError(
     error: { code, message },
     id: null
   }));
+}
+
+export type ReaderCommand = NonNullable<ResearchDossierStore["readerCommand"]>;
+const pair = "/atlas/reader/pair";
+const check = "/atlas/reader/check";
+const secret = z.string().regex(/^[0-9a-f]{64}$/u);
+const ticket = z.object({ ticket: secret }).strict();
+const pairInput = z.union([z.object({ action: z.literal("start") }).strict(),
+  z.object({ action: z.literal("exchange"), proof: secret }).strict()]);
+const jobInput = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("peek"), ticket: secret.optional() }).strict(),
+  z.object({ action: z.literal("claim"), rubric: secret }).strict(),
+  ticket.extend({ action: z.literal("verdict"), digest: secret, verdict: z.object({
+    decision: z.enum(["pass", "refuse"]), reason: z.string().max(40), path: z.string().max(200),
+  }).strict() }),
+]);
+const unavailable = { status: "unavailable" } as const;
+const token = () => randomBytes(32).toString("hex");
+
+// The laptop never specifies a user, an internal operation, a storage payload or a time.
+export async function readerRequest(command: ReaderCommand, path: string, authorization: string | undefined,
+  input: unknown): Promise<Record<string, unknown>> {
+  if (!readerEnabled()) return unavailable;
+  const dev = [...devAccountKeysFromEnv()];
+  if (path === pair) {
+    const data = pairInput.parse(input);
+    if (data.action === "start") {
+      const code = randomBytes(5).toString("hex").toUpperCase();
+      const proof = token();
+      const result = await command("begin_pair", { code: sha256(code), proof: sha256(proof) });
+      return result.status === "pairing" ? { status: "pairing", code, proof } : unavailable;
+    }
+    const key = token();
+    const result = await command("exchange", { proof: sha256(data.proof), reader: sha256(key), dev });
+    return result.status === "paired" ? { status: "paired", key } : result;
+  }
+  const key = /^Bearer ([0-9a-f]{64})$/u.exec(authorization ?? "")?.[1];
+  if (!key || path !== check) return unavailable;
+  const data = jobInput.parse(input);
+  const reader = sha256(key);
+  if (data.action === "peek") return command("peek", { reader, dev, ticket: data.ticket && sha256(data.ticket) });
+  if (data.action === "claim") {
+    if (data.rubric !== READER_RUBRIC) return unavailable;
+    const claim = token();
+    const result = await command("claim", { reader, dev, ticket: sha256(claim) });
+    if (result.status !== "claimed") return result;
+    if (result.rubric !== READER_RUBRIC) return unavailable;
+    return { status: "claimed", fields: result.fields, digest: result.digest, ticket: claim };
+  }
+
+  const binding = { reader, dev, ticket: sha256(data.ticket), digest: data.digest };
+  const prepared = await command("prepare", binding);
+  if (prepared.status !== "prepared") return prepared; // terminal receipt, including a response lost in transit
+  const candidate = prepared.candidate as { rubric: string; fields: DossierText[];
+    payload: { stamp: Record<string, unknown> } };
+  if (candidate.rubric !== READER_RUBRIC || sha256(stableJson(candidate)) !== data.digest) return unavailable;
+  const verdict = dossierPrivacyReadingOf(data.verdict, new Set(candidate.fields.map(field => field.path)));
+  if (!verdict || (verdict.status === "pass" ? data.verdict.path !== "" :
+    verdict.status !== "refuse" || !verdict.path)) return unavailable;
+  // The only addition to the frozen candidate is the database's save time. SQL checks
+  // the locked ticket, account, version and full payload again in the append transaction.
+  const savedAt = new Date(String(prepared.at)).toISOString();
+  const payload = { ...candidate.payload, stamp: { ...candidate.payload.stamp, saved_at: savedAt } };
+  return command("settle", { ...binding, ...data.verdict, ...(verdict.status === "pass"
+    ? { payload, savedAt, payloadSha256: sha256(stableJson(payload)) } : {}) });
+}
+
+// These two routes bypass MCP and its optional call records. Never echo or log a body or exception.
+export async function dispatchReader(request: IncomingMessage, response: ServerResponse, path: string,
+  command?: ReaderCommand): Promise<boolean> {
+  if (path !== pair && path !== check) return false;
+  response.setHeader("cache-control", "no-store");
+  if (!command || !readerEnabled()) { response.writeHead(404).end(); return true; }
+  if (request.method !== "POST" || request.url !== path || request.headers.origin ||
+      request.headers["content-type"] !== "application/json") {
+    response.writeHead(400).end();
+    return true;
+  }
+  try {
+    const parts: Buffer[] = [];
+    let size = 0;
+    for await (const part of request) {
+      size += part.length;
+      if (size > 4096) { response.writeHead(413).end(); return true; }
+      parts.push(part);
+    }
+    const reply = await readerRequest(command, path, request.headers.authorization, JSON.parse(Buffer.concat(parts).toString()));
+    response.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(reply));
+  } catch {
+    response.writeHead(400).end();
+  }
+  return true;
 }

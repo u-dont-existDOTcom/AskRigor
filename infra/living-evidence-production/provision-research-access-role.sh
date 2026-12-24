@@ -220,6 +220,7 @@ GRANT EXECUTE ON FUNCTION living_evidence.withdraw_pending_research_contribution
 GRANT EXECUTE ON FUNCTION living_evidence.append_research_dossier_version(
   text, text, text, text, text, jsonb, text, integer, jsonb, uuid, uuid, timestamptz
 ) TO askrigor_research_access;
+GRANT EXECUTE ON FUNCTION living_evidence.dossier_reader(text, jsonb) TO askrigor_research_access;
 GRANT EXECUTE ON FUNCTION living_evidence.dossier_privacy_history(text, text, text, jsonb)
   TO askrigor_research_access;
 GRANT EXECUTE ON FUNCTION living_evidence.latest_research_dossier_version(text, text)

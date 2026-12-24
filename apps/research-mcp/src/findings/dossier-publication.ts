@@ -444,6 +444,8 @@ export async function ownerDossierAction(store: OwnerDossierPublisher, accountKe
   if (!own || sha256(stableJson(own.payload)) !== own.digest || (publish && own.digest !== selection.sha256)) {
     return undefined;
   }
+  const blocked = await store.privateReadingReason?.(accountKey, own.versionId);
+  if (blocked) return { status: "not_published", reason: blocked };
   const preview = readPublicDossier(publicDossierOf(own.payload));
   if (!preview || !rowPassesPageGuard(preview)) return undefined;
   const problems = publicSizeProblems(preview);
