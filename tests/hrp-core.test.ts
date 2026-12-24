@@ -13,6 +13,7 @@ import {
   researchAccountReference,
 } from "@askrigor/evidence-repository";
 import { narrowRegistration } from "./helpers/narrow-core-result.js";
+import * as coreLimits from "../apps/research-mcp/src/hrp-core.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { GEMINI_FINAL_CHECK_INPUT } from "../apps/research-mcp/src/gemini-final-check.js";
@@ -676,23 +677,38 @@ describe("the core with plan_research, when the registration has no room for it"
     if (!chatGpt) expect(Buffer.byteLength(JSON.stringify({ content: result.content,
       structuredContent: result.structuredContent }), "utf8")).toBeLessThanOrEqual(HRP_CORE_RESULT_LIMITS.wholeBytes);
     expect(texts(result)).not.toContain(ATLAS_CLASSIFICATION_GUIDANCE);
-    if (!chatGpt) expect(result.structuredContent).not.toHaveProperty("atlas_classification_guidance");
-    if (result.structuredContent?.atlas_classification_guidance === undefined) {
-      expect(planData(result).next_step).toContain("later_inputs.atlas_classification_after_core");
-      const receipt = data(registered).research_receipt;
-      const args = { protocol: "hrp", section: "RawCountsAndDenominators" };
-      const marked = { ...args, later_inputs: { atlas_classification_after_core: receipt } };
-      const next = await call("load_protocol", marked, { subject: "auth0|dev", chatGpt });
-      expect(next.isError).not.toBe(true);
-      expect(next.structuredContent?.atlas_classification_guidance).toBe(ATLAS_CLASSIFICATION_GUIDANCE);
-      expect(texts(next)).not.toContain(ATLAS_CLASSIFICATION_GUIDANCE);
-      const ordinary = await call("load_protocol", args, { subject: "auth0|dev", chatGpt });
-      expect(ordinary.structuredContent).not.toHaveProperty("atlas_classification_guidance");
-      const other = await call("load_protocol", marked, { subject: "auth0|person", chatGpt });
-      expect(other.structuredContent).not.toHaveProperty("atlas_classification_guidance");
-    } else {
+    // The actual current core and a single copy may fit; exercise the genuine size fallback too,
+    // without replacing HRP with invented text. Narrow only the result's client window, after registration.
+    let deferred = result;
+    if (result.structuredContent?.atlas_classification_guidance !== undefined) {
       expect(result.structuredContent.atlas_classification_guidance).toBe(ATLAS_CLASSIFICATION_GUIDANCE);
+      const { atlas_classification_guidance: _guidance, ...structuredContent } = result.structuredContent;
+      const withoutGuidance = sizeOf({ ...result, structuredContent }, chatGpt);
+      const limits = { ...HRP_CORE_RESULT_LIMITS,
+        ...(chatGpt ? { chatGptBytes: withoutGuidance + 500 } : { structuredCharacters: withoutGuidance + 500 }) };
+      const window = vi.spyOn(coreLimits, "HRP_CORE_RESULT_LIMITS", "get").mockReturnValue(limits);
+      try {
+        deferred = await planned(later, chatGpt);
+      } finally {
+        window.mockRestore();
+      }
+      expect(planData(deferred).hrp_core_status).toBe("here");
+      expect(planData(deferred).hrp_core).toEqual(hrpCoreStructured(core));
+      expect(sizeOf(deferred, chatGpt)).toBeLessThanOrEqual(chatGpt ? limits.chatGptBytes : limits.structuredCharacters);
     }
+    expect(deferred.structuredContent).not.toHaveProperty("atlas_classification_guidance");
+    expect(planData(deferred).next_step).toContain("later_inputs.atlas_classification_after_core");
+    const receipt = data(registered).research_receipt;
+    const args = { protocol: "hrp", section: "RawCountsAndDenominators" };
+    const marked = { ...args, later_inputs: { atlas_classification_after_core: receipt } };
+    const nextRead = await call("load_protocol", marked, { subject: "auth0|dev", chatGpt });
+    expect(nextRead.isError).not.toBe(true);
+    expect(nextRead.structuredContent?.atlas_classification_guidance).toBe(ATLAS_CLASSIFICATION_GUIDANCE);
+    expect(texts(nextRead)).not.toContain(ATLAS_CLASSIFICATION_GUIDANCE);
+    const ordinary = await call("load_protocol", args, { subject: "auth0|dev", chatGpt });
+    expect(ordinary.structuredContent).not.toHaveProperty("atlas_classification_guidance");
+    const other = await call("load_protocol", marked, { subject: "auth0|person", chatGpt });
+    expect(other.structuredContent).not.toHaveProperty("atlas_classification_guidance");
     const next = await planned({ ...later, researchMenu: { ...later.researchMenu, done: [1] } }, chatGpt);
     expect(next.structuredContent).not.toHaveProperty("atlas_classification_guidance");
   });
