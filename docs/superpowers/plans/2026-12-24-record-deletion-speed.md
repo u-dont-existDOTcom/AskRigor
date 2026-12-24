@@ -93,3 +93,17 @@ The second fault is real, including with full statistics. The grouping rewrite i
 ## Step 2 — red regression, before migration
 
 The acceptance now asserts all receipt-bearing operations finish within the five-second timeout, and is called by the existing contributor-access PostgreSQL acceptance. Run against unchanged main functions using the standalone `--verify` path, exit 1 (`ERR_ASSERTION`), precisely eight failures: the four nearly-empty measurements (5004, 5001, 5026, 5004 ms) and the four full-statistics measurements (5001, 5002, 5004, 5003 ms). Never analyzed passed. No migration changed before this evidence.
+
+## Step 3 — migration 0082, green regression
+
+The first candidate fixed membership and list queries (328–455 ms), but the two nearly-empty deletion queries still timed out. EXPLAIN ANALYZE of the all-step DELETE isolated 14,215 ms in the existing per-step diagnostic trigger (20,000 calls), versus 57 ms for the DELETE node itself and 248 ms for the self-FK. Its UUID DELETE used the account/time index and filtered call_id, removing 4,000 rows by filter in a probe for an absent call. The final migration preserves the trigger and its exact UUID/legacy and erasure marker logic; the UUID predicate uses an expression index on the account text and call ID, which cannot use the competing account/time index. bpchar-to-text strips only the trailing padding already ignored by bpchar equality. The original unique writer index remains. No planner option is changed.
+
+The receipt-bearing regression now passes under 0082:
+
+| Statistics | Memberships | List | Group deletion | All with exact expected groups |
+|---|---:|---:|---:|---:|
+| Never | 382 ms | 457 ms | 976 ms | 1,545 ms |
+| Nearly empty | 390 ms | 428 ms | 1,078 ms | 1,565 ms |
+| Full | 375 ms | 463 ms | 1,358 ms | 1,895 ms |
+
+Membership associations are resolved by windows over keyed receipt, bound-ID, draft and final events, not stale-estimate joins between materialized CTEs. The actual deletion signature, access rights, account lock, confirmation and marks remain unchanged. All deletes results directly by account; partial deletes use the whole-account set difference. Exact semantic comparison and two-size measurement follow in separate commits.
