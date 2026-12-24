@@ -693,6 +693,10 @@ describe("the core with plan_research, when the registration has no room for it"
       structuredContent: r.structuredContent }), "utf8");
     const fits = chatGpt ? whole(candidate) <= HRP_CORE_RESULT_LIMITS.chatGptBytes :
       sizeOf(candidate, false) <= HRP_CORE_RESULT_LIMITS.structuredCharacters && whole(candidate) <= HRP_CORE_RESULT_LIMITS.wholeBytes;
+    console.info("Atlas places + tags guidance measure", JSON.stringify({ relevantInstructions, chatGpt,
+      coreCharacters: core.text.length, guidanceCharacters: ATLAS_CLASSIFICATION_GUIDANCE.length,
+      baselineStructured: sizeOf(without, false), candidateStructured: sizeOf(candidate, false),
+      baselineBytes: whole(without), candidateBytes: whole(candidate), fits }));
     // The short relevant-instructions core fits with guidance for both clients; the full one cannot fit beside it
     // in the 49,000-character structured window. ChatGPT's different limit is measured with its own text view.
     if (relevantInstructions) expect(fits).toBe(true);

@@ -93,29 +93,38 @@ function placesOf(raw: unknown, problems: string[]): DeclaredPlaces | undefined 
   return { problem, kind, ...(further ? { further } : {}) };
 }
 
-function tagsOf(raw: unknown, problems: string[]): TopicTag[] | undefined {
+export function tagsOf(raw: unknown, problems: string[]): TopicTag[] | undefined {
   if (!Array.isArray(raw)) { problems.push("topic_tags: expected zero to five tags"); return undefined; }
-  if (raw.length > 5) problems.push("topic_tags: entries after the fifth were dropped");
   const tags = new Map<string, TopicTag>();
-  raw.slice(0, 5).forEach((v, i) => {
+  const checked = (value: unknown, path: string, max: number): string | undefined => {
+    const trimmed = typeof value === "string" ? value.trim() : value;
+    const why = textProblem(trimmed, 2, max);
+    if (why) { problems.push(path + ": " + why); return undefined; }
+    if (trimmed !== value) problems.push(path + ": trimmed surrounding whitespace");
+    if (!atlasSearchFold(trimmed as string)) { problems.push(path + ": empty folded name"); return undefined; }
+    return trimmed as string;
+  };
+  raw.forEach((v, i) => {
     const path = `topic_tags[${i}]`;
     if (!record(v) || !exact(v, ["name", "other_names"]) || !Array.isArray(v.other_names)) {
       problems.push(path + ": expected name and other_names"); return;
     }
-    const why = textProblem(v.name, 2, 40);
-    if (why) { problems.push(path + ".name: " + why); return; }
-    const name = v.name as string, folded = atlasSearchFold(name);
-    const tag = tags.get(folded) ?? { name, other_names: [] };
+    const name = checked(v.name, path + ".name", 40);
+    if (name === undefined) return;
+    const folded = atlasSearchFold(name), previous = tags.get(folded);
+    if (!previous && tags.size >= 5) { problems.push(path + ": five distinct tags already kept"); return; }
+    if (previous) problems.push(path + ": merged duplicate folded tag");
+    const tag = previous ?? { name, other_names: [] };
     const aliases = new Set(tag.other_names.map(atlasSearchFold));
-    for (const [j, alias] of v.other_names.slice(0, 10).entries()) {
-      const problem = textProblem(alias, 2, 60);
-      if (problem) { problems.push(`${path}.other_names[${j}]: ${problem}`); continue; }
-      const f = atlasSearchFold(alias as string);
-      if (f === folded || aliases.has(f)) continue;
-      if (tag.other_names.length >= 10) { problems.push(path + ".other_names: merged limit exceeded"); break; }
-      aliases.add(f); tag.other_names.push(alias as string);
+    for (const [j, rawAlias] of v.other_names.entries()) {
+      const aliasPath = `${path}.other_names[${j}]`;
+      const alias = checked(rawAlias, aliasPath, 60);
+      if (alias === undefined) continue;
+      const f = atlasSearchFold(alias);
+      if (f === folded || aliases.has(f)) { problems.push(aliasPath + ": duplicate folded name"); continue; }
+      if (tag.other_names.length >= 10) { problems.push(aliasPath + ": ten distinct other names already kept"); continue; }
+      aliases.add(f); tag.other_names.push(alias);
     }
-    if (v.other_names.length > 10) problems.push(path + ".other_names: at most ten");
     tags.set(folded, tag);
   });
   return tags.size || raw.length === 0 ? [...tags.values()] : undefined;
@@ -169,4 +178,4 @@ export function splitAtlasClassificationCall(raw: Record<string, unknown>): { in
 }
 
 export const classificationProblems = (entries: readonly ClassificationEntry[]): string[] =>
-  entries.flatMap(e => e.problems.map(p => `Finding ${e.index + 1}, AI Atlas classification ${p.includes(": cut to ") ? "shortened" : "dropped"}: ${p}.`));
+  entries.flatMap(e => e.problems.map(p => `Finding ${e.index + 1}, AI Atlas classification ${p.includes(": cut to ") ? "shortened" : p.includes(": trimmed ") || p.includes(": merged ") ? "normalized" : "dropped"}: ${p}.`));

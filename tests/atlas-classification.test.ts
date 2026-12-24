@@ -89,12 +89,29 @@ describe("optional Atlas classification, outside the strict card", () => {
   it("folds duplicates, drops an alias without dropping its tag and preserves empty vs all-invalid", () => {
     const e = split({topic_tags:[{name:"Café",other_names:["coffee","https://example.com"]},{name:"CAFE",other_names:["café","Kaffee"]}]}).entries[0]!;
     expect(e.declaration.topic_tags).toEqual([{name:"Café",other_names:["coffee","Kaffee"]}]);
-    expect(e.problems).toEqual(["topic_tags[0].other_names[1]: link"]);
+    expect(e.problems).toEqual(["topic_tags[0].other_names[1]: link", "topic_tags[1]: merged duplicate folded tag", "topic_tags[1].other_names[0]: duplicate folded name"]);
     const tooMany = split({topic_tags:Array.from({length:6},(_,i)=>({name:`Tag ${i}`,other_names:[]}))}).entries[0]!;
     expect(tooMany.declaration.topic_tags).toHaveLength(5);
-    expect(tooMany.problems).toContain("topic_tags: entries after the fifth were dropped");
+    expect(tooMany.problems).toContain("topic_tags[5]: five distinct tags already kept");
     expect(split({topic_tags:[]}).entries[0]?.declaration.topic_tags).toEqual([]);
     expect(split({topic_tags:[{name:"@contact",other_names:[]}]}).entries[0]?.declaration.topic_tags).toBeUndefined();
+  });
+  it("keeps five valid distinct tags despite spaces, capitals, repeats and excess names", () => {
+    const {entries} = split({topic_tags:[
+      {name:"  Café  ",other_names:[" café ", " Coffee ", "COFFEE", "https://example.com"]},
+      {name:"CAFE",other_names:["Kaffee"]},
+      {name:"A",other_names:[]},
+      ...["Médicament","Сон","Diarrea","Ecstasy","Excess"].map(name=>({name,other_names:[]})),
+      {name:"cafe",other_names:Array.from({length:10},(_,i)=>`alias ${i}`)},
+    ]});
+    const tags = entries[0]!.declaration.topic_tags!;
+    expect(tags.map(t=>t.name)).toEqual(["Café","Médicament","Сон","Diarrea","Ecstasy"]);
+    expect(tags[0]!.other_names).toEqual(["Coffee","Kaffee",...Array.from({length:8},(_,i)=>`alias ${i}`)]);
+    expect(entries[0]!.problems.join("\n")).toMatch(/trimmed surrounding whitespace/u);
+    expect(entries[0]!.problems.join("\n")).toMatch(/merged duplicate folded tag/u);
+    expect(entries[0]!.problems.join("\n")).toMatch(/five distinct tags/u);
+    expect(entries[0]!.problems.join("\n")).toMatch(/ten distinct other names/u);
+    expect(classificationProblems(entries).some(p=>p.includes("normalized:"))).toBe(true);
   });
   it("marks the cut field in the reviewers' list, without labelling complete reasons as cut", async () => {
     const e = split({ places: { ...places, problem: { ...places.problem, reason: "x".repeat(151) } } }).entries[0]!;
