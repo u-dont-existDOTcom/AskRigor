@@ -338,6 +338,46 @@
       "depth": "extract",
       "access": "opened",
       "date": "2026-12-23"
+    },
+    "process-round24-review-public": {
+      "url": "https://uspstf.ahrq.gov/home/getfilebytoken/_q6ZTL2Yg6f6rLp-Re9whD#page=7",
+      "page": "Recommendation, Response to Public Comment, E7",
+      "quote": "public comment on the USPSTF website from October 29 to November 25, 2024.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-review-experts": {
+      "url": "https://uspstf.ahrq.gov/home/getfilebytoken/RrE4_peSk5zVH3cCf77at3#page=16",
+      "page": "Evidence report E16",
+      "quote": "evidence review underwent external peer review from 3 content experts",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-review-manual-link": {
+      "url": "https://uspstf.ahrq.gov/home/getfilebytoken/_q6ZTL2Yg6f6rLp-Re9whD#page=2",
+      "page": "Recommendation E2, methods",
+      "quote": "For more details on the methods the USPSTF uses to determine the net benefit, see the USPSTF Procedure Manual.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-review-rule": {
+      "url": "https://uspstf.ahrq.gov/uspstf/sites/default/files/2023-11/procedure-manual-2023.pdf#page=53",
+      "page": "Procedure Manual §7.4, printed p. 50 (PDF p. 53)",
+      "quote": "A “yes” vote from two thirds of the current Task Force membership is needed to pass the motion.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-review-minority": {
+      "url": "https://uspstf.ahrq.gov/uspstf/sites/default/files/2023-11/procedure-manual-2023.pdf#page=7",
+      "page": "Procedure Manual §1.6 (PDF p. 7)",
+      "quote": "In votes that are less than unanimous, there are no minority reports.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
     }
   },
   "checks": {
@@ -421,11 +461,14 @@
       }
     },
     "review": {
-      "status": "Unclear",
-      "reason": "The statement reports actual public comments and AHRQ’s coordination of expert review, but AskRigor did not establish the rule used to settle disagreements on this advice.",
+      "status": "Documented",
+      "reason": "Public comments received answers in the statement, and three content experts reviewed the evidence. The statement names the methods manual, which requires a two-thirds vote and no minority reports; no vote result for this advice is shown in the passages read.",
       "refs": [
-        "comments",
-        "process-outside-review"
+        "process-round24-review-public",
+        "process-round24-review-experts",
+        "process-round24-review-manual-link",
+        "process-round24-review-rule",
+        "process-round24-review-minority"
       ]
     },
     "currency": {
@@ -1039,18 +1082,6 @@
       "short": "who was eligible to decide this recommendation remains unconfirmed"
     },
     {
-      "group": "askrigor",
-      "text": "the rule used to resolve disagreements during review remains unconfirmed",
-      "refs": [
-        "comments",
-        "process-outside-review"
-      ],
-      "checks": [
-        "review"
-      ],
-      "short": "the rule used to resolve disagreements during review remains unconfirmed"
-    },
-    {
       "group": "maker",
       "text": "The edition and the date when the evidence was checked for changes are public. The Task Force usually updates its advice every five years. That gives no date for the next review of this edition.",
       "refs": [
@@ -1113,5 +1144,5 @@
     "US National Institute on Aging"
   ],
   "unreadForms": "not obtained",
-  "processCheckDate": "2026-12-23"
+  "processCheckDate": "2026-12-24"
 }

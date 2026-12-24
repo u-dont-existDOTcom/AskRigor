@@ -470,6 +470,41 @@
       "access": "labelled copy",
       "date": "2026-12-23",
       "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "process-round24-values-synthesis": {
+      "url": "https://ftp.ncbi.nlm.nih.gov/pub/litarch/dd/fa/who381610_NBK616056.tar.gz",
+      "page": "Web Annex 1, et1.pdf printed p. 12 (PDF p. 13), Evidence on values",
+      "quote": "A 2023 qualitative evidence synthesis (QES) explored women’s experiences of SCD",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-values-member": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=22",
+      "page": "Methods §2.1.2, printed p. 4 (PDF p. 22)",
+      "quote": "as well as a representative of the affected population",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "process-round24-values-main": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=27",
+      "page": "Methods §2.4, printed p. 9 (PDF p. 27)",
+      "quote": "probably no important uncertainty or variability in how much women with SCD (and their families) value the main outcomes",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "process-round24-values-rationale": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=34",
+      "page": "Recommendation 1e, rationale, printed p. 16 (PDF p. 34)",
+      "quote": "the GDG developed this recommendation based on the available evidence on the role of red blood cell transfusion",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
     }
   },
   "checks": {
@@ -519,10 +554,12 @@
     },
     "values": {
       "status": "Unclear",
-      "reason": "The group considered women’s and care providers’ experiences and judged outcome values across all frameworks; AskRigor could not establish how that actual input shaped the individual transfusion trade-off.",
+      "reason": "The panel included a representative of affected people and considered studies of women’s experiences. AskRigor has not established which outcomes these priorities put first or how they changed the transfusion trade-off; the full record has not been read.",
       "refs": [
-        "values",
-        "process-values-judgment"
+        "process-round24-values-synthesis",
+        "process-round24-values-member",
+        "process-round24-values-main",
+        "process-round24-values-rationale"
       ]
     },
     "interests": {
@@ -1113,15 +1150,17 @@
     },
     {
       "group": "askrigor",
-      "text": "the connection between affected women’s input and the preventive transfusion decision remains unconfirmed",
-      "short": "the connection between affected women’s input and the preventive transfusion decision remains unconfirmed",
+      "text": "how women’s priorities shaped the specific transfusion judgment remains unconfirmed",
+      "refs": [
+        "process-round24-values-synthesis",
+        "process-round24-values-member",
+        "process-round24-values-main",
+        "process-round24-values-rationale"
+      ],
       "checks": [
         "values"
       ],
-      "refs": [
-        "values",
-        "process-values-judgment"
-      ]
+      "short": "how women’s priorities shaped the specific transfusion judgment remains unconfirmed"
     }
   ],
   "earlierChecks": {
@@ -1182,5 +1221,5 @@
     "National Institute for Health and Care Research"
   ],
   "unreadForms": "not obtained",
-  "processCheckDate": "2026-12-23"
+  "processCheckDate": "2026-12-24"
 }

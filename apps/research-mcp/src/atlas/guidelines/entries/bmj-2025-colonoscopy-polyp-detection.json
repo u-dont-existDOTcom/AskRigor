@@ -318,6 +318,42 @@
       "depth": "extract",
       "access": "opened",
       "date": "2026-12-23"
+    },
+    "process-round24-review-peer": {
+      "url": "https://ec.europa.eu/research/participants/documents/downloadPublic?documentIds=080166e51b15e75a&appId=PPGMS#page=8",
+      "page": "Article p. 8, Provenance and peer review",
+      "quote": "The external peer-review was managed by The BMJ.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-082656"
+    },
+    "process-round24-review-vote": {
+      "url": "https://ec.europa.eu/research/participants/documents/downloadPublic?documentIds=080166e51b15e75a&appId=PPGMS#page=5",
+      "page": "Article p. 5, voting",
+      "quote": "Thirteen panel members (60%) voted against, while nine (40%) voted for.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-082656"
+    },
+    "process-round24-review-against": {
+      "url": "https://ec.europa.eu/research/participants/documents/downloadPublic?documentIds=080166e51b15e75a&appId=PPGMS#page=5",
+      "page": "Article p. 5, Recommendation against",
+      "quote": "placed higher value on avoiding the burdens than on the uncertain benefits.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-082656"
+    },
+    "process-round24-review-for": {
+      "url": "https://ec.europa.eu/research/participants/documents/downloadPublic?documentIds=080166e51b15e75a&appId=PPGMS#page=5",
+      "page": "Article p. 5, Recommendation for",
+      "quote": "greater value on the potential of avoiding colorectal cancer and death",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-082656"
     }
   },
   "checks": {
@@ -388,10 +424,13 @@
       ]
     },
     "review": {
-      "status": "Unclear",
-      "reason": "The guideline reports the vote and opposing judgments, but AskRigor could not confirm who outside the panel reviewed the draft or how the review was conducted; the publisher page refused access.",
+      "status": "Documented",
+      "reason": "The BMJ managed external peer review; the reviewers are not named in the article’s review note. The panel voted 13–9 against routine computer assistance: the majority prioritized avoiding burdens, while the minority prioritized possible reductions in cancer and death.",
       "refs": [
-        "vote"
+        "process-round24-review-peer",
+        "process-round24-review-vote",
+        "process-round24-review-against",
+        "process-round24-review-for"
       ]
     },
     "currency": {
@@ -648,17 +687,6 @@
     },
     {
       "group": "askrigor",
-      "text": "outside review of the draft remains unconfirmed",
-      "refs": [
-        "vote"
-      ],
-      "checks": [
-        "review"
-      ],
-      "short": "outside review of the draft remains unconfirmed"
-    },
-    {
-      "group": "askrigor",
       "text": "The guideline describes how the makers watch for new evidence. PubMed lists a later correction to the review. AskRigor could not read the details or tell whether the panel checked its advice again.",
       "refs": [
         "updating",
@@ -723,5 +751,5 @@
     "CADe": "computer-aided detection"
   },
   "unreadForms": "not obtained",
-  "processCheckDate": "2026-12-23"
+  "processCheckDate": "2026-12-24"
 }

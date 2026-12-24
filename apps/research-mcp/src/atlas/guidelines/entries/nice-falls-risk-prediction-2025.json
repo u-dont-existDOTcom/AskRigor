@@ -494,16 +494,92 @@
       "depth": "full text",
       "access": "opened",
       "date": "2026-12-23"
+    },
+    "process-round24-funding-funds": {
+      "url": "https://www.nice.org.uk/guidance/ng249/evidence/c-accuracy-of-screening-tools-pdf-15308399920#page=57",
+      "page": "Evidence review C, protocol item 25, p. 57",
+      "quote": "Development of this systematic review is being funded by NICE.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-funding-developed": {
+      "url": "https://www.nice.org.uk/guidance/ng249/evidence/c-accuracy-of-screening-tools-pdf-15308399920#page=1",
+      "page": "Evidence review C, title page",
+      "quote": "These evidence reviews were developed by NICE",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-funding-team": {
+      "url": "https://www.nice.org.uk/guidance/ng249/evidence/c-accuracy-of-screening-tools-pdf-15308399920#page=57",
+      "page": "Evidence review C, protocol item 24, p. 57",
+      "quote": "Review team members From NICE:",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-funding-view": {
+      "url": "https://www.nice.org.uk/guidance/ng249/resources/falls-assessment-and-prevention-in-older-people-and-in-people-50-and-over-at-higher-risk-pdf-66143964997573#page=2",
+      "page": "Guideline p. 2, Your responsibility",
+      "quote": "The recommendations in this guideline represent the view of NICE",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-review-consult": {
+      "url": "https://www.nice.org.uk/guidance/ng249/evidence/methods-pdf-15308396029#page=30",
+      "page": "Methods p. 30, validation",
+      "quote": "This guidance is subject to a 6-week public consultation and feedback as part of the quality assurance and peer review of the document.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-review-response": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/consultation-comments-and-responses-3#page=162",
+      "page": "Consultation comments and replies, p. 162, recommendation 1.1.1",
+      "quote": "unhelpful to use the phrase ‘do not use falls risk prediction tools",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-review-manual-link": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=1",
+      "page": "Committee member list p. 1",
+      "quote": "The terms of reference and standing orders for the Committee can be found in appendix D of Developing NICE guidelines: the manual.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-review-rule": {
+      "url": "https://www.nice.org.uk/process/pmg20/resources/developing-nice-guidelines-the-manual-appendices-2549710189/chapter/appendix-d-guideline-committee-terms-of-reference-and-standing-orders",
+      "page": "Appendix D, paragraph 32",
+      "quote": "Voting will only be used for decision-making in exceptional circumstances.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
     }
   },
   "checks": {
     "funding": {
-      "status": "Unclear",
-      "reason": "NICE names itself as the payer for the evidence review; AskRigor could not establish funding for the entire guideline and whether the funder could shape the advice.",
+      "status": "Falls short",
+      "reason": "NICE funded and developed the evidence review and publishes the advice as its own view; a separate committee agreed the advice. The funder helped develop the guideline, which does not show that it changed a recommendation.",
       "refs": [
-        "fund",
-        "roster"
-      ]
+        "process-round24-funding-funds",
+        "process-round24-funding-developed",
+        "process-round24-funding-team",
+        "process-round24-funding-view"
+      ],
+      "notTrueBasis": {
+        "kind": "the record says so",
+        "part": "Funder involvement in development",
+        "refs": [
+          "process-round24-funding-funds",
+          "process-round24-funding-developed",
+          "process-round24-funding-team",
+          "process-round24-funding-view"
+        ]
+      }
     },
     "scope": {
       "status": "Documented",
@@ -582,10 +658,13 @@
       ]
     },
     "review": {
-      "status": "Unclear",
-      "reason": "The minutes record preparation of the advice for consultation, but AskRigor did not establish the actual outside review or the rule used to resolve disagreements on this advice.",
+      "status": "Documented",
+      "reason": "NICE held public consultation and published its replies. This committee’s named standing orders normally use agreement, reserving votes for exceptional cases; the published passages do not tell whether committee members disagreed.",
       "refs": [
-        "minutes"
+        "process-round24-review-consult",
+        "process-round24-review-response",
+        "process-round24-review-manual-link",
+        "process-round24-review-rule"
       ]
     },
     "currency": {
@@ -987,18 +1066,6 @@
     },
     {
       "group": "askrigor",
-      "text": "who funded the whole guideline and whether that funder shaped the advice remain unconfirmed",
-      "refs": [
-        "fund",
-        "roster"
-      ],
-      "checks": [
-        "funding"
-      ],
-      "short": "who funded the whole guideline and whether that funder shaped the advice remain unconfirmed"
-    },
-    {
-      "group": "askrigor",
       "text": "AskRigor did not establish whether the effects on injuries were measured or quantified in the evidence reviews.",
       "refs": [
         "process-wrong-low",
@@ -1030,17 +1097,6 @@
         "voting"
       ],
       "short": "who else could vote or whether a vote took place"
-    },
-    {
-      "group": "askrigor",
-      "text": "outside reviewers and how the committee settled disagreements remain unconfirmed",
-      "refs": [
-        "minutes"
-      ],
-      "checks": [
-        "review"
-      ],
-      "short": "outside reviewers and how the committee settled disagreements remain unconfirmed"
     },
     {
       "group": "askrigor",
@@ -1111,5 +1167,5 @@
     "National Institute for Health Research Health Technology Assessment programme"
   ],
   "unreadForms": "not obtained",
-  "processCheckDate": "2026-12-23"
+  "processCheckDate": "2026-12-24"
 }

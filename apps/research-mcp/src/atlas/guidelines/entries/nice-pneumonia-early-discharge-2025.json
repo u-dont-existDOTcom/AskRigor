@@ -653,16 +653,222 @@
       "depth": "extract",
       "access": "opened",
       "date": "2026-12-23"
+    },
+    "process-round24-values-lay": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/minutes-5#page=2",
+      "page": "Meeting 5, p. 2, apologies and roles",
+      "quote": "Lay member with experience of Pneumonia",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-values-present": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/minutes-3#page=1",
+      "page": "Meeting 3 p. 1, attendance for drafting",
+      "quote": "Present for notes 1 – 8, part of 9",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-values-satisfaction": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=23",
+      "page": "Review B, p. 23, §1.1.12.3",
+      "quote": "overall patient satisfaction with their care was significantly higher in patients treated at home compared to patients treated in hospital",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-values-safety": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=21",
+      "page": "Review B, p. 21, §1.1.12.1",
+      "quote": "the most important outcomes were mortality, need for readmission and adverse events",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-values-tradeoff": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=24",
+      "page": "Review B, p. 24, §1.1.12.3",
+      "quote": "people are significantly more satisfied when receiving care at home",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-values-conclusion": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=24",
+      "page": "Review B, p. 24, §1.1.12.3",
+      "quote": "so it may be important to offer it as an option for pneumonia patients meeting specific criteria and who would prefer to be treated outside of hospital.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-voting-rule": {
+      "url": "https://www.nice.org.uk/process/pmg20/resources/developing-nice-guidelines-the-manual-appendices-2549710189/chapter/appendix-d-guideline-committee-terms-of-reference-and-standing-orders",
+      "page": "Appendix D, paragraph 32",
+      "quote": "The decisions of the committee will normally be arrived at by a consensus of committee members present.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-voting-coopt": {
+      "url": "https://www.nice.org.uk/process/pmg20/resources/developing-nice-guidelines-the-manual-appendices-2549710189/chapter/appendix-d-guideline-committee-terms-of-reference-and-standing-orders",
+      "page": "Appendix D, paragraph 36",
+      "quote": "Co-opted members, expert witnesses, developer staff, NICE staff and observers will not be eligible to vote.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-voting-manual-link": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/committee-member-list#page=1",
+      "page": "Committee member list p. 1",
+      "quote": "The terms of reference and standing orders for the Committee can be found in",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-voting-exclusion": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/minutes-3#page=3",
+      "page": "Meeting 3 p. 3, item 2 and 3",
+      "quote": "As such Dan will not be present or participate in the recommendation drafting for this item.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-voting-register": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=48",
+      "page": "Register p. 48, partial exclusion",
+      "quote": "was excluded from drafting recommendations in this area.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-voting-later": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/minutes-7#page=1",
+      "page": "Meeting 12 day 2, p. 1, attendance",
+      "quote": "Present for notes 1 – 4",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-funding-funds": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=43",
+      "page": "Review B, protocol item 26, p. 43",
+      "quote": "This systematic review is being completed by the Guideline Development Team",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-funding-source": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=43",
+      "page": "Review B, protocol item 26, p. 43",
+      "quote": "which receives funding from NICE.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-funding-drafted": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/methods-pdf-15432556717#page=6",
+      "page": "Methods p. 6, review questions",
+      "quote": "They were drafted by the NICE guideline development team and refined and validated by the guideline committee.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-funding-executive": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/equality-and-health-inequalities-2#page=16",
+      "page": "Equality assessment p. 16, stage 4",
+      "quote": "before guidance executive considers the final guideline or update",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-funding-approval": {
+      "url": "https://www.nice.org.uk/process/pmg20/chapter/finalising-and-publishing-the-guideline-recommendations",
+      "page": "Manual chapter 11, guidance executive",
+      "quote": "considers and approves guideline recommendations for publication on behalf of the Board",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-review-consult": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/equality-and-health-inequalities-2#page=16",
+      "page": "Equality assessment p. 16",
+      "quote": "Relevant stakeholders were invited to respond at consultation and overall a good response was received.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-review-response": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/consultation-comments-and-responses-2#page=56",
+      "page": "Consultation reply p. 56",
+      "quote": "Reference to virtual wards alongside hospital at home services has been added throughout the guideline.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-review-disagree": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=24",
+      "page": "Review B p. 24, §1.1.12.3",
+      "quote": "there was insufficient evidence to support the use of virtual wards for patients with intermediate risk pneumonia",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-review-counter": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=24",
+      "page": "Review B p. 24, §1.1.12.3",
+      "quote": "However, others emphasised that the evidence showed that people do no worse at home",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-review-conclusion": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=24",
+      "page": "Review B p. 24, §1.1.12.3",
+      "quote": "The committee therefore concluded that clinicians should consider managing patients with non-severe CAP in hospital at home services where they are available.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-review-manual-link": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/committee-member-list#page=1",
+      "page": "Committee member list p. 1",
+      "quote": "The terms of reference and standing orders for the Committee can be found in",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-review-rule": {
+      "url": "https://www.nice.org.uk/process/pmg20/resources/developing-nice-guidelines-the-manual-appendices-2549710189/chapter/appendix-d-guideline-committee-terms-of-reference-and-standing-orders",
+      "page": "Appendix D, paragraph 32",
+      "quote": "Voting will only be used for decision-making in exceptional circumstances.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
     }
   },
   "checks": {
     "funding": {
-      "status": "Unclear",
-      "reason": "The review record names NICE as the source of funding for the evidence work; AskRigor could not confirm funding of the full guideline or whether the funder shaped its advice.",
+      "status": "Falls short",
+      "reason": "NICE paid for the evidence work, its team drafted the review questions and its executive approves publication; a separate guideline committee agreed the advice. This involvement in development and approval does not show that NICE changed a recommendation.",
       "refs": [
-        "fund",
-        "roster"
-      ]
+        "process-round24-funding-funds",
+        "process-round24-funding-source",
+        "process-round24-funding-drafted",
+        "process-round24-funding-executive",
+        "process-round24-funding-approval"
+      ],
+      "notTrueBasis": {
+        "kind": "the record says so",
+        "part": "Funder involvement in development and final approval",
+        "refs": [
+          "process-round24-funding-funds",
+          "process-round24-funding-source",
+          "process-round24-funding-drafted",
+          "process-round24-funding-executive",
+          "process-round24-funding-approval"
+        ]
+      }
     },
     "scope": {
       "status": "Documented",
@@ -702,12 +908,15 @@
       ]
     },
     "values": {
-      "status": "Unclear",
-      "reason": "The committee considered patient-reported satisfaction with the location of care and drew on clinical experience about preferences, but AskRigor could not establish actual patient or carer priorities about the safety trade-off.",
+      "status": "Documented",
+      "reason": "A lay member with pneumonia experience was present for drafting; trials found greater satisfaction with home care, which the committee weighed against safety concerns in offering home care to suitable patients. The minutes do not give the lay members’ own comments.",
       "refs": [
-        "values",
-        "process-assumed",
-        "process-safety"
+        "process-round24-values-lay",
+        "process-round24-values-present",
+        "process-round24-values-satisfaction",
+        "process-round24-values-safety",
+        "process-round24-values-tradeoff",
+        "process-round24-values-conclusion"
       ]
     },
     "interests": {
@@ -741,18 +950,27 @@
     },
     "voting": {
       "status": "Unclear",
-      "reason": "The register identifies exclusion from drafting an area of advice, not from the final decision; the minutes do not establish entitlement to decide this recommendation for everyone.",
+      "reason": "The committee’s standing orders reserve decisions for eligible members, and two records agree that one member stepped aside from drafting. That member attended a later review meeting; the records read do not establish exclusion from the final decision.",
       "refs": [
-        "partial",
-        "minutes"
+        "process-round24-voting-rule",
+        "process-round24-voting-coopt",
+        "process-round24-voting-manual-link",
+        "process-round24-voting-exclusion",
+        "process-round24-voting-register",
+        "process-round24-voting-later"
       ]
     },
     "review": {
-      "status": "Unclear",
-      "reason": "Meeting records confirm stakeholder consultation and consideration of comments, but AskRigor could not establish how the panel settled disagreements over this recommendation.",
+      "status": "Documented",
+      "reason": "Public consultation led to adding virtual wards. The committee recorded its differing views on evidence and safety, then agreed to consider home care for non-severe pneumonia; its named standing orders reserve voting for exceptional cases, and the record read does not say whether anyone still disagreed.",
       "refs": [
-        "process-stakeholders",
-        "minutes"
+        "process-round24-review-consult",
+        "process-round24-review-response",
+        "process-round24-review-disagree",
+        "process-round24-review-counter",
+        "process-round24-review-conclusion",
+        "process-round24-review-manual-link",
+        "process-round24-review-rule"
       ]
     },
     "currency": {
@@ -1427,39 +1645,15 @@
       "short": "every individual form, register payment or study role"
     },
     {
-      "group": "askrigor",
-      "text": "the guideline funder and its role in shaping the advice remain unconfirmed",
+      "group": "maker",
+      "text": "The meeting record does not establish who made the final decision on this advice.",
       "refs": [
-        "fund",
-        "roster"
-      ],
-      "checks": [
-        "funding"
-      ],
-      "short": "the guideline funder and its role in shaping the advice remain unconfirmed"
-    },
-    {
-      "group": "askrigor",
-      "text": "who was entitled to decide and who stepped aside from the final decision remain unconfirmed",
-      "refs": [
-        "partial",
         "minutes"
       ],
       "checks": [
         "voting"
       ],
-      "short": "who was entitled to decide and who stepped aside from the final decision remain unconfirmed"
-    },
-    {
-      "group": "maker",
-      "text": "The committee considered comments from interested groups. The meeting record does not name everyone who made the final decision on this advice or say whether anyone disagreed.",
-      "refs": [
-        "minutes"
-      ],
-      "checks": [
-        "review"
-      ],
-      "short": "who made the final decision or whether anyone disagreed"
+      "short": "who made the final decision"
     },
     {
       "group": "askrigor",
@@ -1475,28 +1669,19 @@
     },
     {
       "group": "askrigor",
-      "text": "patient or carer input on the trade-off between place of care and safety remains unconfirmed",
-      "short": "patient or carer input on the trade-off between place of care and safety remains unconfirmed",
-      "checks": [
-        "values"
-      ],
+      "text": "whether the drafting exclusion extended to the final decision remains unconfirmed",
       "refs": [
-        "values",
-        "process-assumed",
-        "process-safety"
-      ]
-    },
-    {
-      "group": "askrigor",
-      "text": "the panel’s decision or disagreement rule for this advice remains unconfirmed",
-      "short": "the panel’s decision or disagreement rule for this advice remains unconfirmed",
-      "checks": [
-        "review"
+        "process-round24-voting-rule",
+        "process-round24-voting-coopt",
+        "process-round24-voting-manual-link",
+        "process-round24-voting-exclusion",
+        "process-round24-voting-register",
+        "process-round24-voting-later"
       ],
-      "refs": [
-        "process-stakeholders",
-        "minutes"
-      ]
+      "checks": [
+        "voting"
+      ],
+      "short": "whether the drafting exclusion extended to the final decision remains unconfirmed"
     }
   ],
   "earlierChecks": {
@@ -1548,5 +1733,5 @@
     "NICE": "National Institute for Health and Care Excellence"
   },
   "unreadForms": "not obtained",
-  "processCheckDate": "2026-12-23"
+  "processCheckDate": "2026-12-24"
 }

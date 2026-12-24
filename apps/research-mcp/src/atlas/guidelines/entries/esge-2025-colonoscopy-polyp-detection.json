@@ -449,6 +449,38 @@
       "depth": "extract",
       "access": "indexed extract",
       "date": "2026-12-23"
+    },
+    "process-round24-values-infer": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=3",
+      "page": "Methods p. 3, values",
+      "quote": "made the best inferences about what most patients would want, and the ESGE panel followed the same approach.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-values-no-studies": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=3",
+      "page": "Methods p. 3",
+      "quote": "The BMJ panel did not find relevant studies on values and preferences for CADe in colonoscopy.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-values-eligible": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=3",
+      "page": "Methods p. 3",
+      "quote": "Eligible individuals were ESGE members with expertise in colonoscopy",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-values-priority": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=6",
+      "page": "Recommendation p. 6",
+      "quote": "places greater value on the potential of avoiding colorectal cancer and death",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
     }
   },
   "checks": {
@@ -488,12 +520,24 @@
       ]
     },
     "values": {
-      "status": "Unclear",
-      "reason": "ESGE followed the BMJ panel’s approach of inferring preferences when direct studies were missing; AskRigor could not establish whether ESGE used actual patient or carer input to its own trade-off.",
+      "status": "Falls short",
+      "reason": "The panel prioritized possible reductions in cancer and death, but the statement says it inferred what most patients would want, following the BMJ approach rather than obtaining their priorities directly.",
       "refs": [
-        "process-assumptions",
-        "process-balance"
-      ]
+        "process-round24-values-infer",
+        "process-round24-values-no-studies",
+        "process-round24-values-eligible",
+        "process-round24-values-priority"
+      ],
+      "notTrueBasis": {
+        "kind": "the record says so",
+        "part": "Patient input rather than inferred priorities",
+        "refs": [
+          "process-round24-values-infer",
+          "process-round24-values-no-studies",
+          "process-round24-values-eligible",
+          "process-round24-values-priority"
+        ]
+      }
     },
     "interests": {
       "status": "Documented",
@@ -1735,18 +1779,6 @@
     },
     {
       "group": "askrigor",
-      "text": "patient or carer input informing ESGE’s trade-off remains unconfirmed",
-      "short": "patient or carer input informing ESGE’s trade-off remains unconfirmed",
-      "checks": [
-        "values"
-      ],
-      "refs": [
-        "process-assumptions",
-        "process-balance"
-      ]
-    },
-    {
-      "group": "askrigor",
       "text": "the identities of the three excluded members and the nonvoter remain unconfirmed",
       "short": "the identities of the three excluded members and the nonvoter remain unconfirmed",
       "checks": [
@@ -1874,5 +1906,5 @@
     "Research Council of Norway"
   ],
   "unreadForms": "not obtained",
-  "processCheckDate": "2026-12-23"
+  "processCheckDate": "2026-12-24"
 }
