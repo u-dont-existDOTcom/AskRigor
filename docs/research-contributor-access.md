@@ -1292,10 +1292,45 @@ Portuguese and Italian, a first name about a particular person, a date of birth 
 links, and any word in a script it cannot read or that mixes scripts, after folding look-alike letters, invisible
 characters and capitals; an author before "et al." and patients' partners in a study's report pass. It refuses the
 whole dossier when in doubt, and still cannot prove that a text identifies no one, so the owner's review reads each one.
+The YouTube check folds only the look-alike letters listed in `LOOK_ALIKE`,
+so a disguised or reworded name for YouTube can pass.
 A study's identifiers that receipts link through one another are one paper, and a conclusion that repeats a card finding
 the same check held apart for YouTube comments refuses the dossier. Whether the papers
 say what the dossier claims is stored as the AI's judgement (Codex's review of 16 November 2026 set the paper, forum,
 YouTube and privacy checks).
+
+The existing `rests_on` rule is unchanged. A declared YouTube use refuses the dossier whatever the conclusion’s kind.
+This includes `not_known` even when a literature search backs it.
+
+In `later_inputs.research_dossier.findings[i].youtube_use`, give `"none"` or an array with one or more
+distinct values from `search`, `details`, `claim` and `comments`. Include YouTube material however obtained.
+A snippet used as evidence counts. If the search only led to an independently checked paper, give `"none"`.
+A nonempty set of source types requires the field on every conclusion. With an empty set it is optional.
+The server refuses any declared use. A mismatch with receipts or the comment flag adds an explanation.
+
+Only verified receipts supplied at this check count. Unbound material counts, even when a discovery receipt
+gets no credit for lack of a target. The gate reports discovery for a different target as `other_research_target`
+and excludes it from the set. Empty results and an unread video alone do not trigger the requirement.
+An unread result gives a text refusal and a final-check reminder. The refusal can include guidance or the
+video’s duration. The `youtube_video_unread` receipt signs the video ID, refusal code and issue order.
+The result shows no title, description, channel name or video claims. A separate metadata or pending
+receipt still counts as `details` even if the reading later fails.
+Search results include unresolved scout candidates and community audit selections. Details include titles on
+pending or completed readings and metadata shown by a video audit. A moment can show a claim even at zero.
+The existing comment declaration and signed card holds still apply.
+
+Limits for the release review
+
+- An omitted receipt can hide material because the server lacks a complete record of the run.
+- A false “none” can pass when the conclusion has independent backing.
+- When a receipt shows YouTube material and the AI omits a declaration at a passing check, the answer proceeds without a saved dossier. The AI should never make a check solely to repair this omission.
+- Outside the conclusions, the only YouTube screen is the spelling check. A paraphrase or another language can pass it.
+
+A final YouTube refusal tells the AI to leave the dossier unsaved for this research. It ends this submission.
+Migration `0071` keeps the rule and field path for 24 hours. A later submission goes through every check again.
+A later submission for the same research can save with “none” if it passes all checks. The earlier refusal is recorded privately for review and does not lock the run.
+This applies both to a detected YouTube reference and to a declared use. The private stamp of a successful save
+includes any unexpired refusal marks. There is no automatic retry.
 
 `finalize_research`'s `research_dossier` says what happened: `saved` (an ARD number and version, read back by its
 digest), `duplicate`, `insufficient` (paths and rules, never values), `private`, `consent_blocked`, `not_sent` (the
