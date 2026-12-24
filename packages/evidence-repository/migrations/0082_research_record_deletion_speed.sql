@@ -107,6 +107,49 @@ RETURNS TABLE(step_id bigint, group_id text) LANGUAGE sql STABLE SET search_path
     WHERE group_id IS NOT NULL OR assigned=0
 $body$;
 
+-- Read selection is metadata-only. Resolve the group filter over a keyed
+-- event stream as above: the planner need not choose a hash/anti-join on
+-- stale row estimates, and no correlated membership scan is required.
+-- The result FK guarantees one result per stored step; it need not be
+-- checked while choosing IDs. Materialize the chosen page before parameterized
+-- primary-key text lookups. CASE does not evaluate either text subplan for IDs.
+CREATE OR REPLACE FUNCTION read_research_record_steps(p_key text,p_group text,p_from timestamptz,p_to timestamptz,
+  p_after timestamptz,p_after_id bigint,p_limit integer,p_offset integer,
+  p_ids bigint[] DEFAULT NULL,p_ids_only boolean DEFAULT false)
+RETURNS TABLE(id text,"receivedAt" text,route text,app text,tool text,outcome text,arguments_text text,result_text text,cut boolean,"registrationDivider" boolean,disconnected boolean)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO pg_catalog, pg_temp AS $body$
+  WITH candidates AS (
+    SELECT s.id,s.received_at,s.route,s.app,s.tool,s.outcome,s.cut,s.disconnected,s.result_hash,
+      (s.run_start OR (s.registration IS NOT NULL AND s.registration = ANY(s.receipts))) AS divider
+    FROM __SCHEMA__.research_record_steps s
+    WHERE p_key ~ '^[a-f0-9]{64}$' AND s.account_key = p_key::char(64)
+      AND (p_ids IS NULL OR s.id = ANY(p_ids))
+      AND (p_from IS NULL OR s.received_at >= p_from) AND (p_to IS NULL OR s.received_at < p_to)
+      AND (p_after IS NULL OR (s.received_at,s.id) > (p_after,p_after_id))
+  ), selection_events AS (
+    SELECT c.*, true AS step,
+      (p_group = 'all' OR (p_group = 'ungrouped-timeline' AND c.divider)) AS included
+    FROM candidates c
+    UNION ALL
+    SELECT m.step_id,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,false,true
+    FROM __SCHEMA__.research_record_memberships(p_key) m
+    WHERE p_group <> 'all' AND m.group_id = CASE WHEN p_group = 'ungrouped-timeline' THEN 'ungrouped' ELSE p_group END
+  ), selection AS (
+    SELECT e.*, bool_or(included) OVER (PARTITION BY id) AS keep FROM selection_events e
+  ), chosen AS MATERIALIZED (
+    SELECT id,received_at,route,app,tool,outcome,cut,disconnected,result_hash,divider
+    FROM selection WHERE step AND keep
+    ORDER BY received_at,id LIMIT p_limit OFFSET p_offset
+  )
+  SELECT c.id::text,to_char(c.received_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),
+    c.route,c.app,c.tool,c.outcome,
+    CASE WHEN NOT p_ids_only THEN (SELECT a.arguments_text FROM __SCHEMA__.research_record_steps a WHERE a.id = c.id) END,
+    CASE WHEN NOT p_ids_only THEN (SELECT r.result_text FROM __SCHEMA__.research_record_results r
+      WHERE r.account_key = p_key::char(64) AND r.result_hash = c.result_hash) END,
+    c.cut,c.divider,c.disconnected
+  FROM chosen c ORDER BY c.received_at,c.id
+$body$;
+
 -- The original per-step UUID erasure can pick the account/time index when
 -- statistics still describe a tiny log, repeatedly scanning every account row.
 -- Keep the unique index (used by writers) and add a narrow exact-pair lookup

@@ -157,3 +157,21 @@ Using the same PostgreSQL 17.6 synthetic 8 KiB fixture, half the steps belong to
 | wholeRecordIds | 29 | 126 | 3465 | 5006 timeout | 32 | 102 |
 
 The new regression exited 1 against the unchanged reader. The three large stale ID exports timed out, and ID-only reads accessed the results table even in the faster plans. Stale first-50 plan used an account-only result index condition (50 loops × 8,375 rows = 418,750 result rows); the corresponding 5k whole-record plan processed 12.5 million rows. The regression also detects repeated non-keyed table scans, repeated membership scans, and reads of more result rows than selected text IDs. No runtime function changed in this commit.
+
+### Read round 2 — migration 0082 reader
+
+The reader now combines filtered step metadata and qualifying membership IDs into a single ID-keyed window; this avoids an estimate-dependent membership subplan or join. The chosen IDs/metadata are materialized in the original timestamp/ID order after all time/ID/group predicates, limit and offset. Only the chosen rows get arguments/results through their exact unique keys. The result FK already guarantees a matching result, and the ID-only CASE evaluates neither text subplan. The signature, output columns, sorting, grants and search path are unchanged. No deletion or trigger code was changed.
+
+Green local read regression (ms):
+
+| Read | Never 5k | Never 20k | Nearly-empty 5k | Nearly-empty 20k | Full 5k | Full 20k |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| list | 76 | 397 | 103 | 351 | 76 | 312 |
+| steps-first-50 | 68 | 457 | 93 | 318 | 67 | 340 |
+| exportIds | 72 | 409 | 74 | 334 | 70 | 333 |
+| ungroupedTimelineIds | 71 | 405 | 91 | 361 | 69 | 319 |
+| stepsById | 3 | 12 | 3 | 15 | 3 | 10 |
+| ungroupedTimelinePage | 65 | 400 | 75 | 333 | 75 | 302 |
+| wholeRecordIds | 17 | 82 | 16 | 77 | 22 | 85 |
+
+All 42 measurements and actual plan checks pass; maximum 20k read 457 ms, growth 3.33–6.72× across the fourfold size increase (fixed 150 ms tolerance for small samples). The ID-only plans access zero result rows in all six fixtures; first-50 and five-ID batches read exactly 50 and 5 result rows by the account/hash index. Group and timeline membership scans run once; the all-ID batch skips membership. The exact old/new read contract comparison follows.
