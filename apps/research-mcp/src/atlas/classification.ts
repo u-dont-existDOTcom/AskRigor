@@ -141,3 +141,20 @@ export function declaredPlaceKeys(places: DeclaredPlaces): string[] {
     places.kind.type === "place" ? places.kind.key : undefined, places.further?.key]
     .filter((key): key is string => key !== undefined && atlasPlaceByKey(key, true) !== undefined);
 }
+
+/** The later card is authoritative if both forms were sent, matching finalize_research's merge policy.
+ * Neither copy may reach the strict card parser with the optional raw group. */
+export function splitAtlasClassificationCall(raw: Record<string, unknown>): { input: Record<string, unknown>; entries: ClassificationEntry[] } {
+  const top = splitAtlasClassification(raw.findings_card);
+  const input = { ...raw };
+  if (Object.hasOwn(raw, "findings_card")) input.findings_card = top.card;
+  if (record(raw.later_inputs) && Object.hasOwn(raw.later_inputs, "findings_card")) {
+    const later = splitAtlasClassification(raw.later_inputs.findings_card);
+    input.later_inputs = { ...raw.later_inputs, findings_card: later.card };
+    return { input, entries: later.entries };
+  }
+  return { input, entries: top.entries };
+}
+
+export const classificationProblems = (entries: readonly ClassificationEntry[]): string[] =>
+  entries.flatMap(e => e.problems.map(p => `Finding ${e.index + 1}, AI Atlas classification dropped: ${p}.`));

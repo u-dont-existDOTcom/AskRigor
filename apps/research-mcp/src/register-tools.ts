@@ -1,3 +1,6 @@
+import { splitAtlasClassificationCall, classificationProblems, type ClassificationEntry } from "./atlas/classification.js";
+import { ATLAS_CLASSIFICATION_GUIDANCE } from "./atlas/classification-guidance.js";
+import { atlasReaderPagesEnabledFromEnv } from "./config.js";
 import { chooseElement, deliverySnapshot, selectionGuide, selectionPlan, selectionRequest, selectionStartupGuide } from "./protocol-delivery.js";
 import { leanPublication } from "./lean-tool-catalog.js";
 import { registerForumTools } from "./forum-tools.js";
@@ -2668,6 +2671,7 @@ function defineResearchOperations(
       researchReviewer: () => configuredReviewer(options),
       // The owner, 14 Nov 2026: what AskRigor already holds for a registered question, for every account.
       askrigorHolds: ASKRIGOR_HOLDS,
+      atlasClassification: atlasReaderPagesEnabledFromEnv() && (options.findingsLibrary ?? findingsLibraryEnabledFromEnv()),
       // AskRigor#477 stage 1: plan_research asks for the research dossier where one can be saved.
       ...(options.researchDossiers === undefined ? {} : { researchDossiers: true }),
       // AskRigor#477 stage 2: stage 2's declarations in the shape only while public dossiers are on.
@@ -3253,8 +3257,9 @@ function defineResearchOperations(
       const senseHolds = researcher !== undefined && (extra as ResearchOperationExtra | undefined)?.surface !== "action" &&
         // switch: sense-check
         senseCheckHoldsFor(isDevAccount(researcher.accountKey, devAccountKeysFromEnv()));
-      const { ordinary: input, envelope: senseEnvelope } = senseHolds ? splitSenseCheck(rawInput)
-        : { ordinary: rawInput, envelope: undefined };
+      const classification = splitAtlasClassificationCall(rawInput as Record<string, unknown>);
+      const { ordinary: input, envelope: senseEnvelope } = senseHolds ? splitSenseCheck(classification.input)
+        : { ordinary: classification.input, envelope: undefined };
       // Reddit's public embed endpoint confirms each cited Reddit thread's
       // subreddit and title; only the links are sent.
       const parsed = parseFinalizeResearchInput(input);
@@ -3570,6 +3575,7 @@ function defineResearchOperations(
       const publication = savedFindingReport(options.atlasLookupSource ?? ATLAS_LOOKUP_SOURCE,
         atlasOrigin(process.env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN));
       const callSavingOff = findingsSaveOff(input);
+      let classificationFailed = false;
       // switch: developer-findings-review
       const ownerSave = atlasReviewAvailable && devResearcher && researcher?.mode === "FREE_CONTRIBUTOR" &&
         researcher.findingsSave && !callSavingOff && !isActionCall(extra) && findingsReviewAccess(extra, options).authorized;
@@ -3601,6 +3607,8 @@ function defineResearchOperations(
           toolCatalogSha256: toolCatalogSha256(),
           // Decision 171, section 4B: the account checks for publishing the card in the Atlas at its save.
           account: findingsSaveAccount(account),
+          classification: classification.entries,
+          onClassificationFailure: () => { classificationFailed = true; },
           onPublication: publication.observe,
           onOmitted: publication.omit,
         }).then(savedFindings, () => ({ status: "not_saved" as const, reason: "queue_service_unavailable" }));
@@ -3645,8 +3653,12 @@ function defineResearchOperations(
         cardStatus: result.findings_card.status, turnAlreadyPassed: result.turn_already_passed === true,
         cardRequested: findingsCardRequested(result) });
       if (cardReminder !== undefined) {
-        result.findings_card.problems = [...result.findings_card.problems, cardReminder];
+        result.findings_card.problems = [...result.findings_card.problems, cardReminder,
+          ...(atlasReaderPagesEnabledFromEnv() ? [ATLAS_CLASSIFICATION_GUIDANCE] : [])];
       }
+      const atlasDeclarationNotes = [...classificationProblems(classification.entries),
+        ...(classificationFailed ? ["Atlas declaration storage was unavailable; the card save was not blocked."] : [])];
+      if (atlasDeclarationNotes.length) result.notes = [...(result.notes ?? []), ...atlasDeclarationNotes];
       // The privacy notice says a card's id lets its deletion be requested, and a kept copy's does too.
       if (keptCardId !== undefined && result.finalization_receipt !== undefined) {
         const line = findingsKeptLine(keptCardId);
@@ -3953,7 +3965,8 @@ function defineResearchOperations(
           (result.previous_check === undefined ? "" :
             `\nThe previous final check in this conversation did not pass (${result.previous_check.open.join(", ") || "steps open"}), ` +
               "so an answer given after it went out unchecked; if one did, this answer says what changed from it.") +
-          (researchPending ? "" : cardReminder !== undefined ? `\nFindings card: ${cardReminder}`
+          (researchPending ? "" : cardReminder !== undefined ? `\nFindings card: ${cardReminder}` +
+              (atlasReaderPagesEnabledFromEnv() ? `\n${ATLAS_CLASSIFICATION_GUIDANCE}` : "")
             : card.status === "absent" || card.status === "private"
             ? ""
             : `\nFindings card: ${card.status}` +
@@ -4100,7 +4113,9 @@ function registerFindingsSave(
       if (checked?.ok === true && checked.kind === "finalization" && checked.claims.fs === "off") {
         return reply({ status: "call_saving_off", retryable: false });
       }
-      return reply(await (options.findingsSave ?? saveResearchFindings)({
+      const entries = (input as typeof input & { atlasClassificationEntries?: ClassificationEntry[] }).atlasClassificationEntries ?? [];
+      let classificationFailed = false;
+      const saved = await (options.findingsSave ?? saveResearchFindings)({
         findings_card: input.findings_card,
         finalization_receipt: input.finalization_receipt,
         contributor: account.accountKey,
@@ -4110,7 +4125,14 @@ function registerFindingsSave(
         toolCatalogSha256: toolCatalogSha256(),
         // Decision 171, section 4B: a paid private card is never published at its save; a free contributor's is.
         account: findingsSaveAccount(account),
-      }));
+        classification: entries,
+        onClassificationFailure: () => { classificationFailed = true; },
+      });
+      const response = reply(saved);
+      const problems = [...classificationProblems(entries),
+        ...(classificationFailed ? ["Atlas declaration storage was unavailable; the card save was not blocked."] : [])];
+      if (problems.length) response.content.push({ type: "text", text: problems.join(" ") });
+      return response;
     },
   );
 }
