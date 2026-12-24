@@ -282,6 +282,7 @@ export function readerTextProblems(text: AtlasReaderText): string[] {
  */
 export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   "P-1284": {
+    findingDigest: "c790d26314cc06a25c278571b739c84f38d083d680da933bf25ab9011bc79780",
     title: "One US study linked vaccine aluminum to slightly more asthma; Denmark's didn't",
     question: "Is the aluminum in baby vaccines linked to asthma?",
     howMuch: "About 2 in 100 US children without eczema had lasting asthma between ages 2 and 5 (children with " +
@@ -708,6 +709,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "89 and 1 of 88, against none of 83",
   },
   "P-1224": {
+    findingDigest: "778f8f43ec5953ecc0c71c2c74aefacb42f3779607448ef0c79a4aef749b3fd1",
     title: "Resveratrol-copper didn't cut severe chemotherapy side effects overall in one small study",
     question: "Does resveratrol with copper (the Mittra protocol) reduce the side effects of chemotherapy?",
     howMuch: "During chemotherapy, 23 of 30 people (77 in 100) still had a severe side effect. Against 208 " +
@@ -1198,7 +1200,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "was back to 3.58 after stopping",
   },
   "P-1152": {
-    title: "One trial: guar fiber slightly eased IBS bloating and gas, nothing else",
+    findingDigest: "28ddb4609f85bf30c901b8bf5fcde9611ddeba36c55b5cd61cb439c1bfbeecec",
+    title: "Guar fiber slightly eased IBS bloating and gas in one trial",
     question: "Does partially hydrolyzed guar gum fiber (Sunfiber) help IBS symptoms such as bloating?",
     howMuch: "The study gave average score changes, not how many people improved. On a one-week diary score " +
       "for bloating that runs from 0 to 70, people taking the fiber improved by 4.1 points over 12 " +
@@ -1212,7 +1215,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     studied: "A trial at two Israeli hospitals that assigned 121 adults with IBS at random to " +
       "Sunfiber (3 g a day for a week, then 6 g) or a dummy powder for 12 weeks, then 4 weeks off; 108 " +
       "started treatment and were analysed. People kept a symptom diary.",
-    means: "It shows a small easing of bloating and gas with this fiber, but no help with belly pain, stool " +
+    means: "It shows a small easing of bloating and gas with this fiber, but no clear gain in belly pain, stool " +
       "frequency, overall IBS severity or quality of life, where the dummy group improved about as " +
       "much. Only 68 of the 108 finished the 12-week treatment and 41 the 4-week follow-up, so the " +
       "remaining groups may not be comparable. The authors say the bloating benefit held 4 weeks after " +
@@ -1329,6 +1332,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "without it",
   },
   "P-1041": {
+    findingDigest: "05e1c3be5db1fbfe3757aa5d837c2f9192bd82b4331014a9983476bf60d729a8",
     title: "No cream for sale is confirmed as the 1995 shingles trial's cream",
     question: "Can I buy the same Clinacanthus nutans (bi phaya yaw) cream that was tested on shingles?",
     howMuch: "This isn't about health effects, so there are no people-out-of-100 figures. What the sources " +
