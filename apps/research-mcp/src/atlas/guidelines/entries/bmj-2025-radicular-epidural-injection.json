@@ -506,7 +506,7 @@
       "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=6",
       "page": "Appendix 1, saved 12 December copy, PDF p. 6, member row",
       "date": "2026-12-24",
-      "quote": "Stock/stock options/other forms of ownership: Heads Together Health",
+      "quote": "Stock/stock options/other forms of ownership: Heads Together Health (Digital health; no relation to article; no author or institutional payment)",
       "depth": "full text",
       "access": "labelled copy",
       "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
@@ -661,6 +661,104 @@
       "quote": "The panel followed the BMJ Rapid Recommendations approach for creating trustworthy guidance",
       "depth": "extract",
       "access": "opened"
+    },
+    "process-round24-last-magic-deputy": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=9",
+      "page": "Saved Appendix 1, 12 December, PDF p. 9",
+      "date": "2026-12-24",
+      "quote": "Deputy CEO MAGIC Evidence Ecosystem Foundation",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-magic-founder": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=10",
+      "page": "Saved Appendix 1, 12 December, PDF p. 10",
+      "date": "2026-12-24",
+      "quote": "one of the founders and the CEO of MAGIC",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-coverage-guidelines": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=4",
+      "page": "Saved Appendix 1, 12 December, PDF p. 4",
+      "date": "2026-12-24",
+      "quote": "update of coverage guidelines for spine procedures",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-coverage-policies": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=4",
+      "page": "Saved Appendix 1, 12 December, PDF p. 4",
+      "date": "2026-12-24",
+      "quote": "This committee adheres to very strict conflict of interest policies.",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-practice-12": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=3",
+      "page": "Saved Appendix 1, 12 December, PDF p. 3",
+      "date": "2026-12-24",
+      "quote": "spinal injections are part of the available therapeutic options",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-practice-13": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=7",
+      "page": "Saved Appendix 1, 12 December, PDF p. 7",
+      "date": "2026-12-24",
+      "quote": "i formerly performed some of these procedures",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-practice-13-prescribes": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=7",
+      "page": "Saved Appendix 1, 12 December, PDF p. 7",
+      "date": "2026-12-24",
+      "quote": "i do prescribe them for some of my patients.",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-practice-17": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=5",
+      "page": "Saved Appendix 1, 12 December, PDF p. 5",
+      "date": "2026-12-24",
+      "quote": "For the subacute pain, i perform infiltrations",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-practice-15": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=4",
+      "page": "Saved Appendix 1, 12 December, PDF p. 4",
+      "date": "2026-12-24",
+      "quote": "utilize diagnostic imaging and injections as part of my practice",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-review-authors": {
+      "url": "https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=4",
+      "page": "Article PDF p. 4",
+      "date": "2026-12-24",
+      "quote": "Wang X, Martin G, Sadeghirad B, et al. Common interventional",
+      "depth": "extract",
+      "access": "opened"
     }
   },
   "checks": {
@@ -737,7 +835,7 @@
     },
     "funding": {
       "status": "Unclear",
-      "reason": "The article excludes funder influence, but two voting patient partners list advisory roles at CPCOE, consistent with the named centre. The record does not explain those roles or show that the funder used them to shape the advice.",
+      "reason": "The article rules out funder influence, but two patient partners in the funder’s advisory bodies voted on all advice. It does not explain these roles or show that the funder used them to shape the advice.",
       "refs": [
         "process-funding-name",
         "process-funding-role",
@@ -960,14 +1058,16 @@
       "refs": [
         "roster",
         "vote",
-        "process-round24-last-declaration-6"
+        "process-round24-last-declaration-6",
+        "process-round24-last-magic-deputy"
       ],
       "ties": [],
       "declarationRead": "yes",
       "declarationStatement": {
-        "text": "Reported an unpaid nonprofit MAGIC board role unrelated to the content.",
+        "text": "Deputy CEO of MAGIC, which helps make this guideline series; the board declaration reports no personal or institutional payments. Salary is not stated.",
         "refs": [
-          "process-round24-last-declaration-6"
+          "process-round24-last-declaration-6",
+          "process-round24-last-magic-deputy"
         ]
       }
     },
@@ -1011,7 +1111,16 @@
         "refs": [
           "process-round24-last-declaration-8"
         ]
-      }
+      },
+      "notes": [
+        {
+          "text": "The guideline’s shortened citation names this member among the linked evidence-review authors; the full list could not be opened.",
+          "refs": [
+            "process-round24-last-review-authors",
+            "review"
+          ]
+        }
+      ]
     },
     {
       "name": "Behnam Sadeghirad",
@@ -1059,7 +1168,16 @@
         "refs": [
           "process-round24-last-declaration-9"
         ]
-      }
+      },
+      "notes": [
+        {
+          "text": "The guideline’s shortened citation names this member among the linked evidence-review authors; the full list could not be opened.",
+          "refs": [
+            "process-round24-last-review-authors",
+            "review"
+          ]
+        }
+      ]
     },
     {
       "name": "Per O Vandvik",
@@ -1071,14 +1189,16 @@
       "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "roster",
-        "process-round24-last-declaration-10"
+        "process-round24-last-declaration-10",
+        "process-round24-last-magic-founder"
       ],
       "ties": [],
       "declarationRead": "yes",
       "declarationStatement": {
-        "text": "Reported an unpaid nonprofit MAGIC board role unrelated to the content.",
+        "text": "A founder and CEO of MAGIC, which helps make this guideline series; the board declaration reports no personal or institutional payments. Salary is not stated.",
         "refs": [
-          "process-round24-last-declaration-10"
+          "process-round24-last-declaration-10",
+          "process-round24-last-magic-founder"
         ]
       }
     },
@@ -1280,7 +1400,13 @@
           "checkedAgainst": "Saved published declaration list",
           "refs": [
             "process-round24-last-declaration-14"
-          ]
+          ],
+          "declarationQuote": {
+            "text": "Stock/stock options/other forms of ownership: Heads Together Health (Digital health; no relation to article; no author or institutional payment)",
+            "refs": [
+              "process-round24-last-declaration-14"
+            ]
+          }
         }
       ],
       "declarationRead": "yes",
@@ -1301,7 +1427,9 @@
       "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "roster",
-        "process-round24-last-declaration-15"
+        "process-round24-last-declaration-15",
+        "process-round24-last-coverage-guidelines",
+        "process-round24-last-coverage-policies"
       ],
       "ties": [
         {
@@ -1379,9 +1507,11 @@
         }
       ],
       "declarationStatement": {
-        "text": "Reported paid spine-related legal testimony (clients unnamed), unpaid society work and prior opinions.",
+        "text": "Reported paid spine-related legal testimony (clients unnamed), unpaid society work and prior opinions. Also helped update North American Spine Society coverage guidelines for spine procedures on its coverage committee, which the member says follows strict conflict-of-interest policies; no specific prior stance follows.",
         "refs": [
-          "process-round24-last-declaration-15"
+          "process-round24-last-declaration-15",
+          "process-round24-last-coverage-guidelines",
+          "process-round24-last-coverage-policies"
         ]
       }
     },
@@ -1541,7 +1671,7 @@
   "payers": [
     {
       "name": "Chronic Pain Centre of Excellence for Canadian Veterans",
-      "control": "The article excludes sponsor control; two patient members list CPCOE advisory roles, and the record does not establish whether the funder influenced their participation or stood to gain from the recommendation.",
+      "control": "The article excludes sponsor control; two patient partners were in the funder’s advisory bodies. The record does not establish funder influence or gain.",
       "direct": "unknown",
       "refs": [
         "funder",
@@ -1559,10 +1689,24 @@
   },
   "widerNotes": [
     {
-      "text": "Six clinical experts had performed procedures for long-lasting spine pain. AskRigor could not tell how much of their income came from this particular procedure. A patient member reported advising on a WHO guideline as an outsider. Neither fact shows what anyone thought about this specific question beforehand.",
+      "text": "Six experts had performed spine-pain procedures. Four members report using injections or infiltrations, or formerly performing and still prescribing these procedures. The panel advised against the injections; income shares are unknown. A patient partner reported a WHO advisory role, not a position on this exact advice.",
       "refs": [
         "expert",
-        "patient"
+        "patient",
+        "process-round24-last-practice-12",
+        "process-round24-last-practice-13",
+        "process-round24-last-practice-13-prescribes",
+        "process-round24-last-practice-17",
+        "process-round24-last-practice-15",
+        "rec"
+      ]
+    },
+    {
+      "text": "At least two panel members also wrote the linked review of trials; one led it. AskRigor could not open its full author list. Reviewing studies is not running a study used as direct evidence.",
+      "refs": [
+        "process-round24-last-review-authors",
+        "process-round24-last-declaration-8",
+        "review"
       ]
     }
   ],
