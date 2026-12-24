@@ -40,8 +40,7 @@ REVOKE ALL ON FUNCTION finish_dossier_reading(uuid,jsonb) FROM PUBLIC;
 CREATE OR REPLACE FUNCTION stop_dossier_reader() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = __SCHEMA__, pg_catalog, pg_temp AS $$
 BEGIN
-  IF NEW.status <> 'ACTIVE' OR NEW.mode IS DISTINCT FROM 'FREE_CONTRIBUTOR'
-     OR NEW.notice_version IS DISTINCT FROM 'free-contributor-v6-2026-11-15' OR NEW.findings_save IS NOT TRUE THEN
+  IF NOT dossier_save_allowed(NEW.account_key) THEN
     DELETE FROM dossier_reader_pair WHERE confirmed_by = NEW.account_key;
     PERFORM finish_dossier_reading(id, jsonb_build_object('status', CASE WHEN NEW.status <> 'ACTIVE'
       THEN 'revoked' ELSE 'saving_off' END)) FROM dossier_reader_job

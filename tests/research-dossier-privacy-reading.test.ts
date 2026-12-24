@@ -488,6 +488,14 @@ describe("private dossiers with a named reader", () => {
     }
   });
 
+  it("uses the same notice and saving rule at the trigger as at verdict", async () => {
+    const migration = await readFile(new URL("../packages/evidence-repository/migrations/0078_dossier_reader.sql",
+      import.meta.url), "utf8");
+    const trigger = migration.split("FUNCTION stop_dossier_reader() RETURNS trigger")[1]!.split("END $$;")[0]!;
+    expect(trigger).toContain("dossier_save_allowed(NEW.account_key)");
+    expect(trigger).not.toContain("notice_version");
+  });
+
   it("supplies the current trial list on every sweep even while enabled", async () => {
     trial();
     vi.useFakeTimers();
