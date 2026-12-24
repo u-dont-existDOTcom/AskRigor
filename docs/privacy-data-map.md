@@ -2408,6 +2408,18 @@ people's own reports of what they tried for a health problem and what happened, 
 - **Where items sit** (migrations 0025 and 0052): one home in `atlas_placements` and up to two additional places in
   `atlas_also_in` per publication, accepted finding or report. The rows hold item numbers and category keys. Removing
   the home removes the additional places. The reader uses these keys to build the category pages and breadcrumbs.
+- **AI declarations of places and tags** (draft, migration 0079): after a confirmed card save, a separate
+  `atlas_classifications` row holds the checked card digest, its private card number, its kept finding ordinal,
+  declared place keys, short reasons or suggested names, optional tag names and alternate names, structural fault
+  paths (not the refused input), and declaration time. The existing card, receipt, publication and canonical finding
+  JSON are unchanged. Reviewers may read the declaration and faults; the reader role can read only the effective
+  place keys of visible, non-kept publications without a manual placement, not the raw declarations. A marker
+  records a reviewer's explicit placement or removal. Tags are not publicly displayed or searched in this draft.
+  The sidecar is removed on card forget or publication text erasure. Valid declarations can be saved with reader
+  pages off. These words are screened for recognizable contact details, links, prohibited control characters and
+  page-guard patterns; this cannot establish that a name is not a person's name, that an alias means the same thing,
+  or identify every disguised contact or bare non-Latin host. The AI is instructed not to include personal details.
+  Nothing here sends an additional request to another service. The existing call-recording rules remain unchanged.
 - **Rows at a glance** (migration 0027, `atlas_glance_rows`; the owner, 3 Nov, on GPT's practitioner scorecard): a
   problem's curated rows (a controlled result, a named practitioner's published outcome series, a programme's
   outcomes, a historical lead, or what failed or harmed), each with its result, comparison, follow-up, limits and

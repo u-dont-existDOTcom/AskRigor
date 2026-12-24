@@ -4920,7 +4920,18 @@ export async function verifyAtlasPages(context: {
       question: "PAGES-QUESTION Does an invented option help?", usual_answer: "PAGES-USUAL A quick answer says it helps.",
       source_details: [{ source: "10.0000/synthetic-pages", title: "PAGES-TITLE A synthetic paper", year: 2023 }],
     } };
-    const rows = await store.publish({
+    let rows: Awaited<ReturnType<PostgresAtlasPublicationStore["publish"]>>;
+    const declarationStore = new PostgresAtlasClassificationStore({connectionString:reviewUrl,schema});
+    const manual = new PostgresAtlasPlacementStore({connectionString:reviewUrl,schema});
+    try {
+      const keys = ["gut-health","supplements"];
+      const declared = {problem:{type:"place",key:"gut-health",reason:"Synthetic outcome"},
+        kind:{type:"place",key:"supplements",reason:"Synthetic kind"}};
+      const write = {cardNumber:card,cardSha256:digest,findingNumber:1,places:declared,placeKeys:keys,
+        topicTags:[{name:"Synthetic tag",other_names:[]}],problems:[],declaredAt:tick()};
+      await declarationStore.save(write);
+      // The confirmed sidecar predates publication, regardless of the reader switch.
+      rows = await store.publish({
       cardNumber: card,
       cardSha256: digest,
       findings: [
@@ -4934,20 +4945,24 @@ export async function verifyAtlasPages(context: {
       publishedAt: tick(),
       revive: false,
     });
-    const declarationStore = new PostgresAtlasClassificationStore({connectionString:reviewUrl,schema});
-    const manual = new PostgresAtlasPlacementStore({connectionString:reviewUrl,schema});
-    try {
-      const keys = ["gut-health","supplements"];
-      const declared = {problem:{type:"place",key:"gut-health",reason:"Synthetic outcome"},
-        kind:{type:"place",key:"supplements",reason:"Synthetic kind"}};
-      const write = {cardNumber:card,cardSha256:digest,findingNumber:1,places:declared,placeKeys:keys,
-        topicTags:[{name:"Synthetic tag",other_names:[]}],problems:[],declaredAt:tick()};
-      await declarationStore.save(write);
+
       // No switch is needed on the save. The legacy read uses the same strict stored projection and placement
       // query as the prior image; the reader-on read uses the sidecar without altering the publication.
       const p = rows[0]!.publicationNumber;
       const old = await source.read(async reads=>({publications:await reads.listPublications({publicationNumbers:[p],limit:10}),
         placements:await reads.listPlacements({items:[p]})}));
+      // Literal old-main reader query, from atlas-pages.ts at 23795dae0, against the upgraded DB.
+      const legacyPool = new Pool({ connectionString: readerUrl, max: 1 });
+      try {
+        const client = await legacyPool.connect();
+        try {
+          await client.query(`SET search_path TO ${schema}, public`);
+          const legacy = (await client.query<{ item_number: string; category_key: string; subcategory_key: string }>(
+            "SELECT item_number, category_key, subcategory_key FROM atlas_placements ORDER BY item_number")).rows
+            .map((row) => ({ itemNumber: row.item_number, categoryKey: row.category_key, subcategoryKey: row.subcategory_key }));
+          assert(!legacy.some(row => row.itemNumber === p), "ATLAS_DECLARATION_OLD_MAIN_READ");
+        } finally { client.release(); }
+      } finally { await legacyPool.end(); }
       const newer = await source.read(reads=>reads.listPlacements({alsoIn:true,items:[p]}));
       assert(old.placements.length===0 && old.publications.length===1 &&
         !JSON.stringify(old.publications).includes("Synthetic tag") &&
