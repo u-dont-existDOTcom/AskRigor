@@ -658,6 +658,13 @@ describe("the signed-in reader section", () => {
     expect(paired).not.toContain("DO_NOT_RENDER");
     expect(paired).not.toContain("csrf-reader-pair");
   });
+  it("shows the last unanswered attempt only after its claim expired", () => {
+    const job = { status: "waiting", written: ago, expires: soon, triedAt: ago };
+    const text = render({ jobs: [job] })!;
+    expect(text).toContain(`Your reader tried this on ${new Date(ago).toUTCString()} and gave no answer.`);
+    expect(text).toContain("Waiting for your reader until");
+    expect(render({ jobs: [{ ...job, triedAt: null }] })).not.toContain("gave no answer");
+  });
   it("names the private version waiting for comparison even after the reading history expires", () => {
     const pending = render({ pendingComparisons: [{ number: "ARD-4321", version: 3 }] }, false)!;
     expect(pending).toContain("ARD-4321, version 3 is not public");

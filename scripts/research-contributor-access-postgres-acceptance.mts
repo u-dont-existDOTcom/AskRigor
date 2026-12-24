@@ -1792,6 +1792,27 @@ async function verifyResearchDossiers(context: {
           written_at: at.toISOString(), finalized_at: at.toISOString() } }, correctUntil: at.toISOString() };
       return { account, candidate, digest: digest(candidate) };
     };
+    // Replay an operation with one old behavior in a session-local function. The
+    // transaction always rolls back, so the real operation sees the same fixture.
+    const withoutFix = async (label: string, current: string, old: string, op: Parameters<typeof cmd>[0], q: Record<string, unknown>,
+      check: (answer: Record<string, unknown>) => boolean) => {
+      const db = await admin.connect();
+      try {
+        await db.query("BEGIN");
+        const sql: string = (await db.query(`SELECT prosrc FROM pg_proc WHERE oid =
+          '${SCHEMA}.dossier_reader(text,jsonb)'::regprocedure`)).rows[0].prosrc;
+        assert(sql.includes(current), label + "_MISSING_MUTATION");
+        await db.query(`CREATE FUNCTION pg_temp.prior_reader(op text, q jsonb) RETURNS jsonb
+          LANGUAGE plpgsql SET search_path = ${SCHEMA}, pg_catalog, pg_temp AS $probe$
+          ${sql.replace(current, old)} $probe$`);
+        const prior = (await db.query("SELECT pg_temp.prior_reader($1,$2) AS answer", [op, q])).rows[0].answer;
+        assert(!check(prior), label + "_MISSED_BREAK");
+      } finally {
+        try { await db.query("ROLLBACK"); } finally { db.release(); }
+      }
+      assert(check(await cmd(op, q)), label);
+      checks.push(label + "_failed_without_fix_and_passed_with_it");
+    };
     const one = make("reader-v1");
     assert((await cmd("queue", one)).status === "waiting", "READER_QUEUE");
     assert((await cmd("queue", one)).status === "waiting", "READER_QUEUE_DUPLICATE");
@@ -1801,8 +1822,19 @@ async function verifyResearchDossiers(context: {
     const claim = await Promise.all(tickets.map(ticket => cmd("claim", { ...auth, ticket })));
     assert(claim.filter(r => r.status === "claimed").length === 1, "DOUBLE_CLAIM");
     const oldTicket = tickets[claim.findIndex(r => r.status === "claimed")];
+    const attemptTime = async () => ((await cmd("page", { account })).jobs as { triedAt: string | null }[])[0]!.triedAt;
+    assert(!await attemptTime(), "CLAIM_STILL_LIVE");
     await admin.query(`UPDATE ${SCHEMA}.dossier_reader_job SET claimed_until = now() - interval '1 minute'
       WHERE account_key=$1`, [account]);
+    const tried = await attemptTime();
+    assert(!!tried && Number.isFinite(Date.parse(tried)), "NO_ATTEMPT_TIME");
+    const later = make("reader-later");
+    await cmd("queue", later);
+    const laterTicket = hex("later");
+    await withoutFix("fair_claim", "ORDER BY claimed_until NULLS FIRST, created_at", "ORDER BY created_at",
+      "claim", { ...auth, ticket: laterTicket }, answer => answer.digest === later.digest);
+    assert((await cmd("settle", { ...auth, ticket: laterTicket, digest: later.digest,
+      decision: "refuse", reason: "contact_details", path: "question" })).status === "refused", "LATER_VERDICT");
     const ticket = hex("fresh");
     const fresh = await new PostgresResearchDossierStore(restricted, SCHEMA).readerCommand("claim", { ...auth, ticket });
     assert(fresh.digest === one.digest && !("candidate" in fresh), "READER_RECLAIM");

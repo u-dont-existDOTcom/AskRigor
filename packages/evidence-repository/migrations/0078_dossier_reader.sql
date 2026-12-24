@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS dossier_reader_job (
   CHECK ((candidate IS NULL) = (ended_at IS NOT NULL) AND (result IS NULL) = (ended_at IS NULL)),
   UNIQUE (account_key, request_key)
 );
+ALTER TABLE dossier_reader_job ADD COLUMN IF NOT EXISTS claimed_at timestamptz;
 CREATE UNIQUE INDEX IF NOT EXISTS dossier_reader_waiting ON dossier_reader_job(account_key,thread_key)
  WHERE ended_at IS NULL;
 REVOKE ALL ON dossier_reader_account, dossier_reader_job, dossier_reader_pair FROM PUBLIC;
@@ -301,7 +302,8 @@ BEGIN
           AND held.state = 'held' AND 'conflict_check_pending' = ANY(held.hold_reasons)
           AND held.public_payload #>> '{checked,privacy_reader}' = 'own_reader'),'[]'),
       'jobs',coalesce((SELECT jsonb_agg(display ORDER BY created_at DESC) FROM (
-        SELECT created_at, jsonb_build_object('written',created_at,'expires',expires_at,'correctUntil',correct_until) ||
+        SELECT created_at, jsonb_build_object('written',created_at,'expires',expires_at,'correctUntil',correct_until,
+          'triedAt', CASE WHEN ended_at IS NULL AND claimed_until <= t THEN claimed_at END) ||
           coalesce(result,'{"status":"waiting"}') AS display FROM dossier_reader_job WHERE account_key = acct
           ORDER BY ended_at DESC NULLS FIRST LIMIT 40) recent),'[]'));
   END IF;
@@ -337,10 +339,10 @@ BEGIN
   END IF;
   IF op IN ('peek','claim') THEN
     SELECT * INTO j FROM dossier_reader_job WHERE account_key = acct AND ended_at IS NULL
-      AND (claimed_until IS NULL OR claimed_until <= t) AND expires_at > t ORDER BY created_at LIMIT 1 FOR UPDATE;
+      AND (claimed_until IS NULL OR claimed_until <= t) AND expires_at > t ORDER BY claimed_until NULLS FIRST, created_at LIMIT 1 FOR UPDATE;
     IF NOT FOUND THEN RETURN '{"status":"empty"}'; END IF;
     IF op = 'peek' THEN RETURN '{"status":"waiting"}'; END IF;
-    UPDATE dossier_reader_job SET ticket_hash = q->>'ticket', claimed_until = least(expires_at,t + interval '5 minutes')
+    UPDATE dossier_reader_job SET ticket_hash = q->>'ticket', claimed_at = t, claimed_until = least(expires_at,t + interval '5 minutes')
       WHERE id = j.id;
     RETURN jsonb_build_object('status','claimed','fields',j.candidate->'fields','digest',j.digest,'rubric',j.candidate->'rubric');
   END IF;

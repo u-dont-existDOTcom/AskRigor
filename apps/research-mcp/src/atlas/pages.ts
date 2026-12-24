@@ -2184,7 +2184,8 @@ export function readerSection(data: Record<string, unknown>, enabled: boolean, c
     (!data.lastSeen || Date.parse(String(data.lastSeen)) <= dayAgo);
   const outcome = (job: Record<string, unknown>) => {
     switch (job.status) {
-      case "waiting": return `Waiting for your reader until ${time(job.expires)}.`;
+      case "waiting": return (job.triedAt ? `Your reader tried this on ${time(job.triedAt)} and gave no answer. ` : "") +
+        `Waiting for your reader until ${time(job.expires)}.`;
       case "stored": return `Your reader reported a pass. Stored privately as ${job.number}, version ${job.version}.`;
       case "duplicate": return `Already stored as ${job.number}, version ${job.version}.`;
       case "refused": {
