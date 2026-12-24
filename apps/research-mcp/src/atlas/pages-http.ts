@@ -1838,7 +1838,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
           const index = parsed.query === null ? null : await searchIndex.get(() => loadAtlasSearchIndex(source!,false,options.readerPages === true));
           const results = parsed.query === null || index === null ? null : searchAtlasIndex(index,
             {search:parsed.query,page:searchPage(query)});
-          const page = checked({ status: 200, html: renderAtlasSearch({ ...parsed, results: readerModel(results) },
+          const page = checked({ status: 200, html: renderAtlasSearch(readerLayout({ ...parsed, results }),
             participation === undefined ? undefined : signedOutReader("/atlas/search")) });
           write(response, page.status, HTML, page.html, { "cache-control": PRIVATE, "referrer-policy": "no-referrer" });
         } catch {

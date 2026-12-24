@@ -1915,6 +1915,36 @@ describe("full-text search", () => {
     expect(searchAtlasIndex(after,{search:q("diarrhee")}).results.some(r=>r.finding.publicationNumber===hip)).toBe(false);
   });
 
+  it("explains other-name search only on new reader pages", async () => {
+    const f = await fixture();
+    const source = new InMemoryAtlasPageSource({ publications: f.store.publications, canonical: f.store.canonical,
+      topicTags: () => [{ itemNumber: f.shown.effect, topicTags: [{ name: "Invented tag", other_names: ["Readeraliasfixture"] }] }] });
+    const off = await serve(pages(source, { readerPages: false }));
+    const on = await serve(pages(source, { readerPages: true }));
+    const oldEnding = "what would change it, its sources and its number.</p>";
+    const newEnding = "what would change it, its sources, its number and the other names an AI gave its topic.</p>";
+    const extraLine = "<li>Other names count only as whole words, and findings found only by them come last.</li>";
+    const paths = ["/atlas/search", "/atlas/search?q=zentarine", "/atlas/search?q=Readeraliasfixture"];
+    const legacyPages = await Promise.all(paths.map(path => text(off, path)));
+    const readerPages = await Promise.all(paths.map(path => text(on, path)));
+    for (let i = 0; i < paths.length; i++) {
+      const legacy = legacyPages[i]!, reader = readerPages[i]!;
+      expect(legacy.response.status).toBe(200);
+      expect(reader.response.status).toBe(200);
+      expect(legacy.body).toContain(oldEnding);
+      expect(legacy.body).not.toContain(newEnding);
+      expect(legacy.body).not.toContain(extraLine);
+      expect(reader.body).toContain(newEnding);
+      expect(reader.body).not.toContain(oldEnding);
+      expect(reader.body).toContain(extraLine);
+    }
+    // The empty search differs only by the two requested wording changes, down to whitespace.
+    expect(readerPages[0]!.body.replace(newEnding, oldEnding).replace("\n" + extraLine, "")).toBe(legacyPages[0]!.body);
+    expect(legacyPages[2]!.body).toContain("No findings match these words.");
+    expect(readerPages[2]!.body).toContain("also called: Readeraliasfixture");
+    expect(ids(readerPages[2]!.body)).toContain(f.shown.effect);
+  });
+
   it("excludes kept findings even when the research projection includes their tags", async () => {
     const f=await fixture();
     const {effect,hip}=f.shown;
