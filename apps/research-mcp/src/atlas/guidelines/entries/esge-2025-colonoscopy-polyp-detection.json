@@ -1738,7 +1738,8 @@
       "leader": true,
       "funder": true,
       "checks": [
-        "interests"
+        "interests",
+        "funding"
       ],
       "short": "who led or voted, who funded the statement, fee dates or reporting years"
     },

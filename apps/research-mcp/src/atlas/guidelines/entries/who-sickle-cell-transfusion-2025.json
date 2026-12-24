@@ -1198,6 +1198,7 @@
         "member-joseph"
       ],
       "checks": [
+        "first",
         "interests"
       ],
       "short": "payer identities and dates on two fee links"

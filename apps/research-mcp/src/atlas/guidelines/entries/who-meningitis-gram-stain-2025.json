@@ -1526,6 +1526,9 @@
         "payer"
       ],
       "funderIndirect": true,
+      "checks": [
+        "first"
+      ],
       "short": "the exact dates of company work, who signed the declarations, or how that work relates to the advice"
     },
     {

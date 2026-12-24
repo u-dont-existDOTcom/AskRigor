@@ -679,9 +679,17 @@
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
 <li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
 <li><a href="#src-process-tally">Position Statement PDF p. 6</a></li>
-<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It names the funder and shows that the funder did not shape the advice. <details><summary>Read the reason</summary><p>The European Union grants are one panel member’s declared grants, not identified funding of the statement. ESGE recruited the panel; the passages read do not establish the statement’s funder or its role in the advice. The gap is in AskRigor’s checking.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It names the funder and shows that the funder did not shape the advice. <details><summary>Read the reason</summary><p>The European Union grants are one panel member’s declared grants, not identified funding of the statement. ESGE recruited the panel; the passages read do not establish the statement’s funder or its role in the advice. There are gaps in the maker’s published records and in AskRigor’s checking.<details class="guideline-sources"><summary>Source references (10)</summary><ul>
 <li><a href="#src-process-round24-b-funding-grants">Conflict of Interest p. 7, first byline member</a></li>
-<li><a href="#src-process-round24-b-funding-recruitment">Methods p. 3</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It shows how people outside the panel reviewed the advice and how disagreements were handled. <details><summary>Read the reason</summary><p>The published vote was 13 for computer assistance and six against, with the minority’s reasons recorded. The statement describes internal evidence review, not outside review; the policy does not establish actual outside review and the journal page was not obtained. The gap is in AskRigor’s checking.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-process-round24-b-funding-recruitment">Methods p. 3</a></li>
+<li><a href="#src-names">p. 1, authors and affiliations</a></li>
+<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
+<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
+<li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
+<li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
+<li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li>
+<li><a href="#src-search">p. 3, Methods</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It shows how people outside the panel reviewed the advice and how disagreements were handled. <details><summary>Read the reason</summary><p>The published vote was 13 for computer assistance and six against, with the minority’s reasons recorded. The statement describes internal evidence review, not outside review; the policy does not establish actual outside review and the journal page was not obtained. The gap is in AskRigor’s checking.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-process-round24-b-review-vote">Voting results p. 6</a></li>
 <li><a href="#src-process-round24-b-review-minority">Discussion p. 6</a></li>
 <li><a href="#src-process-round24-b-review-internal">Recommendation p. 4</a></li>
@@ -986,9 +994,17 @@
 <li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
 <li><a href="#src-process-tally">Position Statement PDF p. 6</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> The European Union grants are one panel member’s declared grants, not identified funding of the statement. ESGE recruited the panel; the passages read do not establish the statement’s funder or its role in the advice. The gap is in AskRigor’s checking.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> The European Union grants are one panel member’s declared grants, not identified funding of the statement. ESGE recruited the panel; the passages read do not establish the statement’s funder or its role in the advice. There are gaps in the maker’s published records and in AskRigor’s checking.<details class="guideline-sources"><summary>Source references (10)</summary><ul>
 <li><a href="#src-process-round24-b-funding-grants">Conflict of Interest p. 7, first byline member</a></li>
-<li><a href="#src-process-round24-b-funding-recruitment">Methods p. 3</a></li></ul></details></li>
+<li><a href="#src-process-round24-b-funding-recruitment">Methods p. 3</a></li>
+<li><a href="#src-names">p. 1, authors and affiliations</a></li>
+<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
+<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
+<li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
+<li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
+<li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li>
+<li><a href="#src-search">p. 3, Methods</a></li></ul></details></li>
 <li><strong>Can&#39;t tell from the records checked</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> The published vote was 13 for computer assistance and six against, with the minority’s reasons recorded. The statement describes internal evidence review, not outside review; the policy does not establish actual outside review and the journal page was not obtained. The gap is in AskRigor’s checking.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-process-round24-b-review-vote">Voting results p. 6</a></li>
 <li><a href="#src-process-round24-b-review-minority">Discussion p. 6</a></li>

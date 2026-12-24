@@ -694,7 +694,7 @@
 
 ## The 12 checks
 
-<p>The 12 checks do not determine the step. Two assess member links, ten how the advice was made and reported.</p><p>Ten process checks judged 24 December 2026.</p><ol class="guideline-checks"><li><strong>Can&#39;t tell from the records checked</strong> — The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. The panel’s article summarises what members reported, but the dates do not show whether the records cover every member’s reporting period. The gap is in AskRigor’s checking. The US payment register does not cover some of the members; see the separate register-coverage gap below.<details class="guideline-sources"><summary>Source references (20)</summary><ul>
+<p>The 12 checks do not determine the step. Two assess member links, ten how the advice was made and reported.</p><p>Ten process checks judged 24 December 2026.</p><ol class="guideline-checks"><li><strong>Can&#39;t tell from the records checked</strong> — The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. The panel’s article summarises what members reported, but the dates do not show whether the records cover every member’s reporting period. There are gaps in the maker’s published records and in AskRigor’s checking. The US payment register does not cover some of the members; see the separate register-coverage gap below.<details class="guideline-sources"><summary>Source references (20)</summary><ul>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
 <li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
@@ -753,10 +753,19 @@
 <li><a href="#src-lee">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
-<li><a href="#src-process-web-disclosures">Conflict of Interest Disclosures</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It says who could vote and who stepped aside from this decision. <details><summary>Read the reason</summary><p>The maker says nobody had a level 3 recusal, but the author list includes current and former members; AskRigor could not establish exactly which of them could decide this recommendation. The gap is in AskRigor’s checking.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-web-disclosures">Conflict of Interest Disclosures</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It says who could vote and who stepped aside from this decision. <details><summary>Read the reason</summary><p>The maker says nobody had a level 3 recusal, but the author list includes current and former members; AskRigor could not establish exactly which of them could decide this recommendation. There are gaps in the maker’s published records and in AskRigor’s checking.<details class="guideline-sources"><summary>Source references (12)</summary><ul>
 <li><a href="#src-process-authors">Authors of the Recommendation Statement</a></li>
 <li><a href="#src-process-recusals">Conflict of Interest Disclosures</a></li>
-<li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li></ul></details></p></details></li><li><strong>Not true</strong> — It names the funder and shows that the funder did not shape the advice. <details><summary>Read the reason</summary><p>AHRQ (Agency for Healthcare Research and Quality), a US federal agency, is named as funder and helped write and prepare the recommendation, despite having no role in final approval. Drafting fails the non-involvement condition; this is not evidence of commercial influence.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
+<li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
+<li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
+<li><a href="#src-cms-1188340607">General payments, reporting year 2025, record 1188340607</a></li>
+<li><a href="#src-cms-965334923">General payments, reporting year 2022, record 965334923</a></li>
+<li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
+<li><a href="#src-fund">Role of the funder/sponsor, p. E9</a></li>
+<li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li></ul></details></p></details></li><li><strong>Not true</strong> — It names the funder and shows that the funder did not shape the advice. <details><summary>Read the reason</summary><p>AHRQ (Agency for Healthcare Research and Quality), a US federal agency, is named as funder and helped write and prepare the recommendation, despite having no role in final approval. Drafting fails the non-involvement condition; this is not evidence of commercial influence.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-fund">Role of the funder/sponsor, p. E9</a></li>
 <li><a href="#src-process-drafting">Role of the Funder/Sponsor</a></li>
 <li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li></ul></details></p></details></li><li><strong>True</strong> — It shows how people outside the panel reviewed the advice and how disagreements were handled. <details><summary>Read the reason</summary><p>Public comments received answers in the statement, and four content experts and five federal partners reviewed the evidence. The statement names the methods manual, which requires a two-thirds vote and no minority reports; no vote result for this advice is shown in the passages read.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
@@ -948,7 +957,7 @@
 <li><a href="#src-chelmow-acog-authors">PubMed 34412075, author list</a></li>
 <li><a href="#src-acog-screening-2021">USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline</a></li>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul><p>A recorded link is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p></section><section><h3>12 checks on how the advice was made</h3><p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 6 are true and 1 is not true. For 5, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</em> The panel’s article summarises what members reported, but the dates do not show whether the records cover every member’s reporting period. The gap is in AskRigor’s checking. The US payment register does not cover some of the members; see the separate register-coverage gap below.<details class="guideline-sources"><summary>Source references (20)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</em> The panel’s article summarises what members reported, but the dates do not show whether the records cover every member’s reporting period. There are gaps in the maker’s published records and in AskRigor’s checking. The US payment register does not cover some of the members; see the separate register-coverage gap below.<details class="guideline-sources"><summary>Source references (20)</summary><ul>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
 <li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
@@ -1015,10 +1024,19 @@
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-process-web-disclosures">Conflict of Interest Disclosures</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The maker says nobody had a level 3 recusal, but the author list includes current and former members; AskRigor could not establish exactly which of them could decide this recommendation. The gap is in AskRigor’s checking.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The maker says nobody had a level 3 recusal, but the author list includes current and former members; AskRigor could not establish exactly which of them could decide this recommendation. There are gaps in the maker’s published records and in AskRigor’s checking.<details class="guideline-sources"><summary>Source references (12)</summary><ul>
 <li><a href="#src-process-authors">Authors of the Recommendation Statement</a></li>
 <li><a href="#src-process-recusals">Conflict of Interest Disclosures</a></li>
-<li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li></ul></details></li>
+<li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
+<li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
+<li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
+<li><a href="#src-cms-1188340607">General payments, reporting year 2025, record 1188340607</a></li>
+<li><a href="#src-cms-965334923">General payments, reporting year 2022, record 965334923</a></li>
+<li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
+<li><a href="#src-fund">Role of the funder/sponsor, p. E9</a></li>
+<li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li></ul></details></li>
 <li><strong>Not true</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> AHRQ, a US federal agency, is named as funder and helped write and prepare the recommendation, despite having no role in final approval. Drafting fails the non-involvement condition; this is not evidence of commercial influence.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-fund">Role of the funder/sponsor, p. E9</a></li>
 <li><a href="#src-process-drafting">Role of the Funder/Sponsor</a></li>

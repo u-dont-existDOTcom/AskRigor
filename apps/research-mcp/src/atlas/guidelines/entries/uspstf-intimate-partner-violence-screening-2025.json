@@ -1046,6 +1046,9 @@
         "approval"
       ],
       "funderIndirect": true,
+      "checks": [
+        "voting"
+      ],
       "short": "who voted on this decision"
     },
     {
@@ -1079,6 +1082,7 @@
         "period"
       ],
       "checks": [
+        "first",
         "interests"
       ],
       "short": "every form date, every interest or how each was handled"

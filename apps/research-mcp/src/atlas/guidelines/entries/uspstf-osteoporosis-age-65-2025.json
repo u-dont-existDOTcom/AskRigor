@@ -1882,6 +1882,10 @@
         "approval"
       ],
       "funderIndirect": true,
+      "checks": [
+        "first",
+        "voting"
+      ],
       "short": "every form date or who voted on this decision"
     },
     {
