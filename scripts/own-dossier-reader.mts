@@ -1,0 +1,195 @@
+// Run from a built checkout with node --import tsx scripts/own-dossier-reader.mts check once.
+// No prompt, server address, model options, file path or command comes from a dossier.
+import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { lstat, mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { homedir, tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { setTimeout as sleep } from "node:timers/promises";
+import { z } from "zod";
+import { READER_RUBRIC } from "../apps/research-mcp/src/findings/dossier.js";
+import {
+  DOSSIER_PRIVACY_READING_MODEL, DOSSIER_PRIVACY_READING_RUBRIC, DOSSIER_PRIVACY_READING_OUTPUT_SCHEMA,
+  dossierPrivacyReadingOf, dossierPrivacyReadingRequest, type DossierText,
+} from "../apps/research-mcp/src/findings/dossier-privacy-reading.js";
+
+const unavailable = () => new Error("Reader unavailable");
+const hex = z.string().regex(/^[0-9a-f]{64}$/u);
+const start = z.object({
+  type: z.literal("system"), subtype: z.literal("init"), apiKeySource: z.literal("none"),
+  tools: z.array(z.literal("StructuredOutput")).max(1), mcp_servers: z.array(z.never()).length(0),
+});
+const stateSchema = z.object({ key: hex, ticket: hex.optional() }).strict();
+type State = z.infer<typeof stateSchema>;
+type Reply = Record<string, unknown>;
+const storage = join(homedir(), ".askrigor-reader");
+const file = join(storage, "reader.json");
+
+async function load(): Promise<State | undefined> {
+  if (!process.getuid) throw unavailable();
+  await mkdir(storage, { recursive: true, mode: 0o700 });
+  const directory = await lstat(storage);
+  if (!directory.isDirectory() || directory.uid !== process.getuid() || (directory.mode & 0o077)) throw unavailable();
+  const info = await lstat(file).catch(e => { if (e.code !== "ENOENT") throw e; });
+  if (!info) return;
+  if (!info.isFile() || info.uid !== process.getuid() || (info.mode & 0o077)) throw unavailable();
+  return stateSchema.parse(JSON.parse(await readFile(file, "utf8")));
+}
+
+async function save(state: State) {
+  const temp = join(storage, randomUUID());
+  await writeFile(temp, JSON.stringify(stateSchema.parse(state)), { flag: "wx", mode: 0o600 });
+  await rename(temp, file);
+}
+
+async function post(route: "pair" | "check", message: Reply, key?: string): Promise<Reply> {
+  const response = await fetch(`https://askrigor.com/atlas/reader/${route}`, {
+    method: "POST", redirect: "error", signal: AbortSignal.timeout(15_000),
+    headers: { "content-type": "application/json", ...(key ? { authorization: "Bearer " + key } : {}) },
+    body: JSON.stringify(message),
+  });
+  if (!response.ok) throw unavailable();
+  return z.record(z.string(), z.unknown()).parse(await response.json());
+}
+
+async function pair(): Promise<State> {
+  const response = await post("pair", { action: "start" });
+  const code = z.string().regex(/^[A-F0-9]{10}$/u).parse(response.code);
+  const proof = hex.parse(response.proof);
+  console.log("Enter " + code + " on https://askrigor.com/atlas/account under Readings within ten minutes.");
+  const stop = Date.now() + 600_000;
+  while (Date.now() < stop) {
+    await sleep(3_000);
+    const result = await post("pair", { action: "exchange", proof });
+    if (result.status === "pending") continue;
+    if (result.status !== "paired") throw unavailable();
+    const state = { key: hex.parse(result.key) };
+    await save(state);
+    console.log("Your reader is paired. Check your plan for any extra usage charges.");
+    return state;
+  }
+  throw unavailable();
+}
+
+export const readerArgs = ["-p", "--model", DOSSIER_PRIVACY_READING_MODEL, "--tools", "",
+  "--strict-mcp-config", "--safe-mode", "--no-session-persistence", "--output-format", "stream-json",
+  "--verbose", "--system-prompt", DOSSIER_PRIVACY_READING_RUBRIC,
+  "--json-schema", JSON.stringify(DOSSIER_PRIVACY_READING_OUTPUT_SCHEMA)];
+
+export function checkedReply(events: unknown[], fields: DossierText[]) {
+  start.parse(events[0]);
+  for (const raw of events.slice(1, -1)) {
+    const event = z.object({ type: z.string(), subtype: z.string().optional() }).parse(raw);
+    if (event.subtype === "init" || event.type === "result" || event.type === "tool_use") throw unavailable();
+    if (event.type === "assistant") {
+      const { message } = z.object({ message: z.object({ content: z.array(z.object({
+        type: z.string(), name: z.string().optional(),
+      })) }) }).parse(raw);
+      if (message.content.some(block => block.type === "tool_use" && block.name !== "StructuredOutput")) throw unavailable();
+    }
+  }
+  const result = z.object({ type: z.literal("result"), subtype: z.literal("success"), is_error: z.literal(false),
+    structured_output: z.object({ decision: z.string(), reason: z.string(), path: z.string() }).strict(),
+  }).parse(events.at(-1)).structured_output;
+  const checked = dossierPrivacyReadingOf(result, new Set(fields.map(field => field.path)));
+  if (!checked || (checked.status === "pass" ? result.path !== "" : checked.status !== "refuse" || !checked.path)) {
+    throw unavailable();
+  }
+  return result;
+}
+
+async function read(fields: DossierText[]) {
+  const body = dossierPrivacyReadingRequest(fields);
+  if (!body) throw unavailable();
+  const cwd = await mkdtemp(join(tmpdir(), "askrigor-reader-"));
+  try {
+    // Allowlist the environment. Never pass through API variables, hooks or the helper credential.
+    const child = spawn("claude", readerArgs, { cwd, shell: false, timeout: 120_000, killSignal: "SIGKILL",
+      env: { HOME: homedir(), LANG: "C.UTF-8", USER: process.env.USER,
+        PATH: [dirname(process.execPath), join(homedir(), ".local", "bin"), "/opt/homebrew/bin",
+          "/usr/local/bin", "/usr/bin", "/bin"].join(":") } });
+    const events: unknown[] = [];
+    let buffer = "";
+    let bytes = 0;
+    const complete = new Promise<void>((accept, reject) => {
+      const stop = () => { child.kill("SIGKILL"); reject(unavailable()); };
+      child.once("error", stop);
+      child.stdin.once("error", stop);
+      child.stderr.resume();
+      child.stdout.setEncoding("utf8").on("data", (part: string) => {
+        bytes += Buffer.byteLength(part);
+        if (bytes > 256_000) return stop();
+        buffer += part;
+        const lines = buffer.split("\n");
+        buffer = lines.pop()!;
+        try {
+          for (const line of lines) {
+            if (!line.trim()) continue;
+            const event: unknown = JSON.parse(line);
+            if (!events.length) start.parse(event);
+            events.push(event);
+          }
+        } catch { stop(); }
+      });
+      child.once("close", code => code === 0 ? accept() : reject(unavailable()));
+    });
+    child.stdin.end(body);
+    await complete;
+    if (buffer.trim()) events.push(JSON.parse(buffer));
+    return checkedReply(events, fields);
+  } finally {
+    await rm(cwd, { recursive: true, force: true });
+  }
+}
+
+export async function checkOnce(state: State, send: (data: Reply) => Promise<Reply>,
+  run = read, remember = save): Promise<string> {
+  const summary = (result: Reply) => {
+    switch (result.status) {
+      case "stored": case "duplicate": return "Stored privately. See Atlas → Readings.";
+      case "refused": case "revoked": case "superseded": case "expired": case "saving_off": case "switched_off":
+        return "Not stored as a dossier. See Atlas → Readings for the reason. Your call log or research record " +
+          "still holds what was sent if you keep it.";
+      default: throw unavailable();
+    }
+  };
+  if (state.ticket) {
+    const last = await send({ action: "peek", ticket: state.ticket });
+    if (last.status === "claimed") return "Still waiting for your reader.";
+    if (last.status !== "stale") {
+      const answer = summary(last);
+      await remember({ key: state.key });
+      return answer;
+    }
+    await remember({ key: state.key });
+  }
+  const peek = await send({ action: "peek" });
+  if (peek.status === "empty") return "No dossier waiting.";
+  if (peek.status !== "waiting") throw unavailable();
+  // Check the isolated subscription session with invented text before taking a five-minute claim.
+  await run([{ path: "question", text: "How many days are in a week?" }]);
+  const job = await send({ action: "claim", rubric: READER_RUBRIC });
+  if (job.status === "empty") return "No dossier waiting.";
+  if (job.status !== "claimed") throw unavailable();
+  const fields = z.array(z.object({ path: z.string(), text: z.string() }).strict()).min(1).parse(job.fields);
+  const ticket = hex.parse(job.ticket);
+  const digest = hex.parse(job.digest);
+  const verdict = await run(fields);
+  // No text or verdict on disk. A lost response is recovered before the next claim.
+  await remember({ key: state.key, ticket });
+  const message = summary(await send({ action: "verdict", ticket, digest, verdict }));
+  await remember({ key: state.key });
+  return message;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    if (process.argv.slice(2).join(" ") !== "check once") throw unavailable();
+    const state = await load() ?? await pair();
+    console.log(await checkOnce(state, data => post("check", data, state.key)));
+  } catch {
+    console.error("Reader unavailable");
+    process.exitCode = 1;
+  }
+}
