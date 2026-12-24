@@ -1236,6 +1236,31 @@ describe("evidence explorer switch and text fallback", () => {
     expect((ordinary.content[0] as { text: string }).text).toContain("without another check");
   });
 
+  it("retains the stopped check's short reason alongside the unchecked panel warning on the tool wire", async () => {
+    const { finish, setPanelWindow } = await connector("/mcp", SECRET, registerTools,
+      { signIn: { state: "accepted" as const } });
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
+    expect((await setPanelWindow()).structuredContent?.ok).toBe(true);
+    const input = withSourceReading({ ...fixture(), later_inputs: { ai_readings: "caller" },
+      answer_draft: "No source link.\n\n" + COMPLETE_CHECKS_TIP }, { check: { secret: SECRET } });
+    let result = await finish(input, "dev", true);
+    expect(result.structuredContent?.status).toBe("not_ready");
+    for (let attempt = 1; attempt < 3; attempt++) {
+      result = await finish({ ...input, round_token: result.structuredContent?.round_token }, "dev", true);
+    }
+    const stopped = result.structuredContent as FinalizeResearchOutput;
+    expect(stopped).toMatchObject({ status: "stopped", panel_answer: { state: "unchecked" },
+      stopped: { short_reason: expect.any(String) } });
+    expect(stopped.stopped!.short_reason).not.toBe("");
+    const root = render(stopped);
+    expect(root.all("p").map(node => node.textContent)).toEqual(expect.arrayContaining([
+      "Not checked: " + stopped.stopped!.short_reason + ".",
+      "This check did not pass or finish. No current checked answer is available.",
+    ]));
+    expect(root.textContent).not.toContain("What AskRigor checked");
+    expect((result.content[0] as { text: string }).text).toContain(stopped.unchecked_line!);
+  });
+
   it("shows every fixed disclosure under the answered panel and always asks the share question in chat", async () => {
     const directory = mkdtempSync(resolve(".panel-share-fixture-"));
     try {

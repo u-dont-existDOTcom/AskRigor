@@ -211,9 +211,8 @@ function renderFinalCheck(doc, structuredContent) {
     const reason = result.stopped && typeof result.stopped.short_reason === "string" ? result.stopped.short_reason : "";
     line = reason === "" ? "Not checked by AskRigor's final check." : "Not checked: " + reason + ".";
   }
-  if (panelUnchecked) {
-    line = "This check did not pass or finish. No current checked answer is available.";
-  }
+  const uncheckedLine = "This check did not pass or finish. No current checked answer is available.";
+  if (panelUnchecked && result.status !== "stopped") line = uncheckedLine;
   const paragraph = create("p");
   paragraph.textContent = line;
   root.appendChild(paragraph);
@@ -223,6 +222,7 @@ function renderFinalCheck(doc, structuredContent) {
     parent.appendChild(element);
     return element;
   };
+  if (panelUnchecked && result.status === "stopped") appendText("p", uncheckedLine);
   const summary = result.reading_summary && typeof result.reading_summary === "object"
     ? result.reading_summary.sentence : undefined;
   if (typeof summary === "string" && summary.trim() !== "") appendText("p", summary);
