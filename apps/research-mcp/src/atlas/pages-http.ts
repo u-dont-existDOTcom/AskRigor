@@ -1838,7 +1838,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
           if (parsed.query !== null && source === undefined) throw new Error("ATLAS_READER_UNAVAILABLE");
           const ordinary = parsed.query === null ? null : await searchIndex.get(() => loadAtlasSearchIndex(source!));
           const results = parsed.query === null || ordinary === null ? null : searchAtlasIndex(
-            options.readerPages === true ? await withFreshAtlasSearchTags(source!,ordinary) : ordinary,
+            options.readerPages === true ? await withFreshAtlasSearchTags(source!,ordinary,parsed.query) : ordinary,
             {search:parsed.query,page:searchPage(query)});
           const page = checked({ status: 200, html: renderAtlasSearch({ ...parsed, results: readerModel(results) },
             participation === undefined ? undefined : signedOutReader("/atlas/search")) });

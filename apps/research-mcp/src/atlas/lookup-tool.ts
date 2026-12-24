@@ -137,7 +137,7 @@ export async function lookupAtlas(raw: unknown, dependencies: AtlasLookupDepende
       output.has_more = page.before !== null || page.findings.length > input.limit;
     } else {
       const ordinary = await loadAtlasSearchIndex(dependencies.source, true);
-      const index = dependencies.readerPages ? await withFreshAtlasSearchTags(dependencies.source,ordinary) : ordinary;
+      const index = dependencies.readerPages ? await withFreshAtlasSearchTags(dependencies.source,ordinary,query) : ordinary;
       noteSearchAttempt("atlas");
       const search = searchAtlasIndex(index, { search: query, ...topicKey });
       findings = search.results.slice(0, input.limit).map(({ finding, alsoCalled: names }) => {

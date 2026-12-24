@@ -176,3 +176,9 @@ export function matchAtlasOtherNames(search: PreparedAtlasSearch, texts: readonl
   }
   return matched.size ? [...matched] : undefined;
 }
+
+
+/** Fast query-specific gate before the reader fetches any tag-bearing publication's current wording. */
+export function atlasNamesCouldMatch(search: PreparedAtlasSearch, names: readonly {folded:string}[]): boolean {
+  return search.words.some(word=>names.some(({folded})=>occurrence(folded,word)===2));
+}

@@ -1939,6 +1939,40 @@ describe("full-text search", () => {
     expect(searchAtlasIndex(withNames,{search,page:12}).results.every(r=>r.alsoCalled?.length)).toBe(true);
   });
 
+  it("measures the fresh visibility read, warm/cold search and finding page on the same 2,050 invented rows", async () => {
+    const fixtureData=await fixture();
+    const [seed]=await fixtureData.source.read(reads=>reads.listPublications({publicationNumbers:[fixtureData.shown.effect],limit:1}));
+    const pubs=Array.from({length:2050},(_,i)=>({...seed!,publicationNumber:`P-${10000-i}`}));
+    const tagRows=pubs.map(({publicationNumber})=>({itemNumber:publicationNumber,
+      topicTags:[{name:"Invented tag",other_names:["Ecstasy"]}]}));
+    const source:AtlasPageSource={read:work=>fixtureData.source.read(reads=>work({...reads,
+      listPublications:async query=>pubs.filter(p=>(query.before===undefined || Number(p.publicationNumber.slice(2))<Number(query.before.slice(2))) &&
+        (query.publicationNumbers===undefined || query.publicationNumbers.includes(p.publicationNumber))).slice(0,query.limit),
+      listTopicTags:async()=>tagRows,listCardSiblings:async()=>[],
+    }))};
+    const search=q("ecstasy");
+    const measure=async<T,>(work:()=>Promise<T>)=>{
+      const start=performance.now(), value=await work();
+      return {ms:performance.now()-start,value};
+    };
+    const coldBefore=await measure(async()=>{const index=await loadAtlasSearchIndex(source);return {index,result:searchAtlasIndex(index,{search})};});
+    const coldAfter=await measure(async()=>searchAtlasIndex(await withFreshAtlasSearchTags(source,await loadAtlasSearchIndex(source),search),{search}));
+    const warmBefore=await measure(async()=>searchAtlasIndex(coldBefore.value.index,{search}));
+    const warmAfter=await measure(async()=>searchAtlasIndex(await withFreshAtlasSearchTags(source,coldBefore.value.index,search),{search}));
+    const pageBefore=await measure(()=>loadAtlasFinding(source,pubs[0]!.publicationNumber));
+    const pageAfter=await measure(()=>loadAtlasFinding(source,pubs[0]!.publicationNumber,{includeTags:true}));
+    console.info("Atlas 2050 in-memory snapshot path ms",JSON.stringify({
+      coldBefore:coldBefore.ms,coldAfter:coldAfter.ms,warmBefore:warmBefore.ms,warmAfter:warmAfter.ms,
+      pageBefore:pageBefore.ms,pageAfter:pageAfter.ms,
+    }));
+    expect(coldBefore.value.result.total).toBe(0);
+    expect(coldAfter.value.total).toBe(2050);
+    expect(warmBefore.value.total).toBe(0);
+    expect(warmAfter.value.total).toBe(2050);
+    expect(pageBefore.value?.topicTagLinks).toBeUndefined();
+    expect(pageAfter.value?.topicTagLinks).toEqual(["Invented tag"]);
+  },20_000);
+
   it("lists at most 100 pages of 20, says so, and never offers a page past them", async () => {
     const seed = (await loadAtlasFindings((await fixture()).source)).findings[0]!;
     const index: AtlasSearchIndex = { bytes: 0, entries: Array.from({ length: 2_050 }, (_, number) => ({
