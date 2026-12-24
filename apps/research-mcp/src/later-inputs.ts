@@ -438,6 +438,8 @@ const LATER_INPUT_SHAPES = Object.freeze({
     health_question: z.unknown().optional().describe(HEALTH_QUESTION_DESCRIPTION),
   },
   review_research_contribution: {
+    classificationSince: z.string().regex(/^\d{4}-\d{2}-\d{2}$/u).optional()
+      .describe("With list_unplaced: list AI declarations since this UTC date, with reasons, suggestions, tags and dropped parts."),
     topicPrivacyReview: topicPrivacyReviewSchema.optional()
       .describe("move_publication: the calling AI's privacy reading for the exact publication and topic preview."),
     integrityReviews: z.array(publicationIntegrityAssessmentSchema).max(10).optional()

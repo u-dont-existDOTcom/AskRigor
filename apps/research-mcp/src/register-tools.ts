@@ -3607,8 +3607,8 @@ function defineResearchOperations(
           toolCatalogSha256: toolCatalogSha256(),
           // Decision 171, section 4B: the account checks for publishing the card in the Atlas at its save.
           account: findingsSaveAccount(account),
-          classification: classification.entries,
-          onClassificationFailure: () => { classificationFailed = true; },
+          ...(classification.entries.length ? {classification: classification.entries,
+            onClassificationFailure: () => { classificationFailed = true; }} : {}),
           onPublication: publication.observe,
           onOmitted: publication.omit,
         }).then(savedFindings, () => ({ status: "not_saved" as const, reason: "queue_service_unavailable" }));
@@ -4125,8 +4125,8 @@ function registerFindingsSave(
         toolCatalogSha256: toolCatalogSha256(),
         // Decision 171, section 4B: a paid private card is never published at its save; a free contributor's is.
         account: findingsSaveAccount(account),
-        classification: entries,
-        onClassificationFailure: () => { classificationFailed = true; },
+        ...(entries.length ? {classification: entries,
+          onClassificationFailure: () => { classificationFailed = true; }} : {}),
       });
       const response = reply(saved);
       const problems = [...classificationProblems(entries),

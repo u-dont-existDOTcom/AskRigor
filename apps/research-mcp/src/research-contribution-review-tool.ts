@@ -151,6 +151,9 @@ export const researchContributionReviewInputSchema = z.object({
       value.action !== "publish_cards") {
       context.addIssue({ code: "custom", message: `${value.action} does not take shown_by` });
     }
+    if ((value as {classificationSince?:unknown}).classificationSince !== undefined && value.action !== "list_unplaced") {
+      context.addIssue({code:"custom", message:"classificationSince goes only with list_unplaced"});
+    }
     // Owner answer 229a: later_inputs.placements goes with place_items, and place_items needs it.
     const placements = (value as { placements?: unknown }).placements;
     if ((value.action === "place_items") !== (placements !== undefined)) {

@@ -128,7 +128,7 @@ export class PostgresAtlasPlacementStore implements AtlasPlacementStore {
     checkChanges(changes, at);
     try {
       const { rows } = await this.pool.query<{ changed: number }>(
-        `SELECT ${this.schema}.set_atlas_placements_with_also_in($1::jsonb, $2::timestamptz) AS changed`,
+        `SELECT ${this.schema}.set_atlas_placements_with_override($1::jsonb, $2::timestamptz) AS changed`,
         [JSON.stringify(changes.map(({ itemNumber, categoryKey, subcategoryKey, alsoIn }) => ({
           item: itemNumber, category: categoryKey, subcategory: subcategoryKey,
           ...(alsoIn === undefined ? {} : {

@@ -143,6 +143,7 @@ function service(github = new FakeGitHub(), options: {
   limiter?: LessonAttemptLimiter;
   secret?: string;
   now?: Date;
+  classifications?: ConstructorParameters<typeof FindingsSaveService>[0]["classifications"];
 } = {}) {
   return new FindingsSaveService({
     receiptSecret: () => "secret" in options ? options.secret : SECRET,
@@ -156,6 +157,7 @@ function service(github = new FakeGitHub(), options: {
     version: "0.1.0",
     build: "0123abc",
     now: () => options.now ?? NOW,
+    ...(options.classifications === undefined ? {} : { classifications: options.classifications }),
   });
 }
 
@@ -430,6 +432,23 @@ describe("findings library save", () => {
     expect(record.card.findings[0]).toMatchObject({ claim: CARD.findings[0]!.claim, verified_bases: ["full_text_audit"] });
     expect(record.stored_without).toEqual(["youtube_comment_findings"]);
     expect(github.issues[0]!.body).not.toContain("Commenters on two videos");
+  });
+
+  it("stores a declaration by the kept finding ordinal after an earlier omitted finding, even with reader pages off", async () => {
+    const card = { ...CARD, findings: [{ ...CARD.findings[0], sources: ["aaaaaaaaaaa"], tags: ["community_checked"] }, CARD.findings[0]] };
+    const digest = findingsCardDigest(findingsCardSchema.parse(card));
+    const save = vi.fn(async () => undefined);
+    const github = new FakeGitHub();
+    const classification = [{index:0,declaration:{places:{problem:{type:"place" as const,key:"sleep",reason:"Omitted outcome"},
+      kind:{type:"does_not_apply" as const}}},problems:[]},
+      {index:1,declaration:{places:{problem:{type:"place" as const,key:"gut-health",reason:"Kept outcome"},
+        kind:{type:"does_not_apply" as const}}},problems:[]}];
+    await expect(service(github,{classifications:{save}}).save(saveInput({findings_card:card,
+      finalization_receipt:finalization({findings:digest,bases:["comment_audit","full_text_audit"]})}),
+      {...CONTEXT,classification})).resolves.toMatchObject({status:"saved"});
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save).toHaveBeenCalledWith(expect.objectContaining({cardNumber:42,cardSha256:digest,findingNumber:1,placeKeys:["gut-health"]}));
+    expect(storedRecord(github.issues[0]!.body).card.findings[0]).not.toHaveProperty("atlas_classification");
   });
 
   it("saves nothing when every finding rests on YouTube comments", async () => {

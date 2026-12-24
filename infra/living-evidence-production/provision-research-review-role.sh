@@ -135,6 +135,7 @@ GRANT EXECUTE ON FUNCTION living_evidence.save_atlas_classification(integer,text
   TO askrigor_research_review;
 GRANT EXECUTE ON FUNCTION living_evidence.inspect_atlas_classifications(timestamptz,timestamptz,text,smallint,integer)
   TO askrigor_research_review;
+GRANT EXECUTE ON FUNCTION living_evidence.inspect_atlas_effective_places() TO askrigor_research_review;
 GRANT EXECUTE ON FUNCTION living_evidence.set_atlas_placements_with_override(jsonb,timestamptz)
   TO askrigor_research_review;
 -- Owner answer 229a (migration 0026): the check's queue and its verdicts on people's reports.

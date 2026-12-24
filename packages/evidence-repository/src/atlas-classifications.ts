@@ -12,6 +12,7 @@ export interface AtlasClassificationReview {
 }
 export interface AtlasClassificationStore {
   save(declaration: AtlasClassificationWrite): Promise<void>;
+  effective(): Promise<{itemNumber:string; placeKeys:string[] | null; cleared:boolean}[]>;
   inspect(since: string, before?: { at: string; digest: string; position: number }): Promise<AtlasClassificationReview[]>;
 }
 export class PostgresAtlasClassificationStore implements AtlasClassificationStore {
@@ -26,6 +27,11 @@ export class PostgresAtlasClassificationStore implements AtlasClassificationStor
       $4::jsonb,$5::text[],$6::jsonb,$7::jsonb,$8::timestamptz)`,
       [c.cardNumber,c.cardSha256,c.findingNumber,c.places === undefined ? null : JSON.stringify(c.places),
         c.placeKeys ?? null,c.topicTags === undefined ? null : JSON.stringify(c.topicTags),JSON.stringify(c.problems),c.declaredAt]);
+  }
+  async close(): Promise<void> { await this.pool.end(); }
+  async effective(): Promise<{itemNumber:string;placeKeys:string[] | null;cleared:boolean}[]> {
+    const {rows} = await this.pool.query(`SELECT * FROM ${this.schema}.inspect_atlas_effective_places()`);
+    return rows.map(r=>({itemNumber:r.item_number,placeKeys:r.place_keys,cleared:r.cleared}));
   }
   async inspect(since: string, before?: {at:string;digest:string;position:number}): Promise<AtlasClassificationReview[]> {
     const {rows} = await this.pool.query(`SELECT * FROM ${this.schema}.inspect_atlas_classifications(

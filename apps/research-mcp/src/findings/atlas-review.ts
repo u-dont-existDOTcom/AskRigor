@@ -1,3 +1,4 @@
+import type { AtlasClassificationStore } from "@askrigor/evidence-repository";
 import { atlasBasisSchema } from "../atlas/reuse.js";
 import { randomUUID } from "node:crypto";
 
@@ -477,6 +478,7 @@ export interface AtlasReviewRequest {
   disagreement?: AtlasDisagreement;
   rationale?: string;
   cursor?: string;
+  classificationSince?: string;
   includeSetAside?: boolean;
   publicationState?: AtlasPublicationState;
   publication?: string;
@@ -1158,6 +1160,7 @@ export interface AtlasReviewDependencies {
   participation?: AtlasModerationStore;
   /** Where items sit under Health (owner answer 229a), through the review role's two placement functions. */
   placements?: AtlasPlacementStore;
+  classifications?: AtlasClassificationStore;
   /** Only the reader layout makes the additional place keys available. */
   atlasReaderPages?: boolean;
   /** People's reports (owner answer 229a), through the review role's two report functions. */
@@ -1555,8 +1558,10 @@ export class AtlasReview {
         "database. Nothing was changed.");
     }
     const result = await new AtlasPlacementReview({ placements, now: this.now, readerPages: this.deps.atlasReaderPages === true,
-      ...(this.deps.publications === undefined ? {} : { publications: this.deps.publications }) }).run({
+      ...(this.deps.publications === undefined ? {} : { publications: this.deps.publications }),
+      ...(this.deps.classifications === undefined ? {} : { classifications: this.deps.classifications }) }).run({
       action,
+      ...(request.classificationSince === undefined ? {} : { classificationSince: request.classificationSince }),
       ...(request.placements === undefined ? {} : { placements: request.placements }),
       ...(request.cursor === undefined ? {} : { cursor: request.cursor }),
     });

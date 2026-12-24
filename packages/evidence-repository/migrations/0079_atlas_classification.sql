@@ -158,3 +158,16 @@ END
 $function$;
 
 REVOKE ALL ON FUNCTION forget_atlas_cards(integer[], timestamptz) FROM PUBLIC;
+
+CREATE OR REPLACE FUNCTION inspect_atlas_effective_places()
+RETURNS TABLE(item_number text,place_keys text[],cleared boolean)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = __SCHEMA__, pg_catalog, pg_temp AS $$
+ SELECT v.item_number,v.place_keys,false FROM atlas_declared_places_visible v
+ UNION ALL SELECT v.item_number,NULL::text[],true FROM atlas_cleared_placements v
+$$;
+REVOKE ALL ON FUNCTION inspect_atlas_effective_places() FROM PUBLIC;
+DO $$ BEGIN
+ IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='askrigor_research_review') THEN
+   GRANT EXECUTE ON FUNCTION inspect_atlas_effective_places() TO askrigor_research_review;
+ END IF;
+END $$;

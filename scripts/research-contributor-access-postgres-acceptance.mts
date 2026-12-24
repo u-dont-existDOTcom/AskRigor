@@ -26,6 +26,7 @@ import {
   PostgresAtlasPageSource,
   PostgresAtlasParticipationStore,
   PostgresAtlasPlacementStore,
+  PostgresAtlasClassificationStore,
   PostgresAtlasPromotionStore,
   PostgresAtlasPublicationStore,
   PostgresAtlasReader,
@@ -214,7 +215,7 @@ async function verifyLateAtlas0052(adminUrl: string, admin: Pool, checks: string
     assert(oldHomes.length === 1, "ATLAS_0052_PREEXISTING_HOME");
     await repository.migrate();
     const upgraded = await ledger();
-    assert(isDeepStrictEqual(upgraded.filter(({ migration_id }) => migration_id !== "0052_atlas_also_in"), before),
+    assert(isDeepStrictEqual(upgraded.filter(({ migration_id }) => !["0052_atlas_also_in","0079_atlas_classification"].includes(migration_id)), before),
       "ATLAS_0052_HIGHER_MIGRATION_LEDGER_CHANGED");
     const added = upgraded.filter(({ migration_id }) => migration_id === "0052_atlas_also_in");
     const migrationSql = await readFile(new URL("../packages/evidence-repository/migrations/0052_atlas_also_in.sql", import.meta.url), "utf8");
@@ -3195,7 +3196,7 @@ const ATLAS_KEPT_FUNCTIONS = ["inspect_atlas_kept_publications", "keep_atlas_pub
 // Owner answer 229a: migration 0025's two placement functions, for the review role.
 const ATLAS_PLACEMENT_FUNCTIONS = ["inspect_atlas_placements", "set_atlas_placements",
   "inspect_atlas_placements_with_also_in", "set_atlas_placements_with_also_in",
-  "inspect_atlas_classifications", "save_atlas_classification", "set_atlas_placements_with_override"] as const;
+  "inspect_atlas_classifications", "inspect_atlas_effective_places", "save_atlas_classification", "set_atlas_placements_with_override"] as const;
 // Owner answer 229a: migration 0026's report functions, four for the access role and two for the review role.
 const ATLAS_REPORT_ACCESS_FUNCTIONS = [
   "forget_atlas_reports", "set_atlas_report_answer", "submit_atlas_report", "take_down_atlas_report",
@@ -4933,6 +4934,41 @@ export async function verifyAtlasPages(context: {
       publishedAt: tick(),
       revive: false,
     });
+    const declarationStore = new PostgresAtlasClassificationStore({connectionString:reviewUrl,schema});
+    const manual = new PostgresAtlasPlacementStore({connectionString:reviewUrl,schema});
+    try {
+      const keys = ["gut-health","supplements"];
+      const declared = {problem:{type:"place",key:"gut-health",reason:"Synthetic outcome"},
+        kind:{type:"place",key:"supplements",reason:"Synthetic kind"}};
+      const write = {cardNumber:card,cardSha256:digest,findingNumber:1,places:declared,placeKeys:keys,
+        topicTags:[{name:"Synthetic tag",other_names:[]}],problems:[],declaredAt:tick()};
+      await declarationStore.save(write);
+      // No switch is needed on the save. The legacy read uses the same strict stored projection and placement
+      // query as the prior image; the reader-on read uses the sidecar without altering the publication.
+      const p = rows[0]!.publicationNumber;
+      const old = await source.read(async reads=>({publications:await reads.listPublications({publicationNumbers:[p],limit:10}),
+        placements:await reads.listPlacements({items:[p]})}));
+      const newer = await source.read(reads=>reads.listPlacements({alsoIn:true,items:[p]}));
+      assert(old.placements.length===0 && old.publications.length===1 &&
+        !JSON.stringify(old.publications).includes("Synthetic tag") &&
+        newer.length===1 && newer[0]!.subcategoryKey==="gut-health" &&
+        newer[0]!.alsoIn?.[0]?.subcategoryKey==="supplements","ATLAS_DECLARATION_OFF_ON");
+      const before = await store.inspect({publicationNumbers:[p]});
+      await declarationStore.save({cardNumber:card,cardSha256:digest,findingNumber:1,problems:["places.kind.key: wrong group"],declaredAt:tick()});
+      const recent = await declarationStore.inspect("2026-11-06T00:00:00Z");
+      assert(recent.some(r=>r.publication===p && isDeepStrictEqual(r.places,declared) &&
+        r.problems[0]==="places.kind.key: wrong group"),"ATLAS_DECLARATION_VALID_PRIOR_PRESERVED");
+      await manual.setPlacements([{itemNumber:p,categoryKey:null,subcategoryKey:null}],tick());
+      await declarationStore.save({...write,declaredAt:tick()});
+      assert((await source.read(reads=>reads.listPlacements({alsoIn:true,items:[p]})))[0]?.cleared===true,
+        "ATLAS_DECLARATION_OVERRIDE_CLEAR_WINS");
+      assert(isDeepStrictEqual(before,await store.inspect({publicationNumbers:[p]})),"ATLAS_DECLARATION_OLD_PUBLICATION_CHANGED");
+      const rights = await admin.query(`SELECT has_table_privilege('askrigor_reader',$1,'SELECT') AS raw,
+         has_table_privilege('askrigor_reader',$2,'SELECT') AS projection`,
+        [schema+".atlas_classifications",schema+".atlas_declared_places_visible"]);
+      assert(rights.rows[0]?.raw===false && rights.rows[0]?.projection===true,"ATLAS_DECLARATION_RAW_READER_ACCESS");
+      checks.push("atlas_declaration_off_save_reader_on_legacy_projection_prior_valid_and_explicit_clear");
+    } finally { await Promise.all([manual.close(),declarationStore.close()]); }
     const [unreviewed, accepted, held, rejected, withdrawnAfter] = rows.map(({ publicationNumber }) => publicationNumber);
     assert(rows.length === 5 && rows[2]!.state === "held", "ATLAS_PAGES_PUBLISH_MISMATCH");
     await store.decide({ cardNumber: card, findingNumber: 2, state: "accepted", atlasNumber: checked.public_number,
