@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { Pool, type PoolClient } from "pg";
 import { PostgresEvidenceRepository } from "../packages/evidence-repository/src/index.js";
@@ -142,10 +143,143 @@ export async function verifyResearchRecordSpeed(adminUrl: string, checks: string
     .map(m=>`${row.state}/${m.label}: ${m.status} ${m.ms}ms`));
   assert.deepEqual(failures, [], "Receipt-bearing research record operations must finish within five seconds");
   checks.push("research_record_receipt_grouping_list_and_deletion_within_five_seconds_in_all_three_statistics_states");
+  await compareResearchRecordFunctions(adminUrl, checks);
+}
+
+// Compare with the actual installed 0055 bodies, not a second implementation
+// of their rules. Each trial starts with identical rows and rolls back both
+// the deletion and any function replacements. No production data or schema.
+export async function compareResearchRecordFunctions(adminUrl: string, checks: string[]) {
+  const old = await readFile(new URL("../packages/evidence-repository/migrations/0055_research_record.sql", import.meta.url), "utf8");
+  const migration = await readFile(new URL("../packages/evidence-repository/migrations/0082_research_record_deletion_speed.sql", import.meta.url), "utf8");
+  const oldBodies = [
+    ["research_record_memberships", "CREATE OR REPLACE FUNCTION list_research_record"],
+    ["erase_research_step_diagnostic", "DROP TRIGGER IF EXISTS research_record_erase_diagnostic"],
+    ["delete_research_record", "-- The account page gives the person"],
+  ].map(([name,end]) => {
+    const start = old.indexOf("CREATE OR REPLACE FUNCTION "+name+"(");
+    const finish = old.indexOf(end!,start);
+    assert.ok(start>=0 && finish>start, name);
+    return old.slice(start,finish);
+  }).join("\n");
+  await withSpeedFixture(adminUrl,"full",20,async(c,s)=>{
+    // Step 2 is shared by both finals. Step 3 has a conflicting bound and
+    // explicit start; step 4 is Gemini; step 5 has only the bound start.
+    // Step 6 resolves through its conversation; 7 and 8 duplicate a receipt;
+    // 9 cannot use that ambiguous receipt and has no other grouping hint.
+    // Step 12 is a saved finding verifying a final, 13 is a no-hint final.
+    // Add a duplicate within a single receipt array and a NULL on step 14.
+    await c.query(`UPDATE ${s}.research_record_steps SET
+      verified_receipts=CASE WHEN id=10 THEN ARRAY[${receipt("1")},${receipt("2")},${receipt("3")},${receipt("4")},${receipt("5")},${receipt("6")}]
+        WHEN id=20 THEN ARRAY[${receipt("2")},${receipt("11")},${receipt("15")},${receipt("16")},${receipt("17")},${receipt("18")},${receipt("19")}]
+        WHEN id=12 THEN ARRAY[${receipt("10")}]
+        WHEN id=13 THEN '{}'::text[] ELSE verified_receipts END,
+      app=CASE WHEN id=4 THEN 'gemini' ELSE app END,
+      target_registration_id=CASE WHEN id=3 THEN 11 WHEN id IN (5,6,7,8,9,13,14) THEN CASE WHEN id=5 THEN 1 END ELSE target_registration_id END,
+      registration=CASE WHEN id IN (5,6,7,8,13,14) THEN NULL WHEN id=9 THEN ${receipt("7")} ELSE registration END,
+      conversation_digest=CASE WHEN id IN (7,8,9,13,14) THEN NULL ELSE conversation_digest END,
+      receipts=CASE WHEN id IN (7,8) THEN ARRAY[${receipt("7")}]
+        WHEN id=14 THEN ARRAY[${receipt("14")},${receipt("14")},NULL] ELSE receipts END,
+      findings_saved=findings_saved OR id=12, finalized=finalized OR id=13,
+      cut=id=6, question=CASE WHEN id=1 THEN 'Synthetic question' END
+      WHERE account_key=$1`,[key]);
+    // Keep a result hash shared across unrelated steps, plus an older orphan.
+    // Copy a hash and exact diagnostic call ID into another account.
+    await c.query(`UPDATE ${s}.research_record_steps SET result_hash=(SELECT result_hash FROM ${s}.research_record_steps WHERE id=15) WHERE id=3`);
+    await c.query(`INSERT INTO ${s}.research_record_results(account_key,result_hash,result_text)
+      SELECT $2,result_hash,result_text FROM ${s}.research_record_results WHERE account_key=$1 AND result_hash=
+      (SELECT result_hash FROM ${s}.research_record_steps WHERE id=1)`,[key,other]);
+    await c.query(`INSERT INTO ${s}.research_record_steps(id,account_key,call_id,received_at,route,app,tool,outcome,arguments_text,result_hash,receipts,verified_receipts,finalized,findings_saved)
+      OVERRIDING SYSTEM VALUE SELECT 101,$1,call_id,received_at,route,app,tool,outcome,arguments_text,result_hash,'{}','{}',false,false
+      FROM ${s}.research_record_steps WHERE id=1`,[other]);
+    await c.query(`INSERT INTO ${s}.research_full_call_log(account_key,call_id,received_at,duration_ms,route,app,tool,outcome,payload,daily_cap)
+      SELECT $2,call_id,received_at,duration_ms,route,app,tool,outcome,payload,daily_cap FROM ${s}.research_full_call_log
+      WHERE account_key=$1 AND call_id=${call("1")}`,[key,other]);
+    await c.query(`INSERT INTO ${s}.research_record_failures(account_key,day,call_id)
+      VALUES ($1,current_date,'synthetic-failure'),($2,current_date,'other-failure')`,[key,other]);
+    const acl = async () => (await c.query(`SELECT proname,proacl::text,prosecdef,provolatile,proconfig
+      FROM pg_proc WHERE pronamespace=$1::regnamespace AND proname=ANY($2::text[]) ORDER BY proname`,
+      [s,["research_record_memberships","erase_research_step_diagnostic","delete_research_record"]])).rows;
+    const rights = await acl();
+    // Reapplying CREATE OR REPLACE and the IF NOT EXISTS index retains ACLs.
+    await inTransaction(c,async()=>{
+      await c.query(migration.replaceAll("__SCHEMA__",s));
+      assert.deepEqual(await acl(),rights);
+    });
+    const snapshot = async () => ({
+      memberships:(await c.query(`SELECT step_id::text,group_id FROM ${s}.research_record_memberships($1) ORDER BY step_id,group_id`,[key])).rows,
+      list:(await c.query(`SELECT ${s}.list_research_record($1) AS result`,[key])).rows[0].result,
+      steps:(await c.query(`SELECT account_key,id::text,call_id,encode(result_hash,'hex') AS hash,target_registration_id::text FROM ${s}.research_record_steps ORDER BY account_key,id`)).rows,
+      results:(await c.query(`SELECT account_key,encode(result_hash,'hex') AS hash FROM ${s}.research_record_results ORDER BY account_key,result_hash`)).rows,
+      diagnostics:(await c.query(`SELECT account_key,call_id::text FROM ${s}.research_full_call_log ORDER BY account_key,call_id`)).rows,
+      erasures:(await c.query(`SELECT account_key,call_id::text,expires_at FROM ${s}.research_full_call_log_erasures ORDER BY account_key,call_id`)).rows,
+      failures:(await c.query(`SELECT account_key,day,call_id,result_missing FROM ${s}.research_record_failures ORDER BY account_key,call_id`)).rows,
+      preferences:(await c.query(`SELECT account_key,keep_research_record,keep_full_call_log,
+        research_record_changed_at IS NOT NULL AS record_changed,
+        research_record_notice_reset_at IS NOT NULL AS notice_reset
+        FROM ${s}.research_use_accounts ORDER BY account_key`)).rows,
+    });
+    const before=await snapshot();
+    const groups=before.list.groups.map(({id,stepCount}:any)=>({id,stepCount}));
+    assert.ok(before.memberships.some(row=>row.step_id==="9" && row.group_id==="ungrouped"));
+    assert.ok(before.memberships.some(row=>row.step_id==="2" && row.group_id===groupId(1)));
+    assert.ok(before.memberships.some(row=>row.step_id==="2" && row.group_id===groupId(11)));
+    assert.ok(before.memberships.some(row=>row.step_id==="3" && row.group_id===groupId(1)));
+    assert.ok(before.memberships.some(row=>row.step_id==="4" && row.group_id===digest("gemini-run:"+digest("receipt:1"))));
+    const modes = [
+      {label:"all", group:"all", expected:[...groups].reverse(), ok:true},
+      {label:"group", group:groupId(1), expected:groups.filter((g:any)=>g.id===groupId(1)), ok:true},
+      {label:"ungrouped", group:"ungrouped", expected:null, ok:true},
+      {label:"no-op-existing-orphan", group:digest("no-such-group"), expected:null, ok:true},
+      {label:"no-op-confirmed", group:digest("no-such-group"), expected:[], ok:false},
+      {label:"stale", group:"all", expected:[{id:groupId(1),stepCount:999}], ok:false},
+      {label:"malformed", group:"all", expected:{not:"array"}, ok:false},
+      {label:"invalid-group", group:"bad", expected:null, ok:false},
+      {label:"invalid-account", group:"all", expected:null, ok:false, invalidKey:true},
+    ];
+    for(const mode of modes){
+      const trial=async(original:boolean)=>inTransaction(c,async()=>{
+        if(original) await c.query(oldBodies.replaceAll("__SCHEMA__",s));
+        assert.deepEqual(await acl(),rights);
+        assert.deepEqual(await snapshot(),before,mode.label+" before");
+        const deleted=(await c.query(`SELECT ${s}.delete_research_record($1,$2,$3::jsonb) AS deleted`,
+          [mode.invalidKey?"bad":key,mode.group,mode.expected===null?null:JSON.stringify(mode.expected)])).rows[0].deleted;
+        assert.equal(deleted,mode.ok,mode.label);
+        const after=await snapshot();
+        if(!mode.ok) assert.deepEqual(after,before);
+        assert.deepEqual(after.steps.filter(row=>row.account_key===other),before.steps.filter(row=>row.account_key===other));
+        assert.deepEqual(after.results.filter(row=>row.account_key===other),before.results.filter(row=>row.account_key===other));
+        assert.deepEqual(after.diagnostics.filter(row=>row.account_key===other),before.diagnostics.filter(row=>row.account_key===other));
+        if(mode.label==="group"){
+          assert.ok(after.steps.some(row=>row.id==="2"));
+          assert.ok(!after.steps.some(row=>row.id==="3"));
+          assert.ok(after.steps.some(row=>row.id==="15" && after.results.some(result=>result.account_key===key && result.hash===row.hash)));
+        }
+        if(mode.label==="no-op-existing-orphan"){
+          assert.deepEqual(after.steps,before.steps);
+          assert.equal(after.results.length,before.results.length-1);
+        }
+        if(mode.label==="all"){
+          assert.ok(after.steps.every(row=>row.account_key!==key));
+          assert.ok(after.results.every(row=>row.account_key!==key));
+          assert.ok(after.diagnostics.every(row=>row.account_key!==key));
+          assert.ok(after.failures.every(row=>row.account_key!==key));
+          assert.equal(after.erasures.filter(row=>row.account_key===key).length,20);
+          assert.ok(after.preferences.find(row=>row.account_key===key)?.record_changed);
+          assert.ok(after.preferences.find(row=>row.account_key===key)?.notice_reset);
+        }
+        return after;
+      });
+      assert.deepEqual(await trial(false),await trial(true),mode.label+" exact comparison against 0055");
+    }
+    console.log(JSON.stringify({comparison:"0055",memberships:before.memberships,groups:groups,trialModes:modes.map(m=>m.label)}));
+  });
+  checks.push("research_record_0082_memberships_list_and_deleted_rows_match_0055_with_shared_ambiguous_orphan_and_cross_account_cases");
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (!process.env.DATABASE_URL) throw new Error("Disposable DATABASE_URL required");
-  if (process.argv.includes("--verify")) await verifyResearchRecordSpeed(process.env.DATABASE_URL, []);
+  if (process.argv.includes("--compare")) await compareResearchRecordFunctions(process.env.DATABASE_URL, []);
+  else if (process.argv.includes("--verify")) await verifyResearchRecordSpeed(process.env.DATABASE_URL, []);
   else await measureReceiptGrouping(process.env.DATABASE_URL);
 }
