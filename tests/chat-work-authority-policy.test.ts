@@ -175,6 +175,20 @@ describe("AskRigor Chat/Work authority policy", () => {
     expect(readings.ceiling.maximumModelApiSpendUsdPerMonth).toBe(planning.ceiling.maximumModelApiSpendUsdPerMonth);
     expect(readings.ceiling.spendBeyondCreditsPermitted).toBe(false);
     expect(readings.codexOrWorkMayAuthorPaidProposal).toBe(false);
+    for (const scope of readings.scopes) {
+      expect(evaluateGateRequest(policy, request({
+        actor: "CLAUDE_SESSION", action: "DESIGN_METHODOLOGY", sourceReceipt: null, modelApiSpendUsd: 1,
+        modelApiSpendScope: scope,
+      }))).toEqual([]);
+      const over = readings.ceiling.maximumModelApiSpendUsdPerMonth + 1;
+      expect(evaluateGateRequest(policy, request({
+        actor: "CLAUDE_SESSION", action: "DESIGN_METHODOLOGY", sourceReceipt: null, modelApiSpendUsd: over,
+        modelApiSpendScope: scope,
+      }))).toEqual([`model API spend ${over} exceeds the ceiling ${over - 1} of owner decision OWNER_ANSWER_563A`]);
+      expect(evaluateGateRequest(policy, request({
+        actor: "CODEX", action: "DESIGN_SPEND", sourceReceipt: null, modelApiSpendUsd: 1, modelApiSpendScope: scope,
+      }))).toContain("CODEX cannot author reasoning-reserved action DESIGN_SPEND");
+    }
   });
 
   it("still refuses a Codex- or Work-authored paid proposal inside owner answer 221's scope", () => {

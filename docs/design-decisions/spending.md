@@ -35,7 +35,7 @@ Not done: paid paths a coding worker proposes on its own; spending beyond the cr
 <a id="dossier-readings-alone"></a>
 
 **While the dossier's privacy reading is on, it and the conflict comparison run without the planning call.**\
-Why: on 23 December 2026 the owner had the planning call and the draft review switched off ("No need to pay just use my actual ai plan(s)"). The privacy reading that every dossier needs before it is stored could only run while the planning call was on, so no dossier could be saved. The reading decides what may become public, so it is not left to the AI that wrote the dossier. It uses the smallest Claude model, at most about 0.7 US cents a reading, under the planning call's daily cap.\
+Why: on 23 December 2026 the owner had the planning call and the draft review switched off ("No need to pay just use my actual ai plan(s)"). The privacy reading that every dossier needs before it is stored could only run while the planning call was on, so no dossier could be saved. The reading decides what may become public, so it is not left to the AI that wrote the dossier. Both use the smallest Claude model under the planning call's daily cap: at most about 0.7 US cents for a privacy reading, and 2 US cents held for each call of the comparison, which needs more than one call only when many public dossiers are on the same subject.\
 Not done: the person's own AI reading its own dossier; saving a dossier unread. · Decided: 24 Dec 2026 (owner answer 563a). Status: built 23 Dec 2026, released with "save my dossier" (#778).
 
 <a id="subscription-model-work"></a>
