@@ -149,7 +149,7 @@ import { toolListVersionOf } from "./tool-list-currency.js";
 import type { AtlasReview } from "./findings/atlas-review.js";
 import { createAtlasReviewFromEnv } from "./findings/runtime.js";
 import { announcingDossierPublisher } from "./atlas/change-signal.js";
-import { READER_RUBRIC, readerEnabled } from "./findings/dossier.js";
+import { READER_ACTION, READER_RUBRIC, readerEnabled } from "./findings/dossier.js";
 import { dossierPrivacyReadingOf, type DossierText } from "./findings/dossier-privacy-reading.js";
 import { sha256, stableJson } from "@askrigor/evidence-repository";
 import { randomBytes } from "node:crypto";
@@ -1497,12 +1497,12 @@ const pair = "/atlas/reader/pair";
 const check = "/atlas/reader/check";
 const secret = z.string().regex(/^[0-9a-f]{64}$/u);
 const ticket = z.object({ ticket: secret }).strict();
-const pairInput = z.union([z.object({ action: z.literal("start") }).strict(),
-  z.object({ action: z.literal("exchange"), proof: secret }).strict()]);
+const pairInput = z.union([z.object({ action: z.literal(READER_ACTION.start) }).strict(),
+  z.object({ action: z.literal(READER_ACTION.exchange), proof: secret }).strict()]);
 const jobInput = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("peek"), ticket: secret.optional() }).strict(),
-  z.object({ action: z.literal("claim"), rubric: secret }).strict(),
-  ticket.extend({ action: z.literal("verdict"), digest: secret, verdict: z.object({
+  z.object({ action: z.literal(READER_ACTION.peek), ticket: secret.optional() }).strict(),
+  z.object({ action: z.literal(READER_ACTION.claim), rubric: secret }).strict(),
+  ticket.extend({ action: z.literal(READER_ACTION.verdict), digest: secret, verdict: z.object({
     decision: z.enum(["pass", "refuse"]), reason: z.string().max(40), path: z.string().max(200),
   }).strict() }),
 ]);
@@ -1516,7 +1516,7 @@ export async function readerRequest(command: ReaderCommand, path: string, author
   const dev = [...devAccountKeysFromEnv()];
   if (path === pair) {
     const data = pairInput.parse(input);
-    if (data.action === "start") {
+    if (data.action === READER_ACTION.start) {
       const code = randomBytes(5).toString("hex").toUpperCase();
       const proof = token();
       const result = await command("begin_pair", { code: sha256(code), proof: sha256(proof) });
@@ -1530,8 +1530,8 @@ export async function readerRequest(command: ReaderCommand, path: string, author
   if (!key || path !== check) return unavailable;
   const data = jobInput.parse(input);
   const reader = sha256(key);
-  if (data.action === "peek") return command("peek", { reader, dev, ticket: data.ticket && sha256(data.ticket) });
-  if (data.action === "claim") {
+  if (data.action === READER_ACTION.peek) return command("peek", { reader, dev, ticket: data.ticket && sha256(data.ticket) });
+  if (data.action === READER_ACTION.claim) {
     if (data.rubric !== READER_RUBRIC) return unavailable;
     const claim = token();
     const result = await command("claim", { reader, dev, ticket: sha256(claim) });

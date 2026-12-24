@@ -24,7 +24,7 @@ import {
 } from "./dossier-privacy-reading.js";
 import { findingsQuestionKey, findingsThreadKey } from "./service.js";
 import {
-  dossierPublicationNote, dossierPublicationSentence, publishResearchDossier, type PublicDossier,
+  dossierPublicationNote, dossierPublicationSentence, OWN_READER, publishResearchDossier, type PublicDossier,
 } from "./dossier-publication.js";
 import type { DossierConflictReader } from "./dossier-conflict-reading.js";
 
@@ -48,6 +48,10 @@ import type { DossierConflictReader } from "./dossier-conflict-reading.js";
  * topics need (the owner's note on 329a). Codex's review of 16 Nov 2026 set the paper, forum, YouTube and privacy rules.
  */
 
+// The helper and the two HTTP routes share this protocol. These are not final-check report codes.
+export const READER_ACTION = {
+  start: "start", exchange: "exchange", peek: "peek", claim: "claim", verdict: "verdict",
+} as const;
 export const READER_RUBRIC = researchDossierDigest({
   purpose: "dossier-privacy-v1", rubric: DOSSIER_PRIVACY_READING_RUBRIC, schema: DOSSIER_PRIVACY_READING_OUTPUT_SCHEMA,
 });
@@ -1318,7 +1322,7 @@ export async function saveResearchDossier(
     // Stage 2: the semantic privacy reading passed exactly this content, kept in the saved record itself, so a public
     // copy reads the pass from what was saved and nothing else (Codex's review of stage 2, finding 1).
     // This is the proposed saved object. Only the locked pass branch may append it.
-    ...(enrolled ? { privacy_reading: "pass", privacy_reader: "own_reader" }
+    ...(enrolled ? { privacy_reading: "pass", privacy_reader: OWN_READER }
       : publicDossiers && privacyPassed ? { privacy_reading: "pass" } : {}),
   });
   const payloadSha256 = researchDossierDigest(payload);

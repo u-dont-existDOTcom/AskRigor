@@ -8,7 +8,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { setTimeout as sleep } from "node:timers/promises";
 import { z } from "zod";
-import { READER_RUBRIC } from "../apps/research-mcp/src/findings/dossier.js";
+import { READER_ACTION, READER_RUBRIC } from "../apps/research-mcp/src/findings/dossier.js";
 import {
   DOSSIER_PRIVACY_READING_MODEL, DOSSIER_PRIVACY_READING_RUBRIC, DOSSIER_PRIVACY_READING_OUTPUT_SCHEMA,
   dossierPrivacyReadingOf, dossierPrivacyReadingRequest, type DossierText,
@@ -54,14 +54,14 @@ async function post(route: "pair" | "check", message: Reply, key?: string): Prom
 }
 
 async function pair(): Promise<State> {
-  const response = await post("pair", { action: "start" });
+  const response = await post("pair", { action: READER_ACTION.start });
   const code = z.string().regex(/^[A-F0-9]{10}$/u).parse(response.code);
   const proof = hex.parse(response.proof);
   console.log("Enter " + code + " on https://askrigor.com/atlas/account under Readings within ten minutes.");
   const stop = Date.now() + 600_000;
   while (Date.now() < stop) {
     await sleep(3_000);
-    const result = await post("pair", { action: "exchange", proof });
+    const result = await post("pair", { action: READER_ACTION.exchange, proof });
     if (result.status === "pending") continue;
     if (result.status !== "paired") throw unavailable();
     const state = { key: hex.parse(result.key) };
@@ -155,7 +155,7 @@ export async function checkOnce(state: State, send: (data: Reply) => Promise<Rep
     }
   };
   if (state.ticket) {
-    const last = await send({ action: "peek", ticket: state.ticket });
+    const last = await send({ action: READER_ACTION.peek, ticket: state.ticket });
     if (last.status === "claimed") return "Still waiting for your reader.";
     if (last.status !== "stale") {
       const answer = summary(last);
@@ -164,12 +164,12 @@ export async function checkOnce(state: State, send: (data: Reply) => Promise<Rep
     }
     await remember({ key: state.key });
   }
-  const peek = await send({ action: "peek" });
+  const peek = await send({ action: READER_ACTION.peek });
   if (peek.status === "empty") return "No dossier waiting.";
   if (peek.status !== "waiting") throw unavailable();
   // Check the isolated subscription session with invented text before taking a five-minute claim.
   await run([{ path: "question", text: "How many days are in a week?" }]);
-  const job = await send({ action: "claim", rubric: READER_RUBRIC });
+  const job = await send({ action: READER_ACTION.claim, rubric: READER_RUBRIC });
   if (job.status === "empty") return "No dossier waiting.";
   if (job.status !== "claimed") throw unavailable();
   const fields = z.array(z.object({ path: z.string(), text: z.string() }).strict()).min(1).parse(job.fields);
@@ -178,7 +178,7 @@ export async function checkOnce(state: State, send: (data: Reply) => Promise<Rep
   const verdict = await run(fields);
   // No text or verdict on disk. A lost response is recovered before the next claim.
   await remember({ key: state.key, ticket });
-  const message = summary(await send({ action: "verdict", ticket, digest, verdict }));
+  const message = summary(await send({ action: READER_ACTION.verdict, ticket, digest, verdict }));
   await remember({ key: state.key });
   return message;
 }
