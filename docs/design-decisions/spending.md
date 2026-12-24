@@ -28,15 +28,15 @@ Not done: until the runner has GPT as a provider, its runs use Claude. · Decide
 
 <a id="approved-paid-calls"></a>
 
-**AskRigor spends nothing on paid model calls of its own, except uses the owner approves one by one: today the meaning judge, the planning call (with, in the planner comparison's third way, its additions to the plan a person's own AI made) and the review of a draft on the owner's monthly Claude API credit, whose daily caps together stay within USD 7 a day, and Gemini for videos under AskRigor's own monthly cap.**\
+**AskRigor spends nothing on paid model calls of its own, except uses the owner approves one by one: today the meaning judge, the planning call (with, in the planner comparison's third way, its additions to the plan a person's own AI made), the two small readings of a research dossier, and the review of a draft on the owner's monthly Claude API credit, whose daily caps together stay within USD 7 a day, and Gemini for videos under AskRigor's own monthly cap.**\
 Why: every cost is the owner's call, made in advance with a ceiling, and paid users' own model use, once payments exist, is theirs to pay.\
-Not done: paid paths a coding worker proposes on its own; spending beyond the credit. · Decided: by 1 Sep 2026 (spending policy); Gemini, 27 Sep; paid users, 29 Oct; 2 Nov (owner answer 221, USD 3 a day); the planning call, 13 Nov (298b); the review and the ceiling raised to USD 7 a day, 13 Nov (301a); the planner's additions, counted against the planning call's caps, 10 Dec (497b).
+Not done: paid paths a coding worker proposes on its own; spending beyond the credit. · Decided: by 1 Sep 2026 (spending policy); Gemini, 27 Sep; paid users, 29 Oct; 2 Nov (owner answer 221, USD 3 a day); the planning call, 13 Nov (298b); the review and the ceiling raised to USD 7 a day, 13 Nov (301a); the planner's additions, counted against the planning call's caps, 10 Dec (497b); the dossier's readings without the planning call, counted against its daily cap, 24 Dec (563a).
 
 <a id="dossier-readings-alone"></a>
 
 **While the dossier's privacy reading is on, it and the conflict comparison run without the planning call.**\
 Why: on 23 December 2026 the owner had the planning call and the draft review switched off ("No need to pay just use my actual ai plan(s)"). The privacy reading that every dossier needs before it is stored could only run while the planning call was on, so no dossier could be saved. The reading decides what may become public, so it is not left to the AI that wrote the dossier. It uses the smallest Claude model, at most about 0.7 US cents a reading, under the planning call's daily cap.\
-Not done: the person's own AI reading its own dossier; saving a dossier unread. · Status: built 23 Dec 2026; its release waits for the owner's answer.
+Not done: the person's own AI reading its own dossier; saving a dossier unread. · Decided: 24 Dec 2026 (owner answer 563a). Status: built 23 Dec 2026, released with "save my dossier" (#778).
 
 <a id="subscription-model-work"></a>
 
