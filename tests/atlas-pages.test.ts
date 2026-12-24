@@ -1915,6 +1915,40 @@ describe("full-text search", () => {
     expect(searchAtlasIndex(after,{search:q("diarrhee")}).results.some(r=>r.finding.publicationNumber===hip)).toBe(false);
   });
 
+  it("excludes kept findings even when the research projection includes their tags", async () => {
+    const f=await fixture();
+    const {effect,hip}=f.shown;
+    const review=new AtlasKeptReview({publications:f.store.publications,now:()=>new Date("2026-11-04T12:00:00Z")});
+    expect((await review.run({action:"keep_for_research",publication:hip,reason:"Synthetic test"})).ok).toBe(true);
+    const tagged=new InMemoryAtlasPageSource({publications:f.store.publications,canonical:f.store.canonical,
+      topicTags:()=>[{itemNumber:effect,topicTags:[{name:"Sharedtag",other_names:[]}]},
+        {itemNumber:hip,topicTags:[{name:"Sharedtag",other_names:["Keptalias"]}]}]});
+    // Research reads may include kept rows; page eligibility is independently enforced.
+    const source:AtlasPageSource={read:work=>tagged.read(reads=>work({...reads,
+      listPublications:query=>reads.listPublications({...query,includeKept:true})}))};
+    expect((await loadAtlasFinding(source,hip,{includeTags:true}))?.finding.kept).toBe(true);
+    expect((await loadAtlasFinding(source,hip,{includeTags:true}))?.topicTagLinks).toBeUndefined();
+    expect((await loadAtlasFinding(source,effect,{includeTags:true}))?.topicTagLinks).toBeUndefined();
+    expect((await loadAtlasFindings(source,{tag:{from:effect,name:"Sharedtag"}})).findings).toEqual([]);
+    const index=await loadAtlasSearchIndex(source,true,true);
+    expect(index.entries.some(e=>e.finding.publicationNumber===hip && e.finding.kept)).toBe(true);
+    expect(searchAtlasIndex(index,{search:q("Keptalias")}).total).toBe(0);
+  });
+
+  it("takes another finding's tag link off at the next HTTP request after withdrawal", async () => {
+    const f=await fixture(), {effect,hip}=f.shown;
+    const source=new InMemoryAtlasPageSource({publications:f.store.publications,canonical:f.store.canonical,
+      topicTags:()=>[effect,hip].map(itemNumber=>({itemNumber,topicTags:[{name:"Withdrawaltesttag",other_names:[]}]}))});
+    const signal=new AtlasChangeSignal();
+    const base=await serve(pages(source,{signal,readerPages:true}));
+    const path=findingPath(effect);
+    expect((await text(base,path)).body).toContain("Withdrawaltesttag");
+    expect((await text(base,path)).body).toContain("Withdrawaltesttag");
+    await announcingPublicationStore(f.store.publications,signal).withdraw({publicationNumbers:[hip],
+      reason:"owner_unpublished",ownerReason:"Synthetic withdrawal",withdrawnAt:f.store.tick()});
+    expect((await text(base,path)).body).not.toContain("Withdrawaltesttag");
+  });
+
   it("measures search cost before and after the tag index on 2,050 invented findings", async () => {
     const seed = (await loadAtlasFindings((await fixture()).source)).findings[0]!;
     const baseline:AtlasSearchIndex = {bytes:0,entries:Array.from({length:2050},(_,i)=>({
