@@ -29,7 +29,7 @@ import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import { createResearchTrialWindows } from "../apps/research-mcp/src/research-trial.js";
 import { registerTools, type McpSurface, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
 import {
-  CORRECTION_REPORT_OFFER, COMMUNITY_SKIP_LIMIT, backingRequestsOf, communitySkipCaveat, comparisonSentenceRequestsOf,
+  CORRECTION_REPORT_OFFER, COMMUNITY_SKIP_LIMIT, plainAnswerClaimDigest, backingRequestsOf, communitySkipCaveat, comparisonSentenceRequestsOf,
   finalizeResearch as finalizeResearchUnwrapped, meaningJudgeSourceOf, newsPubmedFallbackRequestOf, newsRequestsOf,
   resolvedEvidenceOf, sourceLineRequestsOf, studyMapRequestsOf,
   type FinalizeResearchInput, type FinalizeResearchOptions, type FinalizeResearchOutput,
@@ -1179,6 +1179,61 @@ describe("evidence explorer switch and text fallback", () => {
     expect((await finish(input, "dev", false)).structuredContent).not.toHaveProperty("panel_answer");
     vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "off");
     expect((await finish(input, "dev", true)).structuredContent?.checked_answer).toBe(input.answer_draft);
+  });
+
+  it("presents unfinished full research only as unchecked in the registered trial result", async () => {
+    const { finish, setPanelWindow, account } = await connector("/mcp", SECRET, registerTools,
+      { signIn: { state: "accepted" as const } });
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
+    expect((await setPanelWindow()).structuredContent?.ok).toBe(true);
+    const sign = (kind: Parameters<typeof issueResearchReceipt>[0], claims: Parameters<typeof issueResearchReceipt>[1]) =>
+      issueResearchReceipt(kind, claims, { secret: SECRET });
+    const work = [{ kind: "key_study" as const, index: 0 }];
+    const input = withSourceReading({ ...fixture(),
+      receipts: [
+        sign("plain_answer", { acct: plainAnswerAccountBinding(SECRET, account),
+          target: researchTargetDigest(fixture().research_target), claims: [plainAnswerClaimDigest("Synthetic claim")], t: 100, fr: "1" }),
+        sign("pubmed_record", { doi: "10.1000/depth", pmid: "31415926", read: "abstract", t: 200 }),
+      ],
+      key_sources: [{ ...fixture().key_sources[0]!, read_depth: "abstract_only", status: "lead_only" }],
+      plain_answer_comparison: [{ claim: "Synthetic claim", outcome: "not_checked" }],
+      later_inputs: { ai_readings: "caller", full_research_pending: work },
+    }, { check: { secret: SECRET } });
+    const result = await finish(input, "dev", true);
+    const checked = result.structuredContent as FinalizeResearchOutput;
+    expect(checked.status, JSON.stringify(checked.next_steps)).toMatch(/^ready(?:_with_limits)?$/u);
+    expect(checked).toMatchObject({ full_research_next: { work }, panel_answer: { state: "unchecked" } });
+    expect(checked.finalization_receipt).toBeUndefined();
+    expect(checked).not.toHaveProperty("checked_answer");
+    expect(checked).not.toHaveProperty("check_line");
+    expect(checked).not.toHaveProperty("plain_answer_note");
+    const summary = (result.content[0] as { text: string }).text;
+    expect(summary).toContain("This check did not pass or finish.");
+    expect(summary).toContain(checked.full_research_next!.next_step);
+    expect(summary).toContain("Remaining work:");
+    expect(summary).toContain("Limit to include in your own words:");
+    expect(summary).not.toContain("the check passed:");
+    expect(summary).not.toContain("The answer passed the final check");
+    expect(summary).not.toContain("use the checked draft and report");
+    expect(summary).not.toContain("Near the end of the answer, before the check line");
+    expect(summary).toContain("even if its wording has not changed");
+    expect(summary).not.toContain("The panel lists every limit");
+    expect(summary).not.toContain(FIRST_PASS_GUIDANCE);
+    expect(summary).not.toContain(PANEL_ANSWER_GUIDANCE);
+    const root = render({ ...checked, checked_answer: "Provisional 12% draft", plain_answer_note: "Provisional comparison",
+      check_line: "AskRigor checked a draft of this answer" });
+    expect(root.textContent).toContain("This check did not pass or finish.");
+    for (const line of ["Figures in the checked draft", "What AskRigor checked", "Full checked answer",
+      "Copy exact checked draft", "How the checked draft differs", "AskRigor checked a draft of this answer"]) {
+      expect(root.textContent).not.toContain(line);
+    }
+    expect(root.all("article")).toEqual([]);
+    expect(root.all("pre")).toEqual([]);
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "off");
+    const ordinary = await finish(input, "dev", true);
+    expect(ordinary.structuredContent).not.toHaveProperty("panel_answer");
+    expect(ordinary.structuredContent).toHaveProperty("check_line");
+    expect((ordinary.content[0] as { text: string }).text).toContain("without another check");
   });
 
   it("shows every fixed disclosure under the answered panel and always asks the share question in chat", async () => {

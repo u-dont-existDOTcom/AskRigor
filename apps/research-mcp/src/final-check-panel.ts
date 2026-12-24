@@ -192,13 +192,15 @@ function renderFinalCheck(doc, structuredContent) {
   let line = "AskRigor's final check could not run here.";
   const hasCheckedDraft = typeof result.checked_answer === "string" && result.checked_answer.trim() !== "";
   const panelAnswer = result.panel_answer;
-  const panelTrial = hasCheckedDraft && (result.status === "ready" || result.status === "ready_with_limits") &&
+  const panelUnchecked = panelAnswer?.state === "unchecked";
+  const passing = !panelUnchecked && (result.status === "ready" || result.status === "ready_with_limits");
+  const panelTrial = hasCheckedDraft && passing &&
     panelAnswer?.state === "checked" && typeof panelAnswer.fingerprint === "string" &&
     /^[0-9a-f]{64}$/.test(panelAnswer.fingerprint);
   // The correction offer is also a gate limit. It belongs in chat, not in the panel's folded list.
   const panelLimits = Array.isArray(result.limits) ? result.limits.filter(limit => !panelTrial || limit !== CORRECTION_REPORT_OFFER) : [];
   const limits = panelLimits.length;
-  if (result.status === "ready" || result.status === "ready_with_limits") {
+  if (passing) {
     line = !hasCheckedDraft ? "AskRigor's final check result does not include a checked draft."
       : "\u2713 AskRigor checked a draft of this answer" +
         (result.status === "ready" ? "." : ", with " + limits + (limits === 1 ? " limit below." : " limits below.")) +
@@ -209,7 +211,7 @@ function renderFinalCheck(doc, structuredContent) {
     const reason = result.stopped && typeof result.stopped.short_reason === "string" ? result.stopped.short_reason : "";
     line = reason === "" ? "Not checked by AskRigor's final check." : "Not checked: " + reason + ".";
   }
-  if (result.panel_answer?.state === "unchecked") {
+  if (panelUnchecked) {
     line = "This check did not pass or finish. No current checked answer is available.";
   }
   const paragraph = create("p");
@@ -261,18 +263,18 @@ function renderFinalCheck(doc, structuredContent) {
   const strings = (list) => Array.isArray(list) ? list.filter((entry) => typeof entry === "string") : [];
   const safety = strings(panelLimits).filter((limit) => SAFETY_LIMIT_PREFIXES.some((prefix) => limit.startsWith(prefix))).length;
   if (safety > 0) {
-    const listed = result.status === "ready" || result.status === "ready_with_limits";
+    const listed = passing;
     appendText("p", "As reported, a model's safety rules limited " + (safety === 1 ? "one research step" : safety + " research steps") +
       (listed ? "; the limits below say which, and who reports it." : "."));
   }
   const healthScope = result.health_scope && typeof result.health_scope === "object" ? result.health_scope : undefined;
   if (healthScope && healthScope.touches_health_or_safety === false &&
-      (result.status === "ready" || result.status === "ready_with_limits" || result.status === "not_ready")) {
+      (passing || result.status === "not_ready" || panelUnchecked)) {
     const reason = typeof healthScope.reason === "string" ? healthScope.reason.trim() : "";
     appendText("p", (healthScope.registered === true ? HEALTH_SCOPE.changedToOutside : HEALTH_SCOPE.outside) +
       (reason === "" ? "" : " " + HEALTH_SCOPE.reasonLead + reason + "."));
   }
-  if (result.status === "ready" || result.status === "ready_with_limits") {
+  if (passing) {
     const noted = typeof result.plain_answer_note === "string" && result.plain_answer_note.trim() !== "";
     if (noted) {
       const difference = fold("How the checked draft differs from a quick answer");

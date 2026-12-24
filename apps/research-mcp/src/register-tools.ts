@@ -79,6 +79,7 @@ import {
   checkedDraftPanelAnswerEnabled, checkedDraftPanelPayload, panelAnswerRuntimeSchema,
   panelChatQuestions, previousCheckedDraftPanel, uncheckedDraftPanelPayload
 } from "./checked-draft-panel-answer.js";
+import { FULL_RESEARCH_PANEL_CONTINUE, FULL_RESEARCH_RESTORE } from "./full-research.js";
 import { evidenceExplorerPanel, evidenceExplorerPanelSchema } from "./evidence-explorer.js";
 import type {
   CallToolResult,
@@ -3876,9 +3877,17 @@ function defineResearchOperations(
         previousCheckedDraftPanel(checkedInput ?? rawInput, secret);
       const panelState = panelAnswer ?? ((panelTrialEnabled || earlierPanel) && (!passing || researchPending)
         ? uncheckedDraftPanelPayload(checkedInput?.answer_draft ?? rawInput.answer_draft, earlierPanel) : undefined);
+      // A provisional ready status does not make an unchecked panel a pass. Use
+      // this presentation decision consistently; the underlying gate/round is unchanged.
+      const panelUnchecked = panelState?.state === "unchecked";
+      const displayPassing = passing && !panelUnchecked;
+      const fullResearchNext = panelUnchecked && result.full_research_next !== undefined
+        ? { ...result.full_research_next, next_step: (result.full_research_next.next_step.startsWith(FULL_RESEARCH_RESTORE)
+          ? FULL_RESEARCH_RESTORE + " " : "") + FULL_RESEARCH_PANEL_CONTINUE }
+        : result.full_research_next;
       const chatQuestions = panelAnswer === undefined ? [] : panelChatQuestions(result);
       const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit));
-      const summary = `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
+      const summary = `Research finalization: ${panelUnchecked ? "unchecked" : result.status}; ${result.next_steps.length} next step(s), ` +
           `${result.limits.length} limit(s) to state; ${result.receipts_verified} receipt(s) verified.` +
           `\n${FINAL_CHECK_RUNTIME_DESCRIPTION}` +
           (panelState === undefined ? "" : `\n${panelState.guidance}`) +
@@ -3895,11 +3904,11 @@ function defineResearchOperations(
           // 11 Nov 2026: under a pass, a note asking for an input waits for a later answer and one saying the answer is
           // wrong is fixed now (the 10 Nov timing runs: 49 of 88 checks came after a pass in the same turn, most invited
           // by notes about later inputs).
-          (result.notes === undefined ? "" : `\n${!passing ? "Notes about the call:" : panelAnswer !== undefined ? PANEL_ANSWER_NOTES_HEADING : result.turn_already_passed === true
+          (result.notes === undefined ? "" : `\n${!displayPassing ? "Notes about the call:" : panelAnswer !== undefined ? PANEL_ANSWER_NOTES_HEADING : result.turn_already_passed === true
             ? REPEAT_PASS_NOTES_HEADING : PASSING_NOTES_HEADING}\n` + result.notes.map((note) => `- ${note}`).join("\n")) +
           // Owner answer 205a: the panel lists a passing check's limits in full, so its answer states only those
           // that matter for this person; the panel shows no limits under a check that has not passed.
-          (passing
+          (displayPassing
             ? referenceLimits.length === 0 ? "" : `\n${panelAnswer !== undefined ? PANEL_ANSWER_LIMITS_GUIDANCE : result.turn_already_passed === true ? REPEAT_PASS_LIMITS_GUIDANCE
               : PASSING_LIMITS_GUIDANCE}\n${referenceLimits.map((limit, index) =>
               `[${index + 1}] ${limit.replace(/\s+/gu, " ").trim()}`).join(" ")}`
@@ -3928,7 +3937,7 @@ function defineResearchOperations(
               `beside each of these lines, and no other, the answer may show "${SOURCE_LINE_CONFIRMED}", translated ` +
               "when the answer is not in English.") +
           // Owner answer 249a: the study map's shape, only with a passing check of an answer combining studies.
-          (!passing || researchPending || checkedInput === undefined || checkedInput.study_map !== undefined ||
+          (!displayPassing || researchPending || checkedInput === undefined || checkedInput.study_map !== undefined ||
             checkedInput.key_sources.length < 2 ? "" : `\n${STUDY_MAP_GUIDANCE}`) +
           // The owner's comparison of 6 Nov 2026: the questions whose answers would most change the answer, under every
           // status. 13 Nov 2026 (Greptile's review of 12 Nov): but for a pass after a pass in the same turn, the turn's
@@ -3936,14 +3945,14 @@ function defineResearchOperations(
           // Owner answer 483a (9 Dec 2026): with it, the line for a step, note or rule that does not fit the question.
           (result.turn_already_passed === true || result.full_research_next !== undefined
             ? "" : `\n${CLOSING_QUESTIONS_GUIDANCE}\n${CHECK_FIT_GUIDANCE}`) +
-          (result.plain_answer_note === undefined ? "" : panelAnswer !== undefined ? `\nPanel disclosure: ${result.plain_answer_note}` :
+          (panelUnchecked || result.plain_answer_note === undefined ? "" : panelAnswer !== undefined ? `\nPanel disclosure: ${result.plain_answer_note}` :
             `\nNear the end of the answer, before ${result.saved_line === undefined ? "" : "the saved line and "}the ` +
               "check line, give this note comparing the answer with the plain answer registered before research, its " +
               "quotations exactly as they are and its other words in the answer's language when the answer is not in " +
               `English: ${result.plain_answer_note}`) +
           (result.plain_answer?.reason === undefined ? "" : `\nPlain answer: ${result.plain_answer.reason}`) +
           (result.research_map?.note === undefined ? "" : `\nResearch map: ${result.research_map.note}`) +
-          "\nRun provenance. " +
+          (panelUnchecked ? "" : "\nRun provenance. " +
           (provenance === undefined ? "" : panelAnswer !== undefined
             ? `Panel disclosure (shown separately): ${panelProvenance} Do not add these run details to chat or the checked draft, or call another check for them. `
             : `${provenance} ` +
@@ -3952,7 +3961,7 @@ function defineResearchOperations(
           "For a later answer, send the published reported_model at the top level and use " +
           "later_inputs.reported_execution with {runner_used, runner_version, reasoning} when the surface provides those details." +
           (panelAnswer !== undefined || provenance === undefined || result.plain_answer_note === undefined
-            ? "" : " Keep these details with the saved comparison too.") +
+            ? "" : " Keep these details with the saved comparison too.")) +
           (savedCardId === undefined ? "" :
             "\nThe findings-card receipt confirms the save. It does not confirm whether an individual finding is public or reviewed. " +
             "For each finding and dossier, report the saved state, visibility, and review status independently. A public finding awaiting review is already public. " +
@@ -3964,9 +3973,9 @@ function defineResearchOperations(
             : saveGuidance !== undefined
               ? `\nBefore the check line, report this receipt. If the review or visibility has since changed, use its verified current status instead. ${result.saved_line}`
               : `\nJust before the check line, end the answer with this line, as written (in the answer's language when the answer is not in English): ${result.saved_line}`) +
-          (result.full_research_next !== undefined
-            ? `\n${result.full_research_next.next_step}\nRemaining work: ${JSON.stringify(result.full_research_next.work)}.`
-            : result.check_line === undefined ? "" :
+          (fullResearchNext !== undefined
+            ? `\n${fullResearchNext.next_step}\nRemaining work: ${JSON.stringify(fullResearchNext.work)}.`
+            : !displayPassing || result.check_line === undefined ? "" :
             (panelAnswer !== undefined ? `\nThe panel separately displays this check line: ${result.check_line}` :
             `\nEnd the answer with this line, as written (in the answer's language when the answer is not in English): ${result.check_line}` +
             // The 22 Oct regressions: in 57 of the 64 runs whose check passed, the answer the user saw was the checked
@@ -4052,12 +4061,15 @@ function defineResearchOperations(
           // call made despite that; it is what tells such a call that the turn had already passed.
           (result.round_token === undefined || result.round === undefined ? "" :
             `\nThis was round ${result.round.number} of ${result.round.limit} in this turn` +
-              (result.turn_already_passed === true
+              (displayPassing && result.turn_already_passed === true
                 ? ", the turn's last check. Only if finalize_research is called again in this turn despite that, " +
                   "pass this as round_token: "
                 : ". Pass this as round_token in this turn's next finalize_research call: ") + result.round_token);
       // W45: the same rule in the structured content, for an app that hands its model only that.
-      const structured = { ...result as unknown as Record<string, unknown>,
+      const { checked_answer: _checkedAnswer, check_line: _checkLine, plain_answer_note: _plainNote, ...uncheckedResult } = result;
+      const wireResult = panelUnchecked ? { ...uncheckedResult,
+        ...(fullResearchNext === undefined ? {} : { full_research_next: fullResearchNext }) } : result;
+      const structured = { ...wireResult as unknown as Record<string, unknown>,
         ...(plainGuidance ? { other_providers: OTHER_PROVIDERS_RULE } : {}),
         ...(saveGuidance === undefined ? {} : { owner_atlas_save: saveGuidance }),
         ...(panelState === undefined ? {} : { panel_answer: panelState }) };
