@@ -38,8 +38,8 @@ Not done: repeating the whole checked answer in the panel by default (dropped 2 
 
 <a id="checked-draft-panel-answer"></a>
 
-**Try making the checked draft the full answer in the panel, for the owner's own account only.**\
-Why: avoid needless duplication of the checked answer in chat while preserving the checked conclusion and urgent action, exact copy, fixed disclosures and a full chat fallback on request. The owner answered on 23 Dec 2026 that they turn this trial on and off by asking in chat. Use the existing development-account test window, with optional `panelAnswer`, max two hours, memory-only; the server setting defaults off and accepts only off/trial. The ordinary ChatGPT connector alone uses it; a passing check after the window ends returns to the ordinary chat answer. No new tool, action or storage; no live trial or release authorized. · Decided: 23 Dec 2026 (coordinator comment 8012425651).
+**Try making the checked draft the full answer in the panel, for a signed-in development account in its own active test window.**\
+Why: avoid needless duplication of the checked answer in chat while preserving the checked conclusion and urgent action, exact copy, fixed disclosures and a full chat fallback on request. The owner answered on 23 Dec 2026 that they turn this trial on and off by asking in chat. Use the existing development-account test window, with optional `panelAnswer`, max two hours, memory-only; the server setting defaults off and accepts only off/trial. The ordinary ChatGPT connector alone uses it; any eligible development account can open its own window, and a passing check after the window ends returns to the ordinary chat answer. The preregistered live comparison is restricted to the owner's account; separately approve any expansion. No new tool, action or storage; no live trial or release authorized. · Decided: 23 Dec 2026 (coordinator comment 8012425651).
 
 <a id="evidence-explorer"></a>
 
