@@ -10,6 +10,7 @@ import {
 } from "./later-inputs.js";
 import { sourceIdentifierOf } from "./atlas/page-data.js";
 import { atlasReuseSchema, checkAtlasReuse, atlasSourceDigest, checkedAtlasSources } from "./atlas/reuse.js";
+import { dossierYouTubeSources, type YouTubeSource } from "./findings/dossier-youtube.js";
 import { RESEARCH_DOSSIER_CARD_SENTENCE, researchDossierDispositionSchema } from "./findings/dossier-disposition.js";
 import { preventingRuleSchema } from "./protocol-rule-names.js";
 import { rule, joinRules, ruleText, ruleParts, type RuleInput, type CheckRule } from "./check-rules.js";
@@ -2023,6 +2024,8 @@ export interface FinalizeResearchOptions {
   newsPubmedFallback?: { doi: string; pmid: string };
   /** Told whether this research read YouTube comments, for a kept copy of a card that wasn't saved to leave them out. */
   onCommentsRead?: (read: boolean) => void;
+  /** For this call's dossier only. Neither identifiers nor receipt contents leave the gate here. */
+  onYouTubeSources?: (sources: ReadonlySet<YouTubeSource>) => void;
   /**
    * AskRigor#477 stage 1: a research dossier can be saved for this account and call (researchDossierAllowed, and no
    * short look-up), so the card guidance also says the dossier's own value test (Codex's red team of the instruction
@@ -2791,6 +2794,7 @@ export function finalizeResearch(
   // Owner answer 219b: whether this research read YouTube comments, for the findings card, by an audit or outside one.
   const commentsRead = commentVideos.size > 0 || directlyReadComments;
   options.onCommentsRead?.(commentsRead);
+  options.onYouTubeSources?.(dossierYouTubeSources(verified, targetDigest, commentsRead));
   const readVideos = new Set([...audited.keys(), ...communityRead]);
   let materialVideos: string[] = [];
   let saturated = false;
@@ -4840,6 +4844,13 @@ export function finalizeResearch(
       }
       // Video IDs are case-sensitive, so they are compared as given.
       const videoAudited = (id: string) => auditedAtAll.has(id);
+      const zeroResultSearch: ResearchBehindContext["zeroResultSearch"] = ({ database, query, date_range: range }) =>
+        verified.some((receipt) => {
+          const { claims } = receipt;
+          return completeZeroSearch(receipt) && text(claims.src) === database &&
+            text(claims.q) === discoveryQueryDigest([query]) &&
+            text(claims.dr) === (range === undefined ? "" : `${range.start}/${range.end}`);
+        });
       findingsCard = findingsCardCheck(input.findings_card, {
         shown: (quote) => showing(quote).length > 0,
         studyAudited: auditedStudy,
@@ -4866,24 +4877,29 @@ export function finalizeResearch(
           threadCapacity: (url) => threadCapacity(readsOf(url)),
           literatureSearched: (query) => verified.some(({ kind, claims }) => kind === "literature_search" &&
             text(claims.q) === discoveryQueryDigest([query])),
-          zeroResultSearch: ({ database, query, date_range: range }) => verified.some((receipt) => {
-            const { claims } = receipt;
-            return completeZeroSearch(receipt) && text(claims.src) === database &&
-              text(claims.q) === discoveryQueryDigest([query]) &&
-              text(claims.dr) === (range === undefined ? "" : `${range.start}/${range.end}`);
-          })
+          zeroResultSearch
         }
       });
       if (findingsCard.status === "checked") {
         const work = input.findings_card.findings.map(({ sources, answer_quote: quote, forum_signal: signal }) =>
           verifiedWork(sources, quote, signal?.threads));
-        cardBases = work.map(basesOf);
+        // A bounded claim alone says nothing about the number of records returned. Sign the
+        // narrower basis per finding, even when papers are also present at the time of checking.
+        const findingsInCard = input.findings_card.findings;
+        cardBases = work.map((evidence, index) => {
+          const bases = basesOf(evidence);
+          const finding = findingsInCard[index]!;
+          if (bases.includes("bounded_absence") && finding.kind === "nothing_found" &&
+            finding.direction === "descriptive" && finding.searches?.length && finding.searches.every(zeroResultSearch)) {
+            bases.push("zero_record_search");
+          }
+          return bases;
+        });
         // Owner answer 219b: a finding drawn from YouTube comments is held privately for the owner's review and never
         // published. Beside what the card itself shows (a video among its sources, community_checked, audited comments
         // behind it), that is the AI's declaration, in any language; once this call's receipts show comments were
         // read, a finding without one is held too, the safe direction, and a note asks for it. One declared false is
         // saved as before; a declaration of true holds its finding whether or not comments were read here.
-        const findingsInCard = input.findings_card.findings;
         const heldOtherwise = (index: number) => heldByCardFields(findingsInCard[index]!, cardBases![index]) ||
           findingsInCard[index]!.draws_on_youtube_comments === true ||
           (commentsRead && findingsInCard[index]!.draws_on_youtube_comments === undefined);

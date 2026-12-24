@@ -90,6 +90,7 @@ import {
   type ResearchContributorAccessService,
   type ResearchCallRecordStore,
   type ResearchDossierPublisher,
+  type OwnerDossierPublisher,
   type ResearchDossierStore,
 } from "@askrigor/evidence-repository";
 import {
@@ -309,6 +310,8 @@ import {
   manageResearchAccessRuntimeOutputSchema,
   optionalSignInSecurityMetadata,
   isDevAccount,
+  findingsReviewAccess,
+  ownerAtlasSaveGuidance,
   plainAnswerRequested,
   researchConnection,
   researchConnectionSchema,
@@ -425,6 +428,7 @@ import {
   saveResearchDossier,
   type ResearchDossierSaveOutcome,
 } from "./findings/dossier.js";
+import type { YouTubeSource } from "./findings/dossier-youtube.js";
 import {
   assessTreatmentCoverageFromReceipts,
   treatmentCoverageFromReceiptsInputSchema,
@@ -1215,6 +1219,7 @@ export interface RegisterToolsOptions {
    * the server only when ASKRIGOR_PUBLIC_DOSSIERS=enabled; without it nothing is published.
    */
   researchDossierPublisher?: ResearchDossierPublisher;
+  ownerDossiers?: OwnerDossierPublisher;
   /** For tests: the notices that cover public dossiers, in place of PUBLIC_DOSSIER_NOTICE_VERSIONS (none until v7). */
   publicDossierNotices?: readonly string[];
   /**
@@ -1371,6 +1376,8 @@ function defineResearchOperations(
   options: RegisterToolsOptions,
 ): void {
   const doiSurface = (extra: unknown): McpSurface | "action" => isActionCall(extra) ? "action" : options.mcpSurface ?? "/mcp";
+  const atlasReviewEnabled = options.atlasReviewEnabled ?? atlasReviewEnabledFromEnv();
+  const atlasReviewAvailable = atlasReviewEnabled && options.atlasReview !== undefined && options.mcpSurface !== "/mcp/gemini";
   const communityResearchReminder = options.mcpSurface === "/mcp/gemini"
     ? COMMUNITY_RESEARCH_REMINDER_GEMINI : COMMUNITY_RESEARCH_REMINDER;
   const geminiOwnYoutubeSearch = geminiPublishes("search_youtube", "candidate_list", options.geminiFinalCheckEnabled === true)
@@ -2638,6 +2645,11 @@ function defineResearchOperations(
       annotations: MUTATING_ANNOTATIONS,
     },
     createManageResearchAccessHandler({
+      atlasReviewAvailable,
+      ...(atlasReviewAvailable && options.ownerDossiers !== undefined ? {
+        ownerDossiers: options.ownerDossiers,
+        ownerConflictReader: () => dossierConflictReaderOf(options),
+      } : {}),
       service: options.researchContributorAccessService,
       callRecord: options.researchCallRecord,
       ...(options.geminiLinks === undefined ? {} : { geminiLinks: options.geminiLinks }),
@@ -2775,7 +2787,7 @@ function defineResearchOperations(
       additionalFindingsReviewerSubjects: options.additionalFindingsReviewerSubjects,
       canonical: RESEARCH_FRONTIER_READER,
       atlas: {
-        enabled: options.atlasReviewEnabled ?? atlasReviewEnabledFromEnv(),
+        enabled: atlasReviewEnabled,
         review: options.atlasReview,
         // The source checks use the provider settings the connector's own provider tools use.
         providers: () => ({ crossref: crossrefConfig(), pubmed: ncbiConfig() }),
@@ -3380,6 +3392,7 @@ function defineResearchOperations(
           : {})
       };
       let commentsRead = false;
+      let youtubeSources: ReadonlySet<YouTubeSource> = new Set();
       // AskRigor#477: the card guidance says the dossier's own value test only where one can be saved (Codex's red team
       // of the instruction proposal, item 3).
       const dossierAsk = researchDossierAllowed(options.researchDossiers !== undefined, researcher, findingsSaveOff(input)) &&
@@ -3390,6 +3403,7 @@ function defineResearchOperations(
       const newsGiven = newsCardFromCall(input);
       const newsChecked = newsGiven === undefined ? undefined : checkNewsCard(newsGiven);
       let gateOptions: FinalizeResearchOptions = { ...finalizeOptions, onCommentsRead: (read) => { commentsRead = read; },
+        onYouTubeSources: sources => { youtubeSources = sources; },
         ...(dossierAsk ? { researchDossierAsk: true } : {}),
         ...(newsMode !== "off" && newsChecked?.status === "checked"
           ? { newsCard: { card: newsChecked.card, digest: newsChecked.digest } } : {}) };
@@ -3557,6 +3571,9 @@ function defineResearchOperations(
       const publication = savedFindingReport(options.atlasLookupSource ?? ATLAS_LOOKUP_SOURCE,
         atlasOrigin(process.env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN));
       const callSavingOff = findingsSaveOff(input);
+      // switch: developer-findings-review
+      const ownerSave = atlasReviewAvailable && devResearcher && researcher?.mode === "FREE_CONTRIBUTOR" &&
+        researcher.findingsSave && !callSavingOff && !isActionCall(extra) && findingsReviewAccess(extra, options).authorized;
       if (account?.mode === "FREE_CONTRIBUTOR" && callSavingOff && result.findings_card.status === "checked") {
         result.findings_card.saved = { status: "not_saved", reason: "call_saving_off" };
       } else if (
@@ -3688,6 +3705,7 @@ function defineResearchOperations(
         const saveStopsAt = Date.now() + saveDeadline;
         const outcome = await withinDeadline(saveResearchDossier(dossierStore, {
           dossier: researchDossierFromCall(input),
+          prepareOwnerCopy: ownerSave && options.ownerDossiers !== undefined,
           account: researcher,
           callSavingOff,
           finalizationReceipt: result.finalization_receipt,
@@ -3698,7 +3716,7 @@ function defineResearchOperations(
           cardId: savedCardId,
           // Codex's second pass: whether comments were read is the final check's own decision, never a receipt's kind;
           // the card's findings are what its receipt's held places refer to.
-          commentsRead,
+          commentsRead, youtubeSources,
           ...(checkedInput.findings_card === undefined ? {} : { cardFindings: checkedInput.findings_card.findings.length }),
           ...(privacyReading === undefined ? {} : { privacyReading }),
           // AskRigor#477 stage 2: where the research ran, and the public copy, only while public dossiers are on.
@@ -3725,7 +3743,8 @@ function defineResearchOperations(
         if (outcome !== undefined) {
           if (outcome.disposition !== undefined) result.research_dossier = outcome.disposition;
           if (outcome.note !== undefined) addLateNote(outcome.note, { checker: "call", call: true });
-          const line = outcome.disposition === undefined ? undefined : researchDossierLine(outcome.disposition);
+          const line = outcome.disposition === undefined ? undefined :
+            researchDossierLine(outcome.disposition, ownerSave ? "reviewer" : "contributor");
           if (line !== undefined && result.finalization_receipt !== undefined) {
             result.saved_line = result.saved_line === undefined ? line : `${result.saved_line} ${line}`;
           }
@@ -3826,6 +3845,9 @@ function defineResearchOperations(
       // Snapshot publication as late as possible. A map may be filed without a card (143a). A kept copy or
       // a dossier already has its own line and never supplies a finding's visibility or review state (139c).
       const cardId = savedCardId;
+      // Only confirmed new and idempotent saves supply an ID, never a retained draft.
+      const saveGuidance = passing && ownerSave && card.status === "checked" && cardId !== undefined
+        ? ownerAtlasSaveGuidance(cardId, options.ownerDossiers !== undefined) : undefined;
       const statuses = publication.finish(cardId, checkedInput?.findings_card?.findings.length ?? 1);
       const savedLine = researcher?.mode === "FREE_CONTRIBUTOR" && result.research_map?.status === "filed"
         ? researchMapSavedLine(cardId, statuses) : cardId === undefined ? undefined : findingsSavedLine(cardId, statuses);
@@ -3909,8 +3931,10 @@ function defineResearchOperations(
             "\nThe findings-card receipt confirms the save. It does not confirm whether an individual finding is public or reviewed. " +
             "For each finding and dossier, report the saved state, visibility, and review status independently. A public finding awaiting review is already public. " +
             "When the receipt leaves visibility unclear, confirm the exact item or say it is unconfirmed. Carry a status correction into the saved report.") +
-          (result.saved_line === undefined ? "" :
-            `\nJust before the check line, end the answer with this line, as written (in the answer's language when the answer is not in English): ${result.saved_line}`) +
+          (saveGuidance === undefined ? "" : `\n${saveGuidance}`) +
+          (result.saved_line === undefined ? "" : saveGuidance !== undefined
+            ? `\nBefore the check line, report this receipt. If the review or visibility has since changed, use its verified current status instead. ${result.saved_line}`
+            : `\nJust before the check line, end the answer with this line, as written (in the answer's language when the answer is not in English): ${result.saved_line}`) +
           (result.full_research_next !== undefined
             ? `\n${result.full_research_next.next_step}\nRemaining work: ${JSON.stringify(result.full_research_next.work)}.`
             : result.check_line === undefined ? "" :
@@ -3946,7 +3970,7 @@ function defineResearchOperations(
                       : card.saved.reason === "youtube_findings_only" ? YOUTUBE_FINDINGS_NOT_SAVED : "not saved"
                     : card.saved.status === "unconfirmed"
                       ? "the save had not finished; it may still complete"
-                      : `saved for review as ${card.saved.card_id}`
+                      : saveGuidance !== undefined ? `saved as ${card.saved.card_id}` : `saved for review as ${card.saved.card_id}`
                 }.`
                 : card.problems.length > 0
                   ? `: ${card.problems.join(" ")}`
@@ -3998,8 +4022,11 @@ function defineResearchOperations(
                   "pass this as round_token: "
                 : ". Pass this as round_token in this turn's next finalize_research call: ") + result.round_token);
       // W45: the same rule in the structured content, for an app that hands its model only that.
-      const structured = plainGuidance ? { ...result as unknown as Record<string, unknown>, other_providers: OTHER_PROVIDERS_RULE }
-        : result as unknown as Record<string, unknown>;
+      const structured = plainGuidance || saveGuidance !== undefined ? {
+        ...result as unknown as Record<string, unknown>,
+        ...(plainGuidance ? { other_providers: OTHER_PROVIDERS_RULE } : {}),
+        ...(saveGuidance === undefined ? {} : { owner_atlas_save: saveGuidance }),
+      } : result as unknown as Record<string, unknown>;
       if (explorerEnabled) {
         const evidence = resolvedEvidenceOf(result);
         if (evidence !== undefined) {
@@ -6081,7 +6108,8 @@ function collectResearchOperations(
       const sharedRuntimeOutputSchema = name === "finalize_research"
         ? finalizeResearchOutputSchema.extend({ evidence_explorer: evidenceExplorerPanelSchema.optional(),
           // W45 (plain-guidance.ts): runtime only, where ASKRIGOR_PLAIN_GUIDANCE holds.
-          other_providers: z.string().optional() })
+          other_providers: z.string().optional(),
+          owner_atlas_save: z.string().optional() })
         : name === "load_protocol" ? publishedOutputSchema.extend({
           loads: z.array(z.object({ protocol: protocolSchema, section: z.string() })).optional(),
           selection_guide: z.string().optional(),

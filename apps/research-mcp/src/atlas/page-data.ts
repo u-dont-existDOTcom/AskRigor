@@ -61,7 +61,7 @@ import { applyPersonClaims, personKeptOutOfSearch, personReadingState, personDig
  */
 
 export type AtlasCertainty = "high" | "moderate" | "low" | "very_low";
-export type AtlasVerifiedBasis = "full_text_audit" | "bounded_absence" | "research_correction" | "forum_read";
+export type AtlasVerifiedBasis = "full_text_audit" | "bounded_absence" | "research_correction" | "forum_read" | "zero_record_search";
 export type AtlasSearchDatabase = "pubmed" | "europepmc" | "ctgov";
 
 /** The exact label an unreviewed finding carries, the approved notice's words. */
