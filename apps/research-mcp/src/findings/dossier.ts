@@ -468,7 +468,27 @@ function decimalsOf(value: number): number {
 }
 
 // A complete Boolean operand only. In particular, a number continuing after a space or dash stays visible.
-const EUROPE_PMC_ID_OPERAND = /(?<=^|\(\s*|\b(?:AND|OR|NOT)\s+)EXT_ID:([1-9]\d{0,8})(?=\)*(?:\s*$|\s+(?:AND|OR|NOT)\b))/giu;
+const EUROPE_PMC_ID_OPERAND = /(?<=^|\(\s*|\b(?:AND|OR|NOT)\s+)EXT_ID:(?:"([1-9]\d{0,8})"|([1-9]\d{0,8})|\((\s*[1-9]\d{0,8}(?:\s+OR\s+[1-9]\d{0,8})*\s*)\))(?=\)*(?:\s*$|\s+(?:AND|OR|NOT)\b))/giu;
+const PUBMED_ID_OPERAND = /(?<=^|\(\s*|\b(?:AND|OR|NOT)\s+)([1-9]\d{0,8})\[(?:pmid|uid)\](?=\)*(?:\s*$|\s+(?:AND|OR|NOT)\b))/giu;
+
+// Use the same operand grammar in the initial and own-reader screens; only the source of confirmation differs.
+function screenSearchIdentifiers(value: string, database: string | undefined, confirmed: (id: string) => boolean) {
+  let unconfirmed = false;
+  const screenedId = (operand: string, id: string) => {
+    if (confirmed(id)) return `PMID:${id}`;
+    unconfirmed = true;
+    return operand;
+  };
+  const screened = database === "pubmed"
+    ? value.replace(PUBMED_ID_OPERAND, screenedId)
+    : database === "europepmc"
+      ? value.replace(EUROPE_PMC_ID_OPERAND, (operand, quoted: string | undefined, bare: string | undefined,
+        group: string | undefined) => group === undefined
+          ? screenedId(operand, (quoted ?? bare)!)
+          : `EXT_ID:(${group.replace(/[1-9]\d{0,8}/gu, (id) => screenedId(id, id))})`)
+      : value;
+  return { screened, unconfirmed };
+}
 
 // Only the AI decides what a conclusion used. Receipts require a declaration, and
 // categories can explain a mismatch. No category or missing receipt permits a use.
@@ -543,7 +563,7 @@ export function checkResearchDossier(
   // Searches: each one this call's literature-search receipt signed, by its database, query and date range.
   const searchReceipts = context.receipts.filter(({ kind }) => kind === "literature_search");
   const searches = new Map<string, { recordsFound: number | null }>();
-  const europePmcQueries = new Set<string>();
+  const signedQueryDatabases = new Map<string, string>();
   const verifiedSearchPmids = new Set<string>();
   input.searches.forEach((search, index) => {
     const digest = discoveryQueryDigest([search.query]);
@@ -554,7 +574,7 @@ export function checkResearchDossier(
       problem(`searches[${index}]`, "search_not_in_receipts");
       return;
     }
-    if (search.database === "europepmc") europePmcQueries.add(`searches[${index}].query`);
+    signedQueryDatabases.set(`searches[${index}].query`, search.database);
     const total = Number(receipt.claims.n ?? receipt.claims.ret);
     searches.set(search.id, { recordsFound: Number.isSafeInteger(total) && total >= 0 ? total : null });
   });
@@ -796,19 +816,16 @@ export function checkResearchDossier(
   // Every supplied text, the topic key and the ids included, through the dossier's privacy screen; identifiers are
   // papers the receipts named, and thread links are checked against their reads and never stored.
   for (const [path, value] of dossierScreenTexts(input)) {
-    // Only a signed Europe PMC query can refer to a verified PMID as EXT_ID. Present that operand to
-    // the existing identifier screen as a PMID. Keep the original for the reader, storage and replay.
-    const screened = europePmcQueries.has(path)
-      ? value.replace(EUROPE_PMC_ID_OPERAND,
-        (operand, id: string) => {
-          const key = identifierKey({ scheme: "pmid", value: id });
-          if (!paperOf.has(key) && !found.has(key)) return operand;
-          verifiedSearchPmids.add(id);
-          return `PMID:${id}`;
-        })
-      : value;
+    // Confine record-number exemptions to exact signed operands in the right database and only a paper a receipt
+    // confirms. The original stays intact for the privacy reader, storage, and replay.
+    const { screened, unconfirmed } = screenSearchIdentifiers(value, signedQueryDatabases.get(path), (id) => {
+      const key = identifierKey({ scheme: "pmid", value: id });
+      if (!paperOf.has(key) && !found.has(key)) return false;
+      verifiedSearchPmids.add(id);
+      return true;
+    });
     const review = reviewedDescriptions.has(path);
-    const rule = dossierPrivacyRule(screened, review);
+    const rule = dossierPrivacyRule(screened, review) ?? (unconfirmed ? "direct_identifier" : undefined);
     if (rule !== undefined) problem(path, rule);
     else if (review && dossierPrivacyRule(screened) === "personal_relation") {
       privacyReferrals.push({ path, rule: "personal_relation" });
@@ -873,14 +890,13 @@ export function publicDossierReadingTexts(payload: Record<string, unknown>): Dos
 }
 
 /** Repeat the fixed screen on the exact copy after digest verification. Only the server's
- * saved referrals and receipt-verified Europe PMC operands retain their original exceptions. */
+ * saved referrals and receipt-verified search operands retain their original exceptions. */
 export function passesOwnReaderScreen(dossier: PublicDossier, stamp: Record<string, unknown>): boolean {
   const { schema: _schema, checked: _checked, ...shown } = dossier;
   const pmids = new Set(Array.isArray(stamp.verified_search_pmids) ? stamp.verified_search_pmids : []);
   const referrals = new Set(Array.isArray(stamp.privacy_reading_referrals)
     ? stamp.privacy_reading_referrals.filter(mark => mark?.rule === "personal_relation").map(mark => mark.path) : []);
-  const queries = new Set(dossier.searches.flatMap((search, index) =>
-    search.database === "europepmc" ? [`searches[${index}].query`] : []));
+  const queries = new Map(dossier.searches.map((search, index) => [`searches[${index}].query`, search.database]));
   if (dossierTexts(shown, "", false, true, true).some(([, text]) => dossierHasYouTubeReference(text))) return false;
   for (const study of dossier.studies) {
     for (const id of study.identifiers) {
@@ -888,9 +904,8 @@ export function passesOwnReaderScreen(dossier: PublicDossier, stamp: Record<stri
     }
   }
   return dossierTexts(shown).every(([path, value]) => {
-    const screened = queries.has(path) ? value.replace(EUROPE_PMC_ID_OPERAND,
-      (operand, id: string) => pmids.has(id) ? `PMID:${id}` : operand) : value;
-    return dossierPrivacyRule(screened, referrals.has(path)) === undefined;
+    const { screened, unconfirmed } = screenSearchIdentifiers(value, queries.get(path), id => pmids.has(id));
+    return !unconfirmed && dossierPrivacyRule(screened, referrals.has(path)) === undefined;
   });
 }
 
