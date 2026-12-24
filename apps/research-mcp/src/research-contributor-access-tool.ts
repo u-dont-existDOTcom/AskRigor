@@ -189,7 +189,7 @@ import {
   type ReportRefusalCode,
 } from "./atlas/report-door.js";
 import {
-  RESEARCH_RECEIPT_MAX_CHARACTERS,
+  RESEARCH_RECEIPT_MAX_CHARACTERS, RESEARCH_RECEIPT_MAX_AGE_MS,
   researchReceiptSecretFromEnv,
   researchTargetDigest,
   type ResearchReceiptClaims,
@@ -1398,6 +1398,16 @@ function recordRevokeWarning(accountKey: string): CallToolResult {
     "This confirmation lasts 15 minutes.");
 }
 
+// Only a digest of a verified registration and a delivery bit, never its text or account.
+// Bounded to one process and the lifetime of the existing signed receipt.
+type DeferredClassification = Map<string,{ expires: number; sent: boolean }>;
+const deferredClassification: DeferredClassification = new Map();
+function rememberClassification(state: DeferredClassification, key: string, expires: number, sent: boolean): void {
+  for (const [id, entry] of state) if (entry.expires < Date.now()) state.delete(id);
+  if (state.size >= 4096 && !state.has(key)) state.delete(state.keys().next().value!);
+  state.set(key,{expires,sent});
+}
+
 function manageResearchAccess(options: ResearchContributorToolOptions) {
   return async (
     input: Record<string, unknown>,
@@ -1736,7 +1746,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           },
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
           plainGuidance,
-          () => additionsWindowOpen(options, accountKey, devAccount), options.atlasClassification === true);
+          () => additionsWindowOpen(options, accountKey, devAccount), options.atlasClassification === true, deferredClassification);
       }
       if (parsed.action === "set_plain_answer_note") {
         return await setPlainAnswerNote(options.service, auth.subject, parsed.plainAnswerNote!, options.plainAnswer);
@@ -3006,6 +3016,7 @@ async function planResearchAction(
   plainGuidance = false,
   additionsActive?: () => boolean,
   atlasClassification = false,
+  deferredClassification: DeferredClassification = new Map(),
 ): Promise<CallToolResult> {
   const account = await service.activeAccount(subject);
   // Owner answer 395b: a pause begun while the account was read counts, as when the call is off.
@@ -3119,8 +3130,12 @@ async function planResearchAction(
   // The result as it is, or with what becomes of HRP's core (owner answer 412a): the core itself with its receipt, or the
   // sentence to load it.
   const firstMenu = plan.menu_digest === undefined && plan.person_answered !== true && (plan.done ?? []).length === 0;
-  const classificationRequest = atlasClassification && firstMenu && account.mode === "FREE_CONTRIBUTOR" &&
+  const classificationAllowed = atlasClassification && account.mode === "FREE_CONTRIBUTOR" &&
     account.findingsSave && !callSavingOff && result.lane !== "light";
+  const classificationKey = classificationAllowed && read?.target === researchTargetDigest(plan.research_target) &&
+    plan.plain_answer_receipt !== undefined ? createHash("sha256").update(plan.plain_answer_receipt).digest("hex") : undefined;
+  const deferred = classificationKey === undefined ? undefined : deferredClassification.get(classificationKey);
+  const classificationRequest = classificationAllowed && firstMenu && deferred?.sent !== true;
   const resultWith = (status?: HrpCoreStatus, core?: HrpCore, slip?: string, plain = plainGuidance,
     includeClassification = classificationRequest): CallToolResult => {
     const text = planResearchText(result, new Set(plan.done ?? []), numbered, plan.research_target, youDecide,
@@ -3164,6 +3179,14 @@ async function planResearchAction(
   // an earlier one, no answer of the person's to one and no task done. A light look-up gets none; the receipt says whether
   // the registration handed it over, the AI said it holds it, or it comes here (AskRigor planned the research, and that
   // result had no room for it); for any other plain answer nothing is served or said of it.
+  if (!firstMenu && deferred !== undefined && !deferred.sent && deferred.expires >= Date.now()) {
+    const candidate = fittingCoreResult(plain => resultWith(undefined,undefined,undefined,plain,true),
+      hrp?.shown ?? (r => r),chatGpt,plainGuidance);
+    if (candidate !== undefined) {
+      rememberClassification(deferredClassification,classificationKey!,deferred.expires,true);
+      return candidate;
+    }
+  }
   if (hrp === undefined || read === undefined || !firstMenu) return resultWith();
   if (isLightLane(plan)) return resultWith("not_for_this");
   if (read.hrpCore === undefined) return resultWith();
@@ -3177,8 +3200,19 @@ async function planResearchAction(
   const slip = hrp.receipt(core);
   const fit = (includeClassification: boolean) =>
     fittingCoreResult((plain) => resultWith("here", core, slip, plain, includeClassification), hrp.shown, chatGpt, plainGuidance);
-  // HRP's core wins; an optional Atlas declaration may be omitted without another call.
-  return (classificationRequest ? fit(true) : undefined) ?? fit(false) ?? resultWith("load_it");
+  // HRP's core wins. If the combined result cannot fit, the next menu can carry the guide once.
+  const combined = classificationRequest ? fit(true) : undefined;
+  if (combined !== undefined) {
+    if (classificationKey !== undefined && deferred !== undefined)
+      rememberClassification(deferredClassification,classificationKey,deferred.expires,true);
+    return combined;
+  }
+  const coreOnly = fit(false);
+  if (coreOnly !== undefined && classificationRequest && classificationKey !== undefined) {
+    rememberClassification(deferredClassification,classificationKey,
+      Date.parse(read.issuedAt)+RESEARCH_RECEIPT_MAX_AGE_MS,false);
+  }
+  return coreOnly ?? resultWith("load_it");
 }
 
 /** Turns the plain-answer note off or on for an account asked for a plain answer; only the choice is stored. */

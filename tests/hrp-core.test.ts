@@ -673,7 +673,7 @@ describe("the core with plan_research, when the registration has no room for it"
     const baseline = await plannedBy("on", { lane: "research" }, { relevantInstructions });
     const receipt = issueResearchReceipt("plain_answer", {
       acct: plainAnswerAccountBinding(SECRET, baseline.access.accountKeyForSubject("auth0|dev")),
-      target: researchTargetDigest(LONG.researchTarget), core: "plan",
+      target: researchTargetDigest(LONG.researchTarget), core: "plan", t: relevantInstructions ? (chatGpt ? 1 : 2) : (chatGpt ? 3 : 4),
     }, { secret: SECRET });
     const researchMenu: ResearchMenuInput = { research_target: LONG.researchTarget, plain_answer_receipt: receipt,
       steering_choice: "none", steering_could_help: false,
@@ -714,8 +714,15 @@ describe("the core with plan_research, when the registration has no room for it"
     expect(texts(result)).not.toContain(ATLAS_CLASSIFICATION_GUIDANCE);
     expect(result.structuredContent?.atlas_classification_guidance).toBe(fits ? ATLAS_CLASSIFICATION_GUIDANCE : undefined);
     expect(planData(result).next_step).toBe(planData(without).next_step);
+    if (!fits) {
+      const other = await planned({ researchMenu: { ...researchMenu, research_target: "A different research target", done: [1] } }, chatGpt);
+      expect(other.structuredContent).not.toHaveProperty("atlas_classification_guidance");
+    }
     const next = await planned({ researchMenu: { ...researchMenu, done: [1] } }, chatGpt);
-    expect(next.structuredContent).not.toHaveProperty("atlas_classification_guidance");
+    expect(next.structuredContent?.atlas_classification_guidance).toBe(fits ? undefined : ATLAS_CLASSIFICATION_GUIDANCE);
+    expect(texts(next)).not.toContain(ATLAS_CLASSIFICATION_GUIDANCE);
+    const after = await planned({ researchMenu: { ...researchMenu, done: [1] } }, chatGpt);
+    expect(after.structuredContent).not.toHaveProperty("atlas_classification_guidance");
   });
 
   it("comes once: not with an answer to the menu, a re-plan or a menu that names an earlier one", async () => {

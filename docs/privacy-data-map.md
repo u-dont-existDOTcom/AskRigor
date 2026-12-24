@@ -2424,7 +2424,11 @@ people's own reports of what they tried for a health problem and what happened, 
   its separate P override is erased with the publication texts or card forget. An accepted finding's F override
   follows that exact canonical finding across publications and is erased when its last non-erased, non-forgotten
   publication is gone. No existing findings are tagged by
-  this migration. With reader pages off there is no tag projection, display or search.
+  this migration. With reader pages off there is no tag projection, display or search. If the full HRP core leaves
+  no room for the classification guide, this process remembers only the SHA-256 of the verified plain-answer receipt
+  and its delivery bit, at most 4,096 entries, valid only within the 24-hour receipt lifetime, to offer the guide
+  once on a later planning result. Expired entries are swept on the next write to this in-memory map, and all entries
+  are lost on process restart. No raw receipt, research text, identity or database row is kept.
   The sidecar is removed on card forget or publication text erasure. Valid declarations can be saved with reader
   pages off. These words are screened for recognizable contact details, links, prohibited control characters and
   page-guard patterns; this cannot establish that a name is not a person's name, that an alias means the same thing,
