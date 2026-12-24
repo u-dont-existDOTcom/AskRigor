@@ -2351,7 +2351,7 @@ export function renderAtlasTooManyRequests(reader?: AtlasPageReader): string {
 // The stylesheet --------------------------------------------------------------------------------------------------------
 
 /** /atlas/atlas.css: the site's palette and type, calm and readable, one column on a phone. */
-export const ATLAS_CSS = `:root {
+const ATLAS_BASE_CSS = `:root {
   color-scheme: light dark;
   --page: #f7f4ec;
   --surface: #fffdf8;
@@ -2685,7 +2685,14 @@ button:hover, button:focus-visible { background: var(--accent-hover); border-col
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto; transition: none; }
 }
-/* The reader layout (ASKRIGOR_ATLAS_READER_PAGES): the takeaway, who checked it, and the finding at a glance. */
+`;
+const ATLAS_PERSON_CSS = `.person-mark { display: inline; border-left: 3px solid #b45309; padding-left: 0.35em; font-weight: normal; }
+.person-mark strong { color: #92400e; }
+.person-note { font-style: italic; }
+.person-banner { border-left: 3px solid #b45309; padding-left: 0.5em; }
+.person-dispute { margin-top: 1.5em; font-size: 0.95em; }
+`;
+const ATLAS_READER_LAYOUT_CSS = `/* The reader layout (ASKRIGOR_ATLAS_READER_PAGES): the takeaway, who checked it, and the finding at a glance. */
 h1.takeaway { font-size: clamp(1.6rem, 5vw, 2.4rem); font-weight: 800; line-height: 1.2; margin: 0 0 0.6rem; }
 .label-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; margin: 0 0 1.25rem; }
 .label-line .badge { font-size: 0.85rem; }
@@ -2782,9 +2789,7 @@ svg.people-grid { display: block; width: 7.5rem; height: 7.5rem; }
   .glance-facts dd { margin-bottom: 0.6rem; }
   .glance { padding: 0.85rem 1rem; }
 }
-.person-mark { display: inline; border-left: 3px solid #b45309; padding-left: 0.35em; font-weight: normal; }
-.person-mark strong { color: #92400e; }
-.person-note { font-style: italic; }
-.person-banner { border-left: 3px solid #b45309; padding-left: 0.5em; }
-.person-dispute { margin-top: 1.5em; font-size: 0.95em; }
 `;
+
+export const ATLAS_CSS = ATLAS_BASE_CSS + ATLAS_PERSON_CSS;
+export const ATLAS_READER_CSS = ATLAS_BASE_CSS + ATLAS_READER_LAYOUT_CSS + ATLAS_PERSON_CSS;
