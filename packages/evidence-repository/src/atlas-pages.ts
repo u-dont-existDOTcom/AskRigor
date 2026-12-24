@@ -263,7 +263,7 @@ export interface AtlasPageReads {
   /** A signed-in reader's own reports in every state, newest first. */
   listOwnReports(participantKey: string): Promise<AtlasOwnReport[]>;
   /** The rows the owner said yes to showing at a glance (owner, 3 Nov: "make that prominent"), oldest first. */
-  listGlanceRows(): Promise<AtlasGlanceRow[]>;
+  listGlanceRows(readerPlaces?: boolean): Promise<AtlasGlanceRow[]>;
   /**
    * Atlas Release B: the readings that find claims about named people, and the disputed sentences' states, while
    * the mark is on (ASKRIGOR_ATLAS_PERSON_MARK); absent while it is off, when the pages show what Release A showed.
@@ -844,8 +844,12 @@ function postgresReads(client: PoolClient): AtlasPageReads {
           receivedAt: instant(row.received_at) }));
     },
 
-    async listGlanceRows() {
-      return (await client.query<AtlasGlanceRowRecord>(ATLAS_GLANCE_PAGE_SQL)).rows.map(atlasGlanceRowOf);
+    async listGlanceRows(readerPlaces) {
+      if (!readerPlaces) return (await client.query<AtlasGlanceRowRecord>(ATLAS_GLANCE_PAGE_SQL)).rows.map(atlasGlanceRowOf);
+      const {rows}=await client.query<AtlasGlanceRowRecord & {problem_key: string | null}>(
+        `SELECT base.*,places.problem_key FROM (${ATLAS_GLANCE_PAGE_SQL}) base
+          LEFT JOIN atlas_glance_reader_places_visible places ON places.row_number=base.row_number ORDER BY base.row_number`);
+      return rows.map(row=>atlasGlanceRowOf({...row,subcategory_key:row.problem_key ?? row.subcategory_key}));
     },
 
     async listTopicTags() {
@@ -859,8 +863,11 @@ function postgresReads(client: PoolClient): AtlasPageReads {
         // second visibility index, or expose reasons, suggestions, tags, or the private card identity.
         const { rows } = await client.query<{ item_number: string; category_key: string | null;
           subcategory_key: string | null; also_in: AtlasPlaceKey[]; place_keys: string[] | null; cleared: boolean }>(
-          `SELECT item_number,category_key,subcategory_key,also_in,NULL::text[] AS place_keys,false AS cleared
-             FROM atlas_placements_with_also_in WHERE ($1::text[] IS NULL OR item_number=ANY($1))
+          `SELECT home.item_number,home.category_key,home.subcategory_key,home.also_in,NULL::text[] AS place_keys,false AS cleared
+             FROM atlas_placements_with_also_in home WHERE ($1::text[] IS NULL OR home.item_number=ANY($1))
+               AND NOT EXISTS (SELECT 1 FROM atlas_report_reader_places_visible report WHERE report.item_number=home.item_number)
+           UNION ALL SELECT item_number,NULL,NULL,'[]'::jsonb,place_keys,false
+             FROM atlas_report_reader_places_visible WHERE ($1::text[] IS NULL OR item_number=ANY($1))
            UNION ALL SELECT item_number,NULL,NULL,'[]'::jsonb,place_keys,false
              FROM atlas_declared_places_visible WHERE ($1::text[] IS NULL OR item_number=ANY($1))
            UNION ALL SELECT item_number,NULL,NULL,'[]'::jsonb,NULL::text[],true
@@ -1155,15 +1162,17 @@ export class InMemoryAtlasPageSource implements AtlasPageSource {
       listReports: async () => await this.stores.reports?.publishedReports() ?? [],
       listOwnReports: async (participantKey) => await this.stores.reports?.ownReports(participantKey) ?? [],
 
-      listGlanceRows: async () => this.stores.glance?.shownRows() ?? [],
+      listGlanceRows: async (readerPlaces) => this.stores.glance?.shownRows(readerPlaces) ?? [],
 
       listTopicTags: async () => this.stores.topicTags?.() ?? [],
       listPlacements: async (options) => {
         const items = options?.items === undefined ? undefined : new Set(options.items);
-        return (await this.stores.placements?.listPlacements() ?? [])
-          .filter(({ itemNumber }) => items === undefined || items.has(itemNumber))
-          .map(({ itemNumber, categoryKey, subcategoryKey, alsoIn }) => ({ itemNumber, categoryKey, subcategoryKey,
-            ...(options?.alsoIn === true ? { alsoIn: alsoIn ?? [] } : {}) }));
+        const rows: AtlasPagePlacement[] = options?.alsoIn === true
+          ? await this.stores.placements?.listReaderPlacements() ?? []
+          : await this.stores.placements?.listPlacements() ?? [];
+        return rows.filter(({ itemNumber }) => items === undefined || items.has(itemNumber))
+          .map(({ itemNumber, categoryKey, subcategoryKey, alsoIn, automatic }) => ({ itemNumber, categoryKey, subcategoryKey,
+            ...(options?.alsoIn === true ? { alsoIn: alsoIn ?? [], ...(automatic ? {automatic:true} : {}) } : {}) }));
       },
     };
   }

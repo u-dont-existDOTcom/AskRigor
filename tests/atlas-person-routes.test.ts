@@ -348,21 +348,22 @@ describe("Codex's second review of B, across the routes (the round-3 fixes)", ()
     const glance = new InMemoryAtlasGlanceRows();
     const sub = HEALTH.subcategories[0]!.key;
     const at = "2026-11-19T09:30:00.000Z";
-    const id = await glance.propose({ categoryKey: HEALTH.key, subcategoryKey: sub, rowClass: "practitioner",
+    const id = await glance.propose({ categoryKey: HEALTH.key, subcategoryKey: sub, readerProblem:"cancer", rowClass: "practitioner",
       what: "The clinic programme", result: "Dr Invented Zentaro faked the clinic results to sell it.", comparison: null,
       followUp: null, limits: "One clinic, no comparison group.", sources: ["https://example.org/clinic-report"],
       namesAPerson: false }, at);
     await glance.setState(id, "shown", at);
     const source = new InMemoryAtlasPageSource({ publications, glance, personClaims: { since: MARK_SINCE, store: person } });
-    const page = async () => {
+    const page = async (readerPages = false) => {
       let body = "";
-      await serve({ enabled: true, source, signal: new AtlasChangeSignal(), personClaims: { store: person } }, async (base) => {
-        body = await (await fetch(`${base}/atlas/health/${sub}`)).text();
+      await serve({ enabled: true, source, signal: new AtlasChangeSignal(), personClaims: { store: person }, readerPages }, async (base) => {
+        body = await (await fetch(`${base}/atlas/health/${readerPages?"cancer":sub}`)).text();
       });
       return body;
     };
     // Unread, the row is not shown at all; read, its unverified claim about a person is left out, its other text shows.
     expect(await page()).not.toContain("faked the clinic");
+    expect(await page(true)).not.toContain("The clinic programme");
     const reader = ruleReader(rule);
     await new AtlasPersonReadingWorker({ source, store: person, reader, capUsd: 1, now, log: () => undefined }).pass();
     expect(reader.calls).toContain(id);
@@ -370,6 +371,10 @@ describe("Codex's second review of B, across the routes (the round-3 fixes)", ()
     expect(after).not.toContain("faked the clinic");
     expect(after).toContain("A claim about a named person was left out because no source supports it.");
     expect(after).toContain("The clinic programme");
+    const projected=await page(true);
+    expect(projected).not.toContain("faked the clinic");
+    expect(projected).toContain("The clinic programme");
+    expect(projected).toContain("A claim about a named person was left out because no source supports it.");
   });
 
   it("lists removals on the changes page in fixed words, and hands back a removal whose finding changed meanwhile", async () => {

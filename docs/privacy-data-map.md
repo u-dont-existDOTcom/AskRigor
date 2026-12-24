@@ -2408,6 +2408,13 @@ people's own reports of what they tried for a health problem and what happened, 
 - **Where items sit** (migrations 0025 and 0052): one home in `atlas_placements` and up to two additional places in
   `atlas_also_in` per publication, accepted finding or report. The rows hold item numbers and category keys. Removing
   the home removes the additional places. The reader uses these keys to build the category pages and breadcrumbs.
+- **Reader places for reports and rows at a glance** (draft, migration 0081): a published report may have a
+  separate problem and/or kind key; a proposed glance row may have a separate problem key. The existing
+  legacy place stays in its original field for older readers. The new reader sees only the keys for published
+  reports and shown rows, with reader pages on; the review role sets these through the existing review decisions
+  and can read the private proposed row's place. No additional report or row text is stored, and no existing
+  report or row is classified. An explicit review move or removal supersedes the report's new keys. Taking down
+  or forgetting the report deletes its keys; withdrawing a glance row deletes its separate key.
 - **AI declarations of places and tags** (draft, migration 0079): after a confirmed card save, a separate
   `atlas_classifications` row holds the checked card digest, its private card number, its kept finding ordinal,
   declared place keys, short reasons or suggested names, optional tag names and alternate names, structural fault

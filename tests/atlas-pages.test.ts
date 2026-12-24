@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   AtlasFindingPromotionRunner,
   InMemoryAtlasCanonicalStore,
+  InMemoryAtlasGlanceRows,
   InMemoryAtlasPageSource,
   InMemoryAtlasPlacements,
   InMemoryAtlasPromotionStore,
@@ -2630,6 +2631,66 @@ describe("the Health pages (owner answer 229a)", () => {
     expect(sleep).toContain('content="noindex"');
     expect((await text(reader, `/atlas/reports/${publicId}`)).body)
       .toContain('href="/atlas/health/toxins-and-detox">Toxins and exposures</a>');
+  });
+
+  it("puts reader reports and glance rows in the new places, with unchanged old pages and a reviewer's move winning", async () => {
+    const make = async (newPlaces:boolean) => {
+      const placements=new InMemoryAtlasPlacements(), reports=new InMemoryAtlasReports(placements),
+        glance=new InMemoryAtlasGlanceRows();
+      const ids=[];
+      for (const [problem,tried,legacy,readerPlaces] of [
+        ["Synthetic cancer concern","Invented medicine","long-term-illnesses",{problem:"cancer",kind:"medicines"}],
+        ["General wellbeing","Invented practice","sleep",{problem:null,kind:"practices-and-therapies"}],
+      ] as const) {
+        const publicId=await reports.submitReport("a".repeat(64),"form",{problem,tried,whatHappened:"The symptom eased."},at);
+        ids.push(publicId);
+        await reports.decideReport({publicId,verdict:"publish",aiWarning:null,reason:null,research:null,
+          categoryKey:"health",subcategoryKey:legacy,at,...(newPlaces?{readerPlaces}:{})});
+      }
+      for (const [what,readerProblem] of [["Invented cancer trial","cancer"],["Invented lung trial","lungs-breathing-and-allergies"]]) {
+        const id=await glance.propose({categoryKey:"health",subcategoryKey:"long-term-illnesses",rowClass:"lead",
+          what:what!,result:"9 of 10 improved",comparison:null,followUp:null,limits:"No control group.",
+          sources:["PMID: 12345678"],namesAPerson:false,...(newPlaces?{readerProblem}: {})},at);
+        await glance.setState(id,"shown",at);
+      }
+      return {source:new InMemoryAtlasPageSource({publications:new InMemoryAtlasPublicationStore(),placements,reports,glance}),
+        placements,reports,ids};
+    };
+    const old=await make(false), recent=await make(true);
+    const oldBase=await serve(pages(old.source)), off=await serve(pages(recent.source));
+    for (const path of ["/atlas/health","/atlas/health/long-term-illnesses","/atlas/health/sleep",...recent.ids.map(id=>`/atlas/reports/${id}`)])
+      expect((await text(off,path)).body,path).toBe((await text(oldBase,path)).body);
+    const [cancerReport,kindReport]=recent.ids, signal=new AtlasChangeSignal();
+    const on=await serve(pages(recent.source,{readerPages:true,signal}));
+    const count=(await loadAtlasHealth(recent.source,true)).subcategories;
+    for (const [key,n] of [["cancer",2],["medicines",1],["practices-and-therapies",1],["lungs-breathing-and-allergies",1]])
+      expect(count.find(p=>p.key===key)?.count,key).toBe(n);
+    const cancer=(await text(on,"/atlas/health/cancer")).body;
+    expect(cancer).toContain("Invented cancer trial");
+    expect(cancer).toContain(`href="/atlas/reports/${cancerReport}"`);
+    expect(cancer).not.toContain("Also about this, filed elsewhere");
+    expect((await text(on,"/atlas/health/medicines")).body).toContain(`href="/atlas/reports/${cancerReport}"`);
+    expect((await text(on,"/atlas/health/practices-and-therapies")).body).toContain(`href="/atlas/reports/${kindReport}"`);
+    expect((await text(on,"/atlas/health")).body).toContain('href="/atlas/health/lungs-breathing-and-allergies"');
+    expect((await text(on,"/atlas/health/lungs-breathing-and-allergies")).body).toContain("Invented lung trial");
+    expect((await text(on,"/atlas/health/long-term-illnesses")).body).not.toContain("Invented cancer trial");
+    const path=`/atlas/reports/${cancerReport}`;
+    const report=(await text(on,path)).body;
+    expect(report).toContain('href="/atlas/health/cancer">Cancer</a>');
+    expect(report).toContain('Also in: <a href="/atlas/health/medicines">Medicines</a>');
+    expect((await text(on,`/atlas/reports/${kindReport}`)).body).toContain('href="/atlas/health/practices-and-therapies">Practices and therapies</a>');
+    // The owner's explicit move (including a same-group secondary place) supersedes the verdict.
+    await recent.placements.setPlacements([{itemNumber:cancerReport!,categoryKey:"health",subcategoryKey:"sleep",
+      alsoIn:[{categoryKey:"health",subcategoryKey:"eyes"}]}],at); signal.announce();
+    expect((await text(on,path)).body).not.toContain('href="/atlas/health/cancer"');
+    expect((await text(on,path)).body).toContain('href="/atlas/health/sleep">Sleep</a>');
+    expect((await text(on,"/atlas/health/cancer")).body).not.toContain(`href="/atlas/reports/${cancerReport}"`);
+    const eyes=(await text(on,"/atlas/health/eyes")).body.split("<h2>Also about this, filed elsewhere</h2>");
+    expect(eyes[0]).not.toContain(`href="/atlas/reports/${cancerReport}"`);
+    expect(eyes[1]).toContain(`href="/atlas/reports/${cancerReport}"`);
+    await recent.placements.setPlacements([{itemNumber:cancerReport!,categoryKey:null,subcategoryKey:null}],at); signal.announce();
+    expect((await text(on,path)).body).not.toContain("Also in:");
+    expect((await text(on,"/atlas/health/sleep")).body).not.toContain(`href="/atlas/reports/${cancerReport}"`);
   });
 
   it("links a report's Society home and extra places only on reader pages; mirrors the PostgreSQL page-source shape", async () => {

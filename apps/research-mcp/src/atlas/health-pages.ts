@@ -152,7 +152,7 @@ async function placedItems(source: AtlasPageSource, category: AtlasCategory, rea
       reports: (await reads.listReports()).filter(reportShowable)
         .map((report) => ({ report, places: placesFor([report.publicId]) })),
       // Atlas Release B, while the mark is on: the owner's curated rows are read like findings (Codex's second review).
-      glanceRows: await markedGlanceRows(reads, (await reads.listGlanceRows())
+      glanceRows: await markedGlanceRows(reads, (await reads.listGlanceRows(readerLayout))
         .filter(({ categoryKey }) => categoryKey === category.key).filter(glanceRowShowable)),
     };
   });
@@ -179,6 +179,11 @@ export async function loadAtlasHealth(source: AtlasPageSource, readerLayout = fa
     for (const key of [places.home, ...places.alsoIn]) {
       if (key !== undefined) counts.set(key, (counts.get(key) ?? 0) + 1);
     }
+  }
+  // Reader-on rows are items in their own right: a page with only a curated row must be reachable.
+  if (readerLayout) for (const row of placed.glanceRows) {
+    if (category.subcategories.some(p=>p.key===row.subcategoryKey))
+      counts.set(row.subcategoryKey,(counts.get(row.subcategoryKey) ?? 0)+1);
   }
   return {
     category: { key: category.key, label: category.label },
