@@ -72,6 +72,7 @@ async function measure(c: PoolClient, label: string, sql: string, args: unknown[
 // The caller must pass the disposable acceptance database, never a runtime database.
 export async function withSpeedFixture(adminUrl: string, state: Statistics, n: number,
     fn: (c: PoolClient, s: string) => Promise<void>) {
+  assert.ok(["127.0.0.1", "localhost", "[::1]"].includes(new URL(adminUrl).hostname), "Disposable loopback PostgreSQL only");
   const s = `speed_${state.replace("-", "_")}_${n}`;
   const pool = new Pool({ connectionString: adminUrl });
   const c = await pool.connect();
@@ -135,7 +136,16 @@ export async function measureReceiptGrouping(adminUrl: string, n = 20_000) {
   return results;
 }
 
+export async function verifyResearchRecordSpeed(adminUrl: string, checks: string[]) {
+  const results = await measureReceiptGrouping(adminUrl);
+  const failures = results.flatMap(row=>row.measurements.filter(m=>m.status!=="ok" || m.ms>=limit)
+    .map(m=>`${row.state}/${m.label}: ${m.status} ${m.ms}ms`));
+  assert.deepEqual(failures, [], "Receipt-bearing research record operations must finish within five seconds");
+  checks.push("research_record_receipt_grouping_list_and_deletion_within_five_seconds_in_all_three_statistics_states");
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (!process.env.DATABASE_URL) throw new Error("Disposable DATABASE_URL required");
-  await measureReceiptGrouping(process.env.DATABASE_URL);
+  if (process.argv.includes("--verify")) await verifyResearchRecordSpeed(process.env.DATABASE_URL, []);
+  else await measureReceiptGrouping(process.env.DATABASE_URL);
 }

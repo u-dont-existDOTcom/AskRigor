@@ -89,3 +89,7 @@ The review requires measuring the receipt/registration path before writing 0082.
 | Full | 5,011 ms timeout | 5,002 ms timeout | 5,002 ms timeout | 5,004 ms timeout |
 
 The second fault is real, including with full statistics. The grouping rewrite is now within the approved migration scope. Preserve the exact memberships, including ambiguity, explicit/bound and cross-research verified receipt cases; compare the small fixture step/group pairs and list output against main before claiming equivalence. No planner setting changes.
+
+## Step 2 — red regression, before migration
+
+The acceptance now asserts all receipt-bearing operations finish within the five-second timeout, and is called by the existing contributor-access PostgreSQL acceptance. Run against unchanged main functions using the standalone `--verify` path, exit 1 (`ERR_ASSERTION`), precisely eight failures: the four nearly-empty measurements (5004, 5001, 5026, 5004 ms) and the four full-statistics measurements (5001, 5002, 5004, 5003 ms). Never analyzed passed. No migration changed before this evidence.

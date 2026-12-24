@@ -1,3 +1,4 @@
+import { verifyResearchRecordSpeed } from "./research-record-speed-acceptance.mts";
 import { verifyLargeRecordDeletion } from "./research-record-large-deletion-acceptance.mts";
 import { verifyResearchRecord } from "./research-record-postgres-acceptance.mts";
 import { printResearchLogs } from "./read-research-error-log.mts";
@@ -773,6 +774,7 @@ async function verify(
     );
     checks.push("withdrawal_review_race_has_atomic_terminal_state");
     await verifyResearchRecord({ admin, restricted, accessStore: store, checks, adminUrl, schema: SCHEMA });
+    await verifyResearchRecordSpeed(adminUrl, checks);
     await verifyLargeRecordDeletion(admin, accessUrl, SCHEMA, checks);
 
     process.stdout.write(`${JSON.stringify({
