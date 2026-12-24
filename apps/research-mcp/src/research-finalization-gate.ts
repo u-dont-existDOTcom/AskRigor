@@ -4816,9 +4816,14 @@ export function finalizeResearch(
     const completeZeroSearch = ({ kind, claims }: VerifiedReceipt): boolean => kind === "literature_search" &&
       ["pubmed", "europepmc", "ctgov"].includes(text(claims.src)) && text(claims.n) === "0" &&
       text(claims.ret) === "0" && text(claims.x) === "1" && text(claims.pa) === "";
+    const uncontradictedZeroSearch = (candidate: VerifiedReceipt): boolean =>
+      completeZeroSearch(candidate) && !verified.some(({ kind, claims }) => kind === "literature_search" &&
+        text(claims.src) === text(candidate.claims.src) && text(claims.q) === text(candidate.claims.q) &&
+        text(claims.dr) === text(candidate.claims.dr) &&
+        (Number(text(claims.n)) > 0 || Number(text(claims.ret)) > 0 || list(claims.ids).length > 0));
     const citable = validatedIds.size > 0 || leadSources.length > 0 || auditedAtAll.size > 0 ||
       materialVideos.length > 0 || (communityThreads.size > 0 && literatureQueries.size > 0) ||
-      (notLocated && verified.some(completeZeroSearch));
+      (notLocated && verified.some(uncontradictedZeroSearch));
     if (!fullResearchPending && findingsOpen(options) && input.findings_card === undefined && !parsed.droppedFindingsCard && citable) {
       cardRequested = true;
       requireDeclaration(
@@ -4847,7 +4852,7 @@ export function finalizeResearch(
       const zeroResultSearch: ResearchBehindContext["zeroResultSearch"] = ({ database, query, date_range: range }) =>
         verified.some((receipt) => {
           const { claims } = receipt;
-          return completeZeroSearch(receipt) && text(claims.src) === database &&
+          return uncontradictedZeroSearch(receipt) && text(claims.src) === database &&
             text(claims.q) === discoveryQueryDigest([query]) &&
             text(claims.dr) === (range === undefined ? "" : `${range.start}/${range.end}`);
         });
