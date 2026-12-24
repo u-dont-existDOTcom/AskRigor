@@ -6,6 +6,7 @@ import {
   loadProtocol, PROTOCOL_PAGE_MAX_BYTES, protocolNamedElements, protocolSections, protocolTextPage
 } from "@askrigor/protocol";
 
+import { undoCardWords573aHrp } from "./helpers/undo-card-words-573a.js";
 import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 import { undoSourceReading493Hrp, undoSourceReading493Universal } from "./helpers/undo-source-reading-493.js";
 
@@ -31,13 +32,14 @@ const coreServed = (name: "hrp" | "universal", text: string) => {
 };
 
 describe("owner answer 493 2b: how each source was read goes beside the source (10 Dec 2026)", () => {
-  it("binds both versions to their bytes: the recorded edits take 20.6.56 and 20.5.49 to the running files", async () => {
+  it("binds both versions to their bytes: the recorded edits take 20.6.56 and 20.5.49 to their reviewed version bytes", async () => {
     const { hrp, universal } = await recorded();
-    const runningHrp = await loadProtocol("hrp");
+    const currentHrp = await loadProtocol("hrp");
+    const runningHrp = undoCardWords573aHrp(currentHrp);
     const runningUniversal = await loadProtocol("universal");
     expect(XMLValidator.validate(runningHrp)).toBe(true);
     expect(XMLValidator.validate(runningUniversal)).toBe(true);
-    await expectCurrentProtocol("hrp", runningHrp);
+    await expectCurrentProtocol("hrp", currentHrp);
     await expectCurrentProtocol("universal", runningUniversal);
     expect(hrp.to.sha256).toBe(hash(runningHrp));
     expect(universal.to.sha256).toBe(hash(runningUniversal));
@@ -53,7 +55,7 @@ describe("owner answer 493 2b: how each source was read goes beside the source (
   });
 
   it("widens StudyReadDepthDisclosure to any source used as evidence, beside the source, and keeps the rest", async () => {
-    const text = await loadProtocol("hrp");
+    const text = undoCardWords573aHrp(await loadProtocol("hrp"));
     const rule = element(text, "StudyReadDepthDisclosure");
     expect(rule).toHaveLength(1);
     const body = flat(rule[0]!);
@@ -69,7 +71,7 @@ describe("owner answer 493 2b: how each source was read goes beside the source (
   });
 
   it("gives each of the four end-of-answer sentences the one exception, in its place", async () => {
-    const hrp = await loadProtocol("hrp");
+    const hrp = undoCardWords573aHrp(await loadProtocol("hrp"));
     expect(flat(element(hrp, "CompletionDisclosure")[0]!)).toContain("uncertainty at the claim it affects; " +
       "research-process status in the LimitsNote, except how each source was read, which goes beside the source " +
       "(StudyReadDepthDisclosure). Never claim full HRP completion");
@@ -88,7 +90,7 @@ describe("owner answer 493 2b: how each source was read goes beside the source (
   });
 
   it("adds one revision entry to each, naming owner answer 493 2b and the sentences it changed", async () => {
-    const hrp = await loadProtocol("hrp");
+    const hrp = undoCardWords573aHrp(await loadProtocol("hrp"));
     const universal = await loadProtocol("universal");
     const hrpEntry = flat(hrp.slice(hrp.indexOf('<Revision version="20.6.57"'), hrp.indexOf('<Revision version="20.6.56"')));
     for (const words of ["Owner answers 493 2b and 519a (12 Dec 2026)", "StudyReadDepthDisclosure", "CompletionDisclosure",
@@ -100,7 +102,7 @@ describe("owner answer 493 2b: how each source was read goes beside the source (
   });
 
   it("leaves HRP's always-loaded core byte for byte the same, and keeps Universal's within one page", async () => {
-    const hrp = await loadProtocol("hrp");
+    const hrp = undoCardWords573aHrp(await loadProtocol("hrp"));
     expect(coreServed("hrp", hrp)).toBe(coreServed("hrp", undoSourceReading493Hrp(hrp)));
     expect(Buffer.byteLength(coreServed("hrp", hrp))).toBe(39_995);
     const universal = await loadProtocol("universal");
