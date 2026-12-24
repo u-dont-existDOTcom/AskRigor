@@ -85,7 +85,13 @@ describe("what the privacy page and the data map say of the reading (owner answe
   it("says it on the privacy page and in the data map's dossier row, in the same words", async () => {
     const page = await readFile(new URL("../site/privacy/index.html", import.meta.url), "utf8");
     const map = await readFile(new URL("../docs/privacy-data-map.md", import.meta.url), "utf8");
+    expect(page).toContain("How dossiers are checked without a paired reader.");
     expect(page).toContain(SENTENCE);
+    for (const source of [page, map]) {
+      expect(source).toContain("If you pair your reader, AskRigor temporarily keeps the whole dossier for up to seven days while it waits for a privacy check.");
+      expect(source).toContain("We do not encrypt the waiting text ourselves.");
+      expect(source).toContain("disk snapshots");
+    }
     const row = map.split("\n").find((line) => line.startsWith("| Private research dossier"))!;
     expect(row).toContain(`"${SENTENCE}"`);
     for (const fact of ["ASKRIGOR_DOSSIER_PRIVACY_READING=on", "owner answer 334a", "`claude-haiku-5-5`",
