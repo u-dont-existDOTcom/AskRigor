@@ -168,7 +168,6 @@ const numberWords = (value: number) => String(Math.abs(value));
 function studiesProblems(text: AtlasReaderText, sentenceNumbers: ReadonlySet<string>): string[] {
   const studies = text.studies;
   if (studies === undefined) return [];
-  if (text.findingDigest !== undefined && !/^[a-f0-9]{64}$/u.test(text.findingDigest)) problems.push("findingDigest: not SHA-256");
   const limits = ATLAS_READER_TEXT_LIMITS;
   const problems = shownTextProblems("studies.scale", studies.scale, limits.studyScale);
   const inSentences = (field: string, value: number | string | undefined) => {
@@ -236,6 +235,7 @@ function studiesProblems(text: AtlasReaderText, sentenceNumbers: ReadonlySet<str
 /** What is wrong with a reader text, by the exact rules above; empty when nothing is. */
 export function readerTextProblems(text: AtlasReaderText): string[] {
   const problems: string[] = [];
+  if (text.findingDigest !== undefined && !/^[a-f0-9]{64}$/u.test(text.findingDigest)) problems.push("findingDigest: not SHA-256");
   const limits = ATLAS_READER_TEXT_LIMITS;
   const texts: Array<[keyof AtlasReaderText, string, number]> = [
     ["title", text.title, limits.title],

@@ -97,6 +97,7 @@ describe("reader texts", () => {
     ["a source that is not an identifier", { numbersFrom: ["https://example.org/paper"] }],
     ["no source for its numbers", { numbersFrom: [] }],
     ["a day not written YYYY-MM-DD", { written: "1 Dec 2026" }],
+    ["an invalid finding digest", { findingDigest: "not-a-digest" }],
   ])("refuses %s", (_name, change) => {
     expect(readerTextProblems({ ...READER, ...change } as AtlasReaderText)).not.toEqual([]);
   });
