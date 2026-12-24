@@ -148,6 +148,7 @@ export async function verifyResearchRecordSpeed(adminUrl: string, checks: string
   assert.deepEqual(failures, [], "Receipt-bearing research record operations must finish within five seconds");
   checks.push("research_record_receipt_grouping_list_and_deletion_within_five_seconds_in_all_three_statistics_states");
   await verifyResearchRecordReads(adminUrl, checks);
+  await compareResearchRecordReads(adminUrl, checks);
   await compareResearchRecordFunctions(adminUrl, checks);
   await verifyResearchRecordScaling(adminUrl, checks);
 }
@@ -205,8 +206,11 @@ export async function compareResearchRecordFunctions(adminUrl: string, checks: s
       VALUES ($1,current_date,'synthetic-failure'),($2,current_date,'other-failure')`,[key,other]);
     const acl = async () => (await c.query(`SELECT proname,proacl::text,prosecdef,provolatile,proconfig
       FROM pg_proc WHERE pronamespace=$1::regnamespace AND proname=ANY($2::text[]) ORDER BY proname`,
-      [s,["research_record_memberships","erase_research_step_diagnostic","delete_research_record"]])).rows;
+      [s,["research_record_memberships","erase_research_step_diagnostic","delete_research_record","read_research_record_steps"]])).rows;
     const rights = await acl();
+    const bodies=async()=> (await c.query(`SELECT proname,prosrc FROM pg_proc WHERE pronamespace=$1::regnamespace
+      AND proname=ANY($2::text[]) ORDER BY proname`,[s,["research_record_memberships","erase_research_step_diagnostic","delete_research_record"]])).rows;
+    const candidateBodies=await bodies();
     // Reapplying CREATE OR REPLACE and the IF NOT EXISTS index retains ACLs.
     await inTransaction(c,async()=>{
       await c.query(migration.replaceAll("__SCHEMA__",s));
@@ -245,7 +249,14 @@ export async function compareResearchRecordFunctions(adminUrl: string, checks: s
     ];
     for(const mode of modes){
       const trial=async(original:boolean)=>inTransaction(c,async()=>{
-        if(original) await c.query(oldBodies.replaceAll("__SCHEMA__",s));
+        if(original){
+          // The admin connection's search_path is not the migration connection's.
+          // Qualify the declarations, not merely their internal table references.
+          await c.query(oldBodies.replaceAll("__SCHEMA__",s).replaceAll("CREATE OR REPLACE FUNCTION ","CREATE OR REPLACE FUNCTION "+s+"."));
+          const replaced=await bodies();
+          assert.deepEqual(replaced.map(r=>r.proname),candidateBodies.map(r=>r.proname));
+          for(let i=0;i<replaced.length;i++)assert.notEqual(replaced[i].prosrc,candidateBodies[i].prosrc,replaced[i].proname+" must really be replaced");
+        } else assert.deepEqual(await bodies(),candidateBodies);
         assert.deepEqual(await acl(),rights);
         assert.deepEqual(await snapshot(),before,mode.label+" before");
         const deleted=(await c.query(`SELECT ${s}.delete_research_record($1,$2,$3::jsonb) AS deleted`,
@@ -434,7 +445,7 @@ async function explainRead(c: PoolClient,s: string,name: string,args: unknown[],
   });
   const plan=await inTransaction(c,async()=>{
     await c.query("SET LOCAL statement_timeout='5000ms'");
-    return (await c.query(`EXPLAIN (${analyze ? "ANALYZE, BUFFERS, " : ""}FORMAT JSON) ${sql}`,args)).rows[0]["QUERY PLAN"][0].Plan;
+    return (await c.query(`EXPLAIN (${analyze ? "ANALYZE, BUFFERS, " : ""}VERBOSE, FORMAT JSON) ${sql}`,args)).rows[0]["QUERY PLAN"][0].Plan;
   });
   const nodes=(node:any):any[]=>[node,...(node.Plans??[]).flatMap(nodes)];
   return nodes(plan);
@@ -452,7 +463,9 @@ export async function verifyResearchRecordReads(adminUrl: string, checks: string
         const grouped=ordered.filter(r=>Number(r.id)<=n/2);
         const timeline=ordered.filter(r=>Number(r.id)>n/2||r.registrationDivider);
         const batch=timeline.slice(0,5); // RECORD_DOWNLOAD_BATCH_SIZE
+        const timelinePage=timeline.slice(0,51); // RECORD_PAGE_SIZE + 1
         const page=grouped.slice(0,50);
+        const textProjection='id,"receivedAt",route,app,tool,outcome,arguments_text,result_text,cut,disconnected';
         const args=(group:string,limit:number|null=null,ids:string[]|null=null,only=false)=>[key,group,null,null,null,null,limit,0,ids,only];
         const checkText=(rows:any[],expected:any[])=>{
           assert.deepEqual(rows.map(r=>r.id),expected.map(r=>r.id));
@@ -466,10 +479,11 @@ export async function verifyResearchRecordReads(adminUrl: string, checks: string
             assert.deepEqual(rows[0].result.groups.map(({id,stepCount}:any)=>({id,stepCount})).sort((a:any,b:any)=>a.id.localeCompare(b.id)),
               [{id:groupId(1),stepCount:n/2},{id:"ungrouped",stepCount:n/2}].sort((a,b)=>a.id.localeCompare(b.id)));
           }},
-          {label:"steps-first-50",name:"read_research_record_steps",args:args(groupId(1),50),projection:"*",verify:(r:any[])=>checkText(r,page)},
+          {label:"steps-first-50",name:"read_research_record_steps",args:args(groupId(1),50),projection:textProjection,verify:(r:any[])=>checkText(r,page)},
           {label:"exportIds",name:"read_research_record_steps",args:args(groupId(1),null,null,true),projection:"id",verify:(r:any[])=>assert.deepEqual(r.map(x=>x.id),grouped.map(x=>x.id))},
           {label:"ungroupedTimelineIds",name:"read_research_record_steps",args:args("ungrouped-timeline",null,null,true),projection:'id,"registrationDivider"',verify:(r:any[])=>assert.deepEqual(r,timeline.map(({id,registrationDivider})=>({id,registrationDivider})))},
-          {label:"stepsById",name:"read_research_record_steps",args:args("all",null,batch.map(r=>r.id).reverse()),projection:"*",verify:(r:any[])=>checkText(r,batch)},
+          {label:"stepsById",name:"read_research_record_steps",args:args("all",null,batch.map(r=>r.id).reverse()),projection:textProjection,verify:(r:any[])=>checkText(r,batch)},
+          {label:"stepsById-page",name:"read_research_record_steps",args:args("all",null,timelinePage.map(r=>r.id)),projection:textProjection,verify:(r:any[])=>checkText(r,timelinePage)},
           {label:"ungroupedTimelinePage",name:"read_research_record_steps",args:args("ungrouped-timeline",51,null,true),projection:'id,"registrationDivider"',verify:(r:any[])=>assert.deepEqual(r,timeline.slice(0,51).map(({id,registrationDivider})=>({id,registrationDivider})))},
           {label:"wholeRecordIds",name:"read_research_record_steps",args:args("all",null,null,true),projection:'id,"registrationDivider"',verify:(r:any[])=>assert.deepEqual(r,ordered.map(({id,registrationDivider})=>({id,registrationDivider})))},
         ];
@@ -494,11 +508,16 @@ export async function verifyResearchRecordReads(adminUrl: string, checks: string
           if(only && relations.some(p=>p["Relation Name"]==="research_record_results"&&(p["Actual Loops"]??1)>0))
             faults.push(label+" ID-only plan reads results");
           if(!only && spec.name==="read_research_record_steps" && m.status==="ok"){
-            const selected=spec.label==="steps-first-50"?page.length:batch.length;
+            const selected=spec.label==="steps-first-50"?page.length:spec.label==="stepsById-page"?timelinePage.length:batch.length;
             const fetched=relations.filter(p=>p["Relation Name"]==="research_record_results")
               .reduce((sum,p)=>sum+(p["Actual Rows"]??0)*(p["Actual Loops"]??0),0);
             if(fetched!==selected) faults.push(label+" result rows read "+fetched+" for "+selected+" chosen IDs");
+            const argsFetched=relations.filter(p=>p["Relation Name"]==="research_record_steps"&&(p.Output??[]).some((v:string)=>/\.arguments_text$/.test(v)))
+              .reduce((sum,p)=>sum+(p["Actual Rows"]??0)*(p["Actual Loops"]??0),0);
+            if(argsFetched!==selected)faults.push(label+" argument rows read "+argsFetched+" for "+selected+" chosen IDs");
           }
+          if(spec.args[1]==="all" && relations.some(p=>p["Function Name"]==="research_record_memberships"&&(p["Actual Loops"]??1)>0))
+            faults.push(label+" all/ID batch needlessly computes membership");
           for(const p of nodes){
             const loops=p["Actual Loops"]??0, rows=p["Actual Rows"]??0;
             if(loops>1 && rows*loops>8*n)faults.push(label+" repeated "+p["Node Type"]+" "+rows*loops+" rows");
@@ -534,9 +553,132 @@ export async function verifyResearchRecordReads(adminUrl: string, checks: string
   checks.push("research_record_list_group_page_export_ids_ungrouped_timeline_and_id_batch_scale_without_repeated_scans");
 }
 
+// Reproduce the actual 0055 read and membership functions under distinct,
+// schema-qualified names in a disposable schema. Compare every returned
+// column and row order, not merely counts, with deterministic random shapes.
+export async function compareResearchRecordReads(adminUrl:string,checks:string[]) {
+  const old=await readFile(new URL("../packages/evidence-repository/migrations/0055_research_record.sql",import.meta.url),"utf8");
+  const original=(name:string,end:string)=>{
+    const start=old.indexOf("CREATE OR REPLACE FUNCTION "+name+"(");
+    const finish=old.indexOf("CREATE OR REPLACE FUNCTION "+end+"(",start);
+    assert.ok(start>=0&&finish>start,name);
+    return old.slice(start,finish);
+  };
+  // A fixed PRNG seed makes any counterexample repeatable without touching SQL
+  // random seeds or a server setting.
+  let rng=0x7900082;
+  const pick=(n:number)=>{rng^=rng<<13;rng^=rng>>>17;rng^=rng<<5;return (rng>>>0)%n;};
+  const choose=<T>(items:readonly T[])=>items[pick(items.length)]!;
+  const accounts=Array.from({length:192},(_,i)=>digest("synthetic-read-compare-account:"+i));
+  const shapes=accounts.map((account_key,i)=>{
+    const count=5+pick(24);
+    const ids=Array.from({length:count},(_,j)=>1000+32*i+j);
+    return {account_key,ids,receipts:ids.map(x=>digest("random-receipt:"+x))};
+  });
+  const allIds=shapes.flatMap(x=>x.ids);
+  const steps=shapes.flatMap(({account_key,ids,receipts},a)=>ids.map((id,j)=>{
+    const r=receipts[j]!;
+    const registration=choose([r,choose(receipts),null,digest("missing-registration:"+a)]);
+    const emitted=choose<string[]|null[]>([[r],[],[r,r],[choose(receipts)],[null]]);
+    const verified=Array.from({length:pick(6)},()=>choose([choose(receipts),digest("missing-receipt:"+a),null]));
+    const result_text=JSON.stringify({synthetic_result:pick(6)}); // Shared hash, including across accounts.
+    const app=choose(["chatgpt","claude","gemini","other","unknown"]);
+    const outcome=choose(["answered","failed","refused","interrupted"]);
+    return {id,account_key,call_id:`synthetic-read-${id}`,
+      received_at:new Date(Date.UTC(2026,0,1,0,0,pick(7))).toISOString(),
+      route:"/mcp",app,outcome,tool:"acquire_open_full_text",
+      arguments_text:JSON.stringify({synthetic_step:id}),result_text,result_hash:digest(result_text),
+      conversation_digest:choose([null,digest("conversation-a:"+a),digest("conversation-b:"+a)]),
+      registration:j===0?r:registration,target_registration_id:choose([null,null,choose(ids),choose(allIds)]),
+      receipts:j===0?[r]:emitted,verified_receipts:verified,finalized:pick(4)===0,findings_saved:pick(3)===0,
+      run_start:pick(5)===0,cut:pick(5)===0,disconnected:outcome==="interrupted"||pick(5)===0};
+  }));
+  await withSpeedFixture(adminUrl,"full",20,async(c,s)=>{
+    const oldMembership=original("research_record_memberships","list_research_record")
+      .replace("CREATE OR REPLACE FUNCTION research_record_memberships(","CREATE OR REPLACE FUNCTION "+s+".research_record_memberships_0055(")
+      .replaceAll("__SCHEMA__",s);
+    const oldRead=original("read_research_record_steps","delete_research_record")
+      .replace("CREATE OR REPLACE FUNCTION read_research_record_steps(","CREATE OR REPLACE FUNCTION "+s+".read_research_record_steps_0055(")
+      .replaceAll("__SCHEMA__",s).replaceAll(s+".research_record_memberships(",s+".research_record_memberships_0055(");
+    await c.query(oldMembership+oldRead);
+    const installed=(await c.query(`SELECT proname,prosrc,proconfig,prosecdef,provolatile FROM pg_proc
+      WHERE pronamespace=$1::regnamespace AND proname=ANY($2::text[]) ORDER BY proname`,
+      [s,["read_research_record_steps","read_research_record_steps_0055","research_record_memberships","research_record_memberships_0055"]])).rows;
+    assert.equal(installed.length,4);
+    for(const name of ["read_research_record_steps","research_record_memberships"]){
+      const newer=installed.find(x=>x.proname===name),prior=installed.find(x=>x.proname===name+"_0055");
+      assert.notEqual(newer.prosrc,prior.prosrc);
+      assert.deepEqual([newer.proconfig,newer.prosecdef,newer.provolatile],[prior.proconfig,prior.prosecdef,prior.provolatile]);
+    }
+    await c.query(`INSERT INTO ${s}.research_use_accounts(account_key,status,mode,activated_at,created_at,updated_at,keep_research_record)
+      SELECT k,'ACTIVE','PAID_PRIVATE',now(),now(),now(),true FROM unnest($1::text[]) k`,[accounts]);
+    await c.query(`INSERT INTO ${s}.research_record_results(account_key,result_hash,result_text)
+      SELECT DISTINCT account_key,decode(result_hash,'hex'),result_text
+      FROM jsonb_to_recordset($1::jsonb) AS j(account_key text,result_hash text,result_text text)`,[JSON.stringify(steps)]);
+    await c.query(`INSERT INTO ${s}.research_record_steps(id,account_key,call_id,received_at,route,app,tool,outcome,arguments_text,result_hash,
+      conversation_digest,registration,target_registration_id,receipts,verified_receipts,finalized,findings_saved,run_start,cut,disconnected)
+      OVERRIDING SYSTEM VALUE SELECT id,account_key,call_id,received_at,route,app,tool,outcome,arguments_text,decode(result_hash,'hex'),
+        conversation_digest,registration,target_registration_id,receipts,verified_receipts,finalized,findings_saved,run_start,cut,disconnected
+      FROM jsonb_to_recordset($1::jsonb) AS j(id bigint,account_key text,call_id text,received_at timestamptz,route text,app text,tool text,
+        outcome text,arguments_text text,result_hash text,conversation_digest text,registration text,target_registration_id bigint,
+        receipts text[],verified_receipts text[],finalized boolean,findings_saved boolean,run_start boolean,cut boolean,disconnected boolean)`,[JSON.stringify(steps)]);
+    await c.query(`ANALYZE ${s}.research_record_steps,${s}.research_record_results`);
+    let comparisons=0,comparedRows=0;
+    const counts:Record<string,number>={};
+    const compare=async(label:string,args:unknown[],allowed:Set<string>)=>{
+      const params=args.map((_,i)=>"$"+(i+1)).join(",");
+      const projected=(name:string)=>`coalesce((SELECT jsonb_agg(to_jsonb(r)-'ordinality' ORDER BY ordinality)
+        FROM ${s}.${name}(${params}) WITH ORDINALITY r),'[]'::jsonb)`;
+      const {rows}=await c.query(`SELECT ${projected("read_research_record_steps")} AS candidate,${projected("read_research_record_steps_0055")} AS original`,args);
+      const row=rows[0];
+      assert.deepEqual(row.candidate,row.original,JSON.stringify({label,args}));
+      for(const step of row.candidate){
+        assert.ok(allowed.has(step.id),"cross-account step "+step.id);
+        if(args[9]===true){
+          assert.equal(step.arguments_text,null);
+          assert.equal(step.result_text,null);
+        }
+      }
+      comparisons++;comparedRows+=row.candidate.length;counts[label]=(counts[label]??0)+1;
+    };
+    for(const shape of shapes){
+      const {account_key,ids}=shape,allowed=new Set(ids.map(String));
+      const groupRows=(await c.query(`SELECT group_id FROM ${s}.research_record_memberships($1)
+        UNION SELECT group_id FROM ${s}.research_record_memberships_0055($1) ORDER BY group_id`,[account_key])).rows;
+      const groups=[...new Set(groupRows.map(x=>x.group_id).concat(["all","ungrouped",digest("nonexistent-group")]))];
+      const of=(group:string,limit:number|null=null,offset=0,only=false,requested:string[]|null=null,
+        from:string|null=null,to:string|null=null,after:string|null=null,afterId:string|null=null)=>
+        [account_key,group,from,to,after,afterId,limit,offset,requested,only];
+      const date=(seconds:number)=>new Date(Date.UTC(2026,0,1,0,0,seconds)).toISOString();
+      const tied=steps.find(row=>row.id===ids[1])!;
+      for(const group of groups){
+        await compare("steps",of(group,50),allowed);
+        await compare("offset",of(group,3,2),allowed);
+        await compare("time-window",of(group,6,1,false,null,date(1),date(5)),allowed);
+        await compare("cursor-tied-time",of(group,5,0,false,null,null,null,tied.received_at,String(tied.id)),allowed);
+        await compare("exportIds",of(group,null,0,true),allowed);
+      }
+      await compare("ungroupedTimelineIds",of("ungrouped-timeline",null,0,true),allowed);
+      await compare("ungroupedTimelinePage",of("ungrouped-timeline",4,3,true),allowed);
+      await compare("wholeRecordIds",of("all",null,0,true),allowed);
+      const foreign=allIds.find(id=>!allowed.has(String(id)))!;
+      const requested=[String(ids.at(-1)),String(ids[0]),String(ids[0]),String(ids[1]),String(foreign),"999999999"].reverse();
+      await compare("stepsById",of("all",null,0,false,requested),allowed);
+      await compare("stepsById-empty",of("all",null,0,false,[]),allowed);
+      await compare("stepsById-page",of("all",null,0,false,ids.map(String).reverse()),allowed);
+    }
+    await compare("wrong-account",[digest("missing-account"),"all",null,null,null,null,null,0,null,false],new Set());
+    await compare("invalid-account",["invalid","all",null,null,null,null,null,0,null,true],new Set());
+    assert.ok(comparisons>=192*10&&comparedRows>192*5);
+    console.log(JSON.stringify({readComparison:{seed:"0x7900082",accounts:accounts.length,steps:steps.length,comparisons,comparedRows,counts}}));
+  });
+  checks.push("research_record_reader_0082_matches_0055_every_column_and_order_for_random_accounts_store_queries");
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (!process.env.DATABASE_URL) throw new Error("Disposable DATABASE_URL required");
-  if (process.argv.includes("--reads")) await verifyResearchRecordReads(process.env.DATABASE_URL, []);
+  if (process.argv.includes("--compare-reads")) await compareResearchRecordReads(process.env.DATABASE_URL, []);
+  else if (process.argv.includes("--reads")) await verifyResearchRecordReads(process.env.DATABASE_URL, []);
   else if (process.argv.includes("--scale")) await verifyResearchRecordScaling(process.env.DATABASE_URL, []);
   else if (process.argv.includes("--compare")) await compareResearchRecordFunctions(process.env.DATABASE_URL, []);
   else if (process.argv.includes("--verify")) await verifyResearchRecordSpeed(process.env.DATABASE_URL, []);

@@ -175,3 +175,24 @@ Green local read regression (ms):
 | wholeRecordIds | 17 | 82 | 16 | 77 | 22 | 85 |
 
 All 42 measurements and actual plan checks pass; maximum 20k read 457 ms, growth 3.33–6.72× across the fourfold size increase (fixed 150 ms tolerance for small samples). The ID-only plans access zero result rows in all six fixtures; first-50 and five-ID batches read exactly 50 and 5 result rows by the account/hash index. Group and timeline membership scans run once; the all-ID batch skips membership. The exact old/new read contract comparison follows.
+
+### Read round 3 — randomized equality, verified old bodies, final plan checks
+
+The reproducible seed `0x7900082` produced 192 invented accounts and 3,133 steps with overlaps, repeated/missing/null receipts, registrations, bound IDs (including another account), tied times, differing apps/flags, final checks, saved findings and shared result hashes. Read the actual 0055 reader and grouping bodies into distinct schema-qualified scratch functions and confirm their installed source and configuration. Compared every column in order for **10,814 calls / 27,429 returned rows**, zero differences: every group and all/ungrouped/unknown groups, steps, offset, from/to, cursor including equal timestamps, export IDs, ungrouped timeline (paged/unpaged), whole-record IDs, stepsById (including duplicated, reordered, unknown, empty and cross-account IDs), and invalid/missing keys. No runtime function added outside 0082.
+
+An earlier comparison harness left replacement declarations unqualified: its admin connection need not inherit the migration connection's search path, so its claim of actually replacing the old bodies was not sufficiently established. Qualify the declarations explicitly and assert the installed scratch bodies differ before each old trial. The corrected nine-case deletion/23-pair membership comparison and ACL/reapplication checks pass; the coordinator had also independently found no differences in the earlier randomized deletion/grouping review. Production deletion and trigger SQL are unchanged.
+
+The final speed acceptance adds the ungrouped page's 51-ID text fetch alongside the five-ID download batch, tests the exact store text projection, asserts the argument and result lookup counts separately using EXPLAIN VERBOSE, and asserts the all/ID batch never computes memberships. All **48** timing/plan cases passed locally:
+
+| Read | Never 5k | Never 20k | Nearly-empty 5k | Nearly-empty 20k | Full 5k | Full 20k |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| list | 105 | 313 | 104 | 354 | 82 | 327 |
+| steps-first-50 | 115 | 302 | 110 | 356 | 69 | 312 |
+| exportIds | 102 | 318 | 105 | 387 | 73 | 325 |
+| ungroupedTimelineIds | 104 | 332 | 98 | 341 | 73 | 392 |
+| stepsById | 5 | 9 | 6 | 15 | 3 | 16 |
+| stepsById-page | 5 | 15 | 7 | 22 | 5 | 25 |
+| ungroupedTimelinePage | 123 | 302 | 95 | 346 | 70 | 470 |
+| wholeRecordIds | 26 | 85 | 22 | 87 | 16 | 109 |
+
+Read growth 1.80–6.81× with fourfold record size; largest 20k read 470 ms. For text paths the actual plans retrieve exactly 50, 5 or 51 argument and result rows; ID-only paths read no result rows. No repeated non-keyed scan or membership evaluation. Local `--reads`, `--compare-reads`, and corrected `--compare` each exited zero; hosted exact-head checks remain the final gate.
