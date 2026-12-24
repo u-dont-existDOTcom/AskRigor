@@ -1696,7 +1696,8 @@
     }
   },
   "readerTerms": {
-    "WHO": "World Health Organization"
+    "WHO": "World Health Organization",
+    "GDG": "guideline development group"
   },
   "readerNonCompanyPayers": [
     "Community Care Network of Kansas"

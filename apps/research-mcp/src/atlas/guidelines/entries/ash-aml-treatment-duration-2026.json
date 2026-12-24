@@ -3393,7 +3393,7 @@
     },
     "voting": {
       "status": "Documented",
-      "reason": "The named panel approved the guideline by consensus, with the record naming the member who stepped aside for recommendation 6 and explaining the exclusion from judgments and recommendation discussion.",
+      "reason": "The named panel agreed to the guideline by consensus, with the record naming the member who stepped aside for recommendation 6 and explaining the exclusion from judgments and recommendation discussion.",
       "refs": [
         "role",
         "process-all",
@@ -3420,7 +3420,7 @@
     },
     "review": {
       "status": "Documented",
-      "reason": "The draft was opened to stakeholder and public review; the panel agreed on direction and strength by consensus and approved the final guidelines.",
+      "reason": "The draft was opened to stakeholder and public review; the panel agreed on direction and strength by consensus and agreed to the final text.",
       "refs": [
         "outsidereview",
         "process-agree",

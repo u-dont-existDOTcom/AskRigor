@@ -14,7 +14,7 @@
 
 ## The result
 
-<div class="guideline-results"><p><strong>What the records show:</strong> Step 3 of 5. A member with an indirect link could have taken part in discussion or decision, and no direct link sets a worse step.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in World Health Organization’s published records and AskRigor’s checking. The US payment register does not cover some of the members; see the separate register-coverage gap below.</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p><p>This could be step 1 (worse), because the funder&#39;s potential direct gain is not fully established; the leader’s declarations or possible direct links are incomplete; members with unread declarations could form a direct-link majority with direct or not-placed links.<details class="guideline-sources"><summary>Source references (10)</summary><ul>
+<div class="guideline-results"><p><strong>What the records show:</strong> Step 3 of 5. A member with an indirect link could have taken part in discussion or decision, and no direct link sets a worse step.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in World Health Organization’s published records and AskRigor’s checking. The US payment register does not cover some of the members; see the separate register-coverage gap below.</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p><p>This could be step 1 (worse), because the funder&#39;s potential direct gain is not fully established; the leader’s declarations or possible direct links are incomplete; members with unread declarations could form a direct-link majority with direct or not-placed links.<details class="guideline-sources"><summary>Source references (28)</summary><ul>
 <li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
 <li><a href="#src-chair">PDF p. 114</a></li>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
@@ -22,9 +22,27 @@
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
 <li><a href="#src-payer">PDF p. 8</a></li>
 <li><a href="#src-evidence">PDF p. 45</a></li>
-<li><a href="#src-update">PDF p. 94</a></li>
-<li><a href="#src-vote">PDF p. 40</a></li>
-<li><a href="#src-outside">PDF p. 41</a></li></ul></details></p><p>This could be step 2 (worse), because members with unread declarations could have direct links and have taken part; a participating member has a possible direct link.<details class="guideline-sources"><summary>Source references (10)</summary><ul>
+<li><a href="#src-outside">PDF p. 41</a></li>
+<li><a href="#src-process-round24-scope-question">Recommendation A.2, printed p. 19 (PDF p. 45)</a></li>
+<li><a href="#src-process-round24-scope-reference">Web Annex A §2.1, printed p. 4 (PDF p. 7)</a></li>
+<li><a href="#src-process-round24-scope-reference-etc">Web Annex C §1.1, printed p. 1 (PDF p. 12)</a></li>
+<li><a href="#src-process-round24-voting-unanimous">Executive summary p. ix (PDF p. 11)</a></li>
+<li><a href="#src-process-round24-voting-consensus">Methods §2.4.1, p. 14 (PDF p. 40)</a></li>
+<li><a href="#src-process-round24-voting-outsiders">Methods §2.4.1, p. 14 (PDF p. 40)</a></li>
+<li><a href="#src-process-round24-voting-conflicts1">Annex 2, p. 93 (PDF p. 119), 19 listed declarations</a></li>
+<li><a href="#src-process-round24-voting-conflicts2">Annex 2, p. 94 (PDF p. 120), remaining seven listed declarations</a></li>
+<li><a href="#src-process-round24-outcomes-critical">Web Annex C §1.1, printed p. 1 (PDF p. 12)</a></li>
+<li><a href="#src-process-round24-outcomes-undesirable">Web Annex C, undesirable effects, printed p. 6 (PDF p. 17)</a></li>
+<li><a href="#src-process-round24-outcomes-false">Web Annex C, undesirable effects, printed p. 6 (PDF p. 17)</a></li>
+<li><a href="#src-process-round24-outcomes-balance">Web Annex C, balance, printed p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-outcomes-burden">Web Annex C, values, printed p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-last-meningitis-annex-a">Annex A PDF p. 7; methods pp. 6–10, Gram stain results pp. 34–35 and evidence table pp. 41–42 read</a></li>
+<li><a href="#src-process-round24-last-meningitis-annex-c">Annex C PDF pp. 12–23, entire initial investigations framework; p. 17</a></li>
+<li><a href="#src-process-round24-last-meningitis-annex-b-reference">Guideline PDF p. 38, methods</a></li>
+<li><a href="#src-process-round24-values-sources">Web Annex C, values, p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-values-judgement">Web Annex C, values, p. 6 (PDF p. 17)</a></li>
+<li><a href="#src-process-round24-values-uncertainty">Web Annex C, values, p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-values-member">Annex 1, p. 88 (PDF p. 114)</a></li></ul></details></p><p>This could be step 2 (worse), because members with unread declarations could have direct links and have taken part; a participating member has a possible direct link.<details class="guideline-sources"><summary>Source references (28)</summary><ul>
 <li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
 <li><a href="#src-chair">PDF p. 114</a></li>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
@@ -32,9 +50,27 @@
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
 <li><a href="#src-payer">PDF p. 8</a></li>
 <li><a href="#src-evidence">PDF p. 45</a></li>
-<li><a href="#src-update">PDF p. 94</a></li>
-<li><a href="#src-vote">PDF p. 40</a></li>
-<li><a href="#src-outside">PDF p. 41</a></li></ul></details></p><p>1 link is counted because the dates were not published. Without it the result would be Link found, not placed.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-outside">PDF p. 41</a></li>
+<li><a href="#src-process-round24-scope-question">Recommendation A.2, printed p. 19 (PDF p. 45)</a></li>
+<li><a href="#src-process-round24-scope-reference">Web Annex A §2.1, printed p. 4 (PDF p. 7)</a></li>
+<li><a href="#src-process-round24-scope-reference-etc">Web Annex C §1.1, printed p. 1 (PDF p. 12)</a></li>
+<li><a href="#src-process-round24-voting-unanimous">Executive summary p. ix (PDF p. 11)</a></li>
+<li><a href="#src-process-round24-voting-consensus">Methods §2.4.1, p. 14 (PDF p. 40)</a></li>
+<li><a href="#src-process-round24-voting-outsiders">Methods §2.4.1, p. 14 (PDF p. 40)</a></li>
+<li><a href="#src-process-round24-voting-conflicts1">Annex 2, p. 93 (PDF p. 119), 19 listed declarations</a></li>
+<li><a href="#src-process-round24-voting-conflicts2">Annex 2, p. 94 (PDF p. 120), remaining seven listed declarations</a></li>
+<li><a href="#src-process-round24-outcomes-critical">Web Annex C §1.1, printed p. 1 (PDF p. 12)</a></li>
+<li><a href="#src-process-round24-outcomes-undesirable">Web Annex C, undesirable effects, printed p. 6 (PDF p. 17)</a></li>
+<li><a href="#src-process-round24-outcomes-false">Web Annex C, undesirable effects, printed p. 6 (PDF p. 17)</a></li>
+<li><a href="#src-process-round24-outcomes-balance">Web Annex C, balance, printed p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-outcomes-burden">Web Annex C, values, printed p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-last-meningitis-annex-a">Annex A PDF p. 7; methods pp. 6–10, Gram stain results pp. 34–35 and evidence table pp. 41–42 read</a></li>
+<li><a href="#src-process-round24-last-meningitis-annex-c">Annex C PDF pp. 12–23, entire initial investigations framework; p. 17</a></li>
+<li><a href="#src-process-round24-last-meningitis-annex-b-reference">Guideline PDF p. 38, methods</a></li>
+<li><a href="#src-process-round24-values-sources">Web Annex C, values, p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-values-judgement">Web Annex C, values, p. 6 (PDF p. 17)</a></li>
+<li><a href="#src-process-round24-values-uncertainty">Web Annex C, values, p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-values-member">Annex 1, p. 88 (PDF p. 114)</a></li></ul></details></p><p>1 link is counted because the dates were not published. Without it the result would be Link found, not placed.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></p>
 
@@ -240,7 +276,7 @@
 
 ## What AskRigor checked
 
-<p>Checked 23 December 2026.</p><p>World Health Organization published a summary of interests that AskRigor read. AskRigor obtained no individual forms for 26 members.<details class="guideline-sources"><summary>Source references (34)</summary><ul>
+<p>Links and records checked 23 December 2026.</p><p>World Health Organization published a summary of interests that AskRigor read. AskRigor obtained no individual forms for 26 members.<details class="guideline-sources"><summary>Source references (34)</summary><ul>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
@@ -274,7 +310,7 @@
 <li><a href="#src-member-singhi">Annex 2, development group, row Pratibha Singhi</a></li>
 <li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-member-tan">Annex 2, development group, row Kevin Tan</a></li>
-<li><a href="#src-member-teferi">Annex 2, development group, row Mekonnen Teferi</a></li></ul></details></p><p>Documents read: 9 documents in part.<details class="guideline-sources"><summary>Source references (52)</summary><ul>
+<li><a href="#src-member-teferi">Annex 2, development group, row Mekonnen Teferi</a></li></ul></details></p><p>Documents read: 11 documents in part.<details class="guideline-sources"><summary>Source references (87)</summary><ul>
 <li><a href="#src-wording">PDF p. 45</a></li>
 <li><a href="#src-evidence">PDF p. 45</a></li>
 <li><a href="#src-chair">PDF p. 114</a></li>
@@ -282,12 +318,31 @@
 <li><a href="#src-lived-1">PDF p. 114</a></li>
 <li><a href="#src-lived-13">PDF p. 115</a></li>
 <li><a href="#src-payer">PDF p. 8</a></li>
+<li><a href="#src-process-round24-scope-question">Recommendation A.2, printed p. 19 (PDF p. 45)</a></li>
+<li><a href="#src-process-round24-last-meningitis-annex-b-reference">Guideline PDF p. 38, methods</a></li>
 <li><a href="#src-grade">PDF p. 45</a></li>
+<li><a href="#src-process-round24-values-member">Annex 1, p. 88 (PDF p. 114)</a></li>
+<li><a href="#src-process-declaration-summary">PDF p. 37</a></li>
+<li><a href="#src-process-round24-voting-unanimous">Executive summary p. ix (PDF p. 11)</a></li>
+<li><a href="#src-process-round24-voting-consensus">Methods §2.4.1, p. 14 (PDF p. 40)</a></li>
+<li><a href="#src-process-round24-voting-outsiders">Methods §2.4.1, p. 14 (PDF p. 40)</a></li>
+<li><a href="#src-process-round24-voting-conflicts1">Annex 2, p. 93 (PDF p. 119), 19 listed declarations</a></li>
+<li><a href="#src-process-round24-voting-conflicts2">Annex 2, p. 94 (PDF p. 120), remaining seven listed declarations</a></li>
+<li><a href="#src-process-outside-review">PDF p. 37</a></li>
+<li><a href="#src-process-outside-comments">PDF p. 41</a></li>
+<li><a href="#src-process-consensus">PDF p. 40</a></li>
+<li><a href="#src-update">PDF p. 94</a></li>
+<li><a href="#src-process-update-trigger">PDF p. 94</a></li>
+<li><a href="#src-harm">PDF p. 46</a></li>
 <li><a href="#src-values">PDF p. 39</a></li>
 <li><a href="#src-outside">PDF p. 41</a></li>
-<li><a href="#src-update">PDF p. 94</a></li>
-<li><a href="#src-harm">PDF p. 46</a></li>
 <li><a href="#src-roles">PDF p. 115</a></li>
+<li><a href="#src-process-population">PDF p. 45</a></li>
+<li><a href="#src-process-comparators">PDF p. 46</a></li>
+<li><a href="#src-process-protocol">PDF p. 38</a></li>
+<li><a href="#src-process-combination">PDF p. 46</a></li>
+<li><a href="#src-process-values-use">PDF p. 39</a></li>
+<li><a href="#src-process-eligible">PDF p. 40</a></li>
 <li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
 <li><a href="#src-member-alsaadi">Annex 2, development group, row Taoufik Alsaadi</a></li>
 <li><a href="#src-member-amos">Annex 2, development group, row Action Amos</a></li>
@@ -320,14 +375,30 @@
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-vaccine-advice">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
+<li><a href="#src-process-round24-scope-reference">Web Annex A §2.1, printed p. 4 (PDF p. 7)</a></li>
+<li><a href="#src-process-round24-search-databases">Web Annex A §2.3, printed p. 5 (PDF p. 8)</a></li>
+<li><a href="#src-process-round24-search-date">Web Annex A §2.3, printed p. 5 (PDF p. 8)</a></li>
+<li><a href="#src-process-round24-search-selection">Web Annex A §2.4, printed p. 5 (PDF p. 8)</a></li>
+<li><a href="#src-process-round24-search-eligibility">Web Annex A §2.1, printed p. 4 (PDF p. 7)</a></li>
+<li><a href="#src-process-round24-last-meningitis-annex-a">Annex A PDF p. 7; methods pp. 6–10, Gram stain results pp. 34–35 and evidence table pp. 41–42 read</a></li>
+<li><a href="#src-process-round24-scope-reference-etc">Web Annex C §1.1, printed p. 1 (PDF p. 12)</a></li>
+<li><a href="#src-process-round24-outcomes-critical">Web Annex C §1.1, printed p. 1 (PDF p. 12)</a></li>
+<li><a href="#src-process-round24-outcomes-undesirable">Web Annex C, undesirable effects, printed p. 6 (PDF p. 17)</a></li>
+<li><a href="#src-process-round24-outcomes-false">Web Annex C, undesirable effects, printed p. 6 (PDF p. 17)</a></li>
+<li><a href="#src-process-round24-outcomes-balance">Web Annex C, balance, printed p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-outcomes-burden">Web Annex C, values, printed p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-last-meningitis-annex-c">Annex C PDF pp. 12–23, entire initial investigations framework; p. 17</a></li>
+<li><a href="#src-process-round24-values-sources">Web Annex C, values, p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-values-judgement">Web Annex C, values, p. 6 (PDF p. 17)</a></li>
+<li><a href="#src-process-round24-values-uncertainty">Web Annex C, values, p. 7 (PDF p. 18)</a></li>
 <li><a href="#src-reader-maker">About WHO, who we are</a></li>
 <li><a href="#src-reader-strength">WHO meningitis guideline, Methodology</a></li>
 <li><a href="#src-period-invitation">Methods §2.2, declarations of interest</a></li>
 <li><a href="#src-period-meetings">Methods §2.4.1, meetings</a></li>
 <li><a href="#src-period-consultation">1 May 2023, public consultation of prospective panel members</a></li>
 <li><a href="#src-edition">Issuer catalogue, publication date</a></li>
-<li><a href="#src-earlier">p. 2, CSF investigations comparison</a></li></ul></details></p><details><summary>Documents read and why (9)</summary><ul>
-<li>PDF p. 45 — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
+<li><a href="#src-earlier">p. 2, CSF investigations comparison</a></li></ul></details></p><details><summary>Documents read and why (11)</summary><ul>
+<li>PDF p. 45 — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (32)</summary><ul>
 <li><a href="#src-wording">PDF p. 45</a></li>
 <li><a href="#src-evidence">PDF p. 45</a></li>
 <li><a href="#src-chair">PDF p. 114</a></li>
@@ -335,12 +406,31 @@
 <li><a href="#src-lived-1">PDF p. 114</a></li>
 <li><a href="#src-lived-13">PDF p. 115</a></li>
 <li><a href="#src-payer">PDF p. 8</a></li>
+<li><a href="#src-process-round24-scope-question">Recommendation A.2, printed p. 19 (PDF p. 45)</a></li>
+<li><a href="#src-process-round24-last-meningitis-annex-b-reference">Guideline PDF p. 38, methods</a></li>
 <li><a href="#src-grade">PDF p. 45</a></li>
+<li><a href="#src-process-round24-values-member">Annex 1, p. 88 (PDF p. 114)</a></li>
+<li><a href="#src-process-declaration-summary">PDF p. 37</a></li>
+<li><a href="#src-process-round24-voting-unanimous">Executive summary p. ix (PDF p. 11)</a></li>
+<li><a href="#src-process-round24-voting-consensus">Methods §2.4.1, p. 14 (PDF p. 40)</a></li>
+<li><a href="#src-process-round24-voting-outsiders">Methods §2.4.1, p. 14 (PDF p. 40)</a></li>
+<li><a href="#src-process-round24-voting-conflicts1">Annex 2, p. 93 (PDF p. 119), 19 listed declarations</a></li>
+<li><a href="#src-process-round24-voting-conflicts2">Annex 2, p. 94 (PDF p. 120), remaining seven listed declarations</a></li>
+<li><a href="#src-process-outside-review">PDF p. 37</a></li>
+<li><a href="#src-process-outside-comments">PDF p. 41</a></li>
+<li><a href="#src-process-consensus">PDF p. 40</a></li>
+<li><a href="#src-update">PDF p. 94</a></li>
+<li><a href="#src-process-update-trigger">PDF p. 94</a></li>
+<li><a href="#src-harm">PDF p. 46</a></li>
 <li><a href="#src-values">PDF p. 39</a></li>
 <li><a href="#src-outside">PDF p. 41</a></li>
-<li><a href="#src-update">PDF p. 94</a></li>
-<li><a href="#src-harm">PDF p. 46</a></li>
-<li><a href="#src-roles">PDF p. 115</a></li></ul></details></li>
+<li><a href="#src-roles">PDF p. 115</a></li>
+<li><a href="#src-process-population">PDF p. 45</a></li>
+<li><a href="#src-process-comparators">PDF p. 46</a></li>
+<li><a href="#src-process-protocol">PDF p. 38</a></li>
+<li><a href="#src-process-combination">PDF p. 46</a></li>
+<li><a href="#src-process-values-use">PDF p. 39</a></li>
+<li><a href="#src-process-eligible">PDF p. 40</a></li></ul></details></li>
 <li>Annex 2, development group, row Satinjar Aneja (co-chair) — read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Source references (31)</summary><ul>
 <li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
 <li><a href="#src-member-alsaadi">Annex 2, development group, row Taoufik Alsaadi</a></li>
@@ -375,6 +465,24 @@
 <li><a href="#src-vaccine-advice">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
 <li>PDF p. 2 — read in part; to check outside links.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-declaration-window">PDF p. 2</a></li></ul></details></li>
+<li>Web Annex A §2.1, printed p. 4 (PDF p. 7) — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li><a href="#src-process-round24-scope-reference">Web Annex A §2.1, printed p. 4 (PDF p. 7)</a></li>
+<li><a href="#src-process-round24-search-databases">Web Annex A §2.3, printed p. 5 (PDF p. 8)</a></li>
+<li><a href="#src-process-round24-search-date">Web Annex A §2.3, printed p. 5 (PDF p. 8)</a></li>
+<li><a href="#src-process-round24-search-selection">Web Annex A §2.4, printed p. 5 (PDF p. 8)</a></li>
+<li><a href="#src-process-round24-search-eligibility">Web Annex A §2.1, printed p. 4 (PDF p. 7)</a></li>
+<li><a href="#src-process-round24-last-meningitis-annex-a">Annex A PDF p. 7; methods pp. 6–10, Gram stain results pp. 34–35 and evidence table pp. 41–42 read</a></li></ul></details></li>
+<li>Web Annex C §1.1, printed p. 1 (PDF p. 12) — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (10)</summary><ul>
+<li><a href="#src-process-round24-scope-reference-etc">Web Annex C §1.1, printed p. 1 (PDF p. 12)</a></li>
+<li><a href="#src-process-round24-outcomes-critical">Web Annex C §1.1, printed p. 1 (PDF p. 12)</a></li>
+<li><a href="#src-process-round24-outcomes-undesirable">Web Annex C, undesirable effects, printed p. 6 (PDF p. 17)</a></li>
+<li><a href="#src-process-round24-outcomes-false">Web Annex C, undesirable effects, printed p. 6 (PDF p. 17)</a></li>
+<li><a href="#src-process-round24-outcomes-balance">Web Annex C, balance, printed p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-outcomes-burden">Web Annex C, values, printed p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-last-meningitis-annex-c">Annex C PDF pp. 12–23, entire initial investigations framework; p. 17</a></li>
+<li><a href="#src-process-round24-values-sources">Web Annex C, values, p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-values-judgement">Web Annex C, values, p. 6 (PDF p. 17)</a></li>
+<li><a href="#src-process-round24-values-uncertainty">Web Annex C, values, p. 7 (PDF p. 18)</a></li></ul></details></li>
 <li>About WHO, who we are — read in part; to explain maker and wording.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-reader-maker">About WHO, who we are</a></li></ul></details></li>
 <li>WHO meningitis guideline, Methodology — read in part; to explain maker and wording.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
@@ -400,7 +508,11 @@
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
 <li><a href="#src-payer">PDF p. 8</a></li></ul></details></li>
 <li>every payment date or how each payment relates to the test<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></li></ul><p><strong>AskRigor did not obtain or check:</strong></p><ul>
+<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
+<li>whether the decision compared testing with not testing rather than accuracy against a reference standard<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-round24-scope-question">Recommendation A.2, printed p. 19 (PDF p. 45)</a></li>
+<li><a href="#src-process-round24-scope-reference">Web Annex A §2.1, printed p. 4 (PDF p. 7)</a></li>
+<li><a href="#src-process-round24-scope-reference-etc">Web Annex C §1.1, printed p. 1 (PDF p. 12)</a></li></ul></details></li></ul><p><strong>AskRigor did not obtain or check:</strong></p><ul>
 <li>individual forms, ballots, all register and study records or funder powers<details class="guideline-sources"><summary>Source references (7)</summary><ul>
 <li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
 <li><a href="#src-chair">PDF p. 114</a></li>
@@ -409,15 +521,31 @@
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
 <li><a href="#src-payer">PDF p. 8</a></li>
 <li><a href="#src-evidence">PDF p. 45</a></li></ul></details></li>
-<li>the search end date<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-evidence">PDF p. 45</a></li>
-<li><a href="#src-update">PDF p. 94</a></li></ul></details></li>
-<li>the identities and decisions of voters or their withdrawals<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
-<li>what the funder had the right to decide<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li>the funding body’s role in panel selection, drafting and approval remains unconfirmed<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-payer">PDF p. 8</a></li></ul></details></li>
 <li>objections to this advice from outside reviewers or how they were handled<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-outside">PDF p. 41</a></li></ul></details></li></ul><p><strong>The US payment register does not cover:</strong></p><ul>
+<li><a href="#src-outside">PDF p. 41</a></li></ul></details></li>
+<li>whether all listed members decided or anyone stepped aside from this recommendation remains unconfirmed<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-process-round24-voting-unanimous">Executive summary p. ix (PDF p. 11)</a></li>
+<li><a href="#src-process-round24-voting-consensus">Methods §2.4.1, p. 14 (PDF p. 40)</a></li>
+<li><a href="#src-process-round24-voting-outsiders">Methods §2.4.1, p. 14 (PDF p. 40)</a></li>
+<li><a href="#src-process-round24-voting-conflicts1">Annex 2, p. 93 (PDF p. 119), 19 listed declarations</a></li>
+<li><a href="#src-process-round24-voting-conflicts2">Annex 2, p. 94 (PDF p. 120), remaining seven listed declarations</a></li></ul></details></li>
+<li>whether patient health consequences of correct and wrong tests were weighed remains unconfirmed<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<li><a href="#src-process-round24-outcomes-critical">Web Annex C §1.1, printed p. 1 (PDF p. 12)</a></li>
+<li><a href="#src-process-round24-outcomes-undesirable">Web Annex C, undesirable effects, printed p. 6 (PDF p. 17)</a></li>
+<li><a href="#src-process-round24-outcomes-false">Web Annex C, undesirable effects, printed p. 6 (PDF p. 17)</a></li>
+<li><a href="#src-process-round24-outcomes-balance">Web Annex C, balance, printed p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-outcomes-burden">Web Annex C, values, printed p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-last-meningitis-annex-a">Annex A PDF p. 7; methods pp. 6–10, Gram stain results pp. 34–35 and evidence table pp. 41–42 read</a></li>
+<li><a href="#src-process-round24-last-meningitis-annex-c">Annex C PDF pp. 12–23, entire initial investigations framework; p. 17</a></li>
+<li><a href="#src-process-round24-last-meningitis-annex-b-reference">Guideline PDF p. 38, methods</a></li></ul></details></li>
+<li>how patient priorities shaped the Gram stain decision remains unconfirmed<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-process-round24-values-sources">Web Annex C, values, p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-values-judgement">Web Annex C, values, p. 6 (PDF p. 17)</a></li>
+<li><a href="#src-process-round24-values-uncertainty">Web Annex C, values, p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-values-member">Annex 1, p. 88 (PDF p. 114)</a></li>
+<li><a href="#src-process-round24-last-meningitis-annex-b-reference">Guideline PDF p. 38, methods</a></li></ul></details></li></ul><p><strong>The US payment register does not cover:</strong></p><ul>
 <li>members outside US jurisdiction<details class="guideline-sources"><summary>Source references (7)</summary><ul>
 <li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
 <li><a href="#src-chair">PDF p. 114</a></li>
@@ -503,7 +631,7 @@
 
 ## The 12 checks
 
-<p>The 12 checks do not determine the step. Two assess member links, ten how the advice was made and reported.</p><ol class="guideline-checks"><li><strong>Can&#39;t tell from the records checked</strong> — The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. The records do not show whether advisory work in 2019 fell within the period members had to report. AskRigor’s checking: individual forms, ballots, all register and study records or funder powers.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
+<p>The 12 checks do not determine the step. Two assess member links, ten how the advice was made and reported.</p><p>Ten process checks judged 24 December 2026.</p><ol class="guideline-checks"><li><strong>Can&#39;t tell from the records checked</strong> — The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. The records do not show whether advisory work in 2019 fell within the period members had to report. AskRigor’s checking: individual forms, ballots, all register and study records or funder powers.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
@@ -517,19 +645,67 @@
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
-<li><a href="#src-payer">PDF p. 8</a></li></ul></details></p></details></li><li><strong>True</strong> — The guideline says who the advice is for and which choices the panel compared. <details><summary>Read the reason</summary><p>The recommendation says which sample to test, which test to use and who it is for.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-wording">PDF p. 45</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It explains how and when the panel looked for studies. <details><summary>Read the reason</summary><p>The supporting recommendation names the studies. AskRigor did not verify when the search ended. AskRigor’s checking: the search end date.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-evidence">PDF p. 45</a></li>
-<li><a href="#src-update">PDF p. 94</a></li></ul></details></p></details></li><li><strong>True</strong> — It weighs benefits, harms and what the choices demand of patients. <details><summary>Read the reason</summary><p>In one study the test identified 85% of cases (95% confidence interval 55–96%) and correctly ruled out disease in 99% of people without it. WHO cautions that the test can give wrong results.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-evidence">PDF p. 45</a></li></ul></details></p></details></li><li><strong>True</strong> — It says how sure the panel is of the evidence and how strongly it advises. <details><summary>Read the reason</summary><p>The panel says which option it favours, how strongly it advises it and that it has moderate confidence in the evidence.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-grade">PDF p. 45</a></li></ul></details></p></details></li><li><strong>True</strong> — It explains how patients’ priorities shaped the advice. <details><summary>Read the reason</summary><p>The panel drew on a review of people’s experiences and views, including those of people affected by meningitis.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-values">PDF p. 39</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It publishes the money links each panel member reported. <details><summary>Read the reason</summary><p>WHO published a summary. It does not show when every payment was made or how each relates to this test. World Health Organization’s published records: every payment date or how each payment relates to the test.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It says who could vote and who stepped aside from this decision. <details><summary>Read the reason</summary><p>Only members of the group that wrote the guideline could vote. AskRigor could not tell who took part in this decision, how they voted or what agreement they reached. AskRigor’s checking: the identities and decisions of voters or their withdrawals.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It names the funder and shows that the funder did not shape the advice. <details><summary>Read the reason</summary><p>Both conditions must be met for this check. The guideline names one funder. AskRigor could not tell what the funder had the right to decide. AskRigor’s checking: what the funder had the right to decide.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-payer">PDF p. 8</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It shows how people outside the panel reviewed the advice and how disagreements were handled. <details><summary>Read the reason</summary><p>WHO says it sent the advice to outsiders for comments. AskRigor could not verify whether anyone objected to the Gram stain advice or how the panel handled any objections. AskRigor’s checking: objections to this advice from outside reviewers or how they were handled.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-outside">PDF p. 41</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It gives a plan for keeping the advice up to date. <details><summary>Read the reason</summary><p>The guideline says what would prompt an update. AskRigor could not tell when the search for studies of the test ended. AskRigor’s checking: the search end date.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-payer">PDF p. 8</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — The guideline says who the advice is for and which choices the panel compared. <details><summary>Read the reason</summary><p>The question identifies people with suspected meningitis and asks whether the tests should be done. The annex compares diagnostic accuracy with a reference standard, which does not clearly establish that testing was compared with not testing. World Health Organization’s published records: whether the decision compared testing with not testing rather than accuracy against a reference standard.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-round24-scope-question">Recommendation A.2, printed p. 19 (PDF p. 45)</a></li>
+<li><a href="#src-process-round24-scope-reference">Web Annex A §2.1, printed p. 4 (PDF p. 7)</a></li>
+<li><a href="#src-process-round24-scope-reference-etc">Web Annex C §1.1, printed p. 1 (PDF p. 12)</a></li></ul></details></p></details></li><li><strong>True</strong> — It explains how and when the panel looked for studies. <details><summary>Read the reason</summary><p>The review names PubMed, Embase and the Cochrane Library, describes eligible studies and independent screening, and gives the search date of 26 January 2024.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-process-round24-search-databases">Web Annex A §2.3, printed p. 5 (PDF p. 8)</a></li>
+<li><a href="#src-process-round24-search-date">Web Annex A §2.3, printed p. 5 (PDF p. 8)</a></li>
+<li><a href="#src-process-round24-search-selection">Web Annex A §2.4, printed p. 5 (PDF p. 8)</a></li>
+<li><a href="#src-process-round24-search-eligibility">Web Annex A §2.1, printed p. 4 (PDF p. 7)</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It weighs benefits, harms and what the choices demand of patients. <details><summary>Read the reason</summary><p>The full initial-investigations framework weighs accuracy, false results and fears about lumbar puncture; no additional undesirable effects were investigated. The panel’s weighing of patient health consequences of correct and wrong results remains unclear; Annex B was not read. AskRigor’s checking: whether patient health consequences of correct and wrong tests were weighed remains unconfirmed.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<li><a href="#src-process-round24-outcomes-critical">Web Annex C §1.1, printed p. 1 (PDF p. 12)</a></li>
+<li><a href="#src-process-round24-outcomes-undesirable">Web Annex C, undesirable effects, printed p. 6 (PDF p. 17)</a></li>
+<li><a href="#src-process-round24-outcomes-false">Web Annex C, undesirable effects, printed p. 6 (PDF p. 17)</a></li>
+<li><a href="#src-process-round24-outcomes-balance">Web Annex C, balance, printed p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-outcomes-burden">Web Annex C, values, printed p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-last-meningitis-annex-a">Annex A PDF p. 7; methods pp. 6–10, Gram stain results pp. 34–35 and evidence table pp. 41–42 read</a></li>
+<li><a href="#src-process-round24-last-meningitis-annex-c">Annex C PDF pp. 12–23, entire initial investigations framework; p. 17</a></li>
+<li><a href="#src-process-round24-last-meningitis-annex-b-reference">Guideline PDF p. 38, methods</a></li></ul></details></p></details></li><li><strong>True</strong> — It says how sure the panel is of the evidence and how strongly it advises. <details><summary>Read the reason</summary><p>The recommendation explicitly labels the advice strong and the evidence of moderate certainty.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-grade">PDF p. 45</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It explains how patients’ priorities shaped the advice. <details><summary>Read the reason</summary><p>The framework uses interviews about fears, values and access, and judges little variation in outcome values; it does not show how those priorities shaped the Gram stain trade-off. AskRigor has not read the separate qualitative annex. AskRigor’s checking: how patient priorities shaped the Gram stain decision remains unconfirmed.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-process-round24-values-sources">Web Annex C, values, p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-values-judgement">Web Annex C, values, p. 6 (PDF p. 17)</a></li>
+<li><a href="#src-process-round24-values-uncertainty">Web Annex C, values, p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-values-member">Annex 1, p. 88 (PDF p. 114)</a></li>
+<li><a href="#src-process-round24-last-meningitis-annex-b-reference">Guideline PDF p. 38, methods</a></li></ul></details></p></details></li><li><strong>True</strong> — It publishes the money links each panel member reported. <details><summary>Read the reason</summary><p>Annex 2 publicly lists all 26 development group members and states what each declared or that none was declared; it also gives the management decision for every member.<details class="guideline-sources"><summary>Source references (27)</summary><ul>
+<li><a href="#src-process-declaration-summary">PDF p. 37</a></li>
+<li><a href="#src-member-alsaadi">Annex 2, development group, row Taoufik Alsaadi</a></li>
+<li><a href="#src-member-amos">Annex 2, development group, row Action Amos</a></li>
+<li><a href="#src-member-aneja">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
+<li><a href="#src-member-brouwer">Annex 2, development group, row Matthijs Brouwer</a></li>
+<li><a href="#src-member-triki">Annex 2, development group, row Chahnez Charfi Triki</a></li>
+<li><a href="#src-member-cohen">Annex 2, development group, row Adam Cohen</a></li>
+<li><a href="#src-member-coldiron">Annex 2, development group, row Matthew Coldiron</a></li>
+<li><a href="#src-member-elicer">Annex 2, development group, row Isabel Elicer</a></li>
+<li><a href="#src-member-groce">Annex 2, development group, row Nora Groce</a></li>
+<li><a href="#src-member-hassan">Annex 2, development group, row Mariam Hassan</a></li>
+<li><a href="#src-member-heyderman">Annex 2, development group, row Robert Heyderman</a></li>
+<li><a href="#src-member-mwesige">Annex 2, development group, row Angelina Kakooza Mwesige</a></li>
+<li><a href="#src-member-khalil">Annex 2, development group, row Hanan Khalil</a></li>
+<li><a href="#src-member-marso">Annex 2, development group, row Andy Marso</a></li>
+<li><a href="#src-member-milner">Annex 2, development group, row Kate MacKinnon Milner</a></li>
+<li><a href="#src-member-newton">Annex 2, development group, row Charles Newton</a></li>
+<li><a href="#src-member-okubadejo">Annex 2, development group, row Njideka Okubadejo</a></li>
+<li><a href="#src-member-zogo">Annex 2, development group, row Pierre Ongolo Zogo</a></li>
+<li><a href="#src-member-poda">Annex 2, development group, row Armel Poda</a></li>
+<li><a href="#src-member-prasad">Annex 2, development group, row Kameshwar Prasad</a></li>
+<li><a href="#src-member-reges">Annex 2, development group, row Paula Reges</a></li>
+<li><a href="#src-member-sejvar">Annex 2, development group, row James Sejvar</a></li>
+<li><a href="#src-member-singhi">Annex 2, development group, row Pratibha Singhi</a></li>
+<li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-member-tan">Annex 2, development group, row Kevin Tan</a></li>
+<li><a href="#src-member-teferi">Annex 2, development group, row Mekonnen Teferi</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It says who could vote and who stepped aside from this decision. <details><summary>Read the reason</summary><p>Only the guideline development group decided, unanimously, and all 26 members’ declarations were assessed as no conflict. The passages do not establish whether all listed members took part in this decision or nobody stepped aside. AskRigor’s checking: whether all listed members decided or anyone stepped aside from this recommendation remains unconfirmed.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-process-round24-voting-unanimous">Executive summary p. ix (PDF p. 11)</a></li>
+<li><a href="#src-process-round24-voting-consensus">Methods §2.4.1, p. 14 (PDF p. 40)</a></li>
+<li><a href="#src-process-round24-voting-outsiders">Methods §2.4.1, p. 14 (PDF p. 40)</a></li>
+<li><a href="#src-process-round24-voting-conflicts1">Annex 2, p. 93 (PDF p. 119), 19 listed declarations</a></li>
+<li><a href="#src-process-round24-voting-conflicts2">Annex 2, p. 94 (PDF p. 120), remaining seven listed declarations</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It names the funder and shows that the funder did not shape the advice. <details><summary>Read the reason</summary><p>The guideline names the French Ministry for Europe and Foreign Affairs as financial supporter; AskRigor could not establish whether it influenced panel selection, drafting or approval. AskRigor’s checking: the funding body’s role in panel selection, drafting and approval remains unconfirmed.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-payer">PDF p. 8</a></li></ul></details></p></details></li><li><strong>True</strong> — It shows how people outside the panel reviewed the advice and how disagreements were handled. <details><summary>Read the reason</summary><p>The named external review group reviewed the draft and made comments that were collated with other feedback; the actual GDG decision procedure was consensus where possible or a vote requiring more than two thirds support.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-process-outside-review">PDF p. 37</a></li>
+<li><a href="#src-process-outside-comments">PDF p. 41</a></li>
+<li><a href="#src-process-consensus">PDF p. 40</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></p></details></li><li><strong>True</strong> — It gives a plan for keeping the advice up to date. <details><summary>Read the reason</summary><p>The guideline says the WHO Steering Group monitors research and describes changes or an update when new research or concerns about a recommendation’s validity warrant one.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-update">PDF p. 94</a></li>
-<li><a href="#src-evidence">PDF p. 45</a></li></ul></details></p></details></li></ol>
+<li><a href="#src-process-update-trigger">PDF p. 94</a></li></ul></details></p></details></li></ol>
 
 <details><summary>More detail</summary>
 <section><h3>What the guideline says</h3><p>World Health Organization describes itself as the United Nations health agency.</p><p>The World Health Organization advises a Gram stain [a dye test for bacteria] on fluid from around the brain and spinal cord when acute meningitis [sudden inflammation of their protective lining] is suspected.</p><p>World Health Organization’s recommendation strength: Strong recommendation for — The group regards the option as appropriate for most people.</p><blockquote>In individuals with suspected acute meningitis, Gram stain should be performed on cerebrospinal fluid samples.</blockquote><details class="guideline-sources"><summary>Source references (1)</summary><ul>
@@ -578,17 +754,37 @@
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
 <li><a href="#src-payer">PDF p. 8</a></li>
 <li><a href="#src-evidence">PDF p. 45</a></li></ul></details></li>
-<li>Not checked by AskRigor or could not be opened: The supporting recommendation names the studies. AskRigor did not verify when the search ended.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-evidence">PDF p. 45</a></li>
-<li><a href="#src-update">PDF p. 94</a></li></ul></details></li>
 <li>Not published by the guideline maker: WHO published a summary. It does not show when every payment was made or how each relates to this test.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
-<li>Not checked by AskRigor or could not be opened: Only members of the group that wrote the guideline could vote. AskRigor could not tell who took part in this decision, how they voted or what agreement they reached.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
-<li>Not checked by AskRigor or could not be opened: Both conditions must be met for this check. The guideline names one funder. AskRigor could not tell what the funder had the right to decide.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li>Not checked by AskRigor or could not be opened: the funding body’s role in panel selection, drafting and approval remains unconfirmed<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-payer">PDF p. 8</a></li></ul></details></li>
 <li>Not checked by AskRigor or could not be opened: WHO says it sent the advice to outsiders for comments. AskRigor could not verify whether anyone objected to the Gram stain advice or how the panel handled any objections.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-outside">PDF p. 41</a></li></ul></details></li>
+<li>Not published by the guideline maker: whether the decision compared testing with not testing rather than accuracy against a reference standard<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-round24-scope-question">Recommendation A.2, printed p. 19 (PDF p. 45)</a></li>
+<li><a href="#src-process-round24-scope-reference">Web Annex A §2.1, printed p. 4 (PDF p. 7)</a></li>
+<li><a href="#src-process-round24-scope-reference-etc">Web Annex C §1.1, printed p. 1 (PDF p. 12)</a></li></ul></details></li>
+<li>Not checked by AskRigor or could not be opened: whether all listed members decided or anyone stepped aside from this recommendation remains unconfirmed<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-process-round24-voting-unanimous">Executive summary p. ix (PDF p. 11)</a></li>
+<li><a href="#src-process-round24-voting-consensus">Methods §2.4.1, p. 14 (PDF p. 40)</a></li>
+<li><a href="#src-process-round24-voting-outsiders">Methods §2.4.1, p. 14 (PDF p. 40)</a></li>
+<li><a href="#src-process-round24-voting-conflicts1">Annex 2, p. 93 (PDF p. 119), 19 listed declarations</a></li>
+<li><a href="#src-process-round24-voting-conflicts2">Annex 2, p. 94 (PDF p. 120), remaining seven listed declarations</a></li></ul></details></li>
+<li>Not checked by AskRigor or could not be opened: whether patient health consequences of correct and wrong tests were weighed remains unconfirmed<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<li><a href="#src-process-round24-outcomes-critical">Web Annex C §1.1, printed p. 1 (PDF p. 12)</a></li>
+<li><a href="#src-process-round24-outcomes-undesirable">Web Annex C, undesirable effects, printed p. 6 (PDF p. 17)</a></li>
+<li><a href="#src-process-round24-outcomes-false">Web Annex C, undesirable effects, printed p. 6 (PDF p. 17)</a></li>
+<li><a href="#src-process-round24-outcomes-balance">Web Annex C, balance, printed p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-outcomes-burden">Web Annex C, values, printed p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-last-meningitis-annex-a">Annex A PDF p. 7; methods pp. 6–10, Gram stain results pp. 34–35 and evidence table pp. 41–42 read</a></li>
+<li><a href="#src-process-round24-last-meningitis-annex-c">Annex C PDF pp. 12–23, entire initial investigations framework; p. 17</a></li>
+<li><a href="#src-process-round24-last-meningitis-annex-b-reference">Guideline PDF p. 38, methods</a></li></ul></details></li>
+<li>Not checked by AskRigor or could not be opened: how patient priorities shaped the Gram stain decision remains unconfirmed<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-process-round24-values-sources">Web Annex C, values, p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-values-judgement">Web Annex C, values, p. 6 (PDF p. 17)</a></li>
+<li><a href="#src-process-round24-values-uncertainty">Web Annex C, values, p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-values-member">Annex 1, p. 88 (PDF p. 114)</a></li>
+<li><a href="#src-process-round24-last-meningitis-annex-b-reference">Guideline PDF p. 38, methods</a></li></ul></details></li>
 <li>The records checked do not establish direct or indirect benefit for French Ministry for Europe and Foreign Affairs.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-payer">PDF p. 8</a></li></ul></details></li>
 <li>The records list personal payments and workplace funding or support for one panel member but do not establish whether they relate to this advice.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
@@ -601,8 +797,12 @@
 <li><a href="#src-evidence">PDF p. 45</a></li>
 <li><a href="#src-earlier">p. 2, CSF investigations comparison</a></li>
 <li><a href="#src-payer">PDF p. 8</a></li></ul></details></li>
-<li>Decision participation: Only members of the group that wrote the guideline could vote. AskRigor could not tell who took part in this decision, how they voted or what agreement they reached.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. Earlier positions are shown on their own line. Direct links include personal payments from companies selling related health products, health-company founding or ownership where related business and a personal stake are not ruled out (including vague declarations), and running or funding a study the panel used as direct evidence. Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out business related to the advice. AskRigor marks this assumption even if personal ownership is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-3">Step 3 · Indirect link involving a member or funder</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor; outside public payment register coverage</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote.</li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment. <strong class="step-3">This recommendation’s step</strong></li><li>Step 4: Members with direct or indirect links sat out both discussion and decision — the records are complete, none led the panel, and no funder link counts.</li><li>Step 5: No direct or indirect link found — complete records cover the panel and its funders.</li></ol><p><strong>One panel member has an indirect link. The record does not show whether the member joined the discussion or the decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Indirect links: 1 person; 1 counts for this step because they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><p><strong>Assumptions for this step</strong></p><ul>
+<li>Decision participation: Only the guideline development group decided, unanimously, and all 26 members’ declarations were assessed as no conflict. The passages do not establish whether all listed members took part in this decision or nobody stepped aside.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-process-round24-voting-unanimous">Executive summary p. ix (PDF p. 11)</a></li>
+<li><a href="#src-process-round24-voting-consensus">Methods §2.4.1, p. 14 (PDF p. 40)</a></li>
+<li><a href="#src-process-round24-voting-outsiders">Methods §2.4.1, p. 14 (PDF p. 40)</a></li>
+<li><a href="#src-process-round24-voting-conflicts1">Annex 2, p. 93 (PDF p. 119), 19 listed declarations</a></li>
+<li><a href="#src-process-round24-voting-conflicts2">Annex 2, p. 94 (PDF p. 120), remaining seven listed declarations</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. Earlier positions are shown on their own line. Direct links include personal payments from companies selling related health products, health-company founding or ownership where related business and a personal stake are not ruled out (including vague declarations), and running or funding a study the panel used as direct evidence. Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out business related to the advice. AskRigor marks this assumption even if personal ownership is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-3">Step 3 · Indirect link involving a member or funder</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor; outside public payment register coverage</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote.</li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment. <strong class="step-3">This recommendation’s step</strong></li><li>Step 4: Members with direct or indirect links sat out both discussion and decision — the records are complete, none led the panel, and no funder link counts.</li><li>Step 5: No direct or indirect link found — complete records cover the panel and its funders.</li></ol><p><strong>One panel member has an indirect link. The record does not show whether the member joined the discussion or the decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Indirect links: 1 person; 1 counts for this step because they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><p><strong>Assumptions for this step</strong></p><ul>
 <li>Tom Solomon — Innova, CSL Seqirus, Aviva and DAM Health: counted because the dates were not published.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
 <li>Without those links: Link found, not placed, these links would remain recorded but could not set a step on the available evidence: Tom Solomon — Siemens; Tom Solomon — Innova, CSL Seqirus, Aviva and DAM Health.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
@@ -610,7 +810,7 @@
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></li></ul><details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details><p><strong>The gaps leave open worse steps 1, 2.</strong></p><details class="guideline-sources"><summary>Source references (10)</summary><ul>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details><p><strong>The gaps leave open worse steps 1, 2.</strong></p><details class="guideline-sources"><summary>Source references (28)</summary><ul>
 <li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
 <li><a href="#src-chair">PDF p. 114</a></li>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
@@ -618,13 +818,31 @@
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
 <li><a href="#src-payer">PDF p. 8</a></li>
 <li><a href="#src-evidence">PDF p. 45</a></li>
-<li><a href="#src-update">PDF p. 94</a></li>
-<li><a href="#src-vote">PDF p. 40</a></li>
-<li><a href="#src-outside">PDF p. 41</a></li></ul></details></section><section><h3>Whose links explain this step?</h3><p>1 panel member.</p><ul>
+<li><a href="#src-outside">PDF p. 41</a></li>
+<li><a href="#src-process-round24-scope-question">Recommendation A.2, printed p. 19 (PDF p. 45)</a></li>
+<li><a href="#src-process-round24-scope-reference">Web Annex A §2.1, printed p. 4 (PDF p. 7)</a></li>
+<li><a href="#src-process-round24-scope-reference-etc">Web Annex C §1.1, printed p. 1 (PDF p. 12)</a></li>
+<li><a href="#src-process-round24-voting-unanimous">Executive summary p. ix (PDF p. 11)</a></li>
+<li><a href="#src-process-round24-voting-consensus">Methods §2.4.1, p. 14 (PDF p. 40)</a></li>
+<li><a href="#src-process-round24-voting-outsiders">Methods §2.4.1, p. 14 (PDF p. 40)</a></li>
+<li><a href="#src-process-round24-voting-conflicts1">Annex 2, p. 93 (PDF p. 119), 19 listed declarations</a></li>
+<li><a href="#src-process-round24-voting-conflicts2">Annex 2, p. 94 (PDF p. 120), remaining seven listed declarations</a></li>
+<li><a href="#src-process-round24-outcomes-critical">Web Annex C §1.1, printed p. 1 (PDF p. 12)</a></li>
+<li><a href="#src-process-round24-outcomes-undesirable">Web Annex C, undesirable effects, printed p. 6 (PDF p. 17)</a></li>
+<li><a href="#src-process-round24-outcomes-false">Web Annex C, undesirable effects, printed p. 6 (PDF p. 17)</a></li>
+<li><a href="#src-process-round24-outcomes-balance">Web Annex C, balance, printed p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-outcomes-burden">Web Annex C, values, printed p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-last-meningitis-annex-a">Annex A PDF p. 7; methods pp. 6–10, Gram stain results pp. 34–35 and evidence table pp. 41–42 read</a></li>
+<li><a href="#src-process-round24-last-meningitis-annex-c">Annex C PDF pp. 12–23, entire initial investigations framework; p. 17</a></li>
+<li><a href="#src-process-round24-last-meningitis-annex-b-reference">Guideline PDF p. 38, methods</a></li>
+<li><a href="#src-process-round24-values-sources">Web Annex C, values, p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-values-judgement">Web Annex C, values, p. 6 (PDF p. 17)</a></li>
+<li><a href="#src-process-round24-values-uncertainty">Web Annex C, values, p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-values-member">Annex 1, p. 88 (PDF p. 114)</a></li></ul></details></section><section><h3>Whose links explain this step?</h3><p>1 panel member.</p><ul>
 <li><strong>Tom Solomon</strong> — Development group member. The record lists a link to Innova, CSL Seqirus, Aviva and DAM Health: Funding to The Pandemic Institute, of which the member was unpaid director. The member declared this link. The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul><p>A recorded link is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p></section><section><h3>12 checks on how the advice was made</h3><p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 4 are true. For 8, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul><p>A recorded link is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p></section><section><h3>12 checks on how the advice was made</h3><p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 5 are true. For 7, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
 <li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</em> The records do not show whether advisory work in 2019 fell within the period members had to report. AskRigor’s checking: individual forms, ballots, all register and study records or funder powers.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
@@ -641,28 +859,76 @@
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
 <li><a href="#src-payer">PDF p. 8</a></li></ul></details></li>
-<li><strong>True</strong> — <em>The guideline says who the advice is for and which choices the panel compared.</em> The recommendation says which sample to test, which test to use and who it is for.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-wording">PDF p. 45</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It explains how and when the panel looked for studies.</em> The supporting recommendation names the studies. AskRigor did not verify when the search ended. AskRigor’s checking: the search end date.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-evidence">PDF p. 45</a></li>
-<li><a href="#src-update">PDF p. 94</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It weighs benefits, harms and what the choices demand of patients.</em> In one study the test identified 85% of cases (95% confidence interval 55–96%) and correctly ruled out disease in 99% of people without it. WHO cautions that the test can give wrong results.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-evidence">PDF p. 45</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It says how sure the panel is of the evidence and how strongly it advises.</em> The panel says which option it favours, how strongly it advises it and that it has moderate confidence in the evidence.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>The guideline says who the advice is for and which choices the panel compared.</em> The question identifies people with suspected meningitis and asks whether the tests should be done. The annex compares diagnostic accuracy with a reference standard, which does not clearly establish that testing was compared with not testing. World Health Organization’s published records: whether the decision compared testing with not testing rather than accuracy against a reference standard.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-round24-scope-question">Recommendation A.2, printed p. 19 (PDF p. 45)</a></li>
+<li><a href="#src-process-round24-scope-reference">Web Annex A §2.1, printed p. 4 (PDF p. 7)</a></li>
+<li><a href="#src-process-round24-scope-reference-etc">Web Annex C §1.1, printed p. 1 (PDF p. 12)</a></li></ul></details></li>
+<li><strong>True</strong> — <em>It explains how and when the panel looked for studies.</em> The review names PubMed, Embase and the Cochrane Library, describes eligible studies and independent screening, and gives the search date of 26 January 2024.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-process-round24-search-databases">Web Annex A §2.3, printed p. 5 (PDF p. 8)</a></li>
+<li><a href="#src-process-round24-search-date">Web Annex A §2.3, printed p. 5 (PDF p. 8)</a></li>
+<li><a href="#src-process-round24-search-selection">Web Annex A §2.4, printed p. 5 (PDF p. 8)</a></li>
+<li><a href="#src-process-round24-search-eligibility">Web Annex A §2.1, printed p. 4 (PDF p. 7)</a></li></ul></details></li>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It weighs benefits, harms and what the choices demand of patients.</em> The full initial-investigations framework weighs accuracy, false results and fears about lumbar puncture; no additional undesirable effects were investigated. The panel’s weighing of patient health consequences of correct and wrong results remains unclear; Annex B was not read. AskRigor’s checking: whether patient health consequences of correct and wrong tests were weighed remains unconfirmed.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<li><a href="#src-process-round24-outcomes-critical">Web Annex C §1.1, printed p. 1 (PDF p. 12)</a></li>
+<li><a href="#src-process-round24-outcomes-undesirable">Web Annex C, undesirable effects, printed p. 6 (PDF p. 17)</a></li>
+<li><a href="#src-process-round24-outcomes-false">Web Annex C, undesirable effects, printed p. 6 (PDF p. 17)</a></li>
+<li><a href="#src-process-round24-outcomes-balance">Web Annex C, balance, printed p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-outcomes-burden">Web Annex C, values, printed p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-last-meningitis-annex-a">Annex A PDF p. 7; methods pp. 6–10, Gram stain results pp. 34–35 and evidence table pp. 41–42 read</a></li>
+<li><a href="#src-process-round24-last-meningitis-annex-c">Annex C PDF pp. 12–23, entire initial investigations framework; p. 17</a></li>
+<li><a href="#src-process-round24-last-meningitis-annex-b-reference">Guideline PDF p. 38, methods</a></li></ul></details></li>
+<li><strong>True</strong> — <em>It says how sure the panel is of the evidence and how strongly it advises.</em> The recommendation explicitly labels the advice strong and the evidence of moderate certainty.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-grade">PDF p. 45</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It explains how patients’ priorities shaped the advice.</em> The panel drew on a review of people’s experiences and views, including those of people affected by meningitis.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-values">PDF p. 39</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It publishes the money links each panel member reported.</em> WHO published a summary. It does not show when every payment was made or how each relates to this test. World Health Organization’s published records: every payment date or how each payment relates to the test.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It says who could vote and who stepped aside from this decision.</em> Only members of the group that wrote the guideline could vote. AskRigor could not tell who took part in this decision, how they voted or what agreement they reached. AskRigor’s checking: the identities and decisions of voters or their withdrawals.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> Both conditions must be met for this check. The guideline names one funder. AskRigor could not tell what the funder had the right to decide. AskRigor’s checking: what the funder had the right to decide.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It explains how patients’ priorities shaped the advice.</em> The framework uses interviews about fears, values and access, and judges little variation in outcome values; it does not show how those priorities shaped the Gram stain trade-off. AskRigor has not read the separate qualitative annex. AskRigor’s checking: how patient priorities shaped the Gram stain decision remains unconfirmed.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-process-round24-values-sources">Web Annex C, values, p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-values-judgement">Web Annex C, values, p. 6 (PDF p. 17)</a></li>
+<li><a href="#src-process-round24-values-uncertainty">Web Annex C, values, p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-values-member">Annex 1, p. 88 (PDF p. 114)</a></li>
+<li><a href="#src-process-round24-last-meningitis-annex-b-reference">Guideline PDF p. 38, methods</a></li></ul></details></li>
+<li><strong>True</strong> — <em>It publishes the money links each panel member reported.</em> Annex 2 publicly lists all 26 development group members and states what each declared or that none was declared; it also gives the management decision for every member.<details class="guideline-sources"><summary>Source references (27)</summary><ul>
+<li><a href="#src-process-declaration-summary">PDF p. 37</a></li>
+<li><a href="#src-member-alsaadi">Annex 2, development group, row Taoufik Alsaadi</a></li>
+<li><a href="#src-member-amos">Annex 2, development group, row Action Amos</a></li>
+<li><a href="#src-member-aneja">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
+<li><a href="#src-member-brouwer">Annex 2, development group, row Matthijs Brouwer</a></li>
+<li><a href="#src-member-triki">Annex 2, development group, row Chahnez Charfi Triki</a></li>
+<li><a href="#src-member-cohen">Annex 2, development group, row Adam Cohen</a></li>
+<li><a href="#src-member-coldiron">Annex 2, development group, row Matthew Coldiron</a></li>
+<li><a href="#src-member-elicer">Annex 2, development group, row Isabel Elicer</a></li>
+<li><a href="#src-member-groce">Annex 2, development group, row Nora Groce</a></li>
+<li><a href="#src-member-hassan">Annex 2, development group, row Mariam Hassan</a></li>
+<li><a href="#src-member-heyderman">Annex 2, development group, row Robert Heyderman</a></li>
+<li><a href="#src-member-mwesige">Annex 2, development group, row Angelina Kakooza Mwesige</a></li>
+<li><a href="#src-member-khalil">Annex 2, development group, row Hanan Khalil</a></li>
+<li><a href="#src-member-marso">Annex 2, development group, row Andy Marso</a></li>
+<li><a href="#src-member-milner">Annex 2, development group, row Kate MacKinnon Milner</a></li>
+<li><a href="#src-member-newton">Annex 2, development group, row Charles Newton</a></li>
+<li><a href="#src-member-okubadejo">Annex 2, development group, row Njideka Okubadejo</a></li>
+<li><a href="#src-member-zogo">Annex 2, development group, row Pierre Ongolo Zogo</a></li>
+<li><a href="#src-member-poda">Annex 2, development group, row Armel Poda</a></li>
+<li><a href="#src-member-prasad">Annex 2, development group, row Kameshwar Prasad</a></li>
+<li><a href="#src-member-reges">Annex 2, development group, row Paula Reges</a></li>
+<li><a href="#src-member-sejvar">Annex 2, development group, row James Sejvar</a></li>
+<li><a href="#src-member-singhi">Annex 2, development group, row Pratibha Singhi</a></li>
+<li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-member-tan">Annex 2, development group, row Kevin Tan</a></li>
+<li><a href="#src-member-teferi">Annex 2, development group, row Mekonnen Teferi</a></li></ul></details></li>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It says who could vote and who stepped aside from this decision.</em> Only the guideline development group decided, unanimously, and all 26 members’ declarations were assessed as no conflict. The passages do not establish whether all listed members took part in this decision or nobody stepped aside. AskRigor’s checking: whether all listed members decided or anyone stepped aside from this recommendation remains unconfirmed.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-process-round24-voting-unanimous">Executive summary p. ix (PDF p. 11)</a></li>
+<li><a href="#src-process-round24-voting-consensus">Methods §2.4.1, p. 14 (PDF p. 40)</a></li>
+<li><a href="#src-process-round24-voting-outsiders">Methods §2.4.1, p. 14 (PDF p. 40)</a></li>
+<li><a href="#src-process-round24-voting-conflicts1">Annex 2, p. 93 (PDF p. 119), 19 listed declarations</a></li>
+<li><a href="#src-process-round24-voting-conflicts2">Annex 2, p. 94 (PDF p. 120), remaining seven listed declarations</a></li></ul></details></li>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> The guideline names the French Ministry for Europe and Foreign Affairs as financial supporter; AskRigor could not establish whether it influenced panel selection, drafting or approval. AskRigor’s checking: the funding body’s role in panel selection, drafting and approval remains unconfirmed.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-payer">PDF p. 8</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> WHO says it sent the advice to outsiders for comments. AskRigor could not verify whether anyone objected to the Gram stain advice or how the panel handled any objections. AskRigor’s checking: objections to this advice from outside reviewers or how they were handled.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-outside">PDF p. 41</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It gives a plan for keeping the advice up to date.</em> The guideline says what would prompt an update. AskRigor could not tell when the search for studies of the test ended. AskRigor’s checking: the search end date.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><strong>True</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> The named external review group reviewed the draft and made comments that were collated with other feedback; the actual GDG decision procedure was consensus where possible or a vote requiring more than two thirds support.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-process-outside-review">PDF p. 37</a></li>
+<li><a href="#src-process-outside-comments">PDF p. 41</a></li>
+<li><a href="#src-process-consensus">PDF p. 40</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li><strong>True</strong> — <em>It gives a plan for keeping the advice up to date.</em> The guideline says the WHO Steering Group monitors research and describes changes or an update when new research or concerns about a recommendation’s validity warrant one.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-update">PDF p. 94</a></li>
-<li><a href="#src-evidence">PDF p. 45</a></li></ul></details></li></ol></section>
+<li><a href="#src-process-update-trigger">PDF p. 94</a></li></ul></details></li></ol></section>
 <section><h3>The full record</h3><section><h4>About this recommendation</h4><p>World Health Organization · 2025, A.2: first recommendation · Published 10 April 2025 · International · English. Last search for studies: AskRigor could not tell when the search for studies of this diagnostic test ended.</p><p>This covers people with suspected acute meningitis acquired outside hospital. The panel advises strongly in favour of the test and has moderate confidence in the evidence.</p><p>Checked by AskRigor on 23 December 2026. Next check by 12 March 2027. </p><p><a href="https://www.who.int/publications/i/item/9789240108042">Original guideline</a></p></section><section><h4>Every panel member and their reported links</h4><p>AskRigor read the published summary of members’ interests. It did not find individual signed forms or signing dates. The 2019 work for Siemens may fall within the four years before the 2023 meetings. AskRigor did not establish the exact dates or signatures, or whether the products related to Gram stain. The record lists funding to the institute, not a payment to the individual.</p><details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
@@ -1030,6 +1296,41 @@
 <li id="src-member-teferi"><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/">Annex 2, development group, row Mekonnen Teferi</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Mekonnen Teferi None No conflict of interest identified</q></details></li>
 <li id="src-vaccine-advice"><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/">Annex 2, development group, row Tom Solomon</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Tom Solomon Member of the Encephalitis Society (a charity focused on encephalitis awareness, support and research) since 1998 and President of the Encephalitis Society since 2019. Director of The Pandemic Institute (since September 2021), which has received funding from Innova, CSL Seqirus, Aviva and DAM Health (unpaid). Advisor to the GSK Ebola Vaccine programme in 2015 and the Siemens Diagnostic Programme in 2018 and 2019 (paid). Part of the Data Safety Monitoring Committee of the GSK Study to Evaluate the Safety and Immunogenicity of a Candidate Ebola Vaccine in Children GSK3390107A (ChAd3 EBO-Z) vaccine (unpaid). Chaired the Siemens Healthineers Clinical Advisory Board in 2018 and again in 2019 (paid). Co-Chaired the World Health Organization Covid Neuro Coalition task force in 2020 (unpaid) and sat on the United Kingdom of Great Britain and Northern Ireland Government’s Advisory Committee on Dangerous Pathogens (ACDP) between 2019 and 2023 (unpaid), and the Medicines and Healthcare products Regulatory Agency (MHRA) Expert Working Group on COVID-19 vaccines between 2020 and 2023 (paid). Advised the United Kingdom COVID-19 Therapeutics Advisory Panel (UK-CTAP) between 2020 and 2021 (unpaid). Member, COVID-19 Vaccines Benefit Risk Expert Working Group, for the Commission on Human Medicines (CHM) committee of the MHRA between 2020 and 2023 (paid). Committee Member of the Wellcome Trust Pathogen Biology and Disease Transmission Discovery Advisory Group (paid). No conflict of interest identified</q></details></li>
 <li id="src-reader-maker"><a href="https://www.who.int/about">About WHO, who we are</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>WHO is the United Nations agency that connects nations, partners and people to promote health</q></details></li>
-<li id="src-reader-strength"><a href="https://iris.who.int/bitstream/handle/10665/381006/9789240108042-eng.pdf?sequence=1#page=41">WHO meningitis guideline, Methodology</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>A strong recommendation for an intervention indicates that most individuals should receive the intervention</q></details></li></ul></section></section>
+<li id="src-reader-strength"><a href="https://iris.who.int/bitstream/handle/10665/381006/9789240108042-eng.pdf?sequence=1#page=41">WHO meningitis guideline, Methodology</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>A strong recommendation for an intervention indicates that most individuals should receive the intervention</q></details></li>
+<li id="src-process-population"><a href="https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=45">PDF p. 45</a> · <a href="https://www.who.int/publications/i/item/9789240108042">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>In individuals with suspected acute meningitis, Gram stain should be performed on cerebrospinal fluid samples.</q></details></li>
+<li id="src-process-comparators"><a href="https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=46">PDF p. 46</a> · <a href="https://www.who.int/publications/i/item/9789240108042">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Most studies used CSF culture, CSF polymerase chain reaction (PCR) and/or clinical characteristics as reference standards.</q></details></li>
+<li id="src-process-protocol"><a href="https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=38">PDF p. 38</a> · <a href="https://www.who.int/publications/i/item/9789240108042">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>The systematic review methods used for each guideline question are detailed in the quantitative evidence reports in Web Annex A</q></details></li>
+<li id="src-process-combination"><a href="https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=46">PDF p. 46</a> · <a href="https://www.who.int/publications/i/item/9789240108042">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>A combined, integrated approach to the interpretation of CSF findings is required to mitigate and minimize the risks associated with the diagnostic performance of individual tests</q></details></li>
+<li id="src-process-values-use"><a href="https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=39">PDF p. 39</a> · <a href="https://www.who.int/publications/i/item/9789240108042">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>the qualitative evidence synthesis and the scoping economic review were used for the domains of values and preferences of intended users</q></details></li>
+<li id="src-process-declaration-summary"><a href="https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=37">PDF p. 37</a> · <a href="https://www.who.int/publications/i/item/9789240108042">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>A summary of declared interests of GDG and ERG members is available in Annex 2.</q></details></li>
+<li id="src-process-eligible"><a href="https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=40">PDF p. 40</a> · <a href="https://www.who.int/publications/i/item/9789240108042">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>The WHO Steering Group, systematic review teams, guideline methodologist and meeting observers did not participate in the voting process.</q></details></li>
+<li id="src-process-consensus"><a href="https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=40">PDF p. 40</a> · <a href="https://www.who.int/publications/i/item/9789240108042">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>The draft of each recommendation was made by consensus, defined as full agreement among all GDG participants, when possible.</q></details></li>
+<li id="src-process-outside-review"><a href="https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=37">PDF p. 37</a> · <a href="https://www.who.int/publications/i/item/9789240108042">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>The ERG reviewed the draft guidelines to identify errors or gaps in evidence and to provide feedback on clarity, context-specific issues and implementation implications.</q></details></li>
+<li id="src-process-outside-comments"><a href="https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=41">PDF p. 41</a> · <a href="https://www.who.int/publications/i/item/9789240108042">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>All comments from the GDG, WHO Steering Group and ERG were collated and incorporated as appropriate.</q></details></li>
+<li id="src-process-update-trigger"><a href="https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=94">PDF p. 94</a> · <a href="https://www.who.int/publications/i/item/9789240108042">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>any concerns regarding the validity of a recommendation will be promptly communicated to the implementers, along with plans for updating the recommendation if necessary.</q></details></li>
+<li id="src-process-round24-scope-question"><a href="https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=45">Recommendation A.2, printed p. 19 (PDF p. 45)</a> · <a href="https://www.who.int/publications/i/item/9789240108042">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>In individuals with suspected acute meningitis, should cerebrospinal fluid tests</q></details></li>
+<li id="src-process-round24-scope-reference"><a href="https://medbox.org/index.php/dl/680a351bba005b70bd787484#page=7">Web Annex A §2.1, printed p. 4 (PDF p. 7)</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>Reference standard/comparator: Consensus diagnosis</q></details></li>
+<li id="src-process-round24-scope-reference-etc"><a href="https://www.medbox.org/index.php/dl/680a35de0e9e7e4a3357c722#page=12">Web Annex C §1.1, printed p. 1 (PDF p. 12)</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>Reference standard: Consensus diagnosis excluding index test</q></details></li>
+<li id="src-process-round24-search-databases"><a href="https://medbox.org/index.php/dl/680a351bba005b70bd787484#page=8">Web Annex A §2.3, printed p. 5 (PDF p. 8)</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>PubMed, Embase and the Cochrane Library.</q></details></li>
+<li id="src-process-round24-search-date"><a href="https://medbox.org/index.php/dl/680a351bba005b70bd787484#page=8">Web Annex A §2.3, printed p. 5 (PDF p. 8)</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>The search was conducted in English on 26 January 2024.</q></details></li>
+<li id="src-process-round24-search-selection"><a href="https://medbox.org/index.php/dl/680a351bba005b70bd787484#page=8">Web Annex A §2.4, printed p. 5 (PDF p. 8)</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>The three authors independently screened all the titles and abstracts</q></details></li>
+<li id="src-process-round24-search-eligibility"><a href="https://medbox.org/index.php/dl/680a351bba005b70bd787484#page=7">Web Annex A §2.1, printed p. 4 (PDF p. 7)</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>Case reports or case series were excluded.</q></details></li>
+<li id="src-process-round24-outcomes-critical"><a href="https://www.medbox.org/index.php/dl/680a35de0e9e7e4a3357c722#page=12">Web Annex C §1.1, printed p. 1 (PDF p. 12)</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>Critical: Sensitivity, specificity, positive predictive value, negative predictive value, likelihood ratio of index test</q></details></li>
+<li id="src-process-round24-outcomes-undesirable"><a href="https://www.medbox.org/index.php/dl/680a35de0e9e7e4a3357c722#page=17">Web Annex C, undesirable effects, printed p. 6 (PDF p. 17)</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>Outcome-specific data are presented above. No additional undesirable effects were investigated.</q></details></li>
+<li id="src-process-round24-outcomes-false"><a href="https://www.medbox.org/index.php/dl/680a35de0e9e7e4a3357c722#page=17">Web Annex C, undesirable effects, printed p. 6 (PDF p. 17)</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>risk of false negatives and/or false positives</q></details></li>
+<li id="src-process-round24-outcomes-balance"><a href="https://www.medbox.org/index.php/dl/680a35de0e9e7e4a3357c722#page=18">Web Annex C, balance, printed p. 7 (PDF p. 18)</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>Judgement: Favours the intervention</q></details></li>
+<li id="src-process-round24-outcomes-burden"><a href="https://www.medbox.org/index.php/dl/680a35de0e9e7e4a3357c722#page=18">Web Annex C, values, printed p. 7 (PDF p. 18)</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>Fear of paralysis or death were cited by most patients/caregivers as reasons to refuse LP.</q></details></li>
+<li id="src-process-round24-values-sources"><a href="https://www.medbox.org/index.php/dl/680a35de0e9e7e4a3357c722#page=18">Web Annex C, values, p. 7 (PDF p. 18)</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>A qualitative evidence review focused on end users’ values and experiences</q></details></li>
+<li id="src-process-round24-values-judgement"><a href="https://www.medbox.org/index.php/dl/680a35de0e9e7e4a3357c722#page=17">Web Annex C, values, p. 6 (PDF p. 17)</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>Based on the available evidence and their knowledge and experience</q></details></li>
+<li id="src-process-round24-values-uncertainty"><a href="https://www.medbox.org/index.php/dl/680a35de0e9e7e4a3357c722#page=18">Web Annex C, values, p. 7 (PDF p. 18)</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>No direct evidence was identified regarding the uncertainty about or variability in how much people value the main outcomes.</q></details></li>
+<li id="src-process-round24-values-member"><a href="https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=114">Annex 1, p. 88 (PDF p. 114)</a> · <a href="https://www.who.int/publications/i/item/9789240108042">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>Person with lived experience</q></details></li>
+<li id="src-process-round24-voting-unanimous"><a href="https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=11">Executive summary p. ix (PDF p. 11)</a> · <a href="https://www.who.int/publications/i/item/9789240108042">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>The GDG reached unanimous agreement on all the recommendations and ratings.</q></details></li>
+<li id="src-process-round24-voting-consensus"><a href="https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=40">Methods §2.4.1, p. 14 (PDF p. 40)</a> · <a href="https://www.who.int/publications/i/item/9789240108042">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>full agreement among all GDG participants</q></details></li>
+<li id="src-process-round24-voting-outsiders"><a href="https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=40">Methods §2.4.1, p. 14 (PDF p. 40)</a> · <a href="https://www.who.int/publications/i/item/9789240108042">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>meeting observers did not participate in the voting process.</q></details></li>
+<li id="src-process-round24-voting-conflicts1"><a href="https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=119">Annex 2, p. 93 (PDF p. 119), 19 listed declarations</a> · <a href="https://www.who.int/publications/i/item/9789240108042">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>No conflict of interest identified</q></details></li>
+<li id="src-process-round24-voting-conflicts2"><a href="https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=120">Annex 2, p. 94 (PDF p. 120), remaining seven listed declarations</a> · <a href="https://www.who.int/publications/i/item/9789240108042">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>No conflict of interest identified</q></details></li>
+<li id="src-process-round24-last-meningitis-annex-a"><a href="https://medbox.org/index.php/dl/680a351bba005b70bd787484#page=7">Annex A PDF p. 7; methods pp. 6–10, Gram stain results pp. 34–35 and evidence table pp. 41–42 read</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>Critical outcomes (as prioritized by the Guideline Development Group)</q></details></li>
+<li id="src-process-round24-last-meningitis-annex-c"><a href="https://www.medbox.org/index.php/dl/680a35de0e9e7e4a3357c722#page=17">Annex C PDF pp. 12–23, entire initial investigations framework; p. 17</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>No additional undesirable effects were investigated.</q></details></li>
+<li id="src-process-round24-last-meningitis-annex-b-reference"><a href="https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=38">Guideline PDF p. 38, methods</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>qualitative and economic evidence reports in Web Annex B</q></details></li></ul></section></section>
 
 </details>

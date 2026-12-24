@@ -1762,7 +1762,7 @@
         "first",
         "second"
       ],
-      "short": "individual dated forms, study roles or payment records; the only public payment register AskRigor could search for this panel covers US physicians, and none was identified"
+      "short": "dated forms, study roles or payment records (only public register covers US physicians, and none was identified)"
     },
     {
       "group": "askrigor",
@@ -1775,7 +1775,7 @@
       "checks": [
         "interests"
       ],
-      "short": "members’ dated forms, reporting years or the project leader’s identity"
+      "short": "dated forms, reporting years or project leader"
     },
     {
       "group": "maker",
@@ -1805,7 +1805,7 @@
     {
       "group": "askrigor",
       "text": "the identities of the three excluded members and the nonvoter remain unconfirmed",
-      "short": "the identities of the three excluded members and the nonvoter remain unconfirmed",
+      "short": "three excluded members’ and nonvoter’s identities",
       "checks": [
         "voting"
       ],
@@ -1818,7 +1818,7 @@
     {
       "group": "askrigor",
       "text": "the review interval or trigger for this particular recommendation remains unconfirmed",
-      "short": "the review interval or trigger for this particular recommendation remains unconfirmed",
+      "short": "this advice’s review interval or trigger",
       "checks": [
         "currency"
       ],
@@ -1841,7 +1841,7 @@
       "checks": [
         "review"
       ],
-      "short": "outside review of this position statement remains unconfirmed; journal page not obtained"
+      "short": "outside review (journal page not obtained)"
     },
     {
       "group": "askrigor",
@@ -1853,7 +1853,7 @@
       "checks": [
         "funding"
       ],
-      "short": "funding of the statement and any funder role remain unconfirmed"
+      "short": "statement funding and funder role"
     }
   ],
   "votingCount": 19,

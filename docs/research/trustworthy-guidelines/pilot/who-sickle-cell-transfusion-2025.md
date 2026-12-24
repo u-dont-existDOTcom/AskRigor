@@ -14,7 +14,7 @@
 
 ## The result
 
-<div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. A member with a direct link could have taken part in discussion or decision.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in World Health Organization’s published records and AskRigor’s checking. The US payment register does not cover some of the members; see the separate register-coverage gap below.</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p><p>This could be step 1 (worse), because the leader’s declarations or possible direct links are incomplete; members with unread declarations could form a direct-link majority with direct or not-placed links.<details class="guideline-sources"><summary>Source references (11)</summary><ul>
+<div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. A member with a direct link could have taken part in discussion or decision.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in World Health Organization’s published records and AskRigor’s checking. The US payment register does not cover some of the members; see the separate register-coverage gap below.</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p><p>This could be step 1 (worse), because the leader’s declarations or possible direct links are incomplete; members with unread declarations could form a direct-link majority with direct or not-placed links.<details class="guideline-sources"><summary>Source references (21)</summary><ul>
 <li><a href="#src-chair">PDF p. 59</a></li>
 <li><a href="#src-member-bey">PDF p. 66</a></li>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
@@ -25,7 +25,17 @@
 <li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
 <li><a href="#src-hrp-department">WHO SRH department overview</a></li>
 <li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
-<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></p>
+<li><a href="#src-process-round24-b-voting-consensus">Methods §2.6, p. 10 (PDF p. 28)</a></li>
+<li><a href="#src-process-round24-b-voting-invited">Methods §2.1.2, p. 4 (PDF p. 22)</a></li>
+<li><a href="#src-process-round24-b-voting-gender">Methods §2.1.2, p. 4 (PDF p. 22)</a></li>
+<li><a href="#src-process-round24-b-voting-list">Methods §2.1.2, p. 5 (PDF p. 23); Annex 1, PDF pp. 59–60 (13 listed members)</a></li>
+<li><a href="#src-process-round24-b-voting-recused">Annex 3, p. 49 (PDF p. 67), partial exclusion</a></li>
+<li><a href="#src-process-round24-values-synthesis">Web Annex 1, et1.pdf printed p. 12 (PDF p. 13), Evidence on values</a></li>
+<li><a href="#src-process-round24-values-member">Methods §2.1.2, printed p. 4 (PDF p. 22)</a></li>
+<li><a href="#src-process-round24-values-main">Methods §2.4, printed p. 9 (PDF p. 27)</a></li>
+<li><a href="#src-process-round24-values-rationale">Recommendation 1e, rationale, printed p. 16 (PDF p. 34)</a></li>
+<li><a href="#src-process-round24-last-scd-etd-summary">Web annex 1, medication management framework, PDF p. 26, summary of judgments</a></li>
+<li><a href="#src-process-round24-last-scd-etd-uncertainty">Web annex 1, PDF p. 26, Balance of effects row</a></li></ul></details></p>
 
 ## The scale
 
@@ -136,7 +146,7 @@
 
 ## What AskRigor checked
 
-<p>Checked 23 December 2026.</p><p>World Health Organization published a summary of interests that AskRigor read. AskRigor obtained no individual forms for 13 members.<details class="guideline-sources"><summary>Source references (15)</summary><ul>
+<p>Links and records checked 23 December 2026.</p><p>World Health Organization published a summary of interests that AskRigor read. AskRigor obtained no individual forms for 13 members.<details class="guideline-sources"><summary>Source references (15)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-member-joseph">PDF p. 66</a></li>
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
@@ -151,7 +161,7 @@
 <li><a href="#src-member-ehiri">PDF p. 66</a></li>
 <li><a href="#src-member-odame">PDF p. 66</a></li>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
-<li><a href="#src-member-pollock">PDF p. 67</a></li></ul></details></p><p>Documents read: 9 documents in part and 1 document as a study summary.<details class="guideline-sources"><summary>Source references (39)</summary><ul>
+<li><a href="#src-member-pollock">PDF p. 67</a></li></ul></details></p><p>Documents read: 10 documents in part and 1 document as a study summary.<details class="guideline-sources"><summary>Source references (62)</summary><ul>
 <li><a href="#src-wording">PDF p. 33</a></li>
 <li><a href="#src-chair">PDF p. 59</a></li>
 <li><a href="#src-member-bey">PDF p. 66</a></li>
@@ -171,27 +181,50 @@
 <li><a href="#src-payer">PDF p. 7</a></li>
 <li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
 <li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
+<li><a href="#src-process-population">PDF p. 33</a></li>
+<li><a href="#src-process-comparator">PDF p. 34</a></li>
 <li><a href="#src-benefits">PDF p. 34</a></li>
-<li><a href="#src-strength">PDF p. 27</a></li>
-<li><a href="#src-values">PDF p. 24</a></li>
-<li><a href="#src-review">PDF p. 28</a></li>
-<li><a href="#src-update">PDF p. 58</a></li>
+<li><a href="#src-process-risk-balance">PDF p. 35</a></li>
 <li><a href="#src-burden">PDF p. 35</a></li>
+<li><a href="#src-strength">PDF p. 27</a></li>
+<li><a href="#src-process-certainty">PDF p. 34</a></li>
+<li><a href="#src-process-round24-values-member">Methods §2.1.2, printed p. 4 (PDF p. 22)</a></li>
+<li><a href="#src-process-round24-values-main">Methods §2.4, printed p. 9 (PDF p. 27)</a></li>
+<li><a href="#src-process-round24-values-rationale">Recommendation 1e, rationale, printed p. 16 (PDF p. 34)</a></li>
+<li><a href="#src-process-declarations">PDF p. 28</a></li>
+<li><a href="#src-process-round24-b-voting-consensus">Methods §2.6, p. 10 (PDF p. 28)</a></li>
+<li><a href="#src-process-round24-b-voting-invited">Methods §2.1.2, p. 4 (PDF p. 22)</a></li>
+<li><a href="#src-process-round24-b-voting-gender">Methods §2.1.2, p. 4 (PDF p. 22)</a></li>
+<li><a href="#src-process-round24-b-voting-list">Methods §2.1.2, p. 5 (PDF p. 23); Annex 1, PDF pp. 59–60 (13 listed members)</a></li>
+<li><a href="#src-process-round24-b-voting-recused">Annex 3, p. 49 (PDF p. 67), partial exclusion</a></li>
+<li><a href="#src-process-who-funder">PDF p. 7</a></li>
+<li><a href="#src-review">PDF p. 28</a></li>
+<li><a href="#src-process-outside-review">PDF p. 28</a></li>
 <li><a href="#src-voting">PDF p. 28</a></li>
 <li><a href="#src-dissent">PDF p. 28</a></li>
+<li><a href="#src-process-update-owner">PDF p. 58</a></li>
+<li><a href="#src-process-update-trigger">PDF p. 58</a></li>
+<li><a href="#src-values">PDF p. 24</a></li>
+<li><a href="#src-update">PDF p. 58</a></li>
 <li><a href="#src-older">PDF p. 34</a></li>
+<li><a href="#src-process-values-judgment">PDF p. 27</a></li>
 <li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
 <li><a href="#src-trialfund">PDF p. 9</a></li>
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
 <li><a href="#src-hrp-department">WHO SRH department overview</a></li>
+<li><a href="#src-process-databases">PDF p. 4</a></li>
+<li><a href="#src-process-selection">PDF p. 4</a></li>
 <li><a href="#src-review-search">PDF p. 1</a></li>
 <li><a href="#src-review-fund">PDF p. 1</a></li>
 <li><a href="#src-rev-bias">PDF p. 14</a></li>
+<li><a href="#src-process-round24-values-synthesis">Web Annex 1, et1.pdf printed p. 12 (PDF p. 13), Evidence on values</a></li>
+<li><a href="#src-process-round24-last-scd-etd-summary">Web annex 1, medication management framework, PDF p. 26, summary of judgments</a></li>
+<li><a href="#src-process-round24-last-scd-etd-uncertainty">Web annex 1, PDF p. 26, Balance of effects row</a></li>
 <li><a href="#src-reader-maker">About WHO, who we are</a></li>
 <li><a href="#src-edition">Issuer catalogue, publication date</a></li>
 <li><a href="#src-koshy">PubMed 3054555, abstract</a></li>
-<li><a href="#src-koshy-grant">Grant entry for PMID 3054555</a></li></ul></details></p><details><summary>Documents read and why (10)</summary><ul>
-<li>PDF p. 33 — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (28)</summary><ul>
+<li><a href="#src-koshy-grant">Grant entry for PMID 3054555</a></li></ul></details></p><details><summary>Documents read and why (11)</summary><ul>
+<li>PDF p. 33 — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (46)</summary><ul>
 <li><a href="#src-wording">PDF p. 33</a></li>
 <li><a href="#src-chair">PDF p. 59</a></li>
 <li><a href="#src-member-bey">PDF p. 66</a></li>
@@ -211,15 +244,33 @@
 <li><a href="#src-payer">PDF p. 7</a></li>
 <li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
 <li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
+<li><a href="#src-process-population">PDF p. 33</a></li>
+<li><a href="#src-process-comparator">PDF p. 34</a></li>
 <li><a href="#src-benefits">PDF p. 34</a></li>
-<li><a href="#src-strength">PDF p. 27</a></li>
-<li><a href="#src-values">PDF p. 24</a></li>
-<li><a href="#src-review">PDF p. 28</a></li>
-<li><a href="#src-update">PDF p. 58</a></li>
+<li><a href="#src-process-risk-balance">PDF p. 35</a></li>
 <li><a href="#src-burden">PDF p. 35</a></li>
+<li><a href="#src-strength">PDF p. 27</a></li>
+<li><a href="#src-process-certainty">PDF p. 34</a></li>
+<li><a href="#src-process-round24-values-member">Methods §2.1.2, printed p. 4 (PDF p. 22)</a></li>
+<li><a href="#src-process-round24-values-main">Methods §2.4, printed p. 9 (PDF p. 27)</a></li>
+<li><a href="#src-process-round24-values-rationale">Recommendation 1e, rationale, printed p. 16 (PDF p. 34)</a></li>
+<li><a href="#src-process-declarations">PDF p. 28</a></li>
+<li><a href="#src-process-round24-b-voting-consensus">Methods §2.6, p. 10 (PDF p. 28)</a></li>
+<li><a href="#src-process-round24-b-voting-invited">Methods §2.1.2, p. 4 (PDF p. 22)</a></li>
+<li><a href="#src-process-round24-b-voting-gender">Methods §2.1.2, p. 4 (PDF p. 22)</a></li>
+<li><a href="#src-process-round24-b-voting-list">Methods §2.1.2, p. 5 (PDF p. 23); Annex 1, PDF pp. 59–60 (13 listed members)</a></li>
+<li><a href="#src-process-round24-b-voting-recused">Annex 3, p. 49 (PDF p. 67), partial exclusion</a></li>
+<li><a href="#src-process-who-funder">PDF p. 7</a></li>
+<li><a href="#src-review">PDF p. 28</a></li>
+<li><a href="#src-process-outside-review">PDF p. 28</a></li>
 <li><a href="#src-voting">PDF p. 28</a></li>
 <li><a href="#src-dissent">PDF p. 28</a></li>
-<li><a href="#src-older">PDF p. 34</a></li></ul></details></li>
+<li><a href="#src-process-update-owner">PDF p. 58</a></li>
+<li><a href="#src-process-update-trigger">PDF p. 58</a></li>
+<li><a href="#src-values">PDF p. 24</a></li>
+<li><a href="#src-update">PDF p. 58</a></li>
+<li><a href="#src-older">PDF p. 34</a></li>
+<li><a href="#src-process-values-judgment">PDF p. 27</a></li></ul></details></li>
 <li>ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li></ul></details></li>
 <li>PDF p. 9 — read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
@@ -228,10 +279,16 @@
 <li><a href="#src-declaration-window">PDF p. 2</a></li></ul></details></li>
 <li>WHO SRH department overview — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-hrp-department">WHO SRH department overview</a></li></ul></details></li>
-<li>PDF p. 1 — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li>PDF p. 4 — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-process-databases">PDF p. 4</a></li>
+<li><a href="#src-process-selection">PDF p. 4</a></li>
 <li><a href="#src-review-search">PDF p. 1</a></li>
 <li><a href="#src-review-fund">PDF p. 1</a></li>
 <li><a href="#src-rev-bias">PDF p. 14</a></li></ul></details></li>
+<li>Web Annex 1, et1.pdf printed p. 12 (PDF p. 13), Evidence on values — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-round24-values-synthesis">Web Annex 1, et1.pdf printed p. 12 (PDF p. 13), Evidence on values</a></li>
+<li><a href="#src-process-round24-last-scd-etd-summary">Web annex 1, medication management framework, PDF p. 26, summary of judgments</a></li>
+<li><a href="#src-process-round24-last-scd-etd-uncertainty">Web annex 1, PDF p. 26, Balance of effects row</a></li></ul></details></li>
 <li>About WHO, who we are — read in part; to explain maker and wording.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-reader-maker">About WHO, who we are</a></li></ul></details></li>
 <li>Issuer catalogue, publication date — read in part; to check other cited facts.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
@@ -256,7 +313,13 @@
 <li><a href="#src-hrp-department">WHO SRH department overview</a></li></ul></details></li>
 <li>payer identities and dates on two fee links<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
-<li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li></ul><p><strong>AskRigor did not obtain or check:</strong></p><ul>
+<li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
+<li>the 15 invited and 13 listed members do not establish who could decide<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-process-round24-b-voting-consensus">Methods §2.6, p. 10 (PDF p. 28)</a></li>
+<li><a href="#src-process-round24-b-voting-invited">Methods §2.1.2, p. 4 (PDF p. 22)</a></li>
+<li><a href="#src-process-round24-b-voting-gender">Methods §2.1.2, p. 4 (PDF p. 22)</a></li>
+<li><a href="#src-process-round24-b-voting-list">Methods §2.1.2, p. 5 (PDF p. 23); Annex 1, PDF pp. 59–60 (13 listed members)</a></li>
+<li><a href="#src-process-round24-b-voting-recused">Annex 3, p. 49 (PDF p. 67), partial exclusion</a></li></ul></details></li></ul><p><strong>AskRigor did not obtain or check:</strong></p><ul>
 <li>individual forms, evidence-to-decision explanation, all register and study checks<details class="guideline-sources"><summary>Source references (10)</summary><ul>
 <li><a href="#src-chair">PDF p. 59</a></li>
 <li><a href="#src-member-bey">PDF p. 66</a></li>
@@ -268,8 +331,13 @@
 <li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
 <li><a href="#src-hrp-department">WHO SRH department overview</a></li>
 <li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li></ul></details></li>
-<li>whether withdrawal included discussion or who attended the decision<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></li></ul><p><strong>The US payment register does not cover:</strong></p><ul>
+<li>how women’s priorities shaped the transfusion judgment remains unconfirmed<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li><a href="#src-process-round24-values-synthesis">Web Annex 1, et1.pdf printed p. 12 (PDF p. 13), Evidence on values</a></li>
+<li><a href="#src-process-round24-values-member">Methods §2.1.2, printed p. 4 (PDF p. 22)</a></li>
+<li><a href="#src-process-round24-values-main">Methods §2.4, printed p. 9 (PDF p. 27)</a></li>
+<li><a href="#src-process-round24-values-rationale">Recommendation 1e, rationale, printed p. 16 (PDF p. 34)</a></li>
+<li><a href="#src-process-round24-last-scd-etd-summary">Web annex 1, medication management framework, PDF p. 26, summary of judgments</a></li>
+<li><a href="#src-process-round24-last-scd-etd-uncertainty">Web annex 1, PDF p. 26, Balance of effects row</a></li></ul></details></li></ul><p><strong>The US payment register does not cover:</strong></p><ul>
 <li>members outside US jurisdiction<details class="guideline-sources"><summary>Source references (10)</summary><ul>
 <li><a href="#src-chair">PDF p. 59</a></li>
 <li><a href="#src-member-bey">PDF p. 66</a></li>
@@ -373,7 +441,7 @@
 
 ## The 12 checks
 
-<p>The 12 checks do not determine the step. Two assess member links, ten how the advice was made and reported.</p><ol class="guideline-checks"><li><strong>Can&#39;t tell from the records checked</strong> — The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. Some fees have no published payer or date. AskRigor’s checking: individual forms, evidence-to-decision explanation, all register and study checks.<details class="guideline-sources"><summary>Source references (10)</summary><ul>
+<p>The 12 checks do not determine the step. Two assess member links, ten how the advice was made and reported.</p><p>Ten process checks judged 24 December 2026.</p><ol class="guideline-checks"><li><strong>Can&#39;t tell from the records checked</strong> — The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. Some fees have no published payer or date. AskRigor’s checking: individual forms, evidence-to-decision explanation, all register and study checks.<details class="guideline-sources"><summary>Source references (10)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-member-joseph">PDF p. 66</a></li>
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
@@ -387,21 +455,55 @@
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
 <li><a href="#src-trial">PDF p. 35</a></li>
 <li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
-<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></p></details></li><li><strong>True</strong> — The guideline says who the advice is for and which choices the panel compared. <details><summary>Read the reason</summary><p>The guideline says which subgroup the advice covers and names an alternative: giving a transfusion when there is a medical reason for one.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-wording">PDF p. 33</a></li></ul></details></p></details></li><li><strong>True</strong> — It explains how and when the panel looked for studies. <details><summary>Read the reason</summary><p>The review followed a plan and says which databases were searched, how studies were chosen and when the search ended. WHO identifies later research separately.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-review-search">PDF p. 1</a></li></ul></details></p></details></li><li><strong>True</strong> — It weighs benefits, harms and what the choices demand of patients. <details><summary>Read the reason</summary><p>WHO reports a lower risk of crises for mothers, uncertainty about outcomes around the time of birth, and the burdens of having transfusions.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-benefits">PDF p. 34</a></li></ul></details></p></details></li><li><strong>True</strong> — It says how sure the panel is of the evidence and how strongly it advises. <details><summary>Read the reason</summary><p>The panel chose to leave the strength of the advice ungraded. It gives separate confidence ratings for different outcomes.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-strength">PDF p. 27</a></li></ul></details></p></details></li><li><strong>True</strong> — It explains how patients’ priorities shaped the advice. <details><summary>Read the reason</summary><p>WHO used a qualitative review of how women and care providers described their experiences. The advice lists previous benefit to the woman as one criterion.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-values">PDF p. 24</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It publishes the money links each panel member reported. <details><summary>Read the reason</summary><p>Two recorded fee links have unnamed payers and no stated dates. That leaves AskRigor unable to classify all member links. World Health Organization’s published records: payer identities and dates on two fee links.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></p></details></li><li><strong>True</strong> — The guideline says who the advice is for and which choices the panel compared. <details><summary>Read the reason</summary><p>Recommendation 1e identifies pregnant women with sickle cell disease and severe crises or previous benefit, and compares preventive transfusion with usual care (transfusion when indicated).<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-population">PDF p. 33</a></li>
+<li><a href="#src-wording">PDF p. 33</a></li>
+<li><a href="#src-process-comparator">PDF p. 34</a></li></ul></details></p></details></li><li><strong>True</strong> — It explains how and when the panel looked for studies. <details><summary>Read the reason</summary><p>The underlying commissioned review protocol identifies databases, eligible studies and search ending 24 November 2023; WHO separately labels the later feasibility trial.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-process-databases">PDF p. 4</a></li>
+<li><a href="#src-process-selection">PDF p. 4</a></li>
+<li><a href="#src-review-search">PDF p. 1</a></li>
+<li><a href="#src-trial">PDF p. 35</a></li></ul></details></p></details></li><li><strong>True</strong> — It weighs benefits, harms and what the choices demand of patients. <details><summary>Read the reason</summary><p>WHO reports fewer maternal crises, uncertain perinatal effects, and explicitly asks for an individual balance of benefits against transfusion reactions, iron overload, costs and availability.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-benefits">PDF p. 34</a></li>
+<li><a href="#src-process-risk-balance">PDF p. 35</a></li>
+<li><a href="#src-burden">PDF p. 35</a></li></ul></details></p></details></li><li><strong>Not true</strong> — It says how sure the panel is of the evidence and how strongly it advises. <details><summary>Read the reason</summary><p>The evidence is rated separately for each outcome, including low certainty for maternal crises; the GDG (guideline development group) explicitly chose not to grade the strength of the recommendations.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-strength">PDF p. 27</a></li>
+<li><a href="#src-process-certainty">PDF p. 34</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It explains how patients’ priorities shaped the advice. <details><summary>Read the reason</summary><p>The framework reports women’s priorities and judges probably little variability, but records uncertainty about the transfusion balance; it does not establish how those priorities shaped that specific judgment. AskRigor has not read the full recommendation record. AskRigor’s checking: how women’s priorities shaped the transfusion judgment remains unconfirmed.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li><a href="#src-process-round24-values-synthesis">Web Annex 1, et1.pdf printed p. 12 (PDF p. 13), Evidence on values</a></li>
+<li><a href="#src-process-round24-values-member">Methods §2.1.2, printed p. 4 (PDF p. 22)</a></li>
+<li><a href="#src-process-round24-values-main">Methods §2.4, printed p. 9 (PDF p. 27)</a></li>
+<li><a href="#src-process-round24-values-rationale">Recommendation 1e, rationale, printed p. 16 (PDF p. 34)</a></li>
+<li><a href="#src-process-round24-last-scd-etd-summary">Web annex 1, medication management framework, PDF p. 26, summary of judgments</a></li>
+<li><a href="#src-process-round24-last-scd-etd-uncertainty">Web annex 1, PDF p. 26, Balance of effects row</a></li></ul></details></p></details></li><li><strong>True</strong> — It publishes the money links each panel member reported. <details><summary>Read the reason</summary><p>The published Annex 3 names all 13 development group members and gives each disclosed interest or no declaration, with its management; this check does not require identifying every payer or date.<details class="guideline-sources"><summary>Source references (14)</summary><ul>
+<li><a href="#src-process-declarations">PDF p. 28</a></li>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
-<li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It says who could vote and who stepped aside from this decision. <details><summary>Read the reason</summary><p>The guideline names someone who stepped aside. AskRigor could not tell whether that included the discussion or exactly who attended the decision. AskRigor’s checking: whether withdrawal included discussion or who attended the decision.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></p></details></li><li><strong>Not true</strong> — It names the funder and shows that the funder did not shape the advice. <details><summary>Read the reason</summary><p>Both conditions must be met for this check. This check is not true when a funder, including the maker itself, guided panel selection, helped develop or draft the advice, or controlled final approval. WHO names three funding bodies and states that they did not influence content. The Human Reproduction Programme (HRP), co-sponsored by UNDP (United Nations Development Programme), UNFPA (United Nations Population Fund), UNICEF (United Nations Children’s Fund), WHO and the World Bank and hosted by WHO, sits in the WHO department that initiated the guideline and managed its development; a member of that department contributed substantially to drafting the final document. This was more than financial or administrative support. It does not show that a funder changed a recommendation.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-member-aldughaishi">PDF p. 65</a></li>
+<li><a href="#src-member-asare">PDF p. 65</a></li>
+<li><a href="#src-member-asnani">PDF p. 65</a></li>
+<li><a href="#src-member-babah">PDF p. 66</a></li>
+<li><a href="#src-member-bey">PDF p. 66</a></li>
+<li><a href="#src-member-birungi">PDF p. 66</a></li>
+<li><a href="#src-member-cançado">PDF p. 66</a></li>
+<li><a href="#src-member-ehiri">PDF p. 66</a></li>
+<li><a href="#src-member-joseph">PDF p. 66</a></li>
+<li><a href="#src-member-odame">PDF p. 66</a></li>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
+<li><a href="#src-member-pollock">PDF p. 67</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It says who could vote and who stepped aside from this decision. <details><summary>Read the reason</summary><p>The panel decided by at least three-quarters agreement and one member was recused from transfusion advice. Fifteen were invited but thirteen are listed; the stated 60/40 split fits fifteen exactly, not thirteen, leaving the decision group unclear. World Health Organization’s published records: the 15 invited and 13 listed members do not establish who could decide.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-process-round24-b-voting-consensus">Methods §2.6, p. 10 (PDF p. 28)</a></li>
+<li><a href="#src-process-round24-b-voting-invited">Methods §2.1.2, p. 4 (PDF p. 22)</a></li>
+<li><a href="#src-process-round24-b-voting-gender">Methods §2.1.2, p. 4 (PDF p. 22)</a></li>
+<li><a href="#src-process-round24-b-voting-list">Methods §2.1.2, p. 5 (PDF p. 23); Annex 1, PDF pp. 59–60 (13 listed members)</a></li>
+<li><a href="#src-process-round24-b-voting-recused">Annex 3, p. 49 (PDF p. 67), partial exclusion</a></li></ul></details></p></details></li><li><strong>Not true</strong> — It names the funder and shows that the funder did not shape the advice. <details><summary>Read the reason</summary><p>WHO names HRP (Human Reproduction Programme), co-sponsored by UNDP (United Nations Development Programme), UNFPA (United Nations Population Fund), UNICEF (United Nations Children’s Fund), WHO and the World Bank and hosted by WHO, as a funder. Its host department initiated, managed and helped draft the guideline; that is not proof the funder changed the advice.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-payer">PDF p. 7</a></li>
+<li><a href="#src-process-who-funder">PDF p. 7</a></li>
 <li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
 <li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
-<li><a href="#src-hrp-department">WHO SRH department overview</a></li></ul></details></p></details></li><li><strong>True</strong> — It shows how people outside the panel reviewed the advice and how disagreements were handled. <details><summary>Read the reason</summary><p>Four outside reviewers read the final document; the group recorded no opposition.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-review">PDF p. 28</a></li></ul></details></p></details></li><li><strong>True</strong> — It gives a plan for keeping the advice up to date. <details><summary>Read the reason</summary><p>The technical advisory group decides which updates to do first when important new research appears.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-update">PDF p. 58</a></li></ul></details></p></details></li></ol>
+<li><a href="#src-hrp-department">WHO SRH department overview</a></li></ul></details></p></details></li><li><strong>True</strong> — It shows how people outside the panel reviewed the advice and how disagreements were handled. <details><summary>Read the reason</summary><p>The maker describes actual peer review by four independent external experts and how their feedback was evaluated; it defines consensus as three quarters or more of the GDG provided disagreement was not strong.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-review">PDF p. 28</a></li>
+<li><a href="#src-process-outside-review">PDF p. 28</a></li>
+<li><a href="#src-voting">PDF p. 28</a></li>
+<li><a href="#src-dissent">PDF p. 28</a></li></ul></details></p></details></li><li><strong>True</strong> — It gives a plan for keeping the advice up to date. <details><summary>Read the reason</summary><p>The maternal and perinatal health technical advisory group regularly reviews the portfolio including these recommendations, and new evidence that may affect the evidence base can trigger an update.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-update-owner">PDF p. 58</a></li>
+<li><a href="#src-process-update-trigger">PDF p. 58</a></li></ul></details></p></details></li></ol>
 
 <details><summary>More detail</summary>
 <section><h3>What the guideline says</h3><p>World Health Organization describes itself as the United Nations health agency.</p><p>The World Health Organization says to consider preventive blood transfusions [giving donated blood] for pregnant women with sickle-cell disease [an inherited condition affecting red blood cells] who have a history of severe attacks that kept returning or did not respond to other treatment, or who previously benefited from preventive transfusions outside pregnancy.</p><p>World Health Organization’s recommendation strength: The group did not grade the strength of these recommendations — The group did not assign a strength grade; the advice says to consider the option.</p><blockquote>For pregnant women with SCD and a history of severe intractable crises (i.e. recurrent painful crises and/or events unresponsive to other treatment modalities) or with lived experience of previous benefit from prophylactic transfusion outside of pregnancy, consider prophylactic blood transfusion.</blockquote><p>[SCD means sickle-cell disease. Prophylactic means preventive.]</p><details class="guideline-sources"><summary>Source references (1)</summary><ul>
@@ -468,8 +570,19 @@
 <li>Not published by the guideline maker: WHO’s published summary leaves the payers unnamed on two recorded fee links and does not give their dates.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
-<li>Not checked by AskRigor or could not be opened: The guideline names someone who stepped aside. AskRigor could not tell whether that included the discussion or exactly who attended the decision.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></li>
+<li>Not published by the guideline maker: the 15 invited and 13 listed members do not establish who could decide<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-process-round24-b-voting-consensus">Methods §2.6, p. 10 (PDF p. 28)</a></li>
+<li><a href="#src-process-round24-b-voting-invited">Methods §2.1.2, p. 4 (PDF p. 22)</a></li>
+<li><a href="#src-process-round24-b-voting-gender">Methods §2.1.2, p. 4 (PDF p. 22)</a></li>
+<li><a href="#src-process-round24-b-voting-list">Methods §2.1.2, p. 5 (PDF p. 23); Annex 1, PDF pp. 59–60 (13 listed members)</a></li>
+<li><a href="#src-process-round24-b-voting-recused">Annex 3, p. 49 (PDF p. 67), partial exclusion</a></li></ul></details></li>
+<li>Not checked by AskRigor or could not be opened: how women’s priorities shaped the transfusion judgment remains unconfirmed<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li><a href="#src-process-round24-values-synthesis">Web Annex 1, et1.pdf printed p. 12 (PDF p. 13), Evidence on values</a></li>
+<li><a href="#src-process-round24-values-member">Methods §2.1.2, printed p. 4 (PDF p. 22)</a></li>
+<li><a href="#src-process-round24-values-main">Methods §2.4, printed p. 9 (PDF p. 27)</a></li>
+<li><a href="#src-process-round24-values-rationale">Recommendation 1e, rationale, printed p. 16 (PDF p. 34)</a></li>
+<li><a href="#src-process-round24-last-scd-etd-summary">Web annex 1, medication management framework, PDF p. 26, summary of judgments</a></li>
+<li><a href="#src-process-round24-last-scd-etd-uncertainty">Web annex 1, PDF p. 26, Balance of effects row</a></li></ul></details></li>
 <li>The records checked do not establish indirect benefit for UNDP/UNFPA/UNICEF/WHO/World Bank human reproduction programme.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-payer">PDF p. 7</a></li>
 <li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
@@ -492,12 +605,16 @@
 <li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
 <li><a href="#src-member-bey">PDF p. 66</a></li>
 <li><a href="#src-older">PDF p. 34</a></li></ul></details></li>
-<li>Decision participation: The guideline names someone who stepped aside. AskRigor could not tell whether that included the discussion or exactly who attended the decision.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. Earlier positions are shown on their own line. Direct links include personal payments from companies selling related health products, health-company founding or ownership where related business and a personal stake are not ruled out (including vague declarations), and running or funding a study the panel used as direct evidence. Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out business related to the advice. AskRigor marks this assumption even if personal ownership is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor; outside public payment register coverage</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with direct or indirect links sat out both discussion and decision — the records are complete, none led the panel, and no funder link counts.</li><li>Step 5: No direct or indirect link found — complete records cover the panel and its funders.</li></ol><p><strong>One member with a direct link to a study stepped aside from the decision. The record does not show whether the member left the discussion. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 1 distinct person with direct links. 1 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li>Decision participation: The panel decided by at least three-quarters agreement and one member was recused from transfusion advice. Fifteen were invited but thirteen are listed; the stated 60/40 split fits fifteen exactly, not thirteen, leaving the decision group unclear.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-process-round24-b-voting-consensus">Methods §2.6, p. 10 (PDF p. 28)</a></li>
+<li><a href="#src-process-round24-b-voting-invited">Methods §2.1.2, p. 4 (PDF p. 22)</a></li>
+<li><a href="#src-process-round24-b-voting-gender">Methods §2.1.2, p. 4 (PDF p. 22)</a></li>
+<li><a href="#src-process-round24-b-voting-list">Methods §2.1.2, p. 5 (PDF p. 23); Annex 1, PDF pp. 59–60 (13 listed members)</a></li>
+<li><a href="#src-process-round24-b-voting-recused">Annex 3, p. 49 (PDF p. 67), partial exclusion</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. Earlier positions are shown on their own line. Direct links include personal payments from companies selling related health products, health-company founding or ownership where related business and a personal stake are not ruled out (including vague declarations), and running or funding a study the panel used as direct evidence. Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out business related to the advice. AskRigor marks this assumption even if personal ownership is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor; outside public payment register coverage</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with direct or indirect links sat out both discussion and decision — the records are complete, none led the panel, and no funder link counts.</li><li>Step 5: No direct or indirect link found — complete records cover the panel and its funders.</li></ol><p><strong>One member with a direct link to a study stepped aside from the decision. The record does not show whether the member left the discussion. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 1 distinct person with direct links. 1 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
 <li><a href="#src-trial">PDF p. 35</a></li>
 <li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
-<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details><p><strong>The gaps leave open worse step 1.</strong></p><details class="guideline-sources"><summary>Source references (11)</summary><ul>
+<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details><p><strong>The gaps leave open worse step 1.</strong></p><details class="guideline-sources"><summary>Source references (21)</summary><ul>
 <li><a href="#src-chair">PDF p. 59</a></li>
 <li><a href="#src-member-bey">PDF p. 66</a></li>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
@@ -508,12 +625,22 @@
 <li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
 <li><a href="#src-hrp-department">WHO SRH department overview</a></li>
 <li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
-<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></section><section><h3>Whose links explain this step?</h3><p>1 panel member.</p><ul>
+<li><a href="#src-process-round24-b-voting-consensus">Methods §2.6, p. 10 (PDF p. 28)</a></li>
+<li><a href="#src-process-round24-b-voting-invited">Methods §2.1.2, p. 4 (PDF p. 22)</a></li>
+<li><a href="#src-process-round24-b-voting-gender">Methods §2.1.2, p. 4 (PDF p. 22)</a></li>
+<li><a href="#src-process-round24-b-voting-list">Methods §2.1.2, p. 5 (PDF p. 23); Annex 1, PDF pp. 59–60 (13 listed members)</a></li>
+<li><a href="#src-process-round24-b-voting-recused">Annex 3, p. 49 (PDF p. 67), partial exclusion</a></li>
+<li><a href="#src-process-round24-values-synthesis">Web Annex 1, et1.pdf printed p. 12 (PDF p. 13), Evidence on values</a></li>
+<li><a href="#src-process-round24-values-member">Methods §2.1.2, printed p. 4 (PDF p. 22)</a></li>
+<li><a href="#src-process-round24-values-main">Methods §2.4, printed p. 9 (PDF p. 27)</a></li>
+<li><a href="#src-process-round24-values-rationale">Recommendation 1e, rationale, printed p. 16 (PDF p. 34)</a></li>
+<li><a href="#src-process-round24-last-scd-etd-summary">Web annex 1, medication management framework, PDF p. 26, summary of judgments</a></li>
+<li><a href="#src-process-round24-last-scd-etd-uncertainty">Web annex 1, PDF p. 26, Balance of effects row</a></li></ul></details></section><section><h3>Whose links explain this step?</h3><p>1 panel member.</p><ul>
 <li><strong>Eugene Oteng-Ntim</strong> — Panel member specialising in care during pregnancy and birth. The member led a study of preventive blood transfusions that the panel used. The member declared this link. The member stepped aside from the decision. The record does not say whether the member left the discussion.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
 <li><a href="#src-trial">PDF p. 35</a></li>
 <li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
-<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></li></ul><p>A recorded link is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p></section><section><h3>12 checks on how the advice was made</h3><p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 7 are true and 2 are not true. For 3, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
+<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></li></ul><p>A recorded link is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p></section><section><h3>12 checks on how the advice was made</h3><p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 6 are true and 3 are not true. For 3, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
 <li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</em> Some fees have no published payer or date. AskRigor’s checking: individual forms, evidence-to-decision explanation, all register and study checks.<details class="guideline-sources"><summary>Source references (10)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-member-joseph">PDF p. 66</a></li>
@@ -530,30 +657,64 @@
 <li><a href="#src-trial">PDF p. 35</a></li>
 <li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
 <li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></li>
-<li><strong>True</strong> — <em>The guideline says who the advice is for and which choices the panel compared.</em> The guideline says which subgroup the advice covers and names an alternative: giving a transfusion when there is a medical reason for one.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-wording">PDF p. 33</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It explains how and when the panel looked for studies.</em> The review followed a plan and says which databases were searched, how studies were chosen and when the search ended. WHO identifies later research separately.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-review-search">PDF p. 1</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It weighs benefits, harms and what the choices demand of patients.</em> WHO reports a lower risk of crises for mothers, uncertainty about outcomes around the time of birth, and the burdens of having transfusions.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-benefits">PDF p. 34</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It says how sure the panel is of the evidence and how strongly it advises.</em> The panel chose to leave the strength of the advice ungraded. It gives separate confidence ratings for different outcomes.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-strength">PDF p. 27</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It explains how patients’ priorities shaped the advice.</em> WHO used a qualitative review of how women and care providers described their experiences. The advice lists previous benefit to the woman as one criterion.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-values">PDF p. 24</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It publishes the money links each panel member reported.</em> Two recorded fee links have unnamed payers and no stated dates. That leaves AskRigor unable to classify all member links. World Health Organization’s published records: payer identities and dates on two fee links.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><strong>True</strong> — <em>The guideline says who the advice is for and which choices the panel compared.</em> Recommendation 1e identifies pregnant women with sickle cell disease and severe crises or previous benefit, and compares preventive transfusion with usual care (transfusion when indicated).<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-population">PDF p. 33</a></li>
+<li><a href="#src-wording">PDF p. 33</a></li>
+<li><a href="#src-process-comparator">PDF p. 34</a></li></ul></details></li>
+<li><strong>True</strong> — <em>It explains how and when the panel looked for studies.</em> The underlying commissioned review protocol identifies databases, eligible studies and search ending 24 November 2023; WHO separately labels the later feasibility trial.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-process-databases">PDF p. 4</a></li>
+<li><a href="#src-process-selection">PDF p. 4</a></li>
+<li><a href="#src-review-search">PDF p. 1</a></li>
+<li><a href="#src-trial">PDF p. 35</a></li></ul></details></li>
+<li><strong>True</strong> — <em>It weighs benefits, harms and what the choices demand of patients.</em> WHO reports fewer maternal crises, uncertain perinatal effects, and explicitly asks for an individual balance of benefits against transfusion reactions, iron overload, costs and availability.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-benefits">PDF p. 34</a></li>
+<li><a href="#src-process-risk-balance">PDF p. 35</a></li>
+<li><a href="#src-burden">PDF p. 35</a></li></ul></details></li>
+<li><strong>Not true</strong> — <em>It says how sure the panel is of the evidence and how strongly it advises.</em> The evidence is rated separately for each outcome, including low certainty for maternal crises; the GDG explicitly chose not to grade the strength of the recommendations.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-strength">PDF p. 27</a></li>
+<li><a href="#src-process-certainty">PDF p. 34</a></li></ul></details></li>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It explains how patients’ priorities shaped the advice.</em> The framework reports women’s priorities and judges probably little variability, but records uncertainty about the transfusion balance; it does not establish how those priorities shaped that specific judgment. AskRigor has not read the full recommendation record. AskRigor’s checking: how women’s priorities shaped the transfusion judgment remains unconfirmed.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li><a href="#src-process-round24-values-synthesis">Web Annex 1, et1.pdf printed p. 12 (PDF p. 13), Evidence on values</a></li>
+<li><a href="#src-process-round24-values-member">Methods §2.1.2, printed p. 4 (PDF p. 22)</a></li>
+<li><a href="#src-process-round24-values-main">Methods §2.4, printed p. 9 (PDF p. 27)</a></li>
+<li><a href="#src-process-round24-values-rationale">Recommendation 1e, rationale, printed p. 16 (PDF p. 34)</a></li>
+<li><a href="#src-process-round24-last-scd-etd-summary">Web annex 1, medication management framework, PDF p. 26, summary of judgments</a></li>
+<li><a href="#src-process-round24-last-scd-etd-uncertainty">Web annex 1, PDF p. 26, Balance of effects row</a></li></ul></details></li>
+<li><strong>True</strong> — <em>It publishes the money links each panel member reported.</em> The published Annex 3 names all 13 development group members and gives each disclosed interest or no declaration, with its management; this check does not require identifying every payer or date.<details class="guideline-sources"><summary>Source references (14)</summary><ul>
+<li><a href="#src-process-declarations">PDF p. 28</a></li>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
-<li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The guideline names someone who stepped aside. AskRigor could not tell whether that included the discussion or exactly who attended the decision. AskRigor’s checking: whether withdrawal included discussion or who attended the decision.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></li>
-<li><strong>Not true</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> Both conditions must be met for this check. This check is not true when a funder, including the maker itself, guided panel selection, helped develop or draft the advice, or controlled final approval. WHO names three funding bodies and states that they did not influence content. The Human Reproduction Programme (HRP), co-sponsored by UNDP, UNFPA, UNICEF, WHO and the World Bank and hosted by WHO, sits in the WHO department that initiated the guideline and managed its development; a member of that department contributed substantially to drafting the final document. This was more than financial or administrative support. It does not show that a funder changed a recommendation.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-member-aldughaishi">PDF p. 65</a></li>
+<li><a href="#src-member-asare">PDF p. 65</a></li>
+<li><a href="#src-member-asnani">PDF p. 65</a></li>
+<li><a href="#src-member-babah">PDF p. 66</a></li>
+<li><a href="#src-member-bey">PDF p. 66</a></li>
+<li><a href="#src-member-birungi">PDF p. 66</a></li>
+<li><a href="#src-member-cançado">PDF p. 66</a></li>
+<li><a href="#src-member-ehiri">PDF p. 66</a></li>
+<li><a href="#src-member-joseph">PDF p. 66</a></li>
+<li><a href="#src-member-odame">PDF p. 66</a></li>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
+<li><a href="#src-member-pollock">PDF p. 67</a></li></ul></details></li>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The panel decided by at least three-quarters agreement and one member was recused from transfusion advice. Fifteen were invited but thirteen are listed; the stated 60/40 split fits fifteen exactly, not thirteen, leaving the decision group unclear. World Health Organization’s published records: the 15 invited and 13 listed members do not establish who could decide.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-process-round24-b-voting-consensus">Methods §2.6, p. 10 (PDF p. 28)</a></li>
+<li><a href="#src-process-round24-b-voting-invited">Methods §2.1.2, p. 4 (PDF p. 22)</a></li>
+<li><a href="#src-process-round24-b-voting-gender">Methods §2.1.2, p. 4 (PDF p. 22)</a></li>
+<li><a href="#src-process-round24-b-voting-list">Methods §2.1.2, p. 5 (PDF p. 23); Annex 1, PDF pp. 59–60 (13 listed members)</a></li>
+<li><a href="#src-process-round24-b-voting-recused">Annex 3, p. 49 (PDF p. 67), partial exclusion</a></li></ul></details></li>
+<li><strong>Not true</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> WHO names HRP, co-sponsored by UNDP, UNFPA, UNICEF, WHO and the World Bank and hosted by WHO, as a funder. Its host department initiated, managed and helped draft the guideline; that is not proof the funder changed the advice.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-payer">PDF p. 7</a></li>
+<li><a href="#src-process-who-funder">PDF p. 7</a></li>
 <li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
 <li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
 <li><a href="#src-hrp-department">WHO SRH department overview</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> Four outside reviewers read the final document; the group recorded no opposition.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-review">PDF p. 28</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It gives a plan for keeping the advice up to date.</em> The technical advisory group decides which updates to do first when important new research appears.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-update">PDF p. 58</a></li></ul></details></li></ol></section>
+<li><strong>True</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> The maker describes actual peer review by four independent external experts and how their feedback was evaluated; it defines consensus as three quarters or more of the GDG provided disagreement was not strong.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-review">PDF p. 28</a></li>
+<li><a href="#src-process-outside-review">PDF p. 28</a></li>
+<li><a href="#src-voting">PDF p. 28</a></li>
+<li><a href="#src-dissent">PDF p. 28</a></li></ul></details></li>
+<li><strong>True</strong> — <em>It gives a plan for keeping the advice up to date.</em> The maternal and perinatal health technical advisory group regularly reviews the portfolio including these recommendations, and new evidence that may affect the evidence base can trigger an update.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-update-owner">PDF p. 58</a></li>
+<li><a href="#src-process-update-trigger">PDF p. 58</a></li></ul></details></li></ol></section>
 <section><h3>The full record</h3><section><h4>About this recommendation</h4><p>World Health Organization · 2025, recommendation 1e · Published 19 June 2025 · International · English. Last search for studies: 24 November 2023 for the commissioned review. WHO considered TAPS2 later.</p><p>This covers pregnant women with sickle-cell disease who meet either condition in the recommendation. The panel did not grade the strength of its advice. Its confidence was low for the effect on painful attacks in the mother and very low for the other results reported.</p><p>Checked by AskRigor on 23 December 2026. Next check by 12 March 2027. </p><p><a href="https://www.who.int/publications/i/item/9789240109124">Original guideline</a></p></section><section><h4>Every panel member and their reported links</h4><p>The published summary does not give the payers or dates for some fees. AskRigor could not read individual signed forms in that summary.</p><details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-member-joseph">PDF p. 66</a></li>
@@ -786,6 +947,29 @@
 <li id="src-maker-role"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=6">PDF p. 6, acknowledgements</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Work on the guideline was initiated by the WHO Department of Sexual and Reproductive Health and Research. … Doris Chou of the WHO Department of Sexual and Reproductive Health and Research managed the guideline development process.</q></details></li>
 <li id="src-maker-draft"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=7">PDF p. 7, acknowledgements</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>drafted the Evidence-to-Decision frameworks and the final guideline document with substantial input from Doris Chou</q></details></li>
 <li id="src-hrp-department"><a href="https://www.who.int/teams/sexual-and-reproductive-health-and-research-%28srh%29/about-us">WHO SRH department overview</a> · AskRigor opened the source · Read part of the text · checked 16 December 2026<details><summary>Read quotation</summary>The source says: <q>Including the Human Reproduction Special Programme (HRP)</q></details></li>
-<li id="src-reader-maker"><a href="https://www.who.int/about">About WHO, who we are</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>WHO is the United Nations agency that connects nations, partners and people to promote health</q></details></li></ul></section></section>
+<li id="src-reader-maker"><a href="https://www.who.int/about">About WHO, who we are</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>WHO is the United Nations agency that connects nations, partners and people to promote health</q></details></li>
+<li id="src-process-population"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=33">PDF p. 33</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>For pregnant women with SCD and a history of severe intractable crises</q></details></li>
+<li id="src-process-comparator"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=34">PDF p. 34</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>compared to usual care (indicated therapeutic transfusion)</q></details></li>
+<li id="src-process-databases"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC13344818.1/PMC13344818.1.pdf#page=4">PDF p. 4</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>PubMed, Cochrane Central Register of Controlled Trials (CENTRAL), Scopus, Embase, and CINAHL</q></details></li>
+<li id="src-process-selection"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC13344818.1/PMC13344818.1.pdf#page=4">PDF p. 4</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>The remaining abstracts were independently reviewed by three reviewers</q></details></li>
+<li id="src-process-risk-balance"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=35">PDF p. 35</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>the balance of benefits of transfusion against the risks of transfusion reactions, hyperhaemolysis, blood-borne infections, iron overload and alloimmunization, costs and availability.</q></details></li>
+<li id="src-process-certainty"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=34">PDF p. 34</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>one trial, 72 women; low certainty</q></details></li>
+<li id="src-process-values-judgment"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=27">PDF p. 27</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>there was probably no important uncertainty or variability in how much women with SCD (and their families) value the main outcomes associated with the interventions</q></details></li>
+<li id="src-process-declarations"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=28">PDF p. 28</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Annex 3 shows a summary of the declaration of interest statements and how conflicts of interest declared by invited experts were managed by the WHO Steering Group.</q></details></li>
+<li id="src-process-who-funder"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=7">PDF p. 7</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>WHO acknowledges the financial support for this work received from United Nations Development Programme (UNDP)/ United Nations Population Fund (UNFPA)/UNICEF/WHO/World Bank</q></details></li>
+<li id="src-process-outside-review"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=28">PDF p. 28</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>The WHO Steering Group evaluated the advice of the peer reviewers for inclusion in this document.</q></details></li>
+<li id="src-process-update-trigger"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=58">PDF p. 58</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>In the event that new evidence that could potentially impact the current evidence base is identified, these recommendations may be updated.</q></details></li>
+<li id="src-process-update-owner"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=58">PDF p. 58</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>The Maternal and Perinatal Health Guideline Technical Advisory Group convenes regularly to review WHO’s current portfolio of maternal and perinatal health recommendations</q></details></li>
+<li id="src-process-round24-values-synthesis"><a href="https://ftp.ncbi.nlm.nih.gov/pub/litarch/dd/fa/who381610_NBK616056.tar.gz">Web Annex 1, et1.pdf printed p. 12 (PDF p. 13), Evidence on values</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>A 2023 qualitative evidence synthesis (QES) explored women’s experiences of SCD</q></details></li>
+<li id="src-process-round24-values-member"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=22">Methods §2.1.2, printed p. 4 (PDF p. 22)</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>as well as a representative of the affected population</q></details></li>
+<li id="src-process-round24-values-main"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=27">Methods §2.4, printed p. 9 (PDF p. 27)</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>probably no important uncertainty or variability in how much women with SCD (and their families) value the main outcomes</q></details></li>
+<li id="src-process-round24-values-rationale"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=34">Recommendation 1e, rationale, printed p. 16 (PDF p. 34)</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>the GDG developed this recommendation based on the available evidence on the role of red blood cell transfusion</q></details></li>
+<li id="src-process-round24-b-voting-consensus"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=28">Methods §2.6, p. 10 (PDF p. 28)</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>Consensus was defined as the agreement by three quarters or more of the GDG</q></details></li>
+<li id="src-process-round24-b-voting-invited"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=22">Methods §2.1.2, p. 4 (PDF p. 22)</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>15 external experts and relevant stakeholders were invited to participate as members of the GDG</q></details></li>
+<li id="src-process-round24-b-voting-gender"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=22">Methods §2.1.2, p. 4 (PDF p. 22)</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>The GDG comprised 60% women and 40% men.</q></details></li>
+<li id="src-process-round24-b-voting-list"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=23">Methods §2.1.2, p. 5 (PDF p. 23); Annex 1, PDF pp. 59–60 (13 listed members)</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>The members of this group are listed in Annex 1.</q></details></li>
+<li id="src-process-round24-b-voting-recused"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=67">Annex 3, p. 49 (PDF p. 67), partial exclusion</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>The expert was recused from developing recommendations related to the intervention (transfusions).</q></details></li>
+<li id="src-process-round24-last-scd-etd-summary"><a href="https://ftp.ncbi.nlm.nih.gov/pub/litarch/dd/fa/who381610_NBK616056.tar.gz">Web annex 1, medication management framework, PDF p. 26, summary of judgments</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>Probably no</q></details></li>
+<li id="src-process-round24-last-scd-etd-uncertainty"><a href="https://ftp.ncbi.nlm.nih.gov/pub/litarch/dd/fa/who381610_NBK616056.tar.gz">Web annex 1, PDF p. 26, Balance of effects row</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>Don’t know</q></details></li></ul></section></section>
 
 </details>

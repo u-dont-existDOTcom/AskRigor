@@ -14,7 +14,7 @@
 
 ## The result
 
-<div class="guideline-results"><p><strong>What the records show:</strong> Step 3 of 5. A member with an indirect link could have taken part in discussion or decision, and no direct link sets a worse step.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in US Preventive Services Task Force’s published records and AskRigor’s checking. The US payment register does not cover some of the members; see the separate register-coverage gap below.</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p><p>This could be step 1 (worse), because the leader’s declarations or possible direct links are incomplete; members with unread declarations could form a direct-link majority with direct or not-placed links.<details class="guideline-sources"><summary>Source references (22)</summary><ul>
+<div class="guideline-results"><p><strong>What the records show:</strong> Step 3 of 5. A member with an indirect link could have taken part in discussion or decision, and no direct link sets a worse step.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in US Preventive Services Task Force’s published records and AskRigor’s checking. The US payment register does not cover some of the members; see the separate register-coverage gap below.</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p><p>This could be step 1 (worse), because the leader’s declarations or possible direct links are incomplete; members with unread declarations could form a direct-link majority with direct or not-placed links.<details class="guideline-sources"><summary>Source references (32)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
@@ -32,11 +32,21 @@
 <li><a href="#src-jama-abstract">JAMA abstract route redirected to full article</a></li>
 <li><a href="#src-jama-pubmed">PubMed article index</a></li>
 <li><a href="#src-public-disclosures">Public disclosures page, November 2026 meeting, inspected for 2025 topics</a></li>
-<li><a href="#src-comments">Response to public comment, p. E8</a></li>
+<li><a href="#src-process-authors">Authors of the Recommendation Statement</a></li>
+<li><a href="#src-process-recusals">Conflict of Interest Disclosures</a></li>
 <li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li>
 <li><a href="#src-cms-coverage">CMS 2026 Open Payments covered recipient definition</a></li>
 <li><a href="#src-ruiz-role">Task Force announcement January 2022</a></li>
-<li><a href="#src-underwood-role">Task Force member biography</a></li></ul></details></p><p>This could be step 2 (worse), because members with unread declarations could have direct links and have taken part.<details class="guideline-sources"><summary>Source references (22)</summary><ul>
+<li><a href="#src-underwood-role">Task Force member biography</a></li>
+<li><a href="#src-process-round24-last-osteo-acceptability">Evidence report p. 41, discussion</a></li>
+<li><a href="#src-process-round24-last-osteo-values">Evidence report p. 42, discussion</a></li>
+<li><a href="#src-comments">Response to public comment, p. E8</a></li>
+<li><a href="#src-process-round24-last-osteo-adherence">Evidence report p. 10, background</a></li>
+<li><a href="#src-process-round24-last-osteo-interval">Statement p. E5, Screening Intervals</a></li>
+<li><a href="#src-outcomes">Benefits and harms, pp. E7–E8</a></li>
+<li><a href="#src-process-burden">Response to public comment</a></li>
+<li><a href="#src-process-balance">USPSTF Assessment</a></li>
+<li><a href="#src-certainty">Final statement, Assessment of magnitude of net benefit, p. E2</a></li></ul></details></p><p>This could be step 2 (worse), because members with unread declarations could have direct links and have taken part.<details class="guideline-sources"><summary>Source references (32)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
@@ -54,11 +64,21 @@
 <li><a href="#src-jama-abstract">JAMA abstract route redirected to full article</a></li>
 <li><a href="#src-jama-pubmed">PubMed article index</a></li>
 <li><a href="#src-public-disclosures">Public disclosures page, November 2026 meeting, inspected for 2025 topics</a></li>
-<li><a href="#src-comments">Response to public comment, p. E8</a></li>
+<li><a href="#src-process-authors">Authors of the Recommendation Statement</a></li>
+<li><a href="#src-process-recusals">Conflict of Interest Disclosures</a></li>
 <li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li>
 <li><a href="#src-cms-coverage">CMS 2026 Open Payments covered recipient definition</a></li>
 <li><a href="#src-ruiz-role">Task Force announcement January 2022</a></li>
-<li><a href="#src-underwood-role">Task Force member biography</a></li></ul></details></p><p>1 link is counted because the dates were not published. Without it the result would be Link found, not placed.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
+<li><a href="#src-underwood-role">Task Force member biography</a></li>
+<li><a href="#src-process-round24-last-osteo-acceptability">Evidence report p. 41, discussion</a></li>
+<li><a href="#src-process-round24-last-osteo-values">Evidence report p. 42, discussion</a></li>
+<li><a href="#src-comments">Response to public comment, p. E8</a></li>
+<li><a href="#src-process-round24-last-osteo-adherence">Evidence report p. 10, background</a></li>
+<li><a href="#src-process-round24-last-osteo-interval">Statement p. E5, Screening Intervals</a></li>
+<li><a href="#src-outcomes">Benefits and harms, pp. E7–E8</a></li>
+<li><a href="#src-process-burden">Response to public comment</a></li>
+<li><a href="#src-process-balance">USPSTF Assessment</a></li>
+<li><a href="#src-certainty">Final statement, Assessment of magnitude of net benefit, p. E2</a></li></ul></details></p><p>1 link is counted because the dates were not published. Without it the result would be Link found, not placed.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
 <li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
 <li><a href="#src-chelmow-acog-authors">PubMed 34412075, author list</a></li>
@@ -199,7 +219,7 @@
 
 ## What AskRigor checked
 
-<p>Checked 23 December 2026.</p><p>US Preventive Services Task Force published a summary of interests that AskRigor read. AskRigor obtained no individual forms for 18 members.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<p>Links and records checked 23 December 2026.</p><p>US Preventive Services Task Force published a summary of interests that AskRigor read. AskRigor obtained no individual forms for 18 members.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
 <li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
@@ -207,7 +227,7 @@
 <li><a href="#src-cms-965334923">General payments, reporting year 2022, record 965334923</a></li>
 <li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
-<li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></p><p>Documents read: 28 documents in part, 2 documents as study summaries, and 15 documents as search-engine extracts.<details class="guideline-sources"><summary>Source references (62)</summary><ul>
+<li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></p><p>Documents read: 31 documents in part, 2 documents as study summaries, and 15 documents as search-engine extracts.<details class="guideline-sources"><summary>Source references (86)</summary><ul>
 <li><a href="#src-rec">Final statement, Recommendation, p. E1</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
@@ -221,13 +241,28 @@
 <li><a href="#src-prior">Clinician summary, p. E4</a></li>
 <li><a href="#src-wiehe-affiliation">USPSTF member affiliations, p. E9, Wiehe</a></li>
 <li><a href="#src-search">Evidence report, Methods, p. E2</a></li>
+<li><a href="#src-process-comparator">Evidence report Methods, p. E2</a></li>
+<li><a href="#src-process-databases">Evidence report Methods p. E2</a></li>
+<li><a href="#src-process-selection">Evidence report Methods p. E2</a></li>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
 <li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li>
+<li><a href="#src-process-update-audit">§2.6 PDF p. 22</a></li>
+<li><a href="#src-process-update-trigger">§2.6 PDF p. 22</a></li>
 <li><a href="#src-chair">Announcement dated 12 March 2025</a></li>
 <li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
 <li><a href="#src-chelmow-acog-authors">PubMed 34412075, author list</a></li>
 <li><a href="#src-acog-screening-2021">USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline</a></li>
+<li><a href="#src-process-burden">Response to public comment</a></li>
+<li><a href="#src-process-balance">USPSTF Assessment</a></li>
+<li><a href="#src-process-grade">Recommendation summary</a></li>
+<li><a href="#src-process-honoraria">Conflict of Interest Disclosures</a></li>
+<li><a href="#src-process-web-disclosures">Conflict of Interest Disclosures</a></li>
+<li><a href="#src-process-authors">Authors of the Recommendation Statement</a></li>
+<li><a href="#src-process-recusals">Conflict of Interest Disclosures</a></li>
+<li><a href="#src-process-drafting">Role of the Funder/Sponsor</a></li>
+<li><a href="#src-process-manual-link">USPSTF Assessment</a></li>
+<li><a href="#src-process-outside-review">Role of the Funder/Sponsor</a></li>
 <li><a href="#src-lee-nia-k24">NIH RePORTER indexed current award title, K24AG066998 (checked December 2026; not the full award record)</a></li>
 <li><a href="#src-lee-nia-r01">NIH RePORTER indexed award title, R01AG079982 (not the full award record)</a></li>
 <li><a href="#src-lee-nia-k24-profile">UCSF researcher profile, NIH K24AG066998</a></li>
@@ -238,6 +273,15 @@
 <li><a href="#src-bio-li">USPSTF appointment announcement, 12 January 2021</a></li>
 <li><a href="#src-identity-bio-9">Task Force biography, member affiliation and specialty</a></li>
 <li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li>
+<li><a href="#src-process-round24-last-osteo-adherence">Evidence report p. 10, background</a></li>
+<li><a href="#src-process-round24-last-osteo-acceptability">Evidence report p. 41, discussion</a></li>
+<li><a href="#src-process-round24-last-osteo-values">Evidence report p. 42, discussion</a></li>
+<li><a href="#src-process-round24-review-experts">Evidence report p. 15 (PDF p. 22)</a></li>
+<li><a href="#src-process-round24-last-osteo-interval">Statement p. E5, Screening Intervals</a></li>
+<li><a href="#src-process-round24-review-public">Recommendation, Response to Public Comment, E8</a></li>
+<li><a href="#src-process-round24-review-manual-link">Recommendation E2, methods</a></li>
+<li><a href="#src-process-round24-review-rule">Procedure Manual §7.4, printed p. 50 (PDF p. 53)</a></li>
+<li><a href="#src-process-round24-review-minority">Procedure Manual §1.6 (PDF p. 7)</a></li>
 <li><a href="#src-reader-maker">About USPSTF, who we are</a></li>
 <li><a href="#src-reader-strength">USPSTF Grade Definitions, Grade B</a></li>
 <li><a href="#src-public-disclosures">Public disclosures page, November 2026 meeting, inspected for 2025 topics</a></li>
@@ -269,7 +313,7 @@
 <li><a href="#src-identity-bio-12">Task Force biography, member affiliation and specialty</a></li>
 <li><a href="#src-identity-bio-14">Task Force biography, member affiliation and specialty</a></li>
 <li><a href="#src-identity-bio-15">Task Force biography, member affiliation and specialty</a></li>
-<li><a href="#src-identity-bio-17">Task Force biography, member affiliation and specialty</a></li></ul></details></p><details><summary>Documents read and why (45)</summary><ul>
+<li><a href="#src-identity-bio-17">Task Force biography, member affiliation and specialty</a></li></ul></details></p><details><summary>Documents read and why (48)</summary><ul>
 <li>Final statement, Recommendation, p. E1 — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (12)</summary><ul>
 <li><a href="#src-rec">Final statement, Recommendation, p. E1</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
@@ -283,19 +327,34 @@
 <li><a href="#src-comments">Response to public comment, p. E8</a></li>
 <li><a href="#src-prior">Clinician summary, p. E4</a></li>
 <li><a href="#src-wiehe-affiliation">USPSTF member affiliations, p. E9, Wiehe</a></li></ul></details></li>
-<li>Evidence report, Methods, p. E2 — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-search">Evidence report, Methods, p. E2</a></li></ul></details></li>
-<li>Procedure manual 2023, §7.4, PDF p. 53 — read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li>Evidence report, Methods, p. E2 — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-search">Evidence report, Methods, p. E2</a></li>
+<li><a href="#src-process-comparator">Evidence report Methods, p. E2</a></li>
+<li><a href="#src-process-databases">Evidence report Methods p. E2</a></li>
+<li><a href="#src-process-selection">Evidence report Methods p. E2</a></li></ul></details></li>
+<li>Procedure manual 2023, §7.4, PDF p. 53 — read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
-<li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li></ul></details></li>
+<li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li>
+<li><a href="#src-process-update-audit">§2.6 PDF p. 22</a></li>
+<li><a href="#src-process-update-trigger">§2.6 PDF p. 22</a></li></ul></details></li>
 <li>Announcement dated 12 March 2025 — read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></li>
 <li>PubMed 34412075, committee author and collaborators (the member, Catherine T Witkop and JoAnn V Pinkerton), September 2021 — read as study summaries; to identify members’ reported interests.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
 <li><a href="#src-chelmow-acog-authors">PubMed 34412075, author list</a></li></ul></details></li>
-<li>USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline — read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-acog-screening-2021">USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline</a></li></ul></details></li>
+<li>USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline — read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Source references (11)</summary><ul>
+<li><a href="#src-acog-screening-2021">USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline</a></li>
+<li><a href="#src-process-burden">Response to public comment</a></li>
+<li><a href="#src-process-balance">USPSTF Assessment</a></li>
+<li><a href="#src-process-grade">Recommendation summary</a></li>
+<li><a href="#src-process-honoraria">Conflict of Interest Disclosures</a></li>
+<li><a href="#src-process-web-disclosures">Conflict of Interest Disclosures</a></li>
+<li><a href="#src-process-authors">Authors of the Recommendation Statement</a></li>
+<li><a href="#src-process-recusals">Conflict of Interest Disclosures</a></li>
+<li><a href="#src-process-drafting">Role of the Funder/Sponsor</a></li>
+<li><a href="#src-process-manual-link">USPSTF Assessment</a></li>
+<li><a href="#src-process-outside-review">Role of the Funder/Sponsor</a></li></ul></details></li>
 <li>NIH RePORTER indexed current award title, K24AG066998 (checked December 2026; not the full award record) — seen only as a search-engine extract; to identify members’ reported interests.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-lee-nia-k24">NIH RePORTER indexed current award title, K24AG066998 (checked December 2026; not the full award record)</a></li></ul></details></li>
 <li>NIH RePORTER indexed award title, R01AG079982 (not the full award record) — seen only as a search-engine extract; to identify members’ reported interests.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
@@ -315,6 +374,18 @@
 <li><a href="#src-identity-bio-9">Task Force biography, member affiliation and specialty</a></li></ul></details></li>
 <li>USPSTF member biography, the member — seen only as a search-engine extract; to check outside links.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></li>
+<li>Evidence report p. 10, background — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-process-round24-last-osteo-adherence">Evidence report p. 10, background</a></li>
+<li><a href="#src-process-round24-last-osteo-acceptability">Evidence report p. 41, discussion</a></li>
+<li><a href="#src-process-round24-last-osteo-values">Evidence report p. 42, discussion</a></li>
+<li><a href="#src-process-round24-review-experts">Evidence report p. 15 (PDF p. 22)</a></li></ul></details></li>
+<li>Statement p. E5, Screening Intervals — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-round24-last-osteo-interval">Statement p. E5, Screening Intervals</a></li>
+<li><a href="#src-process-round24-review-public">Recommendation, Response to Public Comment, E8</a></li>
+<li><a href="#src-process-round24-review-manual-link">Recommendation E2, methods</a></li></ul></details></li>
+<li>Procedure Manual §7.4, printed p. 50 (PDF p. 53) — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-round24-review-rule">Procedure Manual §7.4, printed p. 50 (PDF p. 53)</a></li>
+<li><a href="#src-process-round24-review-minority">Procedure Manual §1.6 (PDF p. 7)</a></li></ul></details></li>
 <li>About USPSTF, who we are — read in part; to explain maker and wording.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-reader-maker">About USPSTF, who we are</a></li></ul></details></li>
 <li>USPSTF Grade Definitions, Grade B — read in part; to explain maker and wording.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
@@ -444,16 +515,24 @@
 <li><a href="#src-jama-abstract">JAMA abstract route redirected to full article</a></li>
 <li><a href="#src-jama-pubmed">PubMed article index</a></li>
 <li><a href="#src-public-disclosures">Public disclosures page, November 2026 meeting, inspected for 2025 topics</a></li></ul></details></li>
-<li>who spoke for affected patients or what priorities they were asked about<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-comments">Response to public comment, p. E8</a></li></ul></details></li>
-<li>the final voter and withdrawal list<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
-<li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li></ul></details></li>
-<li>how outside reviewers’ disagreements were handled<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-comments">Response to public comment, p. E8</a></li></ul></details></li>
+<li>who was eligible to decide this recommendation remains unconfirmed<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-authors">Authors of the Recommendation Statement</a></li>
+<li><a href="#src-process-recusals">Conflict of Interest Disclosures</a></li>
+<li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li></ul></details></li>
 <li>register records for five listed physicians<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
-<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul><p><strong>The US payment register does not cover:</strong></p><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
+<li>how patients’ priorities shaped the recommendation remains unconfirmed<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-round24-last-osteo-acceptability">Evidence report p. 41, discussion</a></li>
+<li><a href="#src-process-round24-last-osteo-values">Evidence report p. 42, discussion</a></li>
+<li><a href="#src-comments">Response to public comment, p. E8</a></li></ul></details></li>
+<li>whether the panel weighed the demand of scans and treatment remains unconfirmed<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li><a href="#src-process-round24-last-osteo-adherence">Evidence report p. 10, background</a></li>
+<li><a href="#src-process-round24-last-osteo-interval">Statement p. E5, Screening Intervals</a></li>
+<li><a href="#src-outcomes">Benefits and harms, pp. E7–E8</a></li>
+<li><a href="#src-process-burden">Response to public comment</a></li>
+<li><a href="#src-process-balance">USPSTF Assessment</a></li>
+<li><a href="#src-certainty">Final statement, Assessment of magnitude of net benefit, p. E2</a></li></ul></details></li></ul><p><strong>The US payment register does not cover:</strong></p><ul>
 <li>the two members in clinical psychologist and registered nurse roles<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-cms-coverage">CMS 2026 Open Payments covered recipient definition</a></li>
 <li><a href="#src-ruiz-role">Task Force announcement January 2022</a></li>
@@ -615,7 +694,7 @@
 
 ## The 12 checks
 
-<p>The 12 checks do not determine the step. Two assess member links, ten how the advice was made and reported.</p><ol class="guideline-checks"><li><strong>Can&#39;t tell from the records checked</strong> — The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. The panel’s article summarises what members reported, but the dates do not show whether the records cover every member’s reporting period. AskRigor’s checking: individual forms or all study links; public payment-register coverage: the two members in clinical psychologist and registered nurse roles; AskRigor’s checking: register records for five listed physicians.<details class="guideline-sources"><summary>Source references (20)</summary><ul>
+<p>The 12 checks do not determine the step. Two assess member links, ten how the advice was made and reported.</p><p>Ten process checks judged 24 December 2026.</p><ol class="guideline-checks"><li><strong>Can&#39;t tell from the records checked</strong> — The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. The panel’s article summarises what members reported, but the dates do not show whether the records cover every member’s reporting period. AskRigor’s checking: individual forms or all study links; public payment-register coverage: the two members in clinical psychologist and registered nurse roles; AskRigor’s checking: register records for five listed physicians.<details class="guideline-sources"><summary>Source references (20)</summary><ul>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
 <li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
@@ -652,39 +731,44 @@
 <li><a href="#src-jama-cdn">JAMA public minimal article text, disclosure paragraph</a></li>
 <li><a href="#src-jama-abstract">JAMA abstract route redirected to full article</a></li>
 <li><a href="#src-jama-pubmed">PubMed article index</a></li>
-<li><a href="#src-public-disclosures">Public disclosures page, November 2026 meeting, inspected for 2025 topics</a></li></ul></details></p></details></li><li><strong>True</strong> — The guideline says who the advice is for and which choices the panel compared. <details><summary>Read the reason</summary><p>The statement describes the screening, what it was compared with and who it was for. This page covers only the group named above.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-public-disclosures">Public disclosures page, November 2026 meeting, inspected for 2025 topics</a></li></ul></details></p></details></li><li><strong>True</strong> — The guideline says who the advice is for and which choices the panel compared. <details><summary>Read the reason</summary><p>The statement identifies women aged 65 or older and screening for osteoporosis; the evidence review explicitly compares screening with no screening.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-rec">Final statement, Recommendation, p. E1</a></li>
-<li><a href="#src-search">Evidence report, Methods, p. E2</a></li></ul></details></p></details></li><li><strong>True</strong> — It explains how and when the panel looked for studies. <details><summary>Read the reason</summary><p>The review explains which studies qualified, how the reviewers searched and when they last checked for new studies.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-search">Evidence report, Methods, p. E2</a></li></ul></details></p></details></li><li><strong>True</strong> — It weighs benefits, harms and what the choices demand of patients. <details><summary>Read the reason</summary><p>The review and the panel’s explanation describe benefits, harms and gaps in the evidence, including the difference in the risk of a fracture.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-comparator">Evidence report Methods, p. E2</a></li></ul></details></p></details></li><li><strong>True</strong> — It explains how and when the panel looked for studies. <details><summary>Read the reason</summary><p>The evidence report names its databases, specifies eligible trials and gives the last surveillance date (31 July 2024).<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-databases">Evidence report Methods p. E2</a></li>
+<li><a href="#src-process-selection">Evidence report Methods p. E2</a></li>
+<li><a href="#src-search">Evidence report, Methods, p. E2</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It weighs benefits, harms and what the choices demand of patients. <details><summary>Read the reason</summary><p>The statement weighs fractures and harms and discusses repeat scan intervals; the report notes limited treatment adherence. The low radiation dose is a harm consideration, not the demand on patients; AskRigor has not established whether the panel weighed that demand. AskRigor’s checking: whether the panel weighed the demand of scans and treatment remains unconfirmed.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li><a href="#src-process-round24-last-osteo-adherence">Evidence report p. 10, background</a></li>
+<li><a href="#src-process-round24-last-osteo-interval">Statement p. E5, Screening Intervals</a></li>
 <li><a href="#src-outcomes">Benefits and harms, pp. E7–E8</a></li>
-<li><a href="#src-search">Evidence report, Methods, p. E2</a></li></ul></details></p></details></li><li><strong>True</strong> — It says how sure the panel is of the evidence and how strongly it advises. <details><summary>Read the reason</summary><p>The panel gives a grade and says how sure it is about the balance of benefits and harms.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-rec">Final statement, Recommendation, p. E1</a></li>
-<li><a href="#src-certainty">Final statement, Assessment of magnitude of net benefit, p. E2</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It explains how patients’ priorities shaped the advice. <details><summary>Read the reason</summary><p>The panel considered public comments. AskRigor could not tell who spoke for the people affected by this question or which priorities they were asked about. AskRigor’s checking: who spoke for affected patients or what priorities they were asked about.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-comments">Response to public comment, p. E8</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It publishes the money links each panel member reported. <details><summary>Read the reason</summary><p>The statement names the panel. It does not give every form date, every person’s interests or how every interest was handled. AskRigor’s checking: individual forms or all study links; US Preventive Services Task Force’s published records: every interest or how each was handled.<details class="guideline-sources"><summary>Source references (17)</summary><ul>
-<li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
-<li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
+<li><a href="#src-process-burden">Response to public comment</a></li>
+<li><a href="#src-process-balance">USPSTF Assessment</a></li>
+<li><a href="#src-certainty">Final statement, Assessment of magnitude of net benefit, p. E2</a></li></ul></details></p></details></li><li><strong>True</strong> — It says how sure the panel is of the evidence and how strongly it advises. <details><summary>Read the reason</summary><p>The statement gives a grade B recommendation and separately says the panel has moderate certainty in its assessment of net benefit.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-grade">Recommendation summary</a></li>
+<li><a href="#src-certainty">Final statement, Assessment of magnitude of net benefit, p. E2</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It explains how patients’ priorities shaped the advice. <details><summary>Read the reason</summary><p>The evidence report reviews screening acceptability, but says how to incorporate patients’ preferences is unclear. AskRigor has not read the whole record to establish whether those priorities shaped the recommendation. AskRigor’s checking: how patients’ priorities shaped the recommendation remains unconfirmed.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-round24-last-osteo-acceptability">Evidence report p. 41, discussion</a></li>
+<li><a href="#src-process-round24-last-osteo-values">Evidence report p. 42, discussion</a></li>
+<li><a href="#src-comments">Response to public comment, p. E8</a></li></ul></details></p></details></li><li><strong>True</strong> — It publishes the money links each panel member reported. <details><summary>Read the reason</summary><p>The PDF lists 18 members, reports honoraria and travel, identifies two members’ further interests and says there were no other disclosures; the web statement uses the narrower wording about no other level 3 disclosures.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
-<li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
-<li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
-<li><a href="#src-cms-1188340607">General payments, reporting year 2025, record 1188340607</a></li>
-<li><a href="#src-cms-965334923">General payments, reporting year 2022, record 965334923</a></li>
-<li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
+<li><a href="#src-process-honoraria">Conflict of Interest Disclosures</a></li>
+<li><a href="#src-lee">Conflict of interest disclosures, p. E9</a></li>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
+<li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
+<li><a href="#src-process-web-disclosures">Conflict of Interest Disclosures</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It says who could vote and who stepped aside from this decision. <details><summary>Read the reason</summary><p>The maker says nobody had a level 3 recusal, but the author list includes current and former members; AskRigor could not establish exactly who was eligible to decide this recommendation. AskRigor’s checking: who was eligible to decide this recommendation remains unconfirmed.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-authors">Authors of the Recommendation Statement</a></li>
+<li><a href="#src-process-recusals">Conflict of Interest Disclosures</a></li>
+<li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li></ul></details></p></details></li><li><strong>Not true</strong> — It names the funder and shows that the funder did not shape the advice. <details><summary>Read the reason</summary><p>AHRQ (Agency for Healthcare Research and Quality), a US federal agency, is named as funder and helped write and prepare the recommendation, despite having no role in final approval. Drafting fails the non-involvement condition; this is not evidence of commercial influence.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-fund">Role of the funder/sponsor, p. E9</a></li>
-<li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li>
-<li><a href="#src-search">Evidence report, Methods, p. E2</a></li>
-<li><a href="#src-jama-full">JAMA full article route; disclosure section reached through the public article reader</a></li>
-<li><a href="#src-jama-doi">DOI route redirected to public JAMA article text</a></li>
-<li><a href="#src-jama-cdn">JAMA public minimal article text, disclosure paragraph</a></li>
-<li><a href="#src-jama-abstract">JAMA abstract route redirected to full article</a></li>
-<li><a href="#src-jama-pubmed">PubMed article index</a></li>
-<li><a href="#src-public-disclosures">Public disclosures page, November 2026 meeting, inspected for 2025 topics</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It says who could vote and who stepped aside from this decision. <details><summary>Read the reason</summary><p>The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice. AskRigor’s checking: the final voter and withdrawal list.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
-<li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li></ul></details></p></details></li><li><strong>Not true</strong> — It names the funder and shows that the funder did not shape the advice. <details><summary>Read the reason</summary><p>The first condition is met: AHRQ (Agency for Healthcare Research and Quality), a US federal agency, is named as the funder. The second is not met. AHRQ supported operations and commissioned the evidence review. It helped develop and write the statement but had no role in final approval. Its drafting role goes beyond financial support. This result concerns its role in drafting, not a finding of commercial influence.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-fund">Role of the funder/sponsor, p. E9</a></li>
-<li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It shows how people outside the panel reviewed the advice and how disagreements were handled. <details><summary>Read the reason</summary><p>The statement reports public comments, including a request to specify a screening interval. AskRigor could not establish how outside reviewers’ disagreements were handled. AskRigor’s checking: how outside reviewers’ disagreements were handled.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-comments">Response to public comment, p. E8</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It gives a plan for keeping the advice up to date. <details><summary>Read the reason</summary><p>The edition and evidence surveillance date are public. The Task Force aims to update topics every five years, but AskRigor found no plan specific to reviewing this edition. US Preventive Services Task Force’s published records: the next review date for this edition.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-search">Evidence report, Methods, p. E2</a></li>
-<li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li></ul></details></p></details></li></ol>
+<li><a href="#src-process-drafting">Role of the Funder/Sponsor</a></li>
+<li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li></ul></details></p></details></li><li><strong>True</strong> — It shows how people outside the panel reviewed the advice and how disagreements were handled. <details><summary>Read the reason</summary><p>Public comments received answers in the statement, and four content experts and five federal partners reviewed the evidence. The statement names the methods manual, which requires a two-thirds vote and no minority reports; no vote result for this advice is shown in the passages read.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-process-round24-review-public">Recommendation, Response to Public Comment, E8</a></li>
+<li><a href="#src-process-round24-review-experts">Evidence report p. 15 (PDF p. 22)</a></li>
+<li><a href="#src-process-round24-review-manual-link">Recommendation E2, methods</a></li>
+<li><a href="#src-process-round24-review-rule">Procedure Manual §7.4, printed p. 50 (PDF p. 53)</a></li>
+<li><a href="#src-process-round24-review-minority">Procedure Manual §1.6 (PDF p. 7)</a></li></ul></details></p></details></li><li><strong>True</strong> — It gives a plan for keeping the advice up to date. <details><summary>Read the reason</summary><p>The current Task Force recommendation follows its stated process of aiming to update topics every five years, supported by a regular audit and earlier review when evidence may change the grade.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-process-manual-link">USPSTF Assessment</a></li>
+<li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li>
+<li><a href="#src-process-update-audit">§2.6 PDF p. 22</a></li>
+<li><a href="#src-process-update-trigger">§2.6 PDF p. 22</a></li></ul></details></p></details></li></ol>
 
 <details><summary>More detail</summary>
 <section><h3>What the guideline says</h3><p>US Preventive Services Task Force describes itself as an independent volunteer panel of experts in preventive medicine.</p><p>The US Preventive Services Task Force recommends checking women aged 65 or older for osteoporosis [a condition that weakens bones] to prevent broken bones.</p><p>US Preventive Services Task Force’s recommendation strength: B recommendation — The Task Force recommends offering the service; it expects a moderate or greater net benefit with at least moderate certainty.</p><blockquote>The USPSTF recommends screening for osteoporosis to prevent osteoporotic fractures in women 65 years or older.</blockquote><details class="guideline-sources"><summary>Source references (1)</summary><ul>
@@ -762,16 +846,13 @@
 <li><a href="#src-jama-abstract">JAMA abstract route redirected to full article</a></li>
 <li><a href="#src-jama-pubmed">PubMed article index</a></li>
 <li><a href="#src-public-disclosures">Public disclosures page, November 2026 meeting, inspected for 2025 topics</a></li></ul></details></li>
-<li>Not checked by AskRigor or could not be opened: The panel considered public comments. AskRigor could not tell who spoke for the people affected by this question or which priorities they were asked about. AskRigor searched for 11 of 18 members; the register does not cover 2 in their recorded roles; 5 were not searched.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-comments">Response to public comment, p. E8</a></li></ul></details></li>
 <li>Not published by the guideline maker: The statement names the panel. It does not give every form date, every person’s interests or how every interest was handled.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li></ul></details></li>
-<li>Not checked by AskRigor or could not be opened: The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice. AskRigor searched for 11 of 18 members; the register does not cover 2 in their recorded roles; 5 were not searched.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
-<li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li></ul></details></li>
-<li>Not checked by AskRigor or could not be opened: The statement reports public comments, including a request to specify a screening interval. AskRigor could not establish how outside reviewers’ disagreements were handled. AskRigor searched for 11 of 18 members; the register does not cover 2 in their recorded roles; 5 were not searched.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-comments">Response to public comment, p. E8</a></li></ul></details></li>
+<li>Not checked by AskRigor or could not be opened: who was eligible to decide this recommendation remains unconfirmed AskRigor searched for 11 of 18 members; the register does not cover 2 in their recorded roles; 5 were not searched.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-authors">Authors of the Recommendation Statement</a></li>
+<li><a href="#src-process-recusals">Conflict of Interest Disclosures</a></li>
+<li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li></ul></details></li>
 <li>Not published by the guideline maker: The statement and evidence review give the edition and surveillance date. The Task Force’s procedure manual describes its usual five-year target but does not specify a review date for this edition.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-search">Evidence report, Methods, p. E2</a></li>
 <li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li></ul></details></li>
@@ -782,6 +863,17 @@
 <li>Not checked by AskRigor or could not be opened: AskRigor did not search the payment register for five listed physicians. The search was for 2020–2025 general payments, research and ownership; it cannot establish completeness for any individual reporting window. AskRigor searched for 11 of 18 members; the register does not cover 2 in their recorded roles; 5 were not searched.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
+<li>Not checked by AskRigor or could not be opened: how patients’ priorities shaped the recommendation remains unconfirmed AskRigor searched for 11 of 18 members; the register does not cover 2 in their recorded roles; 5 were not searched.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-round24-last-osteo-acceptability">Evidence report p. 41, discussion</a></li>
+<li><a href="#src-process-round24-last-osteo-values">Evidence report p. 42, discussion</a></li>
+<li><a href="#src-comments">Response to public comment, p. E8</a></li></ul></details></li>
+<li>Not checked by AskRigor or could not be opened: whether the panel weighed the demand of scans and treatment remains unconfirmed AskRigor searched for 11 of 18 members; the register does not cover 2 in their recorded roles; 5 were not searched.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li><a href="#src-process-round24-last-osteo-adherence">Evidence report p. 10, background</a></li>
+<li><a href="#src-process-round24-last-osteo-interval">Statement p. E5, Screening Intervals</a></li>
+<li><a href="#src-outcomes">Benefits and harms, pp. E7–E8</a></li>
+<li><a href="#src-process-burden">Response to public comment</a></li>
+<li><a href="#src-process-balance">USPSTF Assessment</a></li>
+<li><a href="#src-certainty">Final statement, Assessment of magnitude of net benefit, p. E2</a></li></ul></details></li>
 <li>The records checked do not establish indirect benefit for Agency for Healthcare Research and Quality (AHRQ).<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-fund">Role of the funder/sponsor, p. E9</a></li>
 <li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li></ul></details></li>
@@ -794,9 +886,10 @@
 <li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
 <li><a href="#src-search">Evidence report, Methods, p. E2</a></li>
 <li><a href="#src-prior">Clinician summary, p. E4</a></li></ul></details></li>
-<li>Decision participation: The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
-<li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. Earlier positions are shown on their own line. Direct links include personal payments from companies selling related health products, health-company founding or ownership where related business and a personal stake are not ruled out (including vague declarations), and running or funding a study the panel used as direct evidence. Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out business related to the advice. AskRigor marks this assumption even if personal ownership is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-3">Step 3 · Indirect link involving a member or funder</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor; outside public payment register coverage</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote.</li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment. <strong class="step-3">This recommendation’s step</strong></li><li>Step 4: Members with direct or indirect links sat out both discussion and decision — the records are complete, none led the panel, and no funder link counts.</li><li>Step 5: No direct or indirect link found — complete records cover the panel and its funders.</li></ol><p><strong>One panel member has an indirect link. The record does not show whether the member joined the discussion or the decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Indirect links: 1 person; 1 counts for this step because they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><p><strong>Assumptions for this step</strong></p><ul>
+<li>Decision participation: The maker says nobody had a level 3 recusal, but the author list includes current and former members; AskRigor could not establish exactly who was eligible to decide this recommendation.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-authors">Authors of the Recommendation Statement</a></li>
+<li><a href="#src-process-recusals">Conflict of Interest Disclosures</a></li>
+<li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. Earlier positions are shown on their own line. Direct links include personal payments from companies selling related health products, health-company founding or ownership where related business and a personal stake are not ruled out (including vague declarations), and running or funding a study the panel used as direct evidence. Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out business related to the advice. AskRigor marks this assumption even if personal ownership is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-3">Step 3 · Indirect link involving a member or funder</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor; outside public payment register coverage</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote.</li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment. <strong class="step-3">This recommendation’s step</strong></li><li>Step 4: Members with direct or indirect links sat out both discussion and decision — the records are complete, none led the panel, and no funder link counts.</li><li>Step 5: No direct or indirect link found — complete records cover the panel and its funders.</li></ol><p><strong>One panel member has an indirect link. The record does not show whether the member joined the discussion or the decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Indirect links: 1 person; 1 counts for this step because they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><p><strong>Assumptions for this step</strong></p><ul>
 <li>David Chelmow — Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists: counted because the dates were not published.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
@@ -816,7 +909,7 @@
 <li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
 <li><a href="#src-chelmow-acog-authors">PubMed 34412075, author list</a></li>
 <li><a href="#src-acog-screening-2021">USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline</a></li>
-<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details><p><strong>The gaps leave open worse steps 1, 2.</strong></p><details class="guideline-sources"><summary>Source references (22)</summary><ul>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details><p><strong>The gaps leave open worse steps 1, 2.</strong></p><details class="guideline-sources"><summary>Source references (32)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
@@ -834,17 +927,27 @@
 <li><a href="#src-jama-abstract">JAMA abstract route redirected to full article</a></li>
 <li><a href="#src-jama-pubmed">PubMed article index</a></li>
 <li><a href="#src-public-disclosures">Public disclosures page, November 2026 meeting, inspected for 2025 topics</a></li>
-<li><a href="#src-comments">Response to public comment, p. E8</a></li>
+<li><a href="#src-process-authors">Authors of the Recommendation Statement</a></li>
+<li><a href="#src-process-recusals">Conflict of Interest Disclosures</a></li>
 <li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li>
 <li><a href="#src-cms-coverage">CMS 2026 Open Payments covered recipient definition</a></li>
 <li><a href="#src-ruiz-role">Task Force announcement January 2022</a></li>
-<li><a href="#src-underwood-role">Task Force member biography</a></li></ul></details></section><section><h3>Whose links explain this step?</h3><p>1 panel member.</p><ul>
+<li><a href="#src-underwood-role">Task Force member biography</a></li>
+<li><a href="#src-process-round24-last-osteo-acceptability">Evidence report p. 41, discussion</a></li>
+<li><a href="#src-process-round24-last-osteo-values">Evidence report p. 42, discussion</a></li>
+<li><a href="#src-comments">Response to public comment, p. E8</a></li>
+<li><a href="#src-process-round24-last-osteo-adherence">Evidence report p. 10, background</a></li>
+<li><a href="#src-process-round24-last-osteo-interval">Statement p. E5, Screening Intervals</a></li>
+<li><a href="#src-outcomes">Benefits and harms, pp. E7–E8</a></li>
+<li><a href="#src-process-burden">Response to public comment</a></li>
+<li><a href="#src-process-balance">USPSTF Assessment</a></li>
+<li><a href="#src-certainty">Final statement, Assessment of magnitude of net benefit, p. E2</a></li></ul></details></section><section><h3>Whose links explain this step?</h3><p>1 panel member.</p><ul>
 <li><strong>David Chelmow</strong> — Named Task Force member. The record lists a link to Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists: The two disclosed chair offices involved development of practice guidelines related to osteoporosis. These are related society offices, not a personal payment or a study role; PubMed lists the member alongside two other named contributors to the 2021 ACOG guideline, but does not expressly identify the member’s writing-team role. The member declared this link. The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-chelmow-acog-2021">PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021</a></li>
 <li><a href="#src-chelmow-acog-authors">PubMed 34412075, author list</a></li>
 <li><a href="#src-acog-screening-2021">USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline</a></li>
-<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul><p>A recorded link is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p></section><section><h3>12 checks on how the advice was made</h3><p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 4 are true and 1 is not true. For 7, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li></ul><p>A recorded link is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p></section><section><h3>12 checks on how the advice was made</h3><p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 6 are true and 1 is not true. For 5, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
 <li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</em> The panel’s article summarises what members reported, but the dates do not show whether the records cover every member’s reporting period. AskRigor’s checking: individual forms or all study links; public payment-register coverage: the two members in clinical psychologist and registered nurse roles; AskRigor’s checking: register records for five listed physicians.<details class="guideline-sources"><summary>Source references (20)</summary><ul>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
@@ -884,48 +987,53 @@
 <li><a href="#src-jama-abstract">JAMA abstract route redirected to full article</a></li>
 <li><a href="#src-jama-pubmed">PubMed article index</a></li>
 <li><a href="#src-public-disclosures">Public disclosures page, November 2026 meeting, inspected for 2025 topics</a></li></ul></details></li>
-<li><strong>True</strong> — <em>The guideline says who the advice is for and which choices the panel compared.</em> The statement describes the screening, what it was compared with and who it was for. This page covers only the group named above.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><strong>True</strong> — <em>The guideline says who the advice is for and which choices the panel compared.</em> The statement identifies women aged 65 or older and screening for osteoporosis; the evidence review explicitly compares screening with no screening.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-rec">Final statement, Recommendation, p. E1</a></li>
+<li><a href="#src-process-comparator">Evidence report Methods, p. E2</a></li></ul></details></li>
+<li><strong>True</strong> — <em>It explains how and when the panel looked for studies.</em> The evidence report names its databases, specifies eligible trials and gives the last surveillance date (31 July 2024).<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-databases">Evidence report Methods p. E2</a></li>
+<li><a href="#src-process-selection">Evidence report Methods p. E2</a></li>
 <li><a href="#src-search">Evidence report, Methods, p. E2</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It explains how and when the panel looked for studies.</em> The review explains which studies qualified, how the reviewers searched and when they last checked for new studies.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-search">Evidence report, Methods, p. E2</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It weighs benefits, harms and what the choices demand of patients.</em> The review and the panel’s explanation describe benefits, harms and gaps in the evidence, including the difference in the risk of a fracture.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It weighs benefits, harms and what the choices demand of patients.</em> The statement weighs fractures and harms and discusses repeat scan intervals; the report notes limited treatment adherence. The low radiation dose is a harm consideration, not the demand on patients; AskRigor has not established whether the panel weighed that demand. AskRigor’s checking: whether the panel weighed the demand of scans and treatment remains unconfirmed.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li><a href="#src-process-round24-last-osteo-adherence">Evidence report p. 10, background</a></li>
+<li><a href="#src-process-round24-last-osteo-interval">Statement p. E5, Screening Intervals</a></li>
 <li><a href="#src-outcomes">Benefits and harms, pp. E7–E8</a></li>
-<li><a href="#src-search">Evidence report, Methods, p. E2</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It says how sure the panel is of the evidence and how strongly it advises.</em> The panel gives a grade and says how sure it is about the balance of benefits and harms.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-rec">Final statement, Recommendation, p. E1</a></li>
+<li><a href="#src-process-burden">Response to public comment</a></li>
+<li><a href="#src-process-balance">USPSTF Assessment</a></li>
 <li><a href="#src-certainty">Final statement, Assessment of magnitude of net benefit, p. E2</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It explains how patients’ priorities shaped the advice.</em> The panel considered public comments. AskRigor could not tell who spoke for the people affected by this question or which priorities they were asked about. AskRigor’s checking: who spoke for affected patients or what priorities they were asked about.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><strong>True</strong> — <em>It says how sure the panel is of the evidence and how strongly it advises.</em> The statement gives a grade B recommendation and separately says the panel has moderate certainty in its assessment of net benefit.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-grade">Recommendation summary</a></li>
+<li><a href="#src-certainty">Final statement, Assessment of magnitude of net benefit, p. E2</a></li></ul></details></li>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It explains how patients’ priorities shaped the advice.</em> The evidence report reviews screening acceptability, but says how to incorporate patients’ preferences is unclear. AskRigor has not read the whole record to establish whether those priorities shaped the recommendation. AskRigor’s checking: how patients’ priorities shaped the recommendation remains unconfirmed.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-round24-last-osteo-acceptability">Evidence report p. 41, discussion</a></li>
+<li><a href="#src-process-round24-last-osteo-values">Evidence report p. 42, discussion</a></li>
 <li><a href="#src-comments">Response to public comment, p. E8</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It publishes the money links each panel member reported.</em> The statement names the panel. It does not give every form date, every person’s interests or how every interest was handled. AskRigor’s checking: individual forms or all study links; US Preventive Services Task Force’s published records: every interest or how each was handled.<details class="guideline-sources"><summary>Source references (17)</summary><ul>
-<li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
-<li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
+<li><strong>True</strong> — <em>It publishes the money links each panel member reported.</em> The PDF lists 18 members, reports honoraria and travel, identifies two members’ further interests and says there were no other disclosures; the web statement uses the narrower wording about no other level 3 disclosures.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
-<li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
-<li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
-<li><a href="#src-cms-1188340607">General payments, reporting year 2025, record 1188340607</a></li>
-<li><a href="#src-cms-965334923">General payments, reporting year 2022, record 965334923</a></li>
-<li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
+<li><a href="#src-process-honoraria">Conflict of Interest Disclosures</a></li>
+<li><a href="#src-lee">Conflict of interest disclosures, p. E9</a></li>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
+<li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
+<li><a href="#src-process-web-disclosures">Conflict of Interest Disclosures</a></li></ul></details></li>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The maker says nobody had a level 3 recusal, but the author list includes current and former members; AskRigor could not establish exactly who was eligible to decide this recommendation. AskRigor’s checking: who was eligible to decide this recommendation remains unconfirmed.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-authors">Authors of the Recommendation Statement</a></li>
+<li><a href="#src-process-recusals">Conflict of Interest Disclosures</a></li>
+<li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li></ul></details></li>
+<li><strong>Not true</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> AHRQ, a US federal agency, is named as funder and helped write and prepare the recommendation, despite having no role in final approval. Drafting fails the non-involvement condition; this is not evidence of commercial influence.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-fund">Role of the funder/sponsor, p. E9</a></li>
-<li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li>
-<li><a href="#src-search">Evidence report, Methods, p. E2</a></li>
-<li><a href="#src-jama-full">JAMA full article route; disclosure section reached through the public article reader</a></li>
-<li><a href="#src-jama-doi">DOI route redirected to public JAMA article text</a></li>
-<li><a href="#src-jama-cdn">JAMA public minimal article text, disclosure paragraph</a></li>
-<li><a href="#src-jama-abstract">JAMA abstract route redirected to full article</a></li>
-<li><a href="#src-jama-pubmed">PubMed article index</a></li>
-<li><a href="#src-public-disclosures">Public disclosures page, November 2026 meeting, inspected for 2025 topics</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice. AskRigor’s checking: the final voter and withdrawal list.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
-<li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li></ul></details></li>
-<li><strong>Not true</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> The first condition is met: AHRQ, a US federal agency, is named as the funder. The second is not met. AHRQ supported operations and commissioned the evidence review. It helped develop and write the statement but had no role in final approval. Its drafting role goes beyond financial support. This result concerns its role in drafting, not a finding of commercial influence.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-fund">Role of the funder/sponsor, p. E9</a></li>
+<li><a href="#src-process-drafting">Role of the Funder/Sponsor</a></li>
 <li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> The statement reports public comments, including a request to specify a screening interval. AskRigor could not establish how outside reviewers’ disagreements were handled. AskRigor’s checking: how outside reviewers’ disagreements were handled.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-comments">Response to public comment, p. E8</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It gives a plan for keeping the advice up to date.</em> The edition and evidence surveillance date are public. The Task Force aims to update topics every five years, but AskRigor found no plan specific to reviewing this edition. US Preventive Services Task Force’s published records: the next review date for this edition.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-search">Evidence report, Methods, p. E2</a></li>
-<li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li></ul></details></li></ol></section>
+<li><strong>True</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> Public comments received answers in the statement, and four content experts and five federal partners reviewed the evidence. The statement names the methods manual, which requires a two-thirds vote and no minority reports; no vote result for this advice is shown in the passages read.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-process-round24-review-public">Recommendation, Response to Public Comment, E8</a></li>
+<li><a href="#src-process-round24-review-experts">Evidence report p. 15 (PDF p. 22)</a></li>
+<li><a href="#src-process-round24-review-manual-link">Recommendation E2, methods</a></li>
+<li><a href="#src-process-round24-review-rule">Procedure Manual §7.4, printed p. 50 (PDF p. 53)</a></li>
+<li><a href="#src-process-round24-review-minority">Procedure Manual §1.6 (PDF p. 7)</a></li></ul></details></li>
+<li><strong>True</strong> — <em>It gives a plan for keeping the advice up to date.</em> The current Task Force recommendation follows its stated process of aiming to update topics every five years, supported by a regular audit and earlier review when evidence may change the grade.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-process-manual-link">USPSTF Assessment</a></li>
+<li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li>
+<li><a href="#src-process-update-audit">§2.6 PDF p. 22</a></li>
+<li><a href="#src-process-update-trigger">§2.6 PDF p. 22</a></li></ul></details></li></ol></section>
 <section><h3>The full record</h3><section><h4>About this recommendation</h4><p>US Preventive Services Task Force · 2025 final recommendation statement · Published 14 January 2025 · United States · English. Last search for studies: 31 July 2024, when the reviewers last looked for new studies.</p><p>This covers women aged 65 or older without known osteoporosis or a previous fragility fracture [a broken bone from a minor injury]. The panel gives this a B grade: it is moderately confident that, on balance, the benefit is moderate.</p><p>Checked by AskRigor on 23 December 2026. Next check by 12 March 2027. </p><p><a href="https://www.uspreventiveservicestaskforce.org/home/getfilebytoken/hhrqMCEgbsBMJ_Ppbcp4yJ">Original guideline</a></p></section><section><h4>Every panel member and their reported links</h4><p>The article summarises what members reported. AskRigor searched part of CMS Open Payments, the US government register of payments from health companies. Taken together, these records do not show whether every member was covered up to the date of their form.</p><details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
@@ -1386,6 +1494,30 @@ INDIANAPOLIS, IN
 <li id="src-identity-bio-12"><a href="https://www.uspreventiveservicestaskforce.org/uspstf/about-uspstf/current-members/goutham-rao-md-faha">Task Force biography, member affiliation and specialty</a> · Found in an index · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>a family physician</q></details></li>
 <li id="src-identity-bio-14"><a href="https://www.uspreventiveservicestaskforce.org/uspstf/about-uspstf/current-members/james-stevermer-md-msph">Task Force biography, member affiliation and specialty</a> · Found in an index · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>His clinical practice is in Fulton, Missouri</q></details></li>
 <li id="src-identity-bio-15"><a href="https://www.uspreventiveservicestaskforce.org/uspstf/announcements/us-preventive-services-task-force-announces-appointment-three-new-members-0">Task Force biography, member affiliation and specialty</a> · Found in an index · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>a general internist</q></details></li>
-<li id="src-identity-bio-17"><a href="https://www.uspreventiveservicestaskforce.org/uspstf/about-uspstf/current-members/sarah-wiehe-md-mph">Task Force biography, member affiliation and specialty</a> · Found in an index · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>professor of pediatrics and associate dean of community and translational research at Indiana University School of Medicine</q></details></li></ul></section></section>
+<li id="src-identity-bio-17"><a href="https://www.uspreventiveservicestaskforce.org/uspstf/about-uspstf/current-members/sarah-wiehe-md-mph">Task Force biography, member affiliation and specialty</a> · Found in an index · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>professor of pediatrics and associate dean of community and translational research at Indiana University School of Medicine</q></details></li>
+<li id="src-process-comparator"><a href="https://www.uspreventiveservicestaskforce.org/home/getfilebytoken/R_cAa3AjFGQ2np_aQnzQGA">Evidence report Methods, p. E2</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>compared with no screening among persons without known</q></details></li>
+<li id="src-process-databases"><a href="https://www.uspreventiveservicestaskforce.org/home/getfilebytoken/R_cAa3AjFGQ2np_aQnzQGA">Evidence report Methods p. E2</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>PubMed, Embase, and the Cochrane Library</q></details></li>
+<li id="src-process-selection"><a href="https://www.uspreventiveservicestaskforce.org/home/getfilebytoken/R_cAa3AjFGQ2np_aQnzQGA">Evidence report Methods p. E2</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>randomized clinical trials (RCTs) and systematic reviews</q></details></li>
+<li id="src-process-grade"><a href="https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening">Recommendation summary</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Grade: B</q></details></li>
+<li id="src-process-burden"><a href="https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening">Response to public comment</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>it uses a low dose of radiation</q></details></li>
+<li id="src-process-balance"><a href="https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening">USPSTF Assessment</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>The USPSTF concludes with moderate certainty that screening for osteoporosis to prevent osteoporotic fractures in women 65 years or older has moderate net benefit.</q></details></li>
+<li id="src-process-authors"><a href="https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening">Authors of the Recommendation Statement</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>The authors of this recommendation statement include Task Force members serving at the time of publication and former members who made significant contributions to the recommendation.</q></details></li>
+<li id="src-process-recusals"><a href="https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening">Conflict of Interest Disclosures</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>No Task Force members had a level 3 COI recusal from this topic.</q></details></li>
+<li id="src-process-honoraria"><a href="https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening">Conflict of Interest Disclosures</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>All members of the USPSTF receive travel reimbursement and an honorarium for participating in USPSTF meetings.</q></details></li>
+<li id="src-process-drafting"><a href="https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening">Role of the Funder/Sponsor</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>the writing and preparation of the final recommendation statement</q></details></li>
+<li id="src-process-outside-review"><a href="https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening">Role of the Funder/Sponsor</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>coordination of expert review and public comment of the draft evidence report and draft recommendation statement</q></details></li>
+<li id="src-process-manual-link"><a href="https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening">USPSTF Assessment</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>For more details on the methods the USPSTF uses to determine the net benefit, see the USPSTF Procedure Manual.</q></details></li>
+<li id="src-process-update-trigger"><a href="https://www.uspreventiveservicestaskforce.org/uspstf/sites/default/files/2023-11/procedure-manual-2023.pdf">§2.6 PDF p. 22</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>New evidence has potential to change recommendation grade</q></details></li>
+<li id="src-process-update-audit"><a href="https://www.uspreventiveservicestaskforce.org/uspstf/sites/default/files/2023-11/procedure-manual-2023.pdf">§2.6 PDF p. 22</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>A regular audit of information sources is conducted to locate newly published research and/or guidelines that are relevant to topics in the Task Force portfolio.</q></details></li>
+<li id="src-process-web-disclosures"><a href="https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening">Conflict of Interest Disclosures</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>No other level 3 disclosures were reported.</q></details></li>
+<li id="src-process-round24-review-public"><a href="https://uspstf.ahrq.gov/home/getfilebytoken/hhrqMCEgbsBMJ_Ppbcp4yJ#page=8">Recommendation, Response to Public Comment, E8</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>public comment on the USPSTF website from June 11 to July 8, 2024.</q></details></li>
+<li id="src-process-round24-review-experts"><a href="https://uspstf.ahrq.gov/home/getfilebytoken/asBXguc3SNooZmFstPNGWy#page=22">Evidence report p. 15 (PDF p. 22)</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>A draft report was reviewed by four content experts, five representatives of federal partners</q></details></li>
+<li id="src-process-round24-review-manual-link"><a href="https://uspstf.ahrq.gov/home/getfilebytoken/hhrqMCEgbsBMJ_Ppbcp4yJ#page=2">Recommendation E2, methods</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>For more details on the methods the USPSTF uses to determine the net benefit, see the USPSTF Procedure Manual.</q></details></li>
+<li id="src-process-round24-review-rule"><a href="https://uspstf.ahrq.gov/uspstf/sites/default/files/2023-11/procedure-manual-2023.pdf#page=53">Procedure Manual §7.4, printed p. 50 (PDF p. 53)</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>A “yes” vote from two thirds of the current Task Force membership is needed to pass the motion.</q></details></li>
+<li id="src-process-round24-review-minority"><a href="https://uspstf.ahrq.gov/uspstf/sites/default/files/2023-11/procedure-manual-2023.pdf#page=7">Procedure Manual §1.6 (PDF p. 7)</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>In votes that are less than unanimous, there are no minority reports.</q></details></li>
+<li id="src-process-round24-last-osteo-acceptability"><a href="https://uspstf.ahrq.gov/home/getfilebytoken/asBXguc3SNooZmFstPNGWy">Evidence report p. 41, discussion</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>also reviewed the acceptability of screening by patients</q></details></li>
+<li id="src-process-round24-last-osteo-values"><a href="https://uspstf.ahrq.gov/home/getfilebytoken/asBXguc3SNooZmFstPNGWy">Evidence report p. 42, discussion</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>It is also not clear how patient values and preferences about getting screened should be incorporated.</q></details></li>
+<li id="src-process-round24-last-osteo-adherence"><a href="https://uspstf.ahrq.gov/home/getfilebytoken/asBXguc3SNooZmFstPNGWy">Evidence report p. 10, background</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>only half of those who filled the prescription were still taking medication 1 year later</q></details></li>
+<li id="src-process-round24-last-osteo-interval"><a href="https://uspstf.ahrq.gov/home/getfilebytoken/hhrqMCEgbsBMJ_Ppbcp4yJ#page=5">Statement p. E5, Screening Intervals</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>repeating BMD testing at an interval of 4 to 8 years does not result in additional accuracy in predicting fractures.</q></details></li></ul></section></section>
 
 </details>

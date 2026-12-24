@@ -764,7 +764,7 @@
   "checks": {
     "scope": {
       "status": "Documented",
-      "reason": "The advice identifies adults with chronic radicular spine pain, the three epidural injection options, and the comparison with usual care or sham procedures.",
+      "reason": "This entry covers local anaesthetic, steroid or combined epidural injections for adults with chronic radicular spine pain, compared with usual care or sham procedures.",
       "refs": [
         "rec",
         "population",
@@ -884,7 +884,7 @@
     },
     "study": {
       "complete": false,
-      "reason": "The archived declaration extract and the published study listing show that a member helped write the study. AskRigor could not verify that a panel member directed or ran the trial. It could not check every other study for links to the panel.",
+      "reason": "The saved declaration lists trial coauthorship; the study listing confirms it. AskRigor could not verify trial leadership or check every other study for panel links.",
       "refs": [
         "self-trial",
         "less",
@@ -1774,7 +1774,7 @@
     "population",
     "review"
   ],
-  "period": "The archived summaries do not say when people completed their forms or which years they covered. A rule from another edition cannot establish those dates.",
+  "period": "Form dates and reporting years remain incomplete; another edition cannot establish them.",
   "recordGaps": [
     {
       "group": "maker",
@@ -1785,10 +1785,16 @@
         "employer",
         "travel",
         "funder",
-        "process-round24-last-declaration-7"
+        "process-round24-last-declaration-7",
+        "process-round24-last-declaration-14",
+        "process-round24-last-interests-article",
+        "responses"
       ],
       "funderIndirect": true,
-      "short": "one declaration and some payment dates or reporting years"
+      "short": "one declaration and some payment dates or reporting years",
+      "checks": [
+        "interests"
+      ]
     },
     {
       "group": "askrigor",
@@ -1813,7 +1819,7 @@
     {
       "group": "maker",
       "text": "how the funder-affiliated patient partners’ roles relate to its stated non-involvement",
-      "short": "how the funder-affiliated patient partners’ roles relate to its stated non-involvement",
+      "short": "how the funder’s advisory roles fit its stated non-involvement",
       "checks": [
         "funding"
       ],
@@ -1840,20 +1846,6 @@
       ]
     },
     {
-      "group": "maker",
-      "text": "one member’s declaration is absent from the saved list",
-      "short": "one member’s declaration is absent from the saved list",
-      "checks": [
-        "interests"
-      ],
-      "refs": [
-        "process-round24-last-declaration-7",
-        "process-round24-last-declaration-14",
-        "process-round24-last-interests-article",
-        "responses"
-      ]
-    },
-    {
       "group": "askrigor",
       "text": "the journal page for a possible correction was not reached",
       "short": "the journal page for a possible correction was not reached",
@@ -1867,7 +1859,7 @@
     {
       "group": "askrigor",
       "text": "who else could decide and who stepped aside remain unconfirmed",
-      "short": "who else could decide and who stepped aside remain unconfirmed",
+      "short": "other decision eligibility and withdrawals",
       "checks": [
         "voting"
       ],
@@ -1897,14 +1889,14 @@
     "checked": [],
     "notChecked": [
       {
-        "text": "A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done.",
+        "text": "Not all earlier guidelines, consensus statements or signed opinions were checked.",
         "refs": [
           "expert",
           "position"
         ]
       },
       {
-        "text": "Earlier issuing-body direction on this exact recommendation was not established.",
+        "text": "Earlier issuer advice on this question was not established.",
         "refs": []
       }
     ]

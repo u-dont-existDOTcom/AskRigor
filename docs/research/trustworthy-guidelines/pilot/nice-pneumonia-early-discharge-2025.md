@@ -17,7 +17,7 @@
 
 ## The result
 
-<div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. A member with a direct link could have taken part in discussion or decision.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in National Institute for Health and Care Excellence’s published records and AskRigor’s checking.</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p><p>This could be step 1 (worse), because the funder&#39;s potential direct gain is not fully established; the leader’s declarations or possible direct links are incomplete; members with unread declarations could form a direct-link majority with direct or not-placed links.<details class="guideline-sources"><summary>Source references (10)</summary><ul>
+<div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. A member with a direct link could have taken part in discussion or decision.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in National Institute for Health and Care Excellence’s published records and AskRigor’s checking.</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p><p>This could be step 1 (worse), because the funder&#39;s potential direct gain is not fully established; the leader’s declarations or possible direct links are incomplete; members with unread declarations could form a direct-link majority with direct or not-placed links.<details class="guideline-sources"><summary>Source references (16)</summary><ul>
 <li><a href="#src-roster">Membership list, pp. 1–4; last reviewed 29 May 2025</a></li>
 <li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li>
 <li><a href="#src-register">Public interests register, p. 1</a></li>
@@ -27,7 +27,13 @@
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
 <li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li>
 <li><a href="#src-rec">Recommendation 1.2.10, September 2025</a></li>
-<li><a href="#src-search">Final review B, search methods, p. 6</a></li></ul></details></p>
+<li><a href="#src-search">Final review B, search methods, p. 6</a></li>
+<li><a href="#src-process-round24-voting-rule">Appendix D, paragraph 32</a></li>
+<li><a href="#src-process-round24-voting-coopt">Appendix D, paragraph 36</a></li>
+<li><a href="#src-process-round24-voting-manual-link">Committee member list p. 1</a></li>
+<li><a href="#src-process-round24-voting-exclusion">Meeting 3 p. 3, item 2 and 3</a></li>
+<li><a href="#src-process-round24-voting-register">Register p. 48, partial exclusion</a></li>
+<li><a href="#src-process-round24-voting-later">Meeting 12 day 2, p. 1, attendance</a></li></ul></details></p>
 
 ## The scale
 
@@ -193,7 +199,7 @@
 
 ## What AskRigor checked
 
-<p>Checked 23 December 2026.</p><p>National Institute for Health and Care Excellence published a summary of interests that AskRigor read. AskRigor obtained no individual forms for 21 members.<details class="guideline-sources"><summary>Source references (30)</summary><ul>
+<p>Links and records checked 23 December 2026.</p><p>National Institute for Health and Care Excellence published a summary of interests that AskRigor read. AskRigor obtained no individual forms for 21 members.<details class="guideline-sources"><summary>Source references (30)</summary><ul>
 <li><a href="#src-register">Public interests register, p. 1</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
@@ -223,7 +229,7 @@
 <li><a href="#src-member-williams">Committee member list, p. 4</a></li>
 <li><a href="#src-member-wootton">Committee member list, p. 4</a></li>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
-<li><a href="#src-member-hague">Committee member list, p. 4</a></li></ul></details></p><p>Documents read: 13 documents in part.<details class="guideline-sources"><summary>Source references (45)</summary><ul>
+<li><a href="#src-member-hague">Committee member list, p. 4</a></li></ul></details></p><p>Documents read: 1 document in full and 20 documents in part.<details class="guideline-sources"><summary>Source references (102)</summary><ul>
 <li><a href="#src-rec">Recommendation 1.2.10, September 2025</a></li>
 <li><a href="#src-rationale">Community-acquired pneumonia: assessing severity and making decisions about place of care</a></li>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
@@ -234,6 +240,28 @@
 <li><a href="#src-alan">Alan Thomas, May 2023 declaration, p. 40</a></li>
 <li><a href="#src-hay">Alastair Hay, declared September 2022, p. 10</a></li>
 <li><a href="#src-register">Public interests register, p. 1</a></li>
+<li><a href="#src-process-declaration-0">PDF p. 1</a></li>
+<li><a href="#src-process-declaration-1">PDF p. 3</a></li>
+<li><a href="#src-process-declaration-2">PDF p. 4</a></li>
+<li><a href="#src-process-declaration-3">PDF p. 5</a></li>
+<li><a href="#src-process-declaration-4">PDF p. 8</a></li>
+<li><a href="#src-process-declaration-5">PDF p. 10</a></li>
+<li><a href="#src-process-declaration-6">PDF p. 21</a></li>
+<li><a href="#src-process-declaration-7">PDF p. 22</a></li>
+<li><a href="#src-process-declaration-8">PDF p. 24</a></li>
+<li><a href="#src-process-declaration-9">PDF p. 32</a></li>
+<li><a href="#src-process-declaration-10">PDF p. 32</a></li>
+<li><a href="#src-process-declaration-11">PDF p. 33</a></li>
+<li><a href="#src-process-declaration-12">PDF p. 33</a></li>
+<li><a href="#src-process-declaration-13">PDF p. 35</a></li>
+<li><a href="#src-process-declaration-14">PDF p. 38</a></li>
+<li><a href="#src-process-declaration-15">PDF p. 40</a></li>
+<li><a href="#src-process-declaration-16">PDF p. 39</a></li>
+<li><a href="#src-process-declaration-17">PDF p. 43</a></li>
+<li><a href="#src-process-declaration-18">PDF p. 44</a></li>
+<li><a href="#src-process-declaration-19">PDF p. 45</a></li>
+<li><a href="#src-process-declaration-20">PDF p. 8</a></li>
+<li><a href="#src-process-round24-voting-register">Register p. 48, partial exclusion</a></li>
 <li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li>
 <li><a href="#src-roster">Membership list, pp. 1–4; last reviewed 29 May 2025</a></li>
 <li><a href="#src-member-lewis">Committee member list, p. 2</a></li>
@@ -257,23 +285,58 @@
 <li><a href="#src-member-williams">Committee member list, p. 4</a></li>
 <li><a href="#src-member-wootton">Committee member list, p. 4</a></li>
 <li><a href="#src-member-hague">Committee member list, p. 4</a></li>
+<li><a href="#src-process-round24-voting-manual-link">Committee member list p. 1</a></li>
+<li><a href="#src-process-round24-review-manual-link">Committee member list p. 1</a></li>
 <li><a href="#src-ward">Committee member list, p. 4</a></li>
 <li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li>
+<li><a href="#src-process-round24-voting-later">Meeting 12 day 2, p. 1, attendance</a></li>
+<li><a href="#src-process-stakeholders">PDF p. 3</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
 <li><a href="#src-uk-5752817">HCP search: Sumiah Al-Azeib, 2025, reference 5752817</a></li>
 <li><a href="#src-uk-4073935">HCP search: Avril Tucker, 2023, reference 4073935</a></li>
 <li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li>
+<li><a href="#src-process-compare">PDF p. 5</a></li>
 <li><a href="#src-search">Final review B, search methods, p. 6</a></li>
+<li><a href="#src-process-databases">PDF p. 6</a></li>
+<li><a href="#src-process-selection">PDF p. 5</a></li>
+<li><a href="#src-process-benefits">PDF p. 23</a></li>
+<li><a href="#src-process-harm">PDF p. 24</a></li>
+<li><a href="#src-process-burden">PDF p. 24</a></li>
 <li><a href="#src-values">Final review B, patient satisfaction and place of care, p. 23</a></li>
+<li><a href="#src-process-safety">PDF p. 21</a></li>
 <li><a href="#src-certainty">Final review B, committee discussion, p. 22</a></li>
+<li><a href="#src-process-quality">PDF p. 21</a></li>
+<li><a href="#src-process-round24-values-satisfaction">Review B, p. 23, §1.1.12.3</a></li>
+<li><a href="#src-process-round24-values-safety">Review B, p. 21, §1.1.12.1</a></li>
+<li><a href="#src-process-round24-values-tradeoff">Review B, p. 24, §1.1.12.3</a></li>
+<li><a href="#src-process-round24-values-conclusion">Review B, p. 24, §1.1.12.3</a></li>
+<li><a href="#src-process-round24-funding-funds">Review B, protocol item 26, p. 43</a></li>
+<li><a href="#src-process-round24-funding-source">Review B, protocol item 26, p. 43</a></li>
+<li><a href="#src-process-round24-review-disagree">Review B p. 24, §1.1.12.3</a></li>
+<li><a href="#src-process-round24-review-counter">Review B p. 24, §1.1.12.3</a></li>
+<li><a href="#src-process-round24-review-conclusion">Review B p. 24, §1.1.12.3</a></li>
+<li><a href="#src-process-assumed">PDF p. 21</a></li>
+<li><a href="#src-process-round24-values-lay">Meeting 5, p. 2, apologies and roles</a></li>
+<li><a href="#src-process-round24-values-present">Meeting 3 p. 1, attendance for drafting</a></li>
+<li><a href="#src-process-round24-voting-exclusion">Meeting 3 p. 3, item 2 and 3</a></li>
+<li><a href="#src-process-round24-voting-rule">Appendix D, paragraph 32</a></li>
+<li><a href="#src-process-round24-voting-coopt">Appendix D, paragraph 36</a></li>
+<li><a href="#src-process-round24-review-rule">Appendix D, paragraph 32</a></li>
+<li><a href="#src-process-round24-funding-drafted">Methods p. 6, review questions</a></li>
+<li><a href="#src-process-round24-funding-executive">Equality assessment p. 16, stage 4</a></li>
+<li><a href="#src-process-round24-review-consult">Equality assessment p. 16</a></li>
+<li><a href="#src-process-round24-funding-approval">Manual chapter 11, guidance executive</a></li>
+<li><a href="#src-process-round24-review-response">Consultation reply p. 56</a></li>
+<li><a href="#src-process-update">NICE NG250 overview, Next review</a></li>
+<li><a href="#src-process-board">NICE NG250 overview, How we prioritise updating our guidance</a></li>
 <li><a href="#src-reader-maker">NICE accreditation conditions, background</a></li>
-<li><a href="#src-reader-strength">NICE guideline manual, recommendation wording</a></li></ul></details></p><details><summary>Documents read and why (13)</summary><ul>
+<li><a href="#src-reader-strength">NICE guideline manual, recommendation wording</a></li></ul></details></p><details><summary>Documents read and why (21)</summary><ul>
 <li>Recommendation 1.2.10, September 2025 — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-rec">Recommendation 1.2.10, September 2025</a></li></ul></details></li>
 <li>Community-acquired pneumonia: assessing severity and making decisions about place of care — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-rationale">Community-acquired pneumonia: assessing severity and making decisions about place of care</a></li></ul></details></li>
-<li>the member, declared January 2024, pp. 47–48 — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<li>the member, declared January 2024, pp. 47–48 — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (30)</summary><ul>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
 <li><a href="#src-lewis">Tessa Lewis, declared November 2024, p. 3</a></li>
 <li><a href="#src-head">Public register p. 22, continuation of Jennifer Head&#39;s row</a></li>
@@ -281,10 +344,32 @@
 <li><a href="#src-carole">Carole Pitkeathley, June 2023 declaration, p. 36</a></li>
 <li><a href="#src-alan">Alan Thomas, May 2023 declaration, p. 40</a></li>
 <li><a href="#src-hay">Alastair Hay, declared September 2022, p. 10</a></li>
-<li><a href="#src-register">Public interests register, p. 1</a></li></ul></details></li>
+<li><a href="#src-register">Public interests register, p. 1</a></li>
+<li><a href="#src-process-declaration-0">PDF p. 1</a></li>
+<li><a href="#src-process-declaration-1">PDF p. 3</a></li>
+<li><a href="#src-process-declaration-2">PDF p. 4</a></li>
+<li><a href="#src-process-declaration-3">PDF p. 5</a></li>
+<li><a href="#src-process-declaration-4">PDF p. 8</a></li>
+<li><a href="#src-process-declaration-5">PDF p. 10</a></li>
+<li><a href="#src-process-declaration-6">PDF p. 21</a></li>
+<li><a href="#src-process-declaration-7">PDF p. 22</a></li>
+<li><a href="#src-process-declaration-8">PDF p. 24</a></li>
+<li><a href="#src-process-declaration-9">PDF p. 32</a></li>
+<li><a href="#src-process-declaration-10">PDF p. 32</a></li>
+<li><a href="#src-process-declaration-11">PDF p. 33</a></li>
+<li><a href="#src-process-declaration-12">PDF p. 33</a></li>
+<li><a href="#src-process-declaration-13">PDF p. 35</a></li>
+<li><a href="#src-process-declaration-14">PDF p. 38</a></li>
+<li><a href="#src-process-declaration-15">PDF p. 40</a></li>
+<li><a href="#src-process-declaration-16">PDF p. 39</a></li>
+<li><a href="#src-process-declaration-17">PDF p. 43</a></li>
+<li><a href="#src-process-declaration-18">PDF p. 44</a></li>
+<li><a href="#src-process-declaration-19">PDF p. 45</a></li>
+<li><a href="#src-process-declaration-20">PDF p. 8</a></li>
+<li><a href="#src-process-round24-voting-register">Register p. 48, partial exclusion</a></li></ul></details></li>
 <li>Primary trial, Authors’ contributions, DW (Daniel G Wootton) — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></li>
-<li>Membership list, pp. 1–4; last reviewed 29 May 2025 — read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Source references (23)</summary><ul>
+<li>Membership list, pp. 1–4; last reviewed 29 May 2025 — read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Source references (25)</summary><ul>
 <li><a href="#src-roster">Membership list, pp. 1–4; last reviewed 29 May 2025</a></li>
 <li><a href="#src-member-lewis">Committee member list, p. 2</a></li>
 <li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li>
@@ -307,9 +392,13 @@
 <li><a href="#src-member-williams">Committee member list, p. 4</a></li>
 <li><a href="#src-member-wootton">Committee member list, p. 4</a></li>
 <li><a href="#src-member-hague">Committee member list, p. 4</a></li>
+<li><a href="#src-process-round24-voting-manual-link">Committee member list p. 1</a></li>
+<li><a href="#src-process-round24-review-manual-link">Committee member list p. 1</a></li>
 <li><a href="#src-ward">Committee member list, p. 4</a></li></ul></details></li>
-<li>Meeting 12, day 2, item 2, p. 5 — read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li></ul></details></li>
+<li>Meeting 12, day 2, item 2, p. 5 — read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li>
+<li><a href="#src-process-round24-voting-later">Meeting 12 day 2, p. 1, attendance</a></li>
+<li><a href="#src-process-stakeholders">PDF p. 3</a></li></ul></details></li>
 <li>September 2022 policy, Declaring interests, p. 8 — read in part; to check outside links.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li></ul></details></li>
 <li>UK Disclosure, health professional search; 2023–2025 download years — read in part; to check outside links.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
@@ -318,11 +407,50 @@
 <li><a href="#src-uk-5752817">HCP search: Sumiah Al-Azeib, 2025, reference 5752817</a></li></ul></details></li>
 <li>HCP search: the member, 2023, reference 4073935 — read in part; to check outside links.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-uk-4073935">HCP search: Avril Tucker, 2023, reference 4073935</a></li></ul></details></li>
-<li>Final evidence review B, protocol, p. 43 — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li>Final evidence review B, protocol, p. 43 — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (22)</summary><ul>
 <li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li>
+<li><a href="#src-process-compare">PDF p. 5</a></li>
 <li><a href="#src-search">Final review B, search methods, p. 6</a></li>
+<li><a href="#src-process-databases">PDF p. 6</a></li>
+<li><a href="#src-process-selection">PDF p. 5</a></li>
+<li><a href="#src-process-benefits">PDF p. 23</a></li>
+<li><a href="#src-process-harm">PDF p. 24</a></li>
+<li><a href="#src-process-burden">PDF p. 24</a></li>
 <li><a href="#src-values">Final review B, patient satisfaction and place of care, p. 23</a></li>
-<li><a href="#src-certainty">Final review B, committee discussion, p. 22</a></li></ul></details></li>
+<li><a href="#src-process-safety">PDF p. 21</a></li>
+<li><a href="#src-certainty">Final review B, committee discussion, p. 22</a></li>
+<li><a href="#src-process-quality">PDF p. 21</a></li>
+<li><a href="#src-process-round24-values-satisfaction">Review B, p. 23, §1.1.12.3</a></li>
+<li><a href="#src-process-round24-values-safety">Review B, p. 21, §1.1.12.1</a></li>
+<li><a href="#src-process-round24-values-tradeoff">Review B, p. 24, §1.1.12.3</a></li>
+<li><a href="#src-process-round24-values-conclusion">Review B, p. 24, §1.1.12.3</a></li>
+<li><a href="#src-process-round24-funding-funds">Review B, protocol item 26, p. 43</a></li>
+<li><a href="#src-process-round24-funding-source">Review B, protocol item 26, p. 43</a></li>
+<li><a href="#src-process-round24-review-disagree">Review B p. 24, §1.1.12.3</a></li>
+<li><a href="#src-process-round24-review-counter">Review B p. 24, §1.1.12.3</a></li>
+<li><a href="#src-process-round24-review-conclusion">Review B p. 24, §1.1.12.3</a></li>
+<li><a href="#src-process-assumed">PDF p. 21</a></li></ul></details></li>
+<li>Meeting 5, p. 2, apologies and roles — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-process-round24-values-lay">Meeting 5, p. 2, apologies and roles</a></li></ul></details></li>
+<li>Meeting 3 p. 1, attendance for drafting — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-round24-values-present">Meeting 3 p. 1, attendance for drafting</a></li>
+<li><a href="#src-process-round24-voting-exclusion">Meeting 3 p. 3, item 2 and 3</a></li></ul></details></li>
+<li>Appendix D, paragraph 32 — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-round24-voting-rule">Appendix D, paragraph 32</a></li>
+<li><a href="#src-process-round24-voting-coopt">Appendix D, paragraph 36</a></li>
+<li><a href="#src-process-round24-review-rule">Appendix D, paragraph 32</a></li></ul></details></li>
+<li>Methods p. 6, review questions — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-process-round24-funding-drafted">Methods p. 6, review questions</a></li></ul></details></li>
+<li>Equality assessment p. 16, stage 4 — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-round24-funding-executive">Equality assessment p. 16, stage 4</a></li>
+<li><a href="#src-process-round24-review-consult">Equality assessment p. 16</a></li></ul></details></li>
+<li>Manual chapter 11, guidance executive — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-process-round24-funding-approval">Manual chapter 11, guidance executive</a></li></ul></details></li>
+<li>Consultation reply p. 56 — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-process-round24-review-response">Consultation reply p. 56</a></li></ul></details></li>
+<li>NICE NG250 overview, Next review — read in full; to check process and funding.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-update">NICE NG250 overview, Next review</a></li>
+<li><a href="#src-process-board">NICE NG250 overview, How we prioritise updating our guidance</a></li></ul></details></li>
 <li>NICE accreditation conditions, background — read in part; to explain maker and wording.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-reader-maker">NICE accreditation conditions, background</a></li></ul></details></li>
 <li>NICE guideline manual, recommendation wording — read in part; to explain maker and wording.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
@@ -338,7 +466,7 @@
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
 <li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li></ul></details></li>
-<li>who made the final decision or whether anyone disagreed<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li>who made the final decision<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li></ul></details></li></ul><p><strong>AskRigor did not obtain or check:</strong></p><ul>
 <li>every individual form, register payment or study role<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-roster">Membership list, pp. 1–4; last reviewed 29 May 2025</a></li>
@@ -349,14 +477,16 @@
 <li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
 <li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></li>
-<li>who developed the guideline or had final approval<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li></ul></details></li>
-<li>who decided the final wording or stepped aside from discussion<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
-<li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li></ul></details></li>
 <li>a date for repeating the review<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-rec">Recommendation 1.2.10, September 2025</a></li>
-<li><a href="#src-search">Final review B, search methods, p. 6</a></li></ul></details></li></ul>
+<li><a href="#src-search">Final review B, search methods, p. 6</a></li></ul></details></li>
+<li>whether the drafting exclusion extended to the final decision remains unconfirmed<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li><a href="#src-process-round24-voting-rule">Appendix D, paragraph 32</a></li>
+<li><a href="#src-process-round24-voting-coopt">Appendix D, paragraph 36</a></li>
+<li><a href="#src-process-round24-voting-manual-link">Committee member list p. 1</a></li>
+<li><a href="#src-process-round24-voting-exclusion">Meeting 3 p. 3, item 2 and 3</a></li>
+<li><a href="#src-process-round24-voting-register">Register p. 48, partial exclusion</a></li>
+<li><a href="#src-process-round24-voting-later">Meeting 12 day 2, p. 1, attendance</a></li></ul></details></li></ul>
 
 ## What would change the result
 
@@ -486,29 +616,74 @@
 
 ## The 12 checks
 
-<p>The 12 checks do not determine the step. Two assess member links, ten how the advice was made and reported.</p><ol class="guideline-checks"><li><strong>Not true</strong> — The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. The records identify at least one personal payment in those years from Syner-med.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<p>The 12 checks do not determine the step. Two assess member links, ten how the advice was made and reported.</p><p>Ten process checks judged 24 December 2026.</p><ol class="guideline-checks"><li><strong>Not true</strong> — The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. The records identify at least one personal payment in those years from Syner-med.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-uk-4073935">HCP search: Avril Tucker, 2023, reference 4073935</a></li>
-<li><a href="#src-member-tucker">Committee member list, p. 3</a></li></ul></details></li><li><strong>Not true</strong> — The panel was free of members with a role running or funding a study used as direct evidence for this recommendation. The trial record says a panel member helped substantially with the initial idea for the study and with gathering its data. NICE records that it included the study and excluded that member from drafting the advice. AskRigor did not check all the other investigator and payer roles. AskRigor counts this role as a study link.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-member-tucker">Committee member list, p. 3</a></li></ul></details></li><li><strong>Not true</strong> — The panel was free of members with a role running or funding a study used as direct evidence for this recommendation. <details><summary>Read the reason</summary><p>The trial record says a panel member helped substantially with the initial idea for the study and with gathering its data. NICE records that it included the study and excluded that member from drafting the advice. AskRigor did not check all the other investigator and payer roles. AskRigor counts this role as a study link.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
-<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></li><li><strong>True</strong> — The guideline says who the advice is for and which choices the panel compared. The guideline identifies the group of recovering hospital patients the advice covers, the two alternative services and the monitoring those patients still need.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-rec">Recommendation 1.2.10, September 2025</a></li></ul></details></li><li><strong>True</strong> — It explains how and when the panel looked for studies. Final review B lists the databases, says another reviewer checked the search and describes how the search for papers citing earlier studies was updated.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-search">Final review B, search methods, p. 6</a></li></ul></details></li><li><strong>True</strong> — It weighs benefits, harms and what the choices demand of patients. Review B compares hospital and home care. It covers admissions, length of stay, deaths, patient satisfaction and areas of uncertainty.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-values">Final review B, patient satisfaction and place of care, p. 23</a></li>
-<li><a href="#src-certainty">Final review B, committee discussion, p. 22</a></li></ul></details></li><li><strong>True</strong> — It says how sure the panel is of the evidence and how strongly it advises. The panel says it used conditional wording because there were few studies and their results might not apply to virtual wards.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></p></details></li><li><strong>True</strong> — The guideline says who the advice is for and which choices the panel compared. <details><summary>Read the reason</summary><p>Recommendation 1.2.10 identifies improving adult inpatients needing continued monitoring or treatment; the evidence review compares alternatives at home with inpatient hospital care.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-rec">Recommendation 1.2.10, September 2025</a></li>
-<li><a href="#src-certainty">Final review B, committee discussion, p. 22</a></li></ul></details></li><li><strong>True</strong> — It explains how patients’ priorities shaped the advice. Review B separates satisfaction reported by patients in trials from the committee’s clinical experience.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-compare">PDF p. 5</a></li></ul></details></p></details></li><li><strong>True</strong> — It explains how and when the panel looked for studies. <details><summary>Read the reason</summary><p>Review B names its databases, gives the 21 October 2024 effectiveness-search update and identifies randomized trials and observational studies when randomized evidence is insufficient.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-search">Final review B, search methods, p. 6</a></li>
+<li><a href="#src-process-databases">PDF p. 6</a></li>
+<li><a href="#src-process-selection">PDF p. 5</a></li></ul></details></p></details></li><li><strong>True</strong> — It weighs benefits, harms and what the choices demand of patients. <details><summary>Read the reason</summary><p>The committee weighed readmission, mortality and adverse events against satisfaction and possible advantages of care at home, including the risks of worsening illness and the demands on carers.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-process-benefits">PDF p. 23</a></li>
+<li><a href="#src-process-harm">PDF p. 24</a></li>
+<li><a href="#src-process-burden">PDF p. 24</a></li>
 <li><a href="#src-values">Final review B, patient satisfaction and place of care, p. 23</a></li>
-<li><a href="#src-certainty">Final review B, committee discussion, p. 22</a></li></ul></details></li><li><strong>True</strong> — It publishes the money links each panel member reported. The register gives the dates people reported their interests, names the recipients and says how the interests were handled. The member list includes people representing the public.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-process-safety">PDF p. 21</a></li></ul></details></p></details></li><li><strong>True</strong> — It says how sure the panel is of the evidence and how strongly it advises. <details><summary>Read the reason</summary><p>The committee explains it could not make a strong recommendation; evidence for reported outcomes was low or very low certainty and the advice uses the conditional word “Consider”.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-rec">Recommendation 1.2.10, September 2025</a></li>
+<li><a href="#src-certainty">Final review B, committee discussion, p. 22</a></li>
+<li><a href="#src-process-quality">PDF p. 21</a></li></ul></details></p></details></li><li><strong>True</strong> — It explains how patients’ priorities shaped the advice. <details><summary>Read the reason</summary><p>A lay member with pneumonia experience was present for drafting; trials found greater satisfaction with home care, which the committee weighed against safety concerns in offering home care to suitable patients. The minutes do not give the lay members’ own comments.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li><a href="#src-process-round24-values-lay">Meeting 5, p. 2, apologies and roles</a></li>
+<li><a href="#src-process-round24-values-present">Meeting 3 p. 1, attendance for drafting</a></li>
+<li><a href="#src-process-round24-values-satisfaction">Review B, p. 23, §1.1.12.3</a></li>
+<li><a href="#src-process-round24-values-safety">Review B, p. 21, §1.1.12.1</a></li>
+<li><a href="#src-process-round24-values-tradeoff">Review B, p. 24, §1.1.12.3</a></li>
+<li><a href="#src-process-round24-values-conclusion">Review B, p. 24, §1.1.12.3</a></li></ul></details></p></details></li><li><strong>True</strong> — It publishes the money links each panel member reported. <details><summary>Read the reason</summary><p>The named roster and public register provide an individual declaration summary for all 21 members, regardless of whether their original forms were obtained.<details class="guideline-sources"><summary>Source references (23)</summary><ul>
 <li><a href="#src-roster">Membership list, pp. 1–4; last reviewed 29 May 2025</a></li>
 <li><a href="#src-register">Public interests register, p. 1</a></li>
-<li><a href="#src-hay">Alastair Hay, declared September 2022, p. 10</a></li>
-<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li></ul></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It says who could vote and who stepped aside from this decision. The record says who was excluded from writing the advice. That does not tell us who decided on the final wording or who stepped aside from the discussion. AskRigor’s checking: who decided the final wording or stepped aside from discussion.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
-<li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li></ul></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It names the funder and shows that the funder did not shape the advice. Both conditions must be met for this check. NICE paid for the review. AskRigor could not find a full account of who developed the guideline and who had final approval. AskRigor’s checking: who developed the guideline or had final approval.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li></ul></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It shows how people outside the panel reviewed the advice and how disagreements were handled. The committee considered comments from interested groups. The meeting record does not name everyone who made the final decision on this advice or say whether anyone disagreed. National Institute for Health and Care Excellence’s published records: who made the final decision or whether anyone disagreed.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li></ul></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It gives a plan for keeping the advice up to date. The edition and review date are public. AskRigor could not find a date for repeating the review. AskRigor’s checking: a date for repeating the review.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-rec">Recommendation 1.2.10, September 2025</a></li>
-<li><a href="#src-search">Final review B, search methods, p. 6</a></li></ul></details></li></ol>
+<li><a href="#src-process-declaration-0">PDF p. 1</a></li>
+<li><a href="#src-process-declaration-1">PDF p. 3</a></li>
+<li><a href="#src-process-declaration-2">PDF p. 4</a></li>
+<li><a href="#src-process-declaration-3">PDF p. 5</a></li>
+<li><a href="#src-process-declaration-4">PDF p. 8</a></li>
+<li><a href="#src-process-declaration-5">PDF p. 10</a></li>
+<li><a href="#src-process-declaration-6">PDF p. 21</a></li>
+<li><a href="#src-process-declaration-7">PDF p. 22</a></li>
+<li><a href="#src-process-declaration-8">PDF p. 24</a></li>
+<li><a href="#src-process-declaration-9">PDF p. 32</a></li>
+<li><a href="#src-process-declaration-10">PDF p. 32</a></li>
+<li><a href="#src-process-declaration-11">PDF p. 33</a></li>
+<li><a href="#src-process-declaration-12">PDF p. 33</a></li>
+<li><a href="#src-process-declaration-13">PDF p. 35</a></li>
+<li><a href="#src-process-declaration-14">PDF p. 38</a></li>
+<li><a href="#src-process-declaration-15">PDF p. 40</a></li>
+<li><a href="#src-process-declaration-16">PDF p. 39</a></li>
+<li><a href="#src-process-declaration-17">PDF p. 43</a></li>
+<li><a href="#src-process-declaration-18">PDF p. 44</a></li>
+<li><a href="#src-process-declaration-19">PDF p. 45</a></li>
+<li><a href="#src-process-declaration-20">PDF p. 8</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It says who could vote and who stepped aside from this decision. <details><summary>Read the reason</summary><p>The committee’s standing orders reserve decisions for eligible members, and two records agree that one member stepped aside from drafting. That member attended a later review meeting; the records read do not establish exclusion from the final decision. National Institute for Health and Care Excellence’s published records: who made the final decision; AskRigor’s checking: whether the drafting exclusion extended to the final decision remains unconfirmed.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
+<li><a href="#src-process-round24-voting-rule">Appendix D, paragraph 32</a></li>
+<li><a href="#src-process-round24-voting-coopt">Appendix D, paragraph 36</a></li>
+<li><a href="#src-process-round24-voting-manual-link">Committee member list p. 1</a></li>
+<li><a href="#src-process-round24-voting-exclusion">Meeting 3 p. 3, item 2 and 3</a></li>
+<li><a href="#src-process-round24-voting-register">Register p. 48, partial exclusion</a></li>
+<li><a href="#src-process-round24-voting-later">Meeting 12 day 2, p. 1, attendance</a></li>
+<li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li></ul></details></p></details></li><li><strong>Not true</strong> — It names the funder and shows that the funder did not shape the advice. <details><summary>Read the reason</summary><p>NICE paid for the evidence work, its team drafted the review questions and its executive approves publication; a separate guideline committee agreed the advice. This involvement in development and approval does not show that NICE changed a recommendation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-process-round24-funding-funds">Review B, protocol item 26, p. 43</a></li>
+<li><a href="#src-process-round24-funding-source">Review B, protocol item 26, p. 43</a></li>
+<li><a href="#src-process-round24-funding-drafted">Methods p. 6, review questions</a></li>
+<li><a href="#src-process-round24-funding-executive">Equality assessment p. 16, stage 4</a></li>
+<li><a href="#src-process-round24-funding-approval">Manual chapter 11, guidance executive</a></li></ul></details></p></details></li><li><strong>True</strong> — It shows how people outside the panel reviewed the advice and how disagreements were handled. <details><summary>Read the reason</summary><p>Public consultation led to adding virtual wards. The committee recorded its differing views on evidence and safety, then agreed to consider home care for non-severe pneumonia; its named standing orders reserve voting for exceptional cases, and the record read does not say whether anyone still disagreed.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
+<li><a href="#src-process-round24-review-consult">Equality assessment p. 16</a></li>
+<li><a href="#src-process-round24-review-response">Consultation reply p. 56</a></li>
+<li><a href="#src-process-round24-review-disagree">Review B p. 24, §1.1.12.3</a></li>
+<li><a href="#src-process-round24-review-counter">Review B p. 24, §1.1.12.3</a></li>
+<li><a href="#src-process-round24-review-conclusion">Review B p. 24, §1.1.12.3</a></li>
+<li><a href="#src-process-round24-review-manual-link">Committee member list p. 1</a></li>
+<li><a href="#src-process-round24-review-rule">Appendix D, paragraph 32</a></li></ul></details></p></details></li><li><strong>True</strong> — It gives a plan for keeping the advice up to date. <details><summary>Read the reason</summary><p>NICE’s guideline page names the prioritisation board and states that new evidence likely to change the advice triggers a review.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-update">NICE NG250 overview, Next review</a></li>
+<li><a href="#src-process-board">NICE NG250 overview, How we prioritise updating our guidance</a></li></ul></details></p></details></li></ol>
 
 <details><summary>More detail</summary>
 <section><h3>What the guideline says</h3><p>National Institute for Health and Care Excellence describes itself as a UK public body that develops health and care guidance.</p><p>The National Institute for Health and Care Excellence says to consider letting adults with community-acquired pneumonia leave hospital early for a virtual ward or hospital at home [services that provide hospital care at home] if they are getting better but still need checks or treatment.</p><p>National Institute for Health and Care Excellence’s recommendation strength: “Consider” — The option may be appropriate; NICE is less certain of it.</p><blockquote>Consider early discharge to a virtual ward or hospital at home service for adults on an inpatient ward whose clinical condition is improving but requires ongoing monitoring or treatment.</blockquote><details class="guideline-sources"><summary>Source references (2)</summary><ul>
@@ -552,16 +727,18 @@
 <li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
 <li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></li>
-<li>Not checked by AskRigor or could not be opened: Both conditions must be met for this check. NICE paid for the review. AskRigor could not find a full account of who developed the guideline and who had final approval.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li></ul></details></li>
-<li>Not checked by AskRigor or could not be opened: NICE records exclusion from drafting. AskRigor could not establish who decided the final wording or who stayed out of discussion.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
-<li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li></ul></details></li>
-<li>Not published by the guideline maker: The committee considered comments from interested groups. The meeting record does not name everyone who made the final decision on this advice or say whether anyone disagreed.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li>Not published by the guideline maker: The meeting record does not establish who made the final decision on this advice.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li></ul></details></li>
 <li>Not checked by AskRigor or could not be opened: The edition and review date are public. AskRigor could not find a date for repeating the review.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-rec">Recommendation 1.2.10, September 2025</a></li>
 <li><a href="#src-search">Final review B, search methods, p. 6</a></li></ul></details></li>
+<li>Not checked by AskRigor or could not be opened: whether the drafting exclusion extended to the final decision remains unconfirmed<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li><a href="#src-process-round24-voting-rule">Appendix D, paragraph 32</a></li>
+<li><a href="#src-process-round24-voting-coopt">Appendix D, paragraph 36</a></li>
+<li><a href="#src-process-round24-voting-manual-link">Committee member list p. 1</a></li>
+<li><a href="#src-process-round24-voting-exclusion">Meeting 3 p. 3, item 2 and 3</a></li>
+<li><a href="#src-process-round24-voting-register">Register p. 48, partial exclusion</a></li>
+<li><a href="#src-process-round24-voting-later">Meeting 12 day 2, p. 1, attendance</a></li></ul></details></li>
 <li>The records checked do not establish direct or indirect benefit for National Institute for Health and Care Excellence.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li></ul></details></li>
 <li>The records list personal payments for 2 panel members but do not establish whether they relate to this advice.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
@@ -576,12 +753,16 @@
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
 <li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li>
 <li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li></ul></details></li>
-<li>Decision participation: The record says who was excluded from writing the advice. That does not tell us who decided on the final wording or who stepped aside from the discussion.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
-<li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. Earlier positions are shown on their own line. Direct links include personal payments from companies selling related health products, health-company founding or ownership where related business and a personal stake are not ruled out (including vague declarations), and running or funding a study the panel used as direct evidence. Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out business related to the advice. AskRigor marks this assumption even if personal ownership is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with direct or indirect links sat out both discussion and decision — the records are complete, none led the panel, and no funder link counts.</li><li>Step 5: No direct or indirect link found — complete records cover the panel and its funders.</li></ol><p><strong>One member has a direct link to a study the panel used. The record does not show whether the member stepped aside from the final decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 1 distinct person with direct links. 1 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li>Decision participation: The committee’s standing orders reserve decisions for eligible members, and two records agree that one member stepped aside from drafting. That member attended a later review meeting; the records read do not establish exclusion from the final decision.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li><a href="#src-process-round24-voting-rule">Appendix D, paragraph 32</a></li>
+<li><a href="#src-process-round24-voting-coopt">Appendix D, paragraph 36</a></li>
+<li><a href="#src-process-round24-voting-manual-link">Committee member list p. 1</a></li>
+<li><a href="#src-process-round24-voting-exclusion">Meeting 3 p. 3, item 2 and 3</a></li>
+<li><a href="#src-process-round24-voting-register">Register p. 48, partial exclusion</a></li>
+<li><a href="#src-process-round24-voting-later">Meeting 12 day 2, p. 1, attendance</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. Earlier positions are shown on their own line. Direct links include personal payments from companies selling related health products, health-company founding or ownership where related business and a personal stake are not ruled out (including vague declarations), and running or funding a study the panel used as direct evidence. Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out business related to the advice. AskRigor marks this assumption even if personal ownership is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with direct or indirect links sat out both discussion and decision — the records are complete, none led the panel, and no funder link counts.</li><li>Step 5: No direct or indirect link found — complete records cover the panel and its funders.</li></ol><p><strong>One member has a direct link to a study the panel used. The record does not show whether the member stepped aside from the final decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 1 distinct person with direct links. 1 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
 <li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li>
-<li><a href="#src-member-wootton">Committee member list, p. 4</a></li></ul></details><p><strong>The gaps leave open worse step 1.</strong></p><details class="guideline-sources"><summary>Source references (10)</summary><ul>
+<li><a href="#src-member-wootton">Committee member list, p. 4</a></li></ul></details><p><strong>The gaps leave open worse step 1.</strong></p><details class="guideline-sources"><summary>Source references (16)</summary><ul>
 <li><a href="#src-roster">Membership list, pp. 1–4; last reviewed 29 May 2025</a></li>
 <li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li>
 <li><a href="#src-register">Public interests register, p. 1</a></li>
@@ -591,45 +772,96 @@
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
 <li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li>
 <li><a href="#src-rec">Recommendation 1.2.10, September 2025</a></li>
-<li><a href="#src-search">Final review B, search methods, p. 6</a></li></ul></details></section><section><h3>Whose links explain this step?</h3><p>1 panel member.</p><ul>
+<li><a href="#src-search">Final review B, search methods, p. 6</a></li>
+<li><a href="#src-process-round24-voting-rule">Appendix D, paragraph 32</a></li>
+<li><a href="#src-process-round24-voting-coopt">Appendix D, paragraph 36</a></li>
+<li><a href="#src-process-round24-voting-manual-link">Committee member list p. 1</a></li>
+<li><a href="#src-process-round24-voting-exclusion">Meeting 3 p. 3, item 2 and 3</a></li>
+<li><a href="#src-process-round24-voting-register">Register p. 48, partial exclusion</a></li>
+<li><a href="#src-process-round24-voting-later">Meeting 12 day 2, p. 1, attendance</a></li></ul></details></section><section><h3>Whose links explain this step?</h3><p>1 panel member.</p><ul>
 <li><strong>Dan Wootton</strong> — Panel member and specialist in lung care. The member helped design a study of leaving hospital early and collected data for it. The member declared the link and was excluded from drafting this advice. The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
 <li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li>
-<li><a href="#src-member-wootton">Committee member list, p. 4</a></li></ul></details></li></ul><p>A recorded link is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p></section><section><h3>12 checks on how the advice was made</h3><p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 6 are true and 2 are not true. For 4, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
+<li><a href="#src-member-wootton">Committee member list, p. 4</a></li></ul></details></li></ul><p>A recorded link is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p></section><section><h3>12 checks on how the advice was made</h3><p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 8 are true and 3 are not true. For 1, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
 <li><strong>Not true</strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</em> The records identify at least one personal payment in those years from Syner-med.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-uk-4073935">HCP search: Avril Tucker, 2023, reference 4073935</a></li>
 <li><a href="#src-member-tucker">Committee member list, p. 3</a></li></ul></details></li>
 <li><strong>Not true</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> The trial record says a panel member helped substantially with the initial idea for the study and with gathering its data. NICE records that it included the study and excluded that member from drafting the advice. AskRigor did not check all the other investigator and payer roles. AskRigor counts this role as a study link.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
 <li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></li>
-<li><strong>True</strong> — <em>The guideline says who the advice is for and which choices the panel compared.</em> The guideline identifies the group of recovering hospital patients the advice covers, the two alternative services and the monitoring those patients still need.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-rec">Recommendation 1.2.10, September 2025</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It explains how and when the panel looked for studies.</em> Final review B lists the databases, says another reviewer checked the search and describes how the search for papers citing earlier studies was updated.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-search">Final review B, search methods, p. 6</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It weighs benefits, harms and what the choices demand of patients.</em> Review B compares hospital and home care. It covers admissions, length of stay, deaths, patient satisfaction and areas of uncertainty.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-values">Final review B, patient satisfaction and place of care, p. 23</a></li>
-<li><a href="#src-certainty">Final review B, committee discussion, p. 22</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It says how sure the panel is of the evidence and how strongly it advises.</em> The panel says it used conditional wording because there were few studies and their results might not apply to virtual wards.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><strong>True</strong> — <em>The guideline says who the advice is for and which choices the panel compared.</em> Recommendation 1.2.10 identifies improving adult inpatients needing continued monitoring or treatment; the evidence review compares alternatives at home with inpatient hospital care.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-rec">Recommendation 1.2.10, September 2025</a></li>
-<li><a href="#src-certainty">Final review B, committee discussion, p. 22</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It explains how patients’ priorities shaped the advice.</em> Review B separates satisfaction reported by patients in trials from the committee’s clinical experience.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-compare">PDF p. 5</a></li></ul></details></li>
+<li><strong>True</strong> — <em>It explains how and when the panel looked for studies.</em> Review B names its databases, gives the 21 October 2024 effectiveness-search update and identifies randomized trials and observational studies when randomized evidence is insufficient.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-search">Final review B, search methods, p. 6</a></li>
+<li><a href="#src-process-databases">PDF p. 6</a></li>
+<li><a href="#src-process-selection">PDF p. 5</a></li></ul></details></li>
+<li><strong>True</strong> — <em>It weighs benefits, harms and what the choices demand of patients.</em> The committee weighed readmission, mortality and adverse events against satisfaction and possible advantages of care at home, including the risks of worsening illness and the demands on carers.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-process-benefits">PDF p. 23</a></li>
+<li><a href="#src-process-harm">PDF p. 24</a></li>
+<li><a href="#src-process-burden">PDF p. 24</a></li>
 <li><a href="#src-values">Final review B, patient satisfaction and place of care, p. 23</a></li>
-<li><a href="#src-certainty">Final review B, committee discussion, p. 22</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It publishes the money links each panel member reported.</em> The register gives the dates people reported their interests, names the recipients and says how the interests were handled. The member list includes people representing the public.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-process-safety">PDF p. 21</a></li></ul></details></li>
+<li><strong>True</strong> — <em>It says how sure the panel is of the evidence and how strongly it advises.</em> The committee explains it could not make a strong recommendation; evidence for reported outcomes was low or very low certainty and the advice uses the conditional word “Consider”.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-rec">Recommendation 1.2.10, September 2025</a></li>
+<li><a href="#src-certainty">Final review B, committee discussion, p. 22</a></li>
+<li><a href="#src-process-quality">PDF p. 21</a></li></ul></details></li>
+<li><strong>True</strong> — <em>It explains how patients’ priorities shaped the advice.</em> A lay member with pneumonia experience was present for drafting; trials found greater satisfaction with home care, which the committee weighed against safety concerns in offering home care to suitable patients. The minutes do not give the lay members’ own comments.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li><a href="#src-process-round24-values-lay">Meeting 5, p. 2, apologies and roles</a></li>
+<li><a href="#src-process-round24-values-present">Meeting 3 p. 1, attendance for drafting</a></li>
+<li><a href="#src-process-round24-values-satisfaction">Review B, p. 23, §1.1.12.3</a></li>
+<li><a href="#src-process-round24-values-safety">Review B, p. 21, §1.1.12.1</a></li>
+<li><a href="#src-process-round24-values-tradeoff">Review B, p. 24, §1.1.12.3</a></li>
+<li><a href="#src-process-round24-values-conclusion">Review B, p. 24, §1.1.12.3</a></li></ul></details></li>
+<li><strong>True</strong> — <em>It publishes the money links each panel member reported.</em> The named roster and public register provide an individual declaration summary for all 21 members, regardless of whether their original forms were obtained.<details class="guideline-sources"><summary>Source references (23)</summary><ul>
 <li><a href="#src-roster">Membership list, pp. 1–4; last reviewed 29 May 2025</a></li>
 <li><a href="#src-register">Public interests register, p. 1</a></li>
-<li><a href="#src-hay">Alastair Hay, declared September 2022, p. 10</a></li>
-<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The record says who was excluded from writing the advice. That does not tell us who decided on the final wording or who stepped aside from the discussion. AskRigor’s checking: who decided the final wording or stepped aside from discussion.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
+<li><a href="#src-process-declaration-0">PDF p. 1</a></li>
+<li><a href="#src-process-declaration-1">PDF p. 3</a></li>
+<li><a href="#src-process-declaration-2">PDF p. 4</a></li>
+<li><a href="#src-process-declaration-3">PDF p. 5</a></li>
+<li><a href="#src-process-declaration-4">PDF p. 8</a></li>
+<li><a href="#src-process-declaration-5">PDF p. 10</a></li>
+<li><a href="#src-process-declaration-6">PDF p. 21</a></li>
+<li><a href="#src-process-declaration-7">PDF p. 22</a></li>
+<li><a href="#src-process-declaration-8">PDF p. 24</a></li>
+<li><a href="#src-process-declaration-9">PDF p. 32</a></li>
+<li><a href="#src-process-declaration-10">PDF p. 32</a></li>
+<li><a href="#src-process-declaration-11">PDF p. 33</a></li>
+<li><a href="#src-process-declaration-12">PDF p. 33</a></li>
+<li><a href="#src-process-declaration-13">PDF p. 35</a></li>
+<li><a href="#src-process-declaration-14">PDF p. 38</a></li>
+<li><a href="#src-process-declaration-15">PDF p. 40</a></li>
+<li><a href="#src-process-declaration-16">PDF p. 39</a></li>
+<li><a href="#src-process-declaration-17">PDF p. 43</a></li>
+<li><a href="#src-process-declaration-18">PDF p. 44</a></li>
+<li><a href="#src-process-declaration-19">PDF p. 45</a></li>
+<li><a href="#src-process-declaration-20">PDF p. 8</a></li></ul></details></li>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The committee’s standing orders reserve decisions for eligible members, and two records agree that one member stepped aside from drafting. That member attended a later review meeting; the records read do not establish exclusion from the final decision. National Institute for Health and Care Excellence’s published records: who made the final decision; AskRigor’s checking: whether the drafting exclusion extended to the final decision remains unconfirmed.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
+<li><a href="#src-process-round24-voting-rule">Appendix D, paragraph 32</a></li>
+<li><a href="#src-process-round24-voting-coopt">Appendix D, paragraph 36</a></li>
+<li><a href="#src-process-round24-voting-manual-link">Committee member list p. 1</a></li>
+<li><a href="#src-process-round24-voting-exclusion">Meeting 3 p. 3, item 2 and 3</a></li>
+<li><a href="#src-process-round24-voting-register">Register p. 48, partial exclusion</a></li>
+<li><a href="#src-process-round24-voting-later">Meeting 12 day 2, p. 1, attendance</a></li>
 <li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> Both conditions must be met for this check. NICE paid for the review. AskRigor could not find a full account of who developed the guideline and who had final approval. AskRigor’s checking: who developed the guideline or had final approval.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> The committee considered comments from interested groups. The meeting record does not name everyone who made the final decision on this advice or say whether anyone disagreed. National Institute for Health and Care Excellence’s published records: who made the final decision or whether anyone disagreed.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It gives a plan for keeping the advice up to date.</em> The edition and review date are public. AskRigor could not find a date for repeating the review. AskRigor’s checking: a date for repeating the review.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-rec">Recommendation 1.2.10, September 2025</a></li>
-<li><a href="#src-search">Final review B, search methods, p. 6</a></li></ul></details></li></ol></section>
+<li><strong>Not true</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> NICE paid for the evidence work, its team drafted the review questions and its executive approves publication; a separate guideline committee agreed the advice. This involvement in development and approval does not show that NICE changed a recommendation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-process-round24-funding-funds">Review B, protocol item 26, p. 43</a></li>
+<li><a href="#src-process-round24-funding-source">Review B, protocol item 26, p. 43</a></li>
+<li><a href="#src-process-round24-funding-drafted">Methods p. 6, review questions</a></li>
+<li><a href="#src-process-round24-funding-executive">Equality assessment p. 16, stage 4</a></li>
+<li><a href="#src-process-round24-funding-approval">Manual chapter 11, guidance executive</a></li></ul></details></li>
+<li><strong>True</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> Public consultation led to adding virtual wards. The committee recorded its differing views on evidence and safety, then agreed to consider home care for non-severe pneumonia; its named standing orders reserve voting for exceptional cases, and the record read does not say whether anyone still disagreed.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
+<li><a href="#src-process-round24-review-consult">Equality assessment p. 16</a></li>
+<li><a href="#src-process-round24-review-response">Consultation reply p. 56</a></li>
+<li><a href="#src-process-round24-review-disagree">Review B p. 24, §1.1.12.3</a></li>
+<li><a href="#src-process-round24-review-counter">Review B p. 24, §1.1.12.3</a></li>
+<li><a href="#src-process-round24-review-conclusion">Review B p. 24, §1.1.12.3</a></li>
+<li><a href="#src-process-round24-review-manual-link">Committee member list p. 1</a></li>
+<li><a href="#src-process-round24-review-rule">Appendix D, paragraph 32</a></li></ul></details></li>
+<li><strong>True</strong> — <em>It gives a plan for keeping the advice up to date.</em> NICE’s guideline page names the prioritisation board and states that new evidence likely to change the advice triggers a review.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-update">NICE NG250 overview, Next review</a></li>
+<li><a href="#src-process-board">NICE NG250 overview, How we prioritise updating our guidance</a></li></ul></details></li></ol></section>
 <section><h3>The full record</h3><section><h4>About this recommendation</h4><p>National Institute for Health and Care Excellence · NG250, recommendation 1.2.10 · Published 2 September 2025 · England · English. Last search for studies: 21 October 2024. In evidence review B the reviewers updated their search for papers citing earlier studies.</p><p>This covers adults recovering in hospital from pneumonia [a lung infection] caught outside hospital who still need checks or treatment. The panel says to consider home care and describes important limits in the studies of it.</p><p>Checked by AskRigor on 23 December 2026. Next check by 12 March 2027. </p><p><a href="https://www.nice.org.uk/guidance/ng250/chapter/Recommendations">Original guideline</a></p></section><section><h4>Every panel member and their reported links</h4><p>AskRigor read the public summary of members’ interests and searched Disclosure UK, a public list of payments reported by drug companies. It did not read all the individual forms in full. Some application dates were missing.</p><details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-register">Public interests register, p. 1</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
@@ -959,6 +1191,63 @@
 <li id="src-rationale"><a href="https://www.nice.org.uk/guidance/ng250/chapter/Rationale-and-impact">Community-acquired pneumonia: assessing severity and making decisions about place of care</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Recommendations 1.2.3 and 1.2.9 to 1.2.11</q></details></li>
 <li id="src-head-start"><a href="https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=21">Public register pp. 21–22, Jennifer Head, full row joined across the page break</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Jennifer Head | Committee member | Direct financial | Owner of a consultancy business, specialising in the commercialisation and marketing of innovative medical devices. No work has been conducted for respiratory-related products or companies since the company was formed. No payments or benefits in kind received. | 11/19 | 11/22 | | Specific. Declare and participate. Rationale: Declaration was kept under review however no conflicts arose during guideline development.</q></details></li>
 <li id="src-reader-maker"><a href="https://www.nice.org.uk/Media/Default/About/accreditation/Conditions%20of%20Accreditation.pdf#page=2">NICE accreditation conditions, background</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>an executive non-departmental public body established under the Health and Social Care Act 2012</q></details></li>
-<li id="src-reader-strength"><a href="https://www.nice.org.uk/Media/Default/About/what-we-do/our-programmes/developing-NICE-guidelines-the-manual.pdf#page=179">NICE guideline manual, recommendation wording</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>‘Consider’ indicates that the recommendation is made with less certainty.</q></details></li></ul></section></section>
+<li id="src-reader-strength"><a href="https://www.nice.org.uk/Media/Default/About/what-we-do/our-programmes/developing-NICE-guidelines-the-manual.pdf#page=179">NICE guideline manual, recommendation wording</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>‘Consider’ indicates that the recommendation is made with less certainty.</q></details></li>
+<li id="src-process-compare"><a href="https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=5">PDF p. 5</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Comparator Inpatient hospital-based care / services</q></details></li>
+<li id="src-process-selection"><a href="https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=5">PDF p. 5</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Systematic reviews of RCTs, RCTs Observational studies will be included if insufficient RCTs are identified.</q></details></li>
+<li id="src-process-databases"><a href="https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=6">PDF p. 6</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Embase (Ovid); Emcare (Ovid); Health Management Information Consortium (HMIC) (Ovid); and MEDLINE ALL (Ovid).</q></details></li>
+<li id="src-process-quality"><a href="https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=21">PDF p. 21</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>all reported outcomes were rated as low or very low certainty.</q></details></li>
+<li id="src-process-benefits"><a href="https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=23">PDF p. 23</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Almost all outcomes from the RCT evidence showed no difference between people treated in hospital and people treated in their homes</q></details></li>
+<li id="src-process-harm"><a href="https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=24">PDF p. 24</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>the risk of people’s condition worsening and this not being adequately monitored</q></details></li>
+<li id="src-process-burden"><a href="https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=24">PDF p. 24</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>if they were likely to be involved in providing care at home.</q></details></li>
+<li id="src-process-safety"><a href="https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=21">PDF p. 21</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>the most important outcomes were mortality, need for readmission and adverse events.</q></details></li>
+<li id="src-process-assumed"><a href="https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=21">PDF p. 21</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>their clinical experience suggests that many patients, particularly frail elderly people, prefer to be treated in their own home.</q></details></li>
+<li id="src-process-stakeholders"><a href="https://www.nice.org.uk/guidance/ng250/documents/minutes-7#page=3">PDF p. 3</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>a summary of the stakeholder feedback received and NICE’s process for addressing these.</q></details></li>
+<li id="src-process-update"><a href="https://www.nice.org.uk/guidance/ng250">NICE NG250 overview, Next review</a> · AskRigor opened the source · Read the full text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>This guideline will be reviewed if there is new evidence that is likely to change the recommendations.</q></details></li>
+<li id="src-process-board"><a href="https://www.nice.org.uk/guidance/ng250">NICE NG250 overview, How we prioritise updating our guidance</a> · AskRigor opened the source · Read the full text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Decisions about updating our guidance are made by NICE’s prioritisation board.</q></details></li>
+<li id="src-process-declaration-0"><a href="https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=1">PDF p. 1</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>General Practitioner</q></details></li>
+<li id="src-process-declaration-1"><a href="https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=3">PDF p. 3</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Lead Pharmacist Neonatology, Paediatrics and Women</q></details></li>
+<li id="src-process-declaration-2"><a href="https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=4">PDF p. 4</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Consultant Paediatrics</q></details></li>
+<li id="src-process-declaration-3"><a href="https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=5">PDF p. 5</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Consultant Respiratory Physician</q></details></li>
+<li id="src-process-declaration-4"><a href="https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=8">PDF p. 8</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Consultant Physician Geriatric &amp; General Internal Medicine</q></details></li>
+<li id="src-process-declaration-5"><a href="https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=10">PDF p. 10</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Salaried employment in</q></details></li>
+<li id="src-process-declaration-6"><a href="https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=21">PDF p. 21</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>commercialisation and marketing of innovative medical</q></details></li>
+<li id="src-process-declaration-7"><a href="https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=22">PDF p. 22</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Consultant in Emergency and Intensive Care Medicine</q></details></li>
+<li id="src-process-declaration-8"><a href="https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=24">PDF p. 24</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Regional Antimicrobial Resistance Prescribing Lead</q></details></li>
+<li id="src-process-declaration-9"><a href="https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=32">PDF p. 32</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Senior Pharmacist for Infection/ITU</q></details></li>
+<li id="src-process-declaration-10"><a href="https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=32">PDF p. 32</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Consultant in Paediatric Infectious diseases</q></details></li>
+<li id="src-process-declaration-11"><a href="https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=33">PDF p. 33</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Narborough road Surgery Leicester</q></details></li>
+<li id="src-process-declaration-12"><a href="https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=33">PDF p. 33</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Consultant Microbiologist Birmingham</q></details></li>
+<li id="src-process-declaration-13"><a href="https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=35">PDF p. 35</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>NICE standing Lay Member Technical Appraisals Committee D Paid</q></details></li>
+<li id="src-process-declaration-14"><a href="https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=38">PDF p. 38</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Advanced Clinical Practitioner</q></details></li>
+<li id="src-process-declaration-15"><a href="https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=40">PDF p. 40</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Paid honorarium</q></details></li>
+<li id="src-process-declaration-16"><a href="https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=39">PDF p. 39</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Principal Pharmacist for antimicrobial resistance and immunology</q></details></li>
+<li id="src-process-declaration-17"><a href="https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=43">PDF p. 43</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Out-of-hours GP for Oxford Health NHS foundation trust</q></details></li>
+<li id="src-process-declaration-18"><a href="https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=44">PDF p. 44</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Consultant in Medical Microbiology</q></details></li>
+<li id="src-process-declaration-19"><a href="https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=45">PDF p. 45</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Physician &amp; NIHR Advanced Fellow</q></details></li>
+<li id="src-process-declaration-20"><a href="https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=8">PDF p. 8</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Kings College Hospital NHS Foundation Trust</q></details></li>
+<li id="src-process-round24-values-lay"><a href="https://www.nice.org.uk/guidance/ng250/documents/minutes-5#page=2">Meeting 5, p. 2, apologies and roles</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>Lay member with experience of Pneumonia</q></details></li>
+<li id="src-process-round24-values-present"><a href="https://www.nice.org.uk/guidance/ng250/documents/minutes-3#page=1">Meeting 3 p. 1, attendance for drafting</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>Present for notes 1 – 8, part of 9</q></details></li>
+<li id="src-process-round24-values-satisfaction"><a href="https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=23">Review B, p. 23, §1.1.12.3</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>overall patient satisfaction with their care was significantly higher in patients treated at home compared to patients treated in hospital</q></details></li>
+<li id="src-process-round24-values-safety"><a href="https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=21">Review B, p. 21, §1.1.12.1</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>the most important outcomes were mortality, need for readmission and adverse events</q></details></li>
+<li id="src-process-round24-values-tradeoff"><a href="https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=24">Review B, p. 24, §1.1.12.3</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>people are significantly more satisfied when receiving care at home</q></details></li>
+<li id="src-process-round24-values-conclusion"><a href="https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=24">Review B, p. 24, §1.1.12.3</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>so it may be important to offer it as an option for pneumonia patients meeting specific criteria and who would prefer to be treated outside of hospital.</q></details></li>
+<li id="src-process-round24-voting-rule"><a href="https://www.nice.org.uk/process/pmg20/resources/developing-nice-guidelines-the-manual-appendices-2549710189/chapter/appendix-d-guideline-committee-terms-of-reference-and-standing-orders">Appendix D, paragraph 32</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>The decisions of the committee will normally be arrived at by a consensus of committee members present.</q></details></li>
+<li id="src-process-round24-voting-coopt"><a href="https://www.nice.org.uk/process/pmg20/resources/developing-nice-guidelines-the-manual-appendices-2549710189/chapter/appendix-d-guideline-committee-terms-of-reference-and-standing-orders">Appendix D, paragraph 36</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>Co-opted members, expert witnesses, developer staff, NICE staff and observers will not be eligible to vote.</q></details></li>
+<li id="src-process-round24-voting-manual-link"><a href="https://www.nice.org.uk/guidance/ng250/documents/committee-member-list#page=1">Committee member list p. 1</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>The terms of reference and standing orders for the Committee can be found in</q></details></li>
+<li id="src-process-round24-voting-exclusion"><a href="https://www.nice.org.uk/guidance/ng250/documents/minutes-3#page=3">Meeting 3 p. 3, item 2 and 3</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>As such Dan will not be present or participate in the recommendation drafting for this item.</q></details></li>
+<li id="src-process-round24-voting-register"><a href="https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=48">Register p. 48, partial exclusion</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>was excluded from drafting recommendations in this area.</q></details></li>
+<li id="src-process-round24-voting-later"><a href="https://www.nice.org.uk/guidance/ng250/documents/minutes-7#page=1">Meeting 12 day 2, p. 1, attendance</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>Present for notes 1 – 4</q></details></li>
+<li id="src-process-round24-funding-funds"><a href="https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=43">Review B, protocol item 26, p. 43</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>This systematic review is being completed by the Guideline Development Team</q></details></li>
+<li id="src-process-round24-funding-source"><a href="https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=43">Review B, protocol item 26, p. 43</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>which receives funding from NICE.</q></details></li>
+<li id="src-process-round24-funding-drafted"><a href="https://www.nice.org.uk/guidance/ng250/evidence/methods-pdf-15432556717#page=6">Methods p. 6, review questions</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>They were drafted by the NICE guideline development team and refined and validated by the guideline committee.</q></details></li>
+<li id="src-process-round24-funding-executive"><a href="https://www.nice.org.uk/guidance/ng250/documents/equality-and-health-inequalities-2#page=16">Equality assessment p. 16, stage 4</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>before guidance executive considers the final guideline or update</q></details></li>
+<li id="src-process-round24-funding-approval"><a href="https://www.nice.org.uk/process/pmg20/chapter/finalising-and-publishing-the-guideline-recommendations">Manual chapter 11, guidance executive</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>considers and approves guideline recommendations for publication on behalf of the Board</q></details></li>
+<li id="src-process-round24-review-consult"><a href="https://www.nice.org.uk/guidance/ng250/documents/equality-and-health-inequalities-2#page=16">Equality assessment p. 16</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>Relevant stakeholders were invited to respond at consultation and overall a good response was received.</q></details></li>
+<li id="src-process-round24-review-response"><a href="https://www.nice.org.uk/guidance/ng250/documents/consultation-comments-and-responses-2#page=56">Consultation reply p. 56</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>Reference to virtual wards alongside hospital at home services has been added throughout the guideline.</q></details></li>
+<li id="src-process-round24-review-disagree"><a href="https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=24">Review B p. 24, §1.1.12.3</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>there was insufficient evidence to support the use of virtual wards for patients with intermediate risk pneumonia</q></details></li>
+<li id="src-process-round24-review-counter"><a href="https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=24">Review B p. 24, §1.1.12.3</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>However, others emphasised that the evidence showed that people do no worse at home</q></details></li>
+<li id="src-process-round24-review-conclusion"><a href="https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=24">Review B p. 24, §1.1.12.3</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>The committee therefore concluded that clinicians should consider managing patients with non-severe CAP in hospital at home services where they are available.</q></details></li>
+<li id="src-process-round24-review-manual-link"><a href="https://www.nice.org.uk/guidance/ng250/documents/committee-member-list#page=1">Committee member list p. 1</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>The terms of reference and standing orders for the Committee can be found in</q></details></li>
+<li id="src-process-round24-review-rule"><a href="https://www.nice.org.uk/process/pmg20/resources/developing-nice-guidelines-the-manual-appendices-2549710189/chapter/appendix-d-guideline-committee-terms-of-reference-and-standing-orders">Appendix D, paragraph 32</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>Voting will only be used for decision-making in exceptional circumstances.</q></details></li></ul></section></section>
 
 </details>

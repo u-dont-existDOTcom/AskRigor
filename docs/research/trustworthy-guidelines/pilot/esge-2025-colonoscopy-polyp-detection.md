@@ -20,7 +20,7 @@
 
 ## The result
 
-<div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. A member with a direct link took part in discussion or decision.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in European Society of Gastrointestinal Endoscopy’s published records and AskRigor’s checking.</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p><p>This could be step 1 (worse), because the leader is not identified; the funder is not identified; members with unread declarations could form a direct-link majority with direct or not-placed links.<details class="guideline-sources"><summary>Source references (16)</summary><ul>
+<div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. A member with a direct link took part in discussion or decision.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in European Society of Gastrointestinal Endoscopy’s published records and AskRigor’s checking.</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p><p>This could be step 1 (worse), because the leader is not identified; the funder is not identified; members with unread declarations could form a direct-link majority with direct or not-placed links.<details class="guideline-sources"><summary>Source references (24)</summary><ul>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
@@ -34,9 +34,17 @@
 <li><a href="#src-us-register-coverage">CMS 2026 Open Payments covered recipient definition</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
-<li><a href="#src-rec">p. 6, final Recommendation</a></li>
 <li><a href="#src-prior">p. 3, replacement of 2022 statement</a></li>
-<li><a href="#src-currency">p. 6, Discussion, future indications</a></li></ul></details></p><p>4 links are counted because the dates were not published; 1 of those links is counted because the declaration does not rule out an overlap. Without those links the result would be Link found, not placed.<details class="guideline-sources"><summary>Source references (18)</summary><ul>
+<li><a href="#src-currency">p. 6, Discussion, future indications</a></li>
+<li><a href="#src-process-tally">Position Statement PDF p. 6</a></li>
+<li><a href="#src-process-policy-update">Publications Policy, p. 126, update of ESGE documents</a></li>
+<li><a href="#src-process-maker">ESGE statement page, summary</a></li>
+<li><a href="#src-process-round24-b-review-vote">Voting results p. 6</a></li>
+<li><a href="#src-process-round24-b-review-minority">Discussion p. 6</a></li>
+<li><a href="#src-process-round24-b-review-internal">Recommendation p. 4</a></li>
+<li><a href="#src-process-round24-b-review-policy">Publications policy §3d, p. 126 (PDF p. 4)</a></li>
+<li><a href="#src-process-round24-b-funding-grants">Conflict of Interest p. 7, first byline member</a></li>
+<li><a href="#src-process-round24-b-funding-recruitment">Methods p. 3</a></li></ul></details></p><p>4 links are counted because the dates were not published; 1 of those links is counted because the declaration does not rule out an overlap. Without those links the result would be Link found, not placed.<details class="guideline-sources"><summary>Source references (18)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
@@ -234,14 +242,14 @@
 
 ## What AskRigor checked
 
-<p>Checked 23 December 2026.</p><p>European Society of Gastrointestinal Endoscopy published a summary of interests that AskRigor read. AskRigor obtained no individual forms for 23 members.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
+<p>Links and records checked 23 December 2026.</p><p>European Society of Gastrointestinal Endoscopy published a summary of interests that AskRigor read. AskRigor obtained no individual forms for 23 members.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
 <li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
-<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></p><p>Documents read: 1 document in full, 8 documents in part, 2 documents as study summaries, and 9 documents as search-engine extracts.<details class="guideline-sources"><summary>Source references (42)</summary><ul>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></p><p>Documents read: 2 documents in full, 7 documents in part, 2 documents as study summaries, and 10 documents as search-engine extracts.<details class="guideline-sources"><summary>Source references (61)</summary><ul>
 <li><a href="#src-rec">p. 6, final Recommendation</a></li>
 <li><a href="#src-evidence">p. 5, Table 3, people needing follow-up post index colonoscopy</a></li>
 <li><a href="#src-scope">p. 3, Methods, PICO</a></li>
@@ -258,13 +266,28 @@
 <li><a href="#src-gralnek">p. 7, Conflict of Interest, I. Gralnek</a></li>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
 <li><a href="#src-search">p. 3, Methods</a></li>
-<li><a href="#src-values">p. 3, Methods</a></li>
-<li><a href="#src-prior">p. 3, replacement of 2022 statement</a></li>
+<li><a href="#src-process-comparator">Position Statement PDF p. 3</a></li>
+<li><a href="#src-process-balance">Position Statement PDF p. 6</a></li>
+<li><a href="#src-process-certainty">Position Statement PDF p. 4</a></li>
+<li><a href="#src-process-round24-values-infer">Methods p. 3, values</a></li>
+<li><a href="#src-process-round24-values-no-studies">Methods p. 3</a></li>
+<li><a href="#src-process-round24-values-eligible">Methods p. 3</a></li>
+<li><a href="#src-process-round24-values-priority">Recommendation p. 6</a></li>
+<li><a href="#src-process-grant">Position Statement PDF p. 7</a></li>
+<li><a href="#src-process-tally">Position Statement PDF p. 6</a></li>
+<li><a href="#src-process-round24-b-funding-grants">Conflict of Interest p. 7, first byline member</a></li>
+<li><a href="#src-process-round24-b-funding-recruitment">Methods p. 3</a></li>
+<li><a href="#src-process-round24-b-review-vote">Voting results p. 6</a></li>
+<li><a href="#src-process-round24-b-review-minority">Discussion p. 6</a></li>
+<li><a href="#src-process-round24-b-review-internal">Recommendation p. 4</a></li>
 <li><a href="#src-currency">p. 6, Discussion, future indications</a></li>
+<li><a href="#src-prior">p. 3, replacement of 2022 statement</a></li>
 <li><a href="#src-reader-strength">Discussion, weak recommendation</a></li>
+<li><a href="#src-values">p. 3, Methods</a></li>
 <li><a href="#src-bretthauer-affiliation">ESGE position statement, p. 1, corresponding author</a></li>
 <li><a href="#src-bisschops-affiliation">ESGE position statement, p. 1, affiliation 7</a></li>
 <li><a href="#src-reader-vote-tally">Voting results and final recommendation</a></li>
+<li><a href="#src-process-assumptions">Position Statement PDF p. 3</a></li>
 <li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
 <li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li>
@@ -276,15 +299,19 @@
 <li><a href="#src-cade-motus">Motus GI Pure-Vu instructions, 2020 p. 5</a></li>
 <li><a href="#src-cade-erbe">ERBE VIO 3/APC 3 endoscopy brochure</a></li>
 <li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li>
+<li><a href="#src-process-round24-b-review-policy">Publications policy §3d, p. 126 (PDF p. 4)</a></li>
+<li><a href="#src-process-policy-update">Publications Policy, p. 126, update of ESGE documents</a></li>
 <li><a href="#src-nordicc-study">PubMed 36214590, trial abstract, Conclusions</a></li>
 <li><a href="#src-review">PubMed 39531400, abstract, data sources</a></li>
+<li><a href="#src-process-selection">PubMed abstract, Study selection</a></li>
+<li><a href="#src-process-maker">ESGE statement page, summary</a></li>
 <li><a href="#src-reader-maker">ESGE Society Membership</a></li>
 <li><a href="#src-prior-detail">2022 ESGE Position Statement, PDF p. 15, expected value</a></li>
 <li><a href="#src-aga">AGA guideline landing page, publication date</a></li>
 <li><a href="#src-es-date">PubMed 40148135, electronic ArticleDate (year, month, day)</a></li>
 <li><a href="#src-aga-collaboration">AGA published manuscript p. 4, guideline development process</a></li>
-<li><a href="#src-us-register-coverage">CMS 2026 Open Payments covered recipient definition</a></li></ul></details></p><details><summary>Documents read and why (20)</summary><ul>
-<li>p. 6, final Recommendation — read in full; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (23)</summary><ul>
+<li><a href="#src-us-register-coverage">CMS 2026 Open Payments covered recipient definition</a></li></ul></details></p><details><summary>Documents read and why (21)</summary><ul>
+<li>p. 6, final Recommendation — read in full; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (38)</summary><ul>
 <li><a href="#src-rec">p. 6, final Recommendation</a></li>
 <li><a href="#src-evidence">p. 5, Table 3, people needing follow-up post index colonoscopy</a></li>
 <li><a href="#src-scope">p. 3, Methods, PICO</a></li>
@@ -301,13 +328,28 @@
 <li><a href="#src-gralnek">p. 7, Conflict of Interest, I. Gralnek</a></li>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
 <li><a href="#src-search">p. 3, Methods</a></li>
-<li><a href="#src-values">p. 3, Methods</a></li>
-<li><a href="#src-prior">p. 3, replacement of 2022 statement</a></li>
+<li><a href="#src-process-comparator">Position Statement PDF p. 3</a></li>
+<li><a href="#src-process-balance">Position Statement PDF p. 6</a></li>
+<li><a href="#src-process-certainty">Position Statement PDF p. 4</a></li>
+<li><a href="#src-process-round24-values-infer">Methods p. 3, values</a></li>
+<li><a href="#src-process-round24-values-no-studies">Methods p. 3</a></li>
+<li><a href="#src-process-round24-values-eligible">Methods p. 3</a></li>
+<li><a href="#src-process-round24-values-priority">Recommendation p. 6</a></li>
+<li><a href="#src-process-grant">Position Statement PDF p. 7</a></li>
+<li><a href="#src-process-tally">Position Statement PDF p. 6</a></li>
+<li><a href="#src-process-round24-b-funding-grants">Conflict of Interest p. 7, first byline member</a></li>
+<li><a href="#src-process-round24-b-funding-recruitment">Methods p. 3</a></li>
+<li><a href="#src-process-round24-b-review-vote">Voting results p. 6</a></li>
+<li><a href="#src-process-round24-b-review-minority">Discussion p. 6</a></li>
+<li><a href="#src-process-round24-b-review-internal">Recommendation p. 4</a></li>
 <li><a href="#src-currency">p. 6, Discussion, future indications</a></li>
+<li><a href="#src-prior">p. 3, replacement of 2022 statement</a></li>
 <li><a href="#src-reader-strength">Discussion, weak recommendation</a></li>
+<li><a href="#src-values">p. 3, Methods</a></li>
 <li><a href="#src-bretthauer-affiliation">ESGE position statement, p. 1, corresponding author</a></li>
 <li><a href="#src-bisschops-affiliation">ESGE position statement, p. 1, affiliation 7</a></li>
-<li><a href="#src-reader-vote-tally">Voting results and final recommendation</a></li></ul></details></li>
+<li><a href="#src-reader-vote-tally">Voting results and final recommendation</a></li>
+<li><a href="#src-process-assumptions">Position Statement PDF p. 3</a></li></ul></details></li>
 <li>NordICC investigator site, Principal Investigator (PI) — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li></ul></details></li>
 <li>Medtronic, 12 April 2021 product announcement title — seen only as a search-engine extract; to identify members’ reported interests.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
@@ -328,12 +370,17 @@
 <li><a href="#src-cade-motus">Motus GI Pure-Vu instructions, 2020 p. 5</a></li></ul></details></li>
 <li>ERBE VIO 3/APC 3 endoscopy brochure — seen only as a search-engine extract; to identify members’ reported interests.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-cade-erbe">ERBE VIO 3/APC 3 endoscopy brochure</a></li></ul></details></li>
-<li>ESGE Publications Policy, Update 2020, p. 123, working group selection — read in part; to check outside links.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li></ul></details></li>
+<li>ESGE Publications Policy, Update 2020, p. 123, working group selection — read in full; to check outside links.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li>
+<li><a href="#src-process-round24-b-review-policy">Publications policy §3d, p. 126 (PDF p. 4)</a></li>
+<li><a href="#src-process-policy-update">Publications Policy, p. 126, update of ESGE documents</a></li></ul></details></li>
 <li>PubMed 36214590, trial abstract, Conclusions — read as study summaries; to check outside links.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-nordicc-study">PubMed 36214590, trial abstract, Conclusions</a></li></ul></details></li>
-<li>PubMed 39531400, abstract, data sources — read as study summaries; to check process and funding.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-review">PubMed 39531400, abstract, data sources</a></li></ul></details></li>
+<li>PubMed 39531400, abstract, data sources — read as study summaries; to check process and funding.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-review">PubMed 39531400, abstract, data sources</a></li>
+<li><a href="#src-process-selection">PubMed abstract, Study selection</a></li></ul></details></li>
+<li>ESGE statement page, summary — seen only as a search-engine extract; to check process and funding.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-process-maker">ESGE statement page, summary</a></li></ul></details></li>
 <li>ESGE Society Membership — read in part; to explain maker and wording.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-reader-maker">ESGE Society Membership</a></li></ul></details></li>
 <li>2022 ESGE Position Statement, PDF p. 15, expected value — read in part; to check other cited facts.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
@@ -363,16 +410,10 @@
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
 <li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li></ul></details></li>
-<li>who paid for or controlled the statement<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-search">p. 3, Methods</a></li>
-<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li></ul></details></li>
-<li>whether outsiders reviewed the statement or how objections were handled<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
-<li><a href="#src-rec">p. 6, final Recommendation</a></li></ul></details></li>
 <li>when or what would prompt the next review<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-prior">p. 3, replacement of 2022 statement</a></li>
 <li><a href="#src-currency">p. 6, Discussion, future indications</a></li></ul></details></li></ul><p><strong>AskRigor did not obtain or check:</strong></p><ul>
-<li>individual dated forms, study roles or payment records; the only public payment register AskRigor could search for this panel covers US physicians, and none was identified<details class="guideline-sources"><summary>Source references (11)</summary><ul>
+<li>dated forms, study roles or payment records (only public register covers US physicians, and none was identified)<details class="guideline-sources"><summary>Source references (11)</summary><ul>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
@@ -384,10 +425,27 @@
 <li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
 <li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li>
 <li><a href="#src-us-register-coverage">CMS 2026 Open Payments covered recipient definition</a></li></ul></details></li>
-<li>members’ dated forms, reporting years or the project leader’s identity<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li>dated forms, reporting years or project leader<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
-<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li></ul></details></li></ul>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li></ul></details></li>
+<li>three excluded members’ and nonvoter’s identities<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
+<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
+<li><a href="#src-process-tally">Position Statement PDF p. 6</a></li></ul></details></li>
+<li>this advice’s review interval or trigger<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-currency">p. 6, Discussion, future indications</a></li>
+<li><a href="#src-process-policy-update">Publications Policy, p. 126, update of ESGE documents</a></li>
+<li><a href="#src-prior">p. 3, replacement of 2022 statement</a></li>
+<li><a href="#src-process-maker">ESGE statement page, summary</a></li></ul></details></li>
+<li>outside review (journal page not obtained)<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-process-round24-b-review-vote">Voting results p. 6</a></li>
+<li><a href="#src-process-round24-b-review-minority">Discussion p. 6</a></li>
+<li><a href="#src-process-round24-b-review-internal">Recommendation p. 4</a></li>
+<li><a href="#src-process-round24-b-review-policy">Publications policy §3d, p. 126 (PDF p. 4)</a></li></ul></details></li>
+<li>statement funding and funder role<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-round24-b-funding-grants">Conflict of Interest p. 7, first byline member</a></li>
+<li><a href="#src-process-round24-b-funding-recruitment">Methods p. 3</a></li></ul></details></li></ul>
 
 ## What would change the result
 
@@ -567,7 +625,7 @@
 
 ## The 12 checks
 
-<p>The 12 checks do not determine the step. Two assess member links, ten how the advice was made and reported.</p><ol class="guideline-checks"><li><strong>Not true</strong> — The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. The records identify at least one personal payment from Medtronic, Olympus, Cosmo IMD and Odin Vision. Its dates were not published; it is assumed to fall within the reporting years.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<p>The 12 checks do not determine the step. Two assess member links, ten how the advice was made and reported.</p><p>Ten process checks judged 24 December 2026.</p><ol class="guideline-checks"><li><strong>Not true</strong> — The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. The records identify at least one personal payment from Medtronic, Olympus, Cosmo IMD and Odin Vision. Its dates were not published; it is assumed to fall within the reporting years.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
@@ -583,7 +641,7 @@
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
 <li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
-<li><a href="#src-cade-mayoly">Mayoly company description</a></li></ul></details></p></li><li><strong>Can&#39;t tell from the records checked</strong> — The panel was free of members with a role running or funding a study used as direct evidence for this recommendation. <details><summary>Read the reason</summary><p>The screening trial supplied starting rates for the model. Its lead investigator was on the panel. That trial did not test computer assistance. AskRigor could not verify everyone’s role in all the studies used directly. AskRigor’s checking: individual dated forms, study roles or payment records; the only public payment register AskRigor could search for this panel covers US physicians, and none was identified.<details class="guideline-sources"><summary>Source references (11)</summary><ul>
+<li><a href="#src-cade-mayoly">Mayoly company description</a></li></ul></details></p></li><li><strong>Can&#39;t tell from the records checked</strong> — The panel was free of members with a role running or funding a study used as direct evidence for this recommendation. <details><summary>Read the reason</summary><p>The screening trial supplied starting rates for the model. Its lead investigator was on the panel. That trial did not test computer assistance. AskRigor could not verify everyone’s role in all the studies used directly. AskRigor’s checking: dated forms, study roles or payment records (only public register covers US physicians, and none was identified).<details class="guideline-sources"><summary>Source references (11)</summary><ul>
 <li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
 <li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
@@ -594,35 +652,44 @@
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
 <li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li>
 <li><a href="#src-search">p. 3, Methods</a></li>
-<li><a href="#src-us-register-coverage">CMS 2026 Open Payments covered recipient definition</a></li></ul></details></p></details></li><li><strong>True</strong> — The guideline says who the advice is for and which choices the panel compared. <details><summary>Read the reason</summary><p>The advice covers only screening and follow-up checks. It compares using a detection aid during colonoscopy with usual colonoscopy.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-us-register-coverage">CMS 2026 Open Payments covered recipient definition</a></li></ul></details></p></details></li><li><strong>True</strong> — The guideline says who the advice is for and which choices the panel compared. <details><summary>Read the reason</summary><p>The position statement specifies screening and polyp surveillance patients and compares colonoscopy with computer-aided detection against colonoscopy without it.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-rec">p. 6, final Recommendation</a></li>
-<li><a href="#src-scope">p. 3, Methods, PICO</a></li></ul></details></p></details></li><li><strong>True</strong> — It explains how and when the panel looked for studies. <details><summary>Read the reason</summary><p>The group used the research gathered for the BMJ (medical journal) guideline and the systematic review linked to it. It describes the studies reviewed, how the search was set up and what information went into the model.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-scope">p. 3, Methods, PICO</a></li>
+<li><a href="#src-process-comparator">Position Statement PDF p. 3</a></li></ul></details></p></details></li><li><strong>True</strong> — It explains how and when the panel looked for studies. <details><summary>Read the reason</summary><p>ESGE used the BMJ (medical journal) evidence process; the cited review abstract names the seven databases, February 2024 endpoint and the randomized comparison trials eligible for inclusion.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-search">p. 3, Methods</a></li>
 <li><a href="#src-review">PubMed 39531400, abstract, data sources</a></li>
-<li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li></ul></details></p></details></li><li><strong>True</strong> — It weighs benefits, harms and what the choices demand of patients. <details><summary>Read the reason</summary><p>The evidence gives estimated effects on cancer, extra follow-up checks and harms from the procedure. They give the time periods and the uncertainty in those estimates.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-selection">PubMed abstract, Study selection</a></li></ul></details></p></details></li><li><strong>True</strong> — It weighs benefits, harms and what the choices demand of patients. <details><summary>Read the reason</summary><p>The panel weighed modeled reductions in cancer incidence and mortality against overdiagnosis, surveillance burden and polyp-removal harms; the majority favored the potential benefits.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-evidence">p. 5, Table 3, people needing follow-up post index colonoscopy</a></li>
-<li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li></ul></details></p></details></li><li><strong>True</strong> — It says how sure the panel is of the evidence and how strongly it advises. <details><summary>Read the reason</summary><p>The panel explains why its advice is weak. Both the effects estimated by the model and the burdens are uncertain.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-rec">p. 6, final Recommendation</a></li>
-<li><a href="#src-evidence">p. 5, Table 3, people needing follow-up post index colonoscopy</a></li></ul></details></p></details></li><li><strong>True</strong> — It explains how patients’ priorities shaped the advice. <details><summary>Read the reason</summary><p>ESGE says that where direct studies were missing, it used the BMJ panel’s judgments about what patients preferred. ESGE had no new measurements of those preferences.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-values">p. 3, Methods</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It publishes the money links each panel member reported. <details><summary>Read the reason</summary><p>The statement names all 23 authors as members and identifies several people who received fees. AskRigor could not find their dated forms, the years they were asked about or the name of the person leading the project. European Society of Gastrointestinal Endoscopy’s published records: who led or voted, who funded the statement, fee dates or reporting years; AskRigor’s checking: members’ dated forms, reporting years or the project leader’s identity.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
-<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
-<li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
-<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
+<li><a href="#src-process-balance">Position Statement PDF p. 6</a></li>
+<li><a href="#src-rec">p. 6, final Recommendation</a></li></ul></details></p></details></li><li><strong>True</strong> — It says how sure the panel is of the evidence and how strongly it advises. <details><summary>Read the reason</summary><p>ESGE endorses the BMJ panel’s low certainty in the primary outcomes and labels the advice weak; the outcome table also distinguishes very low certainty estimates.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-certainty">Position Statement PDF p. 4</a></li>
+<li><a href="#src-evidence">p. 5, Table 3, people needing follow-up post index colonoscopy</a></li></ul></details></p></details></li><li><strong>Not true</strong> — It explains how patients’ priorities shaped the advice. <details><summary>Read the reason</summary><p>The panel prioritized possible reductions in cancer and death, but the statement says it inferred what most patients would want, following the BMJ approach rather than obtaining their priorities directly.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-process-round24-values-infer">Methods p. 3, values</a></li>
+<li><a href="#src-process-round24-values-no-studies">Methods p. 3</a></li>
+<li><a href="#src-process-round24-values-eligible">Methods p. 3</a></li>
+<li><a href="#src-process-round24-values-priority">Recommendation p. 6</a></li></ul></details></p></details></li><li><strong>True</strong> — It publishes the money links each panel member reported. <details><summary>Read the reason</summary><p>All 23 panel members are named authors; the conflict statement lists five members’ interests and says the remaining authors declared no relevant conflicts.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
-<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
+<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
-<li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li>
-<li><a href="#src-search">p. 3, Methods</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It says who could vote and who stepped aside from this decision. <details><summary>Read the reason</summary><p>All members discussed the evidence on 17 December. The next day 19 votes were recorded, with 13 for and six against. The three without voting rights and the nonvoter were not identified by name. European Society of Gastrointestinal Endoscopy’s published records: which members lacked voting rights or did not vote.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
-<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
+<li><a href="#src-process-grant">Position Statement PDF p. 7</a></li>
+<li><a href="#src-gralnek">p. 7, Conflict of Interest, I. Gralnek</a></li>
+<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
+<li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It says who could vote and who stepped aside from this decision. <details><summary>Read the reason</summary><p>The statement reports 20 members entitled to vote, 19 votes cast and three excluded, but does not name the excluded members or the nonvoter; AskRigor cannot identify the eligible group. European Society of Gastrointestinal Endoscopy’s published records: which members lacked voting rights or did not vote; AskRigor’s checking: three excluded members’ and nonvoter’s identities.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
 <li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
-<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It names the funder and shows that the funder did not shape the advice. <details><summary>Read the reason</summary><p>Both conditions must be met for this check. The statement says which research was shared and who asked for the panel. It does not say who paid for or controlled the ESGE statement itself. European Society of Gastrointestinal Endoscopy’s published records: who paid for or controlled the statement.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-search">p. 3, Methods</a></li>
-<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It shows how people outside the panel reviewed the advice and how disagreements were handled. <details><summary>Read the reason</summary><p>The statement gives reasons from both sides of the vote. It does not say whether outsiders reviewed it or how the panel handled any objections from them. European Society of Gastrointestinal Endoscopy’s published records: whether outsiders reviewed the statement or how objections were handled.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
-<li><a href="#src-rec">p. 6, final Recommendation</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It gives a plan for keeping the advice up to date. <details><summary>Read the reason</summary><p>This statement replaces the 2022 advice. It promises future advice for other uses. It gives neither a date for checking this screening advice again nor a clear reason that would prompt a check. European Society of Gastrointestinal Endoscopy’s published records: when or what would prompt the next review.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-tally">Position Statement PDF p. 6</a></li>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It names the funder and shows that the funder did not shape the advice. <details><summary>Read the reason</summary><p>The European Union grants are one panel member’s declared grants, not identified funding of the statement. ESGE recruited the panel; the passages read do not establish the statement’s funder or its role in the advice. AskRigor’s checking: statement funding and funder role.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-round24-b-funding-grants">Conflict of Interest p. 7, first byline member</a></li>
+<li><a href="#src-process-round24-b-funding-recruitment">Methods p. 3</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It shows how people outside the panel reviewed the advice and how disagreements were handled. <details><summary>Read the reason</summary><p>The published vote was 13 for computer assistance and six against, with the minority’s reasons recorded. The statement describes internal evidence review, not outside review; the policy does not establish actual outside review and the journal page was not obtained. AskRigor’s checking: outside review (journal page not obtained).<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-process-round24-b-review-vote">Voting results p. 6</a></li>
+<li><a href="#src-process-round24-b-review-minority">Discussion p. 6</a></li>
+<li><a href="#src-process-round24-b-review-internal">Recommendation p. 4</a></li>
+<li><a href="#src-process-round24-b-review-policy">Publications policy §3d, p. 126 (PDF p. 4)</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It gives a plan for keeping the advice up to date. <details><summary>Read the reason</summary><p>The paper promises future advice for other indications; it gives no scheduled review date for this recommendation and the general publications policy does not establish its specific update plan. European Society of Gastrointestinal Endoscopy’s published records: when or what would prompt the next review; AskRigor’s checking: this advice’s review interval or trigger.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-currency">p. 6, Discussion, future indications</a></li>
+<li><a href="#src-process-policy-update">Publications Policy, p. 126, update of ESGE documents</a></li>
 <li><a href="#src-prior">p. 3, replacement of 2022 statement</a></li>
-<li><a href="#src-currency">p. 6, Discussion, future indications</a></li></ul></details></p></details></li></ol>
+<li><a href="#src-process-maker">ESGE statement page, summary</a></li></ul></details></p></details></li></ol>
 
 <details><summary>More detail</summary>
 <section><h3>What the guideline says</h3><p>European Society of Gastrointestinal Endoscopy describes itself as a society representing national endoscopy societies.</p><p>The European Society of Gastrointestinal Endoscopy believes most well-informed patients who have already chosen a colonoscopy [a camera examination of the large bowel] for screening [checking for signs of disease] or follow-up checks would favour computer help to spot polyps [small growths].</p><p>European Society of Gastrointestinal Endoscopy’s recommendation strength: Weak in favour — The choice depends on what patients and clinicians value about benefits, harms and burden.</p><blockquote>The panel believes that most well-informed patients who have already decided to undergo colonoscopy for screening or surveillance would favor CADe assistance during colonoscopy.</blockquote><p>[CADe means computer-aided detection.]</p><details class="guideline-sources"><summary>Source references (3)</summary><ul>
@@ -690,15 +757,26 @@
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
 <li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li></ul></details></li>
-<li>Not published by the guideline maker: The statement says which research was shared and who asked for the panel. It does not say who paid for or controlled the ESGE statement itself.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-search">p. 3, Methods</a></li>
-<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li></ul></details></li>
-<li>Not published by the guideline maker: The statement gives reasons from both sides of the vote. It does not say whether outsiders reviewed it or how the panel handled any objections from them.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
-<li><a href="#src-rec">p. 6, final Recommendation</a></li></ul></details></li>
 <li>Not published by the guideline maker: This statement replaces the 2022 advice. It promises future advice for other uses. It gives neither a date for checking this screening advice again nor a clear reason that would prompt a check.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-prior">p. 3, replacement of 2022 statement</a></li>
 <li><a href="#src-currency">p. 6, Discussion, future indications</a></li></ul></details></li>
+<li>Not checked by AskRigor or could not be opened: the identities of the three excluded members and the nonvoter remain unconfirmed<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
+<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
+<li><a href="#src-process-tally">Position Statement PDF p. 6</a></li></ul></details></li>
+<li>Not checked by AskRigor or could not be opened: the review interval or trigger for this particular recommendation remains unconfirmed<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-currency">p. 6, Discussion, future indications</a></li>
+<li><a href="#src-process-policy-update">Publications Policy, p. 126, update of ESGE documents</a></li>
+<li><a href="#src-prior">p. 3, replacement of 2022 statement</a></li>
+<li><a href="#src-process-maker">ESGE statement page, summary</a></li></ul></details></li>
+<li>Not checked by AskRigor or could not be opened: outside review of this position statement remains unconfirmed; journal page not obtained<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-process-round24-b-review-vote">Voting results p. 6</a></li>
+<li><a href="#src-process-round24-b-review-minority">Discussion p. 6</a></li>
+<li><a href="#src-process-round24-b-review-internal">Recommendation p. 4</a></li>
+<li><a href="#src-process-round24-b-review-policy">Publications policy §3d, p. 126 (PDF p. 4)</a></li></ul></details></li>
+<li>Not checked by AskRigor or could not be opened: funding of the statement and any funder role remain unconfirmed<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-round24-b-funding-grants">Conflict of Interest p. 7, first byline member</a></li>
+<li><a href="#src-process-round24-b-funding-recruitment">Methods p. 3</a></li></ul></details></li>
 <li>The records do not identify the funder or who led the panel.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-search">p. 3, Methods</a></li>
@@ -726,10 +804,10 @@
 <li><a href="#src-prior">p. 3, replacement of 2022 statement</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-search">p. 3, Methods</a></li></ul></details></li>
-<li>Decision participation: All members discussed the evidence on 17 December. The next day 19 votes were recorded, with 13 for and six against. The three without voting rights and the nonvoter were not identified by name.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
-<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
+<li>Decision participation: The statement reports 20 members entitled to vote, 19 votes cast and three excluded, but does not name the excluded members or the nonvoter; AskRigor cannot identify the eligible group.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
 <li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
-<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. Earlier positions are shown on their own line. Direct links include personal payments from companies selling related health products, health-company founding or ownership where related business and a personal stake are not ruled out (including vague declarations), and running or funding a study the panel used as direct evidence. Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out business related to the advice. AskRigor marks this assumption even if personal ownership is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with direct or indirect links sat out both discussion and decision — the records are complete, none led the panel, and no funder link counts.</li><li>Step 5: No direct or indirect link found — complete records cover the panel and its funders.</li></ol><p><strong>3 members with qualifying personal payments from health companies count for this step. Known related personal payment records from health companies: 3 people; 3 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Counting each person once gives 3 distinct people with direct links. Qualifying company founding, set-up or ownership links: 1 person. 3 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><p><strong>Assumptions for this step</strong></p><ul>
+<li><a href="#src-process-tally">Position Statement PDF p. 6</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. Earlier positions are shown on their own line. Direct links include personal payments from companies selling related health products, health-company founding or ownership where related business and a personal stake are not ruled out (including vague declarations), and running or funding a study the panel used as direct evidence. Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out business related to the advice. AskRigor marks this assumption even if personal ownership is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with direct or indirect links sat out both discussion and decision — the records are complete, none led the panel, and no funder link counts.</li><li>Step 5: No direct or indirect link found — complete records cover the panel and its funders.</li></ol><p><strong>3 members with qualifying personal payments from health companies count for this step. Known related personal payment records from health companies: 3 people; 3 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Counting each person once gives 3 distinct people with direct links. Qualifying company founding, set-up or ownership links: 1 person. 3 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><p><strong>Assumptions for this step</strong></p><ul>
 <li>Giulio Antonelli — Medtronic, Olympus, Cosmo IMD and Odin Vision: counted because the dates were not published.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
@@ -778,7 +856,7 @@
 <li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
 <li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
 <li><a href="#src-cade-mayoly">Mayoly company description</a></li>
-<li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li></ul></details><p><strong>The gaps leave open worse step 1.</strong></p><details class="guideline-sources"><summary>Source references (16)</summary><ul>
+<li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li></ul></details><p><strong>The gaps leave open worse step 1.</strong></p><details class="guideline-sources"><summary>Source references (24)</summary><ul>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
@@ -792,9 +870,17 @@
 <li><a href="#src-us-register-coverage">CMS 2026 Open Payments covered recipient definition</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
-<li><a href="#src-rec">p. 6, final Recommendation</a></li>
 <li><a href="#src-prior">p. 3, replacement of 2022 statement</a></li>
-<li><a href="#src-currency">p. 6, Discussion, future indications</a></li></ul></details></section><section><h3>Whose links explain this step?</h3><p>3 panel members.</p><ul>
+<li><a href="#src-currency">p. 6, Discussion, future indications</a></li>
+<li><a href="#src-process-tally">Position Statement PDF p. 6</a></li>
+<li><a href="#src-process-policy-update">Publications Policy, p. 126, update of ESGE documents</a></li>
+<li><a href="#src-process-maker">ESGE statement page, summary</a></li>
+<li><a href="#src-process-round24-b-review-vote">Voting results p. 6</a></li>
+<li><a href="#src-process-round24-b-review-minority">Discussion p. 6</a></li>
+<li><a href="#src-process-round24-b-review-internal">Recommendation p. 4</a></li>
+<li><a href="#src-process-round24-b-review-policy">Publications policy §3d, p. 126 (PDF p. 4)</a></li>
+<li><a href="#src-process-round24-b-funding-grants">Conflict of Interest p. 7, first byline member</a></li>
+<li><a href="#src-process-round24-b-funding-recruitment">Methods p. 3</a></li></ul></details></section><section><h3>Whose links explain this step?</h3><p>3 panel members.</p><ul>
 <li><strong>Giulio Antonelli</strong> — ESGE expert panel member. The record lists a link to Medtronic, Olympus, Cosmo IMD and Odin Vision: Consultancy fees. Medtronic’s 2021 announcement identifies GI Genius as a computer-aided detection device for colorectal polyps, the subject of this advice. The cited 2024 review was not checked for individual products in an official full-text source. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer. The member declared this link. The European Society of Gastrointestinal Endoscopy allowed only members without financial interests in entities associated with computer-aided detection (CADe) products to vote. Three members lacked voting rights and one did not vote; the report does not identify them. The unnamed three may include this member. The member joined the discussion. A qualifying link can affect the step through discussion without an established individual vote.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
@@ -821,7 +907,7 @@
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
-<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li></ul></details></li></ul><p>A recorded link is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p></section><section><h3>12 checks on how the advice was made</h3><p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 5 are true and 1 is not true. For 6, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
+<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li></ul></details></li></ul><p>A recorded link is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p></section><section><h3>12 checks on how the advice was made</h3><p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 5 are true and 2 are not true. For 5, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
 <li><strong>Not true</strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</em> The records identify at least one personal payment from Medtronic, Olympus, Cosmo IMD and Odin Vision. Its dates were not published; it is assumed to fall within the reporting years.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
@@ -854,7 +940,7 @@
 <li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
 <li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
 <li><a href="#src-cade-mayoly">Mayoly company description</a></li></ul></details></li></ul></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> The screening trial supplied starting rates for the model. Its lead investigator was on the panel. That trial did not test computer assistance. AskRigor could not verify everyone’s role in all the studies used directly. AskRigor’s checking: individual dated forms, study roles or payment records; the only public payment register AskRigor could search for this panel covers US physicians, and none was identified.<details class="guideline-sources"><summary>Source references (11)</summary><ul>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> The screening trial supplied starting rates for the model. Its lead investigator was on the panel. That trial did not test computer assistance. AskRigor could not verify everyone’s role in all the studies used directly. AskRigor’s checking: dated forms, study roles or payment records (only public register covers US physicians, and none was identified).<details class="guideline-sources"><summary>Source references (11)</summary><ul>
 <li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
 <li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
@@ -866,44 +952,53 @@
 <li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li>
 <li><a href="#src-search">p. 3, Methods</a></li>
 <li><a href="#src-us-register-coverage">CMS 2026 Open Payments covered recipient definition</a></li></ul></details></li>
-<li><strong>True</strong> — <em>The guideline says who the advice is for and which choices the panel compared.</em> The advice covers only screening and follow-up checks. It compares using a detection aid during colonoscopy with usual colonoscopy.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><strong>True</strong> — <em>The guideline says who the advice is for and which choices the panel compared.</em> The position statement specifies screening and polyp surveillance patients and compares colonoscopy with computer-aided detection against colonoscopy without it.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-rec">p. 6, final Recommendation</a></li>
-<li><a href="#src-scope">p. 3, Methods, PICO</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It explains how and when the panel looked for studies.</em> The group used the research gathered for the BMJ guideline and the systematic review linked to it. It describes the studies reviewed, how the search was set up and what information went into the model.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-scope">p. 3, Methods, PICO</a></li>
+<li><a href="#src-process-comparator">Position Statement PDF p. 3</a></li></ul></details></li>
+<li><strong>True</strong> — <em>It explains how and when the panel looked for studies.</em> ESGE used the BMJ evidence process; the cited review abstract names the seven databases, February 2024 endpoint and the randomized comparison trials eligible for inclusion.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-search">p. 3, Methods</a></li>
 <li><a href="#src-review">PubMed 39531400, abstract, data sources</a></li>
-<li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It weighs benefits, harms and what the choices demand of patients.</em> The evidence gives estimated effects on cancer, extra follow-up checks and harms from the procedure. They give the time periods and the uncertainty in those estimates.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-selection">PubMed abstract, Study selection</a></li></ul></details></li>
+<li><strong>True</strong> — <em>It weighs benefits, harms and what the choices demand of patients.</em> The panel weighed modeled reductions in cancer incidence and mortality against overdiagnosis, surveillance burden and polyp-removal harms; the majority favored the potential benefits.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-evidence">p. 5, Table 3, people needing follow-up post index colonoscopy</a></li>
-<li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It says how sure the panel is of the evidence and how strongly it advises.</em> The panel explains why its advice is weak. Both the effects estimated by the model and the burdens are uncertain.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-rec">p. 6, final Recommendation</a></li>
+<li><a href="#src-process-balance">Position Statement PDF p. 6</a></li>
+<li><a href="#src-rec">p. 6, final Recommendation</a></li></ul></details></li>
+<li><strong>True</strong> — <em>It says how sure the panel is of the evidence and how strongly it advises.</em> ESGE endorses the BMJ panel’s low certainty in the primary outcomes and labels the advice weak; the outcome table also distinguishes very low certainty estimates.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-certainty">Position Statement PDF p. 4</a></li>
 <li><a href="#src-evidence">p. 5, Table 3, people needing follow-up post index colonoscopy</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It explains how patients’ priorities shaped the advice.</em> ESGE says that where direct studies were missing, it used the BMJ panel’s judgments about what patients preferred. ESGE had no new measurements of those preferences.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-values">p. 3, Methods</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It publishes the money links each panel member reported.</em> The statement names all 23 authors as members and identifies several people who received fees. AskRigor could not find their dated forms, the years they were asked about or the name of the person leading the project. European Society of Gastrointestinal Endoscopy’s published records: who led or voted, who funded the statement, fee dates or reporting years; AskRigor’s checking: members’ dated forms, reporting years or the project leader’s identity.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
-<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
-<li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
-<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
+<li><strong>Not true</strong> — <em>It explains how patients’ priorities shaped the advice.</em> The panel prioritized possible reductions in cancer and death, but the statement says it inferred what most patients would want, following the BMJ approach rather than obtaining their priorities directly.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-process-round24-values-infer">Methods p. 3, values</a></li>
+<li><a href="#src-process-round24-values-no-studies">Methods p. 3</a></li>
+<li><a href="#src-process-round24-values-eligible">Methods p. 3</a></li>
+<li><a href="#src-process-round24-values-priority">Recommendation p. 6</a></li></ul></details></li>
+<li><strong>True</strong> — <em>It publishes the money links each panel member reported.</em> All 23 panel members are named authors; the conflict statement lists five members’ interests and says the remaining authors declared no relevant conflicts.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
-<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
+<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
-<li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li>
-<li><a href="#src-search">p. 3, Methods</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It says who could vote and who stepped aside from this decision.</em> All members discussed the evidence on 17 December. The next day 19 votes were recorded, with 13 for and six against. The three without voting rights and the nonvoter were not identified by name. European Society of Gastrointestinal Endoscopy’s published records: which members lacked voting rights or did not vote.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
-<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
+<li><a href="#src-process-grant">Position Statement PDF p. 7</a></li>
+<li><a href="#src-gralnek">p. 7, Conflict of Interest, I. Gralnek</a></li>
+<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
+<li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li></ul></details></li>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The statement reports 20 members entitled to vote, 19 votes cast and three excluded, but does not name the excluded members or the nonvoter; AskRigor cannot identify the eligible group. European Society of Gastrointestinal Endoscopy’s published records: which members lacked voting rights or did not vote; AskRigor’s checking: three excluded members’ and nonvoter’s identities.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
 <li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
-<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> Both conditions must be met for this check. The statement says which research was shared and who asked for the panel. It does not say who paid for or controlled the ESGE statement itself. European Society of Gastrointestinal Endoscopy’s published records: who paid for or controlled the statement.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-search">p. 3, Methods</a></li>
-<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> The statement gives reasons from both sides of the vote. It does not say whether outsiders reviewed it or how the panel handled any objections from them. European Society of Gastrointestinal Endoscopy’s published records: whether outsiders reviewed the statement or how objections were handled.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
-<li><a href="#src-rec">p. 6, final Recommendation</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It gives a plan for keeping the advice up to date.</em> This statement replaces the 2022 advice. It promises future advice for other uses. It gives neither a date for checking this screening advice again nor a clear reason that would prompt a check. European Society of Gastrointestinal Endoscopy’s published records: when or what would prompt the next review.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-tally">Position Statement PDF p. 6</a></li>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> The European Union grants are one panel member’s declared grants, not identified funding of the statement. ESGE recruited the panel; the passages read do not establish the statement’s funder or its role in the advice. AskRigor’s checking: statement funding and funder role.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-round24-b-funding-grants">Conflict of Interest p. 7, first byline member</a></li>
+<li><a href="#src-process-round24-b-funding-recruitment">Methods p. 3</a></li></ul></details></li>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> The published vote was 13 for computer assistance and six against, with the minority’s reasons recorded. The statement describes internal evidence review, not outside review; the policy does not establish actual outside review and the journal page was not obtained. AskRigor’s checking: outside review (journal page not obtained).<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-process-round24-b-review-vote">Voting results p. 6</a></li>
+<li><a href="#src-process-round24-b-review-minority">Discussion p. 6</a></li>
+<li><a href="#src-process-round24-b-review-internal">Recommendation p. 4</a></li>
+<li><a href="#src-process-round24-b-review-policy">Publications policy §3d, p. 126 (PDF p. 4)</a></li></ul></details></li>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It gives a plan for keeping the advice up to date.</em> The paper promises future advice for other indications; it gives no scheduled review date for this recommendation and the general publications policy does not establish its specific update plan. European Society of Gastrointestinal Endoscopy’s published records: when or what would prompt the next review; AskRigor’s checking: this advice’s review interval or trigger.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-currency">p. 6, Discussion, future indications</a></li>
+<li><a href="#src-process-policy-update">Publications Policy, p. 126, update of ESGE documents</a></li>
 <li><a href="#src-prior">p. 3, replacement of 2022 statement</a></li>
-<li><a href="#src-currency">p. 6, Discussion, future indications</a></li></ul></details></li></ol></section>
+<li><a href="#src-process-maker">ESGE statement page, summary</a></li></ul></details></li></ol></section>
 <section><h3>The full record</h3><section><h4>About this recommendation</h4><p>European Society of Gastrointestinal Endoscopy · Endoscopy 2025, ESGE Position Statement · Published 27 March 2025 · Europe (multinational) · English. Last search for studies: The shared review searched for trials through February 2024. AskRigor found no report of a later, separate ESGE search.</p><p>This covers adults who have chosen a bowel check for cancer, a bowel camera examination after a stool test detected blood, or follow-up checks for bowel growths. The panel leans in favour of computer help. It had little confidence in the calculated estimates for results that matter to patients. Its tables 1–3 rate each result separately.</p><p>Checked by AskRigor on 23 December 2026. Next check by 12 March 2027. </p><p><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf">Original guideline</a></p></section><section><h4>Every panel member and their reported links</h4><p>The report names people who received consulting fees. It does not say when they were paid or which years the forms asked about.</p><details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
@@ -1453,6 +1548,25 @@ DISCOVERYTM de PENTAX Medical</q></details></li>
 <li id="src-cade-mayoly"><a href="https://mayoly.com/qui-sommes-nous/">Mayoly company description</a> · Found in an index · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>autour de la gastroentérologie et de la dermocosmétique</q></details></li>
 <li id="src-cade-motus"><a href="https://www.motusgi.com/site/assets/files/1207/iu00004_-_motus_pure-vu_system_instructions_for_use_rev_d.pdf#page=5">Motus GI Pure-Vu instructions, 2020 p. 5</a> · Found in an index · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>The Pure-Vu System enables colon cleansing during colonoscopy</q></details></li>
 <li id="src-cade-erbe"><a href="https://register.erbe-med.com/productfinder/Marketingmaterialien/85160-101_ERBE_EN_VIO_3_APC_3_in_endoscopy__D142875.pdf#page=1">ERBE VIO 3/APC 3 endoscopy brochure</a> · Found in an index · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>VIO® 3 covers standard applications in endoscopy, for example polypectomy/EMR or sphincterotomy/papillotomy.</q></details></li>
-<li id="src-us-register-coverage"><a href="https://www.cms.gov/files/document/open-payments-user-guide-covered-recipients.pdf#page=12">CMS 2026 Open Payments covered recipient definition</a> · Found in an index · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Any physician, physician assistant, nurse practitioner, clinical nurse specialist, certified registered nurse anesthetist, anesthesiologist assistant, or certified nurse-midwife</q></details></li></ul></section></section>
+<li id="src-us-register-coverage"><a href="https://www.cms.gov/files/document/open-payments-user-guide-covered-recipients.pdf#page=12">CMS 2026 Open Payments covered recipient definition</a> · Found in an index · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Any physician, physician assistant, nurse practitioner, clinical nurse specialist, certified registered nurse anesthetist, anesthesiologist assistant, or certified nurse-midwife</q></details></li>
+<li id="src-process-comparator"><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=3">Position Statement PDF p. 3</a> · AskRigor opened the source · Read the full text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Comparator: Colonoscopy without CADe;</q></details></li>
+<li id="src-process-selection"><a href="https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&amp;id=39531400&amp;retmode=xml">PubMed abstract, Study selection</a> · Listed in an official index · Read the study summary · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Published RCTs comparing CADe-enhanced and conventional colonoscopy.</q></details></li>
+<li id="src-process-balance"><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=6">Position Statement PDF p. 6</a> · AskRigor opened the source · Read the full text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>The majority of the ESGE panel considered the potential benefits of CADe in net benefits for CRC incidence and mortality to outweigh the potential harms and burdens of CADe</q></details></li>
+<li id="src-process-certainty"><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=4">Position Statement PDF p. 4</a> · AskRigor opened the source · Read the full text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>the evidence for the primary outcomes of CRC incidence and mortality to be of low certainty, and thus recommendations as weak. The ESGE panel agrees with this judgment.</q></details></li>
+<li id="src-process-assumptions"><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=3">Position Statement PDF p. 3</a> · AskRigor opened the source · Read the full text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>The BMJ panel did not find relevant studies on values and preferences for CADe in colonoscopy. Thus, the BMJ panel made the best inferences about what most patients would want, and the ESGE panel followed the same approach.</q></details></li>
+<li id="src-process-grant"><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=7">Position Statement PDF p. 7</a> · AskRigor opened the source · Read the full text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>M. Bretthauer has received European Union Grants no. 101057099 and 101156165.</q></details></li>
+<li id="src-process-tally"><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=6">Position Statement PDF p. 6</a> · AskRigor opened the source · Read the full text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Six panel members (31.6%) voted against recommending CADe for colonoscopy, while 13 (68.4%) voted for recommending CADe for colonoscopy</q></details></li>
+<li id="src-process-policy-update"><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2020_a_1067_4657.pdf#page=4">Publications Policy, p. 126, update of ESGE documents</a> · AskRigor opened the source · Read the full text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>The date scheduled for document revision will be stated in each ESGE document.</q></details></li>
+<li id="src-process-maker"><a href="https://www.esge.com/use-of-cade-colonoscopy-in-colorectal-cancer-screening-and-surveillance-esge-ps">ESGE statement page, summary</a> · Found in an index · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>ESGE convened a panel of European experts for this Position Statement.</q></details></li>
+<li id="src-process-round24-values-infer"><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=3">Methods p. 3, values</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>made the best inferences about what most patients would want, and the ESGE panel followed the same approach.</q></details></li>
+<li id="src-process-round24-values-no-studies"><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=3">Methods p. 3</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>The BMJ panel did not find relevant studies on values and preferences for CADe in colonoscopy.</q></details></li>
+<li id="src-process-round24-values-eligible"><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=3">Methods p. 3</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>Eligible individuals were ESGE members with expertise in colonoscopy</q></details></li>
+<li id="src-process-round24-values-priority"><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=6">Recommendation p. 6</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>places greater value on the potential of avoiding colorectal cancer and death</q></details></li>
+<li id="src-process-round24-b-review-vote"><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=6">Voting results p. 6</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>Six panel members (31.6%) voted against recommending CADe for colonoscopy</q></details></li>
+<li id="src-process-round24-b-review-minority"><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=6">Discussion p. 6</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>minority of panel members believed that the absolute net benefits</q></details></li>
+<li id="src-process-round24-b-review-internal"><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=4">Recommendation p. 4</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>All ESGE panel members reviewed the evidence provided by the BMJ panel</q></details></li>
+<li id="src-process-round24-b-review-policy"><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2020_a_1067_4657.pdf#page=4">Publications policy §3d, p. 126 (PDF p. 4)</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>External review/revision is required for most ESGE documents namely guidelines, quality improvement, and curricular publications.</q></details></li>
+<li id="src-process-round24-b-funding-grants"><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=7">Conflict of Interest p. 7, first byline member</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>has received European Union Grants no. 101057099 and 101156165.</q></details></li>
+<li id="src-process-round24-b-funding-recruitment"><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=3">Methods p. 3</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>the ESGE Executive Committee requested ESGE members to express interest in membership</q></details></li></ul></section></section>
 
 </details>

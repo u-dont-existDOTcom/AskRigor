@@ -658,7 +658,7 @@
     },
     "funding": {
       "status": "Falls short",
-      "reason": "WHO identifies HRP as a source of support and says the funders did not influence content; HRP is in the WHO department that initiated and managed the guideline, and that department contributed to drafting the final document. That is participation in development, not evidence a funder changed the advice.",
+      "reason": "WHO names HRP, co-sponsored by UNDP, UNFPA, UNICEF, WHO and the World Bank and hosted by WHO, as a funder. Its host department initiated, managed and helped draft the guideline; that is not proof the funder changed the advice.",
       "refs": [
         "payer",
         "process-who-funder",
@@ -1286,7 +1286,8 @@
     "HRP": "Human Reproduction Programme",
     "UNDP": "United Nations Development Programme",
     "UNFPA": "United Nations Population Fund",
-    "UNICEF": "United Nations Children’s Fund"
+    "UNICEF": "United Nations Children’s Fund",
+    "GDG": "guideline development group"
   },
   "readerNonCompanyPayers": [
     "National Institute for Health and Care Research"

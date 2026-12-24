@@ -122,7 +122,8 @@ function tieLines(e: GuidelineEntry, p: Member, t: Tie): Line[] {
   const lead = line(`${p.name} — ${t.kind === "employer" && !rows.length ? "workplace link" : kind}. Company, organisation or study: ${end(t.payer)}${rows.some(row => row.date) ? "" : date}`, refs);
   const lines = [lead];
   if (t.declarationQuote) {
-    lines.push(line(`The member’s form says: “${t.declarationQuote.text}”`, t.declarationQuote.refs));
+    const attribution = e.declarationRecordKind === "published list" ? "The published declaration list says" : "The member’s form says";
+    lines.push(line(`${attribution}: “${t.declarationQuote.text}”`, t.declarationQuote.refs));
     lines.push(line("AskRigor’s note: " + end(t.purpose), t.refs));
   } else if (form && quote) {
     lines.push(line(`The form says: “${quote}”`, [id]));
@@ -304,7 +305,7 @@ function checks(e: GuidelineEntry, result: Result): Check[] {
           ? "The first condition is met: AHRQ, a US federal agency, is named as the funder. The second is not met. " + c.reason + " This result concerns its role in drafting, not a finding of commercial influence."
           : key === "funding" ? "Both conditions must be met for this check. " + c.reason : c.reason;
       return { statement, outcome: shown ? OUTCOME.met : c.status === "Falls short" ? OUTCOME.unmet : OUTCOME.unknown,
-        ...(c.status==="Unclear" && !e.processCheckDate ? explainGap(key,explanation,c.refs) : line((c.status === "Does not apply" ? "The record explains why this does not apply. " : "") + explanation, c.refs)) };
+        ...(c.status==="Unclear" ? explainGap(key,explanation,c.refs) : line((c.status === "Does not apply" ? "The record explains why this does not apply. " : "") + explanation, c.refs)) };
     })];
 }
 

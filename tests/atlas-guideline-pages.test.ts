@@ -177,8 +177,8 @@ describe("checked-in review previews", () => {
       expect(reason).toContain("co-sponsored by UNDP, UNFPA, UNICEF, WHO and the World Bank and hosted by WHO");
       expect(reason).not.toContain("Its Human Reproduction Programme");
     }
-    expect(renderMarkdown(who)).toContain("7 are true and 2 are not true. For 3");
-    expect(renderMarkdown(ash)).toContain("8 are true and 2 are not true. For 2");
+    expect(renderMarkdown(who)).toContain("6 are true and 3 are not true. For 3");
+    expect(renderMarkdown(ash)).toContain("7 are true and 2 are not true. For 3");
   });
 
   it("matches both the exact slug set and every rendered byte", () => {
@@ -368,7 +368,8 @@ describe("the words and payment lists readers see", () => {
       expect(page).toContain("One panel member did have a study role.");
       expect(page).toContain("NICE required this member to withdraw from the decision.");
       expect(page).toContain("The register does not show whether a vote took place.");
-      expect(page).toContain("NICE required one member to withdraw from the decision. It does not say who else could vote or whether a vote took place.");
+      expect(page).toContain("The register says a co-opted study co-author must withdraw from recommendation-making");
+      expect(page).toContain("withdrawal from this advice is unclear");
       expect(page).not.toContain("Took part in the vote?");
       expect(page).not.toContain("The member stepped aside from the decision.");
       expect(page).toContain("<strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of personal payments");
@@ -576,7 +577,10 @@ describe("the words and payment lists readers see", () => {
     for (const e of readGuidelines().filter(e => e.slug.startsWith("uspstf-"))) {
       const row = guidelineView(e, day).checks.find(c => c.statement === "It names the funder and shows that the funder did not shape the advice.")!;
       expect(row.outcome).toBe(OUTCOME.unmet);
-      expect(row.text).toBe("The first condition is met: AHRQ, a US federal agency, is named as the funder. The second is not met. " + e.checks.funding.reason + " This result concerns its role in drafting, not a finding of commercial influence.");
+      expect(row.text).toContain("AHRQ, a US federal agency, is named as funder");
+      expect(row.text).toContain("helped write and prepare the recommendation");
+      expect(row.text).toContain("no role in final approval");
+      expect(row.text).toContain("Drafting fails the non-involvement condition; this is not evidence of commercial influence.");
       for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
         expect(page).toContain(escapeHtml(row.text));
         expect(page).toContain("<strong>Not true</strong> — <em>" + escapeHtml(row.statement));
@@ -1299,7 +1303,12 @@ it("shows the sources of every link used by a result in the lettered evidence ta
 
 it("keeps the displayed entry check date current with every cited source across the catalog", () => {
   for (const e of readGuidelines()) {
-    expect(e.checked, e.slug).toBe(Object.values(e.sources).map(s => s.date).sort().at(-1));
+    const refs = new Set(Object.values(e.checks).flatMap(c=>c.refs));
+    for(const [id, source] of Object.entries(e.sources)){
+      const process = !!e.processCheckDate && id.startsWith("process-") && refs.has(id);
+      expect(source.date <= (process?e.processCheckDate!:e.checked), e.slug+" "+id).toBe(true);
+    }
+    if(e.processCheckDate) for(const page of [renderGuideline(e,day,false),renderMarkdown(e)]) expect(page).toContain("Ten process checks judged "+datesInWords(e.processCheckDate)+".");
     const displayed = datesInWords("Checked by AskRigor on " + e.checked);
     for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) expect(page, e.slug).toContain(displayed);
     const stale = structuredClone(e);
@@ -1327,7 +1336,7 @@ it("separates published declarations from incomplete checking on every member li
     const m = memberView(e, p);
     const declaration = memberDeclaration(e, p);
     expect(m.summary, e.slug).toContain(declaration.text);
-    expect(declaration.text, e.slug).toContain(p.declarationRead === "yes" ? "individual form read in full" : p.declarationRead === "none published" ? "individual form not published" : e.unreadForms==="not obtained" ? "individual form not obtained" : "individual form not read in full");
+    expect(declaration.text, e.slug).toContain(p.declarationRead === "yes" ? (e.declarationRecordKind==="published list"?"published declaration read from the saved list":"individual form read in full") : p.declarationRead === "none published" ? (e.declarationRecordKind==="published list"?"no declaration in the saved list":"individual form not published") : e.unreadForms==="not obtained" ? "individual form not obtained" : "individual form not read in full");
     expect(declaration.text, e.slug).toContain(e.coverage.money.complete ? "payment records cover the reporting years" : "payment records not established as complete");
     expect(m.lines.some(l => l.text === declaration.text && declaration.refs.every(id => l.refs.includes(id))), e.slug).toBe(true);
     if (p.declarationStatement) expect(declaration.text).toContain(p.declarationStatement.text);
@@ -1514,15 +1523,15 @@ it("shows fixed explanations only with the records or results that use them, acr
 });
 
 it("keeps member-form words verbatim and attributed, separate from editorial link descriptions", () => {
-  let quoted = 0;
+  let quoted = 0, quotedFromList = 0;
   for (const e of readGuidelines()) {
     const pages = [renderGuideline(e, day, false), renderMarkdown(e)];
     for (const p of e.people) for (const t of p.ties) {
       if (!t.declarationQuote) continue;
-      quoted++;
+      if (e.declarationRecordKind === "published list") quotedFromList++; else quoted++;
       const quote = t.declarationQuote;
       expect(quote.refs.some(id => t.refs.includes(id) && e.sources[id]!.quote!.includes(quote.text)), p.name).toBe(true);
-      const declaration = "The member’s form says: “" + quote.text + "”";
+      const declaration = (e.declarationRecordKind === "published list" ? "The published declaration list says: “" : "The member’s form says: “") + quote.text + "”";
       expect(memberView(e,p).lines.some(l => l.text === declaration && quote.refs.every(id => l.refs.includes(id))), p.name).toBe(true);
       for (const page of pages) {
         expect(page, p.name).toContain(escapeHtml(declaration));
@@ -1531,6 +1540,7 @@ it("keeps member-form words verbatim and attributed, separate from editorial lin
     }
   }
   expect(quoted).toBe(20);
+  expect(quotedFromList).toBe(1);
   const e = readGuidelines().find(e => e.slug.startsWith("ash-aml-"))!;
   const stale = structuredClone(e);
   stale.people[7]!.ties[1]!.declarationQuote!.text += " Not in the source.";

@@ -14,7 +14,7 @@
 
 ## The result
 
-<div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. A member with a direct link could have taken part in discussion or decision.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in National Institute for Health and Care Excellence’s published records and AskRigor’s checking.</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p><p>This could be step 1 (worse), because the funder&#39;s potential direct gain is not fully established; the leader’s declarations or possible direct links are incomplete; members with unread declarations could form a direct-link majority with direct or not-placed links.<details class="guideline-sources"><summary>Source references (15)</summary><ul>
+<div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. A member with a direct link could have taken part in discussion or decision.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in National Institute for Health and Care Excellence’s published records and AskRigor’s checking.</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p><p>This could be step 1 (worse), because the funder&#39;s potential direct gain is not fully established; the leader’s declarations or possible direct links are incomplete; members with unread declarations could form a direct-link majority with direct or not-placed links.<details class="guideline-sources"><summary>Source references (22)</summary><ul>
 <li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li>
 <li><a href="#src-register">Public interests register, cover, January 2025</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
@@ -23,13 +23,20 @@
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
 <li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li>
-<li><a href="#src-performance">Final evidence review D, committee interpretation, p. 40</a></li>
-<li><a href="#src-prior">Final evidence review C, hospital setting, p. 45</a></li>
-<li><a href="#src-patient">Michelle Manzie, application, p. 15; role from 2022</a></li>
-<li><a href="#src-carer">Catherine Ruane, application, p. 4</a></li>
+<li><a href="#src-process-wrong-low">PDF p. 5</a></li>
+<li><a href="#src-process-wrong-high">PDF p. 5</a></li>
+<li><a href="#src-member-manzie">Committee member list, p. 2</a></li>
+<li><a href="#src-member-ruane">Committee member list, p. 2</a></li>
 <li><a href="#src-minutes">Meeting 14, 21 June 2024, item 5, p. 2</a></li>
-<li><a href="#src-rec">Recommendation 1.1.1, p. 5</a></li>
-<li><a href="#src-search">Final evidence review D, appendix B, pp. 52–59</a></li></ul></details></p>
+<li><a href="#src-process-update">NICE NG249 overview, Next review</a></li>
+<li><a href="#src-process-board">NICE NG249 overview, How we prioritise updating our guidance</a></li>
+<li><a href="#src-process-round24-b-voting-rule">Appendix D, paragraph 32</a></li>
+<li><a href="#src-process-round24-b-voting-coopt">Appendix D, paragraph 36</a></li>
+<li><a href="#src-process-round24-b-voting-manual-link">Committee member list p. 1</a></li>
+<li><a href="#src-process-round24-b-voting-minutes11">Meeting 11, p. 2, item 2</a></li>
+<li><a href="#src-process-round24-b-voting-register">Interests register pp. 3–4, co-opted member</a></li>
+<li><a href="#src-process-round24-b-voting-review">Meeting 14, p. 2, item 5</a></li>
+<li><a href="#src-process-round24-b-voting-attendance">Meeting 14, p. 1, attendance of the co-opted member</a></li></ul></details></p>
 
 ## The scale
 
@@ -166,7 +173,7 @@
 
 ## What AskRigor checked
 
-<p>Checked 23 December 2026.</p><p>National Institute for Health and Care Excellence published a summary of interests that AskRigor read. AskRigor obtained no individual forms for 15 members.<details class="guideline-sources"><summary>Source references (23)</summary><ul>
+<p>Links and records checked 23 December 2026.</p><p>National Institute for Health and Care Excellence published a summary of interests that AskRigor read. AskRigor obtained no individual forms for 15 members.<details class="guideline-sources"><summary>Source references (23)</summary><ul>
 <li><a href="#src-register">Public interests register, cover, January 2025</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
@@ -189,16 +196,38 @@
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
 <li><a href="#src-member-tomlinson">Committee member list, p. 2</a></li>
 <li><a href="#src-member-smith">Committee member list, p. 2</a></li>
-<li><a href="#src-member-blake">Committee member list, p. 2</a></li></ul></details></p><p>Documents read: 10 documents in part.<details class="guideline-sources"><summary>Source references (33)</summary><ul>
+<li><a href="#src-member-blake">Committee member list, p. 2</a></li></ul></details></p><p>Documents read: 2 documents in full and 13 documents in part.<details class="guideline-sources"><summary>Source references (74)</summary><ul>
 <li><a href="#src-rec">Recommendation 1.1.1, p. 5</a></li>
+<li><a href="#src-process-alternatives">PDF p. 25</a></li>
+<li><a href="#src-process-decision">PDF p. 25</a></li>
+<li><a href="#src-process-quality">PDF p. 25</a></li>
+<li><a href="#src-process-round24-funding-view">Guideline p. 2, Your responsibility</a></li>
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
 <li><a href="#src-patient">Michelle Manzie, application, p. 15; role from 2022</a></li>
 <li><a href="#src-carer">Catherine Ruane, application, p. 4</a></li>
 <li><a href="#src-register">Public interests register, cover, January 2025</a></li>
+<li><a href="#src-process-declaration-0">PDF p. 15</a></li>
+<li><a href="#src-process-declaration-1">PDF p. 7</a></li>
+<li><a href="#src-process-declaration-2">PDF p. 11</a></li>
+<li><a href="#src-process-declaration-3">PDF p. 15</a></li>
+<li><a href="#src-process-declaration-4">PDF p. 9</a></li>
+<li><a href="#src-process-declaration-5">PDF p. 6</a></li>
+<li><a href="#src-process-declaration-6">PDF p. 4</a></li>
+<li><a href="#src-process-declaration-7">PDF p. 6</a></li>
+<li><a href="#src-process-declaration-8">PDF p. 15</a></li>
+<li><a href="#src-process-declaration-9">PDF p. 4</a></li>
+<li><a href="#src-process-declaration-10">PDF p. 10</a></li>
+<li><a href="#src-process-declaration-11">PDF p. 2</a></li>
+<li><a href="#src-process-declaration-12">PDF p. 8</a></li>
+<li><a href="#src-process-declaration-13">PDF p. 8</a></li>
+<li><a href="#src-process-declaration-14">PDF p. 11</a></li>
+<li><a href="#src-process-round24-b-voting-register">Interests register pp. 3–4, co-opted member</a></li>
 <li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li>
 <li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li>
 <li><a href="#src-search">Final evidence review D, appendix B, pp. 52–59</a></li>
+<li><a href="#src-process-databases">PDF p. 52</a></li>
+<li><a href="#src-process-eligibility">PDF p. 6</a></li>
 <li><a href="#src-performance">Final evidence review D, committee interpretation, p. 40</a></li>
 <li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li>
 <li><a href="#src-member-lally">Committee member list, p. 1</a></li>
@@ -217,26 +246,67 @@
 <li><a href="#src-member-tomlinson">Committee member list, p. 2</a></li>
 <li><a href="#src-member-smith">Committee member list, p. 2</a></li>
 <li><a href="#src-member-blake">Committee member list, p. 2</a></li>
+<li><a href="#src-process-round24-b-voting-manual-link">Committee member list p. 1</a></li>
+<li><a href="#src-process-round24-review-manual-link">Committee member list p. 1</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
+<li><a href="#src-process-pop">PDF p. 5</a></li>
+<li><a href="#src-process-wrong-low">PDF p. 5</a></li>
+<li><a href="#src-process-wrong-high">PDF p. 5</a></li>
+<li><a href="#src-process-round24-funding-funds">Evidence review C, protocol item 25, p. 57</a></li>
+<li><a href="#src-process-round24-funding-developed">Evidence review C, title page</a></li>
+<li><a href="#src-process-round24-funding-team">Evidence review C, protocol item 24, p. 57</a></li>
 <li><a href="#src-prior">Final evidence review C, hospital setting, p. 45</a></li>
+<li><a href="#src-process-directive">PDF p. 179</a></li>
+<li><a href="#src-reader-strength">NICE guideline manual, recommendation wording</a></li>
 <li><a href="#src-minutes">Meeting 14, 21 June 2024, item 5, p. 2</a></li>
-<li><a href="#src-reader-maker">NICE accreditation conditions, background</a></li>
-<li><a href="#src-reader-strength">NICE guideline manual, recommendation wording</a></li></ul></details></p><details><summary>Documents read and why (10)</summary><ul>
-<li>Recommendation 1.1.1, p. 5 — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-rec">Recommendation 1.1.1, p. 5</a></li></ul></details></li>
-<li>Interests register, the member, p. 1, began 1 October 2019 — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-process-round24-b-voting-review">Meeting 14, p. 2, item 5</a></li>
+<li><a href="#src-process-round24-b-voting-attendance">Meeting 14, p. 1, attendance of the co-opted member</a></li>
+<li><a href="#src-process-round24-b-voting-rule">Appendix D, paragraph 32</a></li>
+<li><a href="#src-process-round24-b-voting-coopt">Appendix D, paragraph 36</a></li>
+<li><a href="#src-process-round24-review-rule">Appendix D, paragraph 32</a></li>
+<li><a href="#src-process-round24-b-voting-minutes11">Meeting 11, p. 2, item 2</a></li>
+<li><a href="#src-process-round24-review-consult">Methods p. 30, validation</a></li>
+<li><a href="#src-process-round24-review-response">Consultation comments and replies, p. 162, recommendation 1.1.1</a></li>
+<li><a href="#src-process-update">NICE NG249 overview, Next review</a></li>
+<li><a href="#src-process-board">NICE NG249 overview, How we prioritise updating our guidance</a></li>
+<li><a href="#src-reader-maker">NICE accreditation conditions, background</a></li></ul></details></p><details><summary>Documents read and why (15)</summary><ul>
+<li>Recommendation 1.1.1, p. 5 — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-rec">Recommendation 1.1.1, p. 5</a></li>
+<li><a href="#src-process-alternatives">PDF p. 25</a></li>
+<li><a href="#src-process-decision">PDF p. 25</a></li>
+<li><a href="#src-process-quality">PDF p. 25</a></li>
+<li><a href="#src-process-round24-funding-view">Guideline p. 2, Your responsibility</a></li></ul></details></li>
+<li>Interests register, the member, p. 1, began 1 October 2019 — read in full; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (21)</summary><ul>
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
 <li><a href="#src-patient">Michelle Manzie, application, p. 15; role from 2022</a></li>
 <li><a href="#src-carer">Catherine Ruane, application, p. 4</a></li>
-<li><a href="#src-register">Public interests register, cover, January 2025</a></li></ul></details></li>
-<li>Final evidence review D, committee discussion, p. 40 — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-register">Public interests register, cover, January 2025</a></li>
+<li><a href="#src-process-declaration-0">PDF p. 15</a></li>
+<li><a href="#src-process-declaration-1">PDF p. 7</a></li>
+<li><a href="#src-process-declaration-2">PDF p. 11</a></li>
+<li><a href="#src-process-declaration-3">PDF p. 15</a></li>
+<li><a href="#src-process-declaration-4">PDF p. 9</a></li>
+<li><a href="#src-process-declaration-5">PDF p. 6</a></li>
+<li><a href="#src-process-declaration-6">PDF p. 4</a></li>
+<li><a href="#src-process-declaration-7">PDF p. 6</a></li>
+<li><a href="#src-process-declaration-8">PDF p. 15</a></li>
+<li><a href="#src-process-declaration-9">PDF p. 4</a></li>
+<li><a href="#src-process-declaration-10">PDF p. 10</a></li>
+<li><a href="#src-process-declaration-11">PDF p. 2</a></li>
+<li><a href="#src-process-declaration-12">PDF p. 8</a></li>
+<li><a href="#src-process-declaration-13">PDF p. 8</a></li>
+<li><a href="#src-process-declaration-14">PDF p. 11</a></li>
+<li><a href="#src-process-round24-b-voting-register">Interests register pp. 3–4, co-opted member</a></li></ul></details></li>
+<li>Final evidence review D, committee discussion, p. 40 — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li>
 <li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li>
 <li><a href="#src-search">Final evidence review D, appendix B, pp. 52–59</a></li>
+<li><a href="#src-process-databases">PDF p. 52</a></li>
+<li><a href="#src-process-eligibility">PDF p. 6</a></li>
 <li><a href="#src-performance">Final evidence review D, committee interpretation, p. 40</a></li></ul></details></li>
-<li>Committee membership, pp. 1–2; reviewed 18 March 2025 — read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Source references (17)</summary><ul>
+<li>Committee membership, pp. 1–2; reviewed 18 March 2025 — read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Source references (19)</summary><ul>
 <li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li>
 <li><a href="#src-member-lally">Committee member list, p. 1</a></li>
 <li><a href="#src-member-intyre">Committee member list, p. 1</a></li>
@@ -253,19 +323,43 @@
 <li><a href="#src-member-clegg">Committee member list, p. 2</a></li>
 <li><a href="#src-member-tomlinson">Committee member list, p. 2</a></li>
 <li><a href="#src-member-smith">Committee member list, p. 2</a></li>
-<li><a href="#src-member-blake">Committee member list, p. 2</a></li></ul></details></li>
+<li><a href="#src-member-blake">Committee member list, p. 2</a></li>
+<li><a href="#src-process-round24-b-voting-manual-link">Committee member list p. 1</a></li>
+<li><a href="#src-process-round24-review-manual-link">Committee member list p. 1</a></li></ul></details></li>
 <li>September 2022 policy, Declaring interests, p. 8 — read in part; to check outside links.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li></ul></details></li>
 <li>UK Disclosure, health professional search; 2023–2025 download years — read in part; to check outside links.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li></ul></details></li>
-<li>Final evidence review C, hospital setting, p. 45 — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li>PDF p. 5 — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
+<li><a href="#src-process-pop">PDF p. 5</a></li>
+<li><a href="#src-process-wrong-low">PDF p. 5</a></li>
+<li><a href="#src-process-wrong-high">PDF p. 5</a></li>
+<li><a href="#src-process-round24-funding-funds">Evidence review C, protocol item 25, p. 57</a></li>
+<li><a href="#src-process-round24-funding-developed">Evidence review C, title page</a></li>
+<li><a href="#src-process-round24-funding-team">Evidence review C, protocol item 24, p. 57</a></li>
 <li><a href="#src-prior">Final evidence review C, hospital setting, p. 45</a></li></ul></details></li>
-<li>Meeting 14, 21 June 2024, item 5, p. 2 — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-minutes">Meeting 14, 21 June 2024, item 5, p. 2</a></li></ul></details></li>
+<li>PDF p. 179 — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-directive">PDF p. 179</a></li>
+<li><a href="#src-reader-strength">NICE guideline manual, recommendation wording</a></li></ul></details></li>
+<li>Meeting 14, 21 June 2024, item 5, p. 2 — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-minutes">Meeting 14, 21 June 2024, item 5, p. 2</a></li>
+<li><a href="#src-process-round24-b-voting-review">Meeting 14, p. 2, item 5</a></li>
+<li><a href="#src-process-round24-b-voting-attendance">Meeting 14, p. 1, attendance of the co-opted member</a></li></ul></details></li>
+<li>Appendix D, paragraph 32 — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-round24-b-voting-rule">Appendix D, paragraph 32</a></li>
+<li><a href="#src-process-round24-b-voting-coopt">Appendix D, paragraph 36</a></li>
+<li><a href="#src-process-round24-review-rule">Appendix D, paragraph 32</a></li></ul></details></li>
+<li>Meeting 11, p. 2, item 2 — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-process-round24-b-voting-minutes11">Meeting 11, p. 2, item 2</a></li></ul></details></li>
+<li>Methods p. 30, validation — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-process-round24-review-consult">Methods p. 30, validation</a></li></ul></details></li>
+<li>Consultation comments and replies, p. 162, recommendation 1.1.1 — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-process-round24-review-response">Consultation comments and replies, p. 162, recommendation 1.1.1</a></li></ul></details></li>
+<li>NICE NG249 overview, Next review — read in full; to check process and funding.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-update">NICE NG249 overview, Next review</a></li>
+<li><a href="#src-process-board">NICE NG249 overview, How we prioritise updating our guidance</a></li></ul></details></li>
 <li>NICE accreditation conditions, background — read in part; to explain maker and wording.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-reader-maker">NICE accreditation conditions, background</a></li></ul></details></li>
-<li>NICE guideline manual, recommendation wording — read in part; to explain maker and wording.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-reader-strength">NICE guideline manual, recommendation wording</a></li></ul></details></li></ul></details>
+<li><a href="#src-reader-maker">NICE accreditation conditions, background</a></li></ul></details></li></ul></details>
 
 ## What could not be checked
 
@@ -276,9 +370,14 @@
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
 <li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li></ul></details></li>
-<li>who else could vote or whether a vote took place<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
-<li><a href="#src-minutes">Meeting 14, 21 June 2024, item 5, p. 2</a></li></ul></details></li></ul><p><strong>AskRigor did not obtain or check:</strong></p><ul>
+<li>the register’s withdrawal requirement and the minutes’ participation record do not establish withdrawal from this advice<details class="guideline-sources"><summary>Source references (7)</summary><ul>
+<li><a href="#src-process-round24-b-voting-rule">Appendix D, paragraph 32</a></li>
+<li><a href="#src-process-round24-b-voting-coopt">Appendix D, paragraph 36</a></li>
+<li><a href="#src-process-round24-b-voting-manual-link">Committee member list p. 1</a></li>
+<li><a href="#src-process-round24-b-voting-minutes11">Meeting 11, p. 2, item 2</a></li>
+<li><a href="#src-process-round24-b-voting-register">Interests register pp. 3–4, co-opted member</a></li>
+<li><a href="#src-process-round24-b-voting-review">Meeting 14, p. 2, item 5</a></li>
+<li><a href="#src-process-round24-b-voting-attendance">Meeting 14, p. 1, attendance of the co-opted member</a></li></ul></details></li></ul><p><strong>AskRigor did not obtain or check:</strong></p><ul>
 <li>every individual form, register payment or study role<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li>
 <li><a href="#src-register">Public interests register, cover, January 2025</a></li>
@@ -288,64 +387,21 @@
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
 <li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></li>
-<li>who developed the guideline or had final approval<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li></ul></details></li>
-<li>evidence of injuries prevented or the burden of incorrect risk classification<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-performance">Final evidence review D, committee interpretation, p. 40</a></li>
-<li><a href="#src-prior">Final evidence review C, hospital setting, p. 45</a></li></ul></details></li>
-<li>how patients’ and carers’ views changed the advice<details class="guideline-sources"><summary>Source references (3)</summary><ul>
-<li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li>
-<li><a href="#src-patient">Michelle Manzie, application, p. 15; role from 2022</a></li>
-<li><a href="#src-carer">Catherine Ruane, application, p. 4</a></li></ul></details></li>
-<li>who gave final agreement or whether anyone disagreed<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li>measured or quantified effects on injuries<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-wrong-low">PDF p. 5</a></li>
+<li><a href="#src-process-wrong-high">PDF p. 5</a></li></ul></details></li>
+<li>how patient and carer input shaped this recommendation remains unconfirmed<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-member-manzie">Committee member list, p. 2</a></li>
+<li><a href="#src-member-ruane">Committee member list, p. 2</a></li>
 <li><a href="#src-minutes">Meeting 14, 21 June 2024, item 5, p. 2</a></li></ul></details></li>
-<li>a date for the next review of the research<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-rec">Recommendation 1.1.1, p. 5</a></li>
-<li><a href="#src-search">Final evidence review D, appendix B, pp. 52–59</a></li></ul></details></li></ul>
+<li>a fixed next-review date (NICE uses an evidence trigger)<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-update">NICE NG249 overview, Next review</a></li>
+<li><a href="#src-process-board">NICE NG249 overview, How we prioritise updating our guidance</a></li></ul></details></li></ul>
 
 ## What would change the result
 
 <ul>
-<li>Step 1: A direct link for a leader, a funder that stands to gain directly, or a direct-link decision majority.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
-<li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li>
-<li><a href="#src-register">Public interests register, cover, January 2025</a></li>
-<li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
-<li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
-<li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li>
-<li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
-<li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
-<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></li>
-<li>Step 3: An indirect link for a member counted in discussion or decision or a funder, with neither step 1 nor 2 established.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
-<li><a href="#src-member-clegg">Committee member list, p. 2</a></li>
-<li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
-<li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
-<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li>
-<li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li>
-<li><a href="#src-register">Public interests register, cover, January 2025</a></li>
-<li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
-<li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
-<li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li></ul></details></li>
-<li>Step 4: Complete records showing every member with a direct or indirect link stayed out of discussion and decision; none led and no direct or indirect funder link counts.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
-<li><a href="#src-member-clegg">Committee member list, p. 2</a></li>
-<li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
-<li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
-<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li>
-<li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li>
-<li><a href="#src-register">Public interests register, cover, January 2025</a></li>
-<li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
-<li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
-<li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li></ul></details></li>
-<li>For steps 3 and 4, unresolved: study roles (National Institute for Health Research Health Technology Assessment programme).<details class="guideline-sources"><summary>Source references (9)</summary><ul>
-<li><a href="#src-member-clegg">Committee member list, p. 2</a></li>
-<li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
-<li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
-<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li>
-<li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li>
-<li><a href="#src-register">Public interests register, cover, January 2025</a></li>
-<li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
-<li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
-<li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li></ul></details></li>
-<li>Other recorded gaps may also affect these moves.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
+<li>Step 1: A direct link for a leader, a funder that stands to gain directly, or a direct-link decision majority.<details class="guideline-sources"><summary>Source references (12)</summary><ul>
 <li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li>
 <li><a href="#src-register">Public interests register, cover, January 2025</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
@@ -354,6 +410,65 @@
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
 <li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li>
+<li><a href="#src-process-wrong-low">PDF p. 5</a></li>
+<li><a href="#src-process-wrong-high">PDF p. 5</a></li>
+<li><a href="#src-process-update">NICE NG249 overview, Next review</a></li>
+<li><a href="#src-process-board">NICE NG249 overview, How we prioritise updating our guidance</a></li></ul></details></li>
+<li>Step 3: An indirect link for a member counted in discussion or decision or a funder, with neither step 1 nor 2 established.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
+<li><a href="#src-member-clegg">Committee member list, p. 2</a></li>
+<li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
+<li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
+<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li>
+<li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li>
+<li><a href="#src-register">Public interests register, cover, January 2025</a></li>
+<li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
+<li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
+<li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li>
+<li><a href="#src-process-wrong-low">PDF p. 5</a></li>
+<li><a href="#src-process-wrong-high">PDF p. 5</a></li>
+<li><a href="#src-process-update">NICE NG249 overview, Next review</a></li>
+<li><a href="#src-process-board">NICE NG249 overview, How we prioritise updating our guidance</a></li></ul></details></li>
+<li>Step 4: Complete records showing every member with a direct or indirect link stayed out of discussion and decision; none led and no direct or indirect funder link counts.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
+<li><a href="#src-member-clegg">Committee member list, p. 2</a></li>
+<li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
+<li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
+<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li>
+<li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li>
+<li><a href="#src-register">Public interests register, cover, January 2025</a></li>
+<li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
+<li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
+<li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li>
+<li><a href="#src-process-wrong-low">PDF p. 5</a></li>
+<li><a href="#src-process-wrong-high">PDF p. 5</a></li>
+<li><a href="#src-process-update">NICE NG249 overview, Next review</a></li>
+<li><a href="#src-process-board">NICE NG249 overview, How we prioritise updating our guidance</a></li></ul></details></li>
+<li>For steps 3 and 4, unresolved: study roles (National Institute for Health Research Health Technology Assessment programme).<details class="guideline-sources"><summary>Source references (13)</summary><ul>
+<li><a href="#src-member-clegg">Committee member list, p. 2</a></li>
+<li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
+<li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
+<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li>
+<li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li>
+<li><a href="#src-register">Public interests register, cover, January 2025</a></li>
+<li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
+<li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
+<li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li>
+<li><a href="#src-process-wrong-low">PDF p. 5</a></li>
+<li><a href="#src-process-wrong-high">PDF p. 5</a></li>
+<li><a href="#src-process-update">NICE NG249 overview, Next review</a></li>
+<li><a href="#src-process-board">NICE NG249 overview, How we prioritise updating our guidance</a></li></ul></details></li>
+<li>Other recorded gaps may also affect these moves.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
+<li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li>
+<li><a href="#src-register">Public interests register, cover, January 2025</a></li>
+<li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
+<li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
+<li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li>
+<li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
+<li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
+<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li>
+<li><a href="#src-process-wrong-low">PDF p. 5</a></li>
+<li><a href="#src-process-wrong-high">PDF p. 5</a></li>
+<li><a href="#src-process-update">NICE NG249 overview, Next review</a></li>
+<li><a href="#src-process-board">NICE NG249 overview, How we prioritise updating our guidance</a></li>
 <li><a href="#src-member-clegg">Committee member list, p. 2</a></li></ul></details></li>
 <li>Step 5 is ruled out: a qualifying member link remains.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
@@ -364,7 +479,7 @@
 
 ## The 12 checks
 
-<p>The 12 checks do not determine the step. Two assess member links, ten how the advice was made and reported.</p><ol class="guideline-checks"><li><strong>Can&#39;t tell from the records checked</strong> — The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. Some dates when members joined are missing, so the records do not cover everyone’s reporting period. AskRigor’s checking: every individual form, register payment or study role.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<p>The 12 checks do not determine the step. Two assess member links, ten how the advice was made and reported.</p><p>Ten process checks judged 24 December 2026.</p><ol class="guideline-checks"><li><strong>Can&#39;t tell from the records checked</strong> — The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. Some dates when members joined are missing, so the records do not cover everyone’s reporting period. AskRigor’s checking: every individual form, register payment or study role.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-register">Public interests register, cover, January 2025</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
@@ -375,28 +490,56 @@
 <li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></li><li><strong>Not true</strong> — The panel was free of members with a role running or funding a study used as direct evidence for this recommendation. <details><summary>Read the reason</summary><p>One panel member did have a study role. That member led work on a tool the panel assessed. AskRigor could not check every other member’s study roles.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
-<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></p></details></li><li><strong>True</strong> — The guideline says who the advice is for and which choices the panel compared. <details><summary>Read the reason</summary><p>The guideline says who the advice covers and which prediction tools it considers. Later recommendations describe how to assess each person’s risk factors.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></p></details></li><li><strong>True</strong> — The guideline says who the advice is for and which choices the panel compared. <details><summary>Read the reason</summary><p>The guideline identifies older people at risk of falls and advises against prediction tools, explaining the alternative of identifying individual risk factors and using comprehensive assessment.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-rec">Recommendation 1.1.1, p. 5</a></li>
-<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></p></details></li><li><strong>True</strong> — It explains how and when the panel looked for studies. <details><summary>Read the reason</summary><p>Readers can use final reviews C and D to trace the published search methods, the rules for what could be included and the models that were included.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-pop">PDF p. 5</a></li>
+<li><a href="#src-process-alternatives">PDF p. 25</a></li></ul></details></p></details></li><li><strong>True</strong> — It explains how and when the panel looked for studies. <details><summary>Read the reason</summary><p>The evidence review names its databases, gives the search end of 7 May 2024 and describes eligible validation studies.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-search">Final evidence review D, appendix B, pp. 52–59</a></li>
-<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It weighs benefits, harms and what the choices demand of patients. <details><summary>Read the reason</summary><p>The committee discusses how well the tools separate people at higher and lower risk, the resources they take and how useful they are in care. It could not establish how many injuries use of the tools would change or the burden of putting people in the wrong risk group. AskRigor’s checking: evidence of injuries prevented or the burden of incorrect risk classification.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-performance">Final evidence review D, committee interpretation, p. 40</a></li>
-<li><a href="#src-prior">Final evidence review C, hospital setting, p. 45</a></li></ul></details></p></details></li><li><strong>True</strong> — It says how sure the panel is of the evidence and how strongly it advises. <details><summary>Read the reason</summary><p>The committee explains its firm wording despite the limited evidence. It points to low accuracy and to limits on applying the findings in different settings.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-databases">PDF p. 52</a></li>
+<li><a href="#src-process-eligibility">PDF p. 6</a></li></ul></details></p></details></li><li><strong>True</strong> — It weighs benefits, harms and what the choices demand of patients. <details><summary>Read the reason</summary><p>The review explicitly addresses missed prevention opportunities and further falls from wrongly classifying people as low risk, and resource and treatment burden from wrongly classifying them as high risk; the committee judged the tools unhelpful and distracting.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-wrong-low">PDF p. 5</a></li>
+<li><a href="#src-process-wrong-high">PDF p. 5</a></li>
+<li><a href="#src-process-decision">PDF p. 25</a></li></ul></details></p></details></li><li><strong>True</strong> — It says how sure the panel is of the evidence and how strongly it advises. <details><summary>Read the reason</summary><p>The recommendation uses directive wording against prediction tools; the rationale separately identifies very low-quality evidence and the maker’s method explains what directive wording means.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-rec">Recommendation 1.1.1, p. 5</a></li>
-<li><a href="#src-performance">Final evidence review D, committee interpretation, p. 40</a></li>
-<li><a href="#src-prior">Final evidence review C, hospital setting, p. 45</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It explains how patients’ priorities shaped the advice. <details><summary>Read the reason</summary><p>The list includes patients and carers. AskRigor could not tell how their views changed this advice. AskRigor’s checking: how patients’ and carers’ views changed the advice.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
-<li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li>
-<li><a href="#src-patient">Michelle Manzie, application, p. 15; role from 2022</a></li>
-<li><a href="#src-carer">Catherine Ruane, application, p. 4</a></li></ul></details></p></details></li><li><strong>True</strong> — It publishes the money links each panel member reported. <details><summary>Read the reason</summary><p>The full member list and public register say which interests were reported and how they were handled, including those of the researcher invited to join.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-quality">PDF p. 25</a></li>
+<li><a href="#src-process-directive">PDF p. 179</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It explains how patients’ priorities shaped the advice. <details><summary>Read the reason</summary><p>Patient and carer representatives are named, but AskRigor could not establish how their input shaped the prediction-tool recommendation. AskRigor’s checking: how patient and carer input shaped this recommendation remains unconfirmed.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-member-manzie">Committee member list, p. 2</a></li>
+<li><a href="#src-member-ruane">Committee member list, p. 2</a></li>
+<li><a href="#src-minutes">Meeting 14, 21 June 2024, item 5, p. 2</a></li></ul></details></p></details></li><li><strong>True</strong> — It publishes the money links each panel member reported. <details><summary>Read the reason</summary><p>The roster and public interests register cover all 15 named members, recording declared interests or nil where applicable; individual forms are not required for this publication check.<details class="guideline-sources"><summary>Source references (17)</summary><ul>
 <li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li>
 <li><a href="#src-register">Public interests register, cover, January 2025</a></li>
-<li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It says who could vote and who stepped aside from this decision. <details><summary>Read the reason</summary><p>NICE required one member to withdraw from the decision. It does not say who else could vote or whether a vote took place. National Institute for Health and Care Excellence’s published records: who else could vote or whether a vote took place.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
-<li><a href="#src-minutes">Meeting 14, 21 June 2024, item 5, p. 2</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It names the funder and shows that the funder did not shape the advice. <details><summary>Read the reason</summary><p>Both conditions must be met for this check. NICE paid for the review. AskRigor could not find a full account of who developed the guideline and who had final approval. AskRigor’s checking: who developed the guideline or had final approval.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It shows how people outside the panel reviewed the advice and how disagreements were handled. <details><summary>Read the reason</summary><p>The guideline describes the consultation. AskRigor could not find who gave final agreement to recommendation 1.1.1 or whether anyone disagreed. AskRigor’s checking: who gave final agreement or whether anyone disagreed.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-minutes">Meeting 14, 21 June 2024, item 5, p. 2</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It gives a plan for keeping the advice up to date. <details><summary>Read the reason</summary><p>The edition and search dates are public. AskRigor could not find a date for the next review of the research. AskRigor’s checking: a date for the next review of the research.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-rec">Recommendation 1.1.1, p. 5</a></li>
-<li><a href="#src-search">Final evidence review D, appendix B, pp. 52–59</a></li></ul></details></p></details></li></ol>
+<li><a href="#src-process-declaration-0">PDF p. 15</a></li>
+<li><a href="#src-process-declaration-1">PDF p. 7</a></li>
+<li><a href="#src-process-declaration-2">PDF p. 11</a></li>
+<li><a href="#src-process-declaration-3">PDF p. 15</a></li>
+<li><a href="#src-process-declaration-4">PDF p. 9</a></li>
+<li><a href="#src-process-declaration-5">PDF p. 6</a></li>
+<li><a href="#src-process-declaration-6">PDF p. 4</a></li>
+<li><a href="#src-process-declaration-7">PDF p. 6</a></li>
+<li><a href="#src-process-declaration-8">PDF p. 15</a></li>
+<li><a href="#src-process-declaration-9">PDF p. 4</a></li>
+<li><a href="#src-process-declaration-10">PDF p. 10</a></li>
+<li><a href="#src-process-declaration-11">PDF p. 2</a></li>
+<li><a href="#src-process-declaration-12">PDF p. 8</a></li>
+<li><a href="#src-process-declaration-13">PDF p. 8</a></li>
+<li><a href="#src-process-declaration-14">PDF p. 11</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It says who could vote and who stepped aside from this decision. <details><summary>Read the reason</summary><p>The committee’s standing orders give co-opted members no vote. The register says a co-opted study co-author must withdraw from recommendation-making, but minutes list that member at the review of all recommendations and state no interest prevented discussion; withdrawal from this advice is unclear. National Institute for Health and Care Excellence’s published records: the register’s withdrawal requirement and the minutes’ participation record do not establish withdrawal from this advice.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
+<li><a href="#src-process-round24-b-voting-rule">Appendix D, paragraph 32</a></li>
+<li><a href="#src-process-round24-b-voting-coopt">Appendix D, paragraph 36</a></li>
+<li><a href="#src-process-round24-b-voting-manual-link">Committee member list p. 1</a></li>
+<li><a href="#src-process-round24-b-voting-minutes11">Meeting 11, p. 2, item 2</a></li>
+<li><a href="#src-process-round24-b-voting-register">Interests register pp. 3–4, co-opted member</a></li>
+<li><a href="#src-process-round24-b-voting-review">Meeting 14, p. 2, item 5</a></li>
+<li><a href="#src-process-round24-b-voting-attendance">Meeting 14, p. 1, attendance of the co-opted member</a></li></ul></details></p></details></li><li><strong>Not true</strong> — It names the funder and shows that the funder did not shape the advice. <details><summary>Read the reason</summary><p>NICE funded and developed the evidence review and publishes the advice as its own view; a separate committee agreed the advice. The funder helped develop the guideline, which does not show that it changed a recommendation.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-process-round24-funding-funds">Evidence review C, protocol item 25, p. 57</a></li>
+<li><a href="#src-process-round24-funding-developed">Evidence review C, title page</a></li>
+<li><a href="#src-process-round24-funding-team">Evidence review C, protocol item 24, p. 57</a></li>
+<li><a href="#src-process-round24-funding-view">Guideline p. 2, Your responsibility</a></li></ul></details></p></details></li><li><strong>True</strong> — It shows how people outside the panel reviewed the advice and how disagreements were handled. <details><summary>Read the reason</summary><p>NICE held public consultation and published its replies. This committee’s named standing orders normally use agreement, reserving votes for exceptional cases; the published passages do not tell whether committee members disagreed.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-process-round24-review-consult">Methods p. 30, validation</a></li>
+<li><a href="#src-process-round24-review-response">Consultation comments and replies, p. 162, recommendation 1.1.1</a></li>
+<li><a href="#src-process-round24-review-manual-link">Committee member list p. 1</a></li>
+<li><a href="#src-process-round24-review-rule">Appendix D, paragraph 32</a></li></ul></details></p></details></li><li><strong>True</strong> — It gives a plan for keeping the advice up to date. <details><summary>Read the reason</summary><p>NICE’s guideline page says that its prioritisation board decides updates and that the guideline will be reviewed when new evidence is likely to change the recommendations.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-update">NICE NG249 overview, Next review</a></li>
+<li><a href="#src-process-board">NICE NG249 overview, How we prioritise updating our guidance</a></li></ul></details></p></details></li></ol>
 
 <details><summary>More detail</summary>
 <section><h3>What the guideline says</h3><p>National Institute for Health and Care Excellence describes itself as a UK public body that develops health and care guidance.</p><p>For people aged 65 or over and those aged 50 to 64 at higher risk of falling, the National Institute for Health and Care Excellence advises against using a prediction tool [a calculation or checklist that estimates risk] to estimate how likely they are to fall. The guideline separately describes how to assess individual risk factors.</p><p>National Institute for Health and Care Excellence’s recommendation strength: “Do not use” — The instruction says not to use the tools, rather than leaving their use as an option.</p><blockquote>Do not use falls risk prediction tools to predict a person&#39;s risk of falling.</blockquote><details class="guideline-sources"><summary>Source references (1)</summary><ul>
@@ -436,23 +579,24 @@
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
 <li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></li>
-<li>Not checked by AskRigor or could not be opened: Both conditions must be met for this check. NICE paid for the review. AskRigor could not find a full account of who developed the guideline and who had final approval.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li></ul></details></li>
-<li>Not checked by AskRigor or could not be opened: AskRigor read extracts of NICE’s evidence reviews but did not establish whether they report injuries prevented or the burden of incorrect risk classification.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-performance">Final evidence review D, committee interpretation, p. 40</a></li>
-<li><a href="#src-prior">Final evidence review C, hospital setting, p. 45</a></li></ul></details></li>
-<li>Not checked by AskRigor or could not be opened: The list includes patients and carers. AskRigor could not tell how their views changed this advice.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
-<li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li>
-<li><a href="#src-patient">Michelle Manzie, application, p. 15; role from 2022</a></li>
-<li><a href="#src-carer">Catherine Ruane, application, p. 4</a></li></ul></details></li>
-<li>Not published by the guideline maker: NICE required one member to withdraw from the decision. It does not say who else could vote or whether a vote took place.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
+<li>Not checked by AskRigor or could not be opened: AskRigor did not establish whether the effects on injuries were measured or quantified in the evidence reviews.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-wrong-low">PDF p. 5</a></li>
+<li><a href="#src-process-wrong-high">PDF p. 5</a></li></ul></details></li>
+<li>Not checked by AskRigor or could not be opened: how patient and carer input shaped this recommendation remains unconfirmed<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-member-manzie">Committee member list, p. 2</a></li>
+<li><a href="#src-member-ruane">Committee member list, p. 2</a></li>
 <li><a href="#src-minutes">Meeting 14, 21 June 2024, item 5, p. 2</a></li></ul></details></li>
-<li>Not checked by AskRigor or could not be opened: The guideline describes the consultation. AskRigor could not find who gave final agreement to recommendation 1.1.1 or whether anyone disagreed.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-minutes">Meeting 14, 21 June 2024, item 5, p. 2</a></li></ul></details></li>
-<li>Not checked by AskRigor or could not be opened: The edition and search dates are public. AskRigor could not find a date for the next review of the research.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-rec">Recommendation 1.1.1, p. 5</a></li>
-<li><a href="#src-search">Final evidence review D, appendix B, pp. 52–59</a></li></ul></details></li>
+<li>Not checked by AskRigor or could not be opened: NICE specifies an evidence-triggered review rather than a fixed next review date.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-update">NICE NG249 overview, Next review</a></li>
+<li><a href="#src-process-board">NICE NG249 overview, How we prioritise updating our guidance</a></li></ul></details></li>
+<li>Not published by the guideline maker: the register’s withdrawal requirement and the minutes’ participation record do not establish withdrawal from this advice<details class="guideline-sources"><summary>Source references (7)</summary><ul>
+<li><a href="#src-process-round24-b-voting-rule">Appendix D, paragraph 32</a></li>
+<li><a href="#src-process-round24-b-voting-coopt">Appendix D, paragraph 36</a></li>
+<li><a href="#src-process-round24-b-voting-manual-link">Committee member list p. 1</a></li>
+<li><a href="#src-process-round24-b-voting-minutes11">Meeting 11, p. 2, item 2</a></li>
+<li><a href="#src-process-round24-b-voting-register">Interests register pp. 3–4, co-opted member</a></li>
+<li><a href="#src-process-round24-b-voting-review">Meeting 14, p. 2, item 5</a></li>
+<li><a href="#src-process-round24-b-voting-attendance">Meeting 14, p. 1, attendance of the co-opted member</a></li></ul></details></li>
 <li>The records checked do not establish direct or indirect benefit for National Institute for Health and Care Excellence.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li></ul></details></li>
 <li>Incomplete evidence about payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
@@ -463,13 +607,18 @@
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
 <li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li>
 <li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li></ul></details></li>
-<li>Decision participation: The record names one person who stepped aside. It does not say who else could take part or who actually did.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
-<li><a href="#src-minutes">Meeting 14, 21 June 2024, item 5, p. 2</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. Earlier positions are shown on their own line. Direct links include personal payments from companies selling related health products, health-company founding or ownership where related business and a personal stake are not ruled out (including vague declarations), and running or funding a study the panel used as direct evidence. Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out business related to the advice. AskRigor marks this assumption even if personal ownership is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with direct or indirect links sat out both discussion and decision — the records are complete, none led the panel, and no funder link counts.</li><li>Step 5: No direct or indirect link found — complete records cover the panel and its funders.</li></ol><p><strong>NICE required one member with a direct link to a study to withdraw from the decision. The record does not show whether the member left the discussion. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 1 distinct person with direct links. 1 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li>Decision participation: The committee’s standing orders give co-opted members no vote. The register says a co-opted study co-author must withdraw from recommendation-making, but minutes list that member at the review of all recommendations and state no interest prevented discussion; withdrawal from this advice is unclear.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
+<li><a href="#src-process-round24-b-voting-rule">Appendix D, paragraph 32</a></li>
+<li><a href="#src-process-round24-b-voting-coopt">Appendix D, paragraph 36</a></li>
+<li><a href="#src-process-round24-b-voting-manual-link">Committee member list p. 1</a></li>
+<li><a href="#src-process-round24-b-voting-minutes11">Meeting 11, p. 2, item 2</a></li>
+<li><a href="#src-process-round24-b-voting-register">Interests register pp. 3–4, co-opted member</a></li>
+<li><a href="#src-process-round24-b-voting-review">Meeting 14, p. 2, item 5</a></li>
+<li><a href="#src-process-round24-b-voting-attendance">Meeting 14, p. 1, attendance of the co-opted member</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. Earlier positions are shown on their own line. Direct links include personal payments from companies selling related health products, health-company founding or ownership where related business and a personal stake are not ruled out (including vague declarations), and running or funding a study the panel used as direct evidence. Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out business related to the advice. AskRigor marks this assumption even if personal ownership is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with direct or indirect links sat out both discussion and decision — the records are complete, none led the panel, and no funder link counts.</li><li>Step 5: No direct or indirect link found — complete records cover the panel and its funders.</li></ol><p><strong>NICE required one member with a direct link to a study to withdraw from the decision. The record does not show whether the member left the discussion. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 1 distinct person with direct links. 1 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
 <li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li>
-<li><a href="#src-member-clegg">Committee member list, p. 2</a></li></ul></details><p><strong>The gaps leave open worse step 1.</strong></p><details class="guideline-sources"><summary>Source references (15)</summary><ul>
+<li><a href="#src-member-clegg">Committee member list, p. 2</a></li></ul></details><p><strong>The gaps leave open worse step 1.</strong></p><details class="guideline-sources"><summary>Source references (22)</summary><ul>
 <li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li>
 <li><a href="#src-register">Public interests register, cover, January 2025</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
@@ -478,18 +627,25 @@
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
 <li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li>
-<li><a href="#src-performance">Final evidence review D, committee interpretation, p. 40</a></li>
-<li><a href="#src-prior">Final evidence review C, hospital setting, p. 45</a></li>
-<li><a href="#src-patient">Michelle Manzie, application, p. 15; role from 2022</a></li>
-<li><a href="#src-carer">Catherine Ruane, application, p. 4</a></li>
+<li><a href="#src-process-wrong-low">PDF p. 5</a></li>
+<li><a href="#src-process-wrong-high">PDF p. 5</a></li>
+<li><a href="#src-member-manzie">Committee member list, p. 2</a></li>
+<li><a href="#src-member-ruane">Committee member list, p. 2</a></li>
 <li><a href="#src-minutes">Meeting 14, 21 June 2024, item 5, p. 2</a></li>
-<li><a href="#src-rec">Recommendation 1.1.1, p. 5</a></li>
-<li><a href="#src-search">Final evidence review D, appendix B, pp. 52–59</a></li></ul></details></section><section><h3>Whose links explain this step?</h3><p>1 panel member.</p><ul>
+<li><a href="#src-process-update">NICE NG249 overview, Next review</a></li>
+<li><a href="#src-process-board">NICE NG249 overview, How we prioritise updating our guidance</a></li>
+<li><a href="#src-process-round24-b-voting-rule">Appendix D, paragraph 32</a></li>
+<li><a href="#src-process-round24-b-voting-coopt">Appendix D, paragraph 36</a></li>
+<li><a href="#src-process-round24-b-voting-manual-link">Committee member list p. 1</a></li>
+<li><a href="#src-process-round24-b-voting-minutes11">Meeting 11, p. 2, item 2</a></li>
+<li><a href="#src-process-round24-b-voting-register">Interests register pp. 3–4, co-opted member</a></li>
+<li><a href="#src-process-round24-b-voting-review">Meeting 14, p. 2, item 5</a></li>
+<li><a href="#src-process-round24-b-voting-attendance">Meeting 14, p. 1, attendance of the co-opted member</a></li></ul></details></section><section><h3>Whose links explain this step?</h3><p>1 panel member.</p><ul>
 <li><strong>Andrew Clegg</strong> — Doctor who treats acute illness [illness needing prompt care], invited to join the panel. The member led work on eFalls, a tool for predicting falls that the panel assessed. The member declared this link. NICE required this member to withdraw from the decision. The register does not show whether a vote took place. The record does not say whether the member left the discussion.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
 <li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li>
-<li><a href="#src-member-clegg">Committee member list, p. 2</a></li></ul></details></li></ul><p>A recorded link is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p></section><section><h3>12 checks on how the advice was made</h3><p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 4 are true and 1 is not true. For 7, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
+<li><a href="#src-member-clegg">Committee member list, p. 2</a></li></ul></details></li></ul><p>A recorded link is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p></section><section><h3>12 checks on how the advice was made</h3><p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 7 are true and 2 are not true. For 3, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
 <li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</em> Some dates when members joined are missing, so the records do not cover everyone’s reporting period. AskRigor’s checking: every individual form, register payment or study role.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-register">Public interests register, cover, January 2025</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
@@ -503,37 +659,65 @@
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
 <li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></li>
-<li><strong>True</strong> — <em>The guideline says who the advice is for and which choices the panel compared.</em> The guideline says who the advice covers and which prediction tools it considers. Later recommendations describe how to assess each person’s risk factors.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><strong>True</strong> — <em>The guideline says who the advice is for and which choices the panel compared.</em> The guideline identifies older people at risk of falls and advises against prediction tools, explaining the alternative of identifying individual risk factors and using comprehensive assessment.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-rec">Recommendation 1.1.1, p. 5</a></li>
-<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It explains how and when the panel looked for studies.</em> Readers can use final reviews C and D to trace the published search methods, the rules for what could be included and the models that were included.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-pop">PDF p. 5</a></li>
+<li><a href="#src-process-alternatives">PDF p. 25</a></li></ul></details></li>
+<li><strong>True</strong> — <em>It explains how and when the panel looked for studies.</em> The evidence review names its databases, gives the search end of 7 May 2024 and describes eligible validation studies.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-search">Final evidence review D, appendix B, pp. 52–59</a></li>
-<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It weighs benefits, harms and what the choices demand of patients.</em> The committee discusses how well the tools separate people at higher and lower risk, the resources they take and how useful they are in care. It could not establish how many injuries use of the tools would change or the burden of putting people in the wrong risk group. AskRigor’s checking: evidence of injuries prevented or the burden of incorrect risk classification.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-performance">Final evidence review D, committee interpretation, p. 40</a></li>
-<li><a href="#src-prior">Final evidence review C, hospital setting, p. 45</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It says how sure the panel is of the evidence and how strongly it advises.</em> The committee explains its firm wording despite the limited evidence. It points to low accuracy and to limits on applying the findings in different settings.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-databases">PDF p. 52</a></li>
+<li><a href="#src-process-eligibility">PDF p. 6</a></li></ul></details></li>
+<li><strong>True</strong> — <em>It weighs benefits, harms and what the choices demand of patients.</em> The review explicitly addresses missed prevention opportunities and further falls from wrongly classifying people as low risk, and resource and treatment burden from wrongly classifying them as high risk; the committee judged the tools unhelpful and distracting.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-wrong-low">PDF p. 5</a></li>
+<li><a href="#src-process-wrong-high">PDF p. 5</a></li>
+<li><a href="#src-process-decision">PDF p. 25</a></li></ul></details></li>
+<li><strong>True</strong> — <em>It says how sure the panel is of the evidence and how strongly it advises.</em> The recommendation uses directive wording against prediction tools; the rationale separately identifies very low-quality evidence and the maker’s method explains what directive wording means.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-rec">Recommendation 1.1.1, p. 5</a></li>
-<li><a href="#src-performance">Final evidence review D, committee interpretation, p. 40</a></li>
-<li><a href="#src-prior">Final evidence review C, hospital setting, p. 45</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It explains how patients’ priorities shaped the advice.</em> The list includes patients and carers. AskRigor could not tell how their views changed this advice. AskRigor’s checking: how patients’ and carers’ views changed the advice.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
-<li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li>
-<li><a href="#src-patient">Michelle Manzie, application, p. 15; role from 2022</a></li>
-<li><a href="#src-carer">Catherine Ruane, application, p. 4</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It publishes the money links each panel member reported.</em> The full member list and public register say which interests were reported and how they were handled, including those of the researcher invited to join.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-quality">PDF p. 25</a></li>
+<li><a href="#src-process-directive">PDF p. 179</a></li></ul></details></li>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It explains how patients’ priorities shaped the advice.</em> Patient and carer representatives are named, but AskRigor could not establish how their input shaped the prediction-tool recommendation. AskRigor’s checking: how patient and carer input shaped this recommendation remains unconfirmed.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-member-manzie">Committee member list, p. 2</a></li>
+<li><a href="#src-member-ruane">Committee member list, p. 2</a></li>
+<li><a href="#src-minutes">Meeting 14, 21 June 2024, item 5, p. 2</a></li></ul></details></li>
+<li><strong>True</strong> — <em>It publishes the money links each panel member reported.</em> The roster and public interests register cover all 15 named members, recording declared interests or nil where applicable; individual forms are not required for this publication check.<details class="guideline-sources"><summary>Source references (17)</summary><ul>
 <li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li>
 <li><a href="#src-register">Public interests register, cover, January 2025</a></li>
-<li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It says who could vote and who stepped aside from this decision.</em> NICE required one member to withdraw from the decision. It does not say who else could vote or whether a vote took place. National Institute for Health and Care Excellence’s published records: who else could vote or whether a vote took place.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
-<li><a href="#src-minutes">Meeting 14, 21 June 2024, item 5, p. 2</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> Both conditions must be met for this check. NICE paid for the review. AskRigor could not find a full account of who developed the guideline and who had final approval. AskRigor’s checking: who developed the guideline or had final approval.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> The guideline describes the consultation. AskRigor could not find who gave final agreement to recommendation 1.1.1 or whether anyone disagreed. AskRigor’s checking: who gave final agreement or whether anyone disagreed.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-minutes">Meeting 14, 21 June 2024, item 5, p. 2</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It gives a plan for keeping the advice up to date.</em> The edition and search dates are public. AskRigor could not find a date for the next review of the research. AskRigor’s checking: a date for the next review of the research.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
-<li><a href="#src-rec">Recommendation 1.1.1, p. 5</a></li>
-<li><a href="#src-search">Final evidence review D, appendix B, pp. 52–59</a></li></ul></details></li></ol></section>
+<li><a href="#src-process-declaration-0">PDF p. 15</a></li>
+<li><a href="#src-process-declaration-1">PDF p. 7</a></li>
+<li><a href="#src-process-declaration-2">PDF p. 11</a></li>
+<li><a href="#src-process-declaration-3">PDF p. 15</a></li>
+<li><a href="#src-process-declaration-4">PDF p. 9</a></li>
+<li><a href="#src-process-declaration-5">PDF p. 6</a></li>
+<li><a href="#src-process-declaration-6">PDF p. 4</a></li>
+<li><a href="#src-process-declaration-7">PDF p. 6</a></li>
+<li><a href="#src-process-declaration-8">PDF p. 15</a></li>
+<li><a href="#src-process-declaration-9">PDF p. 4</a></li>
+<li><a href="#src-process-declaration-10">PDF p. 10</a></li>
+<li><a href="#src-process-declaration-11">PDF p. 2</a></li>
+<li><a href="#src-process-declaration-12">PDF p. 8</a></li>
+<li><a href="#src-process-declaration-13">PDF p. 8</a></li>
+<li><a href="#src-process-declaration-14">PDF p. 11</a></li></ul></details></li>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The committee’s standing orders give co-opted members no vote. The register says a co-opted study co-author must withdraw from recommendation-making, but minutes list that member at the review of all recommendations and state no interest prevented discussion; withdrawal from this advice is unclear. National Institute for Health and Care Excellence’s published records: the register’s withdrawal requirement and the minutes’ participation record do not establish withdrawal from this advice.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
+<li><a href="#src-process-round24-b-voting-rule">Appendix D, paragraph 32</a></li>
+<li><a href="#src-process-round24-b-voting-coopt">Appendix D, paragraph 36</a></li>
+<li><a href="#src-process-round24-b-voting-manual-link">Committee member list p. 1</a></li>
+<li><a href="#src-process-round24-b-voting-minutes11">Meeting 11, p. 2, item 2</a></li>
+<li><a href="#src-process-round24-b-voting-register">Interests register pp. 3–4, co-opted member</a></li>
+<li><a href="#src-process-round24-b-voting-review">Meeting 14, p. 2, item 5</a></li>
+<li><a href="#src-process-round24-b-voting-attendance">Meeting 14, p. 1, attendance of the co-opted member</a></li></ul></details></li>
+<li><strong>Not true</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> NICE funded and developed the evidence review and publishes the advice as its own view; a separate committee agreed the advice. The funder helped develop the guideline, which does not show that it changed a recommendation.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-process-round24-funding-funds">Evidence review C, protocol item 25, p. 57</a></li>
+<li><a href="#src-process-round24-funding-developed">Evidence review C, title page</a></li>
+<li><a href="#src-process-round24-funding-team">Evidence review C, protocol item 24, p. 57</a></li>
+<li><a href="#src-process-round24-funding-view">Guideline p. 2, Your responsibility</a></li></ul></details></li>
+<li><strong>True</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> NICE held public consultation and published its replies. This committee’s named standing orders normally use agreement, reserving votes for exceptional cases; the published passages do not tell whether committee members disagreed.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-process-round24-review-consult">Methods p. 30, validation</a></li>
+<li><a href="#src-process-round24-review-response">Consultation comments and replies, p. 162, recommendation 1.1.1</a></li>
+<li><a href="#src-process-round24-review-manual-link">Committee member list p. 1</a></li>
+<li><a href="#src-process-round24-review-rule">Appendix D, paragraph 32</a></li></ul></details></li>
+<li><strong>True</strong> — <em>It gives a plan for keeping the advice up to date.</em> NICE’s guideline page says that its prioritisation board decides updates and that the guideline will be reviewed when new evidence is likely to change the recommendations.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-update">NICE NG249 overview, Next review</a></li>
+<li><a href="#src-process-board">NICE NG249 overview, How we prioritise updating our guidance</a></li></ul></details></li></ol></section>
 <section><h3>The full record</h3><section><h4>About this recommendation</h4><p>National Institute for Health and Care Excellence · NG249, recommendation 1.1.1 · Published 29 April 2025 · England · English. Last search for studies: Evidence review D appendix B lists clinical searches through May 2024 and economic searches to 8 May 2024.</p><p>This covers people aged 65 or over and people aged 50 to 64 with factors that could make a fall more likely. The panel uses the firm wording “Do not use”. Its confidence in the studies varied with the prediction tool and the result being measured. It gave no single confidence rating for the advice as a whole.</p><p>Checked by AskRigor on 23 December 2026. Next check by 12 March 2027. </p><p><a href="https://www.nice.org.uk/guidance/ng249/resources/falls-assessment-and-prevention-in-older-people-and-in-people-50-and-over-at-higher-risk-pdf-66143964997573">Original guideline</a></p></section><section><h4>Every panel member and their reported links</h4><p>AskRigor read the public summary of members’ interests and searched Disclosure UK, a public list of payments reported by drug companies. It did not read all the individual forms in full. Some application dates were missing.</p><details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-register">Public interests register, cover, January 2025</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
@@ -730,6 +914,47 @@
 <li id="src-uk"><a href="https://search.disclosureuk.org.uk/">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Healthcare Professional</q></details></li>
 <li id="src-deasy-continued"><a href="https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=2">Committee member list, p. 2, continuation of the Old Age Psychiatrist row from p. 1</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>and Wear NHS Foundation Trust</q></details></li>
 <li id="src-reader-maker"><a href="https://www.nice.org.uk/Media/Default/About/accreditation/Conditions%20of%20Accreditation.pdf#page=2">NICE accreditation conditions, background</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>an executive non-departmental public body established under the Health and Social Care Act 2012</q></details></li>
-<li id="src-reader-strength"><a href="https://www.nice.org.uk/Media/Default/About/what-we-do/our-programmes/developing-NICE-guidelines-the-manual.pdf#page=179">NICE guideline manual, recommendation wording</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Recommendations for activities or interventions that should (or should not) be used should use directive language</q></details></li></ul></section></section>
+<li id="src-reader-strength"><a href="https://www.nice.org.uk/Media/Default/About/what-we-do/our-programmes/developing-NICE-guidelines-the-manual.pdf#page=179">NICE guideline manual, recommendation wording</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Recommendations for activities or interventions that should (or should not) be used should use directive language</q></details></li>
+<li id="src-process-alternatives"><a href="https://www.nice.org.uk/guidance/ng249/resources/falls-assessment-and-prevention-in-older-people-and-in-people-50-and-over-at-higher-risk-pdf-66143964997573#page=25">PDF p. 25</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>case-finding of people who have had a previous injury from a fall or have had multiple falls</q></details></li>
+<li id="src-process-pop"><a href="https://www.nice.org.uk/guidance/ng249/evidence/c-accuracy-of-screening-tools-pdf-15308399920#page=5">PDF p. 5</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>People aged 65 and over</q></details></li>
+<li id="src-process-databases"><a href="https://www.nice.org.uk/guidance/ng249/evidence/d-electronic-patient-records-pdf-15308399921#page=52">PDF p. 52</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Medline ALL (OVID)</q></details></li>
+<li id="src-process-eligibility"><a href="https://www.nice.org.uk/guidance/ng249/evidence/d-electronic-patient-records-pdf-15308399921#page=6">PDF p. 6</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Internal or external validation studies (prospective or retrospective cohort studies or systematic reviews of these).</q></details></li>
+<li id="src-process-wrong-low"><a href="https://www.nice.org.uk/guidance/ng249/evidence/c-accuracy-of-screening-tools-pdf-15308399920#page=5">PDF p. 5</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>missing the opportunity to participate in fall prevention interventions and going on to have further falls with associated harm.</q></details></li>
+<li id="src-process-wrong-high"><a href="https://www.nice.org.uk/guidance/ng249/evidence/c-accuracy-of-screening-tools-pdf-15308399920#page=5">PDF p. 5</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>preventing those at higher risk from accessing services and adding to treatment burden for older people.</q></details></li>
+<li id="src-process-decision"><a href="https://www.nice.org.uk/guidance/ng249/resources/falls-assessment-and-prevention-in-older-people-and-in-people-50-and-over-at-higher-risk-pdf-66143964997573#page=25">PDF p. 25</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>risk assessment tools are not particularly useful and can be a distraction</q></details></li>
+<li id="src-process-quality"><a href="https://www.nice.org.uk/guidance/ng249/resources/falls-assessment-and-prevention-in-older-people-and-in-people-50-and-over-at-higher-risk-pdf-66143964997573#page=25">PDF p. 25</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>The evidence related to tools was very low quality</q></details></li>
+<li id="src-process-directive"><a href="https://www.nice.org.uk/Media/Default/About/what-we-do/our-programmes/developing-NICE-guidelines-the-manual.pdf#page=179">PDF p. 179</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>should use directive language</q></details></li>
+<li id="src-process-update"><a href="https://www.nice.org.uk/guidance/ng249">NICE NG249 overview, Next review</a> · AskRigor opened the source · Read the full text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>This guideline will be reviewed if there is new evidence that is likely to change the recommendations.</q></details></li>
+<li id="src-process-board"><a href="https://www.nice.org.uk/guidance/ng249">NICE NG249 overview, How we prioritise updating our guidance</a> · AskRigor opened the source · Read the full text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Decisions about updating our guidance are made by NICE’s prioritisation board.</q></details></li>
+<li id="src-process-declaration-0"><a href="https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=15">PDF p. 15</a> · AskRigor opened the source · Read the full text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Declared interest in the NICE guideline on medicines associated with dependency or withdrawal symptoms.</q></details></li>
+<li id="src-process-declaration-1"><a href="https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=7">PDF p. 7</a> · AskRigor opened the source · Read the full text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Employed as local authority Consultant in public health with remit for Ageing Well</q></details></li>
+<li id="src-process-declaration-2"><a href="https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=11">PDF p. 11</a> · AskRigor opened the source · Read the full text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Lecturer in physiotherapy.</q></details></li>
+<li id="src-process-declaration-3"><a href="https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=15">PDF p. 15</a> · AskRigor opened the source · Read the full text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Employed in NHS as Consultant Physician</q></details></li>
+<li id="src-process-declaration-4"><a href="https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=9">PDF p. 9</a> · AskRigor opened the source · Read the full text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Employed in NHS as Nurse specialist for older adults</q></details></li>
+<li id="src-process-declaration-5"><a href="https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=6">PDF p. 6</a> · AskRigor opened the source · Read the full text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Employed in NHS as Consultant psychiatrist</q></details></li>
+<li id="src-process-declaration-6"><a href="https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=4">PDF p. 4</a> · AskRigor opened the source · Read the full text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Employed as Care quality advisor on falls management for Anchor</q></details></li>
+<li id="src-process-declaration-7"><a href="https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=6">PDF p. 6</a> · AskRigor opened the source · Read the full text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Employed in NHS as Consultant nurse falls prevention &amp; Bone Health</q></details></li>
+<li id="src-process-declaration-8"><a href="https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=15">PDF p. 15</a> · AskRigor opened the source · Read the full text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Employee of Royal Voluntary Service.</q></details></li>
+<li id="src-process-declaration-9"><a href="https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=4">PDF p. 4</a> · AskRigor opened the source · Read the full text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Nil Nil</q></details></li>
+<li id="src-process-declaration-10"><a href="https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=10">PDF p. 10</a> · AskRigor opened the source · Read the full text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Employed in NHS as GP locum</q></details></li>
+<li id="src-process-declaration-11"><a href="https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=2">PDF p. 2</a> · AskRigor opened the source · Read the full text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Employed as University Professor of geriatric medicine</q></details></li>
+<li id="src-process-declaration-12"><a href="https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=8">PDF p. 8</a> · AskRigor opened the source · Read the full text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Employed as a health and fitness advisor</q></details></li>
+<li id="src-process-declaration-13"><a href="https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=8">PDF p. 8</a> · AskRigor opened the source · Read the full text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Employed in NHS as Consultant pharmacist for older people</q></details></li>
+<li id="src-process-declaration-14"><a href="https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=11">PDF p. 11</a> · AskRigor opened the source · Read the full text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Self-employed OT. Contract work for NRS Healthcare</q></details></li>
+<li id="src-process-round24-funding-funds"><a href="https://www.nice.org.uk/guidance/ng249/evidence/c-accuracy-of-screening-tools-pdf-15308399920#page=57">Evidence review C, protocol item 25, p. 57</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>Development of this systematic review is being funded by NICE.</q></details></li>
+<li id="src-process-round24-funding-developed"><a href="https://www.nice.org.uk/guidance/ng249/evidence/c-accuracy-of-screening-tools-pdf-15308399920#page=1">Evidence review C, title page</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>These evidence reviews were developed by NICE</q></details></li>
+<li id="src-process-round24-funding-team"><a href="https://www.nice.org.uk/guidance/ng249/evidence/c-accuracy-of-screening-tools-pdf-15308399920#page=57">Evidence review C, protocol item 24, p. 57</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>Review team members From NICE:</q></details></li>
+<li id="src-process-round24-funding-view"><a href="https://www.nice.org.uk/guidance/ng249/resources/falls-assessment-and-prevention-in-older-people-and-in-people-50-and-over-at-higher-risk-pdf-66143964997573#page=2">Guideline p. 2, Your responsibility</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>The recommendations in this guideline represent the view of NICE</q></details></li>
+<li id="src-process-round24-review-consult"><a href="https://www.nice.org.uk/guidance/ng249/evidence/methods-pdf-15308396029#page=30">Methods p. 30, validation</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>This guidance is subject to a 6-week public consultation and feedback as part of the quality assurance and peer review of the document.</q></details></li>
+<li id="src-process-round24-review-response"><a href="https://www.nice.org.uk/guidance/ng249/documents/consultation-comments-and-responses-3#page=162">Consultation comments and replies, p. 162, recommendation 1.1.1</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>unhelpful to use the phrase ‘do not use falls risk prediction tools</q></details></li>
+<li id="src-process-round24-review-manual-link"><a href="https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=1">Committee member list p. 1</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>The terms of reference and standing orders for the Committee can be found in appendix D of Developing NICE guidelines: the manual.</q></details></li>
+<li id="src-process-round24-review-rule"><a href="https://www.nice.org.uk/process/pmg20/resources/developing-nice-guidelines-the-manual-appendices-2549710189/chapter/appendix-d-guideline-committee-terms-of-reference-and-standing-orders">Appendix D, paragraph 32</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>Voting will only be used for decision-making in exceptional circumstances.</q></details></li>
+<li id="src-process-round24-b-voting-rule"><a href="https://www.nice.org.uk/process/pmg20/resources/developing-nice-guidelines-the-manual-appendices-2549710189/chapter/appendix-d-guideline-committee-terms-of-reference-and-standing-orders">Appendix D, paragraph 32</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>The decisions of the committee will normally be arrived at by a consensus of committee members present.</q></details></li>
+<li id="src-process-round24-b-voting-coopt"><a href="https://www.nice.org.uk/process/pmg20/resources/developing-nice-guidelines-the-manual-appendices-2549710189/chapter/appendix-d-guideline-committee-terms-of-reference-and-standing-orders">Appendix D, paragraph 36</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>Co-opted members, expert witnesses, developer staff, NICE staff and observers will not be eligible to vote.</q></details></li>
+<li id="src-process-round24-b-voting-manual-link"><a href="https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=1">Committee member list p. 1</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>The terms of reference and standing orders for the Committee can be found in appendix D of Developing NICE guidelines: the manual.</q></details></li>
+<li id="src-process-round24-b-voting-minutes11"><a href="https://www.nice.org.uk/guidance/ng249/documents/minutes-13#page=2">Meeting 11, p. 2, item 2</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>interests noted on the register did not prevent attendees from fully participating in meeting discussions.</q></details></li>
+<li id="src-process-round24-b-voting-register"><a href="https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=3">Interests register pp. 3–4, co-opted member</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The interests register says: <q>withdraw for</q></details></li>
+<li id="src-process-round24-b-voting-review"><a href="https://www.nice.org.uk/guidance/ng249/documents/minutes-20#page=2">Meeting 14, p. 2, item 5</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>The committee reviewed all recommendations for consultation.</q></details></li>
+<li id="src-process-round24-b-voting-attendance"><a href="https://www.nice.org.uk/guidance/ng249/documents/minutes-20#page=1">Meeting 14, p. 1, attendance of the co-opted member</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>Present for items 1 – 7</q></details></li></ul></section></section>
 
 </details>

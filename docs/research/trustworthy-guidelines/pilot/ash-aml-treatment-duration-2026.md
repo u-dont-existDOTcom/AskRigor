@@ -1473,7 +1473,7 @@
 
 ## What AskRigor checked
 
-<p>Checked 23 December 2026.</p><p>AskRigor fully read all 21 member forms.<details class="guideline-sources"><summary>Source references (89)</summary><ul>
+<p>Links and records checked 23 December 2026.</p><p>AskRigor fully read all 21 member forms.<details class="guideline-sources"><summary>Source references (89)</summary><ul>
 <li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-fsa">2024 FSA company disclosure list</a></li>
@@ -1562,16 +1562,25 @@
 <li><a href="#src-signed-form-19">Participant form, PDF p. 420</a></li>
 <li><a href="#src-member-20">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-signed-form-20">Participant form, PDF p. 437</a></li>
-<li><a href="#src-form-date-20">Participant form, PDF p. 449</a></li></ul></details></p><p>Documents read: 1 document in full and 24 documents in part.<details class="guideline-sources"><summary>Source references (364)</summary><ul>
+<li><a href="#src-form-date-20">Participant form, PDF p. 449</a></li></ul></details></p><p>Documents read: 2 documents in full and 26 documents in part.<details class="guideline-sources"><summary>Source references (378)</summary><ul>
 <li><a href="#src-wording">PDF p. 3</a></li>
 <li><a href="#src-role">PDF p. 5</a></li>
 <li><a href="#src-funder">Methods, printed p. 1901 (PDF p. 5)</a></li>
 <li><a href="#src-outsidereview">PDF p. 7</a></li>
+<li><a href="#src-process-scope">PDF p. 19</a></li>
 <li><a href="#src-search">PDF p. 6</a></li>
 <li><a href="#src-outcome">PDF p. 20</a></li>
+<li><a href="#src-process-balance">PDF p. 20</a></li>
+<li><a href="#src-process-patient">PDF p. 20</a></li>
+<li><a href="#src-process-certainty">PDF p. 19</a></li>
 <li><a href="#src-values">PDF p. 20</a></li>
+<li><a href="#src-process-publication">PDF p. 5</a></li>
+<li><a href="#src-process-all">PDF p. 7</a></li>
+<li><a href="#src-process-agree">PDF p. 6</a></li>
+<li><a href="#src-process-round24-b-currency-revision">Plans for updating the guideline, p. 1922 (PDF p. 26)</a></li>
 <li><a href="#src-prior">PDF p. 6</a></li>
 <li><a href="#src-clinic">PDF p. 20</a></li>
+<li><a href="#src-process-update">PDF p. 26</a></li>
 <li><a href="#src-chua-role">PDF p. 4</a></li>
 <li><a href="#src-chua-study">PDF p. 47</a></li>
 <li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
@@ -1850,6 +1859,8 @@
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-australian-practice">Participant form, PDF p. 151</a></li>
+<li><a href="#src-process-where">PDF p. 4</a></li>
+<li><a href="#src-process-selection">PDF p. 5</a></li>
 <li><a href="#src-direct-end">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-platzbecker-update">Participant form, PDF p. 385</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li>
@@ -1912,6 +1923,8 @@
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li>
 <li><a href="#src-hospital-address">Northern Hospital Epping, contact details</a></li>
 <li><a href="#src-label-rydapt">FDA label for Rydapt, indications and usage</a></li>
+<li><a href="#src-process-round24-b-currency-slides">ASH teaching slides, slide 3</a></li>
+<li><a href="#src-process-round24-b-currency-trigger">Recommendation 6 framework, Research priorities</a></li>
 <li><a href="#src-reader-maker">About ASH, Who We Are</a></li>
 <li><a href="#src-reader-strength">Interpretation of strong and conditional recommendations, p. 4</a></li>
 <li><a href="#src-older">2020 ASH guideline, Recommendation 5, PDF p. 13</a></li>
@@ -1926,20 +1939,30 @@
 <li><a href="#src-article-affiliation-13">ASH 2026 guideline, author affiliations, Jeffrey Lancet, affiliation 13</a></li>
 <li><a href="#src-article-affiliation-14">ASH 2026 guideline, author affiliations, Kah Poh Loh, affiliation 14</a></li>
 <li><a href="#src-article-affiliation-2">ASH 2026 guideline, author affiliations, Ryan Mattison, affiliation 2</a></li>
-<li><a href="#src-article-affiliation-18">ASH 2026 guideline, author affiliations, Mohamed L. Sorror, affiliation 18</a></li></ul></details></p><p>One document may contain several forms.</p><details><summary>Documents read and why (25)</summary><ul>
-<li>PDF p. 3 — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
+<li><a href="#src-article-affiliation-18">ASH 2026 guideline, author affiliations, Mohamed L. Sorror, affiliation 18</a></li>
+<li><a href="#src-process-maker">Guideline page, overview</a></li></ul></details></p><p>One document may contain several forms.</p><details><summary>Documents read and why (28)</summary><ul>
+<li>PDF p. 3 — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (18)</summary><ul>
 <li><a href="#src-wording">PDF p. 3</a></li>
 <li><a href="#src-role">PDF p. 5</a></li>
 <li><a href="#src-funder">Methods, printed p. 1901 (PDF p. 5)</a></li>
 <li><a href="#src-outsidereview">PDF p. 7</a></li>
+<li><a href="#src-process-scope">PDF p. 19</a></li>
 <li><a href="#src-search">PDF p. 6</a></li>
 <li><a href="#src-outcome">PDF p. 20</a></li>
+<li><a href="#src-process-balance">PDF p. 20</a></li>
+<li><a href="#src-process-patient">PDF p. 20</a></li>
+<li><a href="#src-process-certainty">PDF p. 19</a></li>
 <li><a href="#src-values">PDF p. 20</a></li>
+<li><a href="#src-process-publication">PDF p. 5</a></li>
+<li><a href="#src-process-all">PDF p. 7</a></li>
+<li><a href="#src-process-agree">PDF p. 6</a></li>
+<li><a href="#src-process-round24-b-currency-revision">Plans for updating the guideline, p. 1922 (PDF p. 26)</a></li>
 <li><a href="#src-prior">PDF p. 6</a></li>
-<li><a href="#src-clinic">PDF p. 20</a></li></ul></details></li>
+<li><a href="#src-clinic">PDF p. 20</a></li>
+<li><a href="#src-process-update">PDF p. 26</a></li></ul></details></li>
 <li>PDF p. 4 — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-chua-role">PDF p. 4</a></li></ul></details></li>
-<li>PDF p. 47 — read in full; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (279)</summary><ul>
+<li>PDF p. 47 — read in full; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (281)</summary><ul>
 <li><a href="#src-chua-study">PDF p. 47</a></li>
 <li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li>
@@ -2217,6 +2240,8 @@
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-australian-practice">Participant form, PDF p. 151</a></li>
+<li><a href="#src-process-where">PDF p. 4</a></li>
+<li><a href="#src-process-selection">PDF p. 5</a></li>
 <li><a href="#src-direct-end">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-platzbecker-update">Participant form, PDF p. 385</a></li></ul></details></li>
 <li>FDA approval package, p. 1 — read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
@@ -2297,6 +2322,10 @@
 <li><a href="#src-hospital-address">Northern Hospital Epping, contact details</a></li></ul></details></li>
 <li>FDA label for Rydapt, indications and usage — read in part; to check outside links.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-label-rydapt">FDA label for Rydapt, indications and usage</a></li></ul></details></li>
+<li>ASH teaching slides, slide 3 — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-process-round24-b-currency-slides">ASH teaching slides, slide 3</a></li></ul></details></li>
+<li>Recommendation 6 framework, Research priorities — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-process-round24-b-currency-trigger">Recommendation 6 framework, Research priorities</a></li></ul></details></li>
 <li>About ASH, Who We Are — read in part; to explain maker and wording.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-reader-maker">About ASH, Who We Are</a></li></ul></details></li>
 <li>Interpretation of strong and conditional recommendations, p. 4 — read in part; to explain maker and wording.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
@@ -2315,7 +2344,9 @@
 <li><a href="#src-article-affiliation-13">ASH 2026 guideline, author affiliations, Jeffrey Lancet, affiliation 13</a></li>
 <li><a href="#src-article-affiliation-14">ASH 2026 guideline, author affiliations, Kah Poh Loh, affiliation 14</a></li>
 <li><a href="#src-article-affiliation-2">ASH 2026 guideline, author affiliations, Ryan Mattison, affiliation 2</a></li>
-<li><a href="#src-article-affiliation-18">ASH 2026 guideline, author affiliations, Mohamed L. Sorror, affiliation 18</a></li></ul></details></li></ul></details>
+<li><a href="#src-article-affiliation-18">ASH 2026 guideline, author affiliations, Mohamed L. Sorror, affiliation 18</a></li></ul></details></li>
+<li>Guideline page, overview — read in full; to check other cited facts.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-process-maker">Guideline page, overview</a></li></ul></details></li></ul></details>
 
 ## What could not be checked
 
@@ -2340,8 +2371,10 @@
 <li><a href="#src-outsidereview">PDF p. 7</a></li>
 <li><a href="#src-chua-role">PDF p. 4</a></li>
 <li><a href="#src-chua-study">PDF p. 47</a></li></ul></details></li>
-<li>a scheduled review date or trigger<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-search">PDF p. 6</a></li></ul></details></li></ul>
+<li>the interval for review or a condition that triggers revision remains unconfirmed<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-round24-b-currency-revision">Plans for updating the guideline, p. 1922 (PDF p. 26)</a></li>
+<li><a href="#src-process-round24-b-currency-slides">ASH teaching slides, slide 3</a></li>
+<li><a href="#src-process-round24-b-currency-trigger">Recommendation 6 framework, Research priorities</a></li></ul></details></li></ul>
 
 ## What would change the result
 
@@ -2612,7 +2645,7 @@
 
 ## The 12 checks
 
-<p>The 12 checks do not determine the step. Two assess member links, ten how the advice was made and reported.</p><ol class="guideline-checks"><li><strong>Not true</strong> — The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. The records identify at least one personal payment in those years from BMS/Celgene.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<p>The 12 checks do not determine the step. Two assess member links, ten how the advice was made and reported.</p><p>Ten process checks judged 24 December 2026.</p><ol class="guideline-checks"><li><strong>Not true</strong> — The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. The records identify at least one personal payment in those years from BMS/Celgene.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-form-1-105-1">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-1">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li>
@@ -2625,24 +2658,59 @@
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-humana-ownership-business">2024 impact report, Medicare members</a></li>
 <li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
-<li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details></p></li><li><strong>Not true</strong> — The panel was free of members with a role running or funding a study used as direct evidence for this recommendation. A member co-designed an included cohort study and assembled and analysed its data. AskRigor did not check every investigator or funder. AskRigor counts this role as a study link.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details></p></li><li><strong>Not true</strong> — The panel was free of members with a role running or funding a study used as direct evidence for this recommendation. <details><summary>Read the reason</summary><p>A member co-designed an included cohort study and assembled and analysed its data. AskRigor did not check every investigator or funder. AskRigor counts this role as a study link.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-chua-study">PDF p. 47</a></li>
 <li><a href="#src-chua-role">PDF p. 4</a></li>
-<li><a href="#src-chua-recuse">ASH participant declaration, PDF p. 168</a></li></ul></details></li><li><strong>True</strong> — The guideline says who the advice is for and which choices the panel compared. The panel describes whose leukemia had responded and compares continuing treatment with stopping.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-wording">PDF p. 3</a></li></ul></details></li><li><strong>True</strong> — It explains how and when the panel looked for studies. The guideline gives the search dates, explains how the panel chose studies for the updated question, and names the group of patients studied.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-search">PDF p. 6</a></li></ul></details></li><li><strong>True</strong> — It weighs benefits, harms and what the choices demand of patients. The panel discusses deaths, serious side effects, clinic visits and the demands of treatment. The estimates are uncertain.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-outcome">PDF p. 20</a></li></ul></details></li><li><strong>True</strong> — It says how sure the panel is of the evidence and how strongly it advises. Conditional recommendation with very low certainty.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-wording">PDF p. 3</a></li></ul></details></li><li><strong>True</strong> — It explains how patients’ priorities shaped the advice. The panel discusses how people may weigh living longer against side effects and clinic visits differently.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-values">PDF p. 20</a></li></ul></details></li><li><strong>True</strong> — It publishes the money links each panel member reported. The publisher gives a form for each panel member and names those who stepped aside from particular decisions. The forms and the payment registers are identified separately.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-chua-recuse">ASH participant declaration, PDF p. 168</a></li></ul></details></p></details></li><li><strong>True</strong> — The guideline says who the advice is for and which choices the panel compared. <details><summary>Read the reason</summary><p>Recommendation 6 identifies older adults whose initial AML treatment achieved a response and compares continuing therapy until progression or unacceptable toxicity with stopping after a finite number of cycles.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-scope">PDF p. 19</a></li>
+<li><a href="#src-wording">PDF p. 3</a></li></ul></details></p></details></li><li><strong>True</strong> — It explains how and when the panel looked for studies. <details><summary>Read the reason</summary><p>The review names the three databases and describes two-reviewer screening; the updated question’s search ended 16 February 2024, with monitoring during the development period.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-where">PDF p. 4</a></li>
+<li><a href="#src-process-selection">PDF p. 5</a></li>
+<li><a href="#src-search">PDF p. 6</a></li></ul></details></p></details></li><li><strong>True</strong> — It weighs benefits, harms and what the choices demand of patients. <details><summary>Read the reason</summary><p>The panel weighs possible survival benefit against severe toxicities and frequent treatment visits, judging the balance likely to favor continuing treatment.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-outcome">PDF p. 20</a></li>
+<li><a href="#src-process-balance">PDF p. 20</a></li>
+<li><a href="#src-process-patient">PDF p. 20</a></li></ul></details></p></details></li><li><strong>True</strong> — It says how sure the panel is of the evidence and how strongly it advises. <details><summary>Read the reason</summary><p>The recommendation is conditional with very low certainty in the evidence.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-process-certainty">PDF p. 19</a></li></ul></details></p></details></li><li><strong>True</strong> — It explains how patients’ priorities shaped the advice. <details><summary>Read the reason</summary><p>Patients on the panel described continuing treatment as acceptable while side effects were mild and daily activities possible; this informed the panel’s trade-off between survival and toxicity.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-patient">PDF p. 20</a></li>
+<li><a href="#src-process-balance">PDF p. 20</a></li>
+<li><a href="#src-values">PDF p. 20</a></li></ul></details></p></details></li><li><strong>True</strong> — It publishes the money links each panel member reported. <details><summary>Read the reason</summary><p>The supplement publishes an individual participant form for each of the 21 listed panel members; the previous full form readings and the rechecked named form headers establish publication.<details class="guideline-sources"><summary>Source references (24)</summary><ul>
+<li><a href="#src-process-publication">PDF p. 5</a></li>
 <li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li>
-<li><a href="#src-chua-recuse">ASH participant declaration, PDF p. 168</a></li>
-<li><a href="#src-form-1-116-1">ASH participant declaration, PDF p. 116</a></li></ul></details></li><li><strong>True</strong> — It says who could vote and who stepped aside from this decision. The list of participants names the person who stepped aside. The article distinguishes discussing the research from judging it and discussing the advice.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-role">PDF p. 5</a></li></ul></details></li><li><strong>Not true</strong> — It names the funder and shows that the funder did not shape the advice. Both conditions must be met for this check. ASH paid for the work and guided panel formation and organizational approval. The panel developed the recommendations. ASH revised the document after public review without changing the recommendations. Its role in forming the panel goes beyond financial support.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-signed-form-0">Participant form, PDF p. 102</a></li>
+<li><a href="#src-signed-form-1">Participant form, PDF p. 118</a></li>
+<li><a href="#src-signed-form-2">Participant form, PDF p. 134</a></li>
+<li><a href="#src-signed-form-3">Participant form, PDF p. 151</a></li>
+<li><a href="#src-signed-form-4">Participant form, PDF p. 169</a></li>
+<li><a href="#src-signed-form-5">Participant form, PDF p. 186</a></li>
+<li><a href="#src-signed-form-6">Participant form, PDF p. 203</a></li>
+<li><a href="#src-signed-form-7">Participant form, PDF p. 219</a></li>
+<li><a href="#src-signed-form-8">Participant form, PDF p. 238</a></li>
+<li><a href="#src-signed-form-9">Participant form, PDF p. 256</a></li>
+<li><a href="#src-signed-form-10">Participant form, PDF p. 272</a></li>
+<li><a href="#src-signed-form-11">Participant form, PDF p. 288</a></li>
+<li><a href="#src-signed-form-12">Participant form, PDF p. 304</a></li>
+<li><a href="#src-signed-form-13">Participant form, PDF p. 320</a></li>
+<li><a href="#src-signed-form-14">Participant form, PDF p. 337</a></li>
+<li><a href="#src-signed-form-15">Participant form, PDF p. 354</a></li>
+<li><a href="#src-signed-form-16">Participant form, PDF p. 370</a></li>
+<li><a href="#src-signed-form-17">Participant form, PDF p. 387</a></li>
+<li><a href="#src-signed-form-18">Participant form, PDF p. 404</a></li>
+<li><a href="#src-signed-form-19">Participant form, PDF p. 420</a></li>
+<li><a href="#src-signed-form-20">Participant form, PDF p. 437</a></li></ul></details></p></details></li><li><strong>True</strong> — It says who could vote and who stepped aside from this decision. <details><summary>Read the reason</summary><p>The named panel agreed to the guideline by consensus, with the record naming the member who stepped aside for recommendation 6 and explaining the exclusion from judgments and recommendation discussion.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-role">PDF p. 5</a></li>
+<li><a href="#src-process-all">PDF p. 7</a></li>
+<li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-chua-recuse">ASH participant declaration, PDF p. 168</a></li></ul></details></p></details></li><li><strong>Not true</strong> — It names the funder and shows that the funder did not shape the advice. <details><summary>Read the reason</summary><p>ASH funded the guideline and had no role in determining the recommendations, but it guided panel formation and organizational approval; the funding check’s independence condition is not met.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-funder">Methods, printed p. 1901 (PDF p. 5)</a></li>
-<li><a href="#src-outsidereview">PDF p. 7</a></li></ul></details></li><li><strong>True</strong> — It shows how people outside the panel reviewed the advice and how disagreements were handled. Stakeholders reviewed the draft; ASH revised the document to address comments without changing recommendations.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-outsidereview">PDF p. 7</a></li></ul></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It gives a plan for keeping the advice up to date. AskRigor found the updated edition and when the study search ended. It did not confirm a scheduled check or a record of monitoring this particular advice for new evidence. AskRigor’s checking: a scheduled review date or trigger.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-search">PDF p. 6</a></li></ul></details></li></ol>
+<li><a href="#src-outsidereview">PDF p. 7</a></li></ul></details></p></details></li><li><strong>True</strong> — It shows how people outside the panel reviewed the advice and how disagreements were handled. <details><summary>Read the reason</summary><p>The draft was opened to stakeholder and public review; the panel agreed on direction and strength by consensus and agreed to the final text.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-outsidereview">PDF p. 7</a></li>
+<li><a href="#src-process-agree">PDF p. 6</a></li>
+<li><a href="#src-process-all">PDF p. 7</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It gives a plan for keeping the advice up to date. <details><summary>Read the reason</summary><p>ASH says expert working groups regularly review new evidence and identifies research that could inform future updates. The passages read do not specify a review interval or what would actually trigger a revision. AskRigor’s checking: the interval for review or a condition that triggers revision remains unconfirmed.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-round24-b-currency-revision">Plans for updating the guideline, p. 1922 (PDF p. 26)</a></li>
+<li><a href="#src-process-round24-b-currency-slides">ASH teaching slides, slide 3</a></li>
+<li><a href="#src-process-round24-b-currency-trigger">Recommendation 6 framework, Research priorities</a></li></ul></details></p></details></li></ol>
 
 <details><summary>More detail</summary>
 <section><h3>What the guideline says</h3><p>American Society of Hematology describes itself as a professional society for clinicians and researchers who work on blood diseases.</p><p>The American Society of Hematology suggests that older adults whose acute myeloid leukemia [a blood cancer] responded after initial and post-remission treatment [after signs of cancer decreased] with a hypomethylating drug or low-dose cytarabine [types of cancer medicine] continue treatment until the cancer gets worse or side effects become unacceptable, rather than stopping after a fixed number of rounds.</p><p>American Society of Hematology’s recommendation strength: Conditional — Different choices may suit different patients, depending on their priorities.</p><blockquote>For older adults with AML who achieve a response after receiving HMA- or LDAC-based induction and postremission therapy, the ASH guideline panel suggests continuing therapy indefinitely until progression or unacceptable toxicity over stopping therapy after a finite number of cycles (conditional recommendation based on very low certainty in the evidence of effects ⨁◯◯◯).</blockquote><p>[AML is the blood cancer named above. HMA and LDAC are the two types of treatment. The panel calls its advice conditional and says it has very little confidence in the evidence.]</p><details class="guideline-sources"><summary>Source references (1)</summary><ul>
@@ -2859,8 +2927,10 @@
 <li><a href="#src-outsidereview">PDF p. 7</a></li>
 <li><a href="#src-chua-role">PDF p. 4</a></li>
 <li><a href="#src-chua-study">PDF p. 47</a></li></ul></details></li>
-<li>Not checked by AskRigor or could not be opened: AskRigor found the updated edition and when the study search ended. It did not confirm a scheduled check or a record of monitoring this particular advice for new evidence.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-search">PDF p. 6</a></li></ul></details></li>
+<li>Not checked by AskRigor or could not be opened: the interval for review or a condition that triggers revision remains unconfirmed<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-round24-b-currency-revision">Plans for updating the guideline, p. 1922 (PDF p. 26)</a></li>
+<li><a href="#src-process-round24-b-currency-slides">ASH teaching slides, slide 3</a></li>
+<li><a href="#src-process-round24-b-currency-trigger">Recommendation 6 framework, Research priorities</a></li></ul></details></li>
 <li>The records checked do not establish indirect benefit for American Society of Hematology.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-funder">Methods, printed p. 1901 (PDF p. 5)</a></li>
 <li><a href="#src-outsidereview">PDF p. 7</a></li></ul></details></li>
@@ -2996,8 +3066,12 @@
 <li><a href="#src-chua-role">PDF p. 4</a></li>
 <li><a href="#src-chua-study">PDF p. 47</a></li>
 <li><a href="#src-clinic">PDF p. 20</a></li></ul></details></li>
-<li>Decision participation: The list of participants names the person who stepped aside. The article distinguishes discussing the research from judging it and discussing the advice.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-role">PDF p. 5</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. Earlier positions are shown on their own line. Direct links include personal payments from companies selling related health products, health-company founding or ownership where related business and a personal stake are not ruled out (including vague declarations), and running or funding a study the panel used as direct evidence. Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out business related to the advice. AskRigor marks this assumption even if personal ownership is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-1">Step 1 · Direct link involving a leader, a funder or a majority</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links. <strong class="step-1">This recommendation’s step</strong></li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote.</li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with direct or indirect links sat out both discussion and decision — the records are complete, none led the panel, and no funder link counts.</li><li>Step 5: No direct or indirect link found — complete records cover the panel and its funders.</li></ol><p><strong>One panel leader received a personal payment from a health company linked to this advice. 12 of 20 members counted in the decision had a direct link to a company or study. Known related personal payment records from health companies: 13 people; 12 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 13 distinct people with direct links. Qualifying company founding, set-up or ownership links: 1 person. 12 of those people could have decided; a leader’s direct link can set step 1 whether or not that leader decided.</strong></p><p><strong>Assumptions for this step</strong></p><ul>
+<li>Decision participation: The named panel agreed to the guideline by consensus, with the record naming the member who stepped aside for recommendation 6 and explaining the exclusion from judgments and recommendation discussion.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-role">PDF p. 5</a></li>
+<li><a href="#src-process-all">PDF p. 7</a></li>
+<li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-chua-recuse">ASH participant declaration, PDF p. 168</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. Earlier positions are shown on their own line. Direct links include personal payments from companies selling related health products, health-company founding or ownership where related business and a personal stake are not ruled out (including vague declarations), and running or funding a study the panel used as direct evidence. Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out business related to the advice. AskRigor marks this assumption even if personal ownership is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-1">Step 1 · Direct link involving a leader, a funder or a majority</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links. <strong class="step-1">This recommendation’s step</strong></li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote.</li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with direct or indirect links sat out both discussion and decision — the records are complete, none led the panel, and no funder link counts.</li><li>Step 5: No direct or indirect link found — complete records cover the panel and its funders.</li></ol><p><strong>One panel leader received a personal payment from a health company linked to this advice. 12 of 20 members counted in the decision had a direct link to a company or study. Known related personal payment records from health companies: 13 people; 12 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 13 distinct people with direct links. Qualifying company founding, set-up or ownership links: 1 person. 12 of those people could have decided; a leader’s direct link can set step 1 whether or not that leader decided.</strong></p><p><strong>Assumptions for this step</strong></p><ul>
 <li>John Treitz — JNJ Inc.: counted because the dates were not published.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
@@ -3261,30 +3335,65 @@
 <li><a href="#src-chua-study">PDF p. 47</a></li>
 <li><a href="#src-chua-role">PDF p. 4</a></li>
 <li><a href="#src-chua-recuse">ASH participant declaration, PDF p. 168</a></li></ul></details></li>
-<li><strong>True</strong> — <em>The guideline says who the advice is for and which choices the panel compared.</em> The panel describes whose leukemia had responded and compares continuing treatment with stopping.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><strong>True</strong> — <em>The guideline says who the advice is for and which choices the panel compared.</em> Recommendation 6 identifies older adults whose initial AML treatment achieved a response and compares continuing therapy until progression or unacceptable toxicity with stopping after a finite number of cycles.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-scope">PDF p. 19</a></li>
 <li><a href="#src-wording">PDF p. 3</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It explains how and when the panel looked for studies.</em> The guideline gives the search dates, explains how the panel chose studies for the updated question, and names the group of patients studied.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><strong>True</strong> — <em>It explains how and when the panel looked for studies.</em> The review names the three databases and describes two-reviewer screening; the updated question’s search ended 16 February 2024, with monitoring during the development period.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-where">PDF p. 4</a></li>
+<li><a href="#src-process-selection">PDF p. 5</a></li>
 <li><a href="#src-search">PDF p. 6</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It weighs benefits, harms and what the choices demand of patients.</em> The panel discusses deaths, serious side effects, clinic visits and the demands of treatment. The estimates are uncertain.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-outcome">PDF p. 20</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It says how sure the panel is of the evidence and how strongly it advises.</em> Conditional recommendation with very low certainty.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-wording">PDF p. 3</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It explains how patients’ priorities shaped the advice.</em> The panel discusses how people may weigh living longer against side effects and clinic visits differently.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><strong>True</strong> — <em>It weighs benefits, harms and what the choices demand of patients.</em> The panel weighs possible survival benefit against severe toxicities and frequent treatment visits, judging the balance likely to favor continuing treatment.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-outcome">PDF p. 20</a></li>
+<li><a href="#src-process-balance">PDF p. 20</a></li>
+<li><a href="#src-process-patient">PDF p. 20</a></li></ul></details></li>
+<li><strong>True</strong> — <em>It says how sure the panel is of the evidence and how strongly it advises.</em> The recommendation is conditional with very low certainty in the evidence.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-process-certainty">PDF p. 19</a></li></ul></details></li>
+<li><strong>True</strong> — <em>It explains how patients’ priorities shaped the advice.</em> Patients on the panel described continuing treatment as acceptable while side effects were mild and daily activities possible; this informed the panel’s trade-off between survival and toxicity.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-patient">PDF p. 20</a></li>
+<li><a href="#src-process-balance">PDF p. 20</a></li>
 <li><a href="#src-values">PDF p. 20</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It publishes the money links each panel member reported.</em> The publisher gives a form for each panel member and names those who stepped aside from particular decisions. The forms and the payment registers are identified separately.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><strong>True</strong> — <em>It publishes the money links each panel member reported.</em> The supplement publishes an individual participant form for each of the 21 listed panel members; the previous full form readings and the rechecked named form headers establish publication.<details class="guideline-sources"><summary>Source references (24)</summary><ul>
+<li><a href="#src-process-publication">PDF p. 5</a></li>
 <li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li>
-<li><a href="#src-chua-recuse">ASH participant declaration, PDF p. 168</a></li>
-<li><a href="#src-form-1-116-1">ASH participant declaration, PDF p. 116</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The list of participants names the person who stepped aside. The article distinguishes discussing the research from judging it and discussing the advice.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-role">PDF p. 5</a></li></ul></details></li>
-<li><strong>Not true</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> Both conditions must be met for this check. ASH paid for the work and guided panel formation and organizational approval. The panel developed the recommendations. ASH revised the document after public review without changing the recommendations. Its role in forming the panel goes beyond financial support.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-signed-form-0">Participant form, PDF p. 102</a></li>
+<li><a href="#src-signed-form-1">Participant form, PDF p. 118</a></li>
+<li><a href="#src-signed-form-2">Participant form, PDF p. 134</a></li>
+<li><a href="#src-signed-form-3">Participant form, PDF p. 151</a></li>
+<li><a href="#src-signed-form-4">Participant form, PDF p. 169</a></li>
+<li><a href="#src-signed-form-5">Participant form, PDF p. 186</a></li>
+<li><a href="#src-signed-form-6">Participant form, PDF p. 203</a></li>
+<li><a href="#src-signed-form-7">Participant form, PDF p. 219</a></li>
+<li><a href="#src-signed-form-8">Participant form, PDF p. 238</a></li>
+<li><a href="#src-signed-form-9">Participant form, PDF p. 256</a></li>
+<li><a href="#src-signed-form-10">Participant form, PDF p. 272</a></li>
+<li><a href="#src-signed-form-11">Participant form, PDF p. 288</a></li>
+<li><a href="#src-signed-form-12">Participant form, PDF p. 304</a></li>
+<li><a href="#src-signed-form-13">Participant form, PDF p. 320</a></li>
+<li><a href="#src-signed-form-14">Participant form, PDF p. 337</a></li>
+<li><a href="#src-signed-form-15">Participant form, PDF p. 354</a></li>
+<li><a href="#src-signed-form-16">Participant form, PDF p. 370</a></li>
+<li><a href="#src-signed-form-17">Participant form, PDF p. 387</a></li>
+<li><a href="#src-signed-form-18">Participant form, PDF p. 404</a></li>
+<li><a href="#src-signed-form-19">Participant form, PDF p. 420</a></li>
+<li><a href="#src-signed-form-20">Participant form, PDF p. 437</a></li></ul></details></li>
+<li><strong>True</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The named panel agreed to the guideline by consensus, with the record naming the member who stepped aside for recommendation 6 and explaining the exclusion from judgments and recommendation discussion.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-role">PDF p. 5</a></li>
+<li><a href="#src-process-all">PDF p. 7</a></li>
+<li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-chua-recuse">ASH participant declaration, PDF p. 168</a></li></ul></details></li>
+<li><strong>Not true</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> ASH funded the guideline and had no role in determining the recommendations, but it guided panel formation and organizational approval; the funding check’s independence condition is not met.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-funder">Methods, printed p. 1901 (PDF p. 5)</a></li>
 <li><a href="#src-outsidereview">PDF p. 7</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> Stakeholders reviewed the draft; ASH revised the document to address comments without changing recommendations.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-outsidereview">PDF p. 7</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It gives a plan for keeping the advice up to date.</em> AskRigor found the updated edition and when the study search ended. It did not confirm a scheduled check or a record of monitoring this particular advice for new evidence. AskRigor’s checking: a scheduled review date or trigger.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-search">PDF p. 6</a></li></ul></details></li></ol></section>
+<li><strong>True</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> The draft was opened to stakeholder and public review; the panel agreed on direction and strength by consensus and agreed to the final text.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-outsidereview">PDF p. 7</a></li>
+<li><a href="#src-process-agree">PDF p. 6</a></li>
+<li><a href="#src-process-all">PDF p. 7</a></li></ul></details></li>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It gives a plan for keeping the advice up to date.</em> ASH says expert working groups regularly review new evidence and identifies research that could inform future updates. The passages read do not specify a review interval or what would actually trigger a revision. AskRigor’s checking: the interval for review or a condition that triggers revision remains unconfirmed.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-round24-b-currency-revision">Plans for updating the guideline, p. 1922 (PDF p. 26)</a></li>
+<li><a href="#src-process-round24-b-currency-slides">ASH teaching slides, slide 3</a></li>
+<li><a href="#src-process-round24-b-currency-trigger">Recommendation 6 framework, Research priorities</a></li></ul></details></li></ol></section>
 <section><h3>The full record</h3><section><h4>About this recommendation</h4><p>American Society of Hematology · 2025 guideline, March 2026 journal issue, recommendation 6 · Published 24 March 2026 · United States · English. Last search for studies: 16 February 2024. Panel members could also suggest later studies that met the same rules.</p><p>This covers older adults whose blood cancer responded to the initial treatment and the treatment after remission described above. The panel makes a conditional suggestion and has very little confidence in the evidence.</p><p>Checked by AskRigor on 23 December 2026. Next check by 12 March 2027. </p><p><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf">Original guideline</a></p></section><section><h4>Every panel member and their reported links</h4><p>AskRigor read all 21 panel forms. For people it could identify, it checked CMS Open Payments, the US government register of payments from health companies, and Medicines Australia’s list of payments from drug companies to health professionals. Germany’s FSA directory of company payment reports lists a relevant AbbVie report, but the company page refused access (HTTP 403). AskRigor also checked five German BMS and Jazz reports. It did not check the Italian company reports in full.</p><details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li>
@@ -11911,6 +12020,20 @@
 <li id="src-article-affiliation-2"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12993901/">ASH 2026 guideline, author affiliations, Ryan Mattison, affiliation 2</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>University of Wisconsin-Madison, Madison, WI</q></details></li>
 <li id="src-article-affiliation-18"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12993901/">ASH 2026 guideline, author affiliations, Mohamed L. Sorror, affiliation 18</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Fred Hutchinson Cancer Center, Seattle, WA</q></details></li>
 <li id="src-reader-maker"><a href="https://www.hematology.org/About?ID=52713">About ASH, Who We Are</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>professional society serving both clinicians and scientists around the world who are working to conquer blood diseases</q></details></li>
-<li id="src-reader-strength"><a href="https://www.hematology.org/-/media/hematology/files/clinicians/guidelines/update-vwd-resources-01_2024/diagnosis-executive-summary/vwd-guidelines_diagnosis-summary_english_sept-2023.pdf#page=4">Interpretation of strong and conditional recommendations, p. 4</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>different choices will be appropriate for individual patients</q></details></li></ul></section></section>
+<li id="src-reader-strength"><a href="https://www.hematology.org/-/media/hematology/files/clinicians/guidelines/update-vwd-resources-01_2024/diagnosis-executive-summary/vwd-guidelines_diagnosis-summary_english_sept-2023.pdf#page=4">Interpretation of strong and conditional recommendations, p. 4</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>different choices will be appropriate for individual patients</q></details></li>
+<li id="src-process-scope"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=19">PDF p. 19</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>older adults with AML who achieve a response after receiving HMA- or LDAC-based induction and postremission therapy</q></details></li>
+<li id="src-process-certainty"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=19">PDF p. 19</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>conditional recommendation based on very low certainty in the evidence of effects</q></details></li>
+<li id="src-process-where"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=4">PDF p. 4</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Medline via Ovid, Embase via Ovid, and the Cochrane Central Register of Trials</q></details></li>
+<li id="src-process-selection"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=5">PDF p. 5</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>pairs of reviewers conducted screening in stages</q></details></li>
+<li id="src-process-balance"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=20">PDF p. 20</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>the balance of effects likely favors therapy until progression or unacceptable toxicity</q></details></li>
+<li id="src-process-patient"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=20">PDF p. 20</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>patient panel members, who emphasized that ongoing therapy is acceptable as long as side effects remain mild</q></details></li>
+<li id="src-process-all"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=7">PDF p. 7</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>All panel members reviewed and approved the final guidelines</q></details></li>
+<li id="src-process-agree"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=6">PDF p. 6</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>The panel agreed on the recommendations (including direction and strength) and remarks by consensus</q></details></li>
+<li id="src-process-update"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=26">PDF p. 26</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>through surveillance for new evidence, ongoing review by experts, and regular revisions.</q></details></li>
+<li id="src-process-publication"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=5">PDF p. 5</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Supplement 3 provides complete disclosure forms for all panel members</q></details></li>
+<li id="src-process-maker"><a href="https://www.hematology.org/resources/clinical-practice-guidelines/acute-myeloid-leukemia">Guideline page, overview</a> · AskRigor opened the source · Read the full text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>View the Full Guidelines</q></details></li>
+<li id="src-process-round24-b-currency-revision"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=26">Plans for updating the guideline, p. 1922 (PDF p. 26)</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>through surveillance for new evidence, ongoing review by experts, and regular revisions.</q></details></li>
+<li id="src-process-round24-b-currency-slides"><a href="https://edge.sitecorecloud.io/americansocea2e-hematology76c5-prod2c48-3de5/media/Project/ash/hematology/PDFs/AML-Teaching-Slides-FINAL.pdf#page=3">ASH teaching slides, slide 3</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>ASH guidelines are reviewed routinely by expert work groups convened by ASH.</q></details></li>
+<li id="src-process-round24-b-currency-trigger"><a href="https://guidelines.ash.gradepro.org/profile/q_QfbXQWiNk">Recommendation 6 framework, Research priorities</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>address this limitation and inform future updates to these recommendations.</q></details></li></ul></section></section>
 
 </details>

@@ -2526,7 +2526,7 @@
     },
     "funding": {
       "status": "Falls short",
-      "reason": "ASH wholly funded the project and formed the panel; ASH committees approved the final version, so the funding independence condition is not met.",
+      "reason": "ASH wholly funded the project and formed the panel; ASH committees controlled final acceptance, so the funding independence condition is not met.",
       "refs": [
         "original-funding",
         "original-panel",

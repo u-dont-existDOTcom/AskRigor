@@ -14,7 +14,7 @@
 
 ## The result
 
-<div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. A member with a direct link took part in discussion or decision.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in American Society of Hematology’s published records and AskRigor’s checking.</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p><p>This could be step 1 (worse), because the leader’s declarations or possible direct links are incomplete.<details class="guideline-sources"><summary>Source references (19)</summary><ul>
+<div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. A member with a direct link took part in discussion or decision.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in American Society of Hematology’s published records and AskRigor’s checking.</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p><p>This could be step 1 (worse), because the leader’s declarations or possible direct links are incomplete.<details class="guideline-sources"><summary>Source references (27)</summary><ul>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-16">May 2021 panel roster, PDF p. 1</a></li>
@@ -31,7 +31,15 @@
 <li><a href="#src-payer">PDF p. 5</a></li>
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
 <li><a href="#src-trials">PDF p. 6</a></li>
-<li><a href="#src-values">PDF p. 3</a></li>
+<li><a href="#src-process-round24-b-values-research">Framework 1a, Values, research evidence</a></li>
+<li><a href="#src-process-round24-b-values-panel">May 2021 update, values and preferences, p. 3952 (PDF p. 2)</a></li>
+<li><a href="#src-process-round24-b-values-threshold">Final summary, decision thresholds p. 1252 (PDF p. 6)</a></li>
+<li><a href="#src-process-round24-b-values-variation">Framework 1a, Values, additional considerations</a></li>
+<li><a href="#src-process-round24-b-voting-framework">Framework 1a, Conflict of interests (21 names)</a></li>
+<li><a href="#src-process-round24-b-voting-recusal">Framework 1a, Conflict of interests (two members)</a></li>
+<li><a href="#src-process-round24-b-voting-form">Supplement 1, PDF p. 75, Recommendation 1A activity record</a></li>
+<li><a href="#src-process-round24-b-voting-authors">Final article, authorship, PDF p. 11 (18 initials)</a></li>
+<li><a href="#src-process-round24-b-voting-patient-roles">May 2021 article, abstract, methods (PDF p. 1)</a></li>
 <li><a href="#src-may-roster-18">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-20">May 2021 panel roster, PDF p. 1</a></li></ul></details></p>
 
@@ -897,7 +905,7 @@
 
 ## What AskRigor checked
 
-<p>Checked 23 December 2026.</p><p>AskRigor fully read all 22 member forms.<details class="guideline-sources"><summary>Source references (89)</summary><ul>
+<p>Links and records checked 23 December 2026.</p><p>AskRigor fully read all 22 member forms.<details class="guideline-sources"><summary>Source references (89)</summary><ul>
 <li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
 <li><a href="#src-may-form-8">Participant form, PDF p. 122</a></li>
@@ -986,17 +994,29 @@
 <li><a href="#src-may-roster-21">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-21">Participant form, PDF p. 319</a></li>
 <li><a href="#src-form-16-309-7">ASH participant declaration, PDF p. 309</a></li>
-<li><a href="#src-may-date-21">Participant form, PDF p. 331</a></li></ul></details></p><p>Documents read: 2 documents in full, 16 documents in part, and 1 document as a search-engine extract.<details class="guideline-sources"><summary>Source references (259)</summary><ul>
+<li><a href="#src-may-date-21">Participant form, PDF p. 331</a></li></ul></details></p><p>Documents read: 3 documents in full, 18 documents in part, and 1 document as a search-engine extract.<details class="guideline-sources"><summary>Source references (282)</summary><ul>
 <li><a href="#src-wording">PDF p. 6</a></li>
 <li><a href="#src-trials">PDF p. 6</a></li>
 <li><a href="#src-acknowledged-panel">Executive summary, PDF p. 11</a></li>
 <li><a href="#src-payer">PDF p. 5</a></li>
+<li><a href="#src-process-scope">PDF p. 6</a></li>
+<li><a href="#src-process-eligibility">PDF p. 5</a></li>
 <li><a href="#src-search">PDF p. 5</a></li>
 <li><a href="#src-outcomes">PDF p. 7</a></li>
-<li><a href="#src-values">PDF p. 3</a></li>
+<li><a href="#src-process-balance">PDF p. 7</a></li>
+<li><a href="#src-process-burden">PDF p. 7</a></li>
+<li><a href="#src-process-certainty">PDF p. 6</a></li>
+<li><a href="#src-process-round24-b-values-threshold">Final summary, decision thresholds p. 1252 (PDF p. 6)</a></li>
+<li><a href="#src-process-published">PDF p. 5</a></li>
+<li><a href="#src-process-round24-b-voting-authors">Final article, authorship, PDF p. 11 (18 initials)</a></li>
+<li><a href="#src-process-outside">PDF p. 6</a></li>
+<li><a href="#src-process-methods">PDF p. 5</a></li>
 <li><a href="#src-public">PDF p. 6</a></li>
 <li><a href="#src-currency">PDF p. 2</a></li>
+<li><a href="#src-process-plan">PDF p. 5</a></li>
+<li><a href="#src-values">PDF p. 3</a></li>
 <li><a href="#src-prior">PDF p. 5</a></li>
+<li><a href="#src-process-threshold">PDF p. 6</a></li>
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
@@ -1171,6 +1191,8 @@
 <li><a href="#src-form-16-307-2">ASH participant declaration, PDF p. 307</a></li>
 <li><a href="#src-form-16-307-7">ASH participant declaration, PDF p. 307</a></li>
 <li><a href="#src-form-16-307-8">ASH participant declaration, PDF pp. 307–308</a></li>
+<li><a href="#src-process-database">PDF p. 782</a></li>
+<li><a href="#src-process-round24-b-voting-form">Supplement 1, PDF p. 75, Recommendation 1A activity record</a></li>
 <li><a href="#src-dated-nieuwlaat">Participant form, PDF p. 629</a></li>
 <li><a href="#src-dutch-retention">Veelgestelde vragen, retention</a></li>
 <li><a href="#src-swiss-retention">Key figures by company and calendar year</a></li>
@@ -1243,20 +1265,41 @@
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li>
 <li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
 <li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
+<li><a href="#src-process-consensus">PDF p. 9</a></li>
+<li><a href="#src-process-oldvalues">PDF p. 9</a></li>
+<li><a href="#src-process-round24-b-values-research">Framework 1a, Values, research evidence</a></li>
+<li><a href="#src-process-round24-b-values-variation">Framework 1a, Values, additional considerations</a></li>
+<li><a href="#src-process-round24-b-voting-framework">Framework 1a, Conflict of interests (21 names)</a></li>
+<li><a href="#src-process-round24-b-voting-recusal">Framework 1a, Conflict of interests (two members)</a></li>
+<li><a href="#src-process-round24-b-values-panel">May 2021 update, values and preferences, p. 3952 (PDF p. 2)</a></li>
+<li><a href="#src-process-round24-b-voting-patient-roles">May 2021 article, abstract, methods (PDF p. 1)</a></li>
+<li><a href="#src-process-maker">ASH COVID-19 guideline page, implementation tools</a></li>
 <li><a href="#src-reader-maker">About ASH, Who We Are</a></li>
 <li><a href="#src-reader-strength">Interpretation of strong and conditional recommendations, p. 4</a></li>
-<li><a href="#src-ash-2021-direction">May 2021 update, Recommendation 1a</a></li></ul></details></p><p>One document may contain several forms.</p><details><summary>Documents read and why (19)</summary><ul>
-<li>PDF p. 6 — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (10)</summary><ul>
+<li><a href="#src-ash-2021-direction">May 2021 update, Recommendation 1a</a></li></ul></details></p><p>One document may contain several forms.</p><details><summary>Documents read and why (22)</summary><ul>
+<li>PDF p. 6 — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (22)</summary><ul>
 <li><a href="#src-wording">PDF p. 6</a></li>
 <li><a href="#src-trials">PDF p. 6</a></li>
 <li><a href="#src-acknowledged-panel">Executive summary, PDF p. 11</a></li>
 <li><a href="#src-payer">PDF p. 5</a></li>
+<li><a href="#src-process-scope">PDF p. 6</a></li>
+<li><a href="#src-process-eligibility">PDF p. 5</a></li>
 <li><a href="#src-search">PDF p. 5</a></li>
 <li><a href="#src-outcomes">PDF p. 7</a></li>
-<li><a href="#src-values">PDF p. 3</a></li>
+<li><a href="#src-process-balance">PDF p. 7</a></li>
+<li><a href="#src-process-burden">PDF p. 7</a></li>
+<li><a href="#src-process-certainty">PDF p. 6</a></li>
+<li><a href="#src-process-round24-b-values-threshold">Final summary, decision thresholds p. 1252 (PDF p. 6)</a></li>
+<li><a href="#src-process-published">PDF p. 5</a></li>
+<li><a href="#src-process-round24-b-voting-authors">Final article, authorship, PDF p. 11 (18 initials)</a></li>
+<li><a href="#src-process-outside">PDF p. 6</a></li>
+<li><a href="#src-process-methods">PDF p. 5</a></li>
 <li><a href="#src-public">PDF p. 6</a></li>
 <li><a href="#src-currency">PDF p. 2</a></li>
-<li><a href="#src-prior">PDF p. 5</a></li></ul></details></li>
+<li><a href="#src-process-plan">PDF p. 5</a></li>
+<li><a href="#src-values">PDF p. 3</a></li>
+<li><a href="#src-prior">PDF p. 5</a></li>
+<li><a href="#src-process-threshold">PDF p. 6</a></li></ul></details></li>
 <li>ASH participant declaration, PDF p. 79 — read in full; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (128)</summary><ul>
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
@@ -1386,7 +1429,7 @@
 <li><a href="#src-form-21-261-1">ASH participant declaration, PDF p. 261</a></li>
 <li><a href="#src-form-21-292-2">ASH participant declaration, PDF p. 292</a></li>
 <li><a href="#src-form-21-323-1">ASH participant declaration, PDF p. 323</a></li></ul></details></li>
-<li>ASH participant declaration, PDF p. 19 — read in full; to identify members’ reported interests.<details class="guideline-sources"><summary>Source references (47)</summary><ul>
+<li>ASH participant declaration, PDF p. 19 — read in full; to identify members’ reported interests.<details class="guideline-sources"><summary>Source references (49)</summary><ul>
 <li><a href="#src-form-16-19-7">ASH participant declaration, PDF p. 19</a></li>
 <li><a href="#src-form-16-38-7">ASH participant declaration, PDF p. 38</a></li>
 <li><a href="#src-form-16-58-7">ASH participant declaration, PDF p. 58</a></li>
@@ -1433,6 +1476,8 @@
 <li><a href="#src-form-16-307-2">ASH participant declaration, PDF p. 307</a></li>
 <li><a href="#src-form-16-307-7">ASH participant declaration, PDF p. 307</a></li>
 <li><a href="#src-form-16-307-8">ASH participant declaration, PDF pp. 307–308</a></li>
+<li><a href="#src-process-database">PDF p. 782</a></li>
+<li><a href="#src-process-round24-b-voting-form">Supplement 1, PDF p. 75, Recommendation 1A activity record</a></li>
 <li><a href="#src-dated-nieuwlaat">Participant form, PDF p. 629</a></li></ul></details></li>
 <li>Veelgestelde vragen, retention — read in part; to check outside links.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-dutch-retention">Veelgestelde vragen, retention</a></li></ul></details></li>
@@ -1515,9 +1560,21 @@
 <li><a href="#src-label-pradaxa">FDA label for Pradaxa, indications and usage</a></li></ul></details></li>
 <li>FDA label for Xarelto, indications and usage — read in part; to check outside links.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li></ul></details></li>
-<li>Original guideline, PDF p. 6, funding — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li>Original guideline, PDF p. 6, funding — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
-<li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li></ul></details></li>
+<li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
+<li><a href="#src-process-consensus">PDF p. 9</a></li>
+<li><a href="#src-process-oldvalues">PDF p. 9</a></li></ul></details></li>
+<li>Framework 1a, Values, research evidence — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-process-round24-b-values-research">Framework 1a, Values, research evidence</a></li>
+<li><a href="#src-process-round24-b-values-variation">Framework 1a, Values, additional considerations</a></li>
+<li><a href="#src-process-round24-b-voting-framework">Framework 1a, Conflict of interests (21 names)</a></li>
+<li><a href="#src-process-round24-b-voting-recusal">Framework 1a, Conflict of interests (two members)</a></li></ul></details></li>
+<li>May 2021 update, values and preferences, p. 3952 (PDF p. 2) — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-round24-b-values-panel">May 2021 update, values and preferences, p. 3952 (PDF p. 2)</a></li>
+<li><a href="#src-process-round24-b-voting-patient-roles">May 2021 article, abstract, methods (PDF p. 1)</a></li></ul></details></li>
+<li>ASH COVID-19 guideline page, implementation tools — read in full; to check process and funding.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-process-maker">ASH COVID-19 guideline page, implementation tools</a></li></ul></details></li>
 <li>About ASH, Who We Are — read in part; to explain maker and wording.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-reader-maker">About ASH, Who We Are</a></li></ul></details></li>
 <li>Interpretation of strong and conditional recommendations, p. 4 — read in part; to explain maker and wording.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
@@ -1542,7 +1599,16 @@
 <li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li>
 <li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
 <li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
-<li><a href="#src-payer">PDF p. 5</a></li></ul></details></li></ul><p><strong>AskRigor did not obtain or check:</strong></p><ul>
+<li><a href="#src-payer">PDF p. 5</a></li></ul></details></li>
+<li>the 21-member eligibility and two recusals in the framework do not match the article’s 18 voting members across recommendations<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<li><a href="#src-process-round24-b-voting-framework">Framework 1a, Conflict of interests (21 names)</a></li>
+<li><a href="#src-process-round24-b-voting-recusal">Framework 1a, Conflict of interests (two members)</a></li>
+<li><a href="#src-process-round24-b-voting-form">Supplement 1, PDF p. 75, Recommendation 1A activity record</a></li>
+<li><a href="#src-process-round24-b-voting-authors">Final article, authorship, PDF p. 11 (18 initials)</a></li>
+<li><a href="#src-process-round24-b-voting-patient-roles">May 2021 article, abstract, methods (PDF p. 1)</a></li>
+<li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-roster-18">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-roster-20">May 2021 panel roster, PDF p. 1</a></li></ul></details></li></ul><p><strong>AskRigor did not obtain or check:</strong></p><ul>
 <li>Dutch and Swiss payment records, all other register records or trial roles<details class="guideline-sources"><summary>Source references (16)</summary><ul>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
@@ -1560,11 +1626,11 @@
 <li><a href="#src-payer">PDF p. 5</a></li>
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
 <li><a href="#src-trials">PDF p. 6</a></li></ul></details></li>
-<li>the research used on patient preferences<details class="guideline-sources"><summary>Source references (4)</summary><ul>
-<li><a href="#src-values">PDF p. 3</a></li>
-<li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
-<li><a href="#src-may-roster-18">May 2021 panel roster, PDF p. 1</a></li>
-<li><a href="#src-may-roster-20">May 2021 panel roster, PDF p. 1</a></li></ul></details></li></ul>
+<li>whether the panel’s trade-off used patients’ priorities or its own judgment remains unclear<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-process-round24-b-values-research">Framework 1a, Values, research evidence</a></li>
+<li><a href="#src-process-round24-b-values-panel">May 2021 update, values and preferences, p. 3952 (PDF p. 2)</a></li>
+<li><a href="#src-process-round24-b-values-threshold">Final summary, decision thresholds p. 1252 (PDF p. 6)</a></li>
+<li><a href="#src-process-round24-b-values-variation">Framework 1a, Values, additional considerations</a></li></ul></details></li></ul>
 
 ## What would change the result
 
@@ -2050,7 +2116,7 @@
 
 ## The 12 checks
 
-<p>The 12 checks do not determine the step. Two assess member links, ten how the advice was made and reported.</p><ol class="guideline-checks"><li><strong>Not true</strong> — The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. The records identify at least one personal payment in those years from PFIZER INC.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<p>The 12 checks do not determine the step. Two assess member links, ten how the advice was made and reported.</p><p>Ten process checks judged 24 December 2026.</p><ol class="guideline-checks"><li><strong>Not true</strong> — The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report. The records identify at least one personal payment in those years from PFIZER INC.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-2-2019">CMS general payments, 2019, Adam Cuker (includes payment record numbers)</a></li></ul></details></li><li><strong>Can&#39;t tell from the records checked</strong> — The panel was free of members with a role running or funding a study used as direct evidence for this recommendation. <details><summary>Read the reason</summary><p>The IMPACT (trial of blood thinning in critically ill patients) trial leader stepped aside for that role. AskRigor did not establish whether the recommendation 1a review included it or match every investigator of all three trials to the panel. AskRigor’s checking: Dutch and Swiss payment records, all other register records or trial roles.<details class="guideline-sources"><summary>Source references (16)</summary><ul>
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
 <li><a href="#src-trials">PDF p. 6</a></li>
@@ -2067,26 +2133,62 @@
 <li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li>
 <li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
 <li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
-<li><a href="#src-payer">PDF p. 5</a></li></ul></details></p></details></li><li><strong>True</strong> — The guideline says who the advice is for and which choices the panel compared. <details><summary>Read the reason</summary><p>Defines critical illness and exclusions; compares two blood thinner doses.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-wording">PDF p. 6</a></li></ul></details></p></details></li><li><strong>True</strong> — It explains how and when the panel looked for studies. <details><summary>Read the reason</summary><p>Recommendation 1a links to a dated search and the comparison trials used.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-search">PDF p. 5</a></li></ul></details></p></details></li><li><strong>True</strong> — It weighs benefits, harms and what the choices demand of patients. <details><summary>Read the reason</summary><p>Death, clot and bleeding estimates are uncertain in absolute and relative terms: 16 fewer deaths per 1,000, ranging from 85 fewer to 67 more.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-outcomes">PDF p. 7</a></li></ul></details></p></details></li><li><strong>True</strong> — It says how sure the panel is of the evidence and how strongly it advises. <details><summary>Read the reason</summary><p>Conditional recommendation with very low certainty.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-wording">PDF p. 6</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It explains how patients’ priorities shaped the advice. <details><summary>Read the reason</summary><p>Three patient representatives are listed; individual circumstances matter, but AskRigor could not confirm research on preferences. AskRigor’s checking: the research used on patient preferences.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
-<li><a href="#src-values">PDF p. 3</a></li>
+<li><a href="#src-payer">PDF p. 5</a></li></ul></details></p></details></li><li><strong>True</strong> — The guideline says who the advice is for and which choices the panel compared. <details><summary>Read the reason</summary><p>Recommendation 1a identifies critically ill patients with COVID-19 without another indication for anticoagulation and compares standard prophylactic with intermediate-intensity treatment.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-scope">PDF p. 6</a></li>
+<li><a href="#src-wording">PDF p. 6</a></li></ul></details></p></details></li><li><strong>True</strong> — It explains how and when the panel looked for studies. <details><summary>Read the reason</summary><p>The supplementary search narrative names the databases, the updated protocol restricts the comparison to randomized trials, and the guideline dates the latest search to June 2023.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-database">PDF p. 782</a></li>
+<li><a href="#src-process-eligibility">PDF p. 5</a></li>
+<li><a href="#src-search">PDF p. 5</a></li></ul></details></p></details></li><li><strong>True</strong> — It weighs benefits, harms and what the choices demand of patients. <details><summary>Read the reason</summary><p>The panel compared mortality and clot outcomes with major bleeding and hospital or intensive-care stay; it judged the small possible benefits did not outweigh the harms.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-outcomes">PDF p. 7</a></li>
+<li><a href="#src-process-balance">PDF p. 7</a></li>
+<li><a href="#src-process-burden">PDF p. 7</a></li></ul></details></p></details></li><li><strong>True</strong> — It says how sure the panel is of the evidence and how strongly it advises. <details><summary>Read the reason</summary><p>Recommendation 1a is conditional, with very low certainty in the evidence.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-process-certainty">PDF p. 6</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It explains how patients’ priorities shaped the advice. <details><summary>Read the reason</summary><p>The framework cites studies of patients’ priorities outside COVID-19; the panel placed high value on avoiding clots and bleeding and used utility scores and a panel survey in its thresholds. The record does not establish whether the panel’s trade-off came from those patients’ answers or its own judgments. AskRigor’s checking: whether the panel’s trade-off used patients’ priorities or its own judgment remains unclear.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-process-round24-b-values-research">Framework 1a, Values, research evidence</a></li>
+<li><a href="#src-process-round24-b-values-panel">May 2021 update, values and preferences, p. 3952 (PDF p. 2)</a></li>
+<li><a href="#src-process-round24-b-values-threshold">Final summary, decision thresholds p. 1252 (PDF p. 6)</a></li>
+<li><a href="#src-process-round24-b-values-variation">Framework 1a, Values, additional considerations</a></li></ul></details></p></details></li><li><strong>True</strong> — It publishes the money links each panel member reported. <details><summary>Read the reason</summary><p>The earlier decision supplement contains named forms for all 22 listed members, including the one who withdrew from the decision; the updated summary points to the later forms as well.<details class="guideline-sources"><summary>Source references (24)</summary><ul>
+<li><a href="#src-process-published">PDF p. 5</a></li>
+<li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
+<li><a href="#src-may-form-0">Participant form, PDF p. 2</a></li>
+<li><a href="#src-may-form-1">Participant form, PDF p. 17</a></li>
+<li><a href="#src-may-form-2">Participant form, PDF p. 32</a></li>
+<li><a href="#src-may-form-3">Participant form, PDF p. 47</a></li>
+<li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
+<li><a href="#src-may-form-5">Participant form, PDF p. 78</a></li>
+<li><a href="#src-may-form-6">Participant form, PDF p. 93</a></li>
+<li><a href="#src-may-form-7">Participant form, PDF p. 108</a></li>
+<li><a href="#src-may-form-8">Participant form, PDF p. 122</a></li>
+<li><a href="#src-may-form-9">Participant form, PDF p. 136</a></li>
+<li><a href="#src-may-form-10">Participant form, PDF p. 151</a></li>
+<li><a href="#src-may-form-11">Participant form, PDF p. 166</a></li>
+<li><a href="#src-may-form-12">Participant form, PDF p. 181</a></li>
+<li><a href="#src-may-form-13">Participant form, PDF p. 196</a></li>
+<li><a href="#src-may-form-14">Participant form, PDF p. 211</a></li>
+<li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
+<li><a href="#src-may-form-16">Participant form, PDF p. 244</a></li>
+<li><a href="#src-may-form-17">Participant form, PDF p. 259</a></li>
+<li><a href="#src-may-form-18">Participant form, PDF p. 275</a></li>
+<li><a href="#src-may-form-19">Participant form, PDF p. 289</a></li>
+<li><a href="#src-may-form-20">Participant form, PDF p. 304</a></li>
+<li><a href="#src-may-form-21">Participant form, PDF p. 319</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It says who could vote and who stepped aside from this decision. <details><summary>Read the reason</summary><p>The framework lists 21 eligible members and two recusals, but the article lists 18 voters across recommendations, leaving out the patient partners and including one recused member. These records cannot establish exactly who decided this recommendation. American Society of Hematology’s published records: the 21-member eligibility and two recusals in the framework do not match the article’s 18 voting members across recommendations.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<li><a href="#src-process-round24-b-voting-framework">Framework 1a, Conflict of interests (21 names)</a></li>
+<li><a href="#src-process-round24-b-voting-recusal">Framework 1a, Conflict of interests (two members)</a></li>
+<li><a href="#src-process-round24-b-voting-form">Supplement 1, PDF p. 75, Recommendation 1A activity record</a></li>
+<li><a href="#src-process-round24-b-voting-authors">Final article, authorship, PDF p. 11 (18 initials)</a></li>
+<li><a href="#src-process-round24-b-voting-patient-roles">May 2021 article, abstract, methods (PDF p. 1)</a></li>
 <li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-18">May 2021 panel roster, PDF p. 1</a></li>
-<li><a href="#src-may-roster-20">May 2021 panel roster, PDF p. 1</a></li></ul></details></p></details></li><li><strong>True</strong> — It publishes the money links each panel member reported. <details><summary>Read the reason</summary><p>The society publishes members’ forms, updates and one withdrawal; this page separates ties before and after the April 2021 decision.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
-<li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
-<li><a href="#src-form-16-75-7">ASH participant declaration, PDF p. 75</a></li>
-<li><a href="#src-form-21-82-2">ASH participant declaration, PDF p. 82</a></li></ul></details></p></details></li><li><strong>True</strong> — It says who could vote and who stepped aside from this decision. <details><summary>Read the reason</summary><p>The April 2021 update lists the panel and one withdrawal; later forms identify participants in recommendation 1a. Individual votes are incomplete.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
-<li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
-<li><a href="#src-form-16-75-7">ASH participant declaration, PDF p. 75</a></li>
-<li><a href="#src-form-16-38-7">ASH participant declaration, PDF p. 38</a></li></ul></details></p></details></li><li><strong>Not true</strong> — It names the funder and shows that the funder did not shape the advice. <details><summary>Read the reason</summary><p>Both conditions must be met for this check. This check is not true when a funder, including the maker itself, guided panel selection, helped develop or draft the advice, or controlled final approval. ASH funded the guideline, formed its panel and gave final approval through committees in 2025. This does not show that ASH changed a recommendation.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-may-roster-20">May 2021 panel roster, PDF p. 1</a></li></ul></details></p></details></li><li><strong>Not true</strong> — It names the funder and shows that the funder did not shape the advice. <details><summary>Read the reason</summary><p>ASH wholly funded the project and formed the panel; ASH committees controlled final acceptance, so the funding independence condition is not met.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
 <li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
-<li><a href="#src-payer">PDF p. 5</a></li></ul></details></p></details></li><li><strong>True</strong> — It shows how people outside the panel reviewed the advice and how disagreements were handled. <details><summary>Read the reason</summary><p>Interested people could comment on the final draft; the guideline reports how the panel handled the one response.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-public">PDF p. 6</a></li></ul></details></p></details></li><li><strong>True</strong> — It gives a plan for keeping the advice up to date. <details><summary>Read the reason</summary><p>The panel updated the study comparison through June 2023; its final summary says ongoing updates ended.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-currency">PDF p. 2</a></li></ul></details></p></details></li></ol>
+<li><a href="#src-payer">PDF p. 5</a></li></ul></details></p></details></li><li><strong>True</strong> — It shows how people outside the panel reviewed the advice and how disagreements were handled. <details><summary>Read the reason</summary><p>The executive summary describes a public and stakeholder comment round and says the same methods were followed; the original methods specify consensus with voting if consensus fails.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-process-outside">PDF p. 6</a></li>
+<li><a href="#src-process-methods">PDF p. 5</a></li>
+<li><a href="#src-process-consensus">PDF p. 9</a></li>
+<li><a href="#src-public">PDF p. 6</a></li></ul></details></p></details></li><li><strong>True</strong> — It gives a plan for keeping the advice up to date. <details><summary>Read the reason</summary><p>The continuous living phase ended, but the guideline expressly plans regular review and scheduled revision; the maker’s guideline page specifies annual review by ASH expert work groups.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-currency">PDF p. 2</a></li>
+<li><a href="#src-process-plan">PDF p. 5</a></li>
+<li><a href="#src-process-maker">ASH COVID-19 guideline page, implementation tools</a></li></ul></details></p></details></li></ol>
 
 <details><summary>More detail</summary>
 <section><h3>What the guideline says</h3><p>American Society of Hematology describes itself as a professional society for clinicians and researchers who work on blood diseases.</p><p>The American Society of Hematology suggests a preventive dose of blood thinner over an intermediate dose for people critically ill with COVID-19 who have no suspected or confirmed clot in a vein or other reason to take a blood thinner.</p><p>American Society of Hematology’s recommendation strength: Conditional — Different choices may suit different patients, depending on their priorities.</p><blockquote>The ASH guideline panel suggests using prophylactic-intensity over intermediate-intensity anticoagulation for patients with COVID-19–related critical illness who do not have suspected or confirmed VTE or another indication for anticoagulation (conditional recommendation based on very low certainty in the evidence about effects ⊕○○○).</blockquote><p>[Anticoagulation means blood thinning. VTE means a blood clot in a vein. The panel calls its advice conditional and says it has very little confidence in the evidence.]</p><details class="guideline-sources"><summary>Source references (1)</summary><ul>
@@ -2271,8 +2373,17 @@
 <li><a href="#src-payer">PDF p. 5</a></li>
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
 <li><a href="#src-trials">PDF p. 6</a></li></ul></details></li>
-<li>Not checked by AskRigor or could not be opened: Three patient representatives are listed; individual circumstances matter, but AskRigor could not confirm research on preferences.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
-<li><a href="#src-values">PDF p. 3</a></li>
+<li>Not checked by AskRigor or could not be opened: whether the panel’s trade-off used patients’ priorities or its own judgment remains unclear<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-process-round24-b-values-research">Framework 1a, Values, research evidence</a></li>
+<li><a href="#src-process-round24-b-values-panel">May 2021 update, values and preferences, p. 3952 (PDF p. 2)</a></li>
+<li><a href="#src-process-round24-b-values-threshold">Final summary, decision thresholds p. 1252 (PDF p. 6)</a></li>
+<li><a href="#src-process-round24-b-values-variation">Framework 1a, Values, additional considerations</a></li></ul></details></li>
+<li>Not published by the guideline maker: the 21-member eligibility and two recusals in the framework do not match the article’s 18 voting members across recommendations<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<li><a href="#src-process-round24-b-voting-framework">Framework 1a, Conflict of interests (21 names)</a></li>
+<li><a href="#src-process-round24-b-voting-recusal">Framework 1a, Conflict of interests (two members)</a></li>
+<li><a href="#src-process-round24-b-voting-form">Supplement 1, PDF p. 75, Recommendation 1A activity record</a></li>
+<li><a href="#src-process-round24-b-voting-authors">Final article, authorship, PDF p. 11 (18 initials)</a></li>
+<li><a href="#src-process-round24-b-voting-patient-roles">May 2021 article, abstract, methods (PDF p. 1)</a></li>
 <li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-18">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-20">May 2021 panel roster, PDF p. 1</a></li></ul></details></li>
@@ -2351,10 +2462,15 @@
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
 <li><a href="#src-trials">PDF p. 6</a></li>
 <li><a href="#src-prior">PDF p. 5</a></li></ul></details></li>
-<li>Decision participation: The April 2021 update lists the panel and one withdrawal; later forms identify participants in recommendation 1a. Individual votes are incomplete.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
-<li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
-<li><a href="#src-form-16-75-7">ASH participant declaration, PDF p. 75</a></li>
-<li><a href="#src-form-16-38-7">ASH participant declaration, PDF p. 38</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. Earlier positions are shown on their own line. Direct links include personal payments from companies selling related health products, health-company founding or ownership where related business and a personal stake are not ruled out (including vague declarations), and running or funding a study the panel used as direct evidence. Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out business related to the advice. AskRigor marks this assumption even if personal ownership is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with direct or indirect links sat out both discussion and decision — the records are complete, none led the panel, and no funder link counts.</li><li>Step 5: No direct or indirect link found — complete records cover the panel and its funders.</li></ol><p><strong>4 members with qualifying personal payments from health companies count for this step. The record shows that 3 took part in the decision. Known related personal payment records from health companies: 6 people; 5 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Counting each person once gives 5 distinct people with direct links. 4 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><details class="guideline-sources"><summary>Source references (34)</summary><ul>
+<li>Decision participation: The framework lists 21 eligible members and two recusals, but the article lists 18 voters across recommendations, leaving out the patient partners and including one recused member. These records cannot establish exactly who decided this recommendation.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<li><a href="#src-process-round24-b-voting-framework">Framework 1a, Conflict of interests (21 names)</a></li>
+<li><a href="#src-process-round24-b-voting-recusal">Framework 1a, Conflict of interests (two members)</a></li>
+<li><a href="#src-process-round24-b-voting-form">Supplement 1, PDF p. 75, Recommendation 1A activity record</a></li>
+<li><a href="#src-process-round24-b-voting-authors">Final article, authorship, PDF p. 11 (18 initials)</a></li>
+<li><a href="#src-process-round24-b-voting-patient-roles">May 2021 article, abstract, methods (PDF p. 1)</a></li>
+<li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-roster-18">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-roster-20">May 2021 panel roster, PDF p. 1</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. Earlier positions are shown on their own line. Direct links include personal payments from companies selling related health products, health-company founding or ownership where related business and a personal stake are not ruled out (including vague declarations), and running or funding a study the panel used as direct evidence. Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out business related to the advice. AskRigor marks this assumption even if personal ownership is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with direct or indirect links sat out both discussion and decision — the records are complete, none led the panel, and no funder link counts.</li><li>Step 5: No direct or indirect link found — complete records cover the panel and its funders.</li></ol><p><strong>4 members with qualifying personal payments from health companies count for this step. The record shows that 3 took part in the decision. Known related personal payment records from health companies: 6 people; 5 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Counting each person once gives 5 distinct people with direct links. 4 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><details class="guideline-sources"><summary>Source references (34)</summary><ul>
 <li><a href="#src-register-6-2019">CMS general payments, 2019, David Diuguid (includes payment record numbers)</a></li>
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li>
 <li><a href="#src-may-roster-6">May 2021 panel roster, PDF p. 1</a></li>
@@ -2388,7 +2504,7 @@
 <li><a href="#src-archive-2018-610376491">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 610376491; professional payment fields projected from the row</a></li>
 <li><a href="#src-form-16-307-5">ASH participant declaration, PDF p. 307</a></li>
 <li><a href="#src-form-16-306-9">ASH participant declaration, PDF pp. 306–307</a></li>
-<li><a href="#src-form-16-307-2">ASH participant declaration, PDF p. 307</a></li></ul></details><p><strong>The gaps leave open worse step 1.</strong></p><details class="guideline-sources"><summary>Source references (19)</summary><ul>
+<li><a href="#src-form-16-307-2">ASH participant declaration, PDF p. 307</a></li></ul></details><p><strong>The gaps leave open worse step 1.</strong></p><details class="guideline-sources"><summary>Source references (27)</summary><ul>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-16">May 2021 panel roster, PDF p. 1</a></li>
@@ -2405,7 +2521,15 @@
 <li><a href="#src-payer">PDF p. 5</a></li>
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
 <li><a href="#src-trials">PDF p. 6</a></li>
-<li><a href="#src-values">PDF p. 3</a></li>
+<li><a href="#src-process-round24-b-values-research">Framework 1a, Values, research evidence</a></li>
+<li><a href="#src-process-round24-b-values-panel">May 2021 update, values and preferences, p. 3952 (PDF p. 2)</a></li>
+<li><a href="#src-process-round24-b-values-threshold">Final summary, decision thresholds p. 1252 (PDF p. 6)</a></li>
+<li><a href="#src-process-round24-b-values-variation">Framework 1a, Values, additional considerations</a></li>
+<li><a href="#src-process-round24-b-voting-framework">Framework 1a, Conflict of interests (21 names)</a></li>
+<li><a href="#src-process-round24-b-voting-recusal">Framework 1a, Conflict of interests (two members)</a></li>
+<li><a href="#src-process-round24-b-voting-form">Supplement 1, PDF p. 75, Recommendation 1A activity record</a></li>
+<li><a href="#src-process-round24-b-voting-authors">Final article, authorship, PDF p. 11 (18 initials)</a></li>
+<li><a href="#src-process-round24-b-voting-patient-roles">May 2021 article, abstract, methods (PDF p. 1)</a></li>
 <li><a href="#src-may-roster-18">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-20">May 2021 panel roster, PDF p. 1</a></li></ul></details></section><section><h3>Whose links explain this step?</h3><p>4 panel members.</p><ul>
 <li><strong>David Diuguid</strong> — Guideline panel member. The payment register lists meals or drinks from Janssen Pharmaceuticals linked to Xarelto [a blood thinner]. The record does not say whether the member declared these payments. The member took part in the decision. The member took part in the discussion.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
@@ -2435,7 +2559,7 @@
 <li><a href="#src-may-form-17">Participant form, PDF p. 259</a></li>
 <li><a href="#src-form-16-274-7">ASH participant declaration, PDF p. 274</a></li>
 <li><a href="#src-may-date-17">Participant form, PDF p. 272</a></li>
-<li><a href="#src-dated-siegal">Participant form, PDF p. 252</a></li></ul></details></li></ul></details><p>A recorded link is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p></section><section><h3>12 checks on how the advice was made</h3><p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 8 are true and 2 are not true. For 2, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
+<li><a href="#src-dated-siegal">Participant form, PDF p. 252</a></li></ul></details></li></ul></details><p>A recorded link is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p></section><section><h3>12 checks on how the advice was made</h3><p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 7 are true and 2 are not true. For 3, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
 <li><strong>Not true</strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</em> The records identify at least one personal payment in those years from PFIZER INC.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-2-2019">CMS general payments, 2019, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
 <li><strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> The IMPACT trial leader stepped aside for that role. AskRigor did not establish whether the recommendation 1a review included it or match every investigator of all three trials to the panel. AskRigor’s checking: Dutch and Swiss payment records, all other register records or trial roles.<details class="guideline-sources"><summary>Source references (16)</summary><ul>
@@ -2455,35 +2579,71 @@
 <li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
 <li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
 <li><a href="#src-payer">PDF p. 5</a></li></ul></details></li>
-<li><strong>True</strong> — <em>The guideline says who the advice is for and which choices the panel compared.</em> Defines critical illness and exclusions; compares two blood thinner doses.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><strong>True</strong> — <em>The guideline says who the advice is for and which choices the panel compared.</em> Recommendation 1a identifies critically ill patients with COVID-19 without another indication for anticoagulation and compares standard prophylactic with intermediate-intensity treatment.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-scope">PDF p. 6</a></li>
 <li><a href="#src-wording">PDF p. 6</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It explains how and when the panel looked for studies.</em> Recommendation 1a links to a dated search and the comparison trials used.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><strong>True</strong> — <em>It explains how and when the panel looked for studies.</em> The supplementary search narrative names the databases, the updated protocol restricts the comparison to randomized trials, and the guideline dates the latest search to June 2023.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-database">PDF p. 782</a></li>
+<li><a href="#src-process-eligibility">PDF p. 5</a></li>
 <li><a href="#src-search">PDF p. 5</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It weighs benefits, harms and what the choices demand of patients.</em> Death, clot and bleeding estimates are uncertain in absolute and relative terms: 16 fewer deaths per 1,000, ranging from 85 fewer to 67 more.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-outcomes">PDF p. 7</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It says how sure the panel is of the evidence and how strongly it advises.</em> Conditional recommendation with very low certainty.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-wording">PDF p. 6</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It explains how patients’ priorities shaped the advice.</em> Three patient representatives are listed; individual circumstances matter, but AskRigor could not confirm research on preferences. AskRigor’s checking: the research used on patient preferences.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
-<li><a href="#src-values">PDF p. 3</a></li>
+<li><strong>True</strong> — <em>It weighs benefits, harms and what the choices demand of patients.</em> The panel compared mortality and clot outcomes with major bleeding and hospital or intensive-care stay; it judged the small possible benefits did not outweigh the harms.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-outcomes">PDF p. 7</a></li>
+<li><a href="#src-process-balance">PDF p. 7</a></li>
+<li><a href="#src-process-burden">PDF p. 7</a></li></ul></details></li>
+<li><strong>True</strong> — <em>It says how sure the panel is of the evidence and how strongly it advises.</em> Recommendation 1a is conditional, with very low certainty in the evidence.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-process-certainty">PDF p. 6</a></li></ul></details></li>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It explains how patients’ priorities shaped the advice.</em> The framework cites studies of patients’ priorities outside COVID-19; the panel placed high value on avoiding clots and bleeding and used utility scores and a panel survey in its thresholds. The record does not establish whether the panel’s trade-off came from those patients’ answers or its own judgments. AskRigor’s checking: whether the panel’s trade-off used patients’ priorities or its own judgment remains unclear.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-process-round24-b-values-research">Framework 1a, Values, research evidence</a></li>
+<li><a href="#src-process-round24-b-values-panel">May 2021 update, values and preferences, p. 3952 (PDF p. 2)</a></li>
+<li><a href="#src-process-round24-b-values-threshold">Final summary, decision thresholds p. 1252 (PDF p. 6)</a></li>
+<li><a href="#src-process-round24-b-values-variation">Framework 1a, Values, additional considerations</a></li></ul></details></li>
+<li><strong>True</strong> — <em>It publishes the money links each panel member reported.</em> The earlier decision supplement contains named forms for all 22 listed members, including the one who withdrew from the decision; the updated summary points to the later forms as well.<details class="guideline-sources"><summary>Source references (24)</summary><ul>
+<li><a href="#src-process-published">PDF p. 5</a></li>
+<li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
+<li><a href="#src-may-form-0">Participant form, PDF p. 2</a></li>
+<li><a href="#src-may-form-1">Participant form, PDF p. 17</a></li>
+<li><a href="#src-may-form-2">Participant form, PDF p. 32</a></li>
+<li><a href="#src-may-form-3">Participant form, PDF p. 47</a></li>
+<li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
+<li><a href="#src-may-form-5">Participant form, PDF p. 78</a></li>
+<li><a href="#src-may-form-6">Participant form, PDF p. 93</a></li>
+<li><a href="#src-may-form-7">Participant form, PDF p. 108</a></li>
+<li><a href="#src-may-form-8">Participant form, PDF p. 122</a></li>
+<li><a href="#src-may-form-9">Participant form, PDF p. 136</a></li>
+<li><a href="#src-may-form-10">Participant form, PDF p. 151</a></li>
+<li><a href="#src-may-form-11">Participant form, PDF p. 166</a></li>
+<li><a href="#src-may-form-12">Participant form, PDF p. 181</a></li>
+<li><a href="#src-may-form-13">Participant form, PDF p. 196</a></li>
+<li><a href="#src-may-form-14">Participant form, PDF p. 211</a></li>
+<li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
+<li><a href="#src-may-form-16">Participant form, PDF p. 244</a></li>
+<li><a href="#src-may-form-17">Participant form, PDF p. 259</a></li>
+<li><a href="#src-may-form-18">Participant form, PDF p. 275</a></li>
+<li><a href="#src-may-form-19">Participant form, PDF p. 289</a></li>
+<li><a href="#src-may-form-20">Participant form, PDF p. 304</a></li>
+<li><a href="#src-may-form-21">Participant form, PDF p. 319</a></li></ul></details></li>
+<li><strong>Can&#39;t tell from the records checked</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The framework lists 21 eligible members and two recusals, but the article lists 18 voters across recommendations, leaving out the patient partners and including one recused member. These records cannot establish exactly who decided this recommendation. American Society of Hematology’s published records: the 21-member eligibility and two recusals in the framework do not match the article’s 18 voting members across recommendations.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<li><a href="#src-process-round24-b-voting-framework">Framework 1a, Conflict of interests (21 names)</a></li>
+<li><a href="#src-process-round24-b-voting-recusal">Framework 1a, Conflict of interests (two members)</a></li>
+<li><a href="#src-process-round24-b-voting-form">Supplement 1, PDF p. 75, Recommendation 1A activity record</a></li>
+<li><a href="#src-process-round24-b-voting-authors">Final article, authorship, PDF p. 11 (18 initials)</a></li>
+<li><a href="#src-process-round24-b-voting-patient-roles">May 2021 article, abstract, methods (PDF p. 1)</a></li>
 <li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-18">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-20">May 2021 panel roster, PDF p. 1</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It publishes the money links each panel member reported.</em> The society publishes members’ forms, updates and one withdrawal; this page separates ties before and after the April 2021 decision.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
-<li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
-<li><a href="#src-form-16-75-7">ASH participant declaration, PDF p. 75</a></li>
-<li><a href="#src-form-21-82-2">ASH participant declaration, PDF p. 82</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The April 2021 update lists the panel and one withdrawal; later forms identify participants in recommendation 1a. Individual votes are incomplete.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
-<li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
-<li><a href="#src-form-16-75-7">ASH participant declaration, PDF p. 75</a></li>
-<li><a href="#src-form-16-38-7">ASH participant declaration, PDF p. 38</a></li></ul></details></li>
-<li><strong>Not true</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> Both conditions must be met for this check. This check is not true when a funder, including the maker itself, guided panel selection, helped develop or draft the advice, or controlled final approval. ASH funded the guideline, formed its panel and gave final approval through committees in 2025. This does not show that ASH changed a recommendation.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><strong>Not true</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> ASH wholly funded the project and formed the panel; ASH committees controlled final acceptance, so the funding independence condition is not met.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
 <li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
 <li><a href="#src-payer">PDF p. 5</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> Interested people could comment on the final draft; the guideline reports how the panel handled the one response.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><strong>True</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> The executive summary describes a public and stakeholder comment round and says the same methods were followed; the original methods specify consensus with voting if consensus fails.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-process-outside">PDF p. 6</a></li>
+<li><a href="#src-process-methods">PDF p. 5</a></li>
+<li><a href="#src-process-consensus">PDF p. 9</a></li>
 <li><a href="#src-public">PDF p. 6</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It gives a plan for keeping the advice up to date.</em> The panel updated the study comparison through June 2023; its final summary says ongoing updates ended.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-currency">PDF p. 2</a></li></ul></details></li></ol></section>
+<li><strong>True</strong> — <em>It gives a plan for keeping the advice up to date.</em> The continuous living phase ended, but the guideline expressly plans regular review and scheduled revision; the maker’s guideline page specifies annual review by ASH expert work groups.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-currency">PDF p. 2</a></li>
+<li><a href="#src-process-plan">PDF p. 5</a></li>
+<li><a href="#src-process-maker">ASH COVID-19 guideline page, implementation tools</a></li></ul></details></li></ol></section>
 <section><h3>The full record</h3><section><h4>About this recommendation</h4><p>American Society of Hematology · March 2025 final executive summary, recommendation 1a · Published 25 March 2025 · United States · English. Last search for studies: June 2023 for comparative studies. The framework for question 1a was updated in November 2023.</p><p>This covers people critically ill with COVID-19 without a suspected or confirmed blood clot in a vein or another medical reason to take blood thinners. The suggestion is conditional and the panel has very little confidence in the evidence.</p><p>Checked by AskRigor on 23 December 2026. Next check by 12 March 2027. </p><p><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf">Original guideline</a></p></section><section><h4>Every panel member and their reported links</h4><p>AskRigor read all 22 forms from that time in full. For US clinicians it could identify, it checked general payments in CMS Open Payments, the US government register of payments from health companies, including the archived 2018 file. The Dutch register of financial ties in health care removes records after three years. The Swiss industry index of company payments shows the last three reporting years. Neither source supplied records for members for this decision. AskRigor found no other accessible register covering a member it could identify during the decision period.</p><details class="guideline-sources"><summary>Source references (7)</summary><ul>
 <li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -7459,6 +7619,29 @@
 <li id="src-original-panel"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC7869684.1/PMC7869684.1.pdf#page=6">Original guideline, PDF p. 6, panel formation</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>composed the guideline panel</q></details></li>
 <li id="src-ash-2021-direction"><a href="https://ashpublications.org/bloodadvances/article/5/20/3951/476770/American-Society-of-Hematology-living-guidelines">May 2021 update, Recommendation 1a</a> · Found in an index · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>suggests using prophylactic-intensity over intermediate-intensity anticoagulation in patients with COVID-19–related critical illness who do not have suspected or confirmed VTE</q></details></li>
 <li id="src-reader-maker"><a href="https://www.hematology.org/About?ID=52713">About ASH, Who We Are</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>professional society serving both clinicians and scientists around the world who are working to conquer blood diseases</q></details></li>
-<li id="src-reader-strength"><a href="https://www.hematology.org/-/media/hematology/files/clinicians/guidelines/update-vwd-resources-01_2024/diagnosis-executive-summary/vwd-guidelines_diagnosis-summary_english_sept-2023.pdf#page=4">Interpretation of strong and conditional recommendations, p. 4</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>different choices will be appropriate for individual patients</q></details></li></ul></section></section>
+<li id="src-reader-strength"><a href="https://www.hematology.org/-/media/hematology/files/clinicians/guidelines/update-vwd-resources-01_2024/diagnosis-executive-summary/vwd-guidelines_diagnosis-summary_english_sept-2023.pdf#page=4">Interpretation of strong and conditional recommendations, p. 4</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>different choices will be appropriate for individual patients</q></details></li>
+<li id="src-process-scope"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=6">PDF p. 6</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>patients with COVID-19–related critical illness who do not have suspected or conﬁrmed VTE or another indication for anticoagulation</q></details></li>
+<li id="src-process-certainty"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=6">PDF p. 6</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>conditional recommendation based on very low certainty in the evidence about effects</q></details></li>
+<li id="src-process-database"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=782">PDF p. 782</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>The following databases were searched since August 2020:</q></details></li>
+<li id="src-process-eligibility"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=5">PDF p. 5</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>modiﬁed to focus on inclusion of only randomized controlled trials</q></details></li>
+<li id="src-process-balance"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=7">PDF p. 7</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>the trivial-to-small beneﬁts do not outweigh the trivial harms</q></details></li>
+<li id="src-process-burden"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=7">PDF p. 7</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>little to no effect on length of hospital admission</q></details></li>
+<li id="src-process-threshold"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=6">PDF p. 6</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>decision threshold survey that included the members of the panel</q></details></li>
+<li id="src-process-oldvalues"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC7869684.1/PMC7869684.1.pdf#page=9">PDF p. 9</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>we used the evidence from the ASH guidelines on management of VTE</q></details></li>
+<li id="src-process-published"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=5">PDF p. 5</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>updated “Participant Information Forms” for all panel members</q></details></li>
+<li id="src-process-outside"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=6">PDF p. 6</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>external review by stakeholders including allied organizations, other medical professionals, patients, and the public</q></details></li>
+<li id="src-process-consensus"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC7869684.1/PMC7869684.1.pdf#page=9">PDF p. 9</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>voting was only to be used if consensus did not</q></details></li>
+<li id="src-process-methods"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=5">PDF p. 5</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>we followed the same methods as reported in publications to date</q></details></li>
+<li id="src-process-plan"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=5">PDF p. 5</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Going forward, ASH will maintain these guidelines through regular review and scheduled revision.</q></details></li>
+<li id="src-process-maker"><a href="https://www.hematology.org/resources/clinical-practice-guidelines/venous-thromboembolism-guidelines/ash-guidelines-on-use-of-anticoagulation-in-patients-with-covid-19">ASH COVID-19 guideline page, implementation tools</a> · AskRigor opened the source · Read the full text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>ASH guidelines are reviewed annually by expert work groups convened by ASH.</q></details></li>
+<li id="src-process-round24-b-values-research"><a href="https://guidelines.ash.gradepro.org/profile/bIz3F6oWNWs">Framework 1a, Values, research evidence</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>suggests that affected people place a moderate relative value on avoiding pulmonary embolism, DVT, major bleeding</q></details></li>
+<li id="src-process-round24-b-values-panel"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/PMC8416320.2.pdf#page=2">May 2021 update, values and preferences, p. 3952 (PDF p. 2)</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>placed a high value on avoiding these outcomes</q></details></li>
+<li id="src-process-round24-b-values-threshold"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=6">Final summary, decision thresholds p. 1252 (PDF p. 6)</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>Thresholds were calculated using the outcome-specific utility value and results from a decision threshold survey that included the members of the panel.</q></details></li>
+<li id="src-process-round24-b-values-variation"><a href="https://guidelines.ash.gradepro.org/profile/bIz3F6oWNWs">Framework 1a, Values, additional considerations</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>possible uncertainty and variability in the relative value patients place on avoiding major bleeding events compared with reducing thrombotic events.</q></details></li>
+<li id="src-process-round24-b-voting-framework"><a href="https://guidelines.ash.gradepro.org/profile/bIz3F6oWNWs">Framework 1a, Conflict of interests (21 names)</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>the following panel members were voting panel members (determining the direction and strength of the recommendation)</q></details></li>
+<li id="src-process-round24-b-voting-recusal"><a href="https://guidelines.ash.gradepro.org/profile/bIz3F6oWNWs">Framework 1a, Conflict of interests (two members)</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>were recused.</q></details></li>
+<li id="src-process-round24-b-voting-form"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=75">Supplement 1, PDF p. 75, Recommendation 1A activity record</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>Review available evidence + form recommendation April 7, 2021 Recused</q></details></li>
+<li id="src-process-round24-b-voting-authors"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=11">Final article, authorship, PDF p. 11 (18 initials)</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>voted, and made judgments within the EtD framework</q></details></li>
+<li id="src-process-round24-b-voting-patient-roles"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/PMC8416320.2.pdf#page=1">May 2021 article, abstract, methods (PDF p. 1)</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>ASH formed a multidisciplinary guideline panel that included 3 patient representatives</q></details></li></ul></section></section>
 
 </details>

@@ -793,7 +793,7 @@
     },
     "funding": {
       "status": "Falls short",
-      "reason": "AHRQ supported the Task Force and helped write and prepare the recommendation; the statement also says AHRQ had no role in final approval. Drafting goes beyond financial support.",
+      "reason": "AHRQ, a US federal agency, is named as funder and helped write and prepare the recommendation, despite having no role in final approval. Drafting fails the non-involvement condition; this is not evidence of commercial influence.",
       "refs": [
         "fund",
         "process-drafting",
