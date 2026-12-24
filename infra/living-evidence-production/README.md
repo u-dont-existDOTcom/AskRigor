@@ -573,8 +573,11 @@ Optional, off by default, the owner's decision (Codex's final check): `ASKRIGOR_
 `runtime.env` has every dossier read for personal details before it is stored
 (`apps/research-mcp/src/findings/dossier-privacy-reading.ts`), on the research planner's own Claude API path: its key
 file (`ASKRIGOR_RESEARCH_PLANNER_KEY_FILE`), its day's cap (`ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD`, within the
-owner's ceiling with the meaning judge's) and its state file, so it needs `ASKRIGOR_RESEARCH_PLANNER=on`; with the
-reading on and the planner off, no dossier is saved. One call per dossier to `claude-haiku-5-5`, the smallest model the
+owner's ceiling with the meaning judge's) and its state file. It does not need `ASKRIGOR_RESEARCH_PLANNER=on`: with the
+planning call off, those settings still serve this reading and the conflict comparison of public dossiers, and nothing
+else. The planner's other settings must stay valid or unset: an invalid one is logged as `settings_invalid` and stops
+the readings too, so no dossier is saved. Builds before 24 December 2026 need the planning call on, and with it off
+save no dossier. One call per dossier to `claude-haiku-5-5`, the smallest model the
 planner prices: at most 64,000 characters of the dossier's text fields (never its identifiers, the chat or the
 answer; a typical dossier has about 7,500, and only one near every limit of the schema is longer), 1,024 reply tokens
 and 8 seconds, no retry. A refusal, a reply that is no reading, a text too long, a timeout, an error or the day's cap
