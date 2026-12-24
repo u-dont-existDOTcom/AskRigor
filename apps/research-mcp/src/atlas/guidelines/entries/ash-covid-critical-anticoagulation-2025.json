@@ -8871,7 +8871,7 @@
         "payer"
       ],
       "funderIndirect": true,
-      "short": "one common decision and form date"
+      "short": "one common date for the decision and forms"
     },
     {
       "group": "askrigor",
@@ -8912,7 +8912,7 @@
       "checks": [
         "values"
       ],
-      "short": "whether the panel’s trade-off used patients’ priorities or its own judgment remains unclear"
+      "short": "whether the panel’s trade-off used patients’ priorities or its own judgment"
     },
     {
       "group": "maker",
@@ -8930,7 +8930,7 @@
       "checks": [
         "voting"
       ],
-      "short": "the 21-member eligibility and two recusals in the framework do not match the article’s 18 voting members across recommendations"
+      "short": "which members decided this recommendation (the framework and the article count them differently)"
     }
   ],
   "earlierChecks": {

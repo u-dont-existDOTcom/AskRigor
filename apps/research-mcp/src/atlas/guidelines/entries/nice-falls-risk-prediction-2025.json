@@ -1103,7 +1103,7 @@
         "fund"
       ],
       "funderIndirect": true,
-      "short": "every application date or participation record"
+      "short": "the date of every application or who participated throughout"
     },
     {
       "group": "askrigor",
@@ -1145,7 +1145,7 @@
       "checks": [
         "values"
       ],
-      "short": "how patient and carer input shaped this recommendation remains unconfirmed"
+      "short": "how patient and carer input shaped this recommendation"
     },
     {
       "group": "askrigor",
@@ -1171,7 +1171,7 @@
       "checks": [
         "voting"
       ],
-      "short": "the register’s withdrawal requirement and the minutes’ participation record do not establish withdrawal from this advice"
+      "short": "whether the co-opted study co-author withdrew from this advice (the register and the minutes differ)"
     }
   ],
   "issuerEarlierDirection": "same",

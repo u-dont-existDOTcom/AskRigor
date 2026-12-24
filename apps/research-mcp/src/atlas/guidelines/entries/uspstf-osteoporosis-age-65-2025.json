@@ -784,7 +784,7 @@
     },
     "voting": {
       "status": "Unclear",
-      "reason": "The maker says nobody had a level 3 recusal, but the author list includes current and former members; AskRigor could not establish exactly who was eligible to decide this recommendation.",
+      "reason": "The maker says nobody had a level 3 recusal, but the author list includes current and former members; AskRigor could not establish exactly which of them could decide this recommendation.",
       "refs": [
         "process-authors",
         "process-recusals",
@@ -1936,7 +1936,7 @@
       "checks": [
         "voting"
       ],
-      "short": "who was eligible to decide this recommendation remains unconfirmed"
+      "short": "who was eligible to decide this recommendation"
     },
     {
       "group": "maker",
@@ -1978,7 +1978,7 @@
     {
       "group": "askrigor",
       "text": "how patients’ priorities shaped the recommendation remains unconfirmed",
-      "short": "how patients’ priorities shaped the recommendation remains unconfirmed",
+      "short": "how patients’ priorities shaped the recommendation",
       "checks": [
         "values"
       ],
@@ -1991,7 +1991,7 @@
     {
       "group": "askrigor",
       "text": "whether the panel weighed the demand of scans and treatment remains unconfirmed",
-      "short": "whether the panel weighed the demand of scans and treatment remains unconfirmed",
+      "short": "whether the panel weighed the demand of scans and treatment",
       "checks": [
         "outcomes"
       ],

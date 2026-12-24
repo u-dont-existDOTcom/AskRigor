@@ -1791,7 +1791,7 @@
         "responses"
       ],
       "funderIndirect": true,
-      "short": "one declaration and some payment dates or reporting years",
+      "short": "what one absent declaration contained, or some payment dates or reporting years",
       "checks": [
         "interests"
       ]
@@ -1835,7 +1835,7 @@
     {
       "group": "askrigor",
       "text": "search databases and selection methods not reopened",
-      "short": "search databases and selection methods not reopened",
+      "short": "search databases and selection methods",
       "checks": [
         "search"
       ],
@@ -1848,7 +1848,7 @@
     {
       "group": "askrigor",
       "text": "the journal page for a possible correction was not reached",
-      "short": "the journal page for a possible correction was not reached",
+      "short": "the journal page, for a possible correction",
       "checks": [
         "interests"
       ],
@@ -1859,7 +1859,7 @@
     {
       "group": "askrigor",
       "text": "who else could decide and who stepped aside remain unconfirmed",
-      "short": "other decision eligibility and withdrawals",
+      "short": "who else could decide or stepped aside",
       "checks": [
         "voting"
       ],
@@ -1874,7 +1874,7 @@
     {
       "group": "askrigor",
       "text": "review timetable or update trigger remains unconfirmed",
-      "short": "review timetable or update trigger remains unconfirmed",
+      "short": "the review timetable or update trigger",
       "checks": [
         "currency"
       ],

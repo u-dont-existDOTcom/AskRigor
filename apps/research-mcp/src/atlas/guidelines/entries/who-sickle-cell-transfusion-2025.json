@@ -1215,12 +1215,12 @@
       "checks": [
         "voting"
       ],
-      "short": "the 15 invited and 13 listed members do not establish who could decide"
+      "short": "who could decide (15 members were invited, 13 are listed)"
     },
     {
       "group": "askrigor",
       "text": "how women’s priorities shaped the transfusion judgment remains unconfirmed",
-      "short": "how women’s priorities shaped the transfusion judgment remains unconfirmed",
+      "short": "how women’s priorities shaped the transfusion judgment",
       "checks": [
         "values"
       ],

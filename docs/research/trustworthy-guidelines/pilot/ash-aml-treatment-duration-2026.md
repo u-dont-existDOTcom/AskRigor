@@ -2359,7 +2359,7 @@
 ## What could not be checked
 
 <p><strong>American Society of Hematology’s published records do not say:</strong></p><ul>
-<li>whether payments were cash or goods, or the product or research topic in every form<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<li>in every form, whether payments were cash or goods, or which product or research topic they concerned<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-fsa">2024 FSA company disclosure list</a></li>
@@ -2379,7 +2379,7 @@
 <li><a href="#src-outsidereview">PDF p. 7</a></li>
 <li><a href="#src-chua-role">PDF p. 4</a></li>
 <li><a href="#src-chua-study">PDF p. 47</a></li></ul></details></li>
-<li>the interval for review or a condition that triggers revision remains unconfirmed<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li>the interval for review or a condition that triggers revision<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-process-round24-b-currency-revision">Plans for updating the guideline, p. 1922 (PDF p. 26)</a></li>
 <li><a href="#src-process-round24-b-currency-slides">ASH teaching slides, slide 3</a></li>
 <li><a href="#src-process-round24-b-currency-trigger">Recommendation 6 framework, Research priorities</a></li></ul></details></li></ul>

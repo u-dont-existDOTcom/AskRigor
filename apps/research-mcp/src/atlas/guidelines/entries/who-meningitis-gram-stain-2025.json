@@ -1526,7 +1526,7 @@
         "payer"
       ],
       "funderIndirect": true,
-      "short": "exact dates or signatures of company work, or its relevance to the advice"
+      "short": "the exact dates of company work, who signed the declarations, or how that work relates to the advice"
     },
     {
       "group": "askrigor",
@@ -1570,7 +1570,7 @@
       "checks": [
         "interests"
       ],
-      "short": "every payment date or how each payment relates to the test"
+      "short": "when every payment was made or how each relates to the test"
     },
     {
       "group": "askrigor",
@@ -1581,7 +1581,7 @@
       "checks": [
         "funding"
       ],
-      "short": "the funding body’s role in panel selection, drafting and approval remains unconfirmed"
+      "short": "the funding body’s role in panel selection, drafting and approval"
     },
     {
       "group": "askrigor",
@@ -1620,12 +1620,12 @@
       "checks": [
         "voting"
       ],
-      "short": "whether all listed members decided or anyone stepped aside from this recommendation remains unconfirmed"
+      "short": "whether all listed members decided or anyone stepped aside from this recommendation"
     },
     {
       "group": "askrigor",
       "text": "whether patient health consequences of correct and wrong tests were weighed remains unconfirmed",
-      "short": "whether patient health consequences of correct and wrong tests were weighed remains unconfirmed",
+      "short": "whether patient health consequences of correct and wrong tests were weighed",
       "checks": [
         "outcomes"
       ],
@@ -1643,7 +1643,7 @@
     {
       "group": "askrigor",
       "text": "how patient priorities shaped the Gram stain decision remains unconfirmed",
-      "short": "how patient priorities shaped the Gram stain decision remains unconfirmed",
+      "short": "how patient priorities shaped the Gram stain decision",
       "checks": [
         "values"
       ],

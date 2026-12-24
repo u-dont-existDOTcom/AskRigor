@@ -410,7 +410,7 @@
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
 <li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li></ul></details></li>
-<li>when or what would prompt the next review<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li>when the next review will happen or what would prompt it<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-prior">p. 3, replacement of 2022 statement</a></li>
 <li><a href="#src-currency">p. 6, Discussion, future indications</a></li></ul></details></li></ul><p><strong>AskRigor did not obtain or check:</strong></p><ul>
 <li>dated forms, study roles or payment records (only public register covers US physicians, and none was identified)<details class="guideline-sources"><summary>Source references (11)</summary><ul>
@@ -438,7 +438,7 @@
 <li><a href="#src-process-policy-update">Publications Policy, p. 126, update of ESGE documents</a></li>
 <li><a href="#src-prior">p. 3, replacement of 2022 statement</a></li>
 <li><a href="#src-process-maker">ESGE statement page, summary</a></li></ul></details></li>
-<li>outside review (journal page not obtained)<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li>the journal page for records of outside review<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-process-round24-b-review-vote">Voting results p. 6</a></li>
 <li><a href="#src-process-round24-b-review-minority">Discussion p. 6</a></li>
 <li><a href="#src-process-round24-b-review-internal">Recommendation p. 4</a></li>

@@ -14092,7 +14092,7 @@
         "outsidereview"
       ],
       "funderIndirect": true,
-      "short": "whether payments were cash or goods, or the product or research topic in every form"
+      "short": "in every form, whether payments were cash or goods, or which product or research topic they concerned"
     },
     {
       "group": "askrigor",
@@ -14126,7 +14126,7 @@
       "checks": [
         "currency"
       ],
-      "short": "the interval for review or a condition that triggers revision remains unconfirmed"
+      "short": "the interval for review or a condition that triggers revision"
     }
   ],
   "issuerEarlierDirection": "same",

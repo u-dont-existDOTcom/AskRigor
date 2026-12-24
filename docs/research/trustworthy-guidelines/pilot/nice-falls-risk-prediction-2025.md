@@ -364,13 +364,13 @@
 ## What could not be checked
 
 <p><strong>National Institute for Health and Care Excellence’s published records do not say:</strong></p><ul>
-<li>every application date or participation record<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>the date of every application or who participated throughout<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li>
 <li><a href="#src-register">Public interests register, cover, January 2025</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
 <li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li></ul></details></li>
-<li>the register’s withdrawal requirement and the minutes’ participation record do not establish withdrawal from this advice<details class="guideline-sources"><summary>Source references (7)</summary><ul>
+<li>whether the co-opted study co-author withdrew from this advice (the register and the minutes differ)<details class="guideline-sources"><summary>Source references (7)</summary><ul>
 <li><a href="#src-process-round24-b-voting-rule">Appendix D, paragraph 32</a></li>
 <li><a href="#src-process-round24-b-voting-coopt">Appendix D, paragraph 36</a></li>
 <li><a href="#src-process-round24-b-voting-manual-link">Committee member list p. 1</a></li>
@@ -390,7 +390,7 @@
 <li>measured or quantified effects on injuries<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-process-wrong-low">PDF p. 5</a></li>
 <li><a href="#src-process-wrong-high">PDF p. 5</a></li></ul></details></li>
-<li>how patient and carer input shaped this recommendation remains unconfirmed<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li>how patient and carer input shaped this recommendation<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-member-manzie">Committee member list, p. 2</a></li>
 <li><a href="#src-member-ruane">Committee member list, p. 2</a></li>
 <li><a href="#src-minutes">Meeting 14, 21 June 2024, item 5, p. 2</a></li></ul></details></li>

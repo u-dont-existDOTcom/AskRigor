@@ -1622,7 +1622,7 @@
         "fund"
       ],
       "funderIndirect": true,
-      "short": "every application date or participation record"
+      "short": "the date of every application or who participated throughout"
     },
     {
       "group": "askrigor",
@@ -1681,7 +1681,7 @@
       "checks": [
         "voting"
       ],
-      "short": "whether the drafting exclusion extended to the final decision remains unconfirmed"
+      "short": "whether the drafting exclusion extended to the final decision"
     }
   ],
   "earlierChecks": {

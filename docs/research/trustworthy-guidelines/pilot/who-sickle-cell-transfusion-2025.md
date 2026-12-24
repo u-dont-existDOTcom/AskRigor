@@ -314,7 +314,7 @@
 <li>payer identities and dates on two fee links<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
-<li>the 15 invited and 13 listed members do not establish who could decide<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>who could decide (15 members were invited, 13 are listed)<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-process-round24-b-voting-consensus">Methods §2.6, p. 10 (PDF p. 28)</a></li>
 <li><a href="#src-process-round24-b-voting-invited">Methods §2.1.2, p. 4 (PDF p. 22)</a></li>
 <li><a href="#src-process-round24-b-voting-gender">Methods §2.1.2, p. 4 (PDF p. 22)</a></li>
@@ -331,7 +331,7 @@
 <li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
 <li><a href="#src-hrp-department">WHO SRH department overview</a></li>
 <li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li></ul></details></li>
-<li>how women’s priorities shaped the transfusion judgment remains unconfirmed<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>how women’s priorities shaped the transfusion judgment<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-process-round24-values-synthesis">Web Annex 1, et1.pdf printed p. 12 (PDF p. 13), Evidence on values</a></li>
 <li><a href="#src-process-round24-values-member">Methods §2.1.2, printed p. 4 (PDF p. 22)</a></li>
 <li><a href="#src-process-round24-values-main">Methods §2.4, printed p. 9 (PDF p. 27)</a></li>

@@ -648,7 +648,7 @@
       "checks": [
         "interests"
       ],
-      "short": "individual declared interests or recorded absence of interests for all panel members remain unconfirmed"
+      "short": "individual declared interests or recorded absence of interests for all panel members"
     },
     {
       "group": "maker",
@@ -660,7 +660,7 @@
       "checks": [
         "voting"
       ],
-      "short": "22 votes were reported; the groups described total 21; the record does not say why"
+      "short": "why 22 votes are reported when the groups described total 21"
     },
     {
       "group": "askrigor",
@@ -672,7 +672,7 @@
       "checks": [
         "voting"
       ],
-      "short": "the decision membership and exclusion record explaining the tally remain unconfirmed"
+      "short": "the decision membership and exclusion record explaining the tally"
     },
     {
       "group": "maker",
@@ -700,7 +700,7 @@
     {
       "group": "askrigor",
       "text": "whether Horizon Europe had a role shaping the advice remains unconfirmed",
-      "short": "whether Horizon Europe had a role shaping the advice remains unconfirmed",
+      "short": "whether Horizon Europe had a role shaping the advice",
       "checks": [
         "funding"
       ],

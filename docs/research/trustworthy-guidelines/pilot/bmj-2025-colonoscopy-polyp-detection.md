@@ -186,7 +186,7 @@
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li></ul></details></li>
-<li>22 votes were reported; the groups described total 21; the record does not say why<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li>why 22 votes are reported when the groups described total 21<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li></ul></details></li>
 <li>which decisions the funder controlled<details class="guideline-sources"><summary>Source references (1)</summary><ul>
@@ -198,16 +198,16 @@
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
 <li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li></ul></details></li>
-<li>individual declared interests or recorded absence of interests for all panel members remain unconfirmed<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li>individual declared interests or recorded absence of interests for all panel members<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li></ul></details></li>
-<li>the decision membership and exclusion record explaining the tally remain unconfirmed<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li>the decision membership and exclusion record explaining the tally<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li></ul></details></li>
 <li>the corrected review or evidence the panel checked its advice again<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-updating">MAGIC v1.0, p. 9, implementation</a></li>
 <li><a href="#src-corr">PubMed 40228302, correction notice title</a></li></ul></details></li>
-<li>whether Horizon Europe had a role shaping the advice remains unconfirmed<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li>whether Horizon Europe had a role shaping the advice<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li></ul></details></li></ul>
 
 ## What would change the result

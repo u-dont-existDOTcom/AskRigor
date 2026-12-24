@@ -500,14 +500,14 @@
 ## What could not be checked
 
 <p><strong>World Health Organization’s published records do not say:</strong></p><ul>
-<li>exact dates or signatures of company work, or its relevance to the advice<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>the exact dates of company work, who signed the declarations, or how that work relates to the advice<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
 <li><a href="#src-chair">PDF p. 114</a></li>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
 <li><a href="#src-payer">PDF p. 8</a></li></ul></details></li>
-<li>every payment date or how each payment relates to the test<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li>when every payment was made or how each relates to the test<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
 <li>whether the decision compared testing with not testing rather than accuracy against a reference standard<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-process-round24-scope-question">Recommendation A.2, printed p. 19 (PDF p. 45)</a></li>
@@ -521,17 +521,17 @@
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
 <li><a href="#src-payer">PDF p. 8</a></li>
 <li><a href="#src-evidence">PDF p. 45</a></li></ul></details></li>
-<li>the funding body’s role in panel selection, drafting and approval remains unconfirmed<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li>the funding body’s role in panel selection, drafting and approval<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-payer">PDF p. 8</a></li></ul></details></li>
 <li>objections to this advice from outside reviewers or how they were handled<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-outside">PDF p. 41</a></li></ul></details></li>
-<li>whether all listed members decided or anyone stepped aside from this recommendation remains unconfirmed<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>whether all listed members decided or anyone stepped aside from this recommendation<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-process-round24-voting-unanimous">Executive summary p. ix (PDF p. 11)</a></li>
 <li><a href="#src-process-round24-voting-consensus">Methods §2.4.1, p. 14 (PDF p. 40)</a></li>
 <li><a href="#src-process-round24-voting-outsiders">Methods §2.4.1, p. 14 (PDF p. 40)</a></li>
 <li><a href="#src-process-round24-voting-conflicts1">Annex 2, p. 93 (PDF p. 119), 19 listed declarations</a></li>
 <li><a href="#src-process-round24-voting-conflicts2">Annex 2, p. 94 (PDF p. 120), remaining seven listed declarations</a></li></ul></details></li>
-<li>whether patient health consequences of correct and wrong tests were weighed remains unconfirmed<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<li>whether patient health consequences of correct and wrong tests were weighed<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-process-round24-outcomes-critical">Web Annex C §1.1, printed p. 1 (PDF p. 12)</a></li>
 <li><a href="#src-process-round24-outcomes-undesirable">Web Annex C, undesirable effects, printed p. 6 (PDF p. 17)</a></li>
 <li><a href="#src-process-round24-outcomes-false">Web Annex C, undesirable effects, printed p. 6 (PDF p. 17)</a></li>
@@ -540,7 +540,7 @@
 <li><a href="#src-process-round24-last-meningitis-annex-a">Annex A PDF p. 7; methods pp. 6–10, Gram stain results pp. 34–35 and evidence table pp. 41–42 read</a></li>
 <li><a href="#src-process-round24-last-meningitis-annex-c">Annex C PDF pp. 12–23, entire initial investigations framework; p. 17</a></li>
 <li><a href="#src-process-round24-last-meningitis-annex-b-reference">Guideline PDF p. 38, methods</a></li></ul></details></li>
-<li>how patient priorities shaped the Gram stain decision remains unconfirmed<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>how patient priorities shaped the Gram stain decision<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-process-round24-values-sources">Web Annex C, values, p. 7 (PDF p. 18)</a></li>
 <li><a href="#src-process-round24-values-judgement">Web Annex C, values, p. 6 (PDF p. 17)</a></li>
 <li><a href="#src-process-round24-values-uncertainty">Web Annex C, values, p. 7 (PDF p. 18)</a></li>

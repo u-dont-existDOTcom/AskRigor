@@ -459,7 +459,7 @@
 ## What could not be checked
 
 <p><strong>National Institute for Health and Care Excellence’s published records do not say:</strong></p><ul>
-<li>every application date or participation record<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>the date of every application or who participated throughout<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-roster">Membership list, pp. 1–4; last reviewed 29 May 2025</a></li>
 <li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li>
 <li><a href="#src-register">Public interests register, p. 1</a></li>
@@ -480,7 +480,7 @@
 <li>a date for repeating the review<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-rec">Recommendation 1.2.10, September 2025</a></li>
 <li><a href="#src-search">Final review B, search methods, p. 6</a></li></ul></details></li>
-<li>whether the drafting exclusion extended to the final decision remains unconfirmed<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>whether the drafting exclusion extended to the final decision<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-process-round24-voting-rule">Appendix D, paragraph 32</a></li>
 <li><a href="#src-process-round24-voting-coopt">Appendix D, paragraph 36</a></li>
 <li><a href="#src-process-round24-voting-manual-link">Committee member list p. 1</a></li>

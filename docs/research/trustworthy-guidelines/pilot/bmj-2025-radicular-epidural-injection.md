@@ -525,7 +525,7 @@
 ## What could not be checked
 
 <p><strong>BMJ Rapid Recommendations’s published records do not say:</strong></p><ul>
-<li>one declaration and some payment dates or reporting years<details class="guideline-sources"><summary>Source references (9)</summary><ul>
+<li>what one absent declaration contained, or some payment dates or reporting years<details class="guideline-sources"><summary>Source references (9)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
@@ -551,19 +551,19 @@
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li></ul></details></li>
-<li>search databases and selection methods not reopened<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li>search databases and selection methods<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li>
 <li><a href="#src-process-comparison">BMJ article PDF p. 4</a></li>
 <li><a href="#src-process-round24-last-search-guideline">Article PDF p. 1, summary</a></li></ul></details></li>
-<li>the journal page for a possible correction was not reached<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li>the journal page, for a possible correction<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-responses">Publisher rapid responses; plain fetch refused</a></li></ul></details></li>
-<li>other decision eligibility and withdrawals<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>who else could decide or stepped aside<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-process-patient-votes">BMJ article PDF p. 7</a></li>
 <li><a href="#src-process-round24-last-declaration-7">Appendix 1, saved 12 December copy, PDF p. 9, member row</a></li>
 <li><a href="#src-responses">Publisher rapid responses; plain fetch refused</a></li></ul></details></li>
-<li>review timetable or update trigger remains unconfirmed<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li>the review timetable or update trigger<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li>
 <li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li>
 <li><a href="#src-process-round24-last-currency-method">Full guideline PDF p. 24, Methods</a></li></ul></details></li></ul>

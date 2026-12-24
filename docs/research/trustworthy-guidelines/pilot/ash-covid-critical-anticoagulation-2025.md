@@ -1585,7 +1585,7 @@
 ## What could not be checked
 
 <p><strong>American Society of Hematology’s published records do not say:</strong></p><ul>
-<li>one common decision and form date<details class="guideline-sources"><summary>Source references (14)</summary><ul>
+<li>one common date for the decision and forms<details class="guideline-sources"><summary>Source references (14)</summary><ul>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-16">May 2021 panel roster, PDF p. 1</a></li>
@@ -1600,7 +1600,7 @@
 <li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
 <li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
 <li><a href="#src-payer">PDF p. 5</a></li></ul></details></li>
-<li>the 21-member eligibility and two recusals in the framework do not match the article’s 18 voting members across recommendations<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<li>which members decided this recommendation (the framework and the article count them differently)<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-process-round24-b-voting-framework">Framework 1a, Conflict of interests (21 names)</a></li>
 <li><a href="#src-process-round24-b-voting-recusal">Framework 1a, Conflict of interests (two members)</a></li>
 <li><a href="#src-process-round24-b-voting-form">Supplement 1, PDF p. 75, Recommendation 1A activity record</a></li>
@@ -1626,7 +1626,7 @@
 <li><a href="#src-payer">PDF p. 5</a></li>
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
 <li><a href="#src-trials">PDF p. 6</a></li></ul></details></li>
-<li>whether the panel’s trade-off used patients’ priorities or its own judgment remains unclear<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li>whether the panel’s trade-off used patients’ priorities or its own judgment<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-process-round24-b-values-research">Framework 1a, Values, research evidence</a></li>
 <li><a href="#src-process-round24-b-values-panel">May 2021 update, values and preferences, p. 3952 (PDF p. 2)</a></li>
 <li><a href="#src-process-round24-b-values-threshold">Final summary, decision thresholds p. 1252 (PDF p. 6)</a></li>

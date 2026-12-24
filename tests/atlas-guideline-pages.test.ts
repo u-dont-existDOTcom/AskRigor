@@ -1706,10 +1706,15 @@ it("carries the same recorded owner of each check gap onto every entry's result"
     for (let i=0;i<v.checks.length;i++) if(v.checks[i]!.outcome===OUTCOME.unknown) {
       const tagged=(e.recordGaps??[]).filter(g=>g.checks?.includes(keys[i]!));
       expect(tagged.length,e.slug+" "+keys[i]).toBeGreaterThan(0);
+      const makers=tagged.some(g=>g.group==="maker"), checking=tagged.some(g=>g.group==="askrigor");
+      const ownerSentence=makers&&checking?"There are gaps in the maker’s published records and in AskRigor’s checking."
+        : makers?"The gap is in the maker’s published records.":checking?"The gap is in AskRigor’s checking.":"";
+      if(ownerSentence)expect(v.checks[i]!.text).toContain(ownerSentence);
+      if(tagged.some(g=>g.group==="no public register"))expect(v.checks[i]!.text).toContain("The US payment register does not cover some of the members; see the separate register-coverage gap below.");
       for(const g of tagged) {
         const row=readerGaps(e).find(group=>group.group===g.group)!.lines.find(l=>l.text===g.text)!;
         expect(row.text).toContain(g.text);
-        expect(v.checks[i]!.text).toContain(g.short??g.text);
+        expect(v.checks[i]!.text).not.toContain(g.short??g.text);
       }
     }
   }
