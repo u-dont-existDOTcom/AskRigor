@@ -1223,8 +1223,8 @@ export interface RegisterToolsOptions {
   publicDossierNotices?: readonly string[];
   /**
    * AskRigor#477 stage 1, off by default: every dossier read for personal details before it is stored, on the research
-   * planner's Claude API path; defaults to ASKRIGOR_DOSSIER_PRIVACY_READING=on. With it on and the planner off, no
-   * dossier is saved.
+   * planner's Claude API path, also while the planning call is off; defaults to ASKRIGOR_DOSSIER_PRIVACY_READING=on.
+   * With it on and that path unavailable, no dossier is saved.
    */
   dossierPrivacyReading?: boolean;
   /** Promise P69: finalize_research reads later_inputs.safety_limits (ASKRIGOR_SAFETY_LIMITS=on when not given). */
@@ -3724,7 +3724,7 @@ function defineResearchOperations(
             publisher: options.researchDossierPublisher,
             ...(options.publicDossierNotices === undefined ? {} : { noticeCovering: options.publicDossierNotices }),
             // Codex's review of stage 2, finding 3: the meaning-based conflict check on the planner's own paid path,
-            // made only here, while public dossiers are on; with the planner off a copy with candidates is held.
+            // made only here, while public dossiers are on; without that path a copy with candidates is held.
             conflictReader: async (conflictRequest) =>
               await deadlineConflictReader(configuredPlanner(options).readDossierConflicts, saveStopsAt)(conflictRequest),
           } }),
@@ -4132,7 +4132,7 @@ function findingsSaveAccount(account: {
 /**
  * AskRigor's privacy reading of a research dossier (findings/dossier-privacy-reading.ts), on the research planner's own
  * Claude API path, while ASKRIGOR_DOSSIER_PRIVACY_READING is on (or the tests' own setting); undefined while it is off.
- * A planner that is off answers that the reading is off.
+ * The planning call itself may be off; a path that is off answers that the reading is off.
  */
 export function dossierPrivacyReaderOf(options: Pick<RegisterToolsOptions, "dossierPrivacyReading" |
   "researchPlanner" | "meaningJudge"> = {}): DossierPrivacyReader | undefined {
@@ -4255,7 +4255,8 @@ function callAccountKey(extra: ResearchOperationExtra | undefined, service: Rese
 }
 
 /**
- * The planning call (owner answer 298b): the tests' own, or the process's, whose daily cap and the meaning judge's (when
+ * The planning call (owner answer 298b), or the dossier's readings alone while it is off: the tests' own, or the
+ * process's, whose daily cap and the meaning judge's (when
  * it is on) together stay within the owner's daily ceiling.
  */
 function configuredPlanner(options: RegisterToolsOptions): ResearchPlanner {
@@ -4266,14 +4267,20 @@ function configuredPlanner(options: RegisterToolsOptions): ResearchPlanner {
 
 /**
  * The review of a draft at the final check (owner answer 301a): the tests' own, or the process's, whose daily cap with
- * the meaning judge's and the planner's (each while it is on) stays within the owner's daily ceiling, or it stays off.
+ * the meaning judge's and the planner's (each while it is on; the planner's also while only the dossier's readings run)
+ * stays within the owner's daily ceiling, or it stays off.
  */
 function configuredReviewer(options: RegisterToolsOptions): ResearchReviewer {
   if (options.researchReviewer !== undefined) return options.researchReviewer;
   const judge = options.meaningJudge ?? meaningJudgeFromEnv();
   const planner = configuredPlanner(options);
-  return researchReviewerFromEnv((judge.enabled ? judge.dailyCapUsd ?? 0 : 0) +
-    (planner.enabled ? planner.dailyCapUsd ?? 0 : 0));
+  return researchReviewerFromEnv(capsBesideTheReviewUsd(judge, planner));
+}
+
+/** The daily caps a review's own must fit beside: a planner that can spend names its cap, also for the readings alone. */
+export function capsBesideTheReviewUsd(judge: Pick<MeaningJudge, "enabled" | "dailyCapUsd">,
+  planner: Pick<ResearchPlanner, "dailyCapUsd">): number {
+  return (judge.enabled ? judge.dailyCapUsd ?? 0 : 0) + (planner.dailyCapUsd ?? 0);
 }
 
 /** A review that could not be asked for at all (it threw): counted as a failed call, so the check says it did not run. */
