@@ -354,6 +354,28 @@ describe("the registration of a dev account asks for the person's words at the f
       expect(text(result), subject).toContain(FINALIZE_REMINDER);
     }
   });
+  it("list mode discloses draft review even when planning is absent or paused, once in each surface", async () => {
+    vi.stubEnv("ASKRIGOR_PAID_MODEL_LIST", "on");
+    const service = await accounts();
+    const register = { action: "register_plain_answer", plainAnswer: PLAIN,
+      later_inputs: { asked: "would vitamin D stop my colds?" } };
+    const phrase = "may send the question, their relevant words and your draft answer";
+    for (const current of [planner(), { ...planner(), enabled: false },
+      { ...planner(), pausedUntil: () => Date.now() + 60_000 }]) {
+      const on = tool("manage_research_access", { researchContributorAccessService: service,
+        researchPlanner: current, researchReviewer: memoryReviewer().reviewer });
+      for (const request of [{ action: "inspect" }, register]) {
+        const result = await on(request);
+        expect(result.isError).not.toBe(true);
+        const blocks = result.content.filter((block) => block.type === "text" && block.text.includes(phrase));
+        // A text-only payload may include the structured copy; the authored notice itself appears once.
+        expect(blocks[0]).toBeDefined();
+        expect((result.structuredContent?.next_step as string).split(phrase)).toHaveLength(2);
+      }
+      expect(text(await on(register, "auth0|person"))).not.toContain(phrase);
+    }
+  });
+
 });
 
 describe("a light look-up's final check is not reviewed (owner answer 302, 14 Nov 2026)", () => {

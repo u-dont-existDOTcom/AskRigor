@@ -400,7 +400,16 @@ describe("AskRigor public site", () => {
     // the Claude session that reads disputes for the owner (Fable's recheck of B, change 5).
     // Owner answers 533 1a and 537 2a: the coordinator disclosure names Anthropic twice, the service
     // and its privacy terms. The provider list also names Anthropic once (537 2a).
-    expect(privacy.match(/Anthropic/gu)).toHaveLength(6);
+    const paidStart = privacy.indexOf("<section><h2>Optional paid planning and draft review</h2>");
+    const paid = privacy.slice(paidStart, privacy.indexOf("</section>", paidStart) + "</section>".length);
+    expect(paid).toContain("only after the eligible Anthropic models explicitly refuse");
+    expect(paid).toContain("the separate OpenAI fallback");
+    expect(paid).toContain("remains off until the applicable OpenAI retention and notice are verified");
+    expect(paid).toContain("Anthropic may keep this material under its own privacy terms.");
+    expect(paid).toContain("OpenAI may keep this material under its own privacy terms.");
+    expect(paid).toContain("The new model-list route remains off until the applicable Anthropic retention and notice are verified");
+    expect(paid).not.toMatch(/30 days|zero retention|Opus|GPT-\d|Claude/i);
+    expect(privacy.replace(paid, "").match(/Anthropic/gu)).toHaveLength(6);
     expect(privacy).toContain("AskRigor’s operator handles disputes with Claude, an AI model from Anthropic, which reads " +
       "disputes, with any link and email address given with them, for AskRigor’s owner.");
     expect(privacy).toContain("To find claims about people, AskRigor sends each finding’s text, the sentences it quotes " +

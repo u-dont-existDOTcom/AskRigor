@@ -1,3 +1,4 @@
+import { modelListEnabled, openAiFallbackEnabled } from "./paid-model-policy.js";
 import { createHmac } from "node:crypto";
 
 import { z } from "zod";
@@ -1277,6 +1278,18 @@ export const ASKED_REQUEST = "On this account AskRigor plans the research itself
  */
 export const ANSWER_REVIEW_ASKED = "At the final check, give later_inputs.asked again, with any later message of " +
   "theirs about this question added: AskRigor's review of your draft reads them, and AskRigor keeps none of them.";
+
+/** Additional conditional disclosure; legacy notice stays byte-for-byte when the list switch is off. */
+export function paidModelNotice(kind: "plan" | "review" | "additions", env: NodeJS.ProcessEnv = process.env): string {
+  if (!modelListEnabled(env)) return "";
+  const material = kind === "review" ? "the question, their relevant words and your draft answer" : kind === "additions"
+    ? "the question, their relevant words, quick answer, claims, framing and checked plan"
+    : "the question, their relevant words, quick answer, claims, framing and any enabled learning history";
+  return " Tell the person before sending: AskRigor " + (kind === "review" ? "may send " : "sends ") + material + " (including health details if present) to Anthropic. " +
+    "Anthropic may keep it under its own privacy terms." +
+    (openAiFallbackEnabled(env) ? " If the eligible Anthropic models explicitly refuse, AskRigor may send the same material to OpenAI only if its model is stronger than yours, under the applicable privacy notice. OpenAI may keep it under its own privacy terms. " +
+      "Give later_inputs.caller_model with your exact model name and effort only if you know both; otherwise leave it out. Never guess." : "");
+}
 
 /**
  * Owner answer 395b (21 November 2026): the longest one dev account's planning call is paused, for a test round that

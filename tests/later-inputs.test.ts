@@ -288,7 +288,7 @@ describe("later_inputs (owner answer 189a)", () => {
         // newer form with other_journals, and the marker that turns a test run's card saving off; from its review, the
         // key name as the answer writes it, which a name form must differ from.
         : operation.name === "submit_research_contribution" ? ["exact_identifier_searches"]
-        : operation.name === "finalize_research" ? ["balance", "full_research_pending", "community_reading", "material_identity", "reported_execution", "textual_absences",
+        : operation.name === "finalize_research" ? ["caller_model", "balance", "full_research_pending", "community_reading", "material_identity", "reported_execution", "textual_absences",
           "community_evidence", "treatment_choice", "open_leads", "another_pass_estimate", "findings_card", "source_lines", "study_map", "user_observations", "community_leads", "source_reading",
           // W49: the answer's words on each area a key study's method audit marked, notes only.
           "audit_limits", "name_forms", "key_name", "search_coverage",
@@ -313,7 +313,7 @@ describe("later_inputs (owner answer 189a)", () => {
           : operation.name === "validate_study_method_audit" ? ["audit", "findings_save"]
           : operation.name === "validate_review_method_audit" ? ["audit", "review_decision_map", "findings_save"]
             // Owner answer 200a: the shared answer's copy, its deletion code, and the owner's review of it.
-            : operation.name === "manage_research_access" ? ["ownerDossier", "full_research_authorization", "keepFailedSearches", "confirmRecordDeletion", "sharedAnswer", "shareCode",
+            : operation.name === "manage_research_access" ? ["caller_model", "ownerDossier", "full_research_authorization", "keepFailedSearches", "confirmRecordDeletion", "sharedAnswer", "shareCode",
               "atlasReport", "reportNumber",
               "framing", "researchMenu", "asked", "researchSteering", "findings_save", "callsPage", "ownerPointer",
               "pauseMinutes",

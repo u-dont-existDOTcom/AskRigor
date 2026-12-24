@@ -157,6 +157,7 @@ const LATER_INPUT_SHAPES = Object.freeze({
     exact_identifier_searches: exactIdentifierSearchesSchema.optional().describe(EXACT_IDENTIFIER_SEARCH_GUIDANCE),
   },
   finalize_research: {
+    caller_model: z.unknown().optional(), // Optional exact model/effort declaration, never a consent decision.
     balance: balanceSchema.optional(),
     full_research_pending: z.array(fullResearchWorkSchema).max(8).optional(),
     community_reading: communityReadingSchema.optional(),
@@ -363,6 +364,7 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "nothing else.")
   },
   manage_research_access: {
+    caller_model: z.unknown().optional(),
     ownerDossier: z.object({
       number: z.string().regex(/^ARD-[0-9]{4,12}$/u),
       version: z.number().int().positive().max(2147483647),

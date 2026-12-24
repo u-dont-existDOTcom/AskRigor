@@ -14,7 +14,7 @@ import {
 } from "@askrigor/evidence-repository";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { OWN_AI_ADDITIONS_NOT_RECOGNISED, OWN_AI_NOTHING_ADDED, addedTask, planWithAdditions }
+import { OWN_AI_ADDITIONS_NOT_RECOGNISED, OWN_AI_NOTHING_ADDED, addedTask, planWithAdditions, checkedOwnAiPlan, ownAiPlanSubmission }
   from "../apps/research-mcp/src/own-ai-planner.js";
 import {
   PLAN_ADDITIONS_CLAIMS_OUTPUT_SCHEMA,
@@ -140,6 +140,14 @@ const LOOKUP = {
     discovery_searches: [] },
 };
 
+it("a caller-owned checked plan keeps ordinary SK company names and paths", () => {
+  for (const about of ["sk-hynix-hbm4-memory-roadmap-2026", "https://example.invalid/sk-telecom-user-data-breach-report"]) {
+    const input = ownAiPlanSubmission.parse({ ...SUBMITTED, receipt: "invented-receipt",
+      reply: { ...SUBMITTED.reply, about } });
+    if (input.status !== "submitted") throw Error("Unexpected fixture");
+    expect(checkedOwnAiPlan(input, true)).toMatchObject({ plan: { about } });
+  }
+});
 /** The AI's plan as AskRigor reads it once checked: the plan the additions are made to. */
 const AI_PLAN: ResearchPlan = researchPlanOf(SUBMITTED.reply, 1, KEY, false, true)!;
 

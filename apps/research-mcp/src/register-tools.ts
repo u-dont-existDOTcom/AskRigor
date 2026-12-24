@@ -32,6 +32,7 @@ import {
   findingsLedgerMemoryKey, type FindingChecker, type FindingsLedgerAccounts, type FindingsLedgerMemory, type ObservedFinding
 } from "./findings-ledger.js";
 import { meaningJudgeBundle, meaningJudgeFromEnv, type MeaningJudge } from "./meaning-judge.js";
+import { callerModelOf } from "./paid-model-policy.js";
 import { researchPlannerFromEnv, type ResearchPlanner } from "./research-planner.js";
 import type { ResearchLane } from "./research-steering.js";
 import { FULL_PROTOCOL_GEMINI } from "./full-protocol.js";
@@ -3325,7 +3326,7 @@ function defineResearchOperations(
       // the one accepted in the caller's trial receipt or given by AskRigor's planner for this account and target.
       // It can neither fail the check nor hold it up. With no lane, the draft is reviewed as before.
       const reviewed = (lane: ResearchLane | undefined) => lane === "light" ? LIGHT_LANE_NOT_REVIEWED
-        : reviewer!.review({ asked, researchTarget: checkedInput!.research_target, answer: draft! },
+        : reviewer!.review({ asked, callerModel: callerModelOf(input), researchTarget: checkedInput!.research_target, answer: draft! },
           researcher!.accountKey);
       const lane = !laneAsked ? undefined
         : plannedLane(options, asked, researcher!.accountKey, checkedInput!, secret);

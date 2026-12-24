@@ -1,3 +1,8 @@
+import { modelListEnabled, selectModelChain } from "./paid-model-policy.js";
+import { modelListLoader, type ModelSnapshot } from "./paid-model-settings.js";
+import { providerFiles, resolveProviderFiles, readProviderAuth } from "./paid-model-auth.js";
+import { reserveExistingSpend, chainReservation, advanceSpendDay } from "./paid-model-chain.js";
+import { callPaidModelList } from "./paid-model-transport.js";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
@@ -92,6 +97,7 @@ Reply with the JSON object the schema asks for: found, and gaps, at most three, 
 
 /** What one final check sends to the review. */
 export interface ResearchReviewerSource {
+  callerModel?: import("./paid-model-policy.js").CallerModel | undefined;
   /** The person's own words, as the AI passed them on (later_inputs.asked); undefined when it did not. */
   asked?: string | undefined;
   researchTarget: string;
@@ -329,6 +335,7 @@ export interface ResearchReviewerDependencies {
   writeFile?: (path: string, text: string) => void;
   /** Builds the API client; the official SDK by default. */
   client?: (settings: { apiKey: string; workspaceId: string | undefined; timeoutMs: number }) => ResearchReviewerClient;
+  paidFetch?: typeof fetch;
   now?: () => number;
   /** A failure's class only, never its message, which could hold request details. */
   log?: (failureClass: string) => void;
@@ -349,12 +356,17 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
     ({ reviewing: { status: "skipped", reason }, costUsd: 0, milliseconds: 0 });
   const off: ResearchReviewer = { enabled: false, review: async () => skipped("off") };
   if (env.ASKRIGOR_RESEARCH_REVIEWER !== "on") return off;
+  const listed = modelListEnabled(env);
+  const listLoader = modelListLoader(env, readFile, log, now, dependencies.env === undefined && dependencies.readFile === undefined);
+  const files = listed ? (dependencies.readFile === undefined ? resolveProviderFiles(env, "reviewer") : providerFiles(env, undefined, "reviewer")) : undefined;
+  if (listed && files === undefined) { log("paid_provider_files_invalid"); return off; }
+
   // The planner's key file and workspace serve when the review names none of its own.
-  const keyFile = env.ASKRIGOR_RESEARCH_REVIEWER_KEY_FILE?.trim() || env.ASKRIGOR_RESEARCH_PLANNER_KEY_FILE?.trim();
+  const keyFile = listed ? files?.anthropic : env.ASKRIGOR_RESEARCH_REVIEWER_KEY_FILE?.trim() || env.ASKRIGOR_RESEARCH_PLANNER_KEY_FILE?.trim();
   if (keyFile === undefined || keyFile === "") { log("key_file_not_set"); return off; }
   let key: string | undefined;
   try {
-    key = keyFromSecretFile(readFile(keyFile));
+    key = listed ? readProviderAuth("anthropic", keyFile, readFile) : keyFromSecretFile(readFile(keyFile));
   } catch { key = undefined; }
   if (key === undefined) { log("key_file_unreadable"); return off; }
   const apiKey = key;
@@ -368,7 +380,7 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
   // every time (3 calls), in 23 to 39 seconds, for 7 to 10 US cents.
   const effort = env.ASKRIGOR_RESEARCH_REVIEWER_EFFORT?.trim() || "medium";
   const timeoutSeconds = Number(env.ASKRIGOR_RESEARCH_REVIEWER_TIMEOUT_SECONDS ?? DEFAULT_TIMEOUT_SECONDS);
-  if (PRICES[model] === undefined || !Number.isFinite(cap) || cap < 0 || !EFFORTS.has(effort) ||
+  if ((!listed && (PRICES[model] === undefined || !EFFORTS.has(effort))) || !Number.isFinite(cap) || cap < 0 ||
     !Number.isInteger(accountCalls) || accountCalls < 1 || accountCalls > 1_000 ||
     !Number.isFinite(timeoutSeconds) || timeoutSeconds <= 0 || timeoutSeconds > 120 ||
     (workspace !== undefined && !WORKSPACE_ID.test(workspace))) {
@@ -397,35 +409,61 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
   // The state file is read once, here, as the planner reads its own: today's counts are taken up; another day's, and no
   // file that can be read, leave the day to start at zero; so does a file that is not as save() writes it or that names
   // a day still to come, with a line in the log, since the next change replaces it.
+  // List mode instead requires valid persisted state, even on the first call; a missing file could mean lost spend.
+  let stateValid = !listed;
   if (stateFile !== undefined) {
     let text: string | undefined;
     try { text = readFile(stateFile); } catch { text = undefined; }
     if (text !== undefined) {
       const kept = plannerStateOf(text);
       if (kept === undefined || kept.utc_day > today()) log("state_file_malformed");
-      else if (kept.utc_day === today()) {
+      else {
+        stateValid = true;
+        if (kept.utc_day === today()) {
         day = kept.utc_day;
         spent = kept.spent_usd;
         calls = new Map(Object.entries(kept.account_calls));
+        }
       }
     }
   }
+  if (listed && !stateValid) log("paid_spend_state_unavailable");
   // After every change to the day's counts. A write that fails is logged once for the process, as a class, and never
   // reaches a final check: the counts are right in memory, and the next change tries the file again.
   let writeFailed = false;
   const save = () => {
-    if (stateFile === undefined) return;
+    if (stateFile === undefined || (listed && !stateValid)) return false;
     const state: ResearchPlannerState = { schema_version: 1, utc_day: day, spent_usd: spent,
       account_calls: Object.fromEntries(calls) };
     try {
       writeFile(stateFile, `${JSON.stringify(state)}\n`);
+      return true;
     } catch {
       if (!writeFailed) { writeFailed = true; log("state_write_failed"); }
+      return false;
     }
   };
-  const turnDay = () => { if (today() !== day) { day = today(); spent = 0; calls = new Map(); save(); } };
+  const turnDay = () => advanceSpendDay(day, today(), (next) => { day = next; spent = 0; calls = new Map(); save(); });
+  const reserveSpend = (amountUsd: number) => stateValid
+    ? reserveExistingSpend({ turnDay, day: () => day, spent: () => spent,
+      setSpent: (amount) => { spent = amount; }, persist: save, cap, requirePersistence: listed }, amountUsd) : undefined;
+  const reservationOf = (snapshot: ModelSnapshot | undefined, caller: import("./paid-model-policy.js").CallerModel | undefined) => {
+    if (!listed) return RESERVED_USD;
+    if (snapshot === undefined || !stateValid) return Number.POSITIVE_INFINITY;
+    const chain = selectModelChain(snapshot.list, env, caller);
+    if (files?.openai === undefined) delete chain.openai;
+    const amount = chainReservation(chain);
+    listLoader.noteHold("reviewer", snapshot, amount > cap);
+    return amount;
+  };
+  const listedCall = (body: Anthropic.Beta.MessageCreateParamsNonStreaming, snapshot: ModelSnapshot,
+    caller: import("./paid-model-policy.js").CallerModel | undefined, deadline: number) =>
+    callPaidModelList(body, { env, list: snapshot.list, caller, deadline, now,
+      spend: { reserveSpend }, sendClaude: (data, opts) => client.beta.messages.create(data, opts),
+      openAiFile: files?.openai, readFile, fetch: dependencies.paidFetch ?? fetch, log });
 
-  async function request(source: ResearchReviewerSource): Promise<ResearchReviewerCall> {
+
+  async function request(source: ResearchReviewerSource, snapshot?: ModelSnapshot): Promise<ResearchReviewerCall> {
     const started = now();
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -435,19 +473,10 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
     };
     // Held on the day the call is sent, the day it counts toward, and settled with what it really cost while that day
     // lasts; in the state file before the call is sent, as the planner's.
-    turnDay();
-    const reservedOn = day;
-    spent += RESERVED_USD;
-    save();
-    const settle = (costUsd: number) => {
-      turnDay();
-      if (day === reservedOn) { spent = Math.max(0, spent + costUsd - RESERVED_USD); save(); }
-    };
+    const settle = listed ? (_costUsd: number) => {} : reserveSpend(RESERVED_USD);
+    if (!settle) return fail("daily_budget");
     try {
-      const timedOut = new Promise<never>((_, reject) => {
-        timer = setTimeout(() => { controller.abort(); reject(new Error("timeout")); }, timeoutMs);
-      });
-      const message = await Promise.race([Promise.resolve(client.beta.messages.create({
+      const body: Anthropic.Beta.MessageCreateParamsNonStreaming = {
         model,
         max_tokens: MAX_OUTPUT_TOKENS,
         // A request the model's safety classifiers decline is answered by Anthropic's default fallback model for that
@@ -462,9 +491,23 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
         tools: [{ type: "web_search_20260209", name: "web_search", max_uses: RESEARCH_REVIEWER_LIMITS.searches }],
         system: [{ type: "text", text: RESEARCH_REVIEWER_RUBRIC, cache_control: { type: "ephemeral" } }],
         messages: [{ role: "user", content: JSON.stringify(researchReviewerBundle(source, today())) }],
-      }, { signal: controller.signal, timeout: timeoutMs, maxRetries: 0 })), timedOut]);
+      };
+      const routed = snapshot === undefined ? undefined : await listedCall(body, snapshot, source.callerModel, started + timeoutMs);
+      if (routed !== undefined && (routed.budgetDenied || routed.status === "timeout" || routed.status === "error" || routed.message === undefined)) {
+        const reason = routed.budgetDenied ? "daily_budget" : routed.status === "timeout" ? "timeout" : routed.status === "refusal" ? "refusal" : routed.status === "unreadable" ? "unreadable" : "error";
+        return fail(reason, routed.costUsd);
+      }
+      let message: Anthropic.Beta.BetaMessage;
+      if (routed !== undefined) message = routed.message!;
+      else {
+        const timedOut = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => { controller.abort(); reject(new Error("timeout")); }, timeoutMs);
+      });
+        message = await Promise.race([Promise.resolve(client.beta.messages.create(body, { signal: controller.signal, timeout: timeoutMs, maxRetries: 0 })), timedOut]);
+      }
       // Each sampling iteration at its own model's price, and each search at USD 0.01 (replyCost).
-      const { costUsd, tokens, searches } = replyCost(message);
+      const { costUsd: legacyCost, tokens, searches } = replyCost(message);
+      const costUsd = routed?.costUsd ?? legacyCost;
       settle(costUsd);
       // Promise P69: a reply Anthropic's fallback model served is logged by its event alone; a chain whose last model
       // refused too is the refusal read below, logged as a fallback that refused.
@@ -488,6 +531,7 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
     } catch (error) {
       // As the planner's: a call that timed out, or failed with no answer from the API, may have run and keeps what was
       // held for it; one the API answered with an error status did not run, and is not billed.
+      if (listed) { return fail("error", 0); }
       if (controller.signal.aborted) { settle(RESERVED_USD); return fail("timeout", RESERVED_USD); }
       const answered = error instanceof Anthropic.APIError && typeof error.status === "number";
       settle(answered ? 0 : RESERVED_USD);
@@ -502,6 +546,8 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
     dailyCapUsd: cap,
     accountDailyCalls: accountCalls,
     async review(source, accountKey) {
+      const snapshot = listed ? listLoader.read() : undefined;
+      if (listed && snapshot === undefined) return skipped("error");
       const current = now();
       // Keyed by the account and the question: the person's words when given, otherwise the research target.
       const hash = createHash("sha256").update(JSON.stringify([model, effort, RESEARCH_REVIEWER_RUBRIC_VERSION,
@@ -518,7 +564,7 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
       // Running, or reviewed within the hour: no call and no count.
       if (given.has(hash)) return skipped("given_before");
       // A call is sent only while the cap has room for what is held for it.
-      if (spent + RESERVED_USD > cap) return skipped("daily_budget");
+      if (spent + reservationOf(snapshot, source.callerModel) > cap) return skipped("daily_budget");
       const account = accountDigest(accountKey);
       const used = calls.get(account) ?? 0;
       if (used >= accountCalls) return skipped("account_limit");
@@ -535,7 +581,7 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
       given.set(hash, { until: Number.POSITIVE_INFINITY, call });
       let result: ResearchReviewerCall | undefined;
       try {
-        result = await request(source);
+        result = await request(source, snapshot);
         return result;
       } finally {
         if (given.get(hash)?.call === call) {

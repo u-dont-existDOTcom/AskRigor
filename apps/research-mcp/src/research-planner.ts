@@ -1,3 +1,8 @@
+import { KNOWN_TOKEN_PRICE_FLOORS, SEARCH_USD, modelListEnabled, selectModelChain } from "./paid-model-policy.js";
+import { modelListLoader, type ModelSnapshot } from "./paid-model-settings.js";
+import { providerFiles, resolveProviderFiles, readProviderAuth } from "./paid-model-auth.js";
+import { reserveExistingSpend, chainReservation, advanceSpendDay } from "./paid-model-chain.js";
+import { callPaidModelList } from "./paid-model-transport.js";
 import { ANY_FIELD_RUBRIC_CHANGES, ANY_FIELD_RUBRIC_VERSION } from "./health-declaration.js";
 import { createHash, randomUUID } from "node:crypto";
 import { closeSync, fsyncSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
@@ -526,6 +531,7 @@ export interface MenuHistoryEntry {
 
 /** What one registration sends to the planner. */
 export interface ResearchPlannerSource {
+  callerModel?: import("./paid-model-policy.js").CallerModel | undefined;
   /** The person's own words, as the AI passed them on (later_inputs.asked); undefined when it did not. */
   asked?: string | undefined;
   researchTarget: string;
@@ -832,16 +838,12 @@ export interface ResearchPlannerClient {
 interface Prices { input: number; output: number; cacheWrite: number; cacheRead: number }
 // Claude API list prices (Claude API reference, 3 November 2026). Shared with AskRigor's own review of a draft answer
 // (research-reviewer.ts, owner answer 301a), whose models are the same.
-export const PRICES: Readonly<Record<string, Prices>> = {
-  "claude-opus-5-5": { input: 4, output: 20, cacheWrite: 5, cacheRead: 0.2 },
-  "claude-sonnet-5-5": { input: 2, output: 10, cacheWrite: 2.5, cacheRead: 0.1 },
-  "claude-haiku-5-5": { input: 0.1, output: 0.5, cacheWrite: 0.125, cacheRead: 0.01 },
-};
+export const PRICES: Readonly<Record<string, Prices>> = KNOWN_TOKEN_PRICE_FLOORS;
 // A refusal's fallback may be answered by a model not listed above: counted at the highest list price of a current
 // model, so the day's cap is never undercounted.
 const CEILING_PRICES: Prices = { input: 10, output: 50, cacheWrite: 12.5, cacheRead: 1 };
 /** USD per web search (USD 10 per 1,000). */
-export const SEARCH_USD = 0.01;
+export { SEARCH_USD };
 /** The tokens of one reply, or of one sampling iteration of it. */
 export interface ReplyTokens { input: number; output: number; cacheWrite: number; cacheRead: number }
 
@@ -927,7 +929,7 @@ const addUsage = (a: PlannerUsage, b: PlannerUsage): PlannerUsage => ({ input: a
 /** One request's outcome, before request() decides what the call gives. */
 type PlannedAttempt = { kind: "planned"; plan: ResearchPlan; costUsd: number; model: string; usage: PlannerUsage;
   fallbackModel?: string };
-type Attempt = PlannedAttempt | { kind: "skipped"; reason: "timeout" | "error" | "refusal" | "unreadable";
+type Attempt = PlannedAttempt | { kind: "skipped"; reason: "timeout" | "error" | "refusal" | "unreadable" | "daily_budget";
   costUsd: number; model?: string; usage?: PlannerUsage; refusalCategory?: string; fallbackModel?: string }
   // A request left without the time for it once its hold was saved (a second one, with less than SEARCH_RETRY_MIN_MS):
   // never sent, its hold given back.
@@ -1263,6 +1265,7 @@ export interface ResearchPlannerDependencies {
   writeFile?: (path: string, text: string) => void;
   /** Builds the API client; the official SDK by default. */
   client?: (settings: { apiKey: string; workspaceId: string | undefined; timeoutMs: number }) => ResearchPlannerClient;
+  paidFetch?: typeof fetch;
   now?: () => number;
   /** A failure's class only, never its message, which could hold request details. */
   log?: (failureClass: string) => void;
@@ -1291,11 +1294,18 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
   const off: ResearchPlanner = { enabled: false, plan: async () => skipped("off"), lane: async () => undefined };
   const planning = env.ASKRIGOR_RESEARCH_PLANNER === "on";
   if (!planning && !dossierPrivacyReadingFromEnv(env.ASKRIGOR_DOSSIER_PRIVACY_READING ?? "")) return off;
-  const keyFile = env.ASKRIGOR_RESEARCH_PLANNER_KEY_FILE?.trim();
+  const listed = modelListEnabled(env);
+  const listLoader = modelListLoader(env, readFile, log, now, dependencies.env === undefined && dependencies.readFile === undefined);
+  // A dossier-only client is never eligible for a second recipient or a listed planning call.
+  // Its own Anthropic authentication and list-mode durable accounting still apply.
+  const files = listed && planning ? (dependencies.readFile === undefined ? resolveProviderFiles(env) : providerFiles(env)) : undefined;
+  if (listed && planning && files === undefined) { log("paid_provider_files_invalid"); return off; }
+
+  const keyFile = listed && planning ? files?.anthropic : env.ASKRIGOR_RESEARCH_PLANNER_KEY_FILE?.trim();
   if (keyFile === undefined || keyFile === "") { log("key_file_not_set"); return off; }
   let key: string | undefined;
   try {
-    key = keyFromSecretFile(readFile(keyFile));
+    key = listed ? readProviderAuth("anthropic", keyFile, readFile) : keyFromSecretFile(readFile(keyFile));
   } catch { key = undefined; }
   if (key === undefined) { log("key_file_unreadable"); return off; }
   const apiKey = key;
@@ -1305,7 +1315,7 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
   const accountCalls = Number(env.ASKRIGOR_RESEARCH_PLANNER_ACCOUNT_DAILY_CALLS ?? DEFAULT_ACCOUNT_DAILY_CALLS);
   const effort = env.ASKRIGOR_RESEARCH_PLANNER_EFFORT?.trim() || "low";
   const timeoutSeconds = Number(env.ASKRIGOR_RESEARCH_PLANNER_TIMEOUT_SECONDS ?? DEFAULT_TIMEOUT_SECONDS);
-  if (PRICES[model] === undefined || !Number.isFinite(cap) || cap < 0 || !EFFORTS.has(effort) ||
+  if ((!listed && (PRICES[model] === undefined || !EFFORTS.has(effort))) || !Number.isFinite(cap) || cap < 0 ||
     !Number.isInteger(accountCalls) || accountCalls < 1 || accountCalls > 1_000 ||
     !Number.isFinite(timeoutSeconds) || timeoutSeconds <= 0 || timeoutSeconds > 120 ||
     (workspace !== undefined && !WORKSPACE_ID.test(workspace))) {
@@ -1393,34 +1403,60 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
   // The state file is read once, here. Today's counts are taken up. Another day's, and no file that can be read, leave
   // the day to start at zero. So does a file that is not as save() writes it or that names a day still to come, with
   // a line in the log, since the next change replaces it.
+  // List mode instead requires valid persisted state, even on the first call; a missing file could mean lost spend.
+  let stateValid = !listed;
   if (stateFile !== undefined) {
     let text: string | undefined;
     try { text = readFile(stateFile); } catch { text = undefined; }
     if (text !== undefined) {
       const kept = plannerStateOf(text);
       if (kept === undefined || kept.utc_day > today()) log("state_file_malformed");
-      else if (kept.utc_day === today()) {
+      else {
+        stateValid = true;
+        if (kept.utc_day === today()) {
         day = kept.utc_day;
         spent = kept.spent_usd;
         calls = new Map(Object.entries(kept.account_calls));
+        }
       }
     }
   }
+  if (listed && !stateValid) log("paid_spend_state_unavailable");
   // After every change to the day's counts. A write that fails is logged once for the process, as a class and never
   // with the path or the error's words, and never reaches a registration: the counts are right in memory, and the
   // next change tries the file again.
   let writeFailed = false;
   const save = () => {
-    if (stateFile === undefined) return;
+    if (stateFile === undefined || (listed && !stateValid)) return false;
     const state: ResearchPlannerState = { schema_version: 1, utc_day: day, spent_usd: spent,
       account_calls: Object.fromEntries(calls) };
     try {
       writeFile(stateFile, `${JSON.stringify(state)}\n`);
+      return true;
     } catch {
       if (!writeFailed) { writeFailed = true; log("state_write_failed"); }
+      return false;
     }
   };
-  const turnDay = () => { if (today() !== day) { day = today(); spent = 0; calls = new Map(); save(); } };
+  const turnDay = () => advanceSpendDay(day, today(), (next) => { day = next; spent = 0; calls = new Map(); save(); });
+  const reserveSpend = (amountUsd: number) => stateValid
+    ? reserveExistingSpend({ turnDay, day: () => day, spent: () => spent,
+      setSpent: (amount) => { spent = amount; }, persist: save, cap, requirePersistence: listed }, amountUsd) : undefined;
+  const reservationOf = (snapshot: ModelSnapshot | undefined, caller: import("./paid-model-policy.js").CallerModel | undefined) => {
+    if (!listed) return RESERVED_USD;
+    if (snapshot === undefined || !stateValid) return Number.POSITIVE_INFINITY;
+    const chain = selectModelChain(snapshot.list, env, caller);
+    if (files?.openai === undefined) delete chain.openai;
+    const amount = chainReservation(chain);
+    listLoader.noteHold("planner", snapshot, amount > cap);
+    return amount;
+  };
+  const listedCall = (body: Anthropic.Beta.MessageCreateParamsNonStreaming, snapshot: ModelSnapshot,
+    caller: import("./paid-model-policy.js").CallerModel | undefined, deadline: number) =>
+    callPaidModelList(body, { env, list: snapshot.list, caller, deadline, now,
+      spend: { reserveSpend }, sendClaude: (data, opts) => client.beta.messages.create(data, opts),
+      openAiFile: files?.openai, readFile, fetch: dependencies.paidFetch ?? fetch, log });
+
 
   /**
    * One request for a plan, answered by the deadline (milliseconds since the epoch, the call's own): the rubric and the
@@ -1431,28 +1467,19 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
    * SEARCH_RETRY_MIN_MS is not sent, and what was held for it is given back. It logs only a fallback's event (promise
    * P69), as each reply comes; request() logs the rest.
    */
-  async function attempt(source: ResearchPlannerSource, retry: boolean, deadline: number): Promise<Attempt> {
+  async function attempt(source: ResearchPlannerSource, retry: boolean, deadline: number, snapshot?: ModelSnapshot): Promise<Attempt> {
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
     // The reservation, made on the day the call is sent, which is the day the call counts toward: settled with what
     // the call really cost while that day lasts. A reply that arrives after midnight changes nothing of the new day,
     // whose cap its call was never admitted under. It is in the state file before the call is sent, so a call that
     // was running when the server stopped keeps what was held for it, as one that timed out does.
-    turnDay();
-    const reservedOn = day;
-    spent += RESERVED_USD;
-    save();
-    const settle = (costUsd: number) => {
-      turnDay();
-      if (day === reservedOn) { spent = Math.max(0, spent + costUsd - RESERVED_USD); save(); }
-    };
+    const settle = listed ? (_costUsd: number) => {} : reserveSpend(RESERVED_USD);
+    if (!settle) return { kind: "skipped", reason: "daily_budget", costUsd: 0 };
     const waitMs = deadline - now();
     if (waitMs < (retry ? SEARCH_RETRY_MIN_MS : 1)) { settle(0); return { kind: "not_sent" }; }
     try {
-      const timedOut = new Promise<never>((_, reject) => {
-        timer = setTimeout(() => { controller.abort(); reject(new Error("timeout")); }, waitMs);
-      });
-      const message = await Promise.race([Promise.resolve(client.beta.messages.create({
+      const body: Anthropic.Beta.MessageCreateParamsNonStreaming = {
         model,
         max_tokens: MAX_OUTPUT_TOKENS,
         // A request the model's safety classifiers decline is answered by Anthropic's default fallback model for that
@@ -1472,10 +1499,24 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
           // and the rubric and the bundle stay the cache's prefix.
           ...(retry ? [{ role: "system" as const, content: RESEARCH_PLANNER_SEARCH_RETRY }] : []),
         ],
-      }, { signal: controller.signal, timeout: waitMs, maxRetries: 0 })), timedOut]);
+      };
+      const routed = snapshot === undefined ? undefined : await listedCall(body, snapshot, source.callerModel, deadline);
+      if (routed !== undefined && (routed.budgetDenied || routed.status === "timeout" || routed.status === "error" || routed.message === undefined)) {
+        const reason = routed.budgetDenied ? "daily_budget" : routed.status === "timeout" ? "timeout" : routed.status === "refusal" ? "refusal" : routed.status === "unreadable" ? "unreadable" : "error";
+        return { kind: "skipped", reason, costUsd: routed.costUsd };
+      }
+      let message: Anthropic.Beta.BetaMessage;
+      if (routed !== undefined) message = routed.message!;
+      else {
+        const timedOut = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => { controller.abort(); reject(new Error("timeout")); }, waitMs);
+      });
+        message = await Promise.race([Promise.resolve(client.beta.messages.create(body, { signal: controller.signal, timeout: waitMs, maxRetries: 0 })), timedOut]);
+      }
       // Each sampling iteration at its own model's price when the reply lists them (a fallback's are another
       // model's); otherwise the whole reply at the answering model's.
-      const { costUsd, tokens, searches } = replyCost(message);
+      const { costUsd: legacyCost, tokens, searches } = replyCost(message);
+      const costUsd = routed?.costUsd ?? legacyCost;
       settle(costUsd);
       // Promise P69: a reply Anthropic's fallback model served is logged by its event alone; a chain whose last model
       // refused too is the refusal read below, logged as a fallback that refused.
@@ -1505,6 +1546,7 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
       // A call that timed out may have run, so it keeps what was held for it. So does one that failed with no answer
       // from the API (a connection lost after the request went out). One the API answered with an error status did
       // not run, and is not billed.
+      if (listed) { return { kind: "skipped", reason: "error", costUsd: 0 }; }
       if (controller.signal.aborted) { settle(RESERVED_USD); return { kind: "skipped", reason: "timeout", costUsd: RESERVED_USD }; }
       const answered = error instanceof Anthropic.APIError && typeof error.status === "number";
       settle(answered ? 0 : RESERVED_USD);
@@ -1514,10 +1556,10 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
     }
   }
 
-  async function request(source: ResearchPlannerSource): Promise<ResearchPlannerCall> {
+  async function request(source: ResearchPlannerSource, snapshot?: ModelSnapshot): Promise<ResearchPlannerCall> {
     const started = now();
     const deadline = started + timeoutMs;
-    const first = await attempt(source, false, deadline);
+    const first = await attempt(source, false, deadline, snapshot);
     // The call's whole time went on saving its hold, which was given back: a timeout that cost nothing.
     if (first.kind === "not_sent") {
       log("timeout");
@@ -1540,8 +1582,8 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
     // The plan ran no web search (21 Nov 2026): asked once more, with the instruction to search first, while the
     // call's time and the day's cap have room for a second request. The first plan stands unless the second searched.
     log("no_search");
-    const second = deadline - now() < SEARCH_RETRY_MIN_MS || spent + RESERVED_USD > cap ? { kind: "not_sent" as const }
-      : await attempt(source, true, deadline);
+    const second = deadline - now() < SEARCH_RETRY_MIN_MS || spent + reservationOf(snapshot, source.callerModel) > cap ? { kind: "not_sent" as const }
+      : await attempt(source, true, deadline, snapshot);
     if (second.kind === "not_sent") {
       log("search_retry_skipped");
       return planned(first, first.costUsd, first.usage);
@@ -1572,15 +1614,8 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
       return { status: "unavailable", reason };
     };
     if (body.length > DOSSIER_CONFLICT_READING_LIMITS.characters) return unavailable("too_long");
-    turnDay();
-    if (spent + DOSSIER_CONFLICT_READING_RESERVED_USD > cap) return unavailable("daily_budget");
-    const reservedOn = day;
-    spent += DOSSIER_CONFLICT_READING_RESERVED_USD;
-    save();
-    const settle = (costUsd: number) => {
-      turnDay();
-      if (day === reservedOn) { spent = Math.max(0, spent + costUsd - DOSSIER_CONFLICT_READING_RESERVED_USD); save(); }
-    };
+    const settle = reserveSpend(DOSSIER_CONFLICT_READING_RESERVED_USD);
+    if (!settle) return unavailable("daily_budget");
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
@@ -1620,15 +1655,8 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
     };
     const body = dossierPrivacyReadingRequest(texts);
     if (body === undefined) return unavailable("too_long");
-    turnDay();
-    if (spent + DOSSIER_PRIVACY_READING_RESERVED_USD > cap) return unavailable("daily_budget");
-    const reservedOn = day;
-    spent += DOSSIER_PRIVACY_READING_RESERVED_USD;
-    save();
-    const settle = (costUsd: number) => {
-      turnDay();
-      if (day === reservedOn) { spent = Math.max(0, spent + costUsd - DOSSIER_PRIVACY_READING_RESERVED_USD); save(); }
-    };
+    const settle = reserveSpend(DOSSIER_PRIVACY_READING_RESERVED_USD);
+    if (!settle) return unavailable("daily_budget");
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
@@ -1683,7 +1711,7 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
    * a second request: a reply that is no addition is none, and the research runs on the AI's plan alone. With the claims'
    * accounting, each addition names the claims it covers, as the AI's plan's tasks do.
    */
-  async function requestAdditions(source: ResearchPlannerSource, plan: ResearchPlan): Promise<PlanAdditionsCall> {
+  async function requestAdditions(source: ResearchPlannerSource, plan: ResearchPlan, snapshot?: ModelSnapshot): Promise<PlanAdditionsCall> {
     const started = now();
     const claimCount = source.accounting === true && plan.claims !== undefined ? plan.claims.of.length : undefined;
     const schema = claimCount === undefined ? PLAN_ADDITIONS_OUTPUT_SCHEMA : PLAN_ADDITIONS_CLAIMS_OUTPUT_SCHEMA;
@@ -1692,21 +1720,12 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
       log(`additions_${reason}`);
       return { adding: { status: "skipped", reason }, cached: false, costUsd, milliseconds: now() - started, ...measured };
     };
-    turnDay();
-    const reservedOn = day;
-    spent += RESERVED_USD;
-    save();
-    const settle = (costUsd: number) => {
-      turnDay();
-      if (day === reservedOn) { spent = Math.max(0, spent + costUsd - RESERVED_USD); save(); }
-    };
+    const settle = listed ? (_costUsd: number) => {} : reserveSpend(RESERVED_USD);
+    if (!settle) return skippedWith("daily_budget", 0);
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
-      const timedOut = new Promise<never>((_, reject) => {
-        timer = setTimeout(() => { controller.abort(); reject(new Error("timeout")); }, timeoutMs);
-      });
-      const message = await Promise.race([Promise.resolve(client.beta.messages.create({
+      const body: Anthropic.Beta.MessageCreateParamsNonStreaming = {
         model,
         max_tokens: MAX_OUTPUT_TOKENS,
         betas: [FALLBACK_BETA],
@@ -1722,8 +1741,22 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
             own_ai_plan: ownPlanForAdditions(plan, source.accounting) }) },
           { role: "system" as const, content: PLAN_ADDITIONS_INSTRUCTION },
         ],
-      }, { signal: controller.signal, timeout: timeoutMs, maxRetries: 0 })), timedOut]);
-      const { costUsd, tokens, searches } = replyCost(message);
+      };
+      const routed = snapshot === undefined ? undefined : await listedCall(body, snapshot, source.callerModel, started + timeoutMs);
+      if (routed !== undefined && (routed.budgetDenied || routed.status === "timeout" || routed.status === "error" || routed.message === undefined)) {
+        const reason = routed.budgetDenied ? "daily_budget" : routed.status === "timeout" ? "timeout" : routed.status === "refusal" ? "refusal" : routed.status === "unreadable" ? "unreadable" : "error";
+        return skippedWith(reason, routed.costUsd);
+      }
+      let message: Anthropic.Beta.BetaMessage;
+      if (routed !== undefined) message = routed.message!;
+      else {
+        const timedOut = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => { controller.abort(); reject(new Error("timeout")); }, timeoutMs);
+      });
+        message = await Promise.race([Promise.resolve(client.beta.messages.create(body, { signal: controller.signal, timeout: timeoutMs, maxRetries: 0 })), timedOut]);
+      }
+      const { costUsd: legacyCost, tokens, searches } = replyCost(message);
+      const costUsd = routed?.costUsd ?? legacyCost;
       settle(costUsd);
       const fallbackModel = fallbackModelOf(message);
       if (fallbackModel !== undefined) {
@@ -1741,6 +1774,7 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
       return { adding: { status: "added", additions }, cached: false, costUsd, milliseconds: now() - started, ...measured };
     } catch (error) {
       // As for a plan: a request that timed out, or got no answer, may have run and keeps what was held for it.
+      if (listed) { return skippedWith("error", 0); }
       if (controller.signal.aborted) { settle(RESERVED_USD); return skippedWith("timeout", RESERVED_USD); }
       const answered = error instanceof Anthropic.APIError && typeof error.status === "number";
       settle(answered ? 0 : RESERVED_USD);
@@ -1754,25 +1788,27 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
     try {
       // A paused account gets no paid call, as for a plan (owner answer 395b).
       if (pausedUntil(accountKey) !== undefined) return skippedAdditions("off");
+      const snapshot = listed ? listLoader.read() : undefined;
+      if (listed && snapshot === undefined) return skippedAdditions("error");
       const seq = ++sequence;
       const current = now();
       turnDay();
       const account = accountDigest(accountKey);
       const hash = createHash("sha256").update(JSON.stringify(["additions", PLAN_ADDITIONS_VERSION, model, effort,
         researchPlannerRubric(rulesOf(source)).version, accountKey, researchPlannerBundle(source, today()),
-        ownPlanForAdditions(plan, source.accounting)])).digest("hex");
+        ownPlanForAdditions(plan, source.accounting), snapshot?.identity, listed && snapshot ? selectModelChain(snapshot.list, env, source.callerModel).openai?.id : undefined])).digest("hex");
       for (const [entry, kept] of additionsCache) if (kept.until <= current) forgetAdditions(entry);
       const kept = additionsCache.get(hash);
       if (kept !== undefined && afterLatestPause(kept.account, kept.seq)) {
         return { ...(await kept.call), cached: true, costUsd: 0, milliseconds: 0 };
       }
-      if (spent + RESERVED_USD > cap) return skippedAdditions("daily_budget");
+      if (spent + reservationOf(snapshot, source.callerModel) > cap) return skippedAdditions("daily_budget");
       const used = calls.get(account) ?? 0;
       if (used >= accountCalls) return skippedAdditions("account_limit");
       calls.set(account, used + 1);
       save();
       if (additionsCache.size >= 200) forgetAdditions(additionsCache.keys().next().value!);
-      const call = requestAdditions(source, plan);
+      const call = requestAdditions(source, plan, snapshot);
       additionsCache.set(hash, { until: current + HOUR, call, account, seq, timer: expireAdditions(hash, seq) });
       const result = await call;
       if (result.adding.status !== "added" && additionsCache.get(hash)?.seq === seq) forgetAdditions(hash);
@@ -1817,6 +1853,8 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
     async plan(source, accountKey) {
       // Owner answer 395b: a paused account is planned for as with the planner off: no call, no count, no cache.
       if (pausedUntil(accountKey) !== undefined) return skipped("off");
+      const snapshot = listed ? listLoader.read() : undefined;
+      if (listed && snapshot === undefined) return skipped("error");
       const seq = ++sequence;
       const current = now();
       turnDay();
@@ -1845,14 +1883,14 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
       }
       // A call is sent only while the cap has room for what is held for it, so the cap is passed only by a call that
       // costs more than that.
-      if (spent + RESERVED_USD > cap) return skipped("daily_budget");
+      if (spent + reservationOf(snapshot, source.callerModel) > cap) return skipped("daily_budget");
       const account = accountDigest(accountKey);
       const used = calls.get(account) ?? 0;
       if (used >= accountCalls) return skipped("account_limit");
       calls.set(account, used + 1);
       save();
       if (cache.size >= 200) cache.delete(cache.keys().next().value!);
-      const call = request(source);
+      const call = request(source, snapshot);
       cache.set(hash, { until: current + HOUR, call, account, seq });
       // The plan leaves memory at the hour, also when no later call comes to sweep it out.
       const forget = setTimeout(() => { if (cache.get(hash)?.call === call) cache.delete(hash); }, HOUR);
@@ -1903,6 +1941,7 @@ export function sdkClient(settings: { apiKey: string; workspaceId: string | unde
   return new Anthropic({
     apiKey: settings.apiKey,
     baseURL: "https://api.anthropic.com",
+    fetchOptions: { redirect: "error" },
     timeout: settings.timeoutMs,
     maxRetries: 0,
     // The SDK's own logging and tracing stay off whatever the environment says: at debug level it logs requests and
