@@ -3196,7 +3196,7 @@ const ATLAS_KEPT_FUNCTIONS = ["inspect_atlas_kept_publications", "keep_atlas_pub
 // Owner answer 229a: migration 0025's two placement functions, for the review role.
 const ATLAS_PLACEMENT_FUNCTIONS = ["inspect_atlas_placements", "set_atlas_placements",
   "inspect_atlas_placements_with_also_in", "set_atlas_placements_with_also_in",
-  "inspect_atlas_classifications", "inspect_atlas_effective_places", "save_atlas_classification", "set_atlas_placements_with_override"] as const;
+  "inspect_atlas_classifications", "inspect_atlas_effective_places", "save_atlas_classification", "set_atlas_placements_with_override", "correct_atlas_topic_tags"] as const;
 // Owner answer 229a: migration 0026's report functions, four for the access role and two for the review role.
 const ATLAS_REPORT_ACCESS_FUNCTIONS = [
   "forget_atlas_reports", "set_atlas_report_answer", "submit_atlas_report", "take_down_atlas_report",
@@ -5004,6 +5004,24 @@ export async function verifyAtlasPages(context: {
       assert((await source.read(reads=>reads.listPlacements({alsoIn:true,items:[p]})))[0]?.cleared===true,
         "ATLAS_DECLARATION_OVERRIDE_CLEAR_WINS");
       assert(isDeepStrictEqual(before,await store.inspect({publicationNumbers:[p]})),"ATLAS_DECLARATION_OLD_PUBLICATION_CHANGED");
+      const effectiveTags = async (item:string) => (await admin.query(
+        `SELECT topic_tags FROM ${schema}.atlas_topic_tags_visible WHERE item_number=$1`,[item])).rows[0]?.topic_tags;
+      assert(isDeepStrictEqual(await effectiveTags(p),write.topicTags),"ATLAS_TAG_DECLARATION_MISSING");
+      assert(await effectiveTags(rows[2]!.publicationNumber) === undefined,"ATLAS_TAG_HELD_VISIBLE");
+      const corrected = [{name:"Reviewer name",other_names:["Reviewer alias"]}];
+      assert(await declarationStore.correctTags(p,corrected,tick()),"ATLAS_TAG_CORRECTION_FAILED");
+      await declarationStore.save({...write,declaredAt:tick()});
+      assert(isDeepStrictEqual(await effectiveTags(p),corrected),"ATLAS_TAG_REVIEWER_LOST");
+      assert(await declarationStore.correctTags(p,[],tick()),"ATLAS_TAG_CLEAR_FAILED");
+      await declarationStore.save({...write,declaredAt:tick()});
+      assert(isDeepStrictEqual(await effectiveTags(p),[]),"ATLAS_TAG_CLEAR_LOST");
+      assert((await source.read(reads=>reads.listPlacements({alsoIn:true,items:[p]})))[0]?.cleared===true,
+        "ATLAS_TAG_CORRECTION_MOVED_PLACE");
+      const tagRights = await admin.query(`SELECT has_table_privilege('askrigor_reader',$1,'SELECT') AS raw,
+        has_table_privilege('askrigor_reader',$2,'SELECT') AS projection`,
+        [schema+".atlas_topic_tag_overrides",schema+".atlas_topic_tags_visible"]);
+      assert(!tagRights.rows[0]?.raw && tagRights.rows[0]?.projection,"ATLAS_TAG_GRANTS");
+      checks.push("atlas_tags_reviewer_wins_and_clear_is_independent_of_places");
       const rights = await admin.query(`SELECT has_table_privilege('askrigor_reader',$1,'SELECT') AS raw,
          has_table_privilege('askrigor_reader',$2,'SELECT') AS projection`,
         [schema+".atlas_classifications",schema+".atlas_declared_places_visible"]);

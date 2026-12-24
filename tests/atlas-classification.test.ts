@@ -113,6 +113,17 @@ describe("optional Atlas classification, outside the strict card", () => {
     expect(entries[0]!.problems.join("\n")).toMatch(/ten distinct other names/u);
     expect(classificationProblems(entries).some(p=>p.includes("normalized:"))).toBe(true);
   });
+  it("corrects a single P or F, preserves valid tags, and distinguishes clearing from malformed input", async () => {
+    const calls: unknown[] = [];
+    const review = new AtlasPlacementReview({ placements: new InMemoryAtlasPlacements(), now: () => new Date("2026-12-24"),
+      readerPages:true, classifications:{save:async()=>{},effective:async()=>[],inspect:async()=>[],
+        correctTags:async(...args)=>{calls.push(args);return true;}} });
+    expect((await review.run({action:"correct_tags",tagCorrection:{item:"F-1234",topic_tags:[{name:" Café ",other_names:["Coffee"]}]}})).ok).toBe(true);
+    expect((await review.run({action:"correct_tags",tagCorrection:{item:"P-1234",topic_tags:[]}})).ok).toBe(true);
+    expect((await review.run({action:"correct_tags",tagCorrection:{item:"P-1234",topic_tags:[{name:"a",other_names:[]}]}})).ok).toBe(false);
+    expect(calls).toEqual([["F-1234",[{name:"Café",other_names:["Coffee"]}],"2026-12-24T00:00:00.000Z"],
+      ["P-1234",[],"2026-12-24T00:00:00.000Z"]]);
+  });
   it("marks the cut field in the reviewers' list, without labelling complete reasons as cut", async () => {
     const e = split({ places: { ...places, problem: { ...places.problem, reason: "x".repeat(151) } } }).entries[0]!;
     const date = "2026-12-24T00:00:00.000Z";

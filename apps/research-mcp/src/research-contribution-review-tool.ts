@@ -154,6 +154,9 @@ export const researchContributionReviewInputSchema = z.object({
     if ((value as {classificationSince?:unknown}).classificationSince !== undefined && value.action !== "list_unplaced") {
       context.addIssue({code:"custom", message:"classificationSince goes only with list_unplaced"});
     }
+    const tagCorrection = (value as {tagCorrection?:unknown}).tagCorrection;
+    if ((value.action === "correct_tags") !== (tagCorrection !== undefined))
+      context.addIssue({code:"custom",message:"tagCorrection is required only with correct_tags"});
     // Owner answer 229a: later_inputs.placements goes with place_items, and place_items needs it.
     const placements = (value as { placements?: unknown }).placements;
     if ((value.action === "place_items") !== (placements !== undefined)) {
