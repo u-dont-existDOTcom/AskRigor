@@ -894,6 +894,135 @@ describe("the checks before acceptance", () => {
     expect(edit.structured.error?.code).toBe("decision_conflict");
   });
 
+  const absenceSearches = [
+    { database: "pubmed", query: "invented device OR novel instrument",
+      date_range: { start: "2016-01-01", end: "2026-10-20" } },
+    { database: "europepmc", query: "invented device" },
+  ];
+  const zeroBasis = ["bounded_absence.zero_record_search"];
+  const absenceCard = (searches: object[], sourceFree = false) => ({
+    ...DOI_CARD, findings: [{ ...DOI_CARD.findings[0]!,
+      claim: "No trial of the invented device was found.", answer_quote: "No trial of the invented device was found.",
+      sources: sourceFree ? [] : DOI_CARD.findings[0]!.sources, numbers: [], tags: ["documented_absence"],
+      kind: "nothing_found", direction: "descriptive", searches }],
+  });
+  async function acceptAbsence(h: Harness, searches: object[] = absenceSearches, bases = zeroBasis, sourceFree = false) {
+    await h.save(absenceCard(searches, sourceFree), bases);
+    const cardSha256 = await inspected(h, "ARF-0042", 1);
+    const accepted = await h.call({ action: "accept_finding", card: "ARF-0042", finding: 1, cardSha256 });
+    expect(accepted.structured.outcome, accepted.text).toBe("finding_queued");
+    expect((await h.promote()).result.status).toBe("promoted");
+  }
+
+  it.each([
+    { name: "query", searches: [{ ...absenceSearches[0]!, query: "another device" }, absenceSearches[1]!], bases: zeroBasis },
+    { name: "database", searches: [{ ...absenceSearches[0]!, database: "ctgov" }, absenceSearches[1]!], bases: zeroBasis },
+    { name: "range", searches: [{ ...absenceSearches[0]!, date_range: { start: "2017-01-01", end: "2026-10-20" } },
+      absenceSearches[1]!], bases: zeroBasis },
+    { name: "missing searches", searches: [], bases: ["bounded_absence"] },
+    { name: "records", searches: absenceSearches, bases: ["bounded_absence"] },
+  ])("holds the same claim when the $name differs in all three review actions; records nothing", async ({ name, searches, bases }) => {
+    await stubProviders();
+    const h = harness();
+    await acceptAbsence(h);
+    h.later(1);
+    await h.save(absenceCard(searches), bases);
+    const listed = await h.call({ action: "list_findings" });
+    const inspected = await h.call({ action: "inspect_finding", card: "ARF-0043", finding: 1 });
+    const accepted = await h.call({ action: "accept_finding", card: "ARF-0043", finding: 1,
+      cardSha256: inspected.structured.card.cardSha256 });
+    for (const result of [listed, inspected, accepted]) {
+      expect(result.text).toContain("held");
+      expect(result.text).toContain("F-1001");
+      expect(result.text).toContain("withdraw");
+      expect(result.text).toContain(name === "records" ? "zero-record" : "searches");
+    }
+    expect(accepted.structured.outcome).toBe("checks_not_passed");
+    expect(await h.review.inspectCards([43])).toEqual([]);
+    expect(await h.review.inspectIntents(["F-1001"])).toHaveLength(1);
+    const expected = name === "records" ? "held_zero_proof_missing" : "held_searches_differ";
+    expect(listed.structured.findings.cards[0].items[0]).toMatchObject({ wouldBecome: expected, recheckOf: "F-1001" });
+    expect(inspected.structured.checks).toMatchObject({ wouldBecome: expected, recheckOf: "F-1001" });
+    expect(inspected.structured.card.items[0]).toMatchObject({ wouldBecome: expected, recheckOf: "F-1001" });
+    expect(accepted.structured.checks).toMatchObject({ wouldBecome: expected, recheckOf: "F-1001" });
+  });
+
+  it("holds a new search when the accepted claim had no searches", async () => {
+    await stubProviders();
+    const h = harness();
+    await acceptAbsence(h, [], ["bounded_absence"]);
+    h.later(1);
+    await h.save(absenceCard(absenceSearches), zeroBasis);
+    const listed = await h.call({ action: "list_findings" });
+    const inspected = await h.call({ action: "inspect_finding", card: "ARF-0043", finding: 1 });
+    const refused = await h.call({ action: "accept_finding", card: "ARF-0043", finding: 1,
+      cardSha256: inspected.structured.card.cardSha256 });
+    for (const result of [listed, inspected, refused]) expect(result.text).toContain("held because it matches F-1001");
+    expect(await h.review.inspectCards([43])).toEqual([]);
+  });
+
+  it("compares a matching pending item only once the earlier finding is stored", async () => {
+    await stubProviders();
+    const h = harness();
+    await h.save(absenceCard(absenceSearches), zeroBasis);
+    const firstSha = await inspected(h, "ARF-0042", 1);
+    await h.call({ action: "accept_finding", card: "ARF-0042", finding: 1, cardSha256: firstSha });
+    h.later(1);
+    await h.save(absenceCard([{ ...absenceSearches[0]!, query: "another device" }]), zeroBasis);
+    const nextSha = await inspected(h, "ARF-0043", 1);
+    const result = await h.call({ action: "accept_finding", card: "ARF-0043", finding: 1, cardSha256: nextSha });
+    expect(result.structured.retry).toMatchObject({ reason: "writer_pending" });
+    expect(result.text).toContain("can be compared with it");
+    expect(result.text).not.toContain("is its re-check");
+    expect((await h.promote()).result.status).toBe("promoted");
+    expect((await h.call({ action: "accept_finding", card: "ARF-0043", finding: 1, cardSha256: nextSha })).text)
+      .toContain("held because it matches F-1001");
+  });
+
+  it.each([true, false])("accepts the same search set after normalisation, and retains or adds the proof (already zero: %s)", async alreadyZero => {
+    await stubProviders();
+    const h = harness();
+    await acceptAbsence(h, absenceSearches, alreadyZero ? zeroBasis : ["bounded_absence"], alreadyZero);
+    h.later(1);
+    await h.save(absenceCard([absenceSearches[1]!, { ...absenceSearches[0]!, query: "invented device  or  novel instrument" }, absenceSearches[1]!], alreadyZero), zeroBasis);
+    const listed = await h.call({ action: "list_findings" });
+    const inspected = await h.call({ action: "inspect_finding", card: "ARF-0043", finding: 1 });
+    expect(listed.text).toContain("a re-check of F-1001");
+    expect(inspected.text).toContain("a re-check of F-1001");
+    const accepted = await h.call({ action: "accept_finding", card: "ARF-0043", finding: 1,
+      cardSha256: inspected.structured.card.cardSha256 });
+    expect(accepted.text).toContain("as a re-check of F-1001");
+    const recheck = (await h.review.inspectIntents(["F-1001"])).at(-1)!;
+    expect(recheck.payload).toMatchObject({ kind: "recheck", verifiedBases: ["bounded_absence", "zero_record_search"] });
+    expect(Object.keys(recheck.payload).sort()).toEqual(["schema", "kind", "publicNumber", "cardWordingKey",
+      "verifiedBases", "sources", "researchCheckedOn", "madeWith"].sort());
+    expect((await h.promote()).result.status).toBe("promoted");
+    expect(h.canonical.snapshot().versions.at(-1)!.content.verifiedBases).toContain("zero_record_search");
+  });
+
+  it("holds an erased search instead of trying to re-run its marker", async () => {
+    await stubProviders();
+    const h = harness();
+    await acceptAbsence(h);
+    await h.call({ action: "edit_finding", atlasNumber: "F-1001", version: 1, subject: "invented device",
+      note: "General subject.", eraseWording: true });
+    expect((await h.promote()).result.status).toBe("promoted");
+    expect((await h.promote()).result.status).toBe("promoted");
+    h.later(1);
+    await h.save(absenceCard(absenceSearches), zeroBasis);
+    const listed = await h.call({ action: "list_findings" });
+    const inspected = await h.call({ action: "inspect_finding", card: "ARF-0043", finding: 1 });
+    const accepted = await h.call({ action: "accept_finding", card: "ARF-0043", finding: 1,
+      cardSha256: inspected.structured.card.cardSha256 });
+    for (const reply of [listed, inspected, accepted]) {
+      expect(reply.text).toContain("held");
+      expect(reply.text).toContain("erased");
+      expect(reply.text).toContain("withdraw");
+      expect(reply.text).not.toContain("run the stored finding");
+    }
+    expect(await h.review.inspectCards([43])).toEqual([]);
+  });
+
   it("accepts with the owner's wording before acceptance, and keeps its card wording key", async () => {
     await stubProviders();
     const h = harness();

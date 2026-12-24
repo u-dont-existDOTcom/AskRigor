@@ -1551,6 +1551,10 @@ export function planAtlasWrite(intent: PreparedAtlasStoredIntent, state: AtlasSt
         throw new AtlasWriteConflict("ATLAS_RECHECK_KEY_MISMATCH");
       }
       const latest = latestOf(finding);
+      if (latest.content.verifiedBases.includes("zero_record_search") &&
+          !payload.verifiedBases.includes("zero_record_search")) {
+        throw new AtlasWriteConflict("CANONICAL_CHECK_VIOLATION");
+      }
       const resolved = resolveSources(payload.sources);
       const bound = new Set(latest.bindings.map(({ familyId }) => familyId));
       const newBases = payload.verifiedBases.filter((basis) => !latest.content.verifiedBases.includes(basis));

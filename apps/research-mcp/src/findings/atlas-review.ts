@@ -1,4 +1,5 @@
 import { atlasBasisSchema } from "../atlas/reuse.js";
+import { discoveryQueryDigest } from "../research-receipts.js";
 import { randomUUID } from "node:crypto";
 
 import {
@@ -796,7 +797,9 @@ export function refineAtlasReviewInput(
 const publicNumberSchema = z.string().regex(/^F-[1-9][0-9]{3,}$/u);
 const cardIdSchema = z.string().regex(/^ARF-[0-9]{4,}$/u);
 const daySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/u);
-const wouldBecomeSchema = z.enum(["checked", "lead", "recheck", "community_only", "zero_record_proof_missing"]);
+// The advertised open output schema exposes this as a string; these additional values are runtime-only.
+const wouldBecomeSchema = z.enum(["checked", "lead", "recheck", "community_only", "zero_record_proof_missing",
+  "held_searches_differ", "held_zero_proof_missing", "held_queries_erased"]);
 const failureCodeSchema = z.enum(ATLAS_FINDING_PROMOTION_FAILURE_CODES);
 const intentStatusSchema = z.enum(["PENDING", "COMPLETED", "FAILED"]);
 const topicViewSchema = z.object({ key: z.string(), label: z.string(), isNew: z.boolean() }).strict();
@@ -1698,7 +1701,6 @@ export class AtlasReview {
         return item === undefined ? [] : [item.cardWordingKey];
       }));
     const state = keys.length === 0 ? undefined : await this.deps.reader.readAtlasState({ wordingKeys: [...new Set(keys)] });
-    const recheck = (key: string) => state === undefined ? undefined : recheckTarget(state, key);
 
     const cards: AtlasFindingsList["cards"] = [];
     const unreadable = open.filter(({ record }) => record === undefined).map(({ number }) => publicFindingsCardId(number));
@@ -1724,15 +1726,15 @@ export class AtlasReview {
       for (const ref of refs) {
         if (decisionFor(own, ref) !== undefined) continue;
         const item = cardItem({ record: card.record, occurrences: comments.occurrences }, id, ref)!;
-        const recheckOf = item.ref.itemKind === "finding" ? recheck(item.cardWordingKey) : undefined;
+        const match = recheckMatch(state, item);
         items.push({
           item: ref.itemKind === "finding" ? "finding" : "lead",
           number: ref.itemNumber,
           text: clip(item.text, 160),
           certainty: item.certainty,
           kind: cardFieldsOf(item).kind ?? null,
-          wouldBecome: wouldBecome(item, recheckOf),
-          recheckOf: recheckOf ?? null,
+          wouldBecome: wouldBecome(item, match),
+          recheckOf: match.number ?? null,
         });
       }
       const value = card.record.card.public_value;
@@ -1832,17 +1834,21 @@ export class AtlasReview {
           `${decisionDate(decision.decidedAt)}${reviewerText(decision)}.${status === undefined ? "" : ` ${statusSentence(status)}`}`,
       };
     }
-    const recheckOf = focus.ref.itemKind === "finding" ? recheckTarget(state, focus.cardWordingKey) : undefined;
+    const match = recheckMatch(state, focus);
+    const recheckOf = match.number;
     const community = focus.finding === null ? undefined : communityState({ ...focus.finding, sources: kept });
     const plan = sourceChecks === undefined ? emptySourcePlan() : planSources(sourceChecks, state, false);
     const accepted = acceptedTexts(focus, {});
     const declared = cardFieldsOf(focus);
     const privacy = screenTexts(itemTexts(focus, accepted, atlasFiguresOf(focus.finding?.numbers), declared));
     const problems = [...plan.problems];
+    if (match.kind === "held") {
+      problems.push({ code: "card_fields_contradict", message: heldRecheckWords(match.reason, match.number) });
+    }
     if (community?.refused === true) problems.push(evidenceProblem(focus.name, community));
     if (madeWithOf(focus.record.stamp).protocols.length === 0) problems.push(stampProblem());
     const checks = checksOf({
-      item: focus.name, wouldBecome: wouldBecome(focus, recheckOf, community), focus, recheckOf, community, plan,
+      item: focus.name, wouldBecome: wouldBecome(focus, match, community), focus, recheckOf, community, plan,
       sourceChecks, privacy, problems, relatedTopics: state.topics,
     });
     const flagged = [...(community?.needsConfirmation === true ? [communityConfirmation()] : []), ...plan.confirmations];
@@ -1860,7 +1866,7 @@ export class AtlasReview {
       ...(focus.finding !== null && declared.kind !== undefined ? ["its numbers block, kind, subject, subject type " +
         "and direction"] : []),
     ];
-    const next = recheckOf !== undefined
+    const next = match.kind === "held" ? "nothing will be recorded for this item" : recheckOf !== undefined
       ? `accept_finding records it as a re-check of ${recheckOf}`
       : `accept_finding needs this cardSha256${asks.length === 0 ? "" : `, ${listed(asks)}`}` +
         `${takes.length === 0 ? "" : `; it takes ${listed(takes)} unless you send others`}`;
@@ -2050,15 +2056,22 @@ export class AtlasReview {
       }),
       this.deps.store.inspectIntents(null),
     ]);
-    // A finding with the same question and claim that waits for the writer makes this item its re-check.
+    // Once the matching finding is stored, its searches can be compared with this item.
     const waitingFor = intents.find((intent) => intent.status === "PENDING" && intent.payload.kind === "accept" &&
       (intent.payload.wordingKeys.card === item.cardWordingKey ||
         intent.payload.wordingKeys.accepted === item.cardWordingKey));
     if (item.ref.itemKind === "finding" && waitingFor !== undefined) {
       return tryAgainLater("writer_pending", `${waitingFor.publicNumber}, with the same question and claim, waits for ` +
-        `the Atlas writer; once it is stored (about 5 minutes), ${item.name} is its re-check. Nothing was recorded.`);
+        `the Atlas writer; once it is stored (about 5 minutes), ${item.name} can be compared with it. Nothing was recorded.`);
     }
-    const recheckOf = item.ref.itemKind === "finding" ? recheckTarget(state, item.cardWordingKey) : undefined;
+    const match = recheckMatch(state, item);
+    const recheckOf = match.number;
+    if (match.kind === "held") {
+      const message = heldRecheckWords(match.reason, match.number);
+      return checksNotPassed(item.name, checksOf({ item: item.name, wouldBecome: match.reason, focus: item,
+        recheckOf: match.number, community, privacy: [], relatedTopics: state.topics,
+        problems: [{ code: "card_fields_contradict", message }] }));
+    }
     if (recheckOf !== undefined && mode === "edit") {
       return errorOf("decision_conflict", `${item.name} has the question and claim of ${recheckOf}, so it is a ` +
         `re-check of it: accept it with accept_finding, or change ${recheckOf} itself with edit_finding and its ` +
@@ -2131,8 +2144,8 @@ export class AtlasReview {
           kind: "recheck",
           publicNumber: recheckOf,
           cardWordingKey: item.cardWordingKey,
-          // A recheck does not replace the stored searches. Its zero count belongs only to its own queries.
-          verifiedBases: item.bases.filter((basis) => basis !== "zero_record_search"),
+          // recheckMatch confirmed the stored searches and any existing zero proof.
+          verifiedBases: item.bases,
           sources: plan.sources,
           researchCheckedOn: researchDayOf(item.record.stamp),
           madeWith,
@@ -2157,7 +2170,7 @@ export class AtlasReview {
       : item.entryKind === "finding" ? "accepted" : "accepted_as_lead";
     const checksNow = () => checksOf({
       item: item.name,
-      wouldBecome: wouldBecome(item, recheckOf, community),
+      wouldBecome: wouldBecome(item, match, community),
       focus: item,
       recheckOf,
       community,
@@ -3345,10 +3358,11 @@ function decisionFor(decisions: readonly AtlasDecisionView[], ref: ItemRef): Atl
 
 type WouldBecome = z.infer<typeof wouldBecomeSchema>;
 
-function wouldBecome(item: CardItem, recheckOf: string | undefined, community?: AtlasCommunityCheck): WouldBecome {
+function wouldBecome(item: CardItem, match: RecheckMatch, community?: AtlasCommunityCheck): WouldBecome {
+  if (match.kind === "held") return match.reason;
   const check = community ?? (item.finding === null ? undefined : communityState(item.finding));
   if (check?.refused) return check.state === "zero_record_proof_missing" ? check.state : "community_only";
-  if (recheckOf !== undefined) return "recheck";
+  if (match.kind === "recheck") return "recheck";
   return item.entryKind === "finding" ? "checked" : "lead";
 }
 
@@ -3359,6 +3373,9 @@ function wouldBecomeWords(value: WouldBecome, recheckOf: string | null | undefin
     case "recheck": return `a re-check of ${recheckOf}`;
     case "community_only": return "held: community evidence only (4a)";
     case "zero_record_proof_missing": return "held: missing proof that all declared searches returned zero records";
+    case "held_searches_differ":
+    case "held_zero_proof_missing":
+    case "held_queries_erased": return heldRecheckWords(value, recheckOf!);
   }
 }
 
@@ -3972,11 +3989,41 @@ function unavailableSources(plan: SourcePlan): string {
 
 // Canonical state -------------------------------------------------------------------------------------------------------
 
-/** The current finding a card wording key re-checks: one with a version of that card or accepted key, not withdrawn. */
-function recheckTarget(state: AtlasState, wordingKey: string): string | undefined {
-  return state.findings.find((finding) => finding.versions.at(-1)?.status !== "invalidated" &&
-    finding.versions.some((version) => version.cardWordingKey === wordingKey || version.acceptedWordingKey === wordingKey))
-    ?.publicNumber;
+type HeldRecheckReason = "held_searches_differ" | "held_zero_proof_missing" | "held_queries_erased";
+type RecheckMatch =
+  | { kind: "new"; number?: undefined }
+  | { kind: "recheck"; number: string }
+  | { kind: "held"; number: string; reason: HeldRecheckReason };
+
+/** One answer for list, inspect and accept. A mismatch is not a second finding or a renewed date. */
+function recheckMatch(state: AtlasState | undefined, item: CardItem): RecheckMatch {
+  const finding = item.ref.itemKind !== "finding" ? undefined : state?.findings.find((finding) =>
+    finding.versions.at(-1)?.status !== "invalidated" && finding.versions.some((version) =>
+      version.cardWordingKey === item.cardWordingKey || version.acceptedWordingKey === item.cardWordingKey));
+  if (finding === undefined) return { kind: "new" };
+  const latest = finding.versions.at(-1)!.content;
+  const number = finding.publicNumber;
+  const held = (reason: HeldRecheckReason): RecheckMatch => ({ kind: "held", number, reason });
+  if (latest.searchScope?.some(({ query }) => query === ATLAS_ERASED_TEXT)) return held("held_queries_erased");
+  const searchSet = (searches: readonly AtlasSearch[] = []) => [...new Set(searches.map(({ database, query, dateRange }) =>
+    JSON.stringify([database, discoveryQueryDigest([query]), dateRange?.start ?? null, dateRange?.end ?? null])))].sort();
+  if (stableJson(searchSet(latest.searchScope)) !== stableJson(searchSet(cardFieldsOf(item).searchScope))) {
+    return held("held_searches_differ");
+  }
+  if (latest.verifiedBases.includes("zero_record_search") && !item.bases.includes("zero_record_search")) {
+    return held("held_zero_proof_missing");
+  }
+  return { kind: "recheck", number };
+}
+
+function heldRecheckWords(reason: HeldRecheckReason, number: string): string {
+  const difference = reason === "held_searches_differ" ? "the searches (database, query or publication dates) differ"
+    : reason === "held_zero_proof_missing" ? "the new card has no zero-record proof for the stored searches (records may now have been found)"
+      : "the stored queries were erased";
+  const withdraw = `withdraw ${number} and accept this item as its own finding.`;
+  return `held because it matches ${number}, but ${difference}. ` +
+    (reason === "held_queries_erased" ? `The date cannot be renewed: the original searches cannot be repeated. To use this card, ${withdraw}`
+      : `To renew the date, run the stored finding's own searches again and send a card with those, with the zero-record proof if the stored finding has it. If the new evidence is better, ${withdraw}`);
 }
 
 function numberIn(state: AtlasState, findingId: string): string {
@@ -4263,7 +4310,7 @@ function cardView(loaded: LoadedCard, findings: CardItem[], state: AtlasState, h
     topic: card.record.card.topic === undefined ? null
       : { key: card.record.card.topic.key, label: card.record.card.topic.label },
     items: [...findings, ...leads].map((item) => {
-      const recheckOf = item.ref.itemKind === "finding" ? recheckTarget(state, item.cardWordingKey) : undefined;
+      const match = recheckMatch(state, item);
       const decision = decisionFor(loaded.decisions, item.ref);
       const declared = cardFieldsOf(item);
       return {
@@ -4279,8 +4326,8 @@ function cardView(loaded: LoadedCard, findings: CardItem[], state: AtlasState, h
         youtubeVideos: item.youtubeVideos,
         save: item.save,
         bases: item.bases,
-        wouldBecome: wouldBecome(item, recheckOf),
-        recheckOf: recheckOf ?? null,
+        wouldBecome: wouldBecome(item, match),
+        recheckOf: match.number ?? null,
         decision: decision === undefined ? null : {
           decision: decision.decision,
           atlasNumber: decision.publicNumber,

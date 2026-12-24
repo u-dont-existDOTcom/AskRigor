@@ -3590,7 +3590,8 @@ export async function verifyAtlasCardFields(context: { adminUrl: string; schema:
       // The new revision admission rule is enforced by the actual PostgreSQL promotion writer too.
       const zero = await decide(9010, {
         ...atlasAccept({ wording: "No record of the invented device was found.", bases: ["bounded_absence", "zero_record_search"], sources: [] }),
-        content: { ...atlasContent("No record of the invented device was found.", ["bounded_absence", "zero_record_search"]), ...nothingFields },
+        content: { ...atlasContent("No record of the invented device was found.", ["bounded_absence", "zero_record_search"]),
+          ...nothingFields, searchScope: [{ database: "pubmed", query: "invented device ordinal" }] },
       });
       for (const [index, target, fields, bases, sources] of [
         [1, zero, effectFields, ["bounded_absence", "zero_record_search"], []],
@@ -3611,6 +3612,30 @@ export async function verifyAtlasCardFields(context: { adminUrl: string; schema:
           isDeepStrictEqual(await contentOf(target), before), `ATLAS_REVISION_BYPASS_${index} ${JSON.stringify(result)}`);
       }
       checks.push("atlas_postgres_writer_refuses_kind_transition_and_last_source_loss_without_writing_a_version");
+
+      // A queued re-check cannot drop the proof of an already accepted zero-record search.
+      const recheckZero = async (card: number, bases: string[]) => {
+        const prepared = prepareAtlasFindingIntent({
+          schema: "askrigor.atlas-finding-intent.v1", kind: "recheck", publicNumber: zero,
+          cardWordingKey: atlasWordingKey(ATLAS_QUESTION, "No record of the invented device was found."),
+          verifiedBases: bases, sources: [], researchCheckedOn: "2026-11-05", madeWith: ATLAS_MADE_WITH,
+        });
+        const intentId = deterministicUuid(`card-fields-recheck-proof:${schema}:${card}`);
+        await review.decide({ reviewerRole: "primary", cardNumber: card, itemKind: "finding", itemNumber: 1,
+          decision: "rechecked", cardSha256: atlasCardSha256(card), ownerReason: null, decidedAt: tick(),
+          intent: { intentId, ...prepared }, recheckedPublicNumber: zero });
+        return { intentId, result: await runner.promoteAccepted() };
+      };
+      const beforeZero = await reader.readAtlasState({ publicNumbers: [zero] });
+      const missingZero = await recheckZero(9011, ["bounded_absence"]);
+      assert(missingZero.result.failed.some(f => f.intentId === missingZero.intentId &&
+        f.failureCode === "CANONICAL_CHECK_VIOLATION") &&
+        isDeepStrictEqual(await reader.readAtlasState({ publicNumbers: [zero] }), beforeZero),
+        "ATLAS_POSTGRES_RECHECK_DROPPED_ZERO_PROOF");
+      const sameZero = await recheckZero(9012, ["bounded_absence", "zero_record_search"]);
+      assert(sameZero.result.failed.length === 0 && sameZero.result.result.status === "promoted",
+        "ATLAS_POSTGRES_RECHECK_SAME_ZERO_PROOF_REFUSED");
+      checks.push("atlas_postgres_recheck_requires_existing_zero_proof_and_accepts_the_same_proof");
 
       // The columns' check refuses what no intent may hold, and the append-only guard refuses any change.
       const nothingVersion = (await admin.query<{ claim_version_id: string; finding_id: string }>(
