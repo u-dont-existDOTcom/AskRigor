@@ -998,13 +998,31 @@
       ]
     },
     {
+      "id": "own-dossier-reader",
+      "setting": "ASKRIGOR_OWN_DOSSIER_READER",
+      "modes": ["on"],
+      "who": "dev",
+      "gates": "A development account may pair its reader for private dossiers. Waiting copies expire after seven days. Switching off erases waiting copies without buying a reading.",
+      "owner_answer": null,
+      "since": null,
+      "finished": "untested",
+      "paid": "No AskRigor API use for a paired account’s dossier readings. The reader’s plan may charge for extra usage.",
+      "next_step": "Review the trial and the owner-only publication checks before any activation.",
+      "next_step_due": "awaiting owner date",
+      "note": "Off by default. Enrollment survives a switch-off so paid readings cannot resume silently.",
+      "code": [
+        "apps/research-mcp/src/findings/dossier.ts#ASKRIGOR_OWN_DOSSIER_READER",
+        "apps/research-mcp/src/server.ts#readerRequest"
+      ]
+    },
+    {
       "id": "dossier-privacy-reading",
       "setting": "ASKRIGOR_DOSSIER_PRIVACY_READING",
       "modes": [
         "on"
       ],
       "who": "everyone_by_setting",
-      "gates": "Every research dossier is read for personal details by a Claude call on the planner's path before it is stored, also while the planning call is off, and one that is not read or not passed is not saved. While it is on, a public copy's conflict comparison can run too.",
+      "gates": "For accounts without a paired reader, every research dossier is read for personal details by a Claude call on the planner's path before it is stored, also while the planning call is off, and one that is not read or not passed is not saved. While it is on, a public copy's conflict comparison can run too.",
       "owner_answer": "Owner answer 334a, 16 Nov 2026; owner answer 563a, 24 Dec 2026: also while the planning call is off (docs/design-decisions/spending.md#dossier-readings-alone)",
       "since": "docs/audits/2026-11-21-release-b-atlas-person-mark-production-release.md#settings-after-release",
       "finished": "yes",
