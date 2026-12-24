@@ -21,7 +21,15 @@ REVOKE ALL ON TABLE atlas_classifications, atlas_placement_overrides FROM PUBLIC
 
 CREATE OR REPLACE FUNCTION save_atlas_classification(card integer, digest text, finding_pos smallint,
   declared_places jsonb, keys text[], tags jsonb, dropped jsonb, at_time timestamptz)
-RETURNS void LANGUAGE sql SECURITY DEFINER SET search_path = __SCHEMA__, pg_catalog, pg_temp AS $$
+RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = __SCHEMA__, pg_catalog, pg_temp AS $$
+DECLARE erased_at timestamptz;
+BEGIN
+  -- Lock an existing publication before touching its sidecar, in the same order as the erasure trigger.
+  -- A repeated save may attach to a publication but must never restore its erased declaration.
+  SELECT p.texts_erased_at INTO erased_at FROM atlas_publications p
+    WHERE p.card_sha256 = digest AND p.finding_number = finding_pos
+    FOR UPDATE;
+  IF erased_at IS NOT NULL THEN RETURN; END IF;
   INSERT INTO atlas_classifications AS old
     (card_number, card_sha256, finding_number, places, place_keys, topic_tags, problems, declared_at)
   VALUES (card, digest, finding_pos, declared_places, keys, tags, dropped, at_time)
@@ -32,6 +40,7 @@ RETURNS void LANGUAGE sql SECURITY DEFINER SET search_path = __SCHEMA__, pg_cata
     problems = EXCLUDED.problems,
     declared_at = greatest(old.declared_at, EXCLUDED.declared_at)
   WHERE old.declared_at <= EXCLUDED.declared_at;
+END
 $$;
 REVOKE ALL ON FUNCTION save_atlas_classification(integer,text,smallint,jsonb,text[],jsonb,jsonb,timestamptz) FROM PUBLIC;
 

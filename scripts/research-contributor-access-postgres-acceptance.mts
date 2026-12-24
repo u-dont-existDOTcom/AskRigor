@@ -4667,6 +4667,31 @@ export async function verifyAtlasPublications(context: {
     await admin.query(`DELETE FROM ${schema}.atlas_publications WHERE publication_number = 'P-9998'`);
     checks.push("atlas_publications_table_checks_refuse_every_state_no_publication_may_hold");
 
+    // Keep the publication identity on erasure (unlike forgetting a card). A later save of the same card
+    // must not recreate its erased declaration.
+    const eraseDigest = atlasHex("synthetic-erased-declaration");
+    const declarations = new PostgresAtlasClassificationStore({ connectionString: reviewUrl, schema });
+    const erasedWrite = { cardNumber: 7999, cardSha256: eraseDigest, findingNumber: 1,
+      places: { problem: { type: "place", key: "gut-health", reason: "Synthetic outcome" },
+        kind: { type: "does_not_apply" } }, placeKeys: ["gut-health"], problems: [], declaredAt: tick() };
+    const sidecarExists = async () => (await admin.query(
+      `SELECT 1 FROM ${schema}.atlas_classifications WHERE card_sha256=$1 AND finding_number=1`, [eraseDigest])).rowCount === 1;
+    try {
+      await insert({ publication_number: "P-9996", card_sha256: eraseDigest, state: "accepted", atlas_number: "F-9998" });
+      await declarations.save(erasedWrite);
+      assert(await sidecarExists(), "ATLAS_DECLARATION_ERASURE_FIXTURE_MISSING");
+      const erased = await store.eraseTexts("F-9998", tick());
+      assert(erased.length === 1 && erased[0]!.cardSha256 === eraseDigest && erased[0]!.textsErasedAt !== null &&
+        !(await sidecarExists()), "ATLAS_DECLARATION_ERASURE_TRIGGER_MISMATCH");
+      await declarations.save({ ...erasedWrite, declaredAt: tick() });
+      assert(!(await sidecarExists()), "ATLAS_DECLARATION_RESURRECTED_AFTER_ERASURE");
+      checks.push("atlas_declaration_cannot_be_saved_again_after_publication_text_erasure");
+    } finally {
+      await declarations.close();
+      await admin.query(`DELETE FROM ${schema}.atlas_publications WHERE publication_number='P-9996'`);
+      await admin.query(`DELETE FROM ${schema}.atlas_classifications WHERE card_sha256=$1`, [eraseDigest]);
+    }
+
     // The functions refuse what the store refuses; the store maps it to its error.
     await expectMessage(() => admin.query(
       `SELECT * FROM ${schema}.publish_atlas_findings(7004, $1, '[{"findingNumber": 1, "state": "accepted"}]'::jsonb,
