@@ -2420,7 +2420,9 @@ people's own reports of what they tried for a health problem and what happened, 
   name; the list uses that exact relation. Search may show the actual matching alternate name after ordinary results.
   The reader checks current visibility in a fresh snapshot, including the Release B sentence view. An authorized
   reviewer can replace or explicitly clear one finding's tags independently of places and subsequent declarations;
-  its separate override is erased with the publication texts or card forget. No existing findings are tagged by
+  its separate P override is erased with the publication texts or card forget. An accepted finding's F override
+  follows that exact canonical finding across publications and is erased when its last non-erased, non-forgotten
+  publication is gone. No existing findings are tagged by
   this migration. With reader pages off there is no tag projection, display or search.
   The sidecar is removed on card forget or publication text erasure. Valid declarations can be saved with reader
   pages off. These words are screened for recognizable contact details, links, prohibited control characters and

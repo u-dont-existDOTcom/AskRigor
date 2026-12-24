@@ -4682,17 +4682,22 @@ export async function verifyAtlasPublications(context: {
       assert(await sidecarExists(), "ATLAS_DECLARATION_ERASURE_FIXTURE_MISSING");
       assert(await declarations.correctTags("F-9998",[{name:"Synthetic erase tag",other_names:[]}],tick()),
         "ATLAS_TAG_ERASURE_FIXTURE_MISSING");
+      const laterDigest=atlasHex("synthetic-later-publication-same-reviewed-finding");
+      await insert({publication_number:"P-9995",card_sha256:laterDigest,state:"accepted",atlas_number:"F-9998"});
+      assert((await admin.query(`SELECT topic_tags FROM ${schema}.atlas_topic_tags_visible WHERE item_number='P-9995'`))
+        .rows[0]?.topic_tags?.[0]?.name==="Synthetic erase tag","ATLAS_TAG_F_CHOICE_NOT_INHERITED_BY_LATER_P");
+      await admin.query(`DELETE FROM ${schema}.atlas_publications WHERE publication_number='P-9995'`);
       const erased = await store.eraseTexts("F-9998", tick());
       assert(erased.length === 1 && erased[0]!.cardSha256 === eraseDigest && erased[0]!.textsErasedAt !== null &&
         !(await sidecarExists()), "ATLAS_DECLARATION_ERASURE_TRIGGER_MISMATCH");
-      assert((await admin.query(`SELECT 1 FROM ${schema}.atlas_topic_tag_overrides WHERE publication_number='P-9996'`)).rowCount===0,
+      assert((await admin.query(`SELECT 1 FROM ${schema}.atlas_topic_tag_overrides WHERE item_number IN ('P-9996','F-9998')`)).rowCount===0,
         "ATLAS_TAG_OVERRIDE_SURVIVED_ERASURE");
       await declarations.save({ ...erasedWrite, declaredAt: tick() });
       assert(!(await sidecarExists()), "ATLAS_DECLARATION_RESURRECTED_AFTER_ERASURE");
       checks.push("atlas_declaration_cannot_be_saved_again_after_publication_text_erasure");
     } finally {
       await declarations.close();
-      await admin.query(`DELETE FROM ${schema}.atlas_publications WHERE publication_number='P-9996'`);
+      await admin.query(`DELETE FROM ${schema}.atlas_publications WHERE publication_number IN ('P-9995','P-9996')`);
       await admin.query(`DELETE FROM ${schema}.atlas_classifications WHERE card_sha256=$1`, [eraseDigest]);
     }
 
