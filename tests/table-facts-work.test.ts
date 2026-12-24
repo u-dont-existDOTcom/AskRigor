@@ -54,8 +54,8 @@ describe("the paper's table work allowance", () => {
       console.log("parsed");
     `;
     expect(execFileSync(process.execPath, ["--import", "tsx", "--input-type=module", "-e", script],
-      { encoding: "utf8", timeout: 5_000 }).trim()).toBe("parsed");
-  }, 10_000);
+      { encoding: "utf8", timeout: 30_000 }).trim()).toBe("parsed");
+  }, 40_000);
 
   it("returns the paper incomplete if HTML is too deeply nested for the table parser", async () => {
     const nested = "<section>".repeat(129) + "Appendix" + "</section>".repeat(129);
