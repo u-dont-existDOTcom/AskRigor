@@ -50,6 +50,26 @@ describe("a problem's rows at a glance (the owner, 3 Nov)", () => {
     expect((await loadAtlasSubcategory(source, "gut-health"))!.glance.encouraging).toEqual([]);
   });
 
+  it("keeps a new reader problem separate from the legacy proposal and still requires the owner's yes", async () => {
+    const {glance,review:off}=setup();
+    const on=new AtlasGlanceReview({glance,now:()=>new Date(AT),readerPages:true});
+    const row={...ROW,readerProblem:"cancer"};
+    expect((await off.run({action:"propose_glance_row",glanceRow:row})).ok).toBe(false);
+    expect((await on.run({action:"propose_glance_row",glanceRow:{...row,readerProblem:"medicines"}})).ok).toBe(false);
+    expect((await on.run({action:"propose_glance_row",glanceRow:{...row,subcategory:"cancer"}})).ok).toBe(false);
+    expect((await on.run({action:"propose_glance_row",glanceRow:row})).ok).toBe(true);
+    expect((await off.run({action:"list_glance_rows"})).glance?.rows[0]?.subcategory).toBe("gut-health");
+    expect((await on.run({action:"list_glance_rows"})).glance?.rows[0]?.subcategory).toBe("cancer");
+    expect(glance.shownRows(true)).toEqual([]);
+    expect((await on.run({action:"show_glance_row",glanceRowId:"G-1001"})).ok).toBe(false);
+    expect((await on.run({action:"show_glance_row",glanceRowId:"G-1001",confirm:true})).ok).toBe(true);
+    expect(glance.shownRows()[0]?.subcategoryKey).toBe("gut-health");
+    expect(glance.shownRows(true)[0]?.subcategoryKey).toBe("cancer");
+    expect((await on.run({action:"withdraw_glance_row",glanceRowId:"G-1001"})).ok).toBe(true);
+    expect(glance.shownRows(true)).toEqual([]);
+    expect((await glance.inspect("withdrawn",undefined,50,true))[0]?.subcategoryKey).toBe("gut-health");
+  });
+
   it("refuses contact details in its texts, sources that aren't studies or plain https, and YouTube", async () => {
     const { review, glance } = setup();
     for (const row of [

@@ -1515,7 +1515,7 @@ export class AtlasReview {
       return errorOf("review_service_unavailable", "The rows at a glance are not configured: they need the review " +
         "database. Nothing was changed.");
     }
-    const result = await new AtlasGlanceReview({ glance, now: this.now }).run({
+    const result = await new AtlasGlanceReview({ glance, now: this.now, readerPages:this.deps.atlasReaderPages === true }).run({
       action,
       ...(request.glanceRow === undefined ? {} : { glanceRow: request.glanceRow }),
       ...(request.glanceRowId === undefined ? {} : { glanceRowId: request.glanceRowId }),
@@ -1537,7 +1537,7 @@ export class AtlasReview {
       return errorOf("review_service_unavailable", "People's reports are not configured: they need the review " +
         "database. Nothing was changed.");
     }
-    const result = await new AtlasReportReview({ reports, now: this.now }).run({
+    const result = await new AtlasReportReview({ reports, now: this.now, readerPages:this.deps.atlasReaderPages === true }).run({
       action,
       ...(request.reportState === undefined ? {} : { reportState: request.reportState }),
       ...(request.report === undefined ? {} : { report: request.report }),

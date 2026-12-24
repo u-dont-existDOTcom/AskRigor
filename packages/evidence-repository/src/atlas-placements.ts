@@ -1,3 +1,4 @@
+import type { ReportReaderPlaces } from "./atlas-reader-place-keys.js";
 import type { Pool } from "pg";
 
 import { assertSafeAtlasSchema, atlasPool, type PostgresAtlasStoreOptions } from "./atlas-findings.js";
@@ -79,11 +80,28 @@ const byItem = (left: AtlasPlacement, right: AtlasPlacement) =>
 /** Placements in memory, with the same home and secondary places as PostgreSQL. */
 export class InMemoryAtlasPlacements implements AtlasPlacementStore {
   private readonly rows = new Map<string, AtlasPlacement>();
+  private readonly reportReaderPlaces = new Map<string, ReportReaderPlaces>();
+
+  /** The report verdict stores its reader places only after the legacy home was written. */
+  setReportReaderPlaces(itemNumber: string, places: ReportReaderPlaces): void {
+    if (this.rows.has(itemNumber)) this.reportReaderPlaces.set(itemNumber, {...places});
+  }
+
+  async listReaderPlacements(): Promise<Array<AtlasPlacement & {automatic?: boolean}>> {
+    return (await this.listPlacements()).map(row => {
+      const places = this.reportReaderPlaces.get(row.itemNumber);
+      if (places === undefined) return row;
+      const [home,...extra] = [places.problem,places.kind].filter((key): key is string => key !== null);
+      return home === undefined ? row : {...row,categoryKey:"health",subcategoryKey:home,
+        alsoIn:extra.map(subcategoryKey=>({categoryKey:"health",subcategoryKey})),automatic:true};
+    });
+  }
 
   async setPlacements(changes: readonly AtlasPlacementChange[], at: string): Promise<number> {
     checkChanges(changes, at);
     let changed = 0;
     for (const { itemNumber, categoryKey, subcategoryKey, alsoIn } of changes) {
+      this.reportReaderPlaces.delete(itemNumber);
       if (categoryKey === null || subcategoryKey === null) {
         if (this.rows.delete(itemNumber)) changed += 1;
       } else {
