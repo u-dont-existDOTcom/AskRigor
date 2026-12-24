@@ -117,7 +117,7 @@ import { researchRecordAttachment } from "./research-record-download.js";
 import { renderAtlasResearchRequests } from "./research-requests-page.js";
 import { ownerPageProblems, readPrivateCommentMaps, renderAtlasOwnerPages } from "./owner-pages.js";
 import {
-  ATLAS_CSS,
+  ATLAS_CSS, ATLAS_READER_CSS,
   ACCOUNT_PATH,
   RESEARCH_REQUESTS_PATH,
   CHALLENGES_PATH,
@@ -1802,7 +1802,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         if (method !== "GET" && method !== "HEAD") {
           write(response, 405, TEXT, "Method not allowed\n", { allow: "GET, HEAD", connection: "close" });
         } else {
-          write(response, 200, "text/css; charset=utf-8", ATLAS_CSS, { "cache-control": "public, max-age=3600" });
+          write(response, 200, "text/css; charset=utf-8", options.readerPages === true ? ATLAS_READER_CSS : ATLAS_CSS, { "cache-control": "public, max-age=3600" });
         }
         return true;
       }
