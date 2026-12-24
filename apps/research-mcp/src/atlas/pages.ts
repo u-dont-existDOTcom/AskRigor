@@ -2207,7 +2207,7 @@ export function readerSection(data: Record<string, unknown>, enabled: boolean, c
 <p>Your reader checks dossiers for personal details. AskRigor can verify the connection you paired.
 It cannot verify which AI read a dossier or whether the reading happened. Dossiers stay private unless the designated owner
 explicitly approves a public copy of that exact version of their own dossier.</p>
-${pending.map(copy => html`<p>${String(copy.number)}, version ${String(copy.version)} is not public. It is waiting for comparison with published dossiers (conflict_check_pending).</p>`)}
+${pending.map(copy => html`<p>${String(copy.number)}, version ${String(copy.version)} is not public. It is waiting for comparison with published dossiers.</p>`)}
 ${!enabled ? html`<p>Reader service switched off. No paid reading will replace your reader while paired.</p>` : ""}
 ${enabled ? html`<p>With saving on, run this command in a built AskRigor checkout on your laptop with Claude signed in.</p>
 <pre>node --import tsx scripts/own-dossier-reader.mts check once</pre>

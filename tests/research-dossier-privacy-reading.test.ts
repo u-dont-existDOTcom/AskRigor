@@ -85,7 +85,8 @@ describe("what the privacy page and the data map say of the reading (owner answe
   it("says it on the privacy page and in the data map's dossier row, in the same words", async () => {
     const page = await readFile(new URL("../site/privacy/index.html", import.meta.url), "utf8");
     const map = await readFile(new URL("../docs/privacy-data-map.md", import.meta.url), "utf8");
-    expect(page).toContain("How dossiers are checked without a paired reader.");
+    expect(page).not.toContain("How dossiers are checked without a paired reader.");
+    expect(page.indexOf("Using your reader for a private dossier.")).toBeGreaterThan(page.indexOf("Paid private mode submits"));
     expect(page).toContain(SENTENCE);
     for (const source of [page, map]) {
       expect(source).toContain("If you pair your reader, AskRigor temporarily keeps the whole dossier for up to seven days while it waits for a privacy check.");
@@ -865,7 +866,8 @@ describe("the signed-in reader section", () => {
   it("names the private version waiting for comparison even after the reading history expires", () => {
     const pending = render({ pendingComparisons: [{ number: "ARD-4321", version: 3 }] }, false)!;
     expect(pending).toContain("ARD-4321, version 3 is not public");
-    expect(pending).toContain("waiting for comparison with published dossiers (conflict_check_pending)");
+    expect(pending).toContain("waiting for comparison with published dossiers.");
+    expect(pending).not.toContain("conflict_check_pending");
   });
   it("shows terminal reasons and only offers a correction while receipts still work", () => {
     const refusal = { status: "refused", written: ago, reason: "contact_details", path: "studies[0].design" };
