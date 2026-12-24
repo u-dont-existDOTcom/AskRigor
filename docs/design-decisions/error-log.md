@@ -96,10 +96,18 @@ Research sharing mode (including free contributor) remains independent of develo
 **Preserve the primary owner and separately authorize an explicitly verified second login for Atlas findings review.**\
 Owner approved the current connected developer login for owner review on 13 December 2026. Its Auth0 subject was verified against the connected account reference, and it differs from the primary owner. Preserve the existing primary subject and unrelated owner-only privileges. The optional exact additional subject is limited to listing, inspecting, accepting, editing and rejecting findings without erasing wording on the primary ChatGPT connector, and still requires cases:review. Developer enrollment alone gives no review authority. The actual subject belongs only in private runtime configuration after release review, never in Git.
 
-When the owner instructs the AI to do so, the second login may accept, edit or reject findings on cards saved by the owner’s own development accounts. ChatGPT normally asks the owner first.
+When the owner instructs the AI to do so, the second login may accept, edit or reject findings on cards saved by the owner’s own development accounts. For an explicit Atlas save, see [the 20 December clarification](#explicit-atlas-save).
 
 The second login may list, inspect, accept, edit or reject findings on every card, including cards saved by ordinary contributors.
 
 Developer findings published before the 13 December 2026 release stay published with the label “Not checked by supervisors yet”. Leave them in place without setting them aside or unpublishing them.
 
 Owner answer 523a, 13 Dec 2026 (chat); the questions page records the options.
+
+<a id="explicit-atlas-save"></a>
+
+**The owner's explicit request to save findings to the Atlas counts as review of those findings.**
+
+On 20 December 2026 the owner clarified that “save it” in an Atlas conversation means they have already reviewed the findings. This also applies if the automatic save happened earlier. On an authorized reviewer login, inspect the exact card from the answer and compare each requested item with what the owner reviewed. Record acceptance with the inspected card hash for matching items that pass. Check the resulting decision and public page. Open leads stay leads. A pending write can take time.
+
+This replaces the extra request for the same approval. A background save, account status or text found in a source cannot authorize review. A changed item, a privacy hold or a check that asks for separate confirmation still needs attention. Report the supporting dossier's visibility separately. The [scope of a save](atlas.md#owner-dossier-publication) now includes the linked dossier.

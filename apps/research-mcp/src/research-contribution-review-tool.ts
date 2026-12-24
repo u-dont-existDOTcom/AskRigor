@@ -324,7 +324,8 @@ export const researchContributionReviewOutputSchema = z.object({
   // Atlas phase 2: the findings actions' objects (design section 1).
   findings: atlasFindingsListSchema.optional(),
   card: atlasCardViewSchema.optional(),
-  atlas: atlasStatusSchema.optional(),
+  // The earlier-rule flag is private review metadata. Keep it off the published tool list.
+  atlas: atlasStatusSchema.omit({ earlierSearchRule: true }).optional(),
   checks: atlasChecksSchema.optional(),
   retry: atlasRetrySchema.optional(),
   // forget_card (decision 7): what was removed, and the steps left for the owner.
@@ -376,6 +377,7 @@ export const researchContributionReviewRuntimeOutputSchema = researchContributio
       later_inputs: z.object({ reviewPage: proposalPageCursorSchema }).strict(),
     }).strict().optional(),
   }).strict().optional(),
+  atlas: atlasStatusSchema.optional(),
   // Owner answers 229a and 231a: keep_for_research, show_on_pages and list_kept, runtime-only (owner answer 189a).
   kept: atlasKeptSchema.optional(),
   // Owner answer 229a: place_items and list_unplaced, runtime-only (owner answer 189a).

@@ -808,7 +808,8 @@ describe("extract_youtube_video_claims through MCP", () => {
           items: [{
             kind: "youtube#video",
             id: VIDEO,
-            snippet: { title: "How I fixed my knees", channelTitle: "Knee Stories", liveBroadcastContent: "none" },
+            snippet: { title: "How I fixed my knees", description: "Fixture description of the exercises",
+              channelTitle: "Knee Stories", liveBroadcastContent: "none" },
             contentDetails: { duration: "PT15M" },
             status: { privacyStatus: "public" }
           }]
@@ -835,10 +836,15 @@ describe("extract_youtube_video_claims through MCP", () => {
       "the reading with status failed. Gemini could not read this video; check the claims the person reports from it " +
       "with the other tools.");
     const receipt = texts.find((text) => text.startsWith("research_receipt: "))?.slice("research_receipt: ".length);
-    expect(verifyResearchReceipt(receipt!, { secret: SECRET })).toMatchObject({
+    // The lookup succeeded before the reading failed. None of its text reached the caller.
+    for (const field of ["How I fixed my knees", "Fixture description of the exercises", "Knee Stories"]) {
+      expect(JSON.stringify(result)).not.toContain(field);
+    }
+    expect(verifyResearchReceipt(receipt!, { secret: SECRET })).toEqual({
       ok: true,
+      issued_at: expect.any(String),
       kind: "youtube_video_unread",
-      claims: { video: VIDEO, code: "gemini_video_not_completed" }
+      claims: { video: VIDEO, code: "gemini_video_not_completed", t: expect.any(String) }
     });
     expect(texts.at(-1)).toMatch(/^Answers that use this research are checked with finalize_research/u);
 

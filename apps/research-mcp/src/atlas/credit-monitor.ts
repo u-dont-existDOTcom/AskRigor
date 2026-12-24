@@ -1,3 +1,4 @@
+import { dossierPrivacyReadingFromEnv } from "../config.js";
 import { GEMINI_VIDEO_DAILY_LIMIT_SECONDS } from "../gemini-video-ledger.js";
 import { MONTHLY_AI_BUDGET_NANO_USD } from "../lessons/ai-budget.js";
 import type { AtlasFeatureRow } from "./account-features.js";
@@ -95,7 +96,8 @@ export function ownerCreditRowsFromEnv(input: CreditMonitorInputs, env: NodeJS.P
     else withoutAmounts.push(row(id, name, words.text, whoPays, limit));
   };
   localRow("planner", "Credits: research planner and dossier readings",
-      dailyWords("planner", env.ASKRIGOR_RESEARCH_PLANNER === "on", planner.on, planner.dailyCapUsd, planner.usedUsd), owner,
+      dailyWords("planner", env.ASKRIGOR_RESEARCH_PLANNER === "on" ||
+        dossierPrivacyReadingFromEnv(env.ASKRIGOR_DOSSIER_PRIVACY_READING ?? ""), planner.on, planner.dailyCapUsd, planner.usedUsd), owner,
       "The daily limit resets at midnight UTC. Extra planning and dossier privacy/conflict readings count toward the same limit.", localUsd);
   localRow("reviewer", "Credits: independent draft review",
       dailyWords("reviewer", env.ASKRIGOR_RESEARCH_REVIEWER === "on", reviewer.on, reviewer.dailyCapUsd, reviewer.usedUsd), owner,

@@ -566,10 +566,12 @@ export function atlasServerFeaturesFromEnv(env: NodeJS.ProcessEnv = process.env)
     if (!includeOwnerCredits) return features;
     // Use the exact same process instance and combined caps as register-tools' configuredReviewer.
     const reviewer = researchReviewerFromEnv((judge.enabled ? judge.dailyCapUsd ?? 0 : 0) +
-      (planner.enabled ? planner.dailyCapUsd ?? 0 : 0));
+      (planner.dailyCapUsd ?? 0));
+    // The planning call can be off while standalone dossier readings use the same allowance.
     return { ...features, ownerCreditRows: ownerCreditRowsFromEnv({
       ...features,
-      researchPlanner: { ...features.researchPlanner, usedUsd: planner.enabled && planner.dailyCapUsd !== 0 ? planner.spentTodayUsd?.() ?? null : null },
+      researchPlanner: { on: planner.dailyCapUsd !== undefined, dailyCapUsd: planner.dailyCapUsd ?? null,
+        usedUsd: planner.dailyCapUsd !== undefined && planner.dailyCapUsd !== 0 ? planner.spentTodayUsd?.() ?? null : null },
       researchReviewer: { on: reviewer.enabled, dailyCapUsd: reviewer.enabled ? reviewer.dailyCapUsd ?? null : null,
         usedUsd: reviewer.enabled && reviewer.dailyCapUsd !== 0 ? reviewer.spentTodayUsd?.() ?? null : null },
     }, env) };

@@ -29,6 +29,7 @@ import { CLAIMS_RUBRIC, CLAIM_ACCOUNTING_LIMITS, claimNumbers, claimReading, one
 import { keyFromSecretFile } from "./meaning-judge.js";
 import { DISCOVERY_SEARCH_SOURCES, DISCOVERY_SORTS, type DiscoverySearch } from "./open-discovery.js";
 import { researchTargetDigest } from "./research-receipts.js";
+import { dossierPrivacyReadingFromEnv } from "./config.js";
 import { ASKED_LIMIT, COULD_CHANGE, LANES_WITHOUT_FIRST_LOOK, PLAN_LIMITS, PLAN_TASK_KINDS, PLANNER_PAUSE_MAX_MINUTES,
   RESEARCH_LANES, isLightLane, steeringChoiceUnclear, type Framing, type PlanTask, type PlannerNotUsedReason,
   type ResearchLane } from "./research-steering.js";
@@ -168,7 +169,11 @@ import { PLAN_ADDITIONS_CLAIMS_OUTPUT_SCHEMA, PLAN_ADDITIONS_INSTRUCTION, PLAN_A
  * register_plain_answer gives the words it gives every account and the AI screens and plans as before, with one
  * sentence saying the call was not used.
  *
- * It is off unless ASKRIGOR_RESEARCH_PLANNER is `on`, with the key read from the file ASKRIGOR_RESEARCH_PLANNER_KEY_FILE
+ * With ASKRIGOR_RESEARCH_PLANNER off and ASKRIGOR_DOSSIER_PRIVACY_READING=on, only a research dossier's two small
+ * readings run, on the same key, day's cap and spending record: no plan, no additions and no lane. Until 23 December
+ * 2026 they needed the planning call too, so switching it off stopped every dossier from being saved.
+ *
+ * The planning call is off unless ASKRIGOR_RESEARCH_PLANNER is `on`, with the key read from the file ASKRIGOR_RESEARCH_PLANNER_KEY_FILE
  * names (a read-only mounted secret, never the runtime environment). Paid from the owner's monthly Claude API credit
  * under governance/chat-work-authority-policy.json's OWNER_ANSWER_298B, beneath a daily cap in USD and a number of
  * calls per account and day. AskRigor stores nothing it sends or receives here: a plan lives for an hour in process
@@ -760,7 +765,7 @@ export interface ResearchPlannerCall {
 
 export interface ResearchPlanner {
   readonly enabled: boolean;
-  /** The day's cap in USD while it is on (ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD). */
+  /** The day's cap in USD while it, or only the dossier's readings, are on (ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD). */
   readonly dailyCapUsd?: number;
   /** Current UTC day's in-memory spending and reservations; null if the initial count was unreadable.
    * Read-only: no call, state-file read/write, or day rollover. Present only while running. */
@@ -780,7 +785,7 @@ export interface ResearchPlanner {
   /**
    * AskRigor#477 stage 1 (ASKRIGOR_DOSSIER_PRIVACY_READING=on): the meaning-based privacy reading of a research
    * dossier's text fields (findings/dossier-privacy-reading.ts), on this planner's key, client, day's cap and spending
-   * record, with the smallest model it prices. Present only while the planner is on; it never throws.
+   * record, with the smallest model it prices. Present while the planner or the privacy reading is on; it never throws.
    */
   readDossierPrivacy?(texts: readonly DossierText[]): Promise<DossierPrivacyReading>;
   /**
@@ -800,7 +805,8 @@ export interface ResearchPlanner {
   /**
    * AskRigor#477 stage 2 (ASKRIGOR_PUBLIC_DOSSIERS=enabled): one call of the meaning-based comparison of a new public
    * dossier's findings with shown dossiers' (findings/dossier-conflict-reading.ts), on this planner's key, client, day's
-   * cap and spending record, with the smallest model it prices. Present only while the planner is on; it never throws.
+   * cap and spending record, with the smallest model it prices. Present while the planner or the privacy reading is on;
+   * it never throws.
    */
   readDossierConflicts?: DossierConflictCall;
   /**
@@ -1286,7 +1292,8 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
   const skipped = (reason: ResearchPlannerSkipReason): ResearchPlannerCall =>
     ({ planning: { status: "skipped", reason }, cached: false, costUsd: 0, milliseconds: 0 });
   const off: ResearchPlanner = { enabled: false, plan: async () => skipped("off"), lane: async () => undefined };
-  if (env.ASKRIGOR_RESEARCH_PLANNER !== "on") return off;
+  const planning = env.ASKRIGOR_RESEARCH_PLANNER === "on";
+  if (!planning && !dossierPrivacyReadingFromEnv(env.ASKRIGOR_DOSSIER_PRIVACY_READING ?? "")) return off;
   const keyFile = env.ASKRIGOR_RESEARCH_PLANNER_KEY_FILE?.trim();
   if (keyFile === undefined || keyFile === "") { log("key_file_not_set"); return off; }
   let key: string | undefined;
@@ -1788,13 +1795,15 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
     }
   }
 
+  function spentTodayUsd(): number | null {
+    const current = today();
+    return unknownSpendDay === current || day > current ? null : day === current ? spent : 0;
+  }
+  if (!planning) return { ...off, dailyCapUsd: cap, spentTodayUsd, readDossierPrivacy, readDossierConflicts };
   return {
     enabled: true,
     dailyCapUsd: cap,
-    spentTodayUsd() {
-      const current = today();
-      return unknownSpendDay === current || day > current ? null : day === current ? spent : 0;
-    },
+    spentTodayUsd,
     accountDailyCalls: accountCalls,
     readDossierPrivacy,
     addToPlan,

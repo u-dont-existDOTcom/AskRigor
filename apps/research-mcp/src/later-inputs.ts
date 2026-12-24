@@ -195,7 +195,8 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "For the Atlas's research behind each finding (owner answer 252a), each finding may also give backing (the " +
         "paper's sentence and conclusion, copied exactly, and the strongest thing against it), each figure's source, " +
         "and forum_signal (what people report in the forum threads read here); one resting on its forum_signal alone " +
-        "may have no sources. A finding about a YouTube video that the person named themselves may give its link in " +
+        "may have no sources, as may a descriptive nothing_found finding with a verified complete zero-record receipt " +
+        "for every declared search. A finding about a YouTube video that the person named themselves may give its link in " +
         "named_videos, as they gave it (owner answer 307b); AskRigor links no video found through its own tools."),
     // Owner answer 237a: the one optional field the source line adds.
     source_lines: z.array(sourceLineSchema).min(1).max(SOURCE_LINE_LIMITS.lines).optional()
@@ -370,6 +371,12 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "nothing else.")
   },
   manage_research_access: {
+    ownerDossier: z.object({
+      number: z.string().regex(/^ARD-[0-9]{4,12}$/u),
+      version: z.number().int().positive().max(2147483647),
+      sha256: z.string().regex(/^[a-f0-9]{64}$/u).optional(),
+      decision: z.literal("publish_reviewed").optional(),
+    }).strict().optional(),
     full_research_authorization: z.string().trim().min(1).max(2_000).optional(),
     // Owner answer 434a: true only on an explicit yes to the question shown with the notice.
     keepFailedSearches: z.boolean().optional(),
@@ -791,7 +798,7 @@ export function withLaterInputs(
         return inputError(["Give table_figures only in later_inputs."]);
       }
       if (tool === "manage_research_access") {
-        for (const field of ["keepFailedSearches", "confirmRecordDeletion"]) {
+        for (const field of ["keepFailedSearches", "confirmRecordDeletion", "ownerDossier"]) {
           if (Object.hasOwn(raw, field)) return inputError([`${field}: give this input only in later_inputs.`]);
         }
       }

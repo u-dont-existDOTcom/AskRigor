@@ -1791,6 +1791,7 @@ export const REPORT_CODE_NAMES: ReadonlySet<string> = new Set([
   "inspect",
   "inspect_dossier",
   "inspect_finding",
+  "inspect_own_dossier",
   "instruction_mismatch",
   "insufficient",
   "insufficient_evidence",
@@ -2376,6 +2377,8 @@ export const REPORT_CODE_NAMES: ReadonlySet<string> = new Set([
   "publish",
   "publish_cards",
   "publish_news_day",
+  "publish_own_dossier",
+  "publish_reviewed",
   "publish_with_warning",
   "published",
   "published_in_the_way",
@@ -2983,5 +2986,7 @@ export const REPORT_CODE_NAMES: ReadonlySet<string> = new Set([
   "youtube_video_metadata",
   "youtube_video_not_found",
   "youtube_video_pending",
-  "youtube_video_unread"
+  "youtube_video_unread",
+  "zero_record_proof_missing",
+  "zero_record_search"
 ]);

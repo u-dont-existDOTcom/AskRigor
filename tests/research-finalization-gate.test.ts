@@ -3225,19 +3225,48 @@ describe("finalize_research gate", () => {
       ...request, open_leads: [{ direction: "community", topic: "PRP for hip pain", why: "Could change confidence." }],
       answer_draft: [CLEAN_DRAFT, ...expected].join(" ")
     }, options)).filter((step) => step !== TOOL_LIST_REFRESH_HINT)).toEqual([copiedLimitsNote(3)]);
-    // A long draft is read in linear time, however many brackets or backticks it has.
-    const started = Date.now();
-    expect(check(`${CLEAN_DRAFT} ${"[a](".repeat(14_000)}`).status).toBe("ready_with_limits");
-    expect(check(`${CLEAN_DRAFT} ${"``a`".repeat(14_000)}`).status).toBe("ready_with_limits");
-    expect(check(`${CLEAN_DRAFT} ${"<!--".repeat(14_000)}`).status).toBe("ready_with_limits");
-    expect(check(`${CLEAN_DRAFT} ${Array.from({ length: 11_000 }, (_, index) => `${"`".repeat(index % 7 + 1)}a`).join("")}`).status)
-      .toBe("ready_with_limits");
-    expect(Date.now() - started).toBeLessThan(1_000);
+    // Keep the four hostile inputs at their original large sizes, and measure
+    // the same shapes at one quarter of that size. Thread CPU time excludes
+    // time spent descheduled on a busy runner. A 4x input should grow roughly
+    // 4x, not 16x (quadratic); tolerate 6x plus 10 ms of CPU noise.
+    const drafts = (scale: number) => [
+      `${CLEAN_DRAFT} ${"[a](".repeat(3_500 * scale)}`,
+      `${CLEAN_DRAFT} ${"``a`".repeat(3_500 * scale)}`,
+      `${CLEAN_DRAFT} ${"<!--".repeat(3_500 * scale)}`,
+      `${CLEAN_DRAFT} ${Array.from({ length: 2_750 * scale }, (_, index) => `${"`".repeat(index % 7 + 1)}a`).join("")}`
+    ];
+    const small = drafts(1);
+    const large = drafts(4);
+    const measure = (inputs: string[]): number => {
+      const started = process.threadCpuUsage();
+      const statuses = inputs.map((draft) => check(draft).status);
+      const { user, system } = process.threadCpuUsage(started);
+      for (const status of statuses) expect(status).toBe("ready_with_limits");
+      return (user + system) / 1_000;
+    };
+    measure(small); // Warm up the reader before measuring.
+    const smallTimes: number[] = [];
+    const largeTimes: number[] = [];
+    // Alternate order and take the medians to reduce JIT/GC and order effects.
+    for (let sample = 0; sample < 3; sample += 1) {
+      if (sample % 2 === 0) {
+        smallTimes.push(measure(small));
+        largeTimes.push(measure(large));
+      } else {
+        largeTimes.push(measure(large));
+        smallTimes.push(measure(small));
+      }
+    }
+    const median = (times: number[]): number => [...times].sort((a, b) => a - b)[1]!;
+    const smallMs = median(smallTimes);
+    const largeMs = median(largeTimes);
+    expect(largeMs, `4x draft growth: small ${smallMs.toFixed(2)} ms CPU, large ${largeMs.toFixed(2)} ms CPU`)
+      .toBeLessThanOrEqual(6 * smallMs + 10);
     for (const estimate of [undefined, "a while", "half an hour", "unas 2 horas y 10 búsquedas", "約２０分"]) {
       expect(finalizeResearchRaw({ ...request, another_pass_estimate: estimate,
         answer_draft: [CLEAN_DRAFT, ...expected].join(" ") }, options).next_steps).toEqual([]);
     }
-  });
+  }, 60_000); // The growth assertion is the check; this timeout is only a stop.
 
   it("lets a first pass stop at its cap and hand back open leads instead of searching on", () => {
     const base = { community_evidence: "researched" as const, treatment_choice: "not_compared" as const, research_target: TARGET, key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const }] };

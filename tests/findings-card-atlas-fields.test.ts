@@ -1,21 +1,27 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
+import { InMemoryAtlasCanonicalStore, InMemoryAtlasReviewStore, InMemoryAtlasPublicationStore, RESEARCH_USE_NOTICE_VERSION } from "@askrigor/evidence-repository";
+import { AtlasCardPublisher } from "../apps/research-mcp/src/atlas/publication.js";
 
 import {
   findingsCardDigest,
   findingsCardSchema,
+  laterFindingsCardSchema,
   screenFindingsCard,
   withoutYouTubeData,
 } from "../apps/research-mcp/src/findings/card.js";
 import { cardFieldProblems, type CardFieldsContext } from "../apps/research-mcp/src/findings/card-fields.js";
 import { saveResearchFindingsInputSchema } from "../apps/research-mcp/src/findings/contracts.js";
-import { GitHubFindingsReview } from "../apps/research-mcp/src/findings/github-findings-review.js";
+import { AtlasReview } from "../apps/research-mcp/src/findings/atlas-review.js";
+import { researchContributionReviewInputSchema } from "../apps/research-mcp/src/research-contribution-review-tool.js";
+import { findingsCardSha256, GitHubFindingsReview } from "../apps/research-mcp/src/findings/github-findings-review.js";
 import { GitHubFindingsQueue } from "../apps/research-mcp/src/findings/github-findings.js";
 import { DEFAULT_FINDINGS_REPOSITORY } from "../apps/research-mcp/src/findings/runtime.js";
 import { FindingsSaveService } from "../apps/research-mcp/src/findings/service.js";
 import {
   finalizeResearch as finalizeResearchUnwrapped,
   finalizeResearchPublishedInputSchema,
+  findingsCardRequested,
   type FinalizeResearchInput,
   type FinalizeResearchOutput,
 } from "../apps/research-mcp/src/research-finalization-gate.js";
@@ -302,6 +308,97 @@ describe("the numbers block against the claim and the answer (owner answers 149a
 describe("a search that found nothing (owner decision 3b's bounded absence)", () => {
   const searchProblems = (overrides: Record<string, unknown>, extra: Partial<FinalizeResearchInput> = {}) =>
     problemsOf(withFinding(1, overrides), extra).problems;
+
+  it("refuses to drop the last paper from a bounded absence whose declared search returned three records", async () => {
+    const checked = check(CARD);
+    expect(checked.findings_card.status).toBe("checked");
+    expect(signedClaim(checked, "bases")).toEqual(["full_text_audit", "full_text_audit.bounded_absence"]);
+    const github = new FakeGitHub();
+    const access = { tokenProvider: { getToken: async () => "synthetic-token" }, fetch: github.fetch,
+      repository: DEFAULT_FINDINGS_REPOSITORY };
+    const identity = { version: "0.1.0", build: "0123abc",
+      protocols: async () => [{ name: "HRP", version: "20.6.32", sha256: "a".repeat(64) }] };
+    const library = new FindingsSaveService({
+      ...identity, receiptSecret: () => SECRET, queue: new GitHubFindingsQueue(access),
+      limiter: { consume: () => ({ allowed: true }), lastBlockingReason: () => "hourly_limit" },
+    });
+    expect(await library.save({ findings_card: CARD, contributor: "1".repeat(64),
+      finalization_receipt: checked.finalization_receipt! }, { surface: "/mcp/claude", toolCatalogSha256: "c".repeat(64) }))
+      .toMatchObject({ status: "saved", card_id: "ARF-0042" });
+    const inbox = new GitHubFindingsReview(access);
+    const saved = await inbox.readCard(42);
+    expect(saved.status).toBe("found");
+    if (saved.status !== "found") return;
+    expect(saved.card.record.card.findings[1]).toMatchObject({ sources: [DOI], searches: NOTHING_FOUND.searches });
+    const cardSha256 = findingsCardSha256(42, saved.card.record, saved.card.occurrences);
+    const store = new InMemoryAtlasReviewStore();
+    const review = new AtlasReview({ ...identity, store, reader: new InMemoryAtlasCanonicalStore(), inbox });
+    for (const action of ["accept_finding", "edit_finding"] as const) {
+      const attempt = { action, card: "ARF-0042", finding: 2, cardSha256, sources: [] };
+      expect(researchContributionReviewInputSchema.safeParse(attempt).success).toBe(false);
+      const result = await review.run({ ...attempt, reviewerRole: "primary" }, { crossref: { mailto: "offline@example.test" },
+        pubmed: { tool: "offline", email: "offline@example.test" } });
+      expect(result.outcome, result.text).toBe("checks_not_passed");
+      expect(await store.inspectIntents(null)).toEqual([]);
+    }
+  });
+
+  it("admits, saves and publishes a source-free exact zero-record search, but rejects partial, nonzero, unrelated or absent receipts", async () => {
+    const searchOnly = laterFindingsCardSchema.parse({ ...CARD, findings: [{ ...NOTHING_FOUND, sources: [] }] });
+    const receipt = (claims: Record<string, string | number>) => issueResearchReceipt("literature_search", {
+      src: "pubmed", q: discoveryQueryDigest([QUERY]), ret: 0, n: 0, x: "1", ...claims,
+    }, { secret: SECRET });
+    const run = (receipts: string[], candidate = searchOnly) => check(CARD, {
+      findings_card: candidate, key_sources: [], receipts, binary_results: [],
+      answer_draft: ABSENT_SENTENCE,
+    });
+    const noCard = { findings_card: undefined, key_sources: [], binary_results: [], answer_draft: ABSENT_SENTENCE };
+    expect(findingsCardRequested(check(CARD, { ...noCard, receipts: [receipt({})] }))).toBe(true);
+    expect(findingsCardRequested(check(CARD, { ...noCard, receipts: [receipt({ ret: 1, n: 1 })] }))).toBe(false);
+    const valid = run([receipt({})]);
+    expect(valid.findings_card).toMatchObject({ status: "checked", problems: [], beyond_quick_answer: 1 });
+    expect(signedClaim(valid, "bases")).toEqual(["bounded_absence.zero_record_search"]);
+    const withPaper = check(CARD, { receipts: [audit, receipt({})] });
+    expect(signedClaim(withPaper, "bases")).toEqual(["full_text_audit", "full_text_audit.bounded_absence.zero_record_search"]);
+    const mixed = withFinding(1, { searches: [...NOTHING_FOUND.searches, { database: "pubmed", query: "other" }] });
+    const mixedCheck = check(mixed, { receipts: [audit, receipt({}), receipt({ q: discoveryQueryDigest(["other"]), ret: 1, n: 1 })] });
+    expect(signedClaim(mixedCheck, "bases")).toEqual(["full_text_audit", "full_text_audit.bounded_absence"]);
+    for (const receipts of [[], [receipt({ ret: 1, n: 1 })], [receipt({ x: "0" })],
+      [receipt({ n: 12, ret: 0, pa: "1" })], [receipt({ src: "europepmc" })],
+      [receipt({ q: discoveryQueryDigest(["another query"]) })], [receipt({ dr: "2020-01-01/2021-01-01" })]]) {
+      expect(run(receipts).findings_card?.status).toBe("rejected");
+    }
+    const badDirection = laterFindingsCardSchema.parse({ ...searchOnly, findings: [{ ...searchOnly.findings[0]!,
+      direction: "no_effect" }] });
+    expect(run([receipt({})], badDirection).findings_card?.status).toBe("rejected");
+    const secondQuery = '"invented model B"[Title/Abstract]';
+    const twoSearches = laterFindingsCardSchema.parse({ ...searchOnly, findings: [{ ...searchOnly.findings[0]!,
+      searches: [{ database: "pubmed", query: QUERY }, { database: "pubmed", query: secondQuery }] }] });
+    expect(run([receipt({})], twoSearches).findings_card?.status).toBe("rejected");
+    const complete = run([receipt({}), receipt({ q: discoveryQueryDigest([secondQuery]) })], twoSearches);
+    expect(complete.findings_card?.status).toBe("checked");
+
+    // Use the actual finalizer's signed receipt, not a hand-signed publication fixture.
+    const github = new FakeGitHub();
+    const store = new InMemoryAtlasPublicationStore();
+    const library = new FindingsSaveService({
+      receiptSecret: () => SECRET,
+      limiter: { consume: () => ({ allowed: true }), lastBlockingReason: () => "hourly_limit" },
+      queue: new GitHubFindingsQueue({ tokenProvider: { getToken: async () => "synthetic-token" },
+        fetch: github.fetch, repository: DEFAULT_FINDINGS_REPOSITORY }),
+      protocols: async () => [{ name: "HRP", version: "20.6.32", sha256: "a".repeat(64) }],
+      version: "0.1.0", build: "0123abc",
+      publisher: new AtlasCardPublisher({ store }),
+    });
+    expect(await library.save({
+      findings_card: twoSearches, contributor: "1".repeat(64), finalization_receipt: complete.finalization_receipt!,
+    }, { surface: "/mcp/claude", toolCatalogSha256: "c".repeat(64),
+      account: { mode: "FREE_CONTRIBUTOR", noticeVersion: RESEARCH_USE_NOTICE_VERSION } }))
+      .toMatchObject({ status: "saved", card_id: "ARF-0042" });
+    await library.publicationsSettled();
+    expect(await store.inspect({})).toMatchObject([{ published: { kind: "nothing_found", direction: "descriptive",
+      sources: [], searches: twoSearches.findings[0]!.searches, verified_bases: ["bounded_absence", "zero_record_search"] } }]);
+  });
 
   it("binds each search to a literature search receipt of the same call, case and spacing aside", () => {
     expect(searchProblems({ searches: [{ database: "pubmed", query: "  Zentarine   CHILDREN " }] })).toEqual([]);

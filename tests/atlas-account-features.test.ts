@@ -178,16 +178,18 @@ describe("Your AskRigor features on the account page", () => {
     expect(creditRequests).toEqual([false, true]);
   });
 
-  it("runs the real server credit gate and reads the two aggregates only for the owner", async () => {
+  it.each([false, true])("runs the real server credit gate and reads the two aggregates only for the owner (readings alone: %s)", async (readingsAlone) => {
     const env = { ASKRIGOR_RESEARCH_PLANNER_STATE_FILE: "fixture-planner",
-      ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE: "fixture-reviewer" };
+      ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE: "fixture-reviewer",
+      ASKRIGOR_RESEARCH_PLANNER: readingsAlone ? "off" : "on",
+      ASKRIGOR_DOSSIER_PRIVACY_READING: readingsAlone ? "on" : "off" };
     const client = () => ({ beta: { messages: { create: () => { throw Error("unexpected model call"); } } } });
     const read = vi.fn((path: string) => path === "fixture-key" ? "synthetic-credential-for-atlas" :
       JSON.stringify({ schema_version: 1, utc_day: "2026-09-03", spent_usd: path === env.ASKRIGOR_RESEARCH_PLANNER_STATE_FILE ? 2.4 : 0.01,
         account_calls: { ["1".repeat(16)]: 19 } }));
     const clock = () => Date.parse("2026-09-03T12:00:00Z");
     const planner = plannerRuntime.createResearchPlanner({
-      env: { ASKRIGOR_RESEARCH_PLANNER: "on", ASKRIGOR_RESEARCH_PLANNER_KEY_FILE: "fixture-key",
+      env: { ASKRIGOR_RESEARCH_PLANNER_KEY_FILE: "fixture-key",
         ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD: "3", ...env },
       readFile: read, now: clock, client, log: () => {},
     });
@@ -195,7 +197,7 @@ describe("Your AskRigor features on the account page", () => {
       env: { ASKRIGOR_RESEARCH_REVIEWER: "on", ASKRIGOR_RESEARCH_REVIEWER_KEY_FILE: "fixture-key", ...env },
       otherDailyCapUsd: 3, readFile: read, now: clock, client, log: () => {},
     });
-    expect(planner.enabled).toBe(true);
+    expect(planner.enabled).toBe(!readingsAlone);
     expect(reviewer.enabled).toBe(true);
     const judgeGetter = vi.spyOn(judgeRuntime, "meaningJudgeFromEnv").mockReturnValue(createMeaningJudge({ env: {} }));
     const plannerGetter = vi.spyOn(plannerRuntime, "researchPlannerFromEnv").mockReturnValue(planner);
