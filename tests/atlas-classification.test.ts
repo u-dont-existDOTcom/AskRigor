@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { atlasChanges } from "../apps/research-mcp/src/atlas/change-signal.js";
 import { InMemoryAtlasPlacements } from "@askrigor/evidence-repository";
 import { AtlasPlacementReview, atlasPlacementsSchema } from "../apps/research-mcp/src/atlas/placement-review.js";
@@ -148,7 +149,9 @@ describe("optional Atlas classification, outside the strict card", () => {
     expect(rows[0]?.problems).toEqual(["places.problem.reason: cut to 150 characters"]);
     expect(rows[1]).not.toHaveProperty("cutFields");
   });
-  it("contains all exact live keys", () => {
+  it("contains the exact reviewed instruction and all live keys", () => {
+    expect(ATLAS_CLASSIFICATION_GUIDANCE).toHaveLength(7034);
+    expect(createHash("sha256").update(ATLAS_CLASSIFICATION_GUIDANCE).digest("hex")).toBe("20fe64e83325b5e6529d6d09c76771631d226fbd25b18c676c61263550828996");
     expect(ATLAS_READER_PLACE_KEYS).toHaveLength(31);
     for (const key of ATLAS_READER_PLACE_KEYS) expect(ATLAS_CLASSIFICATION_GUIDANCE).toContain(key);
   });
