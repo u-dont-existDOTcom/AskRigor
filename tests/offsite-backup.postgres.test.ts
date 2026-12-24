@@ -177,7 +177,7 @@ describe.skipIf(URL_TEXT === undefined)("the off-server locked copy on real Post
       expect(restored.stderr).toBe("");
       expect(restored.status).toBe(0);
       expect(restored.stdout).toMatch(new RegExp(`^Restored copy \\d{4}-\\d{2}-\\d{2}T\\d{6}Z of askrigor_living_evidence into ${TARGET}: `
-        + "\\d+ tables, latest migration \\d{4}_[a-z0-9_]+, and the 5 tables left out of the copy are empty\\.\\n"
+        + `\\d+ tables, latest migration \\d{4}_[a-z0-9_]+, and the ${LEFT_OUT.length} tables left out of the copy are empty\\.\\n`
         + "The table count, the latest migration and which core tables exist match the manifest\\.\\n", "u"));
       // The kept row is in the copy, and the manifest counted it.
       expect(restored.stdout).toContain("\n  living_evidence.research_record_steps 1 1\n");

@@ -521,7 +521,7 @@ async function expectDatabaseKeptWithoutSecrets(result: Run, epoch: string, run:
   expect(restored.stderr).toBe("");
   expect(restored.status).toBe(0);
   expect(restored.stdout).toMatch(new RegExp(`^Restored copy ${run} of askrigor_living_evidence into restore_check: `
-    + "148 tables, latest migration 0057_research_save_lock_wait, and the 5 tables left out of the copy are empty\\.\\n", "u"));
+    + `148 tables, latest migration 0057_research_save_lock_wait, and the ${EXCLUDED.length} tables left out of the copy are empty\\.\\n`, "u"));
   expect(readFileSync(join(work, "restored.bin"), "utf8")).toBe(plain);
   const unlocked = await restore(["restore-secrets", join(work, "cfg", "read"), join(work, "cfg", "identity"), run,
     join(work, "unlocked")]);
@@ -1664,7 +1664,7 @@ describe("restoring on a trusted machine", () => {
       expect(result.stderr).toBe("");
       expect(result.status).toBe(0);
       expect(result.stdout).toBe(`Restored copy ${RUN} of askrigor_living_evidence into restore_check: 148 tables, `
-        + "latest migration 0057_research_save_lock_wait, and the 5 tables left out of the copy are empty.\n"
+        + `latest migration 0057_research_save_lock_wait, and the ${EXCLUDED.length} tables left out of the copy are empty.\n`
         + "The table count, the latest migration and which core tables exist match the manifest.\n"
         + "Rows of the core tables, counted by the backup just before the dump, then restored:\n"
         + CORE.map((table, index) => `  ${table} ${CORE_ROWS[index]} ${CORE_ROWS[index]}\n`).join("")
@@ -1877,7 +1877,7 @@ describe("restoring on a trusted machine", () => {
       }
       s3.objects.set(key, Buffer.from(genuine.replace("excluded-table-data living_evidence.research_error_log\n",
         "excluded-table-data living_evidence.research_error_log\nexcluded-table-data living_evidence.research_record_steps\n")));
-      expect((await restore(args())).stderr).toBe("The manifest lists more tables as left out of the copy than the 4 this "
+      expect((await restore(args())).stderr).toBe(`The manifest lists more tables as left out of the copy than the ${EXCLUDED.length} this `
         + "script knows. The restore refuses such a copy.\n");
     });
 
