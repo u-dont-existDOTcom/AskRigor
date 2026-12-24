@@ -2005,7 +2005,8 @@ ${labelLine(finding)}${jumpLinks(parts)}${glanceSection(finding)}${text === unde
 ${joined(recorded, "\n")}
 </dl>
 `}${usual}`)}${namedVideosSection(finding.namedVideos)}${research}${peopleSection(finding.forumSignal)}${finding.searches.length === 0 ? ""
-    : folded("searches", "What was searched, and found nothing", html`<ul class="search-list">
+    : folded("searches", finding.verifiedBases.includes("zero_record_search")
+      ? "What was searched, and found nothing" : "What was searched", html`<ul class="search-list">
 ${finding.searches.map(search)}</ul>
 `)}${trackersSection(finding.topic?.key)}${sources.length === 0 ? "" : folded("sources", `Sources (${sources.length})`, html`<ul class="source-list">
 ${sources}</ul>

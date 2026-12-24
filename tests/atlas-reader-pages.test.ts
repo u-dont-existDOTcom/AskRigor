@@ -240,6 +240,18 @@ describe("a finding's page in the reader layout", () => {
     expect(html).toContain("More about this finding");
   });
 
+  it.each([
+    [[], "What was searched"],
+    [["bounded_absence"], "What was searched"],
+    [["zero_record_search"], "What was searched, and found nothing"],
+  ] as const)("uses the right search heading for verified bases %j", (bases, heading) => {
+    const html = page(finding({ searches: [{ database: "pubmed", query: "invented zentarine", dateRange: null }],
+      verifiedBases: [...bases] }));
+    expect(html).toContain(`<summary><h2>${heading}</h2></summary>`);
+    expect(html).toContain("invented zentarine");
+    if (heading === "What was searched") expect(html).not.toContain("What was searched, and found nothing");
+  });
+
   it("says plainly when a finding with no reader text gives no counts", () => {
     expect(page(finding())).toContain("This finding gives no counts for each group");
   });
