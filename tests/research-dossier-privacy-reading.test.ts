@@ -447,7 +447,7 @@ describe("finalize_research with the reading on", () => {
 });
 
 import { readerRequest, type ReaderCommand } from "../apps/research-mcp/src/server.js";
-import { READER_RUBRIC, dossierScreenTexts, researchDossierDigest } from "../apps/research-mcp/src/findings/dossier.js";
+import { READER_RUBRIC, researchDossierLine, dossierScreenTexts, researchDossierDigest } from "../apps/research-mcp/src/findings/dossier.js";
 import { renderDossierPage } from "../apps/research-mcp/src/atlas/dossier-pages.js";
 import { ownerDossierAction, publicDossierOf } from "../apps/research-mcp/src/findings/dossier-publication.js";
 import { announcingDossierReview } from "../apps/research-mcp/src/atlas/change-signal.js";
@@ -505,6 +505,25 @@ describe("private dossiers with a named reader", () => {
     expect(paid).not.toHaveBeenCalled();
   });
 
+  it("explains queue failures in the save and answer without echoing unknown values", async () => {
+    trial();
+    for (const [status, words] of [["full", "Ten dossiers already wait for your reader. Run it, then send this one again."],
+      ["refused", "Your reader refused this version"], ["superseded", "A newer dossier"],
+      ["SECRET_STATUS", "Check Atlas"]]) {
+      const store = Object.assign(new InMemoryResearchDossierStore(), {
+        readerCommand: async (op: string) => ({ status: op === "policy" ? "reader_enrolled" : status }) });
+      const result = (await saveResearchDossier(store, request(neverPaid())))!;
+      expect(result.note).toContain(words);
+      expect(researchDossierLine(result.disposition)).toContain(words);
+      expect(JSON.stringify(result)).not.toContain("SECRET_STATUS");
+    }
+    const payload = { stamp: { privacy_reading: "pass" } };
+    const owner = { inspectOwn: async () => ({ versionId: "x", digest: researchDossierDigest(payload), payload }),
+      privateReadingReason: async () => "reader_enrolled", publishOwn: neverPaid(), conflictCandidates: neverPaid() };
+    expect(await ownerDossierAction(owner, ACCOUNT, "publish_own_dossier", { number: "ARD-1001", version: 1,
+      decision: "publish_reviewed", sha256: researchDossierDigest(payload) })).toMatchObject({
+      reason: "reader_enrolled", message: expect.stringContaining("checked by AskRigor") });
+  });
   it("checks the current rubric before a claim and again before accepting a verdict, including legacy waits", async () => {
     trial();
     const old = "4".repeat(64);
@@ -622,6 +641,18 @@ describe("the laptop helper, with a stub reader only", () => {
       [init, { ...success, structured_output: { ...verdict, path: "question" } }]]) {
       expect(() => checkedReply(events, fields)).toThrow();
     }
+  });
+  it("distinguishes setup, API use, bad answers, a failed connection and an outdated helper without showing text", async () => {
+    expect(() => checkedReply([{ ...init, apiKeySource: "env" }, success], fields)).toThrow("API key");
+    expect(() => checkedReply([init, { type: "assistant", error: "authentication_failed" }, success], fields))
+      .toThrow("installed and signed in");
+    expect(() => checkedReply([init, { ...success, structured_output: "PRIVATE" }], fields))
+      .toThrow("Claude gave no usable answer.");
+    const deps = { pair: vi.fn(), forget: vi.fn(), send: async () => { throw Error("PRIVATE"); } };
+    const state = { key: "a".repeat(64) };
+    await expect(runHelper(state, true, deps)).rejects.toThrow("AskRigor did not answer.");
+    await expect(runHelper(state, false, { ...deps, send: async () => ({ status: "rubric_mismatch" }) }))
+      .rejects.toThrow("Update this helper");
   });
   it("replaces a revoked key once in a terminal and never pairs from a timer", async () => {
     const dead = { key: "a".repeat(64), ticket: "b".repeat(64) };

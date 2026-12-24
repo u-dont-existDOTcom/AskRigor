@@ -14,7 +14,25 @@ import {
   dossierPrivacyReadingOf, dossierPrivacyReadingRequest, type DossierText,
 } from "../apps/research-mcp/src/findings/dossier-privacy-reading.js";
 
-const unavailable = () => new Error("Reader unavailable");
+// Only these fixed messages may reach the terminal. Never print an event, exception or response.
+const failure = {
+  setup: new Error("Claude could not start. Check that Claude is installed and signed in."),
+  api: new Error("Claude would use an API key. Sign in with your plan before trying again."),
+  answer: new Error("Claude gave no usable answer. Check your sign-in and run the helper again."),
+  service: new Error("AskRigor did not answer. Check your connection and try again."),
+  version: new Error("The reading instructions have changed. Update this helper and run it again."),
+  storage: new Error("Check that only you can read your local reader folder and file."),
+  pairing: new Error("This laptop is not paired. Run check once in a terminal. If Atlas shows a paired reader, revoke it first."),
+};
+const notPaired = failure.pairing;
+function checkStart(raw: unknown) {
+  const source = (raw as { apiKeySource?: unknown } | null)?.apiKeySource;
+  if (typeof source === "string" && source !== "none") throw failure.api;
+  if (!start.safeParse(raw).success) throw failure.answer;
+}
+function checkEvent(raw: unknown) {
+  if ((raw as { error?: unknown } | null)?.error === "authentication_failed") throw failure.setup;
+}
 const hex = z.string().regex(/^[0-9a-f]{64}$/u);
 const start = z.object({
   type: z.literal("system"), subtype: z.literal("init"), apiKeySource: z.literal("none"),
@@ -27,13 +45,13 @@ const storage = join(homedir(), ".askrigor-reader");
 const file = join(storage, "reader.json");
 
 async function load(): Promise<State | undefined> {
-  if (!process.getuid) throw unavailable();
+  if (!process.getuid) throw failure.storage;
   await mkdir(storage, { recursive: true, mode: 0o700 });
   const directory = await lstat(storage);
-  if (!directory.isDirectory() || directory.uid !== process.getuid() || (directory.mode & 0o077)) throw unavailable();
+  if (!directory.isDirectory() || directory.uid !== process.getuid() || (directory.mode & 0o077)) throw failure.storage;
   const info = await lstat(file).catch(e => { if (e.code !== "ENOENT") throw e; });
   if (!info) return;
-  if (!info.isFile() || info.uid !== process.getuid() || (info.mode & 0o077)) throw unavailable();
+  if (!info.isFile() || info.uid !== process.getuid() || (info.mode & 0o077)) throw failure.storage;
   return stateSchema.parse(JSON.parse(await readFile(file, "utf8")));
 }
 
@@ -43,13 +61,17 @@ async function save(state: State) {
   await rename(temp, file);
 }
 
-async function post(route: "pair" | "check", message: Reply, key?: string): Promise<Reply> {
+async function post(route: "pair" | "check", message: Reply, key?: string) {
+  try { return await request(route, message, key); } catch { throw failure.service; }
+}
+
+async function request(route: "pair" | "check", message: Reply, key?: string): Promise<Reply> {
   const response = await fetch(`https://askrigor.com/atlas/reader/${route}`, {
     method: "POST", redirect: "error", signal: AbortSignal.timeout(15_000),
     headers: { "content-type": "application/json", ...(key ? { authorization: "Bearer " + key } : {}) },
     body: JSON.stringify(message),
   });
-  if (!response.ok) throw unavailable();
+  if (!response.ok) throw failure.service;
   return z.record(z.string(), z.unknown()).parse(await response.json());
 }
 
@@ -63,13 +85,13 @@ async function pair(): Promise<State> {
     await sleep(3_000);
     const result = await post("pair", { action: READER_ACTION.exchange, proof });
     if (result.status === "pending") continue;
-    if (result.status !== "paired") throw unavailable();
+    if (result.status !== "paired") throw notPaired;
     const state = { key: hex.parse(result.key) };
     await save(state);
     console.log("Your reader is paired. Check your plan for any extra usage charges.");
     return state;
   }
-  throw unavailable();
+  throw notPaired;
 }
 
 export const readerArgs = ["-p", "--model", DOSSIER_PRIVACY_READING_MODEL, "--tools", "",
@@ -78,15 +100,21 @@ export const readerArgs = ["-p", "--model", DOSSIER_PRIVACY_READING_MODEL, "--to
   "--json-schema", JSON.stringify(DOSSIER_PRIVACY_READING_OUTPUT_SCHEMA)];
 
 export function checkedReply(events: unknown[], fields: DossierText[]) {
-  start.parse(events[0]);
+  try { return parseReply(events, fields); }
+  catch (error) { throw error === failure.api || error === failure.setup ? error : failure.answer; }
+}
+
+function parseReply(events: unknown[], fields: DossierText[]) {
+  checkStart(events[0]);
   for (const raw of events.slice(1, -1)) {
+    checkEvent(raw);
     const event = z.object({ type: z.string(), subtype: z.string().optional() }).parse(raw);
-    if (event.subtype === "init" || event.type === "result" || event.type === "tool_use") throw unavailable();
+    if (event.subtype === "init" || event.type === "result" || event.type === "tool_use") throw failure.answer;
     if (event.type === "assistant") {
       const { message } = z.object({ message: z.object({ content: z.array(z.object({
         type: z.string(), name: z.string().optional(),
       })) }) }).parse(raw);
-      if (message.content.some(block => block.type === "tool_use" && block.name !== "StructuredOutput")) throw unavailable();
+      if (message.content.some(block => block.type === "tool_use" && block.name !== "StructuredOutput")) throw failure.answer;
     }
   }
   const result = z.object({ type: z.literal("result"), subtype: z.literal("success"), is_error: z.literal(false),
@@ -94,14 +122,14 @@ export function checkedReply(events: unknown[], fields: DossierText[]) {
   }).parse(events.at(-1)).structured_output;
   const checked = dossierPrivacyReadingOf(result, new Set(fields.map(field => field.path)));
   if (!checked || (checked.status === "pass" ? result.path !== "" : checked.status !== "refuse" || !checked.path)) {
-    throw unavailable();
+    throw failure.answer;
   }
   return result;
 }
 
 async function read(fields: DossierText[]) {
   const body = dossierPrivacyReadingRequest(fields);
-  if (!body) throw unavailable();
+  if (!body) throw failure.answer;
   const cwd = await mkdtemp(join(tmpdir(), "askrigor-reader-"));
   try {
     // Allowlist the environment. Never pass through API variables, hooks or the helper credential.
@@ -113,9 +141,9 @@ async function read(fields: DossierText[]) {
     let buffer = "";
     let bytes = 0;
     const complete = new Promise<void>((accept, reject) => {
-      const stop = () => { child.kill("SIGKILL"); reject(unavailable()); };
-      child.once("error", stop);
-      child.stdin.once("error", stop);
+      const stop = (problem = failure.answer) => { child.kill("SIGKILL"); reject(problem); };
+      child.once("error", () => stop(failure.setup));
+      child.stdin.once("error", () => stop());
       child.stderr.resume();
       child.stdout.setEncoding("utf8").on("data", (part: string) => {
         bytes += Buffer.byteLength(part);
@@ -127,16 +155,17 @@ async function read(fields: DossierText[]) {
           for (const line of lines) {
             if (!line.trim()) continue;
             const event: unknown = JSON.parse(line);
-            if (!events.length) start.parse(event);
+            if (!events.length) checkStart(event);
+            checkEvent(event);
             events.push(event);
           }
-        } catch { stop(); }
+        } catch (error) { stop(error === failure.api ? failure.api : error === failure.setup ? failure.setup : failure.answer); }
       });
-      child.once("close", code => code === 0 ? accept() : reject(unavailable()));
+      child.once("close", code => code === 0 ? accept() : reject(code && !events.length ? failure.setup : failure.answer));
     });
     child.stdin.end(body);
     await complete;
-    if (buffer.trim()) events.push(JSON.parse(buffer));
+    if (buffer.trim()) { try { events.push(JSON.parse(buffer)); } catch { throw failure.answer; } }
     return checkedReply(events, fields);
   } finally {
     await rm(cwd, { recursive: true, force: true });
@@ -151,7 +180,7 @@ export async function checkOnce(state: State, send: (data: Reply) => Promise<Rep
       case "refused": case "revoked": case "superseded": case "expired": case "saving_off": case "switched_off":
         return "Not stored as a dossier. See Atlas → Readings for the reason. Your call log or research record " +
           "still holds what was sent if you keep it.";
-      default: throw unavailable();
+      default: throw failure.service;
     }
   };
   if (state.ticket) {
@@ -166,12 +195,12 @@ export async function checkOnce(state: State, send: (data: Reply) => Promise<Rep
   }
   const peek = await send({ action: READER_ACTION.peek });
   if (peek.status === "empty") return "No dossier waiting.";
-  if (peek.status !== "waiting") throw unavailable();
+  if (peek.status !== "waiting") throw failure.service;
   // Check the isolated subscription session with invented text before taking a five-minute claim.
   await run([{ path: "question", text: "How many days are in a week?" }]);
   const job = await send({ action: READER_ACTION.claim, rubric: READER_RUBRIC });
   if (job.status === "empty") return "No dossier waiting.";
-  if (job.status !== "claimed") throw unavailable();
+  if (job.status !== "claimed") throw failure.service;
   const fields = z.array(z.object({ path: z.string(), text: z.string() }).strict()).min(1).parse(job.fields);
   const ticket = hex.parse(job.ticket);
   const digest = hex.parse(job.digest);
@@ -183,12 +212,13 @@ export async function checkOnce(state: State, send: (data: Reply) => Promise<Rep
   return message;
 }
 
-const notPaired = new Error("This laptop is not paired. Run check once in a terminal.");
 export async function runHelper(state: State | undefined, interactive: boolean, deps = {
   pair, forget: () => rm(file, { force: true }), send: (key: string, data: Reply) => post("check", data, key),
 }) {
   const check = (current: State) => checkOnce(current, async data => {
-    const reply = await deps.send(current.key, data);
+    const reply = await deps.send(current.key, data).catch(() => { throw failure.service; });
+    if (reply.status === "rubric_mismatch") throw failure.version;
+    if (reply.status === "unavailable") throw failure.service;
     if (reply.status === "not_paired") throw notPaired;
     return reply;
   });
@@ -206,10 +236,10 @@ export async function runHelper(state: State | undefined, interactive: boolean, 
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    if (process.argv.slice(2).join(" ") !== "check once") throw unavailable();
+    if (process.argv.slice(2).join(" ") !== "check once") throw notPaired;
     console.log(await runHelper(await load(), !!process.stdin.isTTY && !!process.stdout.isTTY));
   } catch (error) {
-    console.error(error === notPaired ? notPaired.message : "Reader unavailable");
+    console.error(Object.values(failure).find(problem => problem === error)?.message ?? "Reader unavailable");
     process.exitCode = 1;
   }
 }

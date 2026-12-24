@@ -1194,8 +1194,7 @@ export async function saveResearchDossier(
     (await store.readerCommand("policy", { account: accountKey })).status : "ordinary";
   const readerUnavailable = (reason: string): ResearchDossierSaveOutcome => ({
     disposition: { status: "unavailable", reason: "own_reader_" + reason },
-    note: "Not stored as a dossier. " + reason.replaceAll("_", " ") +
-      ". Check Atlas → Readings. Your call log or research record still holds what you sent if you keep it.",
+    note: readerProblem(reason),
   });
   let enrolled: boolean;
   try {
@@ -1360,7 +1359,10 @@ export async function saveResearchDossier(
       if (reply.status === "stored" || reply.status === "duplicate") {
         return { disposition: { status: "duplicate", dossier_id: String(reply.number), version: Number(reply.version) } };
       }
-      if (reply.status !== "waiting") return readerUnavailable(String(reply.status));
+      if (reply.status !== "waiting") {
+        const reason = String(reply.status);
+        return readerUnavailable(readerProblems.has(reason) ? reason : "unavailable");
+      }
       return { disposition: { status: "unconfirmed", reason: "waiting_for_reader" },
         note: `Your dossier is waiting for your reader until ${reply.expires}. See Atlas → Readings for the result.` };
     } catch { return unconfirmed("reader_queue_unconfirmed"); }
@@ -1425,6 +1427,20 @@ export async function saveResearchDossier(
   };
 }
 
+const readerProblems = new Map([
+  ["full", "Ten dossiers already wait for your reader. Run it, then send this one again."],
+  ["refused", "Your reader refused this version. Check Atlas → Readings for the field to correct."],
+  ["superseded", "A newer dossier from this research replaced this version. Check Atlas → Readings."],
+  ["reader_switched_off", "The reader trial is off for this account. No paid reading will replace it."],
+  ["too_long", "This dossier is too long for your reader. Shorten it before sending it again."],
+  ["route_unavailable", "AskRigor could not check which reader to use. Check Atlas → Readings."],
+  ["unavailable", "AskRigor could not queue this dossier. Check Atlas → Readings and your saving preference."],
+]);
+function readerProblem(reason: string) {
+  return "Not stored as a dossier. " + (readerProblems.get(reason) ?? readerProblems.get("unavailable")) +
+    " Your call log or research record still holds what you sent if you keep it.";
+}
+
 /**
  * Where the research ran (owner answer 332a: "we should mark what came from plugin vs runner"): the connector surface
  * the server saw, whether the caller made the final check's AI readings, and the runner's own declaration.
@@ -1483,7 +1499,7 @@ export function researchDossierLine(disposition: ResearchDossierDisposition,
       if (disposition.reason === "reader_queue_unconfirmed") return "Check Atlas → Readings to see whether your dossier is waiting.";
       return "The research dossier's save was not confirmed, so it may or may not have been saved.";
     case "unavailable":
-      if (disposition.reason?.startsWith("own_reader_")) return "Not stored as a dossier. Check Atlas → Readings.";
+      if (disposition.reason?.startsWith("own_reader_")) return readerProblem(disposition.reason.slice("own_reader_".length));
       return "No research dossier was saved: AskRigor could not save it just now.";
   }
 }

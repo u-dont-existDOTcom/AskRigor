@@ -449,6 +449,10 @@ export async function ownerDossierAction(store: OwnerDossierPublisher, accountKe
     return undefined;
   }
   const blocked = await store.privateReadingReason?.(accountKey, own.versionId);
+  if (blocked === "reader_enrolled") return { status: "not_published", reason: blocked,
+    message: ((own.payload.stamp as Record<string, unknown> | undefined)?.privacy_reading === "pass"
+      ? "This version was checked by AskRigor. " : "This version has no privacy pass. ") +
+      "While paired, you can publish only a version passed by your own reader." };
   if (blocked && blocked !== OWN_READER) return { status: "not_published", reason: blocked };
   const preview = readPublicDossier(publicDossierOf(own.payload));
   if (!preview || !rowPassesPageGuard(preview)) return undefined;
