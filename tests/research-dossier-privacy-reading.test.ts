@@ -592,3 +592,44 @@ describe("the laptop helper, with a stub reader only", () => {
     expect(remember).toHaveBeenLastCalledWith(state);
   });
 });
+
+import { atlasPageProblems, readerSection } from "../apps/research-mcp/src/atlas/pages.js";
+import { atlasRouteOf } from "../apps/research-mcp/src/atlas/pages-http.js";
+
+describe("the signed-in reader section", () => {
+  const render = (data: Record<string, unknown>, active = true) =>
+    readerSection(data, active, purpose => "csrf-" + purpose, NOW)?.value;
+  const ago = new Date(NOW.getTime() - 90_000_000).toISOString();
+  const soon = new Date(NOW.getTime() + 60_000).toISOString();
+  it("has separate forms, states the grant before pairing and never prints the reader key", () => {
+    expect(render({}, false)).toBeUndefined();
+    const setup = render({})!;
+    expect(setup).toContain("csrf-reader-pair");
+    expect(setup).toContain("bills extra use");
+    expect(setup).toContain("*/15 * * * *");
+    expect(setup.indexOf("fetch waiting dossier text")).toBeLessThan(setup.indexOf("Pair my reader"));
+    expect(atlasPageProblems(setup)).toEqual([]);
+    for (const kind of ["reader-pair", "reader-revoke"]) {
+      expect(atlasRouteOf("/atlas/account/" + kind)).toBeUndefined();
+      expect(atlasRouteOf("/atlas/account/" + kind, true)).toEqual({ kind });
+    }
+    const paired = render({ paired: true, pairedAt: ago, lastSeen: ago, key: "DO_NOT_RENDER",
+      jobs: [{ status: "waiting", written: ago, expires: soon }] })!;
+    expect(paired).toContain("csrf-reader-revoke");
+    expect(paired).toContain("has not checked for a day");
+    expect(paired).not.toContain("DO_NOT_RENDER");
+    expect(paired).not.toContain("csrf-reader-pair");
+  });
+  it("shows terminal reasons and only offers a correction while receipts still work", () => {
+    const refusal = { status: "refused", written: ago, reason: "contact_details", path: "studies[0].design" };
+    const live = render({ jobs: [{ ...refusal, correctUntil: soon }] })!;
+    expect(live).toContain("tell the chat that wrote it");
+    expect(live).toContain("contact details in studies[0].design");
+    const ended = render({ jobs: [{ ...refusal, correctUntil: ago }, { status: "stored", written: ago,
+      number: "ARD-1234", version: 2 }, ...["revoked", "switched_off", "superseded", "expired", "saving_off"]
+        .map(status => ({ status, written: ago }))] }, false)!;
+    for (const text of ["Not stored as a dossier", "receipts expired", "ARD-1234", "revoked", "switched off",
+      "Replaced", "Expired", "Saving stopped", "full call log or research record"]) expect(ended).toContain(text);
+    expect(ended).not.toContain("send it again");
+  });
+});

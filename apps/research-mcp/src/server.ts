@@ -609,7 +609,10 @@ export function createAskRigorHttpServer(
   const atlasReview = options.atlasReview ?? (atlasReviewEnabled ? createAtlasReviewFromEnv() : undefined);
   // The public Atlas pages: every /atlas path answers 404 unless ASKRIGOR_ATLAS_PAGES=enabled. The account page reads the
   // signed-in reader's research account through the connector's own service, and knows the owner as its review does.
+  const readerStore = researchDossiers ?? researchAccessStore?.dossierStore();
+  const readerCommand = readerStore?.readerCommand?.bind(readerStore);
   const atlasPagesHandler = options.atlasPagesHandler ?? createAtlasPagesHandlerFromEnv(process.env, {
+    ...(readerCommand ? { readerCommand, readerAvailable: !!researchDossiers } : {}),
     ...(researchContributorAccessService === undefined ? {} : { researchAccess: researchContributorAccessService }),
     ...(researchRecord === undefined ? {} : { researchRecord }),
     ...(recordCapture === undefined ? {} : { flushResearchRecordFailures: (key: string) => recordCapture.flushFailures(key) }),
@@ -709,8 +712,6 @@ export function createAskRigorHttpServer(
     }
     return version;
   };
-  const readerStore = researchDossiers ?? researchAccessStore?.dossierStore();
-  const readerCommand = readerStore?.readerCommand?.bind(readerStore);
   const httpServer = createServer(async (request, response) => {
     const pathname = exactOriginFormPath(request.url);
     if (pathname === undefined) {
