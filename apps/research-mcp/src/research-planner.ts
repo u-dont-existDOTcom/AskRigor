@@ -202,7 +202,7 @@ import { PLAN_ADDITIONS_CLAIMS_OUTPUT_SCHEMA, PLAN_ADDITIONS_INSTRUCTION, PLAN_A
  * the counts go on in memory. Without the setting nothing is read or written.
  */
 
-export const RESEARCH_PLANNER_RUBRIC_VERSION = "2026-11-27.3";
+export const RESEARCH_PLANNER_RUBRIC_VERSION = "2026-12-20.1";
 
 // Stable instructions first, so the API's prompt cache can serve them across calls; the bundle follows them.
 export const RESEARCH_PLANNER_RUBRIC = `You plan research for AskRigor, a health and science research service. A person asked their AI assistant a
@@ -219,6 +219,8 @@ You receive one JSON object:
   search the web first.
 - research_target: the question as the assistant worded it for the research. It may already carry the assistant's own
   reading of the person's words.
+- research_required: true when an explicit complete-research or checked-evidence save request was registered.
+  Use lane research, keeping exactly the requested scope; an immediate danger still takes priority.
 - quick_answer and quick_answer_claims: the assistant's answer before any research. It may be wrong.
 - framing: the assistant's own first reading, or null: likely_question, premise_doubts (what looked inverted, unclear
   or possibly false to it) and redirecting_questions (questions it thought of asking).
@@ -384,7 +386,11 @@ is true, safe, effective or better than something else, how or why something is 
 step 2; and a wrong answer could not harm anyone's health before they noticed it. Everything else is lane research,
 with the tasks of step 3, and so is any dose or use for a person. When in doubt, it is research. So is a question
 whose later message asks for it to be researched fully, checked in depth or dug into further, whatever its first
-message asked, and one where the person came back asking for more than the fact itself.
+message asked, and one where the person came back asking for more than the fact itself. An explicit request
+to save checked evidence, findings or a dossier to the Atlas, or to establish the results of a completed
+search set (including a search with no hits), is research, not a lookup. Plan the evidence check for THIS
+research_target, not another target named in asked. A single bounded database search can be one research
+task; do not enlarge the question or duplicate tasks simply to fill the menu.
 A look-up goes to lane aside, where AskRigor steps aside and the assistant answers as it normally would with nothing
 checked, only when your search showed the fact stated plainly, as common reference knowledge or in the named
 source's own summary (a paper's abstract, a registry record's summary), and the person did not ask for it to be
@@ -529,6 +535,8 @@ export interface ResearchPlannerSource {
   /** The person's own words, as the AI passed them on (later_inputs.asked); undefined when it did not. */
   asked?: string | undefined;
   researchTarget: string;
+  /** A checked-evidence save or complete research was explicitly requested; not publication authority. */
+  requiresResearch?: boolean;
   quickAnswer: string;
   claims: readonly string[];
   framing?: Framing | undefined;
@@ -563,6 +571,7 @@ export interface ResearchPlannerBundle {
   today: string;
   asked: string | null;
   research_target: string;
+  research_required: boolean;
   quick_answer: string;
   quick_answer_claims: string[];
   framing: null | { likely_question: string; premise_doubts: string[]; redirecting_questions: string[] };
@@ -586,6 +595,7 @@ export function researchPlannerBundle(source: ResearchPlannerSource, today: stri
     today,
     asked: source.asked ?? null,
     research_target: source.researchTarget,
+    research_required: source.requiresResearch === true,
     quick_answer: source.quickAnswer,
     quick_answer_claims: [...source.claims],
     framing: source.framing === undefined ? null : {
@@ -771,12 +781,9 @@ export interface ResearchPlanner {
   readonly accountDailyCalls?: number;
   plan(source: ResearchPlannerSource, accountKey: string): Promise<ResearchPlannerCall>;
   /**
-   * The lane of the plan the hour's cache holds for this account's same words (owner answer 302); or, when the words
-   * were not given or are no longer the same (the AI is asked to add the person's later messages), the lane of the
-   * last plan made within the hour for this account's same research target, compared as the final check compares it
-   * (researchTargetDigest); or undefined: nothing kept, the hour passed, a call that was not a plan, or the planner
-   * off. It never starts a call, counts anything, writes the state file or throws; a cached call that is still
-   * running is awaited.
+   * The latest lane for this account and normalized research target (researchTargetDigest).
+   * No target means no exemption. It never starts a call, counts anything, writes the state file or throws;
+   * an in-flight call for this target is awaited.
    */
   lane(asked: string | undefined, accountKey: string, researchTarget?: string): Promise<ResearchLane | undefined>;
   /**
@@ -1005,7 +1012,8 @@ export function plainLine(value: string, key: string, limit: number): string | u
  * before the lane.
  */
 export function researchPlanOf(reply: unknown, searches: number, key = "\u0000", followUp = false,
-  personWords = true, accounted?: readonly string[], searched?: ReadonlySet<string>): ResearchPlan | undefined {
+  personWords = true, accounted?: readonly string[], searched?: ReadonlySet<string>,
+  requiresResearch = false): ResearchPlan | undefined {
   const parsed = researchPlannerReplySchema.safeParse(reply);
   if (!parsed.success) return undefined;
   const about = plainLine(parsed.data.about, key, RESEARCH_PLANNER_LIMITS.about);
@@ -1014,7 +1022,7 @@ export function researchPlanOf(reply: unknown, searches: number, key = "\u0000",
   // The word none, however the model cased it, is given as the menu reads it.
   const none = choice.replace(/[.!\s]+$/u, "").toLowerCase() === "none";
   const webSearches = Number.isFinite(searches) ? Math.max(0, Math.trunc(searches)) : 0;
-  if (parsed.data.lane === "aside" && none) {
+  if (parsed.data.lane === "aside" && none && !requiresResearch) {
     return { about, steering_choice: "none", tasks: [], lane: "aside", searches: webSearches, goOn: false };
   }
   if (parsed.data.lane === "first_look") {
@@ -1023,7 +1031,7 @@ export function researchPlanOf(reply: unknown, searches: number, key = "\u0000",
     // The search the guard needs too is checked where the plan is used (register_plain_answer), as for lane aside: a
     // first look made without one is still a plan here, so the call asks once more for one (RESEARCH_PLANNER_SEARCH_RETRY).
     const firstLook = none && personWords ? firstLookOf(parsed.data.first_look, key, searched) : undefined;
-    if (firstLook !== undefined) {
+    if (firstLook !== undefined && (!requiresResearch || firstLook.urgentNow)) {
       return { about, steering_choice: "none", tasks: [], lane: "first_look", searches: webSearches, goOn: false, firstLook };
     }
   }
@@ -1067,7 +1075,7 @@ export function researchPlanOf(reply: unknown, searches: number, key = "\u0000",
     tasks.unshift(...firsts);
   }
   const discoverySearches = marked.length === 0 ? [] : discoverySearchesOf(parsed.data.discovery_searches, key);
-  const lane: ResearchLane = marked.length === 0 && none && isLightLane({ lane: parsed.data.lane, tasks })
+  const lane: ResearchLane = !requiresResearch && marked.length === 0 && none && isLightLane({ lane: parsed.data.lane, tasks })
     ? "light" : "research";
   // Owner answer 304a: the judgment counts only where it can mean something, which is checked here by shape alone: the
   // call carried more than one of the person's messages (followUp), the plan names no question, and it is research.
@@ -1320,7 +1328,8 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
   const client = (dependencies.client ?? sdkClient)({ apiKey, workspaceId: workspace, timeoutMs });
   // Each entry names its account by digest, so a pause (owner answer 395b) can forget the account's plans, and the
   // registration's number (sequence), so one that began before the account's latest pause is never taken.
-  const cache = new Map<string, { until: number; call: Promise<ResearchPlannerCall>; account: string; seq: number }>();
+  const cache = new Map<string, { until: number; call: Promise<ResearchPlannerCall>; account: string; seq: number;
+    target: string; requiresResearch: boolean }>();
   // The lane of the last plan registered for an account's research target, under a digest of the two: what the final
   // check asks when the person's words it is given are not the ones the plan was made from. Nothing of the target is
   // kept, and no more than 200 entries. An entry lasts as long as its plan does in the cache (until), never longer: a
@@ -1354,17 +1363,17 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
   const targetKey = (accountKey: string, researchTarget: string): string =>
     createHash("sha256").update(JSON.stringify([accountKey, researchTargetDigest(researchTarget)])).digest("hex");
   const keepLane = (call: ResearchPlannerCall, accountKey: string, researchTarget: string, started: number,
-    until: number, seq: number) => {
-    if (call.planning.status !== "planned" || until <= now()) return;
+    until: number, seq: number, requiresResearch = false) => {
+    if (until <= now() || (call.planning.status !== "planned" && !requiresResearch)) return;
     // A registration that began before the account's latest pause keeps no lane: the pause forgot its plan.
     const account = accountDigest(accountKey);
     if (!afterLatestPause(account, seq)) return;
     const key = targetKey(accountKey, researchTarget);
     const kept = lanes.get(key);
-    if (kept !== undefined && kept.until > now() && kept.started > started) return;
+    if (kept !== undefined && kept.until > now() && kept.seq > seq) return;
     lanes.delete(key);
     if (lanes.size >= 200) lanes.delete(lanes.keys().next().value!);
-    lanes.set(key, { started, until, lane: call.planning.plan.lane, account, seq });
+    lanes.set(key, { started, until, lane: call.planning.status === "planned" ? call.planning.plan.lane : "research", account, seq });
     // The entry leaves memory when its plan does, also when no later call comes to sweep it out.
     const forget = setTimeout(() => {
       const entry = lanes.get(key);
@@ -1372,16 +1381,13 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
     }, Math.max(0, until - now()) + 1);
     forget.unref?.();
   };
-  // A plan's key in the cache: the account and what the plan is made from (the person's words when given, otherwise the
-  // research target and the framing's question). One helper for plan() and lane(), so the two cannot drift apart.
-  // Its three shapes cannot meet (the review of 14 Nov 2026: a list's [words, newest message] and the pair [research
-  // target, framing's question] were both two texts): words alone are a text, the target and the framing's question a
-  // pair, and words with their newest message an object.
-  // Owner answer 413a, and evidence one step away: a plan is keyed with its own rubric's version (researchPlannerRubric),
-  // so a plan of one is never served as a plan of another.
-  const planKey = (accountKey: string,
-    words: string | readonly [string, string | null] | { asked: string; latest: string }, rules: PlannerRules): string =>
-    createHash("sha256").update(JSON.stringify([model, effort, researchPlannerRubric(rules).version, accountKey, words]))
+  // The target is part of every key, including when the same words refer to several targets. Re-registration
+  // for the same normalized target and words still shares its plan; a different target or research requirement does not.
+  const planKey = (accountKey: string, source: ResearchPlannerSource): string =>
+    createHash("sha256").update(JSON.stringify([model, effort, researchPlannerRubric(rulesOf(source)).version,
+      accountKey, researchTargetDigest(source.researchTarget), source.requiresResearch === true,
+      source.asked === undefined ? [source.framing?.likely_question ?? null]
+        : source.latestMessage === undefined ? source.asked : { asked: source.asked, latest: source.latestMessage }]))
       .digest("hex");
   let day = "";
   let spent = 0;
@@ -1498,7 +1504,7 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
       const plan = researchPlanOf(reply, searches, apiKey, source.latestMessage !== undefined,
         source.asked !== undefined, source.accounting === true ? source.claims : undefined,
         // Owner answer 457: with the first-look rule, the pages its searches returned, which a first look may name.
-        source.firstLook === true ? searchedAddresses(message) : undefined);
+        source.firstLook === true ? searchedAddresses(message) : undefined, source.requiresResearch === true);
       if (plan === undefined) return { kind: "skipped", reason: "unreadable", ...measured };
       return { kind: "planned", plan, ...measured };
     } catch (error) {
@@ -1820,75 +1826,63 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
       const seq = ++sequence;
       const current = now();
       turnDay();
-      // Keyed by the account and what the plan is made from: the person's words when given, otherwise the research
-      // target and the framing's question. The same account registering the same words again within the hour, as it
-      // does to add a claim or to correct its research target, gets the plan it had, with no new call.
-      // Learn mode's history is not part of the key: the plan made for these words stays their plan for the hour, so
-      // a registration repeated after the person answered the menu (to add a claim, to correct the research target)
-      // keeps the menu they answered and makes no second paid call.
-      // Owner answer 304a: words that came as a list of more than one message are keyed with the newest one, since
-      // only such a call is judged for whether the person said to go on. The same words sent first as one text and
-      // then as a list are two plans: the first was never asked about its newest message.
-      const hash = planKey(accountKey, source.asked === undefined
-        ? [source.researchTarget, source.framing?.likely_question ?? null]
-        : source.latestMessage === undefined ? source.asked : { asked: source.asked, latest: source.latestMessage },
-      rulesOf(source));
+      // Repeat registrations for the same target, words and research requirement keep the plan for its hour.
+      // Learn-mode history and changed quick-answer claims do not generate another paid call.
+      const hash = planKey(accountKey, source);
       for (const [entry, cached] of cache) if (cached.until <= current) cache.delete(entry);
       for (const [entry, kept] of lanes) if (kept.until <= current) lanes.delete(entry);
       const cached = cache.get(hash);
       if (cached !== undefined && afterLatestPause(cached.account, cached.seq)) {
         const call = await cached.call;
-        // The same words registered again for a corrected research target keep the plan, and its lane for that
-        // target, for what is left of the plan's hour.
-        keepLane(call, accountKey, source.researchTarget, current, cached.until, seq);
+        // The same target keeps the plan for what is left of its hour.
+        keepLane(call, accountKey, source.researchTarget, current, cached.until, seq, source.requiresResearch === true);
         return { ...call, cached: true, costUsd: 0, milliseconds: 0 };
       }
       // A call is sent only while the cap has room for what is held for it, so the cap is passed only by a call that
       // costs more than that.
-      if (spent + RESERVED_USD > cap) return skipped("daily_budget");
+      const unavailable = (reason: "daily_budget" | "account_limit") => {
+        const result = skipped(reason);
+        keepLane(result, accountKey, source.researchTarget, current, current + HOUR, seq, source.requiresResearch === true);
+        return result;
+      };
+      if (spent + RESERVED_USD > cap) return unavailable("daily_budget");
       const account = accountDigest(accountKey);
       const used = calls.get(account) ?? 0;
-      if (used >= accountCalls) return skipped("account_limit");
+      if (used >= accountCalls) return unavailable("account_limit");
       calls.set(account, used + 1);
       save();
       if (cache.size >= 200) cache.delete(cache.keys().next().value!);
       const call = request(source);
-      cache.set(hash, { until: current + HOUR, call, account, seq });
+      cache.set(hash, { until: current + HOUR, call, account, seq,
+        target: targetKey(accountKey, source.researchTarget), requiresResearch: source.requiresResearch === true });
       // The plan leaves memory at the hour, also when no later call comes to sweep it out.
       const forget = setTimeout(() => { if (cache.get(hash)?.call === call) cache.delete(hash); }, HOUR);
       forget.unref?.();
       const result = await call;
       if (result.planning.status !== "planned" && cache.get(hash)?.call === call) cache.delete(hash);
-      keepLane(result, accountKey, source.researchTarget, current, current + HOUR, seq);
+      keepLane(result, accountKey, source.researchTarget, current, current + HOUR, seq, source.requiresResearch === true);
       return result;
     },
-    // Owner answer 302: what the final check asks, to leave a light look-up's draft unreviewed. Read only: no call, no
-    // count, no sweep of the cache and no write; whatever goes wrong is no lane. A plan made from a list of more than
-    // one message is keyed with its newest message too (owner answer 304a), so the words alone do not find it here:
-    // the research target does, as for words that changed.
-    async lane(asked, accountKey, researchTarget) {
+    // Final-check exemptions must refer to the exact registered account and target. No words-only fallback.
+    async lane(_asked, accountKey, researchTarget) {
       try {
-        // Owner answer 395b: a paused account has no plan, so no lane; nor has a registration from before its latest
-        // pause, also when the plan it waits for comes after the pause began.
-        if (pausedUntil(accountKey) !== undefined) return undefined;
+        if (researchTarget === undefined || pausedUntil(accountKey) !== undefined) return undefined;
         const account = accountDigest(accountKey);
         const current = now();
-        // Owner answer 413a, and evidence one step away: the final check does not know which rubric the plan was made
-        // with, so the plan kept for these words is the newest under any of the keys.
-        const cached = asked === undefined ? undefined : PLANNER_RULES
-          .map((rules) => cache.get(planKey(accountKey, asked, rules)))
-          .filter((found) => found !== undefined && found.until > current && afterLatestPause(account, found.seq))
-          .reduce((newest, found) => newest === undefined || found!.seq > newest.seq ? found : newest, undefined);
-        const kept = researchTarget === undefined ? undefined : lanes.get(targetKey(accountKey, researchTarget));
-        const byTarget = kept !== undefined && kept.until > current && afterLatestPause(account, kept.seq) ? kept
-          : undefined;
-        // The words find a plan only when no later registration planned this research target: the same words sent
-        // again as a list are another plan, with a lane of its own, and the target's entry is then the newer one
-        // (the review of 14 Nov 2026: the older plan's lane was read, and a light look-up's draft was reviewed).
-        if (cached !== undefined && (byTarget === undefined || byTarget.started <= cached.until - HOUR)) {
+        const target = targetKey(accountKey, researchTarget);
+        const kept = lanes.get(target);
+        const byTarget = kept !== undefined && kept.until > current && afterLatestPause(account, kept.seq)
+          ? kept : undefined;
+        const cached = [...cache.values()].filter((entry) => entry.target === target &&
+          entry.until > current && afterLatestPause(account, entry.seq))
+          .sort((a, b) => b.seq - a.seq)[0];
+        if (cached !== undefined && (byTarget === undefined || cached.seq > byTarget.seq)) {
           const call = await cached.call;
           if (pausedUntil(accountKey) !== undefined || !afterLatestPause(account, cached.seq)) return undefined;
+          const latest = lanes.get(target);
+          if (latest !== undefined && latest.seq > cached.seq && latest.until > now()) return latest.lane;
           if (call.planning.status === "planned") return call.planning.plan.lane;
+          if (cached.requiresResearch) return undefined;
         }
         return byTarget?.lane;
       } catch {
