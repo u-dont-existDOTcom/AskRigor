@@ -19,6 +19,7 @@ import {
   ATLAS_SEARCH_DATABASES,
   ATLAS_SEARCH_KIND,
   hasStoredAtlasSearchScope,
+  atlasRevisionConflict,
   ATLAS_SOURCE_KINDS,
   ATLAS_SOURCE_PROVIDERS,
   ATLAS_SUBJECT_MAX_CHARACTERS,
@@ -2373,6 +2374,14 @@ export class AtlasReview {
       numbers: request.numbers ?? latest.content.numbers,
       ...storedFields,
     }, latest.content, keepsSource);
+    const conflict = atlasRevisionConflict(finding, content, keptFamilies.length);
+    if (conflict === "kind") {
+      problems.push({ code: "card_fields_contradict", message: `The accepted kind of ${resolved} cannot change to or ` +
+        "from nothing_found: withdraw it and file the new claim as its own finding." });
+    } else if (conflict === "sources") {
+      problems.push({ code: "source_refused", message: `${resolved} cannot lose its last source without an eligible ` +
+        "source-free basis: keep a source, or withdraw it and file the new claim as its own finding." });
+    }
     const unchanged = stableJson(content) === stableJson(latest.content) &&
       keptFamilies.length === families.length && (request.integrityReviews?.length ?? 0) === 0;
     if (unchanged) {

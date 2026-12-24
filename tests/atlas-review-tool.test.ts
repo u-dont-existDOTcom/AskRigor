@@ -340,6 +340,11 @@ describe("the findings actions' calls", () => {
     const [intent] = await h.review.inspectIntents(["F-1001"]);
     expect(intent!.payload).toMatchObject({ sources: [], content: { verifiedBases: ["bounded_absence", "zero_record_search"], searchScope: searches } });
     expect((await h.promote()).result.status).toBe("promoted");
+    const refused = await h.call({ action: "edit_finding", atlasNumber: "F-1001", version: 1,
+      kind: "effect", direction: "benefit", correction: false });
+    expect(refused.structured.outcome).toBe("checks_not_passed");
+    expect(refused.text).toContain("withdraw");
+    expect(await h.review.inspectIntents(["F-1001"])).toHaveLength(1);
     const revised = await h.call({ action: "edit_finding", atlasNumber: "F-1001", version: 1,
       subject: "invented model Y", correction: false });
     expect(revised.text).toContain("with 1 search that found nothing");
@@ -1194,7 +1199,7 @@ describe("the card's Atlas fields at acceptance (phase 3 design, section 5)", ()
     expect(edit.structured.checks.privacy).toEqual([{ field: "wording", reasonCode: "direct_identifier" }]);
   });
 
-  it("corrects a finding's fields after acceptance, all four or none, and keeps its searches only as nothing_found", async () => {
+  it("corrects a finding's fields after acceptance, all four or none, without changing a search into an effect", async () => {
     await stubProviders();
     const h = harness();
     await acceptedLowDose(h);
@@ -1241,7 +1246,7 @@ describe("the card's Atlas fields at acceptance (phase 3 design, section 5)", ()
     expect((await h.call({ action: "inspect_finding", atlasNumber: "F-1002" })).structured.atlas)
       .toMatchObject({ version: 2, kind: "harm", direction: "harm" });
 
-    // A search that found nothing keeps its searches through a wording fix, and loses them as another kind.
+    // A search that found nothing keeps its searches through a wording fix and cannot become another kind.
     h.later(1);
     await h.save(VELMOR_CARD, ["full_text_audit", "none"]);
     const velmor = await inspected(h, "ARF-0043", 2);
@@ -1254,15 +1259,32 @@ describe("the card's Atlas fields at acceptance (phase 3 design, section 5)", ()
     expect(fix.payload).toMatchObject({ kind: "revise", content: { kind: "nothing_found",
       searchScope: [{ database: "pubmed", query: "zentarine voice tremor" }] } });
     expect((await h.promote()).result.status).toBe("promoted");
-    await h.call({ action: "edit_finding", atlasNumber: "F-1003", version: 2, kind: "effect", direction: "benefit",
+    const effect = await h.call({ action: "edit_finding", atlasNumber: "F-1003", version: 2, kind: "effect", direction: "benefit",
       note: "A trial has since measured the voice tremor." });
-    const effect = (await h.review.inspectIntents(["F-1003"])).at(-1)!;
-    expect(effect.payload).toMatchObject({ kind: "revise", content: { kind: "effect", direction: "benefit" } });
-    expect(effect.payload).not.toHaveProperty("content.searchScope");
+    expect(effect.structured.outcome).toBe("checks_not_passed");
+    expect(effect.text).toContain("withdraw");
+    expect(await h.review.inspectIntents([ "F-1003" ])).toHaveLength(2);
+
   });
 });
 
 describe("changes to an accepted finding", () => {
+  it("does not turn an effect into an absence or remove its last source", async () => {
+    await stubProviders();
+    const h = harness();
+    await acceptedLowDose(h);
+    const result = await h.call({ action: "edit_finding", atlasNumber: "F-1001", version: 1,
+      correction: false, kind: "nothing_found", direction: "descriptive", numbers: [] });
+    expect(result.structured.outcome, result.text).toBe("checks_not_passed");
+    expect(result.text).toContain("withdraw");
+    const emptySources = await h.call({ action: "edit_finding", atlasNumber: "F-1001", version: 1,
+      correction: false, sources: [], wording: "A claim without its original source.", numbers: [] });
+    expect(emptySources.isError).toBe(true);
+    expect(emptySources.text).toContain("sources");
+    expect(await h.review.inspectIntents(["F-1001"])).toHaveLength(1);
+
+  });
+
   it("corrects a finding by its latest version, waits while a change is queued, and refuses a stale version", async () => {
     await stubProviders();
     const h = harness();

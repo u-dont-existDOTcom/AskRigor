@@ -490,6 +490,21 @@ export const atlasAcceptIntentSchema = storedAcceptIntentSchema.superRefine((int
   }
 });
 
+/** Admission of a revision depends on the latest stored version, not the versioned intent decoder. */
+export function atlasRevisionConflict(
+  finding: AtlasStateFinding, content: AtlasVersionContent, sourceCount: number,
+): "kind" | "sources" | undefined {
+  const latest = finding.versions.at(-1)!;
+  const before = latest.content.kind;
+  if (before !== undefined && (content.kind === undefined ||
+      (before === ATLAS_SEARCH_KIND) !== (content.kind === ATLAS_SEARCH_KIND))) return "kind";
+  if (sourceCount === 0 && latest.bindings.length > 0 && finding.leadOrigin !== "open_lead" &&
+      !(content.research?.forum_signal && content.verifiedBases.includes("forum_read")) &&
+      !hasAtlasSearchOnlyBasis({ kind: content.kind, direction: content.direction,
+        searches: content.searchScope, verifiedBases: content.verifiedBases })) return "sources";
+  return undefined;
+}
+
 /** A later card whose normalized question and claim match an accepted finding: a new research date (design 3). */
 export const atlasRecheckIntentSchema = z.object({
   schema: z.literal(ATLAS_INTENT_SCHEMA),
@@ -1584,6 +1599,9 @@ export function planAtlasWrite(intent: PreparedAtlasStoredIntent, state: AtlasSt
       assertWritable(finding, "ATLAS_FINDING_WITHDRAWN");
       assertVersion(finding, payload.version);
       const latest = latestOf(finding);
+      if (atlasRevisionConflict(finding, payload.content, payload.sources.length) !== undefined) {
+        throw new AtlasWriteConflict("CANONICAL_CHECK_VIOLATION");
+      }
       const resolved = resolveSources(payload.sources);
       const version = nextVersion(finding, latest, {
         status: "current",
