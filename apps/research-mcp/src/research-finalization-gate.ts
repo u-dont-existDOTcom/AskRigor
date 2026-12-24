@@ -3896,7 +3896,7 @@ export function finalizeResearch(
   // read-depth check holds the answer back (own-account-readings.ts). This block only reads each link's record from
   // this check's verified receipts: a key source's link; a paper a link names exactly, with receipts or a checked Atlas
   // finding; a forum thread read or found here; a YouTube video a receipt names; a ClinicalTrials.gov trial a search
-  // listed. Everything else is the module's.
+  // listed or an individually fetched registration. Everything else is the module's.
   let ownReading: OwnReadingOutput | undefined;
   if (input.answer_draft !== undefined) {
     const pageOf = (link: string): string | undefined => linkedPapers.paperOfPage(link);
@@ -3907,7 +3907,7 @@ export function finalizeResearch(
       (kind === "forum_search" && list(claims.u).includes(digest)));
     const recordOf = (link: string): LinkRecord => {
       const recorded = (receipts: readonly VerifiedReceipt[], atlasChecked = false, video?: string): LinkRecord => ({
-        recorded: receipts.length > 0 || atlasChecked, read: receiptsShowSourceContent(receipts, video)
+        recorded: receipts.length > 0 || atlasChecked, read: atlasChecked || receiptsShowSourceContent(receipts, video)
       });
       const key = input.key_sources.findIndex((source, index) =>
         keyStudyLinked(link, keyLinks[index]!.linkIds, keyLinks[index]!.linkPages) ||
@@ -3927,10 +3927,13 @@ export function finalizeResearch(
       const video = /^https?:\/\/(?:[a-z0-9-]+\.)*(?:youtube\.com|youtu\.be)\//iu.test(link)
         ? parseVideoReference(link) : undefined;
       if (video !== undefined) return recorded(videoReceipts(video), false, video);
-      const trial = /^https?:\/\/(?:www\.)?clinicaltrials\.gov\/(?:study|ct2\/show)\/(NCT[0-9]{8})(?:[/?#]|$)/iu.exec(link)?.[1];
+      const trial = /^https?:\/\/(?:(?:www|classic)\.)?clinicaltrials\.gov\/(?:study|show|ct2\/show(?:\/record)?)\/(NCT[0-9]{8})(?=[/?#]|$)/iu.exec(link)?.[1];
       if (trial !== undefined) {
-        return recorded(verified.filter(({ kind, claims }) => kind === "literature_search" &&
-          list(claims.ids).some((id) => id.toUpperCase() === trial.toUpperCase())));
+        const fetched = verified.some(({ kind, claims }) => kind === "clinical_trial_record" &&
+          text(claims.nct).toUpperCase() === trial.toUpperCase());
+        return { recorded: fetched || verified.some(({ kind, claims }) => kind === "literature_search" &&
+          claims.src === "ctgov" && list(claims.ids).some((id) => id.toUpperCase() === trial.toUpperCase())),
+          read: fetched };
       }
       return recorded(threadReceipts(forumThreadDigest(link)));
     };
@@ -5944,6 +5947,7 @@ export function finalizeResearch(
     ];
     RESOLVED_EVIDENCE.set(parsedOutput, resolveEvidencePapers(sources, linkedPapers, verified, {
       declarations: explorer.declarations,
+      otherToolReadings: new Map(sourceReadings.flatMap(({ source, tool_read }) => tool_read === undefined ? [] : [[source, tool_read] as const])),
       quotes: [...explorer.sourceQuotes, ...(showComparison ? explorer.comparisonQuotes : [])],
       threadReadings, checkedInAtlas, quoteEvidence: options.evidenceExplorer,
     }));
@@ -6198,6 +6202,7 @@ export interface ResolvedEvidencePaper {
   ambiguous: boolean;
   declarations: readonly AnswerReading[];
   unseenReadings: readonly AnswerReading[];
+  otherToolReadings?: readonly AnswerReading[];
   matches: readonly VerifiedQuoteMatch[];
 }
 
@@ -6213,6 +6218,7 @@ function resolveEvidencePapers(
   receipts: readonly VerifiedReceipt[],
   observations: {
     declarations: ReadonlyMap<string, readonly AnswerReading[]>;
+    otherToolReadings: ReadonlyMap<string, AnswerReading>;
     threadReadings: ReadonlyMap<string, AnswerReading>;
     checkedInAtlas: (source: string) => boolean;
     quotes: readonly EvidenceQuote[];
@@ -6227,6 +6233,7 @@ function resolveEvidencePapers(
     name: string;
     shown: Set<ShownReading>;
     declarations: Set<AnswerReading>;
+    otherToolReadings: Set<AnswerReading>;
     matches: VerifiedQuoteMatch[];
     linked: boolean;
     atlasChecked: boolean;
@@ -6235,7 +6242,7 @@ function resolveEvidencePapers(
     let row = rows.get(id);
     if (row === undefined) {
       row = { name, shown: receiptReadings(receiptsByPaper.get(id) ?? [], false),
-        declarations: new Set(), matches: [], linked, atlasChecked: false };
+        declarations: new Set(), otherToolReadings: new Set(), matches: [], linked, atlasChecked: false };
       rows.set(id, row);
     }
     return row;
@@ -6249,6 +6256,8 @@ function resolveEvidencePapers(
     const thread = observations.threadReadings.get(source);
     if (thread !== undefined) row.shown.add(thread);
     for (const reading of observations.declarations.get(source) ?? []) row.declarations.add(reading);
+    const otherTool = observations.otherToolReadings.get(source);
+    if (otherTool !== undefined) row.otherToolReadings.add(otherTool);
   }
 
   const handlePapers = new Map<string, Set<string>>();
@@ -6287,6 +6296,7 @@ function resolveEvidencePapers(
   }
   return [...rows].map(([id, row]) => ({
     id, name: row.name, ambiguous: ambiguous.has(id), declarations: [...row.declarations], matches: row.matches,
+    ...(row.otherToolReadings.size === 0 ? {} : { otherToolReadings: [...row.otherToolReadings] }),
     unseenReadings: [...row.declarations].filter((reading) =>
       !(reading === "atlas_checked" && row.atlasChecked) && !readingShown(reading, row.shown)),
     reading: deepestRead(row.shown) ?? (row.shown.has("partial_text") ? "partial_text" : undefined) ??
@@ -7371,9 +7381,10 @@ function readThreadsPhrase(threads: ReadonlyArray<{ url: string; title?: string 
     return `[${shown === undefined || shown === "" ? "this thread" : shown}](${url})${readHere ? "" : " (unseen by AskRigor)"}`;
   });
   const more = threads.length - named.length;
+  const moreUnseen = threads.slice(3).filter(({ readHere }) => !readHere).length;
   const count = threads.length === 1 ? "1 forum thread" : `${threads.length} forum threads`;
   return `${threads.every(({ readHere }) => readHere) ? `${count} read here` : count} ` +
-    `(${named.join(", ")}${more > 0 ? ` and ${more} more` : ""})`;
+    `(${named.join(", ")}${more > 0 ? ` and ${more} more${moreUnseen > 0 ? `, ${moreUnseen} unseen by AskRigor` : ""}` : ""})`;
 }
 
 /** The order the note gives the claims the research checked in (owner answer 413a): what it changed first. */

@@ -17,6 +17,10 @@ content and leaves a no-content row; PostgreSQL write-ahead/storage remnants
 age out through ordinary maintenance. The participant browser stores the case
 ID and recovery key in local storage; the server stores only the key hash.
 
+An individually fetched ClinicalTrials.gov registration has a signed reading
+receipt containing its public NCT identifier and the ordinary receipt metadata;
+the receipt contains no registration body, user content, or new stored record.
+
 The September 1 release candidate adds reciprocal connected research access.
 Free use requires an explicit versioned agreement permitting eligible
 deidentified structured formal-research progress to enter a private proposal
@@ -25,6 +29,10 @@ already verified entitlement. The proposal path excludes raw chat/prompts,
 identity and contact data, private health narratives, uploads, raw source and
 provider bodies, credentials, and all community/YouTube content. It is not an
 automatic evidence-authority path.
+The existing owner-only contribution review tool returns large exact proposal
+views in byte-indexed, digest-bound pages through read-only status calls; each
+page rechecks the existing reviewer authorization. Paging adds no storage,
+new data class, contributor access, or decision authority.
 
 Since 2026-10-01 (opened at 20:19 UTC; `docs/audits/2026-10-01-pr246-production-release.md`), a findings library serves
 free contributor mode (owner decisions Q9 to Q11): when `finalize_research`
@@ -2295,6 +2303,23 @@ While it is off, the pages show no participation form or sign-in link and keep n
   other identifier; nothing is stored or logged, and no other account is read.
   A reader who is not signed in gets no features; when the account cannot be
   read, the page says so and shows none.
+  In the credit-visibility draft of 18 December 2026, only an authenticated
+  owner account gets additional credit rows. The page reads the current UTC
+  day's aggregate spend from the same running planner and reviewer that serve
+  calls (where enabled), including reservations, not their state files. The display
+  neither re-reads their files nor starts a new day's count; a valid earlier day or a running feature
+  with nothing spent today means zero. An unreadable or malformed starting count
+  is unknown for that day. Failed saves do not make the displayed count stale
+  while the same process runs; a restart can lose unsaved counts. The amount
+  is not a provider bill.
+  No account counts, digests, file paths, credentials or research content are
+  returned. The existing Gemini ledgers are reused. Provider balances and
+  inaccessible quotas are labelled unknown, not estimated from a cap. No new
+  requests to providers, ledger writes, storage, new logging fields, payment data
+  or other account access are introduced by these rows. The monitor uses the
+  same process reviewer as the final check, including its existing configuration
+  checks and failure-class logging if initialized on this page. The private, no-store account
+  page remains the only surface for this inventory.
 - **A participant's row** (`atlas_participants`, migration
   `0022_atlas_votes_comments`): the key, the tag, the random salt of their
   comments' marks, the display name chosen with the first comment, whether and
@@ -3076,6 +3101,9 @@ AskRigor’s owner uses Claude, an AI model from Anthropic, in coordinator sessi
 The page's deletion-request paragraph ends: “every entry is deleted from the server within 30 days anyway.”
 
 The hourly call-record sweep expires server rows within 30 days, with a sweep at startup. It does not delete the coordinator’s local session transcripts or data held by Anthropic, whose retention is governed by its own privacy terms. Logical backups exclude the table's data, and physical backups exclude unlogged row contents. See the production runbook for deployment and rollback checks.
+
+The coordinator date-window command omits the sign-in diagnostic fields
+(route and sign_in); those details require the interactive terminal reader.
 
 The weekly report holds only counts over the preceding seven days, grouped by UTC day, tool, outcome, kind, source and app. The server keeps the latest report in a root-only file. The coordinator can read that report through the same command and copy the aggregate counts to the daily bug checker's private GitHub input. The weekly query selects no paper identifiers, argument shapes, or search words.
 

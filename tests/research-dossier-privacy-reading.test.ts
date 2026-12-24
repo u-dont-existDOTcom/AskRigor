@@ -160,7 +160,7 @@ describe("the reading on the research planner's API path", () => {
     ...overrides,
   }) as unknown as Anthropic.Beta.BetaMessage;
   function planner(answer: (body: Body) => Anthropic.Beta.BetaMessage | Promise<Anthropic.Beta.BetaMessage>,
-    env: Record<string, string> = {}) {
+    env: Record<string, string> = {}, missingStateIsEnoent = false) {
     const bodies: Body[] = [];
     const states: string[] = [];
     const client = (): ResearchPlannerClient => ({ beta: { messages: { create: async (body) => {
@@ -168,7 +168,10 @@ describe("the reading on the research planner's API path", () => {
       return await answer(body);
     } } } });
     const made = createResearchPlanner({ env: { ...ENV, ...env } as NodeJS.ProcessEnv, client, log: () => undefined,
-      readFile: (path) => { if (path === ENV.ASKRIGOR_RESEARCH_PLANNER_KEY_FILE) return `${KEY}\n`; throw new Error("absent"); },
+      readFile: (path) => {
+        if (path === ENV.ASKRIGOR_RESEARCH_PLANNER_KEY_FILE) return `${KEY}\n`;
+        throw missingStateIsEnoent ? Object.assign(new Error("absent"), { code: "ENOENT" }) : new Error("absent");
+      },
       writeFile: (_path, text) => { states.push(text); }, now: () => NOW.getTime() });
     return { made, bodies, states };
   }
@@ -265,10 +268,10 @@ describe("the reading on the research planner's API path", () => {
 
   const READING_ALONE = { ASKRIGOR_RESEARCH_PLANNER: "", ASKRIGOR_DOSSIER_PRIVACY_READING: "on" };
 
-  it("reads with the planning call off: no plan, no additions, no lane, and the same count of the day's spend", async () => {
-    const { made, bodies, states } = planner(() => reply({ decision: "pass", reason: "none", path: "" }), READING_ALONE);
+  it.each([false, true])("reads with the planning call off: no plan, no additions, no lane, and the same count of the day's spend (known absent: %s)", async (knownAbsent) => {
+    const { made, bodies, states } = planner(() => reply({ decision: "pass", reason: "none", path: "" }), READING_ALONE, knownAbsent);
     expect(Object.keys(made).sort()).toEqual(
-      ["dailyCapUsd", "enabled", "lane", "plan", "readDossierConflicts", "readDossierPrivacy"]);
+      ["dailyCapUsd", "enabled", "lane", "plan", "readDossierConflicts", "readDossierPrivacy", "spentTodayUsd"]);
     expect(made.enabled).toBe(false);
     expect(made.dailyCapUsd).toBe(planner(() => reply({})).made.dailyCapUsd);
     await expect(made.plan({ researchTarget: "Magnesium for night cramps in adults" } as never, ACCOUNT)).resolves
@@ -276,15 +279,20 @@ describe("the reading on the research planner's API path", () => {
     await expect(made.lane("Does magnesium help?", ACCOUNT)).resolves.toBeUndefined();
     expect(bodies).toEqual([]);
     expect(states).toEqual([]);
+    expect(made.spentTodayUsd!()).toBe(knownAbsent ? 0 : null);
+    expect(states).toEqual([]);
     await expect(made.readDossierPrivacy!(TEXTS)).resolves.toEqual({ status: "pass" });
     expect(bodies).toHaveLength(1);
     expect(bodies[0]).toMatchObject({ model: DOSSIER_PRIVACY_READING_MODEL,
       max_tokens: DOSSIER_PRIVACY_READING_LIMITS.outputTokens });
-    const withPlanner = planner(() => reply({ decision: "pass", reason: "none", path: "" }));
+    const withPlanner = planner(() => reply({ decision: "pass", reason: "none", path: "" }), {}, knownAbsent);
     await withPlanner.made.readDossierPrivacy!(TEXTS);
     expect(bodies).toEqual(withPlanner.bodies);
     expect(states).toEqual(withPlanner.states);
     expect(afterReading(states).spent_usd).toBeGreaterThan(0);
+    expect(made.spentTodayUsd!()).toBe(knownAbsent ? afterReading(states).spent_usd : null);
+    expect(made.spentTodayUsd!()).toBe(withPlanner.made.spentTodayUsd!());
+    expect(states).toEqual(withPlanner.states);
   });
 
   it("compares a public copy's findings with the planning call off, on the same count", async () => {

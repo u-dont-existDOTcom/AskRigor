@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { ANSWER_READING_LABELS, LINKED_READING_LABELS, OWN_ACCOUNT_WORDS, SHOWN_READING_LABELS,
-  type ShownReading, type LinkedReading } from "./source-reading.js";
+import { ANSWER_READINGS, bracketWords, LINKED_READING_LABELS, sourceReadingRule, SHOWN_READING_LABELS,
+  type ShownReading, type LinkedReading, type AnswerReading } from "./source-reading.js";
 import type { ResolvedEvidencePaper, VerifiedQuoteMatch } from "./research-finalization-gate.js";
 
 export const EVIDENCE_FILTERS = {
@@ -40,9 +40,11 @@ function evidenceExplorerRow(paper: ResolvedEvidencePaper): EvidenceExplorerRow 
   return {
     name: paper.name, depth,
     recorded: recorded === undefined ? "No reading shown by the receipts."
-      : recorded === "not_looked_up" ? LINKED_READING_LABELS[recorded] : SHOWN_READING_LABELS[recorded],
-    reported: paper.declarations.map((reading) => paper.unseenReadings.includes(reading) && reading !== "other_tool"
-      ? `${ANSWER_READING_LABELS[reading]}, ${OWN_ACCOUNT_WORDS}` : ANSWER_READING_LABELS[reading]),
+      : recorded === "not_looked_up" ? LINKED_READING_LABELS[recorded]
+      : (ANSWER_READINGS as readonly string[]).includes(recorded) ? bracketWords(recorded as AnswerReading) : SHOWN_READING_LABELS[recorded],
+    reported: paper.declarations.flatMap((reading) => reading === "other_tool" && paper.otherToolReadings?.length
+      ? paper.otherToolReadings.map((depth) => sourceReadingRule(reading, depth).text)
+      : [sourceReadingRule(reading, undefined, !paper.unseenReadings.includes(reading)).text]),
     quotes: paper.matches.map(quoteLocation),
     ...(paper.ambiguous ? { ambiguous: true } : {}),
   };
