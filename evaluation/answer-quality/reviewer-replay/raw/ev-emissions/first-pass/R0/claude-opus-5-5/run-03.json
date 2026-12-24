@@ -1,0 +1,30 @@
+{
+  "case": "ev-emissions",
+  "pass": "first-pass",
+  "arm": "R0",
+  "model_requested": "claude-opus-5-5",
+  "prompt_sha256": "433e8f90c1731f59e0dbd511938a1eedfba09bbec9e373f77ff532631dcde600",
+  "system_prompt_sha256": "4a66aafc7e2939212222fb3f17aa37619440abbfd246e253f57038bd7aa8d9de",
+  "started_at": "2026-12-09T14:30:33.409Z",
+  "wall_ms": 15453,
+  "exit_code": 0,
+  "init": {
+    "apiKeySource": "none",
+    "model": "claude-opus-5-5",
+    "claude_code_version": "2.1.337",
+    "tools": [],
+    "mcp_servers": []
+  },
+  "result": {
+    "text": "```json\n{\"tool\": \"finalize_research\", \"draft\": \"**Yes, in most of the world. Over its whole life, an electric car usually produces less CO2 than a comparable petrol car, even though building it releases more. The advantage is smallest where electricity comes mainly from coal.**\\n\\n**What the studies show.** A life-cycle analysis of 59 world regions ([Knobloch et al., Nature Sustainability 2020](https://doi.org/10.1038/s41893-020-0488-7), full text read, methods audited by AskRigor) found that, at the carbon intensities of electricity generation when it was done, electric cars and heat pumps were less emission-intensive than fossil-fuel alternatives in 53 of the 59 regions, representing 95% of global transport and heating demand. It also found that electrification likely avoids emissions in almost all regions even if the power sector decarbonises slowly. I did not record who funded this study, so that is not stated here.\\n\\n**Why electric cars start behind.** Much of an electric car's footprint comes before it is driven. Mining and refining battery materials and making the cells mean it usually starts life with larger manufacturing emissions than a petrol car. After that, its emissions depend on how the electricity it charges with is generated. They are low where power comes mainly from hydro, nuclear, wind or solar, and much higher where it comes mainly from coal.\\n\\n**Why petrol cars fall behind.** A petrol car's manufacturing footprint is smaller. But every litre of petrol burned releases CO2 from the exhaust, and extracting, refining and transporting the fuel adds more. These emissions continue for as long as the car is driven, so over the years an electric car usually makes up its manufacturing deficit and ends up ahead.\\n\\nI did not search firsthand reports or community discussions for this answer: the question asks for life-cycle emissions, which life-cycle assessments measure and drivers' own reports cannot.\\n\\nAskRigor read 1 study in full and checked its methods.\\n\\n**Questions that would change the answer for you:**\\n1. Where would the car be charged? For example, a country or region, or a home solar setup. A mostly coal-powered grid would shrink the advantage. Hydro, nuclear, wind or solar would make it larger.\\n2. Are you choosing between two cars to buy now, or asking in general? If you are choosing, the size of each car and its battery matters. A very large electric car with a big battery takes longer to make up its manufacturing emissions.\\n3. Roughly how far do you drive each year? For example, 5,000 km or 20,000 km. The more you drive, the sooner the electric car's lower running emissions outweigh its larger manufacturing footprint.\"}\n```",
+    "is_error": false,
+    "subtype": "success",
+    "duration_ms": 14847,
+    "num_turns": 1,
+    "models_used": [
+      "claude-opus-5-5"
+    ],
+    "notional_list_cost_usd": 0.033351599999999995
+  },
+  "stderr_tail": ""
+}

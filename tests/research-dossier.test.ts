@@ -2,10 +2,13 @@ import { createHash } from "node:crypto";
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   InMemoryAtlasCanonicalStore,
+  InMemoryAtlasPageSource,
+  InMemoryAtlasPersonClaims,
+  InMemoryAtlasPublicationStore,
   InMemoryAtlasReviewStore,
   InMemoryResearchContributorAccessStore,
   InMemoryResearchDossierStore,
@@ -16,7 +19,12 @@ import {
   type ResearchDossierStore,
 } from "@askrigor/evidence-repository";
 
+import { AtlasCardPublisher } from "../apps/research-mcp/src/atlas/publication.js";
+import { loadAtlasFinding } from "../apps/research-mcp/src/atlas/page-data.js";
+import { personBundleOf, personDigestOf, parsePersonReply } from "../apps/research-mcp/src/atlas/person-claims.js";
+import { ruleReply } from "./helpers/atlas-person-fixtures.js";
 import { AtlasReview } from "../apps/research-mcp/src/findings/atlas-review.js";
+import * as dossierModule from "../apps/research-mcp/src/findings/dossier.js";
 import {
   RESEARCH_DOSSIER_SHAPE,
   checkResearchDossier,
@@ -226,6 +234,58 @@ describe("a research dossier's record and its checks", () => {
       "AskRigor's owner to review (version 1); it is not public.");
   });
 
+  it("reads back declared material findings privately and refuses a mismatched study receipt", async () => {
+    const submitted = complexDossier();
+    const store = new InMemoryResearchDossierStore();
+    const accepted = await saveResearchDossier(store, request({ dossier: { given: true, value: submitted } }));
+    expect(accepted?.disposition).toMatchObject({ status: "saved", visibility: "private_review" });
+    expect(accepted?.disposition).not.toHaveProperty("publication");
+    const [version] = store.snapshot();
+    const readback = await store.readVersion(ACCOUNT, version!.versionId);
+    expect(readback?.payload?.findings).toEqual(submitted.findings);
+    expect(accepted?.disposition.digest).toBe(researchDossierDigest(readback!.payload).slice(0, 16));
+
+    const refused = new InMemoryResearchDossierStore();
+    const wrongPaper = receipt("study_audit", { id: "PMC7777777", doi: "10.1000/unrelated", status: "validated" });
+    const mismatch = await saveResearchDossier(refused, request({
+      dossier: { given: true, value: submitted }, receipts: [RECEIPTS[0]!, wrongPaper, ...RECEIPTS.slice(2)],
+    }));
+    expect(mismatch?.disposition).toMatchObject({ status: "insufficient", reason: "checks_failed",
+      problems: expect.arrayContaining([{ path: "results[1].study", rule: "result_study_not_read" },
+        { path: "findings[0]", rule: "finding_without_backing" }]) });
+    expect(mismatch?.disposition).not.toHaveProperty("digest");
+    expect(mismatch?.disposition).not.toHaveProperty("publication");
+    expect(refused.snapshot()).toEqual([]);
+  });
+
+  it("reports whether a replayed dossier save is public with the receipt's certainty", async () => {
+    const store = new InMemoryResearchDossierStore();
+    await saveResearchDossier(store, request());
+    const replay = (await saveResearchDossier(store, request()))!.disposition;
+    expect(replay.status).toBe("duplicate");
+    expect(researchDossierLine(replay)).toContain("it is not public.");
+    const reviewerLine = researchDossierLine(replay, "reviewer");
+    expect(reviewerLine).toContain("privately");
+    expect(reviewerLine).toContain("it is not public.");
+    expect(reviewerLine).not.toContain("owner to review");
+    expect(researchDossierLine({
+      ...replay, publication: { status: "not_published", reason: "not_publishable" },
+    })).toContain("it is not public.");
+    expect(researchDossierLine({
+      ...replay, publication: { status: "unconfirmed", reason: "write_not_confirmed" },
+    })).toContain("Public visibility of this version was not confirmed.");
+  });
+
+  it("keeps the saved dossier and unconfirmed publication distinct after an interrupted public write", () => {
+    const line = researchDossierLine({
+      status: "saved", dossier_id: "ARD-0001", version: 2, visibility: "private_review", digest: "a".repeat(16),
+      publication: { status: "unconfirmed", reason: "write_not_confirmed" },
+    });
+
+    expect(line).toContain("saved privately");
+    expect(line).toContain("Public visibility of this version was not confirmed.");
+  });
+
   it("says not_sent when research that did work a quick answer cannot do sends none, and nothing after a short lookup", async () => {
     const store = new InMemoryResearchDossierStore();
     const missing = await saveResearchDossier(store, request({ dossier: { given: false } }));
@@ -410,6 +470,7 @@ describe("a research dossier's record and its checks", () => {
   it("confirms only a version read back with its digest, and keeps the account's own versions to it", async () => {
     const inner = new InMemoryResearchDossierStore();
     const tampered: ResearchDossierStore = {
+      privacyHistory: (input) => inner.privacyHistory(input),
       latestVersion: (account, key) => inner.latestVersion(account, key),
       append: (input) => inner.append(input),
       readVersion: async (account, id) => {
@@ -422,6 +483,9 @@ describe("a research dossier's record and its checks", () => {
     const [version] = inner.snapshot();
     expect(await inner.readVersion("b".repeat(64), version!.versionId)).toBeNull();
     const refusing = new InMemoryResearchDossierStore({ eligible: () => false });
+    await expect(refusing.privacyHistory({ accountKey: "a".repeat(64), threadKey: "b".repeat(64),
+      runKey: "c".repeat(64), at: new Date(), marks: [{ rule: "personal_relation", path: "studies[0].design" }] }))
+      .rejects.toThrow("RESEARCH_DOSSIER_ACCOUNT_REFUSED");
     expect((await saveResearchDossier(refusing, request()))?.disposition)
       .toEqual({ status: "consent_blocked", reason: "account_not_eligible" });
     // A store that fails before anything is written leaves nothing behind: unavailable, said in the answer.
@@ -580,7 +644,7 @@ describe("finalize_research saves the dossier of a free contributor's research",
     return service;
   }
 
-  function finalizeTool(options: RegisterToolsOptions) {
+  function finalizeTool(options: RegisterToolsOptions, scopes = ["research:use"]) {
     let handler: ((input: unknown, extra?: unknown) => Promise<CallToolResult>) | undefined;
     registerTools({
       registerTool: (registered: string, _config: unknown, execute: typeof handler) => {
@@ -589,7 +653,7 @@ describe("finalize_research saves the dossier of a free contributor's research",
     } as unknown as McpServer, { researchAccessRequired: true, mcpSurface: "/mcp/claude", ...options });
     return async (input: Record<string, unknown>) => handler!(withSourceReading(input), {
       authInfo: {
-        token: "synthetic-token", clientId: "synthetic-client", scopes: ["research:use"],
+        token: "synthetic-token", clientId: "synthetic-client", scopes,
         expiresAt: Math.floor(Date.now() / 1_000) + 60, extra: { subject: "auth0|free" },
       },
     });
@@ -639,6 +703,87 @@ describe("finalize_research saves the dossier of a free contributor's research",
     },
   };
 
+  it("suppresses owner guidance and copy preparation for a call marked saving off", async () => {
+    const service = await accessService();
+    const subject = "auth0|free";
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject(subject));
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
+    const store = new InMemoryResearchDossierStore();
+    const findingsSave = vi.fn<NonNullable<RegisterToolsOptions["findingsSave"]>>(async () => ({
+      status: "saved", retryable: false, card_id: "ARF-0042", occurrence_count: 1,
+    }));
+    // A missing card ID also hides the guidance. Observe the actual request to the dossier saver.
+    const save = vi.spyOn(dossierModule, "saveResearchDossier");
+    try {
+      const finalize = finalizeTool({
+        researchContributorAccessService: service, findingsLibrary: true, findingsSave, researchDossiers: store,
+        atlasReviewEnabled: true, atlasReview: { run: vi.fn() } as unknown as AtlasReview,
+        allowedReviewerSubjects: new Set([subject]),
+        ownerDossiers: { inspectOwn: vi.fn(), publishOwn: vi.fn(), conflictCandidates: vi.fn() },
+      }, ["research:use", "cases:review"]);
+      const marked = await finalize(call({ research_dossier: DOSSIER, findings_save: "off" }));
+      expect(marked.structuredContent).toMatchObject({
+        status: "ready_with_limits",
+        findings_card: { saved: { status: "not_saved", reason: "call_saving_off" } },
+        research_dossier: { status: "consent_blocked", reason: "call_saving_off" },
+      });
+      expect(marked.structuredContent).not.toHaveProperty("owner_atlas_save");
+      expect(JSON.stringify(marked.content)).not.toMatch(/inspect_own_dossier|publish_own_dossier|accept_finding/u);
+      expect(save).toHaveBeenCalledExactlyOnceWith(store, expect.objectContaining({
+        callSavingOff: true, prepareOwnerCopy: false,
+      }));
+      expect(findingsSave).not.toHaveBeenCalled();
+      expect(store.snapshot()).toEqual([]);
+
+      // Same reviewer, same dossier, only the per-call marker removed.
+      const unmarked = await finalize(call({ research_dossier: DOSSIER }));
+      expect(unmarked.structuredContent?.owner_atlas_save).toContain("publish_own_dossier");
+      expect(save).toHaveBeenLastCalledWith(store, expect.objectContaining({
+        callSavingOff: false, prepareOwnerCopy: true,
+      }));
+      expect(store.snapshot()).toHaveLength(1);
+    } finally {
+      save.mockRestore();
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("lets the answer pass but saves no dossier when a client omits youtube_use after seeing material", async () => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const store = new InMemoryResearchDossierStore();
+    const finalize = finalizeTool({ researchContributorAccessService: await accessService(), researchDossiers: store });
+    const input = call({ research_dossier: DOSSIER });
+    const details = issueResearchReceipt("youtube_video_metadata", { video: "fixture", access: "complete" }, { secret: SECRET });
+    const result = await finalize({ ...input, receipts: [...input.receipts, details] });
+    expect(result.structuredContent).toMatchObject({
+      status: "ready_with_limits",
+      research_dossier: { status: "insufficient", problems: [{ path: "findings[0].youtube_use", rule: "youtube_use_required" }] },
+    });
+    expect(JSON.stringify(result.content)).toContain("Correct this only at the next final check already needed.");
+    expect(store.snapshot()).toEqual([]);
+  });
+
+  it("replaces one research's YouTube set with an empty set on another research through the same tool", async () => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const store = new InMemoryResearchDossierStore();
+    const finalize = finalizeTool({ researchContributorAccessService: await accessService(), researchDossiers: store });
+    const save = vi.spyOn(dossierModule, "saveResearchDossier");
+    try {
+      const first = call({ research_dossier: DOSSIER });
+      const details = issueResearchReceipt("youtube_video_metadata", { video: "fixture" }, { secret: SECRET });
+      const refused = await finalize({ ...first, receipts: [...first.receipts, details] });
+      expect(refused.structuredContent?.research_dossier).toMatchObject({ status: "insufficient" });
+      expect(save.mock.calls.at(-1)?.[1].youtubeSources).toEqual(new Set(["details"]));
+      const next = await finalize({ ...call({ research_dossier: DOSSIER }),
+        research_target: "How the body clears another drug in adults" });
+      expect(next.structuredContent?.research_dossier).toMatchObject({ status: "saved" });
+      expect(save.mock.calls.at(-1)?.[1].youtubeSources).toEqual(new Set());
+      expect(store.snapshot()).toHaveLength(1);
+    } finally {
+      save.mockRestore();
+    }
+  });
+
   it("saves a free contributor's dossier sent in later_inputs, ends the answer with its line, and changes no blocking check", async () => {
     process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
     const store = new InMemoryResearchDossierStore();
@@ -662,6 +807,82 @@ describe("finalize_research saves the dossier of a free contributor's research",
     expect((again.structuredContent as Record<string, any>).research_dossier)
       .toMatchObject({ status: "duplicate", dossier_id: "ARD-0001", version: 1 });
     expect(store.snapshot()).toHaveLength(1);
+  });
+
+  it.each([
+    { show: true, held: false, status: "public at https://askrigor.com/atlas/findings/P-1001" },
+    // Kept findings still have direct pages. A missing listing must never be reported as private.
+    { show: false, held: false, status: "public at https://askrigor.com/atlas/findings/P-1001 (omitted from Atlas lists)" },
+    { show: true, held: true, status: "not shown on a public page" },
+    { show: true, held: false, mark: true, status: "waiting for its privacy reading (will show if it passes)" },
+    { show: true, held: true, mark: true, status: "not shown on a public page" },
+    { show: true, held: false, mark: true, reading: "passed", status: "public at https://askrigor.com/atlas/findings/P-1001" },
+    { show: true, held: false, mark: true, reading: "parked", status: "not shown on a public page" },
+  ])("reports the saved finding ($status) independently of a private dossier", async ({ show, held, status, mark, reading }) => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const publications = new InMemoryAtlasPublicationStore();
+    const library = new FindingsSaveService({
+      receiptSecret: () => SECRET,
+      limiter: { consume: () => ({ allowed: true }), lastBlockingReason: () => "hourly_limit" },
+      queue: new GitHubFindingsQueue({ tokenProvider: { getToken: async () => "synthetic-findings-token" },
+        fetch: new FakeGitHub().fetch, repository: DEFAULT_FINDINGS_REPOSITORY }),
+      protocols: async () => [],
+      version: "0.1.0", build: "0123abc",
+      publisher: new AtlasCardPublisher({ store: publications, showOnPages: show }),
+    });
+    const dossiers = new InMemoryResearchDossierStore();
+    const person = new InMemoryAtlasPersonClaims();
+    const source = new InMemoryAtlasPageSource({ publications, ...(mark ? {
+      personClaims: { since: "2026-11-21T00:00:00Z", store: person } } : {}) });
+    const finalize = finalizeTool({ researchContributorAccessService: await accessService(), findingsLibrary: true,
+      researchDossiers: dossiers, atlasLookupSource: source,
+      findingsSave: async (input, context) => {
+        const reports: Array<() => void> = [];
+        const saved = await library.save(input, reading === undefined ? context : {
+          ...context, onPublication: (card, rows) => { reports.push(() => context.onPublication?.(card, rows)); }
+        });
+        // Exercise the case where the background publisher and page read finish before the line is rendered.
+        await library.publicationsSettled();
+        if (reading !== undefined) {
+          // The row is published, not held. Simulate the privacy reader finishing before the observer reads the page.
+          const raw = await loadAtlasFinding(new InMemoryAtlasPageSource({ publications }), "P-1001");
+          expect(raw?.finding.status.kind).toBe("unreviewed");
+          const finding = raw!.finding;
+          const digest = personDigestOf(finding);
+          if (reading === "passed") {
+            const bundle = personBundleOf(finding, []);
+            const parsed = parsePersonReply(ruleReply(bundle, () => undefined), finding, bundle);
+            if (!parsed.ok) throw new Error(parsed.problem);
+            await person.saveReading({ publicationNumber: "P-1001", digest, sentences: parsed.sentences,
+              model: "synthetic-privacy-reader", at: new Date().toISOString() });
+          } else {
+            expect(await person.recordFailure({ publicationNumber: "P-1001", digest,
+              at: new Date().toISOString(), limit: 1, reason: "synthetic refusal" })).toMatchObject({ parked: true });
+          }
+          for (const report of reports) report();
+        }
+        await new Promise<void>((resolve) => setImmediate(resolve));
+        return saved;
+      },
+    });
+    const run = (withDossier: boolean) => {
+      const request = call(withDossier ? { research_dossier: DOSSIER } : {});
+      if (held) request.findings_card!.findings[0]!.why_not_usual = "As ARF-0142 also found.";
+      return finalize(request);
+    };
+    const line = "Saved to AskRigor's findings library as ARF-0042. The finding — " + status +
+      ", not yet checked by AskRigor's reviewers.";
+    const result = await run(true);
+    expect(result.structuredContent).toMatchObject({
+      status: "ready_with_limits",
+      saved_line: line + " Research dossier ARD-0001 was saved privately for AskRigor's owner to review " +
+        "(version 1); it is not public.",
+      research_dossier: { visibility: "private_review" },
+    });
+    expect(result.structuredContent?.findings_card).toMatchObject({ saved: { status: "saved", card_id: "ARF-0042" } });
+    expect(JSON.stringify(result.content)).toContain(line);
+    expect(JSON.stringify(result.content)).not.toContain("card_reference");
+    if (held || reading === "parked") expect(JSON.stringify(result.content)).not.toContain("/atlas/findings/P-1001");
   });
 
   it("asks for nothing and saves nothing without the dossiers' store, and refuses a dossier the checks fail", async () => {

@@ -137,6 +137,60 @@ describe("AskRigor Chat/Work authority policy", () => {
     }
   });
 
+  it("records owner answer 497b for the planner's additions under the planning call's ceiling, raising none", () => {
+    const decisions = policy.paidModelInferenceDecisions ?? [];
+    const planning = decisions.find(({ decisionId }) => decisionId === "OWNER_ANSWER_298B")!;
+    const additions = decisions.find(({ decisionId }) => decisionId === "OWNER_ANSWER_497B")!;
+    expect(additions.date).toBe("2026-12-10");
+    expect(additions.scopes).toEqual(["RESEARCH_PLANNER_ADDITIONS_ON_OWNER_DEV_ACCOUNTS"]);
+    expect(additions.ownerWords).toEqual(["497 497b"]);
+    expect(additions.funding).toBe(planning.funding);
+    // The addition call is counted against the planning call's own caps: the same basis and the same monthly maximum.
+    expect(additions.ceiling.basis).toBe(planning.ceiling.basis);
+    expect(additions.ceiling.maximumModelApiSpendUsdPerMonth).toBe(planning.ceiling.maximumModelApiSpendUsdPerMonth);
+    expect(additions.ceiling.spendBeyondCreditsPermitted).toBe(false);
+    expect(additions.codexOrWorkMayAuthorPaidProposal).toBe(false);
+    expect(evaluateGateRequest(policy, request({
+      actor: "CLAUDE_SESSION", action: "DESIGN_METHODOLOGY", sourceReceipt: null, modelApiSpendUsd: 2,
+      modelApiSpendScope: "RESEARCH_PLANNER_ADDITIONS_ON_OWNER_DEV_ACCOUNTS",
+    }))).toEqual([]);
+    expect(evaluateGateRequest(policy, request({
+      actor: "CLAUDE_SESSION", action: "DESIGN_METHODOLOGY", sourceReceipt: null,
+      modelApiSpendUsd: additions.ceiling.maximumModelApiSpendUsdPerMonth + 1,
+      modelApiSpendScope: "RESEARCH_PLANNER_ADDITIONS_ON_OWNER_DEV_ACCOUNTS",
+    }))).toEqual([`model API spend ${additions.ceiling.maximumModelApiSpendUsdPerMonth + 1} exceeds the ceiling ` +
+      `${additions.ceiling.maximumModelApiSpendUsdPerMonth} of owner decision OWNER_ANSWER_497B`]);
+  });
+
+  it("records owner answer 563a for the dossier's two readings under the planning call's ceiling, raising none", () => {
+    const decisions = policy.paidModelInferenceDecisions ?? [];
+    const planning = decisions.find(({ decisionId }) => decisionId === "OWNER_ANSWER_298B")!;
+    const readings = decisions.find(({ decisionId }) => decisionId === "OWNER_ANSWER_563A")!;
+    expect(readings.date).toBe("2026-12-24");
+    expect(readings.scopes).toEqual(["RESEARCH_DOSSIER_PRIVACY_READING", "PUBLIC_DOSSIER_CONFLICT_READING"]);
+    expect(readings.ownerWords).toEqual(["563 563a 564 564b"]);
+    expect(readings.funding).toBe(planning.funding);
+    // Both readings are counted against the planning call's own daily cap: the same basis and monthly maximum.
+    expect(readings.ceiling.basis).toBe(planning.ceiling.basis);
+    expect(readings.ceiling.maximumModelApiSpendUsdPerMonth).toBe(planning.ceiling.maximumModelApiSpendUsdPerMonth);
+    expect(readings.ceiling.spendBeyondCreditsPermitted).toBe(false);
+    expect(readings.codexOrWorkMayAuthorPaidProposal).toBe(false);
+    for (const scope of readings.scopes) {
+      expect(evaluateGateRequest(policy, request({
+        actor: "CLAUDE_SESSION", action: "DESIGN_METHODOLOGY", sourceReceipt: null, modelApiSpendUsd: 1,
+        modelApiSpendScope: scope,
+      }))).toEqual([]);
+      const over = readings.ceiling.maximumModelApiSpendUsdPerMonth + 1;
+      expect(evaluateGateRequest(policy, request({
+        actor: "CLAUDE_SESSION", action: "DESIGN_METHODOLOGY", sourceReceipt: null, modelApiSpendUsd: over,
+        modelApiSpendScope: scope,
+      }))).toEqual([`model API spend ${over} exceeds the ceiling ${over - 1} of owner decision OWNER_ANSWER_563A`]);
+      expect(evaluateGateRequest(policy, request({
+        actor: "CODEX", action: "DESIGN_SPEND", sourceReceipt: null, modelApiSpendUsd: 1, modelApiSpendScope: scope,
+      }))).toContain("CODEX cannot author reasoning-reserved action DESIGN_SPEND");
+    }
+  });
+
   it("still refuses a Codex- or Work-authored paid proposal inside owner answer 221's scope", () => {
     for (const actor of ["CODEX", "WORK"]) {
       const errors = evaluateGateRequest(policy, request({

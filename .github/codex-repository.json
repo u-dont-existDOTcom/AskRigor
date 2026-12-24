@@ -22,7 +22,7 @@
       "requirements": "Run only with explicit live-provider authorization and the applicable runtime credentials/nonsecret identifiers. Never include it in ordinary pull-request CI."
     }
   },
-  "current_state": "project/CODEX-CURRENT-STATE.md",
+  "current_state": "CURRENT-STATE.md",
   "github_controls": {
     "default_branch_rules": "verified",
     "actions_policy": "verified",

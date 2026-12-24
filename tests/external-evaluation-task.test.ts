@@ -4,10 +4,10 @@ import { describe, expect, it } from "vitest";
 
 const rootFile = (path: string) => new URL(`../${path}`, import.meta.url);
 
-describe("external evaluation current-slice contract", () => {
+describe("archived external evaluation contract", () => {
   it("preserves the canonical parent program during the bounded upload-menu diagnostic", async () => {
     const task = JSON.parse(
-      await readFile(rootFile("tasks/ACTIVE-TASK.json"), "utf8"),
+      await readFile(rootFile("docs/archive/ACTIVE-TASK.json"), "utf8"),
     ) as Record<string, unknown>;
 
     expect(task).toMatchObject({

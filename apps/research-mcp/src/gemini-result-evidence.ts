@@ -81,7 +81,12 @@ export function geminiResultEvidence(tool: GeminiRunTool, input: Fields, body: F
   if (refused) return { failed: true };
   const record = fields(body.data);
   switch (tool) {
-    case "load_protocol": return {};
+    case "load_protocol": {
+      // Retain only names in the server's resolved plan. Never copy the client
+      // request into evidence. Only the page callback supplies actual ranges.
+      const plannedSections = rows(body.loads).flatMap((load) => text(load.section)?.split(",") ?? []);
+      return plannedSections.length ? { plannedSections } : {};
+    }
     case "acquire_open_full_text":
     case "continue_open_full_text":
     case "validate_study_method_audit":
@@ -142,7 +147,10 @@ export function geminiResultEvidence(tool: GeminiRunTool, input: Fields, body: F
     case "fetch_clinical_trial": return { sources: source("metadata", [record.nct_id]) };
     case "resolve_doi": return { sources: rows(record.candidates).flatMap((entry) =>
       paper(entry.doi === record.resolved_doi ? "metadata" : "lead", entry, [entry.landing_url])) };
-    case "search_youtube": return { sources: rows(body.data).flatMap((entry) => video("lead", entry)) };
+    // A checked caller's list (owner answer 456 1a) is marked: its videos are leads, but its searches are the caller's,
+    // so the slim check gives it no discovery credit of its own (Codex's second review of 2 Dec 2026).
+    case "search_youtube": return { sources: rows(body.data).flatMap((entry) => video("lead", entry)),
+      ...(body.candidate_list !== undefined && body.candidate_list !== null ? { callerList: true } : {}) };
     case "get_youtube_video": return { sources: video("metadata", record) };
     case "get_youtube_comments":
     case "search_youtube_comments": {

@@ -1,4 +1,5 @@
-import { Pool, type PoolConfig } from "pg";
+import type { Pool } from "pg";
+import { createRuntimePostgresPool, type AccountPostgresPoolOptions } from "./runtime-postgres-pool.js";
 import { z } from "zod";
 import { publicationIntegrityAssessmentSchema, integrityCapability, assertIntegrityAssessmentBinding, type PublicationIntegrityAssessment } from "@askrigor/contracts";
 
@@ -43,10 +44,11 @@ export type AtlasCardItemKind = typeof ATLAS_CARD_ITEM_KINDS[number];
 /**
  * The work a quick answer cannot do that counts as a verified basis (139c). comment_audit is not one, and is never
  * stored (4a): a finding resting only on audited comments waits for the community rule. forum_read, forum threads
- * AskRigor's own reader read, is one since owner answer 254a (5 November 2026; migration 0029 admits it), listed last
- * so that a version stored before keeps its order.
+ * AskRigor's own reader read, is one since owner answer 254a (5 November 2026; migration 0029 admits it).
+ * Append new bases in order so that older versions keep their signed order. Migration 0072 adds the
+ * per-finding proof of complete searches returning zero records.
  */
-export const ATLAS_VERIFIED_BASES = ["full_text_audit", "bounded_absence", "research_correction", "forum_read"] as const;
+export const ATLAS_VERIFIED_BASES = ["full_text_audit", "bounded_absence", "research_correction", "forum_read", "zero_record_search"] as const;
 /** A card finding's tags without community_checked, which is never stored (4a). */
 export const ATLAS_FINDING_TAGS = [
   "full_text_read", "contradicts_common_answer", "overlooked_study", "documented_absence",
@@ -86,6 +88,26 @@ export type AtlasSearchDatabase = typeof ATLAS_SEARCH_DATABASES[number];
 export const ATLAS_KINDS_WITH_NUMBERS: readonly AtlasFindingKind[] = ["effect", "harm", "overlooked_option"];
 /** The one kind that carries the searches that found nothing, and states no direction. */
 export const ATLAS_SEARCH_KIND: AtlasFindingKind = "nothing_found";
+
+interface SearchEvidence {
+  kind?: string | null | undefined;
+  direction?: string | null | undefined;
+  searches?: readonly unknown[] | null | undefined;
+  verifiedBases?: readonly string[] | undefined;
+}
+
+/** Compatibility contract of the stored v1 intent and v1–3 publication formats.
+ * Never impose later admission requirements on a historical read or infer a new basis. */
+export function hasStoredAtlasSearchScope(value: SearchEvidence): boolean {
+  return value.kind === ATLAS_SEARCH_KIND && value.direction === "descriptive" &&
+    (value.searches?.length ?? 0) > 0 && value.verifiedBases?.includes("bounded_absence") === true;
+}
+
+/** New decisions require the final check's proof for the exact declared searches. */
+export function hasAtlasSearchOnlyBasis(value: SearchEvidence): boolean {
+  return hasStoredAtlasSearchScope(value) && value.verifiedBases?.includes("zero_record_search") === true;
+}
+
 /**
  * claims.claim_type (migration 0001's values) for each kind, fixed when the finding is accepted: an overlooked option
  * is an effect claim, what was tested against what is sold is one of applicability, and a correction or a search that
@@ -402,7 +424,7 @@ function sharedIdentifier(sources: readonly AtlasSource[]): boolean {
  * accept_finding (and edit_finding before acceptance): a card finding or open lead as the owner accepts it. The
  * database gives it its public number; the payload never names the card, whose SHA-256 binds the decision row only.
  */
-export const atlasAcceptIntentSchema = z.object({
+const storedAcceptIntentSchema = z.object({
   schema: z.literal(ATLAS_INTENT_SCHEMA),
   kind: z.literal("accept"),
   entryKind: z.enum(["finding", "lead"]),
@@ -439,9 +461,11 @@ export const atlasAcceptIntentSchema = z.object({
     // Owner answers 252a and 254a: a finding may rest on its forum signal alone, the threads AskRigor's reader read.
     const forumOnly = intent.content.research?.forum_signal !== undefined &&
       intent.content.verifiedBases.includes("forum_read");
-    if (intent.sources.length === 0 && !forumOnly) {
-      issue(["sources"], "a card finding rests on a DOI, PMID, PMCID or NCT source, or on its forum signal (community_only " +
-        "is refused)");
+    const searchOnly = hasStoredAtlasSearchScope({ kind: intent.content.kind, direction: intent.content.direction,
+      searches: intent.content.searchScope, verifiedBases: intent.content.verifiedBases });
+    if (intent.sources.length === 0 && !forumOnly && !searchOnly) {
+      issue(["sources"], "a card finding rests on a DOI, PMID, PMCID or NCT source, its verified forum signal, " +
+        "or a verified bounded search absence (community_only is refused)");
     }
     if (intent.content.appliesTo === null || intent.content.certainty === null ||
       intent.content.whyNotUsual === null || intent.content.whatWouldChangeIt === null) {
@@ -454,6 +478,16 @@ export const atlasAcceptIntentSchema = z.object({
   }
   if (intent.topic.key.length === 0) issue(["topic", "key"], "a topic key");
   if (sharedIdentifier(intent.sources)) issue(["sources"], "each source once");
+});
+
+/** New evidence rules belong here, outside the versioned decoder. */
+export const atlasAcceptIntentSchema = storedAcceptIntentSchema.superRefine((intent, context) => {
+  const c = intent.content;
+  if (intent.sources.length === 0 && intent.leadOrigin !== "open_lead" &&
+      !(c.research?.forum_signal && c.verifiedBases.includes("forum_read")) &&
+      !hasAtlasSearchOnlyBasis({ kind: c.kind, direction: c.direction, searches: c.searchScope, verifiedBases: c.verifiedBases })) {
+    context.addIssue({ code: "custom", path: ["sources"], message: "missing proof of a zero-record search" });
+  }
 });
 
 /** A later card whose normalized question and claim match an accepted finding: a new research date (design 3). */
@@ -558,15 +592,16 @@ export const atlasEraseIntentSchema = z.object({
   decidedWith: atlasDecidedWithSchema,
 }).strict();
 
-export const atlasFindingIntentSchema = z.discriminatedUnion("kind", [
-  atlasAcceptIntentSchema,
+const otherIntents = [
   atlasRecheckIntentSchema,
   atlasReviseIntentSchema,
   atlasWithdrawIntentSchema,
   atlasLinkIntentSchema,
   atlasUnlinkIntentSchema,
   atlasEraseIntentSchema,
-]);
+] as const;
+const storedIntentSchema = z.discriminatedUnion("kind", [storedAcceptIntentSchema, ...otherIntents]);
+export const atlasFindingIntentSchema = z.discriminatedUnion("kind", [atlasAcceptIntentSchema, ...otherIntents]);
 export type AtlasFindingIntent = z.infer<typeof atlasFindingIntentSchema>;
 
 export class AtlasIntentMismatchError extends Error {
@@ -592,7 +627,15 @@ export function prepareAtlasFindingIntent(
   input: unknown,
   expected: { kind?: AtlasIntentKind; publicNumber?: string; payloadSha256?: string } = {},
 ): PreparedAtlasFindingIntent {
-  const parsed = atlasFindingIntentSchema.parse(input);
+  return verifyIntent(atlasFindingIntentSchema.parse(input), expected);
+}
+
+function readStoredIntent(input: unknown, expected: { kind: AtlasIntentKind; publicNumber: string; payloadSha256: string }) {
+  return verifyIntent(storedIntentSchema.parse(input), expected);
+}
+
+function verifyIntent(parsed: AtlasFindingIntent, expected: NonNullable<Parameters<typeof prepareAtlasFindingIntent>[1]>):
+  PreparedAtlasFindingIntent {
   const payload = JSON.parse(JSON.stringify(parsed)) as AtlasFindingIntent;
   assertNoProhibitedPersistentKeys(payload);
   if (expected.kind !== undefined && payload.kind !== expected.kind) {
@@ -922,7 +965,7 @@ export interface PreparedAtlasStoredIntent extends AtlasStoredIntent {
 
 /** Re-validates a stored intent: its payload parses, and its kind, number and hash are the row's. */
 export function prepareStoredAtlasIntent(intent: AtlasStoredIntent): PreparedAtlasStoredIntent {
-  const prepared = prepareAtlasFindingIntent(intent.payload, {
+  const prepared = readStoredIntent(intent.payload, {
     kind: intent.intentKind,
     publicNumber: intent.publicNumber,
     payloadSha256: intent.payloadSha256,
@@ -1800,7 +1843,12 @@ export interface AtlasIntentState {
   retryOfIntentId: string | null;
 }
 
+export type AtlasReviewerRole = "primary" | "findings_only";
+
 export interface AtlasDecisionView {
+  /** Null only for decisions made before attribution. */
+  reviewerRole: AtlasReviewerRole | null;
+  publicationSha256: string | null;
   cardNumber: number;
   itemKind: AtlasCardItemKind;
   itemNumber: number;
@@ -1834,6 +1882,9 @@ export interface AtlasIntentView {
 }
 
 export interface AtlasDecideInput {
+  reviewerRole: AtlasReviewerRole;
+  /** The signed digest for a supervisor-reviewed card, separate from its inspection snapshot. */
+  publicationSha256?: string;
   cardNumber: number;
   itemKind: AtlasCardItemKind;
   itemNumber: number;
@@ -1929,6 +1980,8 @@ function validateDecideInput(input: AtlasDecideInput): AtlasDecideInput["intent"
   const itemValid = (input.itemKind === "finding" && input.itemNumber >= 1 && input.itemNumber <= 5) ||
     (input.itemKind === "open_lead" && input.itemNumber >= 1 && input.itemNumber <= 6);
   let valid = Number.isInteger(input.cardNumber) && input.cardNumber >= 1 && Number.isInteger(input.itemNumber) &&
+    (input.reviewerRole === "primary" || input.reviewerRole === "findings_only") &&
+    (input.publicationSha256 === undefined || /^[a-f0-9]{64}$/u.test(input.publicationSha256)) &&
     itemValid && desired !== undefined && !(input.itemKind === "open_lead" && input.decision === "accepted") &&
     /^[a-f0-9]{64}$/u.test(input.cardSha256) && reasonValid && !Number.isNaN(Date.parse(input.decidedAt));
   let intent: AtlasDecideInput["intent"] = null;
@@ -2012,6 +2065,8 @@ interface StoredAtlasIntent {
 }
 
 interface StoredAtlasDecision {
+  reviewerRole: AtlasReviewerRole;
+  publicationSha256: string | null;
   cardNumber: number;
   itemKind: AtlasCardItemKind;
   itemNumber: number;
@@ -2071,6 +2126,8 @@ export class InMemoryAtlasReviewStore implements AtlasReviewStore {
         cardSha256: input.cardSha256,
         ownerReason: input.ownerReason,
         intentId: desired === null ? null : input.intent!.intentId,
+        reviewerRole: input.reviewerRole,
+        publicationSha256: input.publicationSha256 ?? null,
         decidedAt: input.decidedAt,
       });
     } else if (current.decision !== input.decision) {
@@ -2100,6 +2157,8 @@ export class InMemoryAtlasReviewStore implements AtlasReviewStore {
           cardSha256: input.cardSha256,
           ownerReason: input.ownerReason,
           intentId: input.intent!.intentId,
+          reviewerRole: input.reviewerRole,
+          publicationSha256: input.publicationSha256 ?? null,
           decidedAt: input.decidedAt,
         });
       } else if (current.cardSha256 !== input.cardSha256 || stored.payloadSha256 !== input.intent!.payloadSha256 ||
@@ -2295,13 +2354,8 @@ function intentView(intent: StoredAtlasIntent): AtlasIntentView {
   return structuredClone(intent);
 }
 
-export interface PostgresAtlasStoreOptions {
-  connectionString: string;
+export interface PostgresAtlasStoreOptions extends AccountPostgresPoolOptions {
   schema?: string;
-  ssl?: PoolConfig["ssl"];
-  connectionTimeoutMillis?: number;
-  queryTimeoutMillis?: number;
-  statementTimeoutMillis?: number;
 }
 
 export function assertSafeAtlasSchema(schema: string): string {
@@ -2310,13 +2364,13 @@ export function assertSafeAtlasSchema(schema: string): string {
 }
 
 export function atlasPool(options: PostgresAtlasStoreOptions): Pool {
-  return new Pool({
+  return createRuntimePostgresPool({
     connectionString: options.connectionString,
     ssl: options.ssl,
     connectionTimeoutMillis: options.connectionTimeoutMillis,
     query_timeout: options.queryTimeoutMillis,
     statement_timeout: options.statementTimeoutMillis,
-  });
+  }, "atlas");
 }
 
 /** The review store through the review role's five SECURITY DEFINER functions; it reads no table directly. */
@@ -2331,7 +2385,7 @@ export class PostgresAtlasReviewStore implements AtlasReviewStore {
 
   async inspectCards(cardNumbers: readonly number[]): Promise<AtlasDecisionView[]> {
     const result = await this.pool.query<DecisionRow>(
-      `SELECT * FROM ${this.schema}.inspect_atlas_cards($1::integer[])`,
+      `SELECT * FROM ${this.schema}.inspect_atlas_cards_with_role($1::integer[])`,
       [[...cardNumbers]],
     );
     return result.rows.map(decisionFromRow);
@@ -2340,15 +2394,15 @@ export class PostgresAtlasReviewStore implements AtlasReviewStore {
   async decide(raw: AtlasDecideInput): Promise<AtlasDecisionView> {
     const input = { ...raw, intent: validateDecideInput(raw) };
     const result = await this.call<DecisionRow>(
-      `SELECT * FROM ${this.schema}.decide_atlas_card_item(
+      `SELECT * FROM ${this.schema}.decide_atlas_card_item_with_role(
          $1::integer, $2::text, $3::integer, $4::text, $5::text, $6::text, $7::timestamptz, $8::uuid, $9::jsonb,
-         $10::text, $11::text
+         $10::text, $11::text, $12::text, $13::text
        )`,
       [
         input.cardNumber, input.itemKind, input.itemNumber, input.decision, input.cardSha256, input.ownerReason,
         input.decidedAt, input.intent?.intentId ?? null,
         input.intent === null ? null : JSON.stringify(input.intent.payload),
-        input.intent?.payloadSha256 ?? null, input.recheckedPublicNumber,
+        input.intent?.payloadSha256 ?? null, input.recheckedPublicNumber, input.reviewerRole, input.publicationSha256 ?? null,
       ],
     );
     if (result.rows.length !== 1) throw new Error("ATLAS_DECISION_RESULT_MISSING");
@@ -2438,6 +2492,8 @@ export class PostgresAtlasReviewStore implements AtlasReviewStore {
 }
 
 interface DecisionRow {
+  reviewer_role: AtlasReviewerRole | null;
+  publication_sha256: string | null;
   card_number: number;
   item_kind: AtlasCardItemKind;
   item_number: number;
@@ -2501,6 +2557,8 @@ function decisionFromRow(row: DecisionRow): AtlasDecisionView {
     cardSha256: row.card_sha256,
     ownerReason: row.owner_reason,
     intentId: row.intent_id,
+    reviewerRole: row.reviewer_role,
+    publicationSha256: row.publication_sha256,
     decidedAt: isoInstant(row.decided_at),
     intent: row.intent_kind === null || row.intent_status === null || row.intent_created_at === null ? null : {
       intentKind: row.intent_kind,
@@ -2521,7 +2579,7 @@ function decisionFromRow(row: DecisionRow): AtlasDecisionView {
 function intentFromRow(row: IntentRow): AtlasIntentView {
   const textsErasedAt = nullableInstant(row.texts_erased_at);
   const payload = textsErasedAt === null
-    ? prepareAtlasFindingIntent(row.payload_json, {
+    ? readStoredIntent(row.payload_json, {
       kind: row.intent_kind,
       publicNumber: row.public_number,
       payloadSha256: row.payload_sha256,

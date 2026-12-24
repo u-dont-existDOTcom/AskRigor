@@ -2,8 +2,8 @@ import { RESEARCH_REQUESTS_PATH, html, page, type AtlasPageReader } from "./page
 
 /**
  * First, deliberately small research-request directory: curated questions, not evidence records.
- * New questions and offers of collaboration go to the existing public support mailbox. No
- * public submissions, new user records, automatic publication, payments or tracking are added.
+ * Requests are not taken by email (owner answer 465 2b, 3 Dec 2026).
+ * No public submissions, new user records, automatic publication, payments or tracking are added.
  */
 const requests = [
   {
@@ -24,16 +24,6 @@ const requests = [
   },
 ] as const;
 
-const mailbox = "joel@askrigor.com";
-const proposalMail = (subject: string, body: string) =>
-  `mailto:${mailbox}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-const submitHref = proposalMail("Atlas research request", [
-  "Research question:",
-  "Why does it matter?",
-  "What existing research is relevant? (public citations only)",
-  "What would a study need to compare or measure?",
-].join("\n\n"));
-
 export function renderAtlasResearchRequests(reader?: AtlasPageReader): string {
   return page({
     path: RESEARCH_REQUESTS_PATH,
@@ -43,7 +33,7 @@ export function renderAtlasResearchRequests(reader?: AtlasPageReader): string {
     reader,
     body: html`<p class="breadcrumbs"><a href="/atlas">Atlas</a></p>
 <h1>Research requests</h1>
-<p class="lede">Questions that could benefit from new research. These are proposed investigations, not established findings or recommendations to try treatments. A listing does not mean a study has been approved, funded or started.</p>
+<p class="lede">Questions that could benefit from new research. These are proposed investigations, not established findings or recommendations to try treatments. A listing does not mean a study has been approved, funded or started. AskRigor doesn't fund or carry out this research: these are ideas for the research community to take up, with no guarantee that anyone will.</p>
 <section aria-labelledby="open-requests">
 <h2 id="open-requests">Open research requests</h2>
 ${requests.map((request) => html`<article id="${request.id.toLowerCase()}" class="notice">
@@ -56,14 +46,11 @@ ${requests.map((request) => html`<article id="${request.id.toLowerCase()}" class
 <p>This is a research design sketch, not an exposure protocol or an invitation to self-experiment. No particular compound, effect or safety claim is assumed to have been established. A qualified team would need to assess feasibility, safety, ethics and statistical power before testing.</p>
 <h4>Related studies</h4>
 <ul>${request.references.map((ref) => html`<li><a href="${ref.href}">${ref.label}</a></li>`)}</ul>
-<p><a href="${proposalMail(`Atlas research collaboration: ${request.id}`, "I would like to discuss, critique, or investigate this research request.\n\nPublic research or institutional information (optional):")}">Contact AskRigor about this request</a></p>
 </article>`)}
 </section>
 <section aria-labelledby="submit-request">
 <h2 id="submit-request">Propose a question</h2>
-<p>Describe the unanswered question, why it matters, existing research, and the comparison or outcome that could resolve it. We review requests privately and publish them only with your explicit permission for the exact de-identified wording. Please do not send health records, identifying stories, private research data or credentials.</p>
-<p><a href="${submitHref}">Email a research request</a> to ${mailbox}. This opens your own email program; nothing is submitted or stored by this page. Sending email reveals your sender address to AskRigor. No request is automatically published.</p>
-<p>Already have a researcher or a public proposal? Send its public link so the listing can point to the original instead of duplicating it. If evidence answers a question, send the public study citation so its status can be reviewed.</p>
+<p>New research requests will be proposed from checked AskRigor research; that route isn't open yet.</p>
 </section>
 <section aria-labelledby="other-platforms">
 <h2 id="other-platforms">Other places to take an idea</h2>
@@ -73,7 +60,7 @@ ${requests.map((request) => html`<article id="${request.id.toLowerCase()}" class
 <li><a href="https://psysciacc.org/submit.html">Psychological Science Accelerator</a> — check for open calls for psychology research proposals.</li>
 <li><a href="https://www.researchhub.com/fund">ResearchHub</a> and <a href="https://experiment.com/">Experiment</a> — explore funding options once there is a research team and a feasible project.</li>
 </ul>
-<p>There is no fee to email a request to AskRigor, no funding commitment, and no guarantee a researcher will take it up. The Atlas does not collect research funds through this page.</p>
+<p>The Atlas does not collect research funds through this page.</p>
 </section>`,
   });
 }

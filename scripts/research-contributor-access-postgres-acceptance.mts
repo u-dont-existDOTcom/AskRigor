@@ -1,3 +1,7 @@
+import { verifyLargeRecordDeletion } from "./research-record-large-deletion-acceptance.mts";
+import { verifyResearchRecord } from "./research-record-postgres-acceptance.mts";
+import { printResearchLogs } from "./read-research-error-log.mts";
+import { rejects } from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -31,6 +35,12 @@ import {
   PostgresResearchContributorAccessStore,
   PostgresResearchCallRecordStore,
   PostgresResearchErrorLogStore,
+  PostgresResearchFullCallLogStore,
+  FULL_CALL_LOG_DEV_DAILY_CALLS,
+  FULL_CALL_LOG_OPT_IN_DAILY_CALLS,
+  FULL_CALL_LOG_PAYLOAD_BYTES,
+  SIGN_IN_REFUSALS,
+  type ResearchFullCallLogEntry,
   PostgresResearchUserCounts,
   PostgresTermsPageAnswerStore,
   PostgresResearchDossierEraser,
@@ -132,6 +142,7 @@ async function main(): Promise<void> {
     requiredEnv("ASKRIGOR_RESEARCH_ACCESS_DATABASE_URL"),
     requiredEnv("ASKRIGOR_RESEARCH_REVIEW_DATABASE_URL"),
     requiredEnv("ASKRIGOR_LIVING_EVIDENCE_READER_DATABASE_URL"),
+    requiredEnv("ASKRIGOR_ERROR_LOG_MAINTAINER_DATABASE_URL"),
   );
 }
 
@@ -140,7 +151,9 @@ async function verify(
   accessUrl: string,
   reviewUrl: string,
   readerUrl: string,
+  maintainerUrl: string,
 ): Promise<void> {
+  const maintainer = new Pool({ connectionString: maintainerUrl });
   const admin = new Pool({ connectionString: adminUrl });
   const restricted = new Pool({ connectionString: accessUrl });
   const reviewRestricted = new Pool({ connectionString: reviewUrl });
@@ -498,6 +511,7 @@ async function verify(
     await verifyNoticeAcceptance({ admin, restricted, store, adminUrl, checks });
     await verifyCallRecord({ admin, restricted, checks });
     await verifyResearchErrorLog({ admin, restricted, checks });
+    await verifyFullCallLogs({ admin, restricted, maintainer, checks, accessUrl });
     // The public user count (the owner's request of 20 Nov 2026): two aggregates, on the access role.
     await verifyUserCounts({ admin, restricted, checks });
     // Owner answer 303a: learn mode, a dev account's own menu choices, and the plan's lane in the call record (0035).
@@ -758,6 +772,8 @@ async function verify(
       "WITHDRAWAL_REVIEW_RACE_BROKE_ATOMICITY",
     );
     checks.push("withdrawal_review_race_has_atomic_terminal_state");
+    await verifyResearchRecord({ admin, restricted, accessStore: store, checks, adminUrl, schema: SCHEMA });
+    await verifyLargeRecordDeletion(admin, accessUrl, SCHEMA, checks);
 
     process.stdout.write(`${JSON.stringify({
       status: "PASS",
@@ -775,6 +791,7 @@ async function verify(
       writer.close(),
       reviewStore.close(),
       store.close(),
+      maintainer.end(),
       reviewRestricted.end(),
       restricted.end(),
       admin.end(),
@@ -863,7 +880,7 @@ async function verifyResearchErrorLog(context: { admin: Pool; restricted: Pool; 
   const optedOut = key("opted-out");
   const absent = key("absent");
   const entry = { received_at: fresh, duration_ms: 20, tool: "search_pubmed",
-    outcome: "error", app: "unknown", paper_identifiers: [], kind: "source_timeout", source: "pubmed",
+    outcome: "error", app: "unknown", route: "/mcp/lean", paper_identifiers: [], kind: "source_timeout", source: "pubmed",
     shape: { fields: ["query"], word_counts: { query: 2 }, options: {} }, search_words: { query: "synthetic fixture" },
   } satisfies ResearchErrorLogEntry;
   const preferenceCases = [
@@ -881,6 +898,8 @@ async function verifyResearchErrorLog(context: { admin: Pool; restricted: Pool; 
     await expectPermissionDenied(() => restricted.query(`SELECT search_words FROM ${table}`));
     const current = await wordsAt(fresh);
     assert(current.rows.length === 1 && current.rows[0]?.search_words === null, "ERROR_LOG_INSERT_WRONG");
+    assert((await admin.query(`SELECT route FROM ${table} WHERE received_at = $1`, [fresh])).rows[0]?.route === "/mcp/lean",
+      "ERROR_LOG_LEAN_ROUTE_WRONG");
 
     await admin.query(`INSERT INTO ${SCHEMA}.research_use_accounts
       (account_key, status, mode, notice_version, agreement_json, activated_at, revoked_at, created_at, updated_at, keep_failed_searches)
@@ -912,6 +931,171 @@ async function verifyResearchErrorLog(context: { admin: Pool; restricted: Pool; 
   }
 }
 
+async function verifyFullCallLogs(context: { admin: Pool; restricted: Pool; maintainer: Pool; checks: string[]; accessUrl: string }): Promise<void> {
+  const { admin, restricted, maintainer, checks, accessUrl } = context;
+  const table = SCHEMA + ".research_full_call_log";
+  const store = new PostgresResearchFullCallLogStore(restricted, SCHEMA);
+  const accountStore = new PostgresResearchContributorAccessStore({ connectionString: accessUrl, schema: SCHEMA });
+  const service = new ResearchContributorAccessService({ store: accountStore, identitySecret: Buffer.alloc(32, 72) });
+  const subject = "auth0|synthetic-log-db-fixture";
+  const key = service.accountKeyForSubject(subject);
+  const devSubject = "auth0|synthetic-log-db-dev";
+  const dev = service.accountKeyForSubject(devSubject);
+  const now = async () => (await admin.query<{ t: Date }>("SELECT clock_timestamp() AS t")).rows[0]!.t;
+  const entry = (account_key: string, t: Date): ResearchFullCallLogEntry => ({
+    account_key, received_at: t.toISOString(), duration_ms: 71, route: "/mcp", app: "chatgpt", tool: "search_pubmed",
+    outcome: "answered", payload: '{"arguments":{"query":"synthetic"},"result":{"content":[],"structuredContent":{}}}',
+  });
+  const count = async (key: string) => Number((await admin.query("SELECT count(*) AS n FROM " + table +
+    " WHERE account_key = $1", [key])).rows[0]!.n);
+  const earlier = await now();
+  const errorStore = new PostgresResearchErrorLogStore(restricted, SCHEMA);
+  const errorTable = SCHEMA + ".research_error_log";
+  const errorTimes: Date[] = [];
+  try {
+    await admin.query("INSERT INTO " + SCHEMA + ".research_use_accounts " +
+      "(account_key,status,mode,activated_at,created_at,updated_at) " +
+      "VALUES ($1,'ACTIVE','PAID_PRIVATE',$3,$3,$3),($2,'ACTIVE','PAID_PRIVATE',$3,$3,$3)", [key, dev, earlier]);
+    assert(!await store.record(entry(key, earlier), false), "FULL_LOG_DEFAULT_OFF");
+    assert(await store.record({ ...entry(dev, earlier), route: "/mcp/lean" }, true), "FULL_LOG_DEV_DEFAULT_ON");
+    assert((await admin.query(`SELECT route FROM ${table} WHERE account_key = $1`, [dev])).rows[0]?.route === "/mcp/lean",
+      "FULL_LOG_LEAN_ROUTE_WRONG");
+    assert(await service.setKeepFullCallLog(dev, false) && await count(dev) === 0, "FULL_LOG_OFF_DELETES");
+    assert(!await store.record(entry(dev, await now()), true), "FULL_LOG_EXPLICIT_OFF_OVERRIDES_DEV");
+
+    assert(await service.setKeepFullCallLog(key, true), "FULL_LOG_OPT_IN");
+    assert(!await store.record(entry(key, earlier), false), "FULL_LOG_HONORS_CONSENT_TIME");
+    const fresh = new Date((await now()).getTime() + 100);
+    const row = entry(key, fresh);
+    let rejectedOversize = false;
+    try {
+      await store.record({ ...row, payload: "x".repeat(FULL_CALL_LOG_PAYLOAD_BYTES + 1) }, false);
+    } catch (error) {
+      rejectedOversize = (error as { code?: string }).code === "23514";
+    }
+    assert(rejectedOversize, "FULL_LOG_SQL_BYTE_CAP");
+    const accepted = await Promise.all(Array.from({ length: FULL_CALL_LOG_OPT_IN_DAILY_CALLS + 2 }, () => store.record(row, false)));
+    assert(accepted.filter(Boolean).length === FULL_CALL_LOG_OPT_IN_DAILY_CALLS &&
+      await count(key) === FULL_CALL_LOG_OPT_IN_DAILY_CALLS, "FULL_LOG_OPT_IN_UTC_DAY_CAP");
+    assert(await service.setKeepFullCallLog(dev, true), "FULL_LOG_DEV_REENABLE");
+    const devRow = entry(dev, new Date(Math.max(fresh.getTime() + 100, (await now()).getTime() + 1)));
+    const devAccepted = await Promise.all(Array.from({ length: FULL_CALL_LOG_DEV_DAILY_CALLS + 2 }, () => store.record(devRow, true)));
+    assert(devAccepted.filter(Boolean).length === FULL_CALL_LOG_DEV_DAILY_CALLS &&
+      await count(dev) === FULL_CALL_LOG_DEV_DAILY_CALLS, "FULL_LOG_DEV_UTC_DAY_CAP");
+    await expectPermissionDenied(() => restricted.query("SELECT payload FROM " + table));
+    await expectPermissionDenied(() => restricted.query("DELETE FROM " + table));
+    assert((await admin.query("SELECT relpersistence FROM pg_class WHERE oid = $1::regclass", [table]))
+      .rows[0]?.relpersistence === "u", "FULL_LOG_UNLOGGED");
+    assert((await admin.query("SELECT has_table_privilege('askrigor_reader', $1, 'SELECT') AS allowed", [table]))
+      .rows[0]?.allowed === false, "FULL_LOG_CANONICAL_READER_EXCLUDED");
+    // Insert an old row as the administrator to exercise retention independent of append's time guard.
+    await admin.query("INSERT INTO " + table + " (account_key,received_at,duration_ms,route,app,tool,outcome,payload,daily_cap)" +
+      " VALUES ($1,clock_timestamp()-interval '720 hours',0,'/mcp','chatgpt','search_pubmed','answered','{}',$2)",
+      [key, FULL_CALL_LOG_OPT_IN_DAILY_CALLS]);
+    assert(await store.sweep() === 1 && await count(key) === FULL_CALL_LOG_OPT_IN_DAILY_CALLS, "FULL_LOG_EXPIRY");
+
+    const reasons = [...SIGN_IN_REFUSALS, "absent", "scope_missing", "expired"] as const;
+    for (const [index, reason] of reasons.entries()) {
+      const stamp = new Date(fresh.getTime() + index);
+      errorTimes.push(stamp);
+      await errorStore.record({
+        received_at: stamp.toISOString(), duration_ms: 20, tool: "manage_research_access", app: "chatgpt", route: "/mcp",
+        outcome: "error", kind: "auth_refused", source: "server", paper_identifiers: [],
+        shape: { fields: [], word_counts: {}, options: {} },
+        sign_in: { reason, challenge: reason === "scope_missing" ? "insufficient_scope" : "invalid_token",
+          ...(reason === "expired" ? { verified: { expired: true, expiredMinutes: index === 0 ? 2 : 8,
+            researchUse: true, offlineAccess: false } } : {}) },
+      });
+    }
+    const stored = (await admin.query("SELECT * FROM " + errorTable + " WHERE received_at = ANY($1::timestamptz[]) " +
+      "AND tool = 'manage_research_access' ORDER BY received_at", [errorTimes])).rows;
+    assert(isDeepStrictEqual(stored.map(({ sign_in }) => sign_in.reason), [...reasons]), "SIGN_IN_LOG_REASONS");
+    const storedText = JSON.stringify(stored);
+    assert(!/synthetic-log-db-fixture|account_key|client_id|authorization|access_token/.test(storedText), "SIGN_IN_LOG_PRIVATE_FIELDS");
+
+    const reader = await maintainer.connect();
+    try {
+      assert((await reader.query("SELECT current_user AS name")).rows[0]?.name === "askrigor_error_log_maintainer",
+        "ACTUAL_MAINTAINER_LOGIN");
+      assert((await reader.query("SHOW default_transaction_read_only")).rows[0]?.default_transaction_read_only === "on",
+        "MAINTAINER_READ_ONLY_DEFAULT");
+      await reader.query("BEGIN READ ONLY");
+      // Exercise all four inherited migration-0055 functions on the same login. The existing
+      // test data below exercises the error and full-call readers through their real CLI formatter.
+      const reference = key.slice(0, 12);
+      await reader.query(`SELECT * FROM ${SCHEMA}.resolve_research_record_account($1)`, [reference]);
+      const record = await reader.query(`SELECT ${SCHEMA}.list_research_record($1) AS record`, [key]);
+      assert(Array.isArray(record.rows[0]?.record.groups), "MAINTAINER_RECORD_LIST");
+      await reader.query(`SELECT * FROM ${SCHEMA}.read_research_record_steps($1,'all',NULL,NULL,NULL,NULL,10,0,NULL,false)`, [key]);
+      const hints = await reader.query(`SELECT * FROM ${SCHEMA}.research_record_hint_counts($1,$2,$3)`,
+        [key, earlier, new Date(Date.parse(devRow.received_at) + 1_000)]);
+      assert(hints.rowCount === 5, "MAINTAINER_RECORD_HINTS");
+      const printed: string[] = [];
+      const window = { from: earlier, to: new Date(Date.parse(devRow.received_at) + 1_000) };
+      await printResearchLogs(reader, SCHEMA, window, (line) => printed.push(line));
+      const expiredGroups = JSON.parse(printed[0]!).counts.filter(({ reason }: { reason?: string }) => reason === "expired");
+      assert(expiredGroups.length === 1 && expiredGroups[0].calls === "2" &&
+        expiredGroups[0].expired_minutes_min === 2 && expiredGroups[0].expired_minutes_median === 5 &&
+        expiredGroups[0].expired_minutes_max === 8, "ERROR_LOG_READER_GROUPS_DIFFERENT_EXPIRY_MINUTES");
+      printed.length = 0;
+      await printResearchLogs(reader, SCHEMA, { ...window, account: key.slice(0, 12) }, (line) => printed.push(line));
+      const capMessage = "This day reached the daily cap; later calls were not kept.";
+      assert(printed.length === FULL_CALL_LOG_OPT_IN_DAILY_CALLS + 1 && printed[0] === capMessage &&
+        printed.slice(1).every((line) => JSON.parse(line).payload === row.payload), "FULL_LOG_READER_SINGLE_ACCOUNT_PAGINATION");
+      printed.length = 0;
+      await printResearchLogs(reader, SCHEMA, { from: new Date(devRow.received_at), to: window.to, account: dev },
+        (line) => printed.push(line));
+      assert(printed.length === FULL_CALL_LOG_DEV_DAILY_CALLS + 1 && printed[0] === capMessage &&
+        printed.slice(1).every((line) => JSON.parse(line).received_at === devRow.received_at), "FULL_LOG_READER_DEV_CAP_NOTICE");
+      printed.length = 0;
+      await printResearchLogs(reader, SCHEMA, { from: new Date(fresh.getTime() + 1), to: window.to, account: key.slice(0, 12) },
+        (line) => printed.push(line));
+      assert(isDeepStrictEqual(printed, [capMessage]), "FULL_LOG_READER_CAP_NOTICE_WITHOUT_DISPLAYED_ROWS");
+      await reader.query("COMMIT");
+      // Default read-only alone is insufficient: ask for a read-write transaction and prove
+      // the login lacks table writes, raw record access, record erasure and SET ROLE.
+      for (const sql of [
+        `UPDATE ${errorTable} SET duration_ms = 1 WHERE false`,
+        `DELETE FROM ${table} WHERE false`,
+        `SELECT * FROM ${SCHEMA}.research_record_steps LIMIT 0`,
+        `SELECT * FROM ${SCHEMA}.research_use_accounts LIMIT 0`,
+        `SELECT ${SCHEMA}.delete_research_record('invalid','all',NULL)`,
+        "SET ROLE askrigor_error_log_reader",
+      ]) {
+        await reader.query("BEGIN READ WRITE");
+        try { await expectPermissionDenied(() => reader.query(sql)); }
+        finally { await reader.query("ROLLBACK"); }
+      }
+      checks.push("maintainer_real_login_reconciles_error_full_call_and_four_record_reads_without_writes");
+    } finally { reader.release(); }
+
+    await service.revoke(subject);
+    assert(await count(key) === 0 && !await store.record(entry(key, await now()), false), "FULL_LOG_REVOKE_DELETES");
+    await service.acceptFreeContributor(subject, FREE_AGREEMENT);
+    assert(!await store.record(entry(key, await now()), false), "FULL_LOG_REACCEPT_STARTS_OFF");
+    assert(await service.setKeepFullCallLog(key, true) &&
+      await store.record(entry(key, new Date((await now()).getTime() + 1)), false), "FULL_LOG_REACCEPT_CAN_OPT_IN_AGAIN");
+    assert(await service.setKeepFullCallLog(dev, false), "FULL_LOG_DEV_EXPLICIT_OPT_OUT");
+    await service.revoke(devSubject);
+    await service.acceptFreeContributor(devSubject, FREE_AGREEMENT);
+    assert(!await store.record(entry(dev, await now()), true), "FULL_LOG_DEV_OPT_OUT_SURVIVES_REVOKE");
+
+    const bounded = await restricted.query<{ saved: boolean }>(
+      "SELECT " + SCHEMA + ".append_research_full_call_log($1,false,clock_timestamp(),0," +
+      "'/mcp','chatgpt','search_pubmed','answered',NULL,NULL,'{}',9999) AS saved", [key]);
+    const caps = (await admin.query<{ daily_cap: number }>("SELECT daily_cap FROM " + table +
+      " WHERE account_key = $1 ORDER BY id", [key])).rows.map((row) => row.daily_cap);
+    assert(bounded.rows[0]?.saved === true && isDeepStrictEqual(caps, [FULL_CALL_LOG_OPT_IN_DAILY_CALLS, 5000]),
+      "FULL_LOG_CAP_BOUNDED_IN_POSTGRES");
+    checks.push("full_call_log_consent_utc_quota_payload_cap_expiry_revoke_and_scoped_reader");
+  } finally {
+    await admin.query("DELETE FROM " + errorTable + " WHERE received_at = ANY($1::timestamptz[])", [errorTimes]);
+    await admin.query("DELETE FROM " + table + " WHERE account_key IN ($1,$2)", [key, dev]);
+    await admin.query("DELETE FROM " + SCHEMA + ".research_use_accounts WHERE account_key IN ($1,$2)", [key, dev]);
+    await accountStore.close();
+  }
+}
+
 async function verifyCallRecord(context: { admin: Pool; restricted: Pool; checks: string[] }): Promise<void> {
   const { admin, restricted, checks } = context;
   const applied = await admin.query(`SELECT migration_id FROM ${SCHEMA}.schema_migrations
@@ -925,7 +1109,8 @@ async function verifyCallRecord(context: { admin: Pool; restricted: Pool; checks
   const entry = { accountKey, receivedAt: at, tool: "manage_research_access", action: "inspect",
     route: "/mcp" as const, chatgpt: true, outcome: "answered" as const, code: null, durationMs: 400 };
   await record.record(entry);
-  await record.record({ ...entry, accountKey: otherKey });
+  await record.record({ ...entry, accountKey: otherKey, route: "/mcp/lean" });
+  assert((await record.list(otherKey, at))[0]?.route === "/mcp/lean", "CALL_RECORD_LEAN_ROUTE_WRONG");
   const snapshot = async () => JSON.stringify({
     rows: (await admin.query(`SELECT * FROM ${SCHEMA}.research_call_record ORDER BY account_key, received_at`)).rows,
     table: (await admin.query(`SELECT c.oid, c.relfilenode, c.relacl, a.attname, a.atttypid, a.attnotnull
@@ -1009,6 +1194,14 @@ async function verifyCallRecord(context: { admin: Pool; restricted: Pool; checks
   const planRows = await record.list(planKey, at);
   assert(planRows.length === 2 && planRows[0]?.planNext === "ask" && !Object.hasOwn(planRows[1]!, "planNext"),
     "CALL_RECORD_PLAN_DECISION_WRONG");
+  // The tool can complete two plans in the same millisecond. The second write must lead that tie,
+  // and the inspect inserted between them still sorts last because it has an earlier timestamp.
+  await record.record({ ...entry, accountKey: planKey, action: "plan_research", planNext: "go_on" });
+  const tied = await record.list(planKey, at);
+  assert(isDeepStrictEqual(tied.map((row) => [row.action, row.planNext]), [
+    ["plan_research", "go_on"], ["plan_research", "ask"], ["inspect", undefined],
+  ]), "CALL_RECORD_EQUAL_TIMESTAMPS_NOT_NEWEST_INSERTION_FIRST");
+  checks.push("list_calls_equal_timestamps_order_by_newest_insertion_under_restricted_role");
   await restricted.query(`DELETE FROM ${SCHEMA}.research_call_record WHERE account_key IN ($1, $2, $3)`,
     [accountKey, otherKey, planKey]);
   checks.push("call_record_kept_7_days_own_account_only");
@@ -1483,7 +1676,7 @@ async function verifyResearchDossiers(context: {
   const applied = await admin.query(`SELECT migration_id FROM ${SCHEMA}.schema_migrations
     WHERE migration_id = '0037_research_dossiers'`);
   assert(applied.rowCount === 1, "MIGRATION_0037_NOT_APPLIED");
-  const tables = ["research_dossiers", "research_dossier_versions", "research_dossier_identifiers",
+  const tables = ["dossier_privacy_marks", "research_dossiers", "research_dossier_versions", "research_dossier_identifiers",
     "research_dossier_requests", "research_dossier_events"];
   const snapshot = async () => JSON.stringify({
     tables: (await admin.query(`SELECT c.relname, c.relacl::text AS acl FROM pg_class c
@@ -1524,6 +1717,8 @@ async function verifyResearchDossiers(context: {
     [`${SCHEMA}.append_research_dossier_version(text, text, text, text, text, jsonb, text, integer, jsonb, uuid, uuid, timestamptz)`]:
       "askrigor_research_access",
     [`${SCHEMA}.latest_research_dossier_version(text, text)`]: "askrigor_research_access",
+    [`${SCHEMA}.dossier_privacy_history(text, text, text, jsonb)`]: "askrigor_research_access",
+    [`${SCHEMA}.erase_dossier_privacy_history(text)`]: "askrigor_research_review",
     [`${SCHEMA}.read_research_dossier_version(text, uuid)`]: "askrigor_research_access",
     [`${SCHEMA}.erase_research_dossiers(text, timestamptz)`]: "askrigor_research_review",
     [`${SCHEMA}.withdraw_research_dossiers_on_revocation()`]: "none",
@@ -1571,6 +1766,26 @@ async function verifyResearchDossiers(context: {
       expectedPreviousVersionId: expected, versionId: deterministicUuid(`dossier-acceptance:version:${version++}`), at,
     };
   };
+  const history = { accountKey, threadKey: hex("refusal"), runKey: hex("run"), at, marks: [] };
+  const mark = { rule: "personal_relation", path: "studies[0].design" };
+  await store.privacyHistory({ ...history, marks: [mark, mark] });
+  assert(stableJson(await new PostgresResearchDossierStore(restricted, SCHEMA).privacyHistory(history)) ===
+    stableJson([mark]), "DOSSIER_PRIVATE_MARK_SURVIVES_RECONNECT");
+  assert(!(await store.privacyHistory({ ...history, runKey: hex("other run") })).length, "DOSSIER_MARK_ISOLATED");
+  await expectCode(() => store.privacyHistory({ ...history, marks: [{ ...mark, path: "a refused sentence" }] }), "23514");
+  const finalReasons = [
+    { rule: "held_card_finding", path: "findings[1].card_finding" },
+    { rule: "youtube_comment_material", path: "findings[0].draws_on_youtube_comments" },
+    { rule: "youtube_reference", path: "open_trails[0]" },
+    { rule: "youtube_reference", path: "open_trails[1]" },
+  ];
+  const marked = await store.privacyHistory({ ...history, runKey: hex("final reasons"), marks: [...finalReasons].reverse() });
+  assert(stableJson(marked) === stableJson(finalReasons), "DOSSIER_FINAL_YOUTUBE_REASONS_MISSING");
+  const forget = new PostgresResearchDossierEraser({ connectionString: context.reviewUrl, schema: SCHEMA });
+  try {
+    await forget.eraseThread(history);
+    assert(!(await store.privacyHistory(history)).length, "DOSSIER_PRIVATE_MARK_ERASED");
+  } finally { await forget.close(); }
   const dossierOne = hex("dossier:one");
   const threadOne = hex("thread:one");
   const first = await store.append(appendInput("one", dossierOne, threadOne, null, 4242));
@@ -1627,6 +1842,14 @@ async function verifyResearchDossiers(context: {
     const refused = await store.append({ ...appendInput(`refused-${label}`, hex(`dossier:${label}`), hex(`thread:${label}`), null),
       accountKey: key });
     assert(refused.outcome === "account_refused", `DOSSIER_ACCOUNT_NOT_REFUSED_${label}`);
+    // Includes a valid, active free account with saving on but the earlier v5 notice.
+    const input = { ...history, accountKey: key, threadKey: hex(`thread:${label}`) };
+    const refusedHistory = { message: "RESEARCH_DOSSIER_ACCOUNT_REFUSED" };
+    await rejects(() => store.privacyHistory({ ...input, marks: [mark] }), refusedHistory);
+    await rejects(() => store.privacyHistory(input), refusedHistory);
+    const count = await admin.query(`SELECT 1 FROM ${SCHEMA}.dossier_privacy_marks WHERE thread_key = $1`,
+      [input.threadKey]);
+    assert(count.rowCount === 0, `DOSSIER_INELIGIBLE_MARK_WRITTEN_${label}`);
   }
   const unknown = await store.append({ ...appendInput("unknown", hex("dossier:unknown"), hex("thread:unknown"), null),
     accountKey: hex("account:unknown") });
@@ -1634,6 +1857,7 @@ async function verifyResearchDossiers(context: {
   await expectPermissionDenied(() => restricted.query(`INSERT INTO ${SCHEMA}.research_dossier_events
     (version_id, event, happened_at) VALUES ($1, 'accepted', now())`, [first.outcome === "inserted" ? first.versionId : null]));
   checks.push("dossier_append_refuses_paid_stale_notice_saving_off_and_unknown_accounts");
+  checks.push("dossier_marks_and_append_apply_the_same_notice_and_account_gate");
 
   // Versions change only by erasure; events never change.
   await expectMessage(() => admin.query(`UPDATE ${SCHEMA}.research_dossier_versions SET card_number = 1
@@ -2849,12 +3073,12 @@ const ATLAS_CANONICAL_TABLES = [
   "atlas_finding_link_withdrawals", "atlas_finding_changes", "atlas_source_checks", "atlas_redactions",
 ] as const;
 const ATLAS_REVIEW_FUNCTIONS = [
-  "decide_atlas_card_item", "forget_atlas_cards", "inspect_atlas_cards", "inspect_atlas_finding_intents",
+  "decide_atlas_card_item_with_role", "forget_atlas_cards", "inspect_atlas_cards_with_role", "inspect_atlas_finding_intents",
   "record_atlas_finding_intent",
 ] as const;
 // Decision 171, section 4B: migration 0021's six functions for the Atlas publications.
 const ATLAS_PUBLICATION_FUNCTIONS = [
-  "decide_atlas_publications", "edit_atlas_publications", "erase_atlas_publication_texts", "inspect_atlas_publications",
+  "atlas_published_positions", "decide_atlas_publications", "edit_atlas_publications", "erase_atlas_publication_texts", "inspect_atlas_publications",
   "publish_atlas_findings", "set_atlas_publication_topic", "set_atlas_caller_reviewed_topic", "withdraw_atlas_publications",
 ] as const;
 // Decision 171, section 4E: migration 0022's tables, and the functions each role is granted.
@@ -2902,9 +3126,10 @@ const HELD_REVIEW_FUNCTIONS = [
 const HELD_ACCESS_FUNCTIONS = ["hold_youtube_findings"] as const;
 // Migration 0037 (AskRigor#477 stage 1): the access role's three dossier functions and the review role's erasure.
 const DOSSIER_ACCESS_FUNCTIONS = [
+  "dossier_privacy_history",
   "append_research_dossier_version", "latest_research_dossier_version", "read_research_dossier_version",
 ] as const;
-const DOSSIER_REVIEW_FUNCTIONS = ["erase_research_dossiers"] as const;
+const DOSSIER_REVIEW_FUNCTIONS = ["erase_research_dossiers", "erase_dossier_privacy_history"] as const;
 // Migration 0043 (Atlas news, stage 1): the access role stages; the review role commits, withdraws and reads.
 const ATLAS_NEWS_ACCESS_FUNCTIONS = ["stage_atlas_news_card"] as const;
 const ATLAS_NEWS_REVIEW_FUNCTIONS = ["commit_atlas_news_day", "inspect_atlas_news", "withdraw_atlas_news_items"] as const;
@@ -2912,6 +3137,7 @@ const ATLAS_NEWS_REVIEW_FUNCTIONS = ["commit_atlas_news_day", "inspect_atlas_new
 // functions its two role scripts grant (the access role's second is the conflict candidates, as its script says; the
 // review role's eleven as its script lists them).
 const DOSSIER_PUBLICATION_ACCESS_FUNCTIONS = [
+  "inspect_own_research_dossier", "publish_own_research_dossier",
   "publish_research_dossier_version", "research_dossier_conflict_candidates",
 ] as const;
 const DOSSIER_PUBLICATION_REVIEW_FUNCTIONS = [
@@ -3142,11 +3368,14 @@ export async function verifyAtlasMigrations(context: { adminUrl: string; schema:
         sources: [atlasSource("10.0000/synthetic-velmor-upgrade", "2026-10-22T10:00:00.000Z")],
       }));
       const decided = await upgradeReview.decide({
+        reviewerRole: "primary",
         cardNumber: 8001, itemKind: "finding", itemNumber: 1, decision: "accepted", cardSha256: atlasCardSha256(8001),
         ownerReason: null, decidedAt: "2026-10-22T10:30:00.000Z",
         intent: { intentId: deterministicUuid(`atlas-upgrade-intent:${upgrade}`), ...prepared },
         recheckedPublicNumber: null,
       });
+      assert(decided.reviewerRole === "primary" &&
+        (await upgradeReview.inspectCards([8001]))[0]?.reviewerRole === "primary", "ATLAS_REVIEWER_NOT_STORED");
       const promoted = await upgradeRunner.promoteAccepted();
       assert(
         decided.publicNumber === "F-1001" && promoted.failed.length === 0 && promoted.result.status === "promoted" &&
@@ -3236,6 +3465,11 @@ export async function verifyAtlasCardFields(context: { adminUrl: string; schema:
            '[]'::jsonb, '["full_text_audit"]'::jsonb, '[]'::jsonb, '2026-10-22', $3::jsonb, NULL, NULL, false)`,
         [versionId, findingId, JSON.stringify(ATLAS_MADE_WITH)],
       );
+      // A decision predating reviewer attribution must remain unattributed, including on replay.
+      await client.query(
+        `SELECT * FROM ${schema}.decide_atlas_card_item(8999, 'finding', 1, 'rejected', $1, 'Legacy decision.',
+           $2::timestamptz, NULL, NULL, NULL, NULL)`, [atlasCardSha256(8999), tick()],
+      );
       await client.query("COMMIT");
     } catch (error) {
       await client.query("ROLLBACK");
@@ -3262,6 +3496,13 @@ export async function verifyAtlasCardFields(context: { adminUrl: string; schema:
         const state = await reader.readAtlasState({ publicNumbers: [publicNumber] });
         return state.findings.find((finding) => finding.publicNumber === publicNumber)!.versions.map(({ content }) => content);
       };
+      const [legacy] = await review.inspectCards([8999]);
+      const replay = await review.decide({
+        reviewerRole: "primary", cardNumber: 8999, itemKind: "finding", itemNumber: 1, decision: "rejected",
+        cardSha256: atlasCardSha256(8999), ownerReason: "Legacy decision.", decidedAt: tick(),
+        intent: null, recheckedPublicNumber: null,
+      });
+      assert(legacy?.reviewerRole === null && replay.reviewerRole === null, "ATLAS_LEGACY_REVIEWER_INVENTED");
       const [phase2] = await contentOf("F-1001");
       assert(
         migrations === (await migrationsInForce()).length && phase2 !== undefined &&
@@ -3274,6 +3515,7 @@ export async function verifyAtlasCardFields(context: { adminUrl: string; schema:
       const decide = async (cardNumber: number, payload: unknown) => {
         const prepared = prepareAtlasFindingIntent(payload);
         const decided = await review.decide({
+          reviewerRole: "primary",
           cardNumber, itemKind: "finding", itemNumber: 1, decision: "accepted", cardSha256: atlasCardSha256(cardNumber),
           ownerReason: null, decidedAt: tick(),
           intent: { intentId: deterministicUuid(`card-fields-intent:${schema}:${cardNumber}`), ...prepared },
@@ -3620,6 +3862,7 @@ export async function verifyAtlasCardFields(context: { adminUrl: string; schema:
         researchCheckedOn: "2026-11-05", madeWith: ATLAS_MADE_WITH,
       });
       await review.decide({
+        reviewerRole: "primary",
         cardNumber: 9005, itemKind: "finding", itemNumber: 1, decision: "rechecked", cardSha256: atlasCardSha256(9005),
         ownerReason: null, decidedAt: tick(),
         intent: { intentId: deterministicUuid(`card-fields-intent:${schema}:9005`), ...recheck },
@@ -4114,6 +4357,33 @@ export async function verifyAtlasPublications(context: {
         !without.some((entry) => entry.startsWith(`${keptNumber}:`)) && withKept.includes(`${keptNumber}:true`) &&
         refused && shownAgain?.kept === false && (await listed(false)).includes(`${keptNumber}:false`),
       `ATLAS_KEPT_FOR_RESEARCH_MISMATCH ${JSON.stringify({ kept, without, withKept, refused })}`);
+
+      // Reject the keep after the insert succeeds, using a constraint in this disposable acceptance database.
+      const mixed = { cardNumber: 7007, cardSha256: atlasHex("synthetic-mixed-card-wait"),
+        findings: [draft(1, { shownBy: "automatic_showing" }), draft(2)], publishedAt: tick(), revive: false,
+        keepNewUnshownFor: "waiting for the quick-answer test (owner answer 240a)" };
+      const before = await listed(false);
+      const queueBefore = await store.inspectKept();
+      await admin.query(`ALTER TABLE ${schema}.atlas_publications ADD CONSTRAINT reject_fixture_keep
+        CHECK (card_number <> 7007 OR kept_for_research_at IS NULL)`);
+      try {
+        await expectCode(() => store.publish(mixed), "23514");
+        assert(isDeepStrictEqual(await listed(false), before) && isDeepStrictEqual(await store.inspectKept(), queueBefore) &&
+          (await store.inspect({ cardNumbers: [mixed.cardNumber] })).length === 0, "ATLAS_PARTIAL_PUBLICATION_AFTER_FAILURE");
+      } finally {
+        await admin.query(`ALTER TABLE ${schema}.atlas_publications DROP CONSTRAINT reject_fixture_keep`);
+      }
+      const [automatic, waiting] = await store.publish(mixed);
+      const visible = await listed(false);
+      assert(visible.includes(`${automatic!.publicationNumber}:false`) && !visible.includes(`${waiting!.publicationNumber}:false`) &&
+        (await store.inspectKept()).some((entry) => entry.publicationNumber === waiting!.publicationNumber &&
+          entry.reason === mixed.keepNewUnshownFor), "ATLAS_RETRY_LOST_INITIAL_WAIT");
+      await store.keep({ publicationNumbers: [waiting!.publicationNumber], atlasNumbers: [], keep: false, reason: null,
+        at: tick(), route: { by: "owner_action" } });
+      await store.publish(mixed);
+      assert((await listed(false)).includes(`${waiting!.publicationNumber}:false`), "ATLAS_RETRY_REVERSED_SHOWING");
+      await store.withdraw({ reason: "card_set_aside", cardNumbers: [mixed.cardNumber], withdrawnAt: tick() });
+      checks.push("atlas_mixed_card_publication_and_initial_keep_roll_back_and_retry_together");
     } finally {
       await pages.close();
     }
@@ -4203,9 +4473,16 @@ export async function verifyAtlasPublications(context: {
     checks.push("atlas_challenge_marks_are_kept_read_by_the_pages_without_who_marked_them_and_cleared_whole");
     checks.push("atlas_challenge_marks_take_the_joiners_scripts_need_and_refuse_other_format_characters");
 
-    await store.publish({ cardNumber: 7003, cardSha256: atlasHex("synthetic-publication-card-c"),
-      findings: [draft(1), draft(2)], publishedAt: tick(), revive: false });
+    // Seed a copy from before zero-record receipts. Today's admission check would refuse a new copy like it.
+    const earlier: AtlasPublishedFinding = { ...published("No matching trial was found."), kind: "nothing_found",
+      direction: "descriptive", numbers: [], searches: [{ database: "pubmed", query: "synthetic model" }],
+      sources: [], verified_bases: ["bounded_absence"] };
+    await admin.query(`SELECT publication_number FROM ${schema}.publish_atlas_findings(7003, $1, $2::jsonb, $3, false)`,
+      [atlasHex("synthetic-publication-card-c"), JSON.stringify([draft(1, { published: earlier }), draft(2)]), tick()]);
     await store.decide({ cardNumber: 7003, findingNumber: 1, state: "accepted", atlasNumber: "F-1003", decidedAt: tick() });
+    const copies = await store.inspect({ cardNumbers: [7003], limit: 5 });
+    assert(copies.length === 2 && copies.some(row => row.state === "accepted" &&
+      isDeepStrictEqual(row.published, earlier)), "ATLAS_EARLIER_SEARCH_RECORD_CHANGED");
     const forgotten = await store.withdraw({ reason: "card_forgotten", cardNumbers: [7003], withdrawnAt: tick() });
     const forgottenAgain = await store.withdraw({ reason: "card_forgotten", cardNumbers: [7003], withdrawnAt: tick() });
     const rows = await admin.query<{ state: string; card_sha256: string | null; published_json: unknown;
@@ -4215,7 +4492,7 @@ export async function verifyAtlasPublications(context: {
     );
     assert(
       forgotten.length === 2 && forgottenAgain.length === 0 && rows.rows.length === 2 &&
-        rows.rows[0]!.state === "accepted" && rows.rows[0]!.published_json !== null &&
+        rows.rows[0]!.state === "accepted" && isDeepStrictEqual(rows.rows[0]!.published_json, earlier) &&
         rows.rows[1]!.state === "withdrawn" && rows.rows[1]!.published_json === null &&
         rows.rows.every((row) => row.card_sha256 === null && row.card_forgotten_at !== null),
       "ATLAS_PUBLICATION_FORGET_MISMATCH",
@@ -4331,6 +4608,119 @@ export async function verifyAtlasPublications(context: {
       "UPDATE atlas_publications SET state = 'unreviewed'",
     )));
     checks.push("atlas_publications_reach_the_review_role_only_through_its_functions_and_the_reader_reads_them");
+
+    const legacy = (await admin.query<{ public_number: string }>(
+      `SELECT public_number FROM ${schema}.atlas_card_decisions
+       WHERE card_number = 9006 AND item_kind = 'finding' AND item_number = 1
+         AND decision = 'accepted' AND publication_sha256 IS NULL`,
+    )).rows[0];
+    assert(legacy !== undefined, "ATLAS_LEGACY_DECISION_MISSING");
+    const legacyDigest = atlasHex("synthetic-publication-content:9006");
+    const [prior] = await store.publish({ cardNumber: 79506, cardSha256: legacyDigest,
+      findings: [draft(1)], publishedAt: tick(), revive: false });
+    const legacyInput = { cardNumber: 9006, cardSha256: legacyDigest, revive: false, publishedAt: tick(),
+      findings: [draft(1, { state: "accepted", atlasNumber: legacy.public_number,
+        shownBy: "owner_action", reviewedDuplicate: true })] };
+    const [stale] = await store.publish({ ...legacyInput, inspectedCardSha256: atlasHex("wrong inspection") });
+    assert(stale?.outcome === "existing" && stale.state === "unreviewed", "ATLAS_LEGACY_STALE_ADOPTION");
+    const [matched] = await store.publish({ ...legacyInput, inspectedCardSha256: atlasCardSha256(9006) });
+    assert(matched?.outcome === "reviewed_duplicate" && matched.publicationNumber === prior?.publicationNumber &&
+      matched.cardNumber === 9006, "ATLAS_LEGACY_ADOPTION_FAILED");
+    await admin.query(`DELETE FROM ${schema}.atlas_publications WHERE card_sha256 = $1`, [legacyDigest]);
+    checks.push("atlas_legacy_decision_requires_matching_inspection_without_a_publication_digest");
+
+    // Keep the ordinary insert invisible until the review connection waits on its unique key.
+    const winner = await admin.connect();
+    let committed = false;
+    try {
+      await winner.query("BEGIN");
+      const inserted = await winner.query<{ publication_number: string }>(
+        `SELECT publication_number FROM ${schema}.publish_atlas_findings(79506, $1, $2::jsonb, $3, false)`,
+        [legacyDigest, JSON.stringify([draft(1)]), tick()]);
+      const pending = store.publish({ ...legacyInput, inspectedCardSha256: atlasCardSha256(9006), publishedAt: tick() });
+      // Attach the rejection handler before polling, including if the second connection fails early.
+      const result = Promise.allSettled([pending]);
+      let blocked = false;
+      for (let attempt = 0; attempt < 200; attempt++) {
+        const waiting = await winner.query(
+          "SELECT 1 FROM pg_locks WHERE NOT granted AND pg_backend_pid() = ANY(pg_blocking_pids(pid))");
+        if (waiting.rowCount) { blocked = true; break; }
+        await new Promise((resolve) => setTimeout(resolve, 25));
+      }
+      await winner.query("COMMIT");
+      committed = true;
+      const [settled] = await result;
+      if (settled.status === "rejected") throw settled.reason;
+      const [raced] = settled.value;
+      assert(blocked && raced?.outcome === "reviewed_duplicate" && raced.cardNumber === 9006 &&
+        raced.publicationNumber === inserted.rows[0]?.publication_number, "ATLAS_CONCURRENT_ADOPTION_FAILED");
+      checks.push("atlas_concurrent_insert_preserves_the_winning_number_and_applies_review");
+    } finally {
+      if (!committed) await winner.query("ROLLBACK").catch(() => undefined);
+      winner.release();
+    }
+    await admin.query(`DELETE FROM ${schema}.atlas_publications WHERE card_sha256 = $1`, [legacyDigest]);
+
+    // Use an actual accepted synthetic decision from verifyAtlasStorage, not a fabricated checked label.
+    const reviewed = (await admin.query<{ card_number: number; item_number: number; public_number: string }>(
+      `SELECT decision.card_number, decision.item_number, decision.public_number
+       FROM ${schema}.atlas_card_decisions decision
+       WHERE decision.item_kind = 'finding' AND decision.decision = 'accepted'
+         AND decision.public_number IS NOT NULL AND decision.publication_sha256 IS NOT NULL
+         AND NOT EXISTS (SELECT 1 FROM ${schema}.atlas_publications publication
+           WHERE publication.card_number = decision.card_number AND publication.finding_number = decision.item_number)
+       ORDER BY decision.card_number, decision.item_number LIMIT 1`,
+    )).rows[0];
+    assert(reviewed !== undefined, "ATLAS_DEVELOPER_REVIEW_FIXTURE_MISSING");
+    const ordinaryCard = 79501;
+    const duplicateDigest = atlasHex(`synthetic-publication-content:${reviewed.card_number}`);
+    const position = reviewed.item_number;
+    const [ordinary] = await store.publish({ cardNumber: ordinaryCard, cardSha256: duplicateDigest,
+      findings: [draft(position, { shownBy: "automatic_showing" })], publishedAt: tick(), revive: false });
+    const reviewedInput = {
+      cardNumber: reviewed.card_number, cardSha256: duplicateDigest, revive: false,
+      inspectedCardSha256: atlasCardSha256(reviewed.card_number),
+      findings: [draft(position, { state: "accepted", atlasNumber: reviewed.public_number,
+        shownBy: "owner_action", reviewedDuplicate: true })], publishedAt: tick(),
+    };
+    await expectMessage(() => asRole("askrigor_research_review", (client) => client.query(
+      "SELECT * FROM publish_atlas_findings($1, $2, $3::jsonb, $4, true)",
+      [reviewed.card_number, duplicateDigest, JSON.stringify(reviewedInput.findings), tick()],
+    )), "ATLAS_PUBLICATION_INPUT_INVALID");
+    await expectMessage(() => asRole("askrigor_research_review", (client) => client.query(
+      "SELECT * FROM atlas_published_positions(array_fill($1::text, ARRAY[101]))", [duplicateDigest],
+    )), "ATLAS_PUBLICATION_INPUT_INVALID");
+    assert((await store.publishedPositions(Array(100).fill(duplicateDigest))).length === 1,
+      "ATLAS_PUBLICATION_POSITIONS_LIMIT_REJECTED");
+    checks.push("atlas_rejects_review_with_revival_and_more_than_100_digests");
+    const [unrecorded] = await store.publish({ ...reviewedInput, cardNumber: 79502 });
+    assert(unrecorded?.outcome === "existing" && unrecorded.state === "unreviewed" &&
+      unrecorded.cardNumber === ordinaryCard, "ATLAS_UNRECORDED_REVIEW_CHANGED_DUPLICATE");
+    const unrelatedDigest = atlasHex("content from another card");
+    await store.publish({ cardNumber: 79503, cardSha256: unrelatedDigest, findings: [draft(position)],
+      publishedAt: tick(), revive: false });
+    const [otherContent] = await store.publish({ ...reviewedInput, cardSha256: unrelatedDigest });
+    assert(otherContent?.outcome === "existing" && otherContent.cardNumber === 79503 &&
+      otherContent.state === "unreviewed", "ATLAS_MISMATCHED_CONTENT_ADOPTED_DUPLICATE");
+    checks.push("atlas_a_valid_inspection_cannot_adopt_different_content");
+    const [adopted] = await store.publish({ ...reviewedInput, inspectedCardSha256: atlasHex("later occurrence") });
+    checks.push("atlas_signed_digest_survives_a_changed_inspection");
+    assert(adopted?.outcome === "reviewed_duplicate" && adopted.state === "accepted" &&
+      adopted.publicationNumber === ordinary?.publicationNumber && adopted.cardNumber === reviewed.card_number &&
+      adopted.atlasNumber === reviewed.public_number && adopted.publishedAt === ordinary.publishedAt,
+    "ATLAS_REVIEWED_DUPLICATE_DID_NOT_PRESERVE_PUBLICATION");
+    const positions = await store.publishedPositions([duplicateDigest, atlasHex("unpublished-duplicate")]);
+    assert(positions.length === 1 && positions[0]?.cardSha256 === duplicateDigest &&
+      positions[0].findingNumber === position, "ATLAS_ADOPTED_POSITION_MISSING");
+    const [adoptedReplay] = await store.publish(reviewedInput);
+    assert(adoptedReplay?.outcome === "existing" && adoptedReplay.cardNumber === reviewed.card_number,
+      "ATLAS_REVIEWED_DUPLICATE_NOT_IDEMPOTENT");
+    assert((await store.decide({ cardNumber: ordinaryCard, findingNumber: position, state: "rejected",
+      atlasNumber: null, decidedAt: tick() })).length === 0, "ATLAS_ORDINARY_CARD_CHANGED_REVIEWED_DUPLICATE");
+    // Remove only this isolated acceptance fixture before the existing page/participation checks.
+    await admin.query(`DELETE FROM ${schema}.atlas_publications WHERE card_sha256 IN ($1, $2)`,
+      [duplicateDigest, unrelatedDigest]);
+    checks.push("atlas_identical_publication_is_adopted_only_by_a_recorded_supervisor_decision");
   } finally {
     await Promise.allSettled([store.close(), admin.end()]);
   }
@@ -5175,7 +5565,10 @@ export async function verifyAtlasParticipation(context: {
     assert(
       accessFunctions.join() === [...ATLAS_PARTICIPATION_FUNCTIONS, ...HELD_ACCESS_FUNCTIONS,
         ...ATLAS_REPORT_ACCESS_FUNCTIONS, "withdraw_pending_research_contribution_proposals",
-        "research_contribution_identity_keys",
+        "research_contribution_identity_keys", "append_research_full_call_log",
+        "expire_research_full_call_log", "valid_research_sign_in_facts",
+        "append_research_record", "set_research_record_preference", "note_research_record_failure", "list_research_record",
+        "read_research_record_steps", "delete_research_record",
         ...DOSSIER_ACCESS_FUNCTIONS, ...ATLAS_NEWS_ACCESS_FUNCTIONS, ...DOSSIER_PUBLICATION_ACCESS_FUNCTIONS].sort().join(),
       `ATLAS_ACCESS_ROLE_FUNCTIONS_MISMATCH ${accessFunctions.join()}`,
     );
@@ -5318,11 +5711,14 @@ export async function verifyAtlasStorage(context: {
   ) => {
     const prepared = payload === null ? null : prepareAtlasFindingIntent(payload);
     return review.decide({
+      reviewerRole: "primary",
       cardNumber: card,
       itemKind,
       itemNumber,
       decision,
       cardSha256: atlasCardSha256(card),
+      // Card 9006 models a decision stored before 0060 added the nullable digest.
+      ...(decision === "accepted" && card !== 9006 ? { publicationSha256: atlasHex(`synthetic-publication-content:${card}`) } : {}),
       ownerReason: options.reason ?? null,
       decidedAt: tick(),
       intent: prepared === null ? null : { intentId: nextIntentId(), ...prepared },
@@ -5934,13 +6330,18 @@ export async function verifyAtlasStorage(context: {
     );
     const now = tick();
     await asRole("askrigor_research_review", async (client) => {
-      await client.query("SELECT * FROM inspect_atlas_cards(ARRAY[9002])");
+      await client.query("SELECT * FROM inspect_atlas_cards_with_role(ARRAY[9002])");
       await client.query("SELECT * FROM inspect_atlas_finding_intents(NULL)");
       await client.query(
-        `SELECT * FROM decide_atlas_card_item(9010, 'finding', 1, 'rejected', $1, 'A role check.', $2::timestamptz,
-           NULL, NULL, NULL, NULL)`,
+        `SELECT * FROM decide_atlas_card_item_with_role(9010, 'finding', 1, 'rejected', $1, 'A role check.', $2::timestamptz,
+           NULL, NULL, NULL, NULL, 'findings_only', NULL)`,
         [atlasCardSha256(9010), now],
       );
+      const replay = await client.query(
+        `SELECT reviewer_role FROM decide_atlas_card_item_with_role(9010, 'finding', 1, 'rejected', $1,
+           'A role check.', $2::timestamptz, NULL, NULL, NULL, NULL, 'primary', NULL)`, [atlasCardSha256(9010), now],
+      );
+      assert(replay.rows[0]?.reviewer_role === "findings_only", "ATLAS_REPLAY_CHANGED_REVIEWER");
       await client.query("SELECT * FROM forget_atlas_cards(ARRAY[9010], $1::timestamptz)", [now]);
     });
     // Owner answer 229a (migration 0025): the review role sets, moves and removes placements and lists them; a
@@ -6065,8 +6466,8 @@ export async function verifyAtlasStorage(context: {
       "ATLAS_READER_STATE_MISMATCH",
     );
     await expectPermissionDenied(() => asRole("askrigor_reader", (client) => client.query(
-      `SELECT * FROM decide_atlas_card_item(9011, 'finding', 1, 'rejected', $1, 'A role check.', $2::timestamptz,
-         NULL, NULL, NULL, NULL)`,
+      `SELECT * FROM decide_atlas_card_item_with_role(9011, 'finding', 1, 'rejected', $1, 'A role check.', $2::timestamptz,
+         NULL, NULL, NULL, NULL, 'primary', NULL)`,
       [atlasCardSha256(9011), now],
     )));
     await expectPermissionDenied(() => asRole("askrigor_reader", (client) => client.query(

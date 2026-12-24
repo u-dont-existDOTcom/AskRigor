@@ -1,5 +1,7 @@
 # AskRigor Scoped AGPL Licensing Implementation Plan
 
+> The [archived state](../../archive/README.md) cited here is historical. Leave it unchanged when following this plan.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use
 > superpowers:subagent-driven-development (recommended) or
 > superpowers:executing-plans to implement this plan task-by-task. Steps use
@@ -80,7 +82,7 @@ Expected: all licensing assertions pass.
 **Files:**
 - Modify: `README.md`
 - Modify: `CONTRIBUTING.md`
-- Modify: `project/CODEX-CURRENT-STATE.md`
+- Modify: `docs/archive/CODEX-CURRENT-STATE.md`
 - Modify: `docs/audits/2026-08-14-codex-github-compliance.md`
 - Modify: `docs/superpowers/plans/2026-08-15-askrigor-scoped-agpl-implementation.md`
 

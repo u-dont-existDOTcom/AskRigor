@@ -530,6 +530,14 @@ export interface QuoteSource {
 }
 
 /** What looking quotes up in one source's text found. */
+export type QuoteTextOrigin = { pmid: string } | { handle: string };
+
+/** Observations for the panel, keyed by the exact lookup returned to the check. */
+export type QuoteEvidence = WeakMap<object, {
+  abstractPmids: readonly string[];
+  matchOrigin: QuoteTextOrigin | undefined;
+}>;
+
 export interface QuotesLookup {
   /** The text the quotes were looked up in; undefined when there was none to read. */
   document?: SourceLineDocument;
@@ -551,36 +559,43 @@ export async function lookUpQuotes(
   quotes: readonly string[],
   texts: SourceLineTexts,
   cache: QuoteCache = quoteCache(),
-  matching: QuoteMatching = "standard"
+  matching: QuoteMatching = "standard",
+  onText?: (origin: QuoteTextOrigin) => void
 ): Promise<QuotesLookup> {
   const { handles, pmids } = source;
-  let document: SourceLineDocument | undefined;
+  let selected: { document: SourceLineDocument; key: string; origin: QuoteTextOrigin } | undefined;
   for (const handle of handles) {
-    document = texts.fullText(handle);
-    if (document !== undefined) break;
+    const document = texts.fullText(handle);
+    if (document !== undefined) {
+      selected = { document, key: `handle|${handle}`, origin: { handle } };
+      break;
+    }
   }
-  const expired = handles.length > 0 && document === undefined;
+  const expired = handles.length > 0 && selected === undefined;
   let unreadable = false;
-  if (document === undefined) {
+  if (selected === undefined) {
     for (const pmid of pmids) {
       const read = cache.abstracts.get(pmid) ?? texts.abstract(pmid).catch(() => null);
       cache.abstracts.set(pmid, read);
       const abstract = await read;
       if (abstract === null) unreadable = true;
       if (abstract !== undefined && abstract !== null) {
-        document = abstract;
+        selected = { document: abstract, key: `pmid|${pmid}`, origin: { pmid } };
         break;
       }
     }
   }
-  if (document === undefined) {
+  if (selected === undefined) {
     return {
       reason: expired ? "text_expired" : unreadable ? "text_unavailable" : "no_text",
       quotes: quotes.map(() => ({ outcome: "not_checked" }))
     };
   }
-  // A text's finder for each matching, as the two read its sentences apart.
-  const key = (matching === "standard" ? "" : `${matching}|`) + handles.join(" ") + "|" + pmids.join(" ");
+  // The explorer's observation: the text these quotes are looked up in (the handle or the PMID selected above).
+  onText?.(selected.origin);
+  // A text handle can expire between quotes while the list of candidates stays the same.
+  const { document } = selected;
+  const key = `${matching}|${selected.key}`;
   const find = cache.finders.get(key) ?? finder(document, matching);
   cache.finders.set(key, find);
   return {
@@ -607,7 +622,8 @@ export async function lookUpSourceLines(
   requests: readonly SourceLineRequest[],
   texts: SourceLineTexts,
   cache: QuoteCache = quoteCache(),
-  matching: QuoteMatching = "standard"
+  matching: QuoteMatching = "standard",
+  evidence?: QuoteEvidence
 ): Promise<SourceLineLookup[]> {
   const lookups: SourceLineLookup[] = [];
   for (const { line, keySource, handles, pmids } of requests) {
@@ -626,8 +642,10 @@ export async function lookUpSourceLines(
     // the answers still showed that both were found).
     const same = conclusion !== undefined && quoteForm(sentence) === quoteForm(conclusion);
     // A backing line may give no conclusion, which is then simply not looked up.
+    let origin: QuoteTextOrigin | undefined;
+    const recordText = evidence === undefined ? undefined : (used: QuoteTextOrigin) => { origin = used; };
     const { document, reason, quotes } = await lookUpQuotes({ handles, pmids },
-      same || conclusion === undefined ? [sentence] : [sentence, conclusion], texts, cache, matching);
+      same || conclusion === undefined ? [sentence] : [sentence, conclusion], texts, cache, matching, recordText);
     if (document === undefined) {
       lookups.push(unchecked(reason ?? "no_text"));
       continue;
@@ -635,7 +653,7 @@ export async function lookUpSourceLines(
     const expired = reason === "text_expired";
     const [first, second] = [quotes[0]!, quotes[1] ?? { outcome: "not_checked" as const, section: undefined }];
     const unfound = first.outcome === "not_checked" || (conclusion !== undefined && second.outcome === "not_checked");
-    lookups.push({
+    const lookup: SourceLineLookup = {
       source,
       sentence: first.outcome,
       ...(first.section === undefined ? {} : { sentence_section: first.section }),
@@ -644,7 +662,9 @@ export async function lookUpSourceLines(
       text: document.kind,
       ...(same ? { reason: "same_quote" as const }
         : unfound ? { reason: expired ? "text_expired" as const : "too_short" as const } : {})
-    });
+    };
+    evidence?.set(lookup, { matchOrigin: origin, abstractPmids: origin !== undefined && "pmid" in origin ? [origin.pmid] : [] });
+    lookups.push(lookup);
   }
   return lookups;
 }

@@ -5,13 +5,26 @@ stays in AskRigor's research lookup all the while. The test exists because the A
 judge its own card.
 
 While `ASKRIGOR_ATLAS_SHOW_SAVED_FINDINGS=enabled` (the owner, 17 November 2026: "show all the findings automatically
-when they pass quality checks like this one"), the save path keeps nothing: a saved finding that passed the final check
-and the publication checks shows on the pages at once, unreviewed and labelled "Not checked by supervisors yet", so step
-1 below finds nothing new waiting. The test then reads the shown findings instead: `list_publications`, the unreviewed
-ones not kept and not yet in the log (step 6). A pass changes nothing; a headline or a fail goes to `keep_for_research`
-as step 5 says, which takes it off the lists. A finding shown at once is stored as such (migration 0041), so its page
-says what the test found only from a challenge mark's stored verdict, whether the setting is still on or not, since
-being shown that way doesn't mean the test showed it.
+when they pass quality checks like this one"), a saved finding that passed the final check and the publication checks
+shows on the pages at once, unreviewed and labelled "Not checked by supervisors yet", except a finding tied to a safety
+claim the answer declared (owner answer 490a with 2b, 10 December 2026: "a finding the AI declares as a safety claim
+(safe or unsafe, for a use or a group) waits for the daily quick-answer test, as every finding does today"). That one is
+kept with the reason in step 1, exactly as with the setting off, so step 1 finds it; so is every finding of a card whose
+finalization receipt is from before the tie was signed, or whose safety list didn't arrive whole as a top-level list
+beside a `later_inputs` that is absent, null or an object without a safety list of its own.
+A finding is tied when its `answer_quote` and a declared safety quote overlap in the displayed answer. The final check
+locates safety quotes using the declaration's whole-word check. If a safety quote is missing, the whole card waits.
+The check signs the tied findings in its receipt (`sfy`), and no word list or finding kind decides it.
+
+As built, the final check also holds the whole card when the AI omits its safety list; the owner's decision on that
+case is pending. It holds a finding found with a safety quote in a paragraph whose renderings can't be lined up (nested
+links).
+
+The test also reads the shown findings through `list_publications`, taking the unreviewed ones still on the lists
+and missing from the log (step 6). A pass changes nothing; a headline or a fail goes to `keep_for_research` as step 5
+says, which takes it off the lists. A finding shown at once is stored as such (migration 0041), so its page says what
+the test found only from a challenge mark's stored verdict, whether the setting is still on or not, since being shown
+that way doesn't mean the test showed it.
 
 ## What runs it
 

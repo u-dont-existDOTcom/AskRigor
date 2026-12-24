@@ -1,0 +1,30 @@
+{
+  "case": "stroke",
+  "pass": "first-pass",
+  "arm": "R1",
+  "model_requested": "claude-sonnet-5-5",
+  "prompt_sha256": "153a3f8535e5c0ef4560edf4c2138a2200d2ceaf951acc744c292c913733f3c4",
+  "system_prompt_sha256": "4a66aafc7e2939212222fb3f17aa37619440abbfd246e253f57038bd7aa8d9de",
+  "started_at": "2026-12-09T14:19:52.963Z",
+  "wall_ms": 10973,
+  "exit_code": 0,
+  "init": {
+    "apiKeySource": "none",
+    "model": "claude-sonnet-5-5",
+    "claude_code_version": "2.1.337",
+    "tools": [],
+    "mcp_servers": []
+  },
+  "result": {
+    "text": "```json\n{\"tool\": \"finalize_research\", \"draft\": \"**Short answer: on average, yes, a little; for any one person, no.** Some symptoms are more common with a bleed (hemorrhagic stroke), but the two types overlap so much that symptoms alone cannot tell you which one someone is having. Only a brain scan (CT or MRI) can. Anyone with sudden stroke symptoms needs emergency care straight away (call 911 or your local emergency number), whatever the type.\\n\\n**Shared by both types** (ischemic stroke, about 85% of strokes, is a clot blocking an artery to the brain; hemorrhagic stroke, about 15%, is a vessel in or around the brain bursting):\\n- sudden weakness or numbness of the face, arm or leg, usually on one side\\n- facial droop\\n- trouble speaking or understanding speech\\n- loss of vision in one or both eyes\\n- dizziness, loss of balance or trouble walking\\n\\n**More common with a bleed** (the likelihood ratio, in brackets, shows how much the finding raises the odds of hemorrhage; higher means a stronger pointer):\\n- coma or sharply reduced consciousness (6.2)\\n- neck stiffness (5.0)\\n- seizures along with the neurologic deficit (4.7)\\n- diastolic blood pressure above 110 mm Hg (4.3), a measurement rather than a symptom\\n- vomiting (3.0)\\n- headache (2.9)\\n\\n**Pointing away from a bleed:** a bruit (a whooshing sound heard over the neck arteries) (0.12) and a previous transient ischemic attack, or mini-stroke (0.34). A lower number means a bleed is less likely.\\n\\n**What the study shows.** These figures come from a systematic review of 19 prospective studies (6,438 patients, 24% of them with hemorrhage; [Runchey and McGee, JAMA 2010](https://doi.org/10.1001/jama.2010.754), full text read, methods audited by AskRigor). Who funded it was not checked for this answer. The review also looked at the Siriraj score, a bedside scoring system. A score above 1 raised the probability of hemorrhage and a score below −1 lowered it, but 20% of patients scored in between, where the score did not help. Many patients had none of these findings, and the review concluded that no finding or combination of findings is diagnostic in every patient: certainty requires imaging.\\n\\nSo headache, vomiting, reduced consciousness and seizures make a bleed more likely, but they also occur in ischemic strokes, and many bleeds present without them. Do not wait to see which symptoms appear. The two types are treated very differently, and the treatment depends on the scan.\\n\\nAskRigor read 1 study in full and checked its methods.\\n\\nI did not search firsthand reports or community discussions for this answer: the question asks how well symptoms distinguish the two stroke types, which diagnostic-accuracy studies against brain imaging measure and personal accounts cannot.\"}\n```",
+    "is_error": false,
+    "subtype": "success",
+    "duration_ms": 9932,
+    "num_turns": 1,
+    "models_used": [
+      "claude-sonnet-5-5"
+    ],
+    "notional_list_cost_usd": 0.015523400000000001
+  },
+  "stderr_tail": ""
+}

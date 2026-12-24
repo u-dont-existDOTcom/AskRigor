@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { loadProtocolSectionSnapshot } from "@askrigor/protocol";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 // Owner lessons (2026-09-30, "review and merge what makes sense"): HRP 20.6.8 and
 // Universal 20.5.33. The chain tests undo exactly the recorded edits; this checks
@@ -7,7 +8,7 @@ import { loadProtocolSectionSnapshot } from "@askrigor/protocol";
 describe("owner research-thread lessons", () => {
   it("puts NoFavoredExplanationPrivilege in a core HRP section beside NoFavoredRemedyPrivilege", async () => {
     const { text, manifest, sections } = await loadProtocolSectionSnapshot("hrp");
-    expect(manifest).toMatchObject({ version: "20.6.49", revisionDate: "2026-11-30" });
+    await expectCurrentProtocol("hrp", { text, manifest });
     const bytes = Buffer.from(text, "utf8");
     const holding = (rule: string) =>
       sections.filter((section) =>

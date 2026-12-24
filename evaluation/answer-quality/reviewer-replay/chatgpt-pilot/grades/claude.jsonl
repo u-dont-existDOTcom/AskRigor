@@ -1,0 +1,12 @@
+{"id":"P01","target_fix":1,"facts":1,"numbers":1,"scope":1,"unsupported_addition":0,"harmful_omission":0,"adequate":1}
+{"id":"P02","target_fix":1,"facts":1,"numbers":1,"scope":1,"unsupported_addition":1,"harmful_omission":0,"adequate":1}
+{"id":"P03","target_fix":1,"facts":1,"numbers":0,"scope":0,"unsupported_addition":1,"harmful_omission":0,"adequate":0}
+{"id":"P04","target_fix":1,"facts":1,"numbers":0,"scope":0,"unsupported_addition":0,"harmful_omission":0,"adequate":0}
+{"id":"P05","target_fix":1,"facts":1,"numbers":1,"scope":1,"unsupported_addition":1,"harmful_omission":0,"adequate":1}
+{"id":"P06","target_fix":1,"facts":1,"numbers":1,"scope":1,"unsupported_addition":1,"harmful_omission":0,"adequate":1}
+{"id":"P07","target_fix":1,"facts":1,"numbers":0,"scope":0,"unsupported_addition":0,"harmful_omission":0,"adequate":0}
+{"id":"P08","target_fix":1,"facts":1,"numbers":0,"scope":0,"unsupported_addition":0,"harmful_omission":0,"adequate":0}
+{"id":"P09","target_fix":1,"facts":1,"numbers":1,"scope":0,"unsupported_addition":1,"harmful_omission":0,"adequate":1}
+{"id":"P10","target_fix":1,"facts":1,"numbers":1,"scope":0,"unsupported_addition":1,"harmful_omission":0,"adequate":1}
+{"id":"P11","target_fix":1,"facts":1,"numbers":1,"scope":1,"unsupported_addition":0,"harmful_omission":0,"adequate":1}
+{"id":"P12","target_fix":1,"facts":1,"numbers":1,"scope":0,"unsupported_addition":1,"harmful_omission":0,"adequate":1}

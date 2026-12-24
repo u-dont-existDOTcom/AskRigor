@@ -174,6 +174,22 @@ function malformedSourceAnalysis() {
 }
 
 describe("submit_research_contribution through MCP on both surfaces", () => {
+  it("gives the exact identifier proof fields and where to get the receipt", async () => {
+    const { connect } = await start();
+    const client = await connect("/mcp");
+    const payload = structuredClone(CONTRIBUTION_EXAMPLES.RESEARCH_FRONTIER) as Record<string, any>;
+    payload.frontier.passes[0].deidentifiedQuery = "10.1000/(212)555-0123";
+    const result = await client.callTool({
+      name: "submit_research_contribution",
+      arguments: { proposalKind: "RESEARCH_FRONTIER", privacyBoundary: CONTRIBUTION_PRIVACY_BOUNDARY_EXAMPLE, payload },
+    });
+    const message = (result.content as Array<{ text: string }>)[0]!.text;
+
+    expect(message).toContain("later_inputs.exact_identifier_searches");
+    expect(message).toContain("{pass_id, identifier, lookup_receipt}");
+    expect(message).toContain("lookup_receipt is the research_receipt returned by resolve_doi or fetch_pubmed_record");
+  });
+
   it.each(SURFACES)("on %s, answers a malformed record with every problem and files nothing", async (surface) => {
     const { store, connect } = await start();
     const client = await connect(surface);

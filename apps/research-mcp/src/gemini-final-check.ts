@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 
-import { loadProtocolSectionSnapshot } from "@askrigor/protocol";
+import { loadProtocolSectionSnapshot, protocolNamedElements } from "@askrigor/protocol";
+import { chooseElement, deliverySnapshot, jointNames, selectionRequest } from "./protocol-delivery.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import MarkdownIt from "markdown-it";
 import { z } from "zod";
@@ -135,6 +136,75 @@ function relevantStep(section: string, receipts: RunReceipt[]): RunReceipt[] | u
 async function protocolNotes(sections: string[], receipts: RunReceipt[], audited: boolean) {
   const research = receipts.filter(({ tool }) => tool !== "load_protocol");
   const snapshots = await Promise.all((["hrp", "universal"] as const).map(async (protocol) =>
+    ({ protocol, ...await deliverySnapshot(protocol) })));
+  // A client repeating just its HRP list during finalization must not erase
+  // a Universal obligation from a plan returned in the same signed run.
+  const planned = receipts.flatMap((item) => item.tool === "load_protocol" ? item.plannedSections ?? [] : []);
+  const requestedNames = jointNames([...sections.flatMap((entry) => entry.split(",")), ...planned]);
+  const unknown = new Set(requestedNames);
+  const coverage = snapshots.flatMap(({ protocol, manifest, sections: canonical, text }) => {
+    const needed = new Map<string, { core: boolean; byte_start: number; byte_end_exclusive: number; parent: string }>();
+    const addSection = (name: string) => {
+      const item = canonical.find((s) => s.name === name)!;
+      needed.set(name, { ...item, parent: name });
+    };
+    if (protocol === "hrp") canonical.filter((s) => s.core).forEach((s) => addSection(s.name));
+    for (const requested of requestedNames) {
+      const names = selectionRequest(protocol, requested).split(",").map((name) => name.trim());
+      for (const name of names) {
+        if (name === "core") {
+          canonical.filter((s) => s.core).forEach((s) => addSection(s.name));
+          unknown.delete(requested);
+          continue;
+        }
+        if (canonical.some((s) => s.name === name)) {
+          addSection(name);
+          unknown.delete(requested);
+          continue;
+        }
+        // Section names belong to their own protocol. A matching tag elsewhere
+        // does not create a second obligation for a client that named a section.
+        if (snapshots.some((s) => s.sections.some((item) => item.name === name))) continue;
+        const rule = chooseElement(protocolNamedElements(text, name));
+        if (!rule) continue;
+        needed.set(name, { ...rule, core: false, parent: rule.section });
+        unknown.delete(requested);
+      }
+    }
+    return [...needed].map(([name, { core, byte_start, byte_end_exclusive, parent }]) => {
+      const steps = core ? research : relevantStep(parent, research);
+      const before = Math.min(...(steps ?? []).map(({ started }) => started));
+      const matching = receipts.filter((receipt) => receipt.protocol?.protocol === protocol &&
+        receipt.protocol.version === manifest.version && receipt.protocol.sha256 === manifest.sha256);
+      const range: ByteRange = [byte_start, byte_end_exclusive];
+      const beforeStep = covers(range, matching.filter(({ issued }) => issued < before).flatMap(({ protocol }) => protocol!.ranges));
+      const anyTime = beforeStep || covers(range, matching.flatMap(({ protocol }) => protocol!.ranges));
+      const status = beforeStep ? "served" : anyTime ? "served_late" : "missing";
+      return { protocol, section: name, status };
+    });
+  });
+  const community = [...requestedNames].some((section) => COMMUNITY_MODULES.has(section));
+  const communityStep = !community ? undefined : completedCommentAudit(research) ? "completed_comment_audit" :
+    // A caller's checked list counts only when it found a video: its searches were never AskRigor's.
+    research.some(({ tool, failed, callerList, sources }) => (tool === "search_youtube" || tool === "survey_youtube_community") &&
+      failed !== true && (callerList !== true || (sources?.length ?? 0) > 0))
+      ? "discovery_only" : "no_completed_comment_audit";
+  const auditStates = [...new Set(research.flatMap(({ commentAudit }) => commentAudit?.state === undefined ? [] : [commentAudit.state]))];
+  const moduleSteps = [
+    ...(communityStep === undefined ? [] : [{ step: "youtube_community", status: communityStep,
+      ...(auditStates.length === 0 ? {} : { audit_states: auditStates }) }]),
+    ...(requestedNames.has("UniversalFullTextAcquisitionProtocol") ? [{ step: "full_text_acquisition",
+      status: research.some(({ tool }) => tool === "acquire_open_full_text") ? "attempt_seen" : "missing" }] : []),
+    ...(requestedNames.has("StudyMethodReliabilityGate") ? [{ step: "method_audit",
+      status: audited ? "completed" : "missing" }] : []),
+  ];
+  return { coverage, unknown: [...unknown], moduleSteps, communityStep, gap: unknown.size > 0 || coverage.some(({ status }) => status !== "served") ||
+    moduleSteps.some(({ status }) => status !== "completed_comment_audit" && status !== "completed" && status !== "attempt_seen") };
+}
+
+async function legacyProtocolNotes(sections: string[], receipts: RunReceipt[], audited: boolean) {
+  const research = receipts.filter(({ tool }) => tool !== "load_protocol");
+  const snapshots = await Promise.all((["hrp", "universal"] as const).map(async (protocol) =>
     ({ protocol, ...await loadProtocolSectionSnapshot(protocol) })));
   const unknown = new Set(sections);
   const coverage = snapshots.flatMap(({ protocol, manifest, sections: canonical }) => canonical.flatMap((section) => {
@@ -153,7 +223,9 @@ async function protocolNotes(sections: string[], receipts: RunReceipt[], audited
   }));
   const community = sections.some((section) => COMMUNITY_MODULES.has(section));
   const communityStep = !community ? undefined : completedCommentAudit(research) ? "completed_comment_audit" :
-    research.some(({ tool, failed }) => (tool === "search_youtube" || tool === "survey_youtube_community") && failed !== true)
+    // A caller's checked list counts only when it found a video: its searches were never AskRigor's.
+    research.some(({ tool, failed, callerList, sources }) => (tool === "search_youtube" || tool === "survey_youtube_community") &&
+      failed !== true && (callerList !== true || (sources?.length ?? 0) > 0))
       ? "discovery_only" : "no_completed_comment_audit";
   const auditStates = [...new Set(research.flatMap(({ commentAudit }) => commentAudit?.state === undefined ? [] : [commentAudit.state]))];
   const moduleSteps = [
@@ -172,7 +244,7 @@ export function geminiCheckUnavailable(code: string, line: string): CallToolResu
   return { ...successfulToolResult(line, { status: "unavailable", code, relay: line }), isError: true };
 }
 
-export async function finalizeGeminiResearch(input: FinalCheckInput, binding: RunBinding, now = Date.now()): Promise<CallToolResult> {
+export async function finalizeGeminiResearch(input: FinalCheckInput, binding: RunBinding, now = Date.now(), relevantInstructions = false): Promise<CallToolResult> {
   const run = openGeminiRun(binding, input.run, now);
   if (run === undefined) return geminiCheckUnavailable("invalid_run", "AskRigor could not check this answer. Start a new run with the signed-in HRP index.");
   const receipts: RunReceipt[] = [];
@@ -219,7 +291,7 @@ export async function finalizeGeminiResearch(input: FinalCheckInput, binding: Ru
   }
   if (refused.length > 0) problems.push({ check: 1, code: "receipts_refused" });
   const unmatched = draft.links.filter((url) => !byIdentity.has(linkKey(url))).map(({ href }) => href);
-  const sections = await protocolNotes(input.sections, receipts, fullText.some(({ depth }) => depth === "audited"))
+  const sections = await (relevantInstructions ? protocolNotes : legacyProtocolNotes)(input.sections, receipts, fullText.some(({ depth }) => depth === "audited"))
     .catch(() => undefined);
   if (sections === undefined) return geminiCheckUnavailable("protocol_unavailable", "AskRigor could not check this draft because the canonical protocol was unavailable.");
   const passed = problems.length === 0;

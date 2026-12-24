@@ -18,6 +18,7 @@ import {
   ATLAS_RETRACTION_STATUSES,
   ATLAS_SEARCH_DATABASES,
   ATLAS_SEARCH_KIND,
+  hasStoredAtlasSearchScope,
   ATLAS_SOURCE_KINDS,
   ATLAS_SOURCE_PROVIDERS,
   ATLAS_SUBJECT_MAX_CHARACTERS,
@@ -37,6 +38,7 @@ import {
   type AtlasCardDecision,
   type AtlasCardItemKind,
   type AtlasDecisionView,
+  type AtlasReviewerRole,
   type AtlasFindingDirection,
   type AtlasFindingIntent,
   type AtlasFindingKind,
@@ -308,6 +310,7 @@ export type AtlasReviewErrorCode = typeof ATLAS_REVIEW_ERROR_CODES[number] | "in
 /** Problems the checks name besides those of numbers, privacy and links, each with what to change. */
 export const ATLAS_CHECK_PROBLEM_CODES = [
   "community_only",
+  "zero_record_proof_missing",
   "source_refused",
   "source_not_on_finding",
   "source_conflict",
@@ -529,6 +532,8 @@ export interface AtlasReviewRequest {
   shown_by?: AtlasKeepRequest["shown_by"];
   /** The reviewer login that made the call, set by the tool after its owner check; never an input. */
   reviewer?: string;
+  /** Set only by the authorization gate, never supplied by the caller. */
+  reviewerRole?: AtlasReviewerRole;
 }
 
 const EDIT_TEXTS = ["wording", "appliesTo", "whyNotUsual", "whatWouldChangeIt"] as const;
@@ -790,7 +795,7 @@ export function refineAtlasReviewInput(
 const publicNumberSchema = z.string().regex(/^F-[1-9][0-9]{3,}$/u);
 const cardIdSchema = z.string().regex(/^ARF-[0-9]{4,}$/u);
 const daySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/u);
-const wouldBecomeSchema = z.enum(["checked", "lead", "recheck", "community_only"]);
+const wouldBecomeSchema = z.enum(["checked", "lead", "recheck", "community_only", "zero_record_proof_missing"]);
 const failureCodeSchema = z.enum(ATLAS_FINDING_PROMOTION_FAILURE_CODES);
 const intentStatusSchema = z.enum(["PENDING", "COMPLETED", "FAILED"]);
 const topicViewSchema = z.object({ key: z.string(), label: z.string(), isNew: z.boolean() }).strict();
@@ -918,6 +923,7 @@ export type AtlasCardView = z.infer<typeof atlasCardViewSchema>;
 
 /** An accepted finding: its number, kind, label and version, and the intents that write it. */
 export const atlasStatusSchema = z.object({
+  earlierSearchRule: z.literal(true).optional(),
   atlasNumber: publicNumberSchema,
   entryKind: z.enum(["finding", "lead"]).nullable(),
   label: z.enum(ATLAS_LABELS).nullable(),
@@ -1604,7 +1610,9 @@ export class AtlasReview {
         decisions,
         intentsOf: (numbers) => this.deps.store.inspectIntents(numbers),
         at: this.now().toISOString(),
-        ...(card === undefined ? {} : { card: { record: card.record, setAside: isSetAside(card.labels) } }),
+        ...(card === undefined ? {} : { card: { record: card.record, setAside: isSetAside(card.labels),
+          ...(card.marks.supervisorReviewRequired === true
+            ? { inspectedCardSha256: findingsCardSha256(cardNumber, card.record, card.occurrences) } : {}) } }),
       });
     } catch {
       return [];
@@ -1741,6 +1749,7 @@ export class AtlasReview {
     const findings: AtlasFindingsList = {
       refused, waitingForWriter, cards, nextCursor, unreadableCards: unreadable, setAsideLeftOut,
     };
+    // Keep attribution in private review text. The advertised schema and public payloads stay unchanged.
     const lines = [
       ...refused.map((intent) => `The Atlas writer refused ${intent.atlasNumber}'s ${intent.kind} with ` +
         `${intent.failureCode}: ${intent.explanation}.`),
@@ -1752,7 +1761,10 @@ export class AtlasReview {
         card.items.map((item) => `  ${item.item === "finding" ? "Finding" : "Open lead"} ${item.number}: ${item.text}` +
           `${item.certainty === null ? "" : ` (${item.certainty}${item.kind === null ? "" : `, ${item.kind}`})`} -> ` +
           wouldBecomeWords(item.wouldBecome, item.recheckOf))
-          .join("\n"))),
+          .join("\n") +
+        decisionsOf(findingsCardNumber(card.card)!).map((d) =>
+          `\n  ${d.itemKind === "finding" ? "Finding" : "Open lead"} ${d.itemNumber} decided${reviewerText(d)}.`
+        ).join(""))),
       ...(nextCursor === null ? [] : ["More cards wait: call list_findings with the nextCursor."]),
       ...(unreadable.length === 0 ? [] : [`${unreadable.join(", ")} cannot be read as the library saved ` +
         `${unreadable.length === 1 ? "it" : "them"}, so ${unreadable.length === 1 ? "it is" : "they are"} left out.`]),
@@ -1801,7 +1813,9 @@ export class AtlasReview {
           card.items.map((item) => `${item.item === "finding" ? "Finding" : "Open lead"} ${item.number}: ` +
             `${clip(item.text, 160)} -> ${item.decision === null
               ? wouldBecomeWords(item.wouldBecome, item.recheckOf)
-              : `decided: ${decisionWords(item.decision.decision, item.decision.atlasNumber)}`}`).join("\n") +
+              : `decided: ${decisionWords(item.decision.decision, item.decision.atlasNumber)}${reviewerText(
+                decisionFor(loaded.decisions, { itemKind: item.item === "finding" ? "finding" : "open_lead", itemNumber: item.number })
+              )}`}`).join("\n") +
           heldLines(held) +
           (loaded.synced ? "" : "\nGitHub is not up to date with the decisions yet; the next inspect posts them."),
       };
@@ -1814,7 +1828,7 @@ export class AtlasReview {
         card,
         ...(status === undefined ? {} : { atlas: status }),
         text: `${focus.name} is decided: ${decisionWords(decision.decision, decision.publicNumber)}, ` +
-          `${decisionDate(decision.decidedAt)}.${status === undefined ? "" : ` ${statusSentence(status)}`}`,
+          `${decisionDate(decision.decidedAt)}${reviewerText(decision)}.${status === undefined ? "" : ` ${statusSentence(status)}`}`,
       };
     }
     const recheckOf = focus.ref.itemKind === "finding" ? recheckTarget(state, focus.cardWordingKey) : undefined;
@@ -1824,7 +1838,7 @@ export class AtlasReview {
     const declared = cardFieldsOf(focus);
     const privacy = screenTexts(itemTexts(focus, accepted, atlasFiguresOf(focus.finding?.numbers), declared));
     const problems = [...plan.problems];
-    if (community?.refused === true) problems.push(communityOnlyProblem(focus.name));
+    if (community?.refused === true) problems.push(evidenceProblem(focus.name, community));
     if (madeWithOf(focus.record.stamp).protocols.length === 0) problems.push(stampProblem());
     const checks = checksOf({
       item: focus.name, wouldBecome: wouldBecome(focus, recheckOf, community), focus, recheckOf, community, plan,
@@ -1897,6 +1911,11 @@ export class AtlasReview {
     const own = intents.filter((intent) => intent.publicNumber === publicNumber ||
       ("toPublicNumber" in intent.payload && intent.payload.toPublicNumber === publicNumber));
     const views = own.map(intentView);
+    const earlierSearchRule = own.some(({ payload, textsErasedAt, status }) =>
+      textsErasedAt === null && status !== "FAILED" && payload.kind === "accept" && payload.sources.length === 0 &&
+      !payload.content.research?.forum_signal && !payload.content.verifiedBases.includes("zero_record_search") &&
+      hasStoredAtlasSearchScope({ kind: payload.content.kind, direction: payload.content.direction,
+        searches: payload.content.searchScope, verifiedBases: payload.content.verifiedBases }));
     const decided = decision?.intentId === null || decision === undefined
       ? undefined
       : views.find(({ intentId }) => intentId === decision.intentId);
@@ -1909,6 +1928,7 @@ export class AtlasReview {
       return {
         atlasNumber: publicNumber,
         entryKind: payload.entryKind,
+        ...(earlierSearchRule ? { earlierSearchRule: true as const } : {}),
         label: null,
         labelAfter: accept.status === "FAILED" ? null : payload.entryKind === "finding" ? "checked" : "lead",
         version: null,
@@ -1929,6 +1949,7 @@ export class AtlasReview {
     return {
       atlasNumber: publicNumber,
       entryKind: finding.entryKind,
+      ...(earlierSearchRule ? { earlierSearchRule: true as const } : {}),
       label: labelsWith(state, [finding.findingId]).get(finding.findingId) ?? null,
       labelAfter: null,
       version: latest.versionNumber,
@@ -2016,7 +2037,7 @@ export class AtlasReview {
     const cardTopic = item.record.card.topic;
     const topicKey = request.topicKey ?? cardTopic?.key;
     const community = item.finding === null ? undefined : communityState({ ...item.finding, sources: kept });
-    if (community?.refused === true) problems.push(communityOnlyProblem(item.name));
+    if (community?.refused === true) problems.push(evidenceProblem(item.name, community));
     const sourceChecks = item.leadOrigin === "open_lead" || kept.length === 0
       ? undefined
       : await this.checkSources(kept, providers);
@@ -2109,7 +2130,8 @@ export class AtlasReview {
           kind: "recheck",
           publicNumber: recheckOf,
           cardWordingKey: item.cardWordingKey,
-          verifiedBases: item.bases,
+          // A recheck does not replace the stored searches. Its zero count belongs only to its own queries.
+          verifiedBases: item.bases.filter((basis) => basis !== "zero_record_search"),
           sources: plan.sources,
           researchCheckedOn: researchDayOf(item.record.stamp),
           madeWith,
@@ -2172,7 +2194,10 @@ export class AtlasReview {
     const checks = checksNow();
     if (prepared === undefined) return checksNotPassed(item.name, checks);
 
+    if (request.reviewerRole === undefined) return errorOf("invalid_request", "Missing authorized reviewer role.");
     const stored = await this.deps.store.decide({
+      reviewerRole: request.reviewerRole,
+      ...(loaded.card.marks.supervisorReviewRequired === true ? { publicationSha256: loaded.card.record.card_sha256 } : {}),
       cardNumber,
       itemKind: ref.itemKind,
       itemNumber: ref.itemNumber,
@@ -2603,7 +2628,9 @@ export class AtlasReview {
         `${decisionWords(existing.decision, existing.publicNumber)}, ${decisionDate(existing.decidedAt)}. A decision on ` +
         `a card item is final; ${existing.publicNumber} can be withdrawn with withdraw_finding.`);
     }
+    if (request.reviewerRole === undefined) return errorOf("invalid_request", "Missing authorized reviewer role.");
     const stored = await this.deps.store.decide({
+      reviewerRole: request.reviewerRole,
       cardNumber,
       itemKind: ref.itemKind,
       itemNumber: ref.itemNumber,
@@ -3310,7 +3337,8 @@ function decisionFor(decisions: readonly AtlasDecisionView[], ref: ItemRef): Atl
 type WouldBecome = z.infer<typeof wouldBecomeSchema>;
 
 function wouldBecome(item: CardItem, recheckOf: string | undefined, community?: AtlasCommunityCheck): WouldBecome {
-  if (item.finding !== null && (community ?? communityState(item.finding)).refused) return "community_only";
+  const check = community ?? (item.finding === null ? undefined : communityState(item.finding));
+  if (check?.refused) return check.state === "zero_record_proof_missing" ? check.state : "community_only";
   if (recheckOf !== undefined) return "recheck";
   return item.entryKind === "finding" ? "checked" : "lead";
 }
@@ -3321,6 +3349,15 @@ function wouldBecomeWords(value: WouldBecome, recheckOf: string | null | undefin
     case "lead": return "a lead only";
     case "recheck": return `a re-check of ${recheckOf}`;
     case "community_only": return "held: community evidence only (4a)";
+    case "zero_record_proof_missing": return "held: missing proof that all declared searches returned zero records";
+  }
+}
+
+function reviewerText(decision: AtlasDecisionView | undefined): string {
+  switch (decision?.reviewerRole) {
+    case "primary": return " by the main reviewer login";
+    case "findings_only": return " by the findings-only reviewer login";
+    default: return "";
   }
 }
 
@@ -3614,7 +3651,12 @@ function prepareOrProblems(
   }
 }
 
-function communityOnlyProblem(name: string) {
+function evidenceProblem(name: string, check: AtlasCommunityCheck) {
+  if (check.state === "zero_record_proof_missing") {
+    return { code: check.state,
+      message: `${name} lacks proof that all declared searches returned zero records. ` +
+        "A new acceptance without a study source requires that proof from the final check." };
+  }
   return {
     code: "community_only" as const,
     message: `${name} rests on community evidence alone (no DOI, PMID, PMCID or NCT source it keeps), which the ` +
@@ -4033,12 +4075,14 @@ function outcomeOf(status: "PENDING" | "COMPLETED" | "FAILED"): AtlasReviewOutco
 }
 
 function statusSentence(status: AtlasStatus): string {
+  const earlier = status.earlierSearchRule
+    ? " This finding was accepted under the earlier search rule. Its record has no separate proof of zero records." : "";
   if (status.version === null) {
     return status.intent?.status === "FAILED"
       ? `The Atlas writer refused ${status.atlasNumber}'s accept with ${status.intent.failureCode}: ` +
         `${status.intent.explanation}. Accept its card item again to retry under the same number.`
       : `${status.atlasNumber} waits for the Atlas writer (about 5 minutes)` +
-        `${status.wording === null ? "" : `: "${clip(status.wording, 160)}"`}.`;
+        `${status.wording === null ? "" : `: "${clip(status.wording, 160)}"`}.${earlier}`;
   }
   const links = status.links.filter(({ withdrawn }) => !withdrawn);
   const refused = status.intents.filter(({ status: state }) => state === "FAILED");
@@ -4055,7 +4099,7 @@ function statusSentence(status: AtlasStatus): string {
       ? `${link.relation} ${link.other}` : `${link.other} ${link.relation} it`).join(", ")}`}` +
     `${waiting.length === 0 ? "" : `. Waiting for the writer: ${waiting.map(({ kind }) => kind).join(", ")}`}` +
     `${refused.length === 0 ? "" : `. Refused by the writer: ${refused.map((intent) =>
-      `${intent.kind} (${intent.failureCode}: ${intent.explanation})`).join("; ")}`}.`;
+      `${intent.kind} (${intent.failureCode}: ${intent.explanation})`).join("; ")}`}.${earlier}`;
 }
 
 /** Whether an erasure takes the question too, or who else still uses it (decision 7). */
