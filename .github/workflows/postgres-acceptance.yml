@@ -75,6 +75,8 @@ jobs:
             'infra/living-evidence-production/init-reader.sh'
             'infra/living-evidence-production/export-research-record.sh'
             'infra/living-evidence-production/restore-research-record.sh'
+            'infra/living-evidence-production/offsite-backup.sh'
+            'infra/living-evidence-production/restore-offsite-backup.sh'
             'scripts/run-research-contributor-access-postgres-acceptance.sh'
             'scripts/research-contributor-access-postgres-acceptance.mts'
             'scripts/run-research-dossier-publications-postgres-acceptance.sh'

@@ -36,6 +36,8 @@ const EXCLUDED = [
   "living_evidence.research_full_call_log_erasures",
   "living_evidence.gemini_oauth_store",
   "living_evidence.dossier_privacy_marks",
+  "living_evidence.dossier_reader_pair",
+  "living_evidence.dossier_reader_job",
 ];
 const TOC = [
   ";", "; Archive created at 2026-12-13 03:10:02 UTC", ";     dbname: askrigor_living_evidence", ";",
@@ -44,6 +46,9 @@ const TOC = [
   "380; 1259 23580 TABLE living_evidence research_full_call_log_erasures askrigor_migrator",
   "385; 1259 23710 TABLE living_evidence gemini_oauth_store askrigor_migrator",
   "386; 1259 23711 TABLE living_evidence dossier_privacy_marks askrigor_migrator",
+  "387; 1259 23712 TABLE living_evidence dossier_reader_pair askrigor_migrator",
+  "388; 1259 23713 TABLE living_evidence dossier_reader_job askrigor_migrator",
+  "389; 1259 23714 TABLE living_evidence dossier_reader_account askrigor_migrator",
   "6137; 0 20003 TABLE DATA living_evidence schema_migrations askrigor_migrator",
   "6283; 0 23523 TABLE DATA living_evidence research_record_steps askrigor_migrator",
   "",
@@ -171,6 +176,10 @@ done
 case $sql in
   *"FROM pg_database WHERE datname"*) echo "\${TARGET_EXISTS:-1}" ;;
   *"FROM pg_class"*) echo "\${TARGET_RELATIONS:-0}" ;;
+  *"UPDATE living_evidence.dossier_reader_account"*)
+    printf '%s\\n' "$sql" > "$WORK/reader-rotation.sql"
+    [ "\${FAIL:-}" != reader-rotation ] || exit 1
+    ;;
   *"IS NOT NULL;"*)
     for table in \${ABSENT_TABLES:-}; do case $sql in *"'$table'"*) echo f; exit 0 ;; esac; done
     echo t ;;
@@ -631,11 +640,16 @@ describe("the daily locked copy", () => {
       // Owner decision 508, 4b: rows of Gemini's sign-in links fail the run as well.
       writeFileSync(join(work, "gemini-toc.txt"), TOC + "6295; 0 23710 TABLE DATA living_evidence gemini_oauth_store askrigor_migrator\n");
       writeFileSync(join(work, "marks-toc.txt"), TOC + "6296; 0 23711 TABLE DATA living_evidence dossier_privacy_marks askrigor_migrator\n");
+      for (const table of ["dossier_reader_pair", "dossier_reader_job"]) {
+        writeFileSync(join(work, table + "-toc.txt"), TOC + `6297; 0 23712 TABLE DATA living_evidence ${table} askrigor_migrator\n`);
+      }
       writeFileSync(join(work, "empty-toc.txt"), TOC.split("\n").filter((line) => !line.includes("TABLE DATA")).join("\n"));
       // PostgreSQL 18's statistics entries, here for an index on a left-out log: the entry names the index, not the log.
       writeFileSync(join(work, "statistics-toc.txt"),
         TOC + "6301; 0 0 STATISTICS DATA living_evidence research_error_log_created_at_idx \n");
       const cases: Array<[NodeJS.ProcessEnv, RegExp]> = [
+        ...["dossier_reader_pair", "dossier_reader_job"].map((table): [NodeJS.ProcessEnv, RegExp] =>
+          [{ TOC: join(work, table + "-toc.txt") }, /Nothing was uploaded\./u]),
         [{ FAIL: "dump" }, /locked dump of askrigor_living_evidence failed \(dump 1, .*\)\. Nothing was uploaded\./u],
         [{ FAIL: "age" }, /locked dump of askrigor_living_evidence failed \(.*, age 1, .*\)\. Nothing was uploaded\./u],
         [{ FAIL: "toc" }, /locked dump of askrigor_living_evidence failed \(.*, readback 1\)\. Nothing was uploaded\./u],
@@ -1192,6 +1206,8 @@ describe("what the copy leaves out", () => {
       tables: ["living_evidence.gemini_oauth_store"] },
     { doc: PRIVACY_MAP, heading: "## Research processing and retention", sentence: "Its rows are excluded from the daily locked copy",
       tables: ["living_evidence.dossier_privacy_marks"] },
+    { doc: PRIVACY_MAP, heading: "## Research processing and retention", sentence: "The daily locked copy excludes the data of `dossier_reader_pair` and `dossier_reader_job`",
+      tables: ["living_evidence.dossier_reader_pair", "living_evidence.dossier_reader_job"] },
     { doc: README, heading: "### Research error log", sentence: "--exclude-table-data=living_evidence.research_error_log",
       tables: ["living_evidence.research_error_log"] },
     { doc: README, heading: "#### Sign-in diagnostics and full call log",
@@ -1977,6 +1993,23 @@ describe("restoring on a trusted machine", () => {
       + "living_evidence.research_full_call_log_erasures).");
   });
 
+  it("invalidates recovered reader keys before success and refuses a rotation error", { timeout: 60_000 }, async () => {
+    await made();
+    const result = await restore(args());
+    expect(result.status).toBe(0);
+    const sql = readFileSync(join(work, "reader-rotation.sql"), "utf8");
+    expect(sql).toContain("UPDATE living_evidence.dossier_reader_account");
+    expect(sql).toContain("WHERE reader_hash IS NOT NULL");
+    const failed = await restore(args(), { FAIL: "reader-rotation" });
+    expect(failed.status).toBe(1);
+    expect(failed.stderr).toContain("Could not invalidate the recovered private-reader keys");
+    expect(failed.stdout).not.toContain("Restored copy");
+    rmSync(join(work, "reader-rotation.sql"));
+    const old = await restore(args(), { ABSENT_TABLES: "living_evidence.dossier_reader_account" });
+    expect(old.status).toBe(0);
+    expect(existsSync(join(work, "reader-rotation.sql"))).toBe(false);
+  });
+
   it("refuses a restore that held rows the copy should have left out, of a log, Gemini's sign-in links or dossier privacy marks",
     { timeout: 60_000 }, async () => {
       await made();
@@ -1989,6 +2022,11 @@ describe("restoring on a trusted machine", () => {
       const marks = await restore(args(), { ROWS_IN: "living_evidence.dossier_privacy_marks" });
       expect(marks.status).toBe(1);
       expect(marks.stderr).toMatch(/holds rows of living_evidence\.dossier_privacy_marks, which the copy should leave out/u);
+      for (const table of ["dossier_reader_pair", "dossier_reader_job"]) {
+        const reading = await restore(args(), { ROWS_IN: `living_evidence.${table}` });
+        expect(reading.status).not.toBe(0);
+        expect(reading.stderr).toContain(`holds rows of living_evidence.${table}, which the copy should leave out`);
+      }
     });
 });
 

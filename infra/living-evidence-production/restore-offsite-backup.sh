@@ -103,7 +103,7 @@ done < "$credentials"
 run_pattern='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{6}Z$'
 # The tables whose data stays out of every copy, the same list as offsite-backup.sh's (tests/offsite-backup.test.ts
 # compares them): three logs, Gemini's sign-in links (owner decision 508, 4b), and short-lived dossier privacy marks
-# (migration 0071, a 24-hour window). A manifest that does not name all of them is refused, so the row check after
+# (migration 0071, a 24-hour window), and private-reader pair codes and waiting jobs (0078). A manifest that does not name all of them is refused, so the row check after
 # the restore never rests on the copy's own manifest alone.
 excluded_table_data=(
   living_evidence.research_error_log
@@ -111,6 +111,8 @@ excluded_table_data=(
   living_evidence.research_full_call_log_erasures
   living_evidence.gemini_oauth_store
   living_evidence.dossier_privacy_marks
+  living_evidence.dossier_reader_pair
+  living_evidence.dossier_reader_job
 )
 # The server's secret files in each run's locked file of secrets, the same list as offsite-backup.sh's (the tests
 # compare them). The archive names each without its leading "/"; the restore writes each under its last name. Each may
@@ -981,6 +983,18 @@ done
 if ((${#mismatches[@]} > 0)); then
   printf -v names '%s; ' "${mismatches[@]}"
   fail "The restored copy does not match its manifest: ${names%; }. Remove the container (docker rm -f $container) and do not use this copy."
+fi
+# A key revoked since the dump must not become usable again. A non-null hash is also
+# the enrollment marker: preserve enrollment (no paid fallback) but invalidate all
+# recovered keys. Random UUID bytes are generated per row by PostgreSQL; no key is issued.
+if in_target living_evidence.dossier_reader_account; then
+  query "$target" <<'READER_KEYS_SQL' ||
+UPDATE living_evidence.dossier_reader_account
+SET reader_hash = pg_catalog.encode(pg_catalog.sha256(
+  pg_catalog.uuid_send(pg_catalog.gen_random_uuid()) || pg_catalog.uuid_send(pg_catalog.gen_random_uuid())), 'hex')
+WHERE reader_hash IS NOT NULL;
+READER_KEYS_SQL
+    fail "Could not invalidate the recovered private-reader keys. Remove the container (docker rm -f $container) and do not use this copy."
 fi
 tables=$fact_tables latest=$fact_migration
 if ((${#absent[@]} == 0)); then

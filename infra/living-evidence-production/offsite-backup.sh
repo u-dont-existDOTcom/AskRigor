@@ -34,7 +34,7 @@ databases=(askrigor_living_evidence)
 # The tables whose data stays out of every copy: the three logs the privacy data map and this runbook keep out of every
 # logical backup, and Gemini's sign-in links, whose row in the privacy data map says the table has no off-host backup
 # (owner decision 508, 4b: after a restore every Gemini user signs in once more), and short-lived dossier privacy
-# marks (migration 0071, a 24-hour window). Their tables are still created on restore, empty.
+# marks (migration 0071, a 24-hour window), and private-reader pair codes and waiting jobs (0078). Their tables are still created on restore, empty.
 # tests/offsite-backup.test.ts fails if this list and the documented promises drift.
 excluded_table_data=(
   living_evidence.research_error_log
@@ -42,6 +42,8 @@ excluded_table_data=(
   living_evidence.research_full_call_log_erasures
   living_evidence.gemini_oauth_store
   living_evidence.dossier_privacy_marks
+  living_evidence.dossier_reader_pair
+  living_evidence.dossier_reader_job
 )
 # The server's secret files a rebuild needs and the database copy does not hold (owner decision 508, 3c): runtime.env
 # and the database passwords that the runbook and compose.yaml name. An explicit list, never a directory, so

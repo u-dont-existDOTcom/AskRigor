@@ -34,7 +34,7 @@ const TARGET = `offsite_restore_check${RUN_SUFFIX}`;
 const RECOVERED = `offsite_restore_version${RUN_SUFFIX}`;
 const WITHOUT_LOG = `offsite_restore_absent${RUN_SUFFIX}`;
 const ROLE = "askrigor_reader";
-const LEFT_OUT = ["research_error_log", "research_full_call_log", "research_full_call_log_erasures", "gemini_oauth_store", "dossier_privacy_marks"];
+const LEFT_OUT = ["research_error_log", "research_full_call_log", "research_full_call_log_erasures", "gemini_oauth_store", "dossier_privacy_marks", "dossier_reader_pair", "dossier_reader_job"];
 // The server's secret files the copy sends (owner decision 508, 3c), with invented values, under a directory that stands
 // in for the server's root.
 const SECRET_CONTENT: Record<string, string> = {
@@ -64,6 +64,13 @@ VALUES ('AccessToken',decode(repeat('ab',32),'hex'),convert_to('synthetic gemini
   now() + interval '1 hour');
 INSERT INTO living_evidence.dossier_privacy_marks (thread_key,run_key,rule,path,expires_at)
 VALUES (repeat('a',64),repeat('b',64),'direct_identifier','findings[0].claim',now() + interval '24 hours');
+INSERT INTO living_evidence.dossier_reader_account(account_key,reader_hash,paired_at)
+VALUES (repeat('d',64),repeat('c',64),now()), (repeat('e',64),NULL,NULL);
+INSERT INTO living_evidence.dossier_reader_pair(code_hash,proof_hash,expires_at)
+VALUES (repeat('1',64),repeat('2',64),now() + interval '10 minutes');
+INSERT INTO living_evidence.dossier_reader_job(id,account_key,thread_key,request_key,created_at,expires_at,correct_until,candidate,digest)
+VALUES ('00000000-0000-4000-8000-000000000502',repeat('d',64),repeat('a',64),repeat('b',64),
+now(),now()+interval '7 days',now()+interval '24 hours','{"sentinel":"synthetic waiting dossier"}',repeat('9',64));
 `;
 // Replaces only the host's Compose hop and the trusted machine's container hop. Everything behind them is real.
 const DOCKER = `#!/usr/bin/env bash
@@ -85,7 +92,7 @@ PGHOST=127.0.0.1 exec "\${arguments[@]}"
 `;
 
 describe.skipIf(URL_TEXT === undefined)("the off-server locked copy on real PostgreSQL and age", () => {
-  it("restores every kept table exactly and every left-out table empty, and unlocks the secrets, also from a hidden run's versions",
+  it("restores kept data (rotating reader key hashes) and every left-out table empty, and unlocks the secrets, also from a hidden run's versions",
     { timeout: 300_000 }, async () => {
     const url = new URL(URL_TEXT!);
     expect(["127.0.0.1", "localhost"]).toContain(url.hostname);
@@ -204,6 +211,16 @@ describe.skipIf(URL_TEXT === undefined)("the off-server locked copy on real Post
           if (LEFT_OUT.includes(table)) {
             expect(before.rows, table).toBe("1");
             expect(after.rows, table).toBe("0");
+          } else if (table === "dossier_reader_account") {
+            const accounts = async (client: pg.Client) => (await client.query(
+              "SELECT reader_hash, (to_jsonb(a)-'reader_hash')::text AS other FROM living_evidence.dossier_reader_account a ORDER BY account_key"
+            )).rows;
+            const old = await accounts(source);
+            const rotated = await accounts(target);
+            expect(rotated.map(row => row.other)).toEqual(old.map(row => row.other));
+            expect(rotated[0].reader_hash).toMatch(/^[a-f0-9]{64}$/u);
+            expect(rotated[0].reader_hash).not.toBe(old[0].reader_hash);
+            expect(rotated[1].reader_hash).toBeNull();
           } else {
             expect(after, table).toEqual(before);
           }

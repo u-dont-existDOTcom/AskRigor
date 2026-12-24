@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 import { Pool } from "pg";
@@ -77,6 +78,222 @@ async function expectError(work: () => Promise<unknown>, pattern: RegExp, code: 
   throw new Error(code);
 }
 
+// Explicitly reviewed data-policy names. Do not derive copied tables by subtracting exclusions
+// from the catalog: that would silently copy a new table before anyone decides its policy.
+const OFFSITE_COPIED = [
+  "living_evidence.analyses",
+  "living_evidence.analysis_claim_capabilities",
+  "living_evidence.analysis_domain_findings",
+  "living_evidence.analysis_receipts",
+  "living_evidence.analysis_sections",
+  "living_evidence.analysis_versions",
+  "living_evidence.assessments",
+  "living_evidence.atlas_card_decisions",
+  "living_evidence.atlas_comment_reports",
+  "living_evidence.atlas_comments",
+  "living_evidence.atlas_finding_changes",
+  "living_evidence.atlas_finding_intents",
+  "living_evidence.atlas_finding_link_withdrawals",
+  "living_evidence.atlas_finding_links",
+  "living_evidence.atlas_finding_versions",
+  "living_evidence.atlas_findings",
+  "living_evidence.atlas_glance_rows",
+  "living_evidence.atlas_home_picks",
+  "living_evidence.atlas_intent_applications",
+  "living_evidence.atlas_news_days",
+  "living_evidence.atlas_news_items",
+  "living_evidence.atlas_participants",
+  "living_evidence.atlas_person_changes",
+  "living_evidence.atlas_person_disputes",
+  "living_evidence.atlas_person_owner_notices",
+  "living_evidence.atlas_person_reading_spend",
+  "living_evidence.atlas_person_readings",
+  "living_evidence.atlas_person_removals",
+  "living_evidence.atlas_person_removed_texts",
+  "living_evidence.atlas_placements",
+  "living_evidence.atlas_publications",
+  "living_evidence.atlas_redactions",
+  "living_evidence.atlas_report_answers",
+  "living_evidence.atlas_reports",
+  "living_evidence.atlas_session_ends",
+  "living_evidence.atlas_source_checks",
+  "living_evidence.atlas_votes",
+  "living_evidence.claim_edges",
+  "living_evidence.claim_versions",
+  "living_evidence.claims",
+  "living_evidence.community_bridge_dead_letters",
+  "living_evidence.community_closed_loop_results",
+  "living_evidence.community_composer_draft_versions",
+  "living_evidence.community_consent_events",
+  "living_evidence.community_deleted_source_retention_decisions",
+  "living_evidence.community_external_source_extraction_boundaries",
+  "living_evidence.community_formal_evidence_updates",
+  "living_evidence.community_forum_accounts",
+  "living_evidence.community_forum_events",
+  "living_evidence.community_forum_post_versions",
+  "living_evidence.community_frontier_snapshots",
+  "living_evidence.community_integrity_signals",
+  "living_evidence.community_lead_challenges",
+  "living_evidence.community_lead_corrections",
+  "living_evidence.community_lead_public_versions",
+  "living_evidence.community_lead_verifications",
+  "living_evidence.community_lead_withdrawals",
+  "living_evidence.community_leads",
+  "living_evidence.community_moderation_appeals",
+  "living_evidence.community_moderation_events",
+  "living_evidence.community_operational_actions",
+  "living_evidence.community_operational_actor_roles",
+  "living_evidence.community_operational_queue_items",
+  "living_evidence.community_privacy_publication_gates",
+  "living_evidence.community_privacy_reviews",
+  "living_evidence.community_private_intake_boundaries",
+  "living_evidence.community_proposal_feasibility_assessments",
+  "living_evidence.community_publication_lifecycle_events",
+  "living_evidence.community_question_evidence_checks",
+  "living_evidence.community_question_transitions",
+  "living_evidence.community_research_proposal_evidence_links",
+  "living_evidence.community_research_proposals",
+  "living_evidence.community_research_question_cluster_dependencies",
+  "living_evidence.community_research_questions",
+  "living_evidence.community_review_disagreements",
+  "living_evidence.community_safety_candidates",
+  "living_evidence.community_scientific_annotations",
+  "living_evidence.community_signal_cluster_memberships",
+  "living_evidence.community_signal_clusters",
+  "living_evidence.community_withdrawal_events",
+  "living_evidence.community_withdrawal_propagation_receipts",
+  "living_evidence.discovery_passes",
+  "living_evidence.dossier_reader_account",
+  "living_evidence.evidence_bindings",
+  "living_evidence.evidence_gap_submissions",
+  "living_evidence.freshness_checks",
+  "living_evidence.freshness_policies",
+  "living_evidence.frontier_candidate_identifiers",
+  "living_evidence.frontier_candidate_versions",
+  "living_evidence.frontier_candidates",
+  "living_evidence.frontier_contributions",
+  "living_evidence.frontier_lanes",
+  "living_evidence.frontier_trail_versions",
+  "living_evidence.frontier_trails",
+  "living_evidence.future_analysis_items",
+  "living_evidence.held_youtube_findings",
+  "living_evidence.impact_jobs",
+  "living_evidence.protocol_manifests",
+  "living_evidence.questions",
+  "living_evidence.repository_events",
+  "living_evidence.research_call_record",
+  "living_evidence.research_contribution_promotions",
+  "living_evidence.research_contribution_proposals",
+  "living_evidence.research_dossier_events",
+  "living_evidence.research_dossier_identifiers",
+  "living_evidence.research_dossier_owner_accounts",
+  "living_evidence.research_dossier_public_events",
+  "living_evidence.research_dossier_public_generation",
+  "living_evidence.research_dossier_public_notices",
+  "living_evidence.research_dossier_public_versions",
+  "living_evidence.research_dossier_publications",
+  "living_evidence.research_dossier_requests",
+  "living_evidence.research_dossier_versions",
+  "living_evidence.research_dossiers",
+  "living_evidence.research_frontiers",
+  "living_evidence.research_menu_choices",
+  "living_evidence.research_private_entitlements",
+  "living_evidence.research_record_failures",
+  "living_evidence.research_record_import_progress",
+  "living_evidence.research_record_results",
+  "living_evidence.research_record_steps",
+  "living_evidence.research_runs",
+  "living_evidence.research_terms_page_answers",
+  "living_evidence.research_use_accounts",
+  "living_evidence.schema_migrations",
+  "living_evidence.source_edges",
+  "living_evidence.source_families",
+  "living_evidence.source_identifiers",
+  "living_evidence.source_versions",
+  "living_evidence.topic_aliases",
+  "living_evidence.topic_edges",
+  "living_evidence.topic_link_contributions",
+  "living_evidence.topics",
+] as const;
+
+async function verifyOffsiteTablePolicy(adminUrl: string): Promise<void> {
+  const script = (name: string) => readFileSync(new URL(`../infra/living-evidence-production/${name}`, import.meta.url), "utf8");
+  const backup = script("offsite-backup.sh");
+  const restore = script("restore-offsite-backup.sh");
+  const excluded = (source: string) => {
+    const list = /^excluded_table_data=\(\n([\s\S]*?)^\)$/mu.exec(source)?.[1];
+    if (!list) throw new Error("Offsite backup policy: missing exclusion list");
+    return list.trim().split(/\s+/u);
+  };
+  const leftOut = excluded(backup);
+  if (JSON.stringify(leftOut) !== JSON.stringify(excluded(restore))) throw new Error("Offsite backup/restore exclusion lists disagree");
+  const classified = [...OFFSITE_COPIED, ...leftOut];
+  if (new Set(classified).size !== classified.length) throw new Error("Offsite backup policy has duplicate classifications");
+  const pool = new Pool({ connectionString: adminUrl });
+  const db = await pool.connect();
+  try {
+    const check = async () => {
+      // Catalog of the actual migrated database, not a regex over CREATE TABLE statements.
+      const actual = (await db.query<{ name: string }>(`SELECT n.nspname || '.' || c.relname AS name
+        FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+        WHERE c.relkind IN ('r','p') AND c.relpersistence <> 't'
+          AND n.nspname NOT IN ('pg_catalog','information_schema','pg_toast') ORDER BY 1`)).rows.map(row => row.name);
+      const unknown = actual.filter(name => !classified.includes(name));
+      const missing = classified.filter(name => !actual.includes(name));
+      if (unknown.length || missing.length) throw new Error(
+        `Offsite backup policy: unclassified tables: ${unknown.join(", ") || "none"}; missing tables: ${missing.join(", ") || "none"}`);
+      return actual.length;
+    };
+    const count = await check();
+    await db.query("BEGIN");
+    try {
+      await db.query("CREATE TABLE living_evidence.offsite_policy_invented (synthetic text)");
+      // Negative control against the same real database and exact-name check.
+      try {
+        await check();
+        throw new Error("Offsite backup policy accepted an invented table");
+      } catch (error) {
+        if (!(error instanceof Error) || !error.message.includes("unclassified tables: living_evidence.offsite_policy_invented;")) throw error;
+        process.stdout.write(`Expected failure: ${error.message}\n`);
+      }
+      await db.query("DROP TABLE living_evidence.offsite_policy_invented");
+      if (await check() !== count) throw new Error("Offsite backup catalog did not return to its original state");
+      // Exercise the precise restore SQL, including an already unpaired account and two old keys.
+      const rotation = /<<'READER_KEYS_SQL' \|\|\n([\s\S]*?)^READER_KEYS_SQL$/mu.exec(restore)?.[1];
+      if (!rotation) throw new Error("Missing private-reader restore rotation SQL");
+      await db.query(`INSERT INTO living_evidence.dossier_reader_account(account_key,reader_hash,paired_at)
+        VALUES ('synthetic-backup-paired-1',repeat('a',64),now()), ('synthetic-backup-paired-2',repeat('b',64),now()),
+               ('synthetic-backup-unpaired',NULL,NULL)`);
+      const state = async () => (await db.query<{ account_key: string; reader_hash: string | null; other: string }>(
+        `SELECT account_key,reader_hash,(to_jsonb(a)-'reader_hash')::text AS other
+          FROM living_evidence.dossier_reader_account a ORDER BY account_key`)).rows;
+      const before = await state();
+      await db.query(rotation);
+      const after = await state();
+      await db.query(rotation);
+      const again = await state();
+      if (before.length !== 3 || after.length !== 3 || again.length !== 3) throw new Error("Private-reader restore lost accounts");
+      for (let i = 0; i < before.length; i++) {
+        const b = before[i]!, a = after[i]!, r = again[i]!;
+        if (b.other !== a.other || b.other !== r.other) throw new Error("Private-reader restore changed account state");
+        if (b.reader_hash === null) {
+          if (a.reader_hash !== null || r.reader_hash !== null) throw new Error("Private-reader restore enrolled an unpaired account");
+        } else if (!a.reader_hash || !r.reader_hash || !/^[a-f0-9]{64}$/u.test(a.reader_hash)
+          || !/^[a-f0-9]{64}$/u.test(r.reader_hash) || b.reader_hash === a.reader_hash
+          || b.reader_hash === r.reader_hash || a.reader_hash === r.reader_hash) {
+          throw new Error("Private-reader restore did not replace the old hash with a fresh digest");
+        }
+      }
+    } finally {
+      await db.query("ROLLBACK");
+    }
+    process.stdout.write(`PASS: offsite backup policy covers ${count} migrated tables; reader hashes rotated, enrollment preserved\n`);
+  } finally {
+    db.release();
+    await pool.end();
+  }
+}
+
 async function main(): Promise<void> {
   const phase = process.argv[2];
   const adminUrl = requiredEnv("DATABASE_URL");
@@ -87,6 +304,7 @@ async function main(): Promise<void> {
     } finally {
       await repository.close();
     }
+    await verifyOffsiteTablePolicy(adminUrl);
     process.stdout.write(`${JSON.stringify({ status: "PASS", phase: "migrate", migration: "0040_research_dossier_publications" })}\n`);
     return;
   }
