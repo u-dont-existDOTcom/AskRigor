@@ -17,7 +17,7 @@
       "setting": "ASKRIGOR_RELEVANT_INSTRUCTIONS",
       "modes": ["dev"],
       "who": "dev",
-      "gates": "Only verified development accounts receive task-specific rule selection and a narrow core, with canonical rule bytes and the existing final checks.",
+      "gates": "While its trial runs, AskRigor sends dev accounts fewer rules at the start and lets the AI ask for the rest.",
       "owner_answer": "Owner approved a staged rollout on 21 Dec 2026; no general release of experimental practical guidance. Owner answer 552a, 23 Dec 2026: stop the trial; it returns only by a new owner decision.",
       "since": null,
       "finished": "untested",
