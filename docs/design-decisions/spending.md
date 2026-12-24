@@ -36,7 +36,11 @@ Not done: paid paths a coding worker proposes on its own; spending beyond the cr
 
 **While the dossier's privacy reading is on, it and the conflict comparison run without the planning call.**\
 Why: on 23 December 2026 the owner had the planning call and the draft review switched off ("No need to pay just use my actual ai plan(s)"). The privacy reading that every dossier needs before it is stored could only run while the planning call was on, so no dossier could be saved. The reading decides what may become public, so it is not left to the AI that wrote the dossier. Both use the smallest Claude model under the planning call's daily cap: at most about 0.7 US cents for a privacy reading, and 2 US cents held for each call of the comparison, which needs more than one call only when many public dossiers are on the same subject.\
-Not done: the person's own AI reading its own dossier; saving a dossier unread. · Decided: 24 Dec 2026 (owner answer 563a). Status: built 23 Dec 2026, released with "save my dossier" (#778).
+Not done in #778: using the person's own reader or saving a dossier unread. · Decided: 24 Dec 2026 (owner answer 563a). Status: built 23 Dec 2026, released with "save my dossier" (#778).
+
+**Only the designated owner may publish their own dossier after their own reader passes it and they explicitly approve that exact version.**\
+Why: pairing identifies the reader connection. AskRigor cannot verify which AI read the text or whether it did. The owner accepts that limit for their own work. The fixed checks run again. The page says “The author's own reader checked it for personal details.” With no matching public dossiers there is nothing to compare. Otherwise the copy stays private as `conflict_check_pending`. AskRigor pays for neither reading on this route.\
+Not done: automatic publication, publication for another account, carrying a decision to a changed version, saving an unread dossier, or using a paid comparison as a fallback. · Decided: 24 Dec 2026 (owner decision on public copies, #786). Status: built 24 Dec 2026, off by default, awaiting review.
 
 <a id="subscription-model-work"></a>
 

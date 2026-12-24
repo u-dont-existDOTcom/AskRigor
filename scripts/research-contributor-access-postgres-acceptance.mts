@@ -1830,7 +1830,7 @@ async function verifyResearchDossiers(context: {
       "READER_STORED_EXACT_OBJECT");
     const publicAttempt = await restricted.query(`SELECT outcome FROM ${SCHEMA}.publish_own_research_dossier(
       $1,$2,'{}','{}','read','{}',now(),$3)`, [account, next.candidate.versionId,write.payloadSha256]);
-    assert(publicAttempt.rows[0].outcome === "own_reader_private", "READER_PRIVATE_ONLY");
+    assert(publicAttempt.rows[0].outcome === "account_refused", "READER_PRIVATE_ONLY");
     await cmd("queue", make("former","same"));
     await cmd("queue", make("latter","same"));
     for (let i = 0; i < 9; i++) await cmd("queue", make("slot"+i));
@@ -1846,8 +1846,8 @@ async function verifyResearchDossiers(context: {
     await cmd("queue", make("revoked"));
     await cmd("revoke",{account});
     assert((await cmd("peek",auth)).status === "unavailable", "REVOKED_READER");
-    assert((await cmd("policy",{account,version:next.candidate.versionId})).status === "own_reader_private",
-      "UNPAIR_PUBLISHES");
+    assert((await cmd("policy",{account,version:next.candidate.versionId})).status === "own_reader",
+      "UNPAIR_LOST_PROVENANCE");
     checks.push("own_reader_pairing_claim_expiry_single_verdict_private_save_and_erasure");
 
   }

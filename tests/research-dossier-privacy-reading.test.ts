@@ -448,7 +448,8 @@ describe("finalize_research with the reading on", () => {
 
 import { readerRequest, type ReaderCommand } from "../apps/research-mcp/src/server.js";
 import { READER_RUBRIC, dossierScreenTexts, researchDossierDigest } from "../apps/research-mcp/src/findings/dossier.js";
-import { ownerDossierAction } from "../apps/research-mcp/src/findings/dossier-publication.js";
+import { renderDossierPage } from "../apps/research-mcp/src/atlas/dossier-pages.js";
+import { ownerDossierAction, publicDossierOf } from "../apps/research-mcp/src/findings/dossier-publication.js";
 import { announcingDossierReview } from "../apps/research-mcp/src/atlas/change-signal.js";
 import { AtlasDossierReview, readPendingDossierPrivacy } from "../apps/research-mcp/src/atlas/dossier-review.js";
 
@@ -527,13 +528,43 @@ describe("private dossiers with a named reader", () => {
 
   it("blocks paid privacy and conflict clients during owner publication, manual review and both sweeps", async () => {
     const paid = neverPaid();
-    const payload = { stamp: { privacy_reader: "own_reader" } };
+    const payload = { ...DOSSIER, names_living_people: false, value: { ...DOSSIER.value, confidence: "moderate" },
+      searches: [{ ...DOSSIER.searches[0], records_found: 2 }],
+      studies: [{ ...DOSSIER.studies[0], participants: 40, identifiers: [{ scheme: "pmid", value: "12121212" }], read: "abstract" }],
+      stamp: { privacy_reader: "own_reader", privacy_reading: "pass", saved_at: NOW.toISOString() } };
     const sha256 = researchDossierDigest(payload);
-    const owner = { inspectOwn: async () => ({ versionId: "id", digest: sha256, payload }),
-      privateReadingReason: async () => "own_reader_private", publishOwn: paid, conflictCandidates: paid };
+    const other = { publicNumber: "D-1002", versionNumber: 1, payload: publicDossierOf(payload) };
+    const candidates: any[] = [];
+    const publishOwn = vi.fn(async (input: any) => ({ outcome: "published" as const, publicNumber: "D-1001",
+      state: candidates.length ? "held" as const : "shown" as const, conflictsWith: [],
+      holdReasons: input.conflictCheck === "not_read" ? ["conflict_check_pending" as const] : [] }));
+    const owner = { inspectOwn: async () => ({ versionId: "id", digest: researchDossierDigest(payload), payload }),
+      privateReadingReason: async () => "own_reader", publishOwn, conflictCandidates: async () => candidates };
+    const select = { number: "ARD-1001", version: 1 };
+    const yes = { ...select, decision: "publish_reviewed" as const, sha256 };
+    expect(await ownerDossierAction(owner, ACCOUNT, "inspect_own_dossier", select, paid))
+      .toMatchObject({ status: "inspected", sha256, preview: { checked: { privacy_reader: "own_reader" } } });
+    expect(await ownerDossierAction(owner, ACCOUNT, "publish_own_dossier", { ...select, sha256 }, paid)).toBeUndefined();
+    expect(publishOwn).not.toHaveBeenCalled();
+    expect(await ownerDossierAction(owner, ACCOUNT, "publish_own_dossier", yes, paid)).toMatchObject({ status: "shown" });
+    candidates.push(other);
+    expect(await ownerDossierAction(owner, ACCOUNT, "publish_own_dossier", yes, paid)).toMatchObject({
+      status: "held", hold_reasons: ["conflict_check_pending"], message: expect.stringContaining("waiting for comparison") });
+    expect(publishOwn).toHaveBeenLastCalledWith(expect.objectContaining({
+      compared: ["D-1002/1"], conflictCheck: "not_read", conflictFindings: [] }), sha256);
+    const page = (stamp: Record<string, unknown>) => renderDossierPage({ shown: {
+      copy: { publicNumber: "D-1001", versionNumber: 1, accepted: true, shownAt: NOW.toISOString() },
+      dossier: publicDossierOf({ ...payload, stamp }) }, ranked: [], forms: [], history: [], disagreements: [],
+      comparedAll: true, related: [] } as any).replaceAll("&#39;", "'");
+    expect(page(payload.stamp)).toContain("The author's own reader checked it for personal details.");
+    expect(page(payload.stamp)).not.toContain("An AI privacy reading");
+    expect(page({ privacy_reading: "pass", saved_at: NOW.toISOString() }))
+      .toContain("An AI privacy reading found nothing about a person.");
+    payload.question = "Contact me at name@example.com";
+    expect(await ownerDossierAction(owner, ACCOUNT, "publish_own_dossier", yes, paid)).toBeUndefined();
     expect(await ownerDossierAction(owner, ACCOUNT, "publish_own_dossier",
-      { number: "ARD-1001", version: 1, decision: "publish_reviewed", sha256 }, paid))
-      .toMatchObject({ reason: "own_reader_private" });
+      { ...yes, sha256: researchDossierDigest(payload) }, paid)).toMatchObject({ reason: "privacy_screen" });
+    expect(publishOwn).toHaveBeenCalledTimes(2);
     const copy = { publicNumber: "D-1001", versionNumber: 1, readerHold: true, privacyRead: false, laterPrivacyReading: null,
       state: "held", payload: {}, payloadSha256: sha256, namesLivingPerson: false, livingPersonDecision: null };
     const store = announcingDossierReview({ inspect: async () => [copy],
@@ -626,6 +657,11 @@ describe("the signed-in reader section", () => {
     expect(paired).toContain("has not checked for a day");
     expect(paired).not.toContain("DO_NOT_RENDER");
     expect(paired).not.toContain("csrf-reader-pair");
+  });
+  it("names the private version waiting for comparison even after the reading history expires", () => {
+    const pending = render({ pendingComparisons: [{ number: "ARD-4321", version: 3 }] }, false)!;
+    expect(pending).toContain("ARD-4321, version 3 is not public");
+    expect(pending).toContain("waiting for comparison with published dossiers (conflict_check_pending)");
   });
   it("shows terminal reasons and only offers a correction while receipts still work", () => {
     const refusal = { status: "refused", written: ago, reason: "contact_details", path: "studies[0].design" };

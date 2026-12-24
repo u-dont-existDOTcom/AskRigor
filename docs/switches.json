@@ -1007,7 +1007,7 @@
       "since": null,
       "finished": "untested",
       "paid": "No AskRigor API use for a paired account’s dossier readings. The reader’s plan may charge for extra usage.",
-      "next_step": "Review the private trial and decide the public-copy rule before any activation.",
+      "next_step": "Review the trial and the owner-only publication checks before any activation.",
       "next_step_due": "awaiting owner date",
       "note": "Off by default. Enrollment survives a switch-off so paid readings cannot resume silently.",
       "code": [

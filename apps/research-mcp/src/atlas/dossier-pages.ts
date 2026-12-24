@@ -841,7 +841,9 @@ function checkedSection(dossier: PublicDossier): SafeHtml {
     dossier.studies.length} ${dossier.studies.length === 1 ? "study" : "studies"} considered:</p>
 <ul>${[...reads].map(([read, count]) => html`<li>${count}: ${READ_WORDS[read] ?? read}</li>`)}</ul>
 <p>AskRigor’s exact checks, which passed: ${dossier.checked.checks.map((check) => CHECK_WORDS[check] ?? check).join("; ")}.${
-    dossier.checked.privacy_reading ? " An AI privacy reading found nothing about a person." : ""}</p>
+    dossier.checked.privacy_reader === "own_reader" && dossier.checked.privacy_reading
+      ? " The author's own reader checked it for personal details."
+      : dossier.checked.privacy_reading ? " An AI privacy reading found nothing about a person." : ""}</p>
 <p>Not checked: ${dossier.checked.not_checked.map((item) => NOT_CHECKED_WORDS[item] ?? item).join("; ")}. The researching AI judged it ${
     dossier.value.confidence === undefined ? "without saying how sure it is" : `with ${dossier.value.confidence} confidence`}.</p>
 <h3>What it covered</h3>

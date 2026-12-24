@@ -25,6 +25,7 @@ import { publicDossierOf, publishResearchDossier } from "../apps/research-mcp/sr
 import {
   DOSSIER_TOPIC_INDEX_PER_PAGE,
   loadDossierPage,
+  renderDossierPage,
   loadDossierTopic,
   loadDossierTopicIndex,
 } from "../apps/research-mcp/src/atlas/dossier-pages.js";
@@ -1502,6 +1503,58 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
     await expectError(() => admin.query(`DELETE FROM ${SCHEMA}.research_dossier_public_events`),
       /APPEND_ONLY_TABLE/u, "EVENT_DELETED");
     checks.push("input_refused_whole_and_copies_immutable_and_never_deleted");
+    // 0078. Even with automatic publication enabled in this fixture, an own pass can
+    // publish only on the designated account's explicit, current, digest-bound decision.
+    const ownPass = (p: Record<string, any>) => {
+      p.stamp.privacy_reader = "own_reader";
+      p.topic = { key: "own-reader-study", name: "Own reader study", related: [], other_names: [] };
+    };
+    const publishExact = async (key: string, id: string, sha = digest(savedPayloads.get(id))) =>
+      publisher.publishOwn(await copy(key, id), sha);
+    const ordinaryKey = (await account("ordinary-reader")).accountKey;
+    const ordinaryPass = await save(ordinaryKey, "ordinary-pass", "ordinary-pass", null, ownPass);
+    assert((await publishExact(ordinaryKey, ordinaryPass)).outcome === "account_refused", "OTHER_ACCOUNT_OWN_PASS");
+
+    const readerKey = (await account("reader-owner")).accountKey;
+    await admin.query(`INSERT INTO ${SCHEMA}.research_dossier_owner_accounts VALUES ($1)`, [readerKey]);
+    const older = await save(readerKey, "changed-pass", "older-pass", null, ownPass);
+    const changed = await save(readerKey, "changed-pass", "changed-pass", older, ownPass);
+    assert((await publishExact(readerKey, older)).outcome === "version_refused", "OLDER_OWN_PASS");
+    assert((await publishExact(readerKey, changed, digest(savedPayloads.get(older)))).outcome === "version_refused",
+      "OLD_DECISION_ON_CHANGED_VERSION");
+    for (const reading of ["unread", "refused"]) {
+      const id = await save(readerKey, "reader-" + reading, "reader-" + reading, null, p => {
+        ownPass(p);
+        if (reading === "unread") delete p.stamp.privacy_reading;
+        else p.stamp.privacy_reading = "refused";
+      });
+      assert((await publishExact(readerKey, id)).outcome === "version_refused", "OWNER_READER_" + reading);
+    }
+    assert((await publisher.publish(await copy(readerKey, changed))).outcome === "version_refused",
+      "AUTOMATIC_OWN_PASS");
+    const shownPass = await publishExact(readerKey, changed);
+    assert(shownPass.outcome === "published" && shownPass.state === "shown", "OWNER_EXACT_OWN_PASS");
+    const shownModel = await loadDossierPage(pages, shownPass.publicNumber);
+    assert(shownModel?.shown.copy.accepted && shownModel.shown.dossier.checked.privacy_reader === "own_reader",
+      "OWNER_PASS_ATTRIBUTION");
+    const shownText = renderDossierPage(shownModel).replaceAll("&#39;", "'");
+    assert(shownText.includes("The author's own reader checked it for personal details.") &&
+      !shownText.includes("An AI privacy reading"), "READER_PUBLIC_WORDS");
+
+    const pendingId = await save(readerKey, "reader-comparison", "reader-comparison", null, ownPass);
+    // copy() claims it read every match. SQL must still hold it, even without an active pairing.
+    const pendingPass = await publishExact(readerKey, pendingId);
+    assert(pendingPass.outcome === "published" && pendingPass.state === "held" &&
+      pendingPass.holdReasons.join() === "conflict_check_pending", "OWN_READER_FAKE_COMPARISON");
+    assert(!(await loadDossierPage(pages, pendingPass.publicNumber)) &&
+      (await review.inspect(pendingPass.publicNumber))[0]?.readerHold, "OWN_READER_HELD_PAGE_OR_PAID_REVIEW");
+    const waiting = (await dossiers.readerCommand("page", { account: readerKey })).pendingComparisons;
+    assert(Array.isArray(waiting) && waiting.length === 1 &&
+      waiting[0].number === (await dossiers.readVersion(readerKey, pendingId))!.dossierNumber &&
+      waiting[0].version === 1, "READER_COMPARISON_ACCOUNT");
+    assert(JSON.stringify((await dossiers.readerCommand("page", { account: ordinaryKey })).pendingComparisons) === "[]",
+      "READER_COMPARISON_OTHER_ACCOUNT");
+    checks.push("own_pass_requires_exact_owner_decision_and_holds_any_unread_comparison");
     return checks;
   } finally {
     await Promise.allSettled([admin.end(), access.end(), reviewPool.end(), readerPool.end(), accountStore.close(),

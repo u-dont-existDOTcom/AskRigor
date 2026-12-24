@@ -749,7 +749,7 @@ export class PostgresResearchDossierPublisher implements ResearchDossierPublishe
     );
     const row = result.rows[0];
     if (row === undefined) throw new Error("RESEARCH_DOSSIER_PUBLISH_RESULT_MISSING");
-    if (row.outcome === "own_reader_private" || row.outcome === "reader_enrolled") return { outcome: "version_refused" };
+    if (row.outcome === "own_reader" || row.outcome === "reader_enrolled") return { outcome: "version_refused" };
     if (row.outcome === "account_refused" || row.outcome === "version_refused" || row.outcome === "payload_refused" ||
       row.outcome === "comparison_stale") {
       return { outcome: row.outcome };
@@ -900,7 +900,8 @@ export class PostgresResearchDossierPublicationReview implements ResearchDossier
     if (!PUBLIC_DOSSIER_NUMBER.test(publicNumber)) throw new ResearchDossierPublicationError("INPUT_INVALID");
     const result = await this.pool.query<ReviewRow & { reader_hold: boolean; related_topic_keys: string[];
       public_payload: Record<string, unknown> | null; public_sha256: string | null }>(
-      `SELECT copy.*, ${this.schema}.reader_holds_copy($1) AS reader_hold
+      `SELECT copy.*, (${this.schema}.reader_holds_copy($1) OR
+        copy.public_payload #>> '{checked,privacy_reader}' = 'own_reader') AS reader_hold
         FROM ${this.schema}.inspect_research_dossier_publication($1) copy`, [publicNumber]);
     return result.rows.map((row) => ({
       ...reviewRowOf({ ...row, question: typeof row.public_payload?.question === "string" ? row.public_payload.question : null }),

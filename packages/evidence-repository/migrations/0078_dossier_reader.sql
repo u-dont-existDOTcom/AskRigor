@@ -71,13 +71,79 @@ LANGUAGE sql SECURITY DEFINER SET search_path = __SCHEMA__, pg_catalog, pg_temp 
 $$;
 REVOKE ALL ON FUNCTION reader_holds_copy(text) FROM PUBLIC;
 
--- Shared by owner preflight and both publication entries. A later unpair cannot
--- turn a private pass into permission to publish.
+-- The same allowlist as 0040. Only a passed own reading adds a public attribution.
+CREATE OR REPLACE FUNCTION research_dossier_public_projection(stored jsonb)
+RETURNS jsonb
+LANGUAGE sql
+IMMUTABLE
+SET search_path = __SCHEMA__, pg_catalog, pg_temp
+AS $function$
+  WITH parts AS (
+    SELECT stored -> 'topic' ->> 'key' AS topic_key,
+           coalesce(stored -> 'stamp', '{}'::jsonb) AS stamp,
+           CASE WHEN jsonb_typeof(stored -> 'value' -> 'adds') = 'array' THEN stored -> 'value' -> 'adds'
+             ELSE '[]'::jsonb END AS adds
+  )
+  SELECT jsonb_build_object(
+    'schema', 'askrigor.public-dossier.v1',
+    'question', stored -> 'question',
+    'topic', jsonb_build_object(
+      'key', stored -> 'topic' -> 'key',
+      'name', stored -> 'topic' -> 'name',
+      'other_names', coalesce(stored -> 'topic' -> 'other_names', '[]'::jsonb),
+      'related', (SELECT coalesce(jsonb_agg(to_jsonb(related.key) ORDER BY related.first), '[]'::jsonb)
+        FROM (SELECT element.key, min(element.place) AS first
+                FROM jsonb_array_elements_text(coalesce(stored -> 'topic' -> 'related', '[]'::jsonb))
+                     WITH ORDINALITY AS element(key, place)
+               WHERE element.key IS DISTINCT FROM parts.topic_key AND element.key ~ '^[a-z0-9][a-z0-9._-]{0,199}$'
+               GROUP BY element.key
+               ORDER BY min(element.place)
+               LIMIT 10) AS related)),
+    'forms', coalesce(stored -> 'forms', '[]'::jsonb),
+    'searches', (SELECT coalesce(jsonb_agg(research_dossier_pick(item.value, ARRAY['id', 'database', 'query',
+        'date_range', 'records_found']) ORDER BY item.place), '[]'::jsonb)
+      FROM jsonb_array_elements(coalesce(stored -> 'searches', '[]'::jsonb)) WITH ORDINALITY AS item(value, place)),
+    'studies', (SELECT coalesce(jsonb_agg(research_dossier_pick(item.value, ARRAY['id', 'identifiers', 'kind', 'form',
+        'dose', 'route', 'population', 'comparator', 'design', 'participants', 'read', 'decision', 'decision_reason'])
+        ORDER BY item.place), '[]'::jsonb)
+      FROM jsonb_array_elements(coalesce(stored -> 'studies', '[]'::jsonb)) WITH ORDINALITY AS item(value, place)),
+    'results', (SELECT coalesce(jsonb_agg(research_dossier_pick(item.value, ARRAY['id', 'study', 'outcome', 'comparator',
+        'follow_up', 'direction', 'certainty', 'figure', 'provenance', 'calculation', 'group_sizes'])
+        ORDER BY item.place), '[]'::jsonb)
+      FROM jsonb_array_elements(coalesce(stored -> 'results', '[]'::jsonb)) WITH ORDINALITY AS item(value, place)),
+    'findings', (SELECT coalesce(jsonb_agg(research_dossier_pick(item.value, ARRAY['id', 'claim', 'certainty', 'kind',
+        'applies_to', 'form', 'population_key', 'rests_on', 'what_would_change_it', 'importance'])
+        || jsonb_build_object('hard_to_find', coalesce(parts.adds ? (item.value ->> 'id'), false))
+        ORDER BY item.place), '[]'::jsonb)
+      FROM jsonb_array_elements(coalesce(stored -> 'findings', '[]'::jsonb)) WITH ORDINALITY AS item(value, place)),
+    'coverage', (SELECT coalesce(jsonb_object_agg(area.key, research_dossier_pick(area.value,
+        ARRAY['status', 'search', 'reason'])), '{}'::jsonb)
+      FROM jsonb_each(coalesce(stored -> 'coverage', '{}'::jsonb)) AS area),
+    'open_trails', coalesce(stored -> 'open_trails', '[]'::jsonb),
+    'value', research_dossier_pick(stored -> 'value', ARRAY['quick_answer', 'reason', 'confidence'])
+      || '{"judged_by": "researching_ai"}'::jsonb,
+    'checked', jsonb_build_object(
+      'on', left(coalesce(parts.stamp ->> 'saved_at', ''), 10),
+      'askrigor_version', coalesce(parts.stamp ->> 'askrigor_version', ''),
+      'receipts_checked', coalesce((parts.stamp ->> 'receipts_checked')::numeric, 0),
+      'checks', coalesce(parts.stamp -> 'checks', '[]'::jsonb),
+      'not_checked', coalesce(parts.stamp -> 'not_checked', '[]'::jsonb),
+      'privacy_reading', coalesce(parts.stamp ->> 'privacy_reading' = 'pass', false))
+      || CASE WHEN parts.stamp ->> 'privacy_reading' = 'pass' AND parts.stamp ->> 'privacy_reader' = 'own_reader'
+           THEN '{"privacy_reader":"own_reader"}'::jsonb ELSE '{}'::jsonb END
+      || CASE WHEN jsonb_typeof(parts.stamp -> 'hrp') = 'string' THEN jsonb_build_object('hrp', parts.stamp -> 'hrp')
+           ELSE '{}'::jsonb END
+  ) || CASE WHEN stored ? 'community' THEN jsonb_build_object('community', research_dossier_pick(stored -> 'community',
+         ARRAY['communities', 'threads_read', 'people', 'report_quality'])) ELSE '{}'::jsonb END
+    FROM parts;
+$function$;
+
+-- A later unpair cannot turn this version into a paid reading or allow automatic publication.
 CREATE OR REPLACE FUNCTION private_reading_reason(acct text, vid uuid) RETURNS text
 LANGUAGE sql SET search_path = __SCHEMA__, pg_catalog, pg_temp AS $$
   SELECT CASE WHEN EXISTS (SELECT 1 FROM research_dossier_versions v JOIN research_dossiers d USING(dossier_number)
     WHERE v.version_id = vid AND d.account_key = acct AND v.payload_json #>> '{stamp,privacy_reader}' = 'own_reader')
-    THEN 'own_reader_private'
+    THEN 'own_reader'
     WHEN EXISTS (SELECT FROM dossier_reader_account WHERE account_key = acct AND reader_hash IS NOT NULL)
     THEN 'reader_enrolled' END;
 $$;
@@ -124,12 +190,19 @@ AS $function$
 DECLARE blocked text;
 BEGIN
   blocked := private_reading_reason($1,$2);
-  IF blocked IS NOT NULL THEN
+  IF inspected_sha256 IS NULL THEN
+    RAISE EXCEPTION 'RESEARCH_DOSSIER_PUBLISH_INPUT_INVALID';
+  END IF;
+  IF blocked = 'reader_enrolled' THEN
     RETURN QUERY SELECT blocked, NULL::text, NULL::text, NULL::text[], NULL::text[];
     RETURN;
   END IF;
-  IF inspected_sha256 IS NULL THEN
-    RAISE EXCEPTION 'RESEARCH_DOSSIER_PUBLISH_INPUT_INVALID';
+  IF blocked = 'own_reader' THEN
+    -- 0068 rechecks the designated owner, current version, digest, pass and public projection.
+    -- Ignore any purported comparison. Under topic locks 0040 admits an empty set and holds
+    -- a nonempty or changed set as conflict_check_pending. No override, even after unpairing.
+    RETURN QUERY SELECT * FROM submit_research_dossier_publication($1, $2, $3, $4, 'not_read', '{}', $7, $8);
+    RETURN;
   END IF;
   RETURN QUERY SELECT * FROM submit_research_dossier_publication($1, $2, $3, $4, $5, $6, $7, $8);
 END
@@ -219,6 +292,14 @@ BEGIN
   IF op = 'page' THEN
     RETURN jsonb_build_object('status','page','paired',a.reader_hash IS NOT NULL,'pairedAt',a.paired_at,
       'lastSeen',a.last_seen,'confirming',EXISTS(SELECT FROM dossier_reader_pair WHERE confirmed_by = acct AND expires_at > t),
+      -- A pending copy can outlive the short-lived reading result. No text or public link.
+      'pendingComparisons',coalesce((SELECT jsonb_agg(jsonb_build_object('number',d.dossier_number,
+        'version',saved.version_number) ORDER BY d.dossier_number, saved.version_number)
+        FROM research_dossiers d JOIN research_dossier_versions saved USING(dossier_number)
+        JOIN research_dossier_public_versions held ON held.version_id = saved.version_id
+        WHERE d.account_key = acct AND d.erased_at IS NULL AND saved.erased_at IS NULL
+          AND held.state = 'held' AND 'conflict_check_pending' = ANY(held.hold_reasons)
+          AND held.public_payload #>> '{checked,privacy_reader}' = 'own_reader'),'[]'),
       'jobs',coalesce((SELECT jsonb_agg(display ORDER BY created_at DESC) FROM (
         SELECT created_at, jsonb_build_object('written',created_at,'expires',expires_at,'correctUntil',correct_until) ||
           coalesce(result,'{"status":"waiting"}') AS display FROM dossier_reader_job WHERE account_key = acct

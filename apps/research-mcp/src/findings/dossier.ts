@@ -24,7 +24,7 @@ import {
 } from "./dossier-privacy-reading.js";
 import { findingsQuestionKey, findingsThreadKey } from "./service.js";
 import {
-  dossierPublicationNote, dossierPublicationSentence, publishResearchDossier,
+  dossierPublicationNote, dossierPublicationSentence, publishResearchDossier, type PublicDossier,
 } from "./dossier-publication.js";
 import type { DossierConflictReader } from "./dossier-conflict-reading.js";
 
@@ -426,6 +426,7 @@ interface CheckedStudy {
 export interface CheckedDossier {
   input: ResearchDossierInput;
   privacyReferrals: DossierProblem[];
+  verifiedSearchPmids: string[];
   studies: Map<string, CheckedStudy>;
   searches: Map<string, { recordsFound: number | null }>;
   /** The communities the forum reads' receipts name, as the Atlas would name them; none for a person's profile. */
@@ -539,6 +540,7 @@ export function checkResearchDossier(
   const searchReceipts = context.receipts.filter(({ kind }) => kind === "literature_search");
   const searches = new Map<string, { recordsFound: number | null }>();
   const europePmcQueries = new Set<string>();
+  const verifiedSearchPmids = new Set<string>();
   input.searches.forEach((search, index) => {
     const digest = discoveryQueryDigest([search.query]);
     const range = search.date_range === undefined ? undefined : `${search.date_range.start}/${search.date_range.end}`;
@@ -796,7 +798,9 @@ export function checkResearchDossier(
       ? value.replace(EUROPE_PMC_ID_OPERAND,
         (operand, id: string) => {
           const key = identifierKey({ scheme: "pmid", value: id });
-          return paperOf.has(key) || found.has(key) ? `PMID:${id}` : operand;
+          if (!paperOf.has(key) && !found.has(key)) return operand;
+          verifiedSearchPmids.add(id);
+          return `PMID:${id}`;
         })
       : value;
     const review = reviewedDescriptions.has(path);
@@ -823,7 +827,8 @@ export function checkResearchDossier(
   const refusalMarks = [...problems.filter(({ rule }) => rule !== "youtube_reference" &&
     Object.hasOwn(DOSSIER_PRIVACY_PROBLEMS, rule)), ...finalCauses];
   return problems.length > 0 ? { problems, final, refusalMarks }
-    : { problems, final, refusalMarks, checked: { input, privacyReferrals, studies, searches, communities: [...communities].sort(), threadsRead: threadsRead.size } };
+    : { problems, final, refusalMarks, checked: { input, privacyReferrals, verifiedSearchPmids: [...verifiedSearchPmids],
+      studies, searches, communities: [...communities].sort(), threadsRead: threadsRead.size } };
 }
 
 // Every string a dossier holds is screened but its fixed values; a key or an id is read as words.
@@ -861,6 +866,28 @@ export function publicDossierReadingTexts(payload: Record<string, unknown>): Dos
   return dossierTexts(shown, "", false, false)
     .filter(([path]) => !/(?:^|\.)(?:read|judged_by|scheme)$/u.test(path))
     .map(([path, text]) => ({ path, text }));
+}
+
+/** Repeat the fixed screen on the exact copy after digest verification. Only the server's
+ * saved referrals and receipt-verified Europe PMC operands retain their original exceptions. */
+export function passesOwnReaderScreen(dossier: PublicDossier, stamp: Record<string, unknown>): boolean {
+  const { schema: _schema, checked: _checked, ...shown } = dossier;
+  const pmids = new Set(Array.isArray(stamp.verified_search_pmids) ? stamp.verified_search_pmids : []);
+  const referrals = new Set(Array.isArray(stamp.privacy_reading_referrals)
+    ? stamp.privacy_reading_referrals.filter(mark => mark?.rule === "personal_relation").map(mark => mark.path) : []);
+  const queries = new Set(dossier.searches.flatMap((search, index) =>
+    search.database === "europepmc" ? [`searches[${index}].query`] : []));
+  if (dossierTexts(shown, "", false, true, true).some(([, text]) => dossierHasYouTubeReference(text))) return false;
+  for (const study of dossier.studies) {
+    for (const id of study.identifiers) {
+      if (dossierPrivacyRule(id.value.replace(/[0-9]+/gu, " ").replace(/[-_/()]+/gu, " "))) return false;
+    }
+  }
+  return dossierTexts(shown).every(([path, value]) => {
+    const screened = queries.has(path) ? value.replace(EUROPE_PMC_ID_OPERAND,
+      (operand, id: string) => pmids.has(id) ? `PMID:${id}` : operand) : value;
+    return dossierPrivacyRule(screened, referrals.has(path)) === undefined;
+  });
 }
 
 /** The dossier as stored: the checked input, what the server read of each study and search, and its stamp. */
@@ -1270,6 +1297,7 @@ export async function saveResearchDossier(
   }
   const savedAt = now();
   const payload = storedResearchDossier(checked, {
+    ...(enrolled && checked.verifiedSearchPmids.length ? { verified_search_pmids: checked.verifiedSearchPmids } : {}),
     ...(enrolled ? { written_at: savedAt.toISOString() } : { saved_at: savedAt.toISOString() }),
     ...(prior.length ? { prior_privacy_refusals: prior.map(({ rule, path }) => ({ rule, path })) } : {}),
     ...((privacyPassed || enrolled) && checked.privacyReferrals.length ? { privacy_reading_referrals: checked.privacyReferrals } : {}),

@@ -2176,7 +2176,8 @@ button:hover, button:focus-visible { background: var(--accent-hover); border-col
 export function readerSection(data: Record<string, unknown>, enabled: boolean, csrf: (purpose: string) => string,
   now: Date): SafeHtml | undefined {
   const jobs = Array.isArray(data.jobs) ? data.jobs as Record<string, unknown>[] : [];
-  if (!enabled && !data.paired && !data.confirming && !jobs.length) return;
+  const pending = Array.isArray(data.pendingComparisons) ? data.pendingComparisons as Record<string, unknown>[] : [];
+  if (!enabled && !data.paired && !data.confirming && !jobs.length && !pending.length) return;
   const time = (value: unknown) => new Date(String(value)).toUTCString();
   const dayAgo = now.getTime() - 86_400_000;
   const asleep = jobs.some(j => j.status === "waiting" && Date.parse(String(j.written)) <= dayAgo) &&
@@ -2202,7 +2203,9 @@ export function readerSection(data: Record<string, unknown>, enabled: boolean, c
   };
   return html`<h2 id="readings">Readings</h2>
 <p>Your reader checks dossiers for personal details. AskRigor can verify the connection you paired.
-It cannot verify which AI read a dossier or whether the reading happened. These dossiers stay private.</p>
+It cannot verify which AI read a dossier or whether the reading happened. Dossiers stay private unless the designated owner
+explicitly approves a public copy of that exact version of their own dossier.</p>
+${pending.map(copy => html`<p>${String(copy.number)}, version ${String(copy.version)} is not public. It is waiting for comparison with published dossiers (conflict_check_pending).</p>`)}
 ${!enabled ? html`<p>Reader service switched off. No paid reading will replace your reader while paired.</p>` : ""}
 ${enabled ? html`<p>With saving on, run this command in a built AskRigor checkout on your laptop with Claude signed in.</p>
 <pre>node --import tsx scripts/own-dossier-reader.mts check once</pre>
