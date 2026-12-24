@@ -256,9 +256,11 @@ export function readerFormsRead(e:GuidelineEntry):Line {
   const forms=memberCount("listed members",e.people,p=>p.declarationRead==="yes");
   const unpublished=memberCount("listed members",e.people,p=>p.declarationRead==="none published").numerator;
   const unread=memberCount("listed members",e.people,p=>p.declarationRead==="no").numerator;
+  const declaration=e.declarationRecordKind==="published list";
   const parts=[
-    ...(forms.numerator?[forms.numerator===forms.denominator?"AskRigor fully read all "+forms.numerator+" member forms":"AskRigor read "+forms.numerator+" of "+forms.denominator+" members’ forms in full"]:[]),
-    ...(unpublished?[count(unpublished,"member")+" with no individual form published in the records reached"]:[]),
+    ...(declaration?[ "AskRigor read the saved published declarations for "+forms.numerator+" of "+forms.denominator+" members", ...(unpublished?[count(unpublished,"member")+" with no declaration in the list"]:[]) ]:[]),
+    ...(!declaration&&forms.numerator?[forms.numerator===forms.denominator?"AskRigor fully read all "+forms.numerator+" member forms":"AskRigor read "+forms.numerator+" of "+forms.denominator+" members’ forms in full"]:[]),
+    ...(!declaration&&unpublished?[count(unpublished,"member")+" with no individual form published in the records reached"]:[]),
     ...(unread?[e.unreadForms==="not obtained"?"AskRigor obtained no individual forms for "+count(unread,e.coverage.roster.complete?"member":"identified member"):e.unreadForms==="obtained but not read in full"?"AskRigor obtained but did not read individual forms in full for "+count(unread,e.coverage.roster.complete?"member":"identified member"):"For "+count(unread,e.coverage.roster.complete?"member":"identified member")+", full reading is not established; whether individual forms were obtained is unrecorded"]:[]),
   ];
   return line((parts.length?parts.join("; "):"No members identified whose individual forms could be checked")+".",[...e.coverage.money.refs,...e.people.flatMap(p=>p.refs)]);
@@ -266,14 +268,14 @@ export function readerFormsRead(e:GuidelineEntry):Line {
 export function readerDeclarationRead(e: GuidelineEntry): Line {
   const forms=readerFormsRead(e);
   const summary=e.people.some(p=>p.declarationStatement||p.ties.some(t=>t.provenance==="guideline declaration"&&p.declarationRead!=="yes"));
-  return line((summary?e.issuer+" published a summary of interests that AskRigor read. ":"")+forms.text,forms.refs);
+  return line((summary&&e.declarationRecordKind!=="published list"?e.issuer+" published a summary of interests that AskRigor read. ":"")+forms.text,forms.refs);
 }
 export type ReaderFact = Line & { rows: LinkRow[]; fields?: Line[]; quotations?: (Line & {record: string})[] };
 export const basisLabel = (e:GuidelineEntry,p: Member,t: Tie) => {
   const source=e.sources[t.refs[0]!],host=source?new URL(source.url).hostname:"";
   if(t.provenance==="guideline declaration"){
     if(host==="www.nice.org.uk"&&source?.memberRecord==="maker")return "NICE interests register";
-    return p.declarationRead==="yes"?"Individual interest form":"Published summary of interests";
+    return p.declarationRead==="yes"&&e.declarationRecordKind!=="published list"?"Individual interest form":"Published summary of interests";
   }
   if(t.provenance==="register"){
     if(host==="openpaymentsdata.cms.gov"||host==="download.cms.gov")return "Open Payments";

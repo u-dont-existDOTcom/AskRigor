@@ -726,6 +726,30 @@
       "date": "2026-12-24",
       "access": "labelled copy",
       "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "process-round24-last-meningitis-annex-a": {
+      "url": "https://medbox.org/index.php/dl/680a351bba005b70bd787484#page=7",
+      "page": "Annex A PDF p. 7; methods pp. 6–10, Gram stain results pp. 34–35 and evidence table pp. 41–42 read",
+      "date": "2026-12-24",
+      "quote": "Critical outcomes (as prioritized by the Guideline Development Group)",
+      "depth": "extract",
+      "access": "opened"
+    },
+    "process-round24-last-meningitis-annex-c": {
+      "url": "https://www.medbox.org/index.php/dl/680a35de0e9e7e4a3357c722#page=17",
+      "page": "Annex C PDF pp. 12–23, entire initial investigations framework; p. 17",
+      "date": "2026-12-24",
+      "quote": "No additional undesirable effects were investigated.",
+      "depth": "extract",
+      "access": "opened"
+    },
+    "process-round24-last-meningitis-annex-b-reference": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=38",
+      "page": "Guideline PDF p. 38, methods",
+      "date": "2026-12-24",
+      "quote": "qualitative and economic evidence reports in Web Annex B",
+      "depth": "extract",
+      "access": "opened"
     }
   },
   "checks": {
@@ -750,13 +774,16 @@
     },
     "outcomes": {
       "status": "Unclear",
-      "reason": "The framework weighs test accuracy and mentions false results and fears about lumbar puncture; its stated balance favors testing. AskRigor has not read all four record types in full to establish whether the panel weighed health consequences of correct and wrong results.",
+      "reason": "The full initial-investigations framework weighs accuracy, false results and fears about lumbar puncture; no additional undesirable effects were investigated. The panel’s weighing of patient health consequences of correct and wrong results remains unclear; Annex B was not read.",
       "refs": [
         "process-round24-outcomes-critical",
         "process-round24-outcomes-undesirable",
         "process-round24-outcomes-false",
         "process-round24-outcomes-balance",
-        "process-round24-outcomes-burden"
+        "process-round24-outcomes-burden",
+        "process-round24-last-meningitis-annex-a",
+        "process-round24-last-meningitis-annex-c",
+        "process-round24-last-meningitis-annex-b-reference"
       ]
     },
     "certainty": {
@@ -768,12 +795,13 @@
     },
     "values": {
       "status": "Unclear",
-      "reason": "The panel had lived-experience members and considered qualitative research, but the passages read do not establish how their priorities shaped this test recommendation. The full record has not been read to establish absence.",
+      "reason": "The framework uses interviews about fears, values and access, and judges little variation in outcome values; it does not show how those priorities shaped the Gram stain trade-off. AskRigor has not read the separate qualitative annex.",
       "refs": [
         "process-round24-values-sources",
         "process-round24-values-judgement",
         "process-round24-values-uncertainty",
-        "process-round24-values-member"
+        "process-round24-values-member",
+        "process-round24-last-meningitis-annex-b-reference"
       ]
     },
     "interests": {
@@ -1581,35 +1609,6 @@
     },
     {
       "group": "askrigor",
-      "text": "whether the actual patient health consequences of correct and wrong tests were weighed remains unconfirmed",
-      "refs": [
-        "process-round24-outcomes-critical",
-        "process-round24-outcomes-undesirable",
-        "process-round24-outcomes-false",
-        "process-round24-outcomes-balance",
-        "process-round24-outcomes-burden"
-      ],
-      "checks": [
-        "outcomes"
-      ],
-      "short": "whether the actual patient health consequences of correct and wrong tests were weighed remains unconfirmed"
-    },
-    {
-      "group": "askrigor",
-      "text": "how patient priorities shaped the judgment on Gram stain remains unconfirmed",
-      "refs": [
-        "process-round24-values-sources",
-        "process-round24-values-judgement",
-        "process-round24-values-uncertainty",
-        "process-round24-values-member"
-      ],
-      "checks": [
-        "values"
-      ],
-      "short": "how patient priorities shaped the judgment on Gram stain remains unconfirmed"
-    },
-    {
-      "group": "askrigor",
       "text": "whether all listed members decided or anyone stepped aside from this recommendation remains unconfirmed",
       "refs": [
         "process-round24-voting-unanimous",
@@ -1622,6 +1621,39 @@
         "voting"
       ],
       "short": "whether all listed members decided or anyone stepped aside from this recommendation remains unconfirmed"
+    },
+    {
+      "group": "askrigor",
+      "text": "whether patient health consequences of correct and wrong tests were weighed remains unconfirmed",
+      "short": "whether patient health consequences of correct and wrong tests were weighed remains unconfirmed",
+      "checks": [
+        "outcomes"
+      ],
+      "refs": [
+        "process-round24-outcomes-critical",
+        "process-round24-outcomes-undesirable",
+        "process-round24-outcomes-false",
+        "process-round24-outcomes-balance",
+        "process-round24-outcomes-burden",
+        "process-round24-last-meningitis-annex-a",
+        "process-round24-last-meningitis-annex-c",
+        "process-round24-last-meningitis-annex-b-reference"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "how patient priorities shaped the Gram stain decision remains unconfirmed",
+      "short": "how patient priorities shaped the Gram stain decision remains unconfirmed",
+      "checks": [
+        "values"
+      ],
+      "refs": [
+        "process-round24-values-sources",
+        "process-round24-values-judgement",
+        "process-round24-values-uncertainty",
+        "process-round24-values-member",
+        "process-round24-last-meningitis-annex-b-reference"
+      ]
     }
   ],
   "issuerEarlierDirection": "same",

@@ -141,7 +141,7 @@ export const plainRole: Record<string, string> = {
 const usForms = "The panel’s article summarises what members reported, but the dates do not show whether the records cover every member’s reporting period.";
 export const missingMoney: Record<string, string> = {
   "bmj-2025-colonoscopy-polyp-detection": "The article says the publisher checked members’ interests. AskRigor did not obtain individual disclosure forms or ballots and could not identify the whole panel.",
-  "bmj-2025-radicular-epidural-injection": "AskRigor relied on the article’s assurances and published summaries. It did not obtain individual disclosure forms or ballots. Payment dates and reporting periods are missing for some members.",
+  "bmj-2025-radicular-epidural-injection": "The saved list gives 21 of 22 declarations. One is missing; payment dates and reporting years are incomplete.",
   "esge-2025-colonoscopy-polyp-detection": "The report names members who received fees, but does not date the fees or give the years members had to report.",
   "nice-falls-risk-prediction-2025": "Some dates when members joined are missing, so the records do not cover everyone’s reporting period.",
   "uspstf-intimate-partner-violence-screening-2025": usForms, "uspstf-osteoporosis-age-65-2025": usForms,

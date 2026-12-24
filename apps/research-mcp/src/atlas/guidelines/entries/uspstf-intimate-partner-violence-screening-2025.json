@@ -378,6 +378,30 @@
       "depth": "extract",
       "date": "2026-12-24",
       "access": "opened"
+    },
+    "process-round24-last-ipv-pref": {
+      "url": "https://uspstf.ahrq.gov/home/getfilebytoken/zXycaTYvVWFEJcK9Mps8r_",
+      "page": "Evidence report p. 33, Limitations",
+      "date": "2026-12-24",
+      "quote": "This review did not evaluate provider or patient preferences for how screening is implemented in primary care",
+      "depth": "extract",
+      "access": "opened"
+    },
+    "process-round24-last-ipv-excluded": {
+      "url": "https://uspstf.ahrq.gov/home/getfilebytoken/zXycaTYvVWFEJcK9Mps8r_",
+      "page": "Evidence report, Appendix B2 p. 82, excluded outcomes",
+      "date": "2026-12-24",
+      "quote": "attitudes about screening, plans or intentions related to screening",
+      "depth": "extract",
+      "access": "opened"
+    },
+    "process-round24-last-ipv-comments": {
+      "url": "https://uspstf.ahrq.gov/home/getfilebytoken/_q6ZTL2Yg6f6rLp-Re9whD#page=7",
+      "page": "Statement p. E7, Response to Public Comment",
+      "date": "2026-12-24",
+      "quote": "Some comments requested the USPSTF highlight the potential harms that could be associated with screening.",
+      "depth": "extract",
+      "access": "opened"
     }
   },
   "checks": {
@@ -418,9 +442,11 @@
     },
     "values": {
       "status": "Unclear",
-      "reason": "The statement describes comments on the draft, but AskRigor could not establish which input came from affected people or carers and how their priorities shaped the trade-off.",
+      "reason": "The statement responds to comments about harms, and the evidence report excluded preferences about how screening is delivered. AskRigor has not read the full record to establish whether patients’ own priorities shaped the outcome trade-off.",
       "refs": [
-        "comments"
+        "process-round24-last-ipv-pref",
+        "process-round24-last-ipv-excluded",
+        "process-round24-last-ipv-comments"
       ]
     },
     "interests": {
@@ -1046,17 +1072,6 @@
       "short": "individual journal forms or all study roles"
     },
     {
-      "group": "askrigor",
-      "text": "input from affected people or carers and how it affected the decision remain unconfirmed",
-      "refs": [
-        "comments"
-      ],
-      "checks": [
-        "values"
-      ],
-      "short": "input from affected people or carers and how it affected the decision remain unconfirmed"
-    },
-    {
       "group": "maker",
       "text": "The statement names the panel. It does not give every form date, every person’s interests or how every interest was handled.",
       "refs": [
@@ -1092,6 +1107,19 @@
         "currency"
       ],
       "short": "the next review date for this edition"
+    },
+    {
+      "group": "askrigor",
+      "text": "how affected people’s priorities shaped the decision remains unconfirmed",
+      "short": "how affected people’s priorities shaped the decision remains unconfirmed",
+      "checks": [
+        "values"
+      ],
+      "refs": [
+        "process-round24-last-ipv-pref",
+        "process-round24-last-ipv-excluded",
+        "process-round24-last-ipv-comments"
+      ]
     }
   ],
   "issuerEarlierDirection": "same",

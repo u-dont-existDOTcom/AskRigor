@@ -149,6 +149,8 @@ export const guidelineSchema = z.object({
   // The process judgment date is separate from the link/record review date.
   processCheckDate: day.optional(),
   // Distinguish unread individual forms from obtaining only a published summary.
+  // A published row for each member is not a separately signed form.
+  declarationRecordKind: z.literal("published list").optional(),
   unreadForms: z.enum(["not obtained","obtained but not read in full"]).optional(),
   period: text, periodRefs: refs.optional(),
   coverage: z.object({ roster: coverage, money: coverage, study: coverage, wider: coverage, funders: coverage,

@@ -550,6 +550,22 @@
       "date": "2026-12-24",
       "access": "labelled copy",
       "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "process-round24-last-scd-etd-summary": {
+      "url": "https://ftp.ncbi.nlm.nih.gov/pub/litarch/dd/fa/who381610_NBK616056.tar.gz",
+      "page": "Web annex 1, medication management framework, PDF p. 26, summary of judgments",
+      "date": "2026-12-24",
+      "quote": "Probably no",
+      "depth": "extract",
+      "access": "opened"
+    },
+    "process-round24-last-scd-etd-uncertainty": {
+      "url": "https://ftp.ncbi.nlm.nih.gov/pub/litarch/dd/fa/who381610_NBK616056.tar.gz",
+      "page": "Web annex 1, PDF p. 26, Balance of effects row",
+      "date": "2026-12-24",
+      "quote": "Don’t know",
+      "depth": "extract",
+      "access": "opened"
     }
   },
   "checks": {
@@ -599,12 +615,14 @@
     },
     "values": {
       "status": "Unclear",
-      "reason": "The panel included a representative of affected people and considered studies of women’s experiences. AskRigor has not established which outcomes these priorities put first or how they changed the transfusion trade-off; the full record has not been read.",
+      "reason": "The framework reports women’s priorities and judges probably little variability, but records uncertainty about the transfusion balance; it does not establish how those priorities shaped that specific judgment. AskRigor has not read the full recommendation record.",
       "refs": [
         "process-round24-values-synthesis",
         "process-round24-values-member",
         "process-round24-values-main",
-        "process-round24-values-rationale"
+        "process-round24-values-rationale",
+        "process-round24-last-scd-etd-summary",
+        "process-round24-last-scd-etd-uncertainty"
       ]
     },
     "interests": {
@@ -1185,20 +1203,6 @@
       "short": "payer identities and dates on two fee links"
     },
     {
-      "group": "askrigor",
-      "text": "how women’s priorities shaped the specific transfusion judgment remains unconfirmed",
-      "refs": [
-        "process-round24-values-synthesis",
-        "process-round24-values-member",
-        "process-round24-values-main",
-        "process-round24-values-rationale"
-      ],
-      "checks": [
-        "values"
-      ],
-      "short": "how women’s priorities shaped the specific transfusion judgment remains unconfirmed"
-    },
-    {
       "group": "maker",
       "text": "the 15 invited and 13 listed members do not establish who could decide",
       "refs": [
@@ -1212,6 +1216,22 @@
         "voting"
       ],
       "short": "the 15 invited and 13 listed members do not establish who could decide"
+    },
+    {
+      "group": "askrigor",
+      "text": "how women’s priorities shaped the transfusion judgment remains unconfirmed",
+      "short": "how women’s priorities shaped the transfusion judgment remains unconfirmed",
+      "checks": [
+        "values"
+      ],
+      "refs": [
+        "process-round24-values-synthesis",
+        "process-round24-values-member",
+        "process-round24-values-main",
+        "process-round24-values-rationale",
+        "process-round24-last-scd-etd-summary",
+        "process-round24-last-scd-etd-uncertainty"
+      ]
     }
   ],
   "earlierChecks": {

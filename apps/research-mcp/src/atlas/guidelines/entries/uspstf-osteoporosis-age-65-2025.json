@@ -689,6 +689,38 @@
       "depth": "extract",
       "date": "2026-12-24",
       "access": "opened"
+    },
+    "process-round24-last-osteo-acceptability": {
+      "url": "https://uspstf.ahrq.gov/home/getfilebytoken/asBXguc3SNooZmFstPNGWy",
+      "page": "Evidence report p. 41, discussion",
+      "date": "2026-12-24",
+      "quote": "also reviewed the acceptability of screening by patients",
+      "depth": "extract",
+      "access": "opened"
+    },
+    "process-round24-last-osteo-values": {
+      "url": "https://uspstf.ahrq.gov/home/getfilebytoken/asBXguc3SNooZmFstPNGWy",
+      "page": "Evidence report p. 42, discussion",
+      "date": "2026-12-24",
+      "quote": "It is also not clear how patient values and preferences about getting screened should be incorporated.",
+      "depth": "extract",
+      "access": "opened"
+    },
+    "process-round24-last-osteo-adherence": {
+      "url": "https://uspstf.ahrq.gov/home/getfilebytoken/asBXguc3SNooZmFstPNGWy",
+      "page": "Evidence report p. 10, background",
+      "date": "2026-12-24",
+      "quote": "only half of those who filled the prescription were still taking medication 1 year later",
+      "depth": "extract",
+      "access": "opened"
+    },
+    "process-round24-last-osteo-interval": {
+      "url": "https://uspstf.ahrq.gov/home/getfilebytoken/hhrqMCEgbsBMJ_Ppbcp4yJ#page=5",
+      "page": "Statement p. E5, Screening Intervals",
+      "date": "2026-12-24",
+      "quote": "repeating BMD testing at an interval of 4 to 8 years does not result in additional accuracy in predicting fractures.",
+      "depth": "extract",
+      "access": "opened"
     }
   },
   "checks": {
@@ -710,9 +742,11 @@
       ]
     },
     "outcomes": {
-      "status": "Documented",
-      "reason": "The panel weighs fracture prevention and harms of screening and treatment, judges a moderate net benefit and explains its choice of the low-radiation DXA test.",
+      "status": "Unclear",
+      "reason": "The statement weighs fractures and harms and discusses repeat scan intervals; the report notes limited treatment adherence. The low radiation dose is a harm consideration, not the demand on patients; AskRigor has not established whether the panel weighed that demand.",
       "refs": [
+        "process-round24-last-osteo-adherence",
+        "process-round24-last-osteo-interval",
         "outcomes",
         "process-burden",
         "process-balance",
@@ -729,8 +763,10 @@
     },
     "values": {
       "status": "Unclear",
-      "reason": "The statement describes comments on the draft, but AskRigor could not establish which input came from affected people or carers and how their priorities shaped the trade-off.",
+      "reason": "The evidence report reviews screening acceptability, but says how to incorporate patients’ preferences is unclear. AskRigor has not read the whole record to establish whether those priorities shaped the recommendation.",
       "refs": [
+        "process-round24-last-osteo-acceptability",
+        "process-round24-last-osteo-values",
         "comments"
       ]
     },
@@ -1878,17 +1914,6 @@
       "short": "individual forms or all study links"
     },
     {
-      "group": "askrigor",
-      "text": "input from affected people or carers and how it affected the decision remain unconfirmed",
-      "refs": [
-        "comments"
-      ],
-      "checks": [
-        "values"
-      ],
-      "short": "input from affected people or carers and how it affected the decision remain unconfirmed"
-    },
-    {
       "group": "maker",
       "text": "The statement names the panel. It does not give every form date, every person’s interests or how every interest was handled.",
       "refs": [
@@ -1949,6 +1974,35 @@
         "first"
       ],
       "short": "register records for five listed physicians"
+    },
+    {
+      "group": "askrigor",
+      "text": "how patients’ priorities shaped the recommendation remains unconfirmed",
+      "short": "how patients’ priorities shaped the recommendation remains unconfirmed",
+      "checks": [
+        "values"
+      ],
+      "refs": [
+        "process-round24-last-osteo-acceptability",
+        "process-round24-last-osteo-values",
+        "comments"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "whether the panel weighed the demand of scans and treatment remains unconfirmed",
+      "short": "whether the panel weighed the demand of scans and treatment remains unconfirmed",
+      "checks": [
+        "outcomes"
+      ],
+      "refs": [
+        "process-round24-last-osteo-adherence",
+        "process-round24-last-osteo-interval",
+        "outcomes",
+        "process-burden",
+        "process-balance",
+        "certainty"
+      ]
     }
   ],
   "issuerEarlierDirection": "same",
