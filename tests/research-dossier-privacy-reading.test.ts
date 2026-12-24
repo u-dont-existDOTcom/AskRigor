@@ -475,6 +475,27 @@ describe("private dossiers with a named reader", () => {
     return { status, read, calls: cmd.mock.calls.length };
   };
 
+  it("refuses either reader route with 404 when off", async () => {
+    vi.stubEnv("ASKRIGOR_OWN_DOSSIER_READER", "");
+    for (const path of ["/atlas/reader/pair", "/atlas/reader/check"]) {
+      expect(await dispatch(path, createReaderLimits())).toEqual({ status: 404, read: false, calls: 0 });
+    }
+  });
+  it("refuses a request with an Origin header before reading it", async () => {
+    trial();
+    for (const origin of ["https://example.org", ""]) {
+      expect(await dispatch("/atlas/reader/pair", createReaderLimits(), undefined, { origin }))
+        .toEqual({ status: 400, read: false, calls: 0 });
+    }
+  });
+  it("refuses a valid JSON body over 4096 bytes with 413", async () => {
+    trial();
+    const exact = '{"action":"start"}'.padEnd(4096);
+    expect((await dispatch("/atlas/reader/pair", createReaderLimits(), undefined, {}, exact)).calls).toBe(1);
+    expect(await dispatch("/atlas/reader/pair", createReaderLimits(), undefined, {}, exact + " "))
+      .toEqual({ status: 413, read: true, calls: 0 });
+  });
+
   it("limits both routes by trusted address before body or database access", async () => {
     trial();
     const limits = createReaderLimits();
@@ -526,6 +547,36 @@ describe("private dossiers with a named reader", () => {
     } finally { vi.useRealTimers(); }
   });
 
+  it("never pays when a route lookup fails", async () => {
+    trial();
+    const paid = neverPaid();
+    const store = Object.assign(new InMemoryResearchDossierStore(), {
+      readerCommand: async () => { throw Error("failed lookup"); },
+    });
+    const result = await saveResearchDossier(store, request(paid));
+    expect(paid).not.toHaveBeenCalled();
+    expect(result?.disposition).toMatchObject({ status: "unavailable", reason: "own_reader_route_unavailable" });
+    expect(store.snapshot()).toEqual([]);
+  });
+  it("does not publish automatically when pairing finishes during the save", async () => {
+    trial();
+    const memory = new InMemoryResearchDossierStore();
+    const store = Object.assign(memory, {
+      readerCommand: vi.fn(async () => ({ status: memory.snapshot().length ? "reader_enrolled" : "ordinary" })),
+    });
+    const publish = neverPaid();
+    const conflictReader = neverPaid();
+    const conflictCandidates = vi.fn(async () => []);
+    const result = await saveResearchDossier(store, { ...request(async () => ({ status: "pass" })),
+      dossier: { given: true, value: { ...DOSSIER, names_living_people: false,
+        studies: [{ ...DOSSIER.studies[0], participants: 40 }], value: { ...DOSSIER.value, confidence: "high" } } },
+      publication: { publisher: { publish, conflictCandidates }, conflictReader, noticeCovering: [RESEARCH_USE_NOTICE_VERSION] } });
+    expect(result?.disposition).toMatchObject({ status: "saved" });
+    expect(publish).not.toHaveBeenCalled();
+    expect(conflictCandidates).not.toHaveBeenCalled();
+    expect(conflictReader).not.toHaveBeenCalled();
+    expect(result?.disposition?.publication).toBeUndefined();
+  });
   it("queues the whole checked version, covers its text and never buys a fallback", async () => {
     trial();
     const paid = neverPaid();
