@@ -1508,6 +1508,9 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
     const ownPass = (p: Record<string, any>) => {
       p.stamp.privacy_reader = "own_reader";
       p.topic = { key: "own-reader-study", name: "Own reader study", related: [], other_names: [] };
+      // Forms are also topic aliases in 0040. Isolate this pair from the earlier inositol copies.
+      p.forms = ["own-reader-form"];
+      for (const row of [...p.studies, ...p.findings]) if (row.form) row.form = p.forms[0];
     };
     const publishExact = async (key: string, id: string, sha = digest(savedPayloads.get(id))) =>
       publisher.publishOwn(await copy(key, id), sha);
@@ -1532,6 +1535,7 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
     }
     assert((await publisher.publish(await copy(readerKey, changed))).outcome === "version_refused",
       "AUTOMATIC_OWN_PASS");
+    assert((await candidatesOf(readerKey, changed)).length === 0, "OWN_READER_NEEDS_EMPTY_SET");
     const shownPass = await publishExact(readerKey, changed);
     assert(shownPass.outcome === "published" && shownPass.state === "shown", "OWNER_EXACT_OWN_PASS");
     const shownModel = await loadDossierPage(pages, shownPass.publicNumber);
@@ -1543,6 +1547,8 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
 
     const pendingId = await save(readerKey, "reader-comparison", "reader-comparison", null, ownPass);
     // copy() claims it read every match. SQL must still hold it, even without an active pairing.
+    const matches = await candidatesOf(readerKey, pendingId);
+    assert(matches.length === 1 && matches[0]!.publicNumber === shownPass.publicNumber, "OWN_READER_NEEDS_ONE_MATCH");
     const pendingPass = await publishExact(readerKey, pendingId);
     assert(pendingPass.outcome === "published" && pendingPass.state === "held" &&
       pendingPass.holdReasons.join() === "conflict_check_pending", "OWN_READER_FAKE_COMPARISON");
