@@ -153,8 +153,8 @@ DECLARE
 BEGIN
   IF op = 'sweep' THEN
     DELETE FROM dossier_reader_pair WHERE expires_at <= t;
-    DELETE FROM dossier_reader_account a WHERE a.reader_hash IS NULL AND a.since_at <= t - interval '10 minutes'
-      AND NOT EXISTS (SELECT FROM dossier_reader_pair WHERE confirmed_by = a.account_key);
+    DELETE FROM dossier_reader_account stale WHERE stale.reader_hash IS NULL AND stale.since_at <= t - interval '10 minutes'
+      AND NOT EXISTS (SELECT FROM dossier_reader_pair WHERE confirmed_by = stale.account_key);
     DELETE FROM dossier_reader_job WHERE ended_at <= t - lifetime;
     PERFORM finish_dossier_reading(id, jsonb_build_object('status',
       CASE WHEN expires_at <= t THEN 'expired' ELSE 'switched_off' END))
