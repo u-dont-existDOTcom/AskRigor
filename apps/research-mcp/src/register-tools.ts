@@ -3989,9 +3989,9 @@ function defineResearchOperations(
           chatQuestions.map(line => (line === CORRECTION_REPORT_OFFER
             ? "\nShow the proposed correction bug report from the checked draft, including its preventing rule or missing rule, in chat immediately before this question. "
             : "\n") +
-            "Ask this consent line as written at the end of chat, after the three sentences and outside their count (or after the word-for-word fallback): " + line).join("") +
+            "Ask this consent line as written, translated when the answer is not in English, at the end of chat, after the three sentences and outside their count (or after the word-for-word fallback): " + line).join("") +
           (result.share_offer === undefined ? "" : panelAnswer !== undefined
-            ? `\nAlways end the chat with this question as written, after the three sentences and outside their count (or after the word-for-word fallback): ${result.share_offer.line}\n${result.share_offer.on_yes}` :
+            ? `\nAlways end the chat with this question as written (in the answer's language when the answer is not in English), after the three sentences and outside their count (or after the word-for-word fallback): ${result.share_offer.line}\n${result.share_offer.on_yes}` :
             "\nAfter the check line or the unchecked line, end the answer with this question, as written (in the " +
               "answer's language when the answer is not in English): " +
               `${result.share_offer.line}\n${result.share_offer.on_yes}`) +

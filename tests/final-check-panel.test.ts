@@ -1301,7 +1301,7 @@ describe("evidence explorer switch and text fallback", () => {
       expect(checked.share_offer).toEqual(SHARE_OFFER);
       expect(checked.panel_answer.disclosures).not.toContain(SHARE_OFFER_LINE);
       const summary = (result.content[0] as { text: string }).text;
-      expect(summary).toContain("Always end the chat with this question as written, after the three sentences and outside their count (or after the word-for-word fallback): " + SHARE_OFFER_LINE);
+      expect(summary).toContain("Always end the chat with this question as written (in the answer's language when the answer is not in English), after the three sentences and outside their count (or after the word-for-word fallback): " + SHARE_OFFER_LINE);
       expect(summary).toContain(SHARE_OFFER.on_yes);
       expect(summary).not.toContain("Panel disclosure: " + SHARE_OFFER_LINE);
       // Include each of the optional lines even if this synthetic research did not save anything.
@@ -1402,7 +1402,7 @@ describe("evidence explorer switch and text fallback", () => {
     for (const line of [saveOffer, CORRECTION_REPORT_OFFER]) {
       expect(checked.panel_answer.disclosures).not.toContain(line);
       expect(render(checked).textContent).not.toContain(line);
-      expect(summary).toContain("Ask this consent line as written at the end of chat, after the three sentences and outside their count (or after the word-for-word fallback): " + line);
+      expect(summary).toContain("Ask this consent line as written, translated when the answer is not in English, at the end of chat, after the three sentences and outside their count (or after the word-for-word fallback): " + line);
       expect(summary).not.toContain("Panel disclosure (shown separately): " + line);
     }
     expect(checked.limits).toContain(CORRECTION_REPORT_OFFER); // receipt and underlying gate unchanged
@@ -1426,6 +1426,57 @@ describe("evidence explorer switch and text fallback", () => {
       expect((off.content[0] as { text: string }).text).toContain("Include as written, translated when the answer is not in English: " + line);
     }
     expect(render(off.structuredContent).textContent).toContain(CORRECTION_REPORT_OFFER);
+  });
+
+  it("gives all three trial consent questions the ordinary translation guidance for a French answer", async () => {
+    const directory = mkdtempSync(resolve(".panel-french-consent-"));
+    try {
+      const vault = new SharedAnswerVault({ directory, key: Buffer.alloc(32, 5) });
+      const { finish, setPanelWindow } = await connector("/mcp", SECRET, registerTools, {
+        signIn: { state: "accepted" }, findingsLibrary: true, sharedAnswers: { vault, allow: () => true },
+      }, true);
+      vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
+      expect((await setPanelWindow()).structuredContent?.ok).toBe(true);
+      const finding = "L’étude synthétique a constaté une différence.";
+      const change = "Le résultat précédemment présenté était erroné.";
+      const report = "Rapport de correction : reporter le résultat corrigé dans le résumé.";
+      const input = withSourceReading({ ...fixture(), answer_language: "fr",
+        later_inputs: { ai_readings: "caller" },
+        answer_draft: [fixture().answer_draft, finding, change, report].join("\n\n"),
+        corrections: [{ retracted: "Les résultats étaient identiques.", change, report, by_user: true,
+          preventing_rule: "no_rule", missing_rule: "Reporter les corrections dans toutes les formes." }],
+        findings_card: { question: "Quel était le résultat ?", usual_answer: "Le résultat est incertain.",
+          findings: [{ claim: finding, answer_quote: finding, certainty: "moderate", applies_to: "Population synthétique",
+            sources: ["10.1000/depth"], why_not_usual: "Méthodes examinées.", tags: ["full_text_read"],
+            what_would_change_it: "Un résultat différent.", kind: "effect", subject: "Intervention synthétique",
+            subject_type: "practice", direction: "benefit", numbers: [] }],
+          public_value: { scope: "public", who_else: "Lecteurs synthétiques", what_it_changes: "Le résultat diffère." },
+          topic: { key: "synthetic-study", label: "Étude synthétique" } },
+      }, { check: { secret: SECRET } });
+      const on = await finish(input, "dev", true);
+      const checked = on.structuredContent as FinalizeResearchOutput;
+      expect(checked.status, JSON.stringify(checked.next_steps)).toBe("ready_with_limits");
+      const saveOffer = findingsAndMapSaveOffer({ studies: 1, videos: 0, absences: 0, corrections: 0 });
+      expect(checked.caveats).toEqual(expect.arrayContaining([saveOffer, CORRECTION_REPORT_OFFER]));
+      expect(checked.share_offer?.line).toBe(SHARE_OFFER_LINE);
+      expect(checked.checked_answer).toContain(finding);
+      const summary = (on.content[0] as { text: string }).text;
+      vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "off");
+      const off = await finish(input, "dev", true);
+      const ordinary = (off.content[0] as { text: string }).text;
+      for (const question of [saveOffer, CORRECTION_REPORT_OFFER]) {
+        const ordinaryPhrase = "as written, translated when the answer is not in English";
+        expect(ordinary).toContain(ordinaryPhrase + ": " + question);
+        const instruction = summary.split("\n").find(line => line.endsWith(": " + question));
+        expect(instruction).toContain(ordinaryPhrase);
+        expect(instruction).toContain("after the three sentences");
+        expect(render(checked).textContent).not.toContain(question);
+      }
+      const sharePhrase = "as written (in the answer's language when the answer is not in English)";
+      expect(ordinary).toContain(sharePhrase + ": " + SHARE_OFFER_LINE);
+      expect(summary.split("\n").find(line => line.endsWith(": " + SHARE_OFFER_LINE))).toContain(sharePhrase);
+      expect(render(checked).textContent).not.toContain(SHARE_OFFER_LINE);
+    } finally { rmSync(directory, { recursive: true, force: true }); }
   });
 
   it("identifies successive panels and invalidates an earlier pass on a failed later check, even after the window ends", async () => {

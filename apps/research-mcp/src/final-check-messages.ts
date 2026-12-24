@@ -112,10 +112,11 @@ export const PANEL_ANSWER_GUIDANCE = `This check passed (${PASS_SCOPE}): the ful
   "separate from that exact text. Never use an earlier panel superseded by a later failed check. " +
   "A note asking to add or resend a research input is for a later answer, not a reason to recheck this unchanged draft. " +
   "The fixed disclosures and check closing lines are visible directly below the fingerprinted answer in the panel. " +
-  "Consent questions are exceptions: ask each returned findings save offer and correction-report question as written " +
-  "at the end of chat after the three sentences, outside their count (or after the word-for-word fallback). " +
+  "Consent questions are exceptions: ask each returned findings save offer and correction-report question as written, " +
+  "translated when the answer is not in English, at the end of chat after the three sentences, outside their count (or after the word-for-word fallback). " +
   "Show the proposed correction report and its preventing or missing rule in chat before its question, also outside that count. " +
-  "Whenever a share_offer is present, ALWAYS end the chat with its line as written after any other consent questions. " +
+  "Whenever a share_offer is present, ALWAYS end the chat with its line as written (in the answer's language when " +
+  "the answer is not in English) after any other consent questions. " +
   "This placement replaces the ordinary instruction to place it after a chat check_line; follow the existing consent steps.";
 export const PANEL_ANSWER_NOTES_HEADING = "Notes about the call (an input request is for a later answer; " +
   "any correction to the answer's text must be made in the draft and checked again, including after a repeat pass):";
