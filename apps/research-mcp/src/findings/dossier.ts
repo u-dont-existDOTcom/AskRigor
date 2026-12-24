@@ -454,7 +454,8 @@ function decimalsOf(value: number): number {
 }
 
 // A complete Boolean operand only. In particular, a number continuing after a space or dash stays visible.
-const EUROPE_PMC_ID_OPERAND = /(?<=^|\(\s*|\b(?:AND|OR|NOT)\s+)EXT_ID:([1-9]\d{0,8})(?=\)*(?:\s*$|\s+(?:AND|OR|NOT)\b))/giu;
+const EUROPE_PMC_ID_OPERAND = /(?<=^|\(\s*|\b(?:AND|OR|NOT)\s+)EXT_ID:(?:"([1-9]\d{0,8})"|([1-9]\d{0,8})|\((\s*[1-9]\d{0,8}(?:\s+OR\s+[1-9]\d{0,8})*\s*)\))(?=\)*(?:\s*$|\s+(?:AND|OR|NOT)\b))/giu;
+const PUBMED_ID_OPERAND = /(?<=^|\(\s*|\b(?:AND|OR|NOT)\s+)([1-9]\d{0,8})\[(?:pmid|uid)\](?=\)*(?:\s*$|\s+(?:AND|OR|NOT)\b))/giu;
 
 // Only the AI decides what a conclusion used. Receipts require a declaration, and
 // categories can explain a mismatch. No category or missing receipt permits a use.
@@ -529,7 +530,7 @@ export function checkResearchDossier(
   // Searches: each one this call's literature-search receipt signed, by its database, query and date range.
   const searchReceipts = context.receipts.filter(({ kind }) => kind === "literature_search");
   const searches = new Map<string, { recordsFound: number | null }>();
-  const europePmcQueries = new Set<string>();
+  const signedQueryDatabases = new Map<string, string>();
   input.searches.forEach((search, index) => {
     const digest = discoveryQueryDigest([search.query]);
     const range = search.date_range === undefined ? undefined : `${search.date_range.start}/${search.date_range.end}`;
@@ -539,7 +540,7 @@ export function checkResearchDossier(
       problem(`searches[${index}]`, "search_not_in_receipts");
       return;
     }
-    if (search.database === "europepmc") europePmcQueries.add(`searches[${index}].query`);
+    signedQueryDatabases.set(`searches[${index}].query`, search.database);
     const total = Number(receipt.claims.n ?? receipt.claims.ret);
     searches.set(search.id, { recordsFound: Number.isSafeInteger(total) && total >= 0 ? total : null });
   });
@@ -781,17 +782,26 @@ export function checkResearchDossier(
   // Every supplied text, the topic key and the ids included, through the dossier's privacy screen; identifiers are
   // papers the receipts named, and thread links are checked against their reads and never stored.
   for (const [path, value] of dossierTexts(input)) {
-    // Only a signed Europe PMC query can refer to a verified PMID as EXT_ID. Present that operand to
-    // the existing identifier screen as a PMID. Keep the original for the reader, storage and replay.
-    const screened = europePmcQueries.has(path)
-      ? value.replace(EUROPE_PMC_ID_OPERAND,
-        (operand, id: string) => {
-          const key = identifierKey({ scheme: "pmid", value: id });
-          return paperOf.has(key) || found.has(key) ? `PMID:${id}` : operand;
-        })
-      : value;
+    // Confine record-number exemptions to exact signed operands in the right database and only a paper a receipt
+    // confirms. The original stays intact for the privacy reader, storage, and replay.
+    let unconfirmed = false;
+    const screenedId = (operand: string, id: string) => {
+      const key = identifierKey({ scheme: "pmid", value: id });
+      if (paperOf.has(key) || found.has(key)) return `PMID:${id}`;
+      unconfirmed = true;
+      return operand;
+    };
+    const database = signedQueryDatabases.get(path);
+    const screened = database === "pubmed"
+      ? value.replace(PUBMED_ID_OPERAND, screenedId)
+      : database === "europepmc"
+        ? value.replace(EUROPE_PMC_ID_OPERAND, (operand, quoted: string | undefined, bare: string | undefined,
+          group: string | undefined) => group === undefined
+            ? screenedId(operand, (quoted ?? bare)!)
+            : `EXT_ID:(${group.replace(/[1-9]\d{0,8}/gu, (id) => screenedId(id, id))})`)
+        : value;
     const review = reviewedDescriptions.has(path);
-    const rule = dossierPrivacyRule(screened, review);
+    const rule = dossierPrivacyRule(screened, review) ?? (unconfirmed ? "direct_identifier" : undefined);
     if (rule !== undefined) problem(path, rule);
     else if (review && dossierPrivacyRule(screened) === "personal_relation") {
       privacyReferrals.push({ path, rule: "personal_relation" });
