@@ -3316,6 +3316,38 @@
       "depth": "extract",
       "date": "2026-12-24",
       "access": "opened"
+    },
+    "process-round24-aml-panel-list": {
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99",
+      "page": "Supplement 2, PDF p. 99, numbered roster of 20 panel members",
+      "quote": "ASH Guideline Panel on AML in Older Adults (Update)",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-24"
+    },
+    "process-round24-aml-panel-forms": {
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=101",
+      "page": "Supplement 3, PDF p. 101, 20 panelist form headers",
+      "quote": "Supplement 3: Participant Information Forms for Panelists",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-24"
+    },
+    "process-round24-aml-research-forms": {
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=436",
+      "page": "Supplement 4, PDF p. 436, researcher form list",
+      "quote": "Supplement 4: Participant Information Forms for Researchers",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-24"
+    },
+    "process-round24-aml-method-form": {
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=437",
+      "page": "Supplement 4, PDF p. 437, separate participant form, Role",
+      "quote": "Methodology co-chair",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-24"
     }
   },
   "checks": {
@@ -3363,7 +3395,7 @@
     },
     "interests": {
       "status": "Documented",
-      "reason": "The supplement publishes an individual participant form for each of the 21 listed panel members; the previous full form readings and the rechecked named form headers establish publication.",
+      "reason": "Supplement 3 publishes a participant form for each of the 20 listed panel members. Supplement 4 publishes the methodology co-chair’s separate form (21 in total). Earlier full form readings and the rechecked headers establish publication.",
       "refs": [
         "process-publication",
         "chair",
@@ -3388,7 +3420,11 @@
         "signed-form-17",
         "signed-form-18",
         "signed-form-19",
-        "signed-form-20"
+        "signed-form-20",
+        "process-round24-aml-panel-list",
+        "process-round24-aml-panel-forms",
+        "process-round24-aml-research-forms",
+        "process-round24-aml-method-form"
       ]
     },
     "voting": {

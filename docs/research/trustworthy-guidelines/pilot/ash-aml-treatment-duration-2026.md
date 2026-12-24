@@ -1562,7 +1562,7 @@
 <li><a href="#src-signed-form-19">Participant form, PDF p. 420</a></li>
 <li><a href="#src-member-20">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-signed-form-20">Participant form, PDF p. 437</a></li>
-<li><a href="#src-form-date-20">Participant form, PDF p. 449</a></li></ul></details></p><p>Documents read: 2 documents in full and 26 documents in part.<details class="guideline-sources"><summary>Source references (378)</summary><ul>
+<li><a href="#src-form-date-20">Participant form, PDF p. 449</a></li></ul></details></p><p>Documents read: 2 documents in full and 26 documents in part.<details class="guideline-sources"><summary>Source references (382)</summary><ul>
 <li><a href="#src-wording">PDF p. 3</a></li>
 <li><a href="#src-role">PDF p. 5</a></li>
 <li><a href="#src-funder">Methods, printed p. 1901 (PDF p. 5)</a></li>
@@ -1861,6 +1861,10 @@
 <li><a href="#src-australian-practice">Participant form, PDF p. 151</a></li>
 <li><a href="#src-process-where">PDF p. 4</a></li>
 <li><a href="#src-process-selection">PDF p. 5</a></li>
+<li><a href="#src-process-round24-aml-panel-list">Supplement 2, PDF p. 99, numbered roster of 20 panel members</a></li>
+<li><a href="#src-process-round24-aml-panel-forms">Supplement 3, PDF p. 101, 20 panelist form headers</a></li>
+<li><a href="#src-process-round24-aml-research-forms">Supplement 4, PDF p. 436, researcher form list</a></li>
+<li><a href="#src-process-round24-aml-method-form">Supplement 4, PDF p. 437, separate participant form, Role</a></li>
 <li><a href="#src-direct-end">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-platzbecker-update">Participant form, PDF p. 385</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li>
@@ -1962,7 +1966,7 @@
 <li><a href="#src-process-update">PDF p. 26</a></li></ul></details></li>
 <li>PDF p. 4 — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-chua-role">PDF p. 4</a></li></ul></details></li>
-<li>PDF p. 47 — read in full; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (281)</summary><ul>
+<li>PDF p. 47 — read in full; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (285)</summary><ul>
 <li><a href="#src-chua-study">PDF p. 47</a></li>
 <li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li>
@@ -2242,6 +2246,10 @@
 <li><a href="#src-australian-practice">Participant form, PDF p. 151</a></li>
 <li><a href="#src-process-where">PDF p. 4</a></li>
 <li><a href="#src-process-selection">PDF p. 5</a></li>
+<li><a href="#src-process-round24-aml-panel-list">Supplement 2, PDF p. 99, numbered roster of 20 panel members</a></li>
+<li><a href="#src-process-round24-aml-panel-forms">Supplement 3, PDF p. 101, 20 panelist form headers</a></li>
+<li><a href="#src-process-round24-aml-research-forms">Supplement 4, PDF p. 436, researcher form list</a></li>
+<li><a href="#src-process-round24-aml-method-form">Supplement 4, PDF p. 437, separate participant form, Role</a></li>
 <li><a href="#src-direct-end">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-platzbecker-update">Participant form, PDF p. 385</a></li></ul></details></li>
 <li>FDA approval package, p. 1 — read in part; to identify members’ reported interests.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
@@ -2673,7 +2681,7 @@
 <li><a href="#src-process-certainty">PDF p. 19</a></li></ul></details></p></details></li><li><strong>True</strong> — It explains how patients’ priorities shaped the advice. <details><summary>Read the reason</summary><p>Patients on the panel described continuing treatment as acceptable while side effects were mild and daily activities possible; this informed the panel’s trade-off between survival and toxicity.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-process-patient">PDF p. 20</a></li>
 <li><a href="#src-process-balance">PDF p. 20</a></li>
-<li><a href="#src-values">PDF p. 20</a></li></ul></details></p></details></li><li><strong>True</strong> — It publishes the money links each panel member reported. <details><summary>Read the reason</summary><p>The supplement publishes an individual participant form for each of the 21 listed panel members; the previous full form readings and the rechecked named form headers establish publication.<details class="guideline-sources"><summary>Source references (24)</summary><ul>
+<li><a href="#src-values">PDF p. 20</a></li></ul></details></p></details></li><li><strong>True</strong> — It publishes the money links each panel member reported. <details><summary>Read the reason</summary><p>Supplement 3 publishes a participant form for each of the 20 listed panel members. Supplement 4 publishes the methodology co-chair’s separate form (21 in total). Earlier full form readings and the rechecked headers establish publication.<details class="guideline-sources"><summary>Source references (28)</summary><ul>
 <li><a href="#src-process-publication">PDF p. 5</a></li>
 <li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li>
@@ -2697,7 +2705,11 @@
 <li><a href="#src-signed-form-17">Participant form, PDF p. 387</a></li>
 <li><a href="#src-signed-form-18">Participant form, PDF p. 404</a></li>
 <li><a href="#src-signed-form-19">Participant form, PDF p. 420</a></li>
-<li><a href="#src-signed-form-20">Participant form, PDF p. 437</a></li></ul></details></p></details></li><li><strong>True</strong> — It says who could vote and who stepped aside from this decision. <details><summary>Read the reason</summary><p>The named panel agreed to the guideline by consensus, with the record naming the member who stepped aside for recommendation 6 and explaining the exclusion from judgments and recommendation discussion.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-signed-form-20">Participant form, PDF p. 437</a></li>
+<li><a href="#src-process-round24-aml-panel-list">Supplement 2, PDF p. 99, numbered roster of 20 panel members</a></li>
+<li><a href="#src-process-round24-aml-panel-forms">Supplement 3, PDF p. 101, 20 panelist form headers</a></li>
+<li><a href="#src-process-round24-aml-research-forms">Supplement 4, PDF p. 436, researcher form list</a></li>
+<li><a href="#src-process-round24-aml-method-form">Supplement 4, PDF p. 437, separate participant form, Role</a></li></ul></details></p></details></li><li><strong>True</strong> — It says who could vote and who stepped aside from this decision. <details><summary>Read the reason</summary><p>The named panel agreed to the guideline by consensus, with the record naming the member who stepped aside for recommendation 6 and explaining the exclusion from judgments and recommendation discussion.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-role">PDF p. 5</a></li>
 <li><a href="#src-process-all">PDF p. 7</a></li>
 <li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
@@ -3352,7 +3364,7 @@
 <li><a href="#src-process-patient">PDF p. 20</a></li>
 <li><a href="#src-process-balance">PDF p. 20</a></li>
 <li><a href="#src-values">PDF p. 20</a></li></ul></details></li>
-<li><strong>True</strong> — <em>It publishes the money links each panel member reported.</em> The supplement publishes an individual participant form for each of the 21 listed panel members; the previous full form readings and the rechecked named form headers establish publication.<details class="guideline-sources"><summary>Source references (24)</summary><ul>
+<li><strong>True</strong> — <em>It publishes the money links each panel member reported.</em> Supplement 3 publishes a participant form for each of the 20 listed panel members. Supplement 4 publishes the methodology co-chair’s separate form (21 in total). Earlier full form readings and the rechecked headers establish publication.<details class="guideline-sources"><summary>Source references (28)</summary><ul>
 <li><a href="#src-process-publication">PDF p. 5</a></li>
 <li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li>
@@ -3376,7 +3388,11 @@
 <li><a href="#src-signed-form-17">Participant form, PDF p. 387</a></li>
 <li><a href="#src-signed-form-18">Participant form, PDF p. 404</a></li>
 <li><a href="#src-signed-form-19">Participant form, PDF p. 420</a></li>
-<li><a href="#src-signed-form-20">Participant form, PDF p. 437</a></li></ul></details></li>
+<li><a href="#src-signed-form-20">Participant form, PDF p. 437</a></li>
+<li><a href="#src-process-round24-aml-panel-list">Supplement 2, PDF p. 99, numbered roster of 20 panel members</a></li>
+<li><a href="#src-process-round24-aml-panel-forms">Supplement 3, PDF p. 101, 20 panelist form headers</a></li>
+<li><a href="#src-process-round24-aml-research-forms">Supplement 4, PDF p. 436, researcher form list</a></li>
+<li><a href="#src-process-round24-aml-method-form">Supplement 4, PDF p. 437, separate participant form, Role</a></li></ul></details></li>
 <li><strong>True</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The named panel agreed to the guideline by consensus, with the record naming the member who stepped aside for recommendation 6 and explaining the exclusion from judgments and recommendation discussion.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-role">PDF p. 5</a></li>
 <li><a href="#src-process-all">PDF p. 7</a></li>
@@ -12034,6 +12050,10 @@
 <li id="src-process-maker"><a href="https://www.hematology.org/resources/clinical-practice-guidelines/acute-myeloid-leukemia">Guideline page, overview</a> · AskRigor opened the source · Read the full text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>View the Full Guidelines</q></details></li>
 <li id="src-process-round24-b-currency-revision"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=26">Plans for updating the guideline, p. 1922 (PDF p. 26)</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>through surveillance for new evidence, ongoing review by experts, and regular revisions.</q></details></li>
 <li id="src-process-round24-b-currency-slides"><a href="https://edge.sitecorecloud.io/americansocea2e-hematology76c5-prod2c48-3de5/media/Project/ash/hematology/PDFs/AML-Teaching-Slides-FINAL.pdf#page=3">ASH teaching slides, slide 3</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>ASH guidelines are reviewed routinely by expert work groups convened by ASH.</q></details></li>
-<li id="src-process-round24-b-currency-trigger"><a href="https://guidelines.ash.gradepro.org/profile/q_QfbXQWiNk">Recommendation 6 framework, Research priorities</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>address this limitation and inform future updates to these recommendations.</q></details></li></ul></section></section>
+<li id="src-process-round24-b-currency-trigger"><a href="https://guidelines.ash.gradepro.org/profile/q_QfbXQWiNk">Recommendation 6 framework, Research priorities</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>address this limitation and inform future updates to these recommendations.</q></details></li>
+<li id="src-process-round24-aml-panel-list"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Supplement 2, PDF p. 99, numbered roster of 20 panel members</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>ASH Guideline Panel on AML in Older Adults (Update)</q></details></li>
+<li id="src-process-round24-aml-panel-forms"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=101">Supplement 3, PDF p. 101, 20 panelist form headers</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>Supplement 3: Participant Information Forms for Panelists</q></details></li>
+<li id="src-process-round24-aml-research-forms"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=436">Supplement 4, PDF p. 436, researcher form list</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>Supplement 4: Participant Information Forms for Researchers</q></details></li>
+<li id="src-process-round24-aml-method-form"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=437">Supplement 4, PDF p. 437, separate participant form, Role</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>Methodology co-chair</q></details></li></ul></section></section>
 
 </details>
