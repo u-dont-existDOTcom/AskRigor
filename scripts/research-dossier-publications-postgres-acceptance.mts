@@ -1548,10 +1548,10 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
       pendingPass.holdReasons.join() === "conflict_check_pending", "OWN_READER_FAKE_COMPARISON");
     assert(!(await loadDossierPage(pages, pendingPass.publicNumber)) &&
       (await review.inspect(pendingPass.publicNumber))[0]?.readerHold, "OWN_READER_HELD_PAGE_OR_PAID_REVIEW");
-    const waiting = (await dossiers.readerCommand("page", { account: readerKey })).pendingComparisons;
-    assert(Array.isArray(waiting) && waiting.length === 1 &&
-      waiting[0].number === (await dossiers.readVersion(readerKey, pendingId))!.dossierNumber &&
-      waiting[0].version === 1, "READER_COMPARISON_ACCOUNT");
+    const pendingComparisons = (await dossiers.readerCommand("page", { account: readerKey })).pendingComparisons;
+    assert(Array.isArray(pendingComparisons) && pendingComparisons.length === 1 &&
+      pendingComparisons[0].number === (await dossiers.readVersion(readerKey, pendingId))!.dossierNumber &&
+      pendingComparisons[0].version === 1, "READER_COMPARISON_ACCOUNT");
     assert(JSON.stringify((await dossiers.readerCommand("page", { account: ordinaryKey })).pendingComparisons) === "[]",
       "READER_COMPARISON_OTHER_ACCOUNT");
     checks.push("own_pass_requires_exact_owner_decision_and_holds_any_unread_comparison");
