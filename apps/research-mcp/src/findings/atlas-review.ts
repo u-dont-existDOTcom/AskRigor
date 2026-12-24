@@ -1873,7 +1873,7 @@ export class AtlasReview {
         `${focus.bases.length === 0 ? "none" : focus.bases.join(", ")}).` +
         (focus.finding === null ? "" : declared.kind === undefined
           ? "\nDeclared: nothing, as a card saved before the Atlas fields."
-          : `\nDeclared: ${fieldsWords(declared)}; numbers: ${focus.finding.numbers?.length ?? 0} two-group ` +
+          : `\nDeclared: ${fieldsWords(declared, focus.bases)}; numbers: ${focus.finding.numbers?.length ?? 0} two-group ` +
             `${(focus.finding.numbers?.length ?? 0) === 1 ? "figure" : "figures"}` +
             `${declared.searchScope === undefined ? "" : `; searches: ${declared.searchScope.map(({ database, query,
               dateRange }) => `${database} "${query}"${dateRange === undefined ? ""
@@ -2246,7 +2246,7 @@ export class AtlasReview {
     const notTaken = recheckOf !== undefined && CARD_FIELDS.some((field) => request[field] !== undefined)
       ? ` ${publicNumber} keeps its own kind, subject, subject type and direction; change them with edit_finding.`
       : "";
-    const declaredWords = fieldsWords(fields);
+    const declaredWords = fieldsWords(fields, prepared.payload.kind === "accept" ? prepared.payload.content.verifiedBases : []);
     const withFields = declaredWords === "" ? "" : `, ${declaredWords}`;
     const text = recheckOf !== undefined
       ? `Recorded ${item.name} as a re-check of ${publicNumber}${retried}, with the research of ` +
@@ -2435,7 +2435,7 @@ export class AtlasReview {
     const fieldsChanged = stableJson(fields) !== stableJson(had);
     const queued = `Queued a ${kind} of ${resolved}: version ${latest.versionNumber + 1}` +
       `${request.note === undefined ? "" : ", with your note, which the Atlas dates"}` +
-      `${fieldsChanged && fields.kind !== undefined ? `, ${fieldsWords(fields)}` : ""}`;
+      `${fieldsChanged && fields.kind !== undefined ? `, ${fieldsWords(fields, content.verifiedBases)}` : ""}`;
     const atlas: AtlasStatus = {
       ...(await this.statusOf(resolved))!,
       labelAfter: labelsWith(state, [finding.findingId], { bases: { [finding.findingId]: content.verifiedBases } })
@@ -3568,11 +3568,12 @@ function cardFieldProblems(
 }
 
 /** The declared fields in words, for a reply; empty when the kind is not declared. */
-function fieldsWords(fields: DeclaredFields): string {
+function fieldsWords(fields: DeclaredFields, bases: readonly string[]): string {
   if (fields.kind === undefined) return "";
   const searches = fields.searchScope?.length ?? 0;
   return `of kind ${fields.kind}, direction ${fields.direction}, about ${fields.subject} (${fields.subjectType})` +
-    (searches === 0 ? "" : `, with ${searches} ${searches === 1 ? "search" : "searches"} that found nothing`);
+    (searches === 0 ? "" : `, with ${searches} ${searches === 1 ? "search" : "searches"}` +
+      (bases.includes("zero_record_search") ? " that found nothing" : ""));
 }
 
 /** The declared fields for a view, each null when not declared. */

@@ -332,12 +332,17 @@ describe("the findings actions' calls", () => {
     }] }, ["bounded_absence.zero_record_search"]);
     const check = await h.call({ action: "inspect_finding", card: "ARF-0042", finding: 1 });
     expect(check.structured, check.text).toMatchObject({ checks: { community: "none", wouldBecome: "checked", problems: [] } });
+    expect(check.text).toContain("with 1 search that found nothing");
     const accepted = await h.call({ action: "accept_finding", card: "ARF-0042", finding: 1,
       cardSha256: check.structured.card.cardSha256 });
     expect(accepted.structured, accepted.text).toMatchObject({ outcome: "finding_queued", atlas: { entryKind: "finding" } });
+    expect(accepted.text).toContain("with 1 search that found nothing");
     const [intent] = await h.review.inspectIntents(["F-1001"]);
     expect(intent!.payload).toMatchObject({ sources: [], content: { verifiedBases: ["bounded_absence", "zero_record_search"], searchScope: searches } });
     expect((await h.promote()).result.status).toBe("promoted");
+    const revised = await h.call({ action: "edit_finding", atlasNumber: "F-1001", version: 1,
+      subject: "invented model Y", correction: false });
+    expect(revised.text).toContain("with 1 search that found nothing");
   });
 
   it("takes the phone flow's short calls: inspect, then accept with the hash, the card giving the topic, numbers and fields", async () => {
@@ -728,7 +733,7 @@ describe("what binds a decision to the card the owner inspected", () => {
     expect(changed.text).toContain("changed since it was inspected");
     const fresh = await inspected(h, "ARF-0042", 2);
     const lead = await accept({ cardSha256: fresh });
-    expect(lead.text).toMatch(/^Accepted ARF-0042 finding 2 as a lead, F-1001, of kind nothing_found, direction descriptive, about zentarine \(supplement\), with 1 search that found nothing: it has no verified basis\. Filed under Velmor syndrome \(new topic\)\./u);
+    expect(lead.text).toMatch(/^Accepted ARF-0042 finding 2 as a lead, F-1001, of kind nothing_found, direction descriptive, about zentarine \(supplement\), with 1 search: it has no verified basis\. Filed under Velmor syndrome \(new topic\)\./u);
     expect(lead.structured.atlas).toMatchObject({ entryKind: "lead", labelAfter: "lead" });
 
     // A decision is final: rejecting the accepted item, or accepting it with other wording, conflicts.
@@ -971,6 +976,8 @@ describe("the card's Atlas fields at acceptance (phase 3 design, section 5)", ()
     expect(inspect.structured.card.items[1]).toMatchObject({ kind: "nothing_found", direction: "descriptive",
       numbers: 0, searches: [{ database: "pubmed", query: "zentarine voice tremor" }] });
     expect(inspect.text).toContain("; searches: pubmed \"zentarine voice tremor\".");
+    expect(inspect.text).toContain("with 1 search;");
+    expect(inspect.text).not.toContain("with 1 search that found nothing");
     const cardSha256 = inspect.structured.card.cardSha256;
     const contradicts = await h.call({ action: "accept_finding", card: "ARF-0042", finding: 2, cardSha256,
       direction: "benefit" });
@@ -979,7 +986,7 @@ describe("the card's Atlas fields at acceptance (phase 3 design, section 5)", ()
       "that found nothing has direction descriptive. A study that found no difference is of kind effect or harm, with " +
       "direction no_effect.");
     const kept = await h.call({ action: "accept_finding", card: "ARF-0042", finding: 2, cardSha256 });
-    expect(kept.text).toMatch(/^Accepted ARF-0042 finding 2 as a lead, F-1001, of kind nothing_found, direction descriptive, about zentarine \(supplement\), with 1 search that found nothing: /u);
+    expect(kept.text).toMatch(/^Accepted ARF-0042 finding 2 as a lead, F-1001, of kind nothing_found, direction descriptive, about zentarine \(supplement\), with 1 search: /u);
     const [stored] = await h.review.inspectIntents(["F-1001"]);
     expect(stored!.payload).toMatchObject({ content: { kind: "nothing_found", direction: "descriptive",
       searchScope: [{ database: "pubmed", query: "zentarine voice tremor" }] } });
