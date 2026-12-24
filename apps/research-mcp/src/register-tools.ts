@@ -3630,7 +3630,7 @@ function defineResearchOperations(
         if (kept?.status === "kept") {
           keptCardId = kept.card_id;
           result.findings_card.saved = { status: "not_saved", reason: KEPT_FOR_REVIEW, card_id: kept.card_id };
-          addLateNote(unsavedCardNote(kept.card_id), { checker: "call", call: true });
+          addLateNote(unsavedCardNote(kept.card_id, unsaved, result.status === "ready" || result.status === "ready_with_limits"), { checker: "call", call: true });
         }
       }
       // A private review copy has an ID too, but is not a saved card and must never be linked to a dossier or
