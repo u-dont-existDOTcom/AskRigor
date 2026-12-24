@@ -957,7 +957,15 @@ describe("the checks before acceptance", () => {
     const inspected = await h.call({ action: "inspect_finding", card: "ARF-0043", finding: 1 });
     const refused = await h.call({ action: "accept_finding", card: "ARF-0043", finding: 1,
       cardSha256: inspected.structured.card.cardSha256 });
-    for (const result of [listed, inspected, refused]) expect(result.text).toContain("held because it matches F-1001");
+    const expected = "held because it matches F-1001, but the stored finding names no searches, so this card cannot renew its date. " +
+      "To use this card, withdraw F-1001 and accept this item as its own finding.";
+    for (const result of [listed, inspected, refused]) {
+      expect(result.text).toContain(expected);
+      expect(result.text).not.toContain("To renew the date, run the stored finding's own searches again");
+    }
+    expect(listed.structured.findings.cards[0].items[0]).toMatchObject({ wouldBecome: "held_searches_differ", recheckOf: "F-1001" });
+    expect(inspected.structured.checks).toMatchObject({ wouldBecome: "held_searches_differ", recheckOf: "F-1001" });
+    expect(refused.structured.checks).toMatchObject({ wouldBecome: "held_searches_differ", recheckOf: "F-1001" });
     expect(await h.review.inspectCards([43])).toEqual([]);
   });
 
