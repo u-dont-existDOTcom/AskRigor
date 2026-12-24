@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { READER_PROBLEM_KEYS, READER_KIND_KEYS, isLegacyHealthPlace } from "../packages/evidence-repository/src/atlas-reader-place-keys.js";
 import { createHash } from "node:crypto";
 import { atlasChanges } from "../apps/research-mcp/src/atlas/change-signal.js";
 import { InMemoryAtlasPlacements } from "@askrigor/evidence-repository";
@@ -5,7 +7,7 @@ import { AtlasPlacementReview, atlasPlacementsSchema } from "../apps/research-mc
 import { describe, expect, it } from "vitest";
 import { splitAtlasClassification, declaredPlaceKeys, classificationProblems } from "../apps/research-mcp/src/atlas/classification.js";
 import { ATLAS_CLASSIFICATION_GUIDANCE } from "../apps/research-mcp/src/atlas/classification-guidance.js";
-import { ATLAS_READER_PLACE_KEYS } from "../apps/research-mcp/src/atlas/health-tree.js";
+import { ATLAS_READER_PLACE_KEYS, HEALTH, READER_HEALTH } from "../apps/research-mcp/src/atlas/health-tree.js";
 
 const choice = (key: string) => ({ type: "place", key, reason: "Outcome measured here" });
 const none = { type: "does_not_apply" };
@@ -154,5 +156,27 @@ describe("optional Atlas classification, outside the strict card", () => {
     expect(createHash("sha256").update(ATLAS_CLASSIFICATION_GUIDANCE).digest("hex")).toBe("20fe64e83325b5e6529d6d09c76771631d226fbd25b18c676c61263550828996");
     expect(ATLAS_READER_PLACE_KEYS).toHaveLength(31);
     for (const key of ATLAS_READER_PLACE_KEYS) expect(ATLAS_CLASSIFICATION_GUIDANCE).toContain(key);
+  });
+});
+
+describe("report and glance reader place storage keys", () => {
+  it("keeps the exact grouped reader tree and legacy keys in both adapters and SQL", () => {
+    const expected = (group: string) => READER_HEALTH.subcategories.filter(place => place.group === group)
+      .map(place => place.key).sort();
+    expect([...READER_PROBLEM_KEYS].sort()).toEqual(expected("problem"));
+    expect([...READER_KIND_KEYS].sort()).toEqual(expected("kind"));
+    expect([...new Set([...READER_PROBLEM_KEYS, ...READER_KIND_KEYS])].filter(isLegacyHealthPlace).sort())
+      .toEqual(HEALTH.subcategories.map(place => place.key).sort());
+    const sql = readFileSync(new URL("../packages/evidence-repository/migrations/0081_atlas_report_glance_reader_places.sql",
+      import.meta.url), "utf8");
+    const keys = (body: string) => [...body.matchAll(/'([a-z-]+)'/gu)].map(match => match[1]).sort();
+    const problems = [...sql.matchAll(/problem_key text(?: NOT NULL)? CHECK \(problem_key IN \(([\s\S]*?)\)\)/gu)];
+    expect(problems).toHaveLength(2);
+    for (const group of problems) expect(keys(group[1]!)).toEqual(expected("problem"));
+    expect(keys(sql.match(/kind_key text CHECK \(kind_key IN \(([\s\S]*?)\)\)/u)![1]!)).toEqual(expected("kind"));
+    // Both wrapper allow-lists contain exactly the legacy Health keys.
+    const old = HEALTH.subcategories.map(place => place.key).sort();
+    expect(keys(sql.match(/subcategory NOT IN \(([\s\S]*?)\)/u)![1]!)).toEqual(old);
+    expect(keys(sql.match(/new_row ->> 'subcategory' NOT IN \(([\s\S]*?)\)/u)![1]!)).toEqual(old);
   });
 });
