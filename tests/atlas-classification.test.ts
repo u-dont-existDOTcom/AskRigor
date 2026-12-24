@@ -1,3 +1,4 @@
+import { atlasChanges } from "../apps/research-mcp/src/atlas/change-signal.js";
 import { InMemoryAtlasPlacements } from "@askrigor/evidence-repository";
 import { AtlasPlacementReview, atlasPlacementsSchema } from "../apps/research-mcp/src/atlas/placement-review.js";
 import { describe, expect, it } from "vitest";
@@ -118,9 +119,14 @@ describe("optional Atlas classification, outside the strict card", () => {
     const review = new AtlasPlacementReview({ placements: new InMemoryAtlasPlacements(), now: () => new Date("2026-12-24"),
       readerPages:true, classifications:{save:async()=>{},effective:async()=>[],inspect:async()=>[],
         correctTags:async(...args)=>{calls.push(args);return true;}} });
+    let changes=0;
+    const unsubscribe=atlasChanges.subscribe(()=>{changes++;});
+    try {
     expect((await review.run({action:"correct_tags",tagCorrection:{item:"F-1234",topic_tags:[{name:" Café ",other_names:["Coffee"]}]}})).ok).toBe(true);
     expect((await review.run({action:"correct_tags",tagCorrection:{item:"P-1234",topic_tags:[]}})).ok).toBe(true);
     expect((await review.run({action:"correct_tags",tagCorrection:{item:"P-1234",topic_tags:[{name:"a",other_names:[]}]}})).ok).toBe(false);
+    expect(changes).toBe(2);
+    } finally { unsubscribe(); }
     expect(calls).toEqual([["F-1234",[{name:"Café",other_names:["Coffee"]}],"2026-12-24T00:00:00.000Z"],
       ["P-1234",[],"2026-12-24T00:00:00.000Z"]]);
   });

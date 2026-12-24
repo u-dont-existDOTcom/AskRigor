@@ -1,5 +1,5 @@
 import { tagsOf, type TopicTag } from "./classification.js";
-import { atlasNamesCouldMatch, matchAtlasOtherNames } from "./search.js";
+import { matchAtlasOtherNames } from "./search.js";
 import type {
   AtlasForumSignalStudies,
   AtlasPublishedRetraction,
@@ -1353,15 +1353,13 @@ function sharesTag(tag:TopicTag, tags:readonly TopicTag[]): boolean {
   return tags.some(other=>namesOf(other).some(n=>names.has(n.folded)));
 }
 /** One snapshot; only tag-bearing publications need a current person/visibility read. */
-async function taggedFindings(reads:AtlasPageReads, anchor?: {from:string;name?:string;onlyLinks?:boolean}, query?:AtlasSearchQuery) {
+async function taggedFindings(reads:AtlasPageReads, anchor: {from:string;name?:string;onlyLinks?:boolean}) {
   const tags = await projectedTopicTags(reads);
   const origin = anchor === undefined ? undefined : tags.get(anchor.from)?.filter(t=>
     anchor.name === undefined || atlasSearchFold(t.name)===atlasSearchFold(anchor.name));
   if (anchor !== undefined && !origin?.length) return {tags,findings:[]};
-  const prepared=query===undefined?undefined:prepareAtlasSearch(query);
-  const numbers = [...tags.keys()].filter(number=>(anchor===undefined || number===anchor.from ||
-    origin!.some(tag=>sharesTag(tag,tags.get(number) ?? []))) &&
-    (prepared===undefined || atlasNamesCouldMatch(prepared,(tags.get(number) ?? []).flatMap(namesOf))));
+  const numbers = [...tags.keys()].filter(number=>number===anchor.from ||
+    origin!.some(tag=>sharesTag(tag,tags.get(number) ?? [])));
   if (anchor?.onlyLinks) {
     const i=numbers.indexOf(anchor.from);
     if(i>0) numbers.unshift(...numbers.splice(i,1));
@@ -1504,7 +1502,7 @@ export interface AtlasSearchIndex {
 }
 
 export async function loadAtlasSearchIndex(source: AtlasPageSource, includeKept = false, includeTags = false): Promise<AtlasSearchIndex> {
-  return await source.read(async (reads) => {
+  try { return await source.read(async (reads) => {
     const entries: AtlasSearchIndex["entries"] = [];
     let bytes = 0;
     const tags = includeTags ? await projectedTopicTags(reads) : undefined;
@@ -1516,27 +1514,11 @@ export async function loadAtlasSearchIndex(source: AtlasPageSource, includeKept 
       bytes += tagNames?.reduce((sum,n)=>sum+2*(n.name.length+n.folded.length),0) ?? 0;
     }
     return { entries, bytes };
-  });
-}
-
-/** Keep the existing bounded ordinary-text cache. Never cache a tag-derived result: the join and
- * the exact current person-marked text are read together before each search. A failed optional read
- * leaves the ordinary search alone, rather than using any previous tag snapshot. */
-export async function withFreshAtlasSearchTags(source:AtlasPageSource, baseline:AtlasSearchIndex, query?:AtlasSearchQuery): Promise<AtlasSearchIndex> {
-  try {
-    const current = await source.read(reads=>taggedFindings(reads,undefined,query));
-    const entries = new Map(baseline.entries.map(e=>[e.finding.publicationNumber,e]));
-    let bytes=baseline.bytes;
-    for (const finding of current.findings) {
-      const texts=foldAtlasSearchTexts(searchTextsOf(finding));
-      const tagNames=current.tags.get(finding.publicationNumber)?.flatMap(namesOf);
-      if (!tagNames?.length) continue;
-      bytes+=1_024+texts.reduce((sum,{text})=>sum+4*text.length,0)+
-        tagNames.reduce((sum,n)=>sum+2*(n.name.length+n.folded.length),0);
-      entries.set(finding.publicationNumber,{finding,texts,tagNames});
-    }
-    return {entries:[...entries.values()],bytes};
-  } catch { return baseline; }
+  }); } catch (error) {
+    // An optional projection failure can abort its SQL snapshot. Retry ordinary search in a new snapshot.
+    if (!includeTags) throw error;
+    return await loadAtlasSearchIndex(source,includeKept,false);
+  }
 }
 
 function searchPageOf(page: number | undefined): number {

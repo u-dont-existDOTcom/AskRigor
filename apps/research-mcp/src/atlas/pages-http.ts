@@ -93,7 +93,6 @@ import {
   loadAtlasMap,
   loadAtlasSitemap,
   loadAtlasSearchIndex,
-  withFreshAtlasSearchTags,
   loadAtlasTopics,
   searchAtlasIndex,
   ATLAS_FINDING_FILTERS,
@@ -1836,9 +1835,8 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         const parsed = atlasSearchQuery(query.get("q"));
         try {
           if (parsed.query !== null && source === undefined) throw new Error("ATLAS_READER_UNAVAILABLE");
-          const ordinary = parsed.query === null ? null : await searchIndex.get(() => loadAtlasSearchIndex(source!));
-          const results = parsed.query === null || ordinary === null ? null : searchAtlasIndex(
-            options.readerPages === true ? await withFreshAtlasSearchTags(source!,ordinary,parsed.query) : ordinary,
+          const index = parsed.query === null ? null : await searchIndex.get(() => loadAtlasSearchIndex(source!,false,options.readerPages === true));
+          const results = parsed.query === null || index === null ? null : searchAtlasIndex(index,
             {search:parsed.query,page:searchPage(query)});
           const page = checked({ status: 200, html: renderAtlasSearch({ ...parsed, results: readerModel(results) },
             participation === undefined ? undefined : signedOutReader("/atlas/search")) });
@@ -1941,7 +1939,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
             ? {from,name} : undefined;
           pageRoute = { kind: "findings", filter, ...(before === undefined ? {} : { before }),
             ...(tag === undefined ? {} : {tag}) };
-          cacheKey = `${pathname}?filter=${filter}${before === undefined ? "" : `&before=${before}`}`;
+          cacheKey = `${pathname}?filter=${filter}${before === undefined ? "" : `&before=${before}`}${tag === undefined ? "" : `&from=${tag.from}&tag=${encodeURIComponent(tag.name)}`}`;
         }
         if (pageRoute.kind === "challenges") {
           const before = publicationCursor(queryOf(request));
@@ -1951,8 +1949,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         // AskRigor#477 stage 2 (Codex's review, findings 8 and 9): a topic's later page of research dossiers; and every
         // page that shows dossiers is kept under the number that moves with any change to them, in this process or
         // another, so a withdrawal or an erasure is never served from a cache. Unread, the page renders afresh.
-        let dossierCache = !(options.readerPages === true && (pageRoute.kind === "finding" ||
-          (pageRoute.kind === "findings" && pageRoute.tag !== undefined)));
+        let dossierCache = true;
         // Only while dossiers show (Codex's re-review of stage 2): otherwise a topic's query is not read, as before.
         if (pageRoute.kind === "topic" && options.dossiers !== undefined) {
           const page = /^[1-9][0-9]{0,2}$/u.exec(queryOf(request).get("page") ?? "")?.[0];

@@ -1,3 +1,4 @@
+import { atlasChanges } from "./change-signal.js";
 import { tagsOf } from "./classification.js";
 import type { AtlasClassificationStore } from "@askrigor/evidence-repository";
 import {
@@ -109,6 +110,7 @@ export class AtlasPlacementReview {
     if (tags === undefined) return invalid("Give a valid tag list, or [] to clear the tags.");
     if (!await this.deps.classifications.correctTags(item,tags,this.deps.now().toISOString()))
       return invalid("No eligible publication for that finding.");
+    atlasChanges.announce();
     return {ok:true,outcome:"tags_corrected",text:`Tags corrected for ${item}. ` + problems.join("; ")};
   }
 

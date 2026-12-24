@@ -2418,7 +2418,8 @@ people's own reports of what they tried for a health problem and what happened, 
   and alternate names (not the raw declaration or its private identity) only for shown, non-kept, non-erased
   publications without person marks. The public finding displays a tag only if another shown finding shares a folded
   name; the list uses that exact relation. Search may show the actual matching alternate name after ordinary results.
-  The reader checks current visibility in a fresh snapshot, including the Release B sentence view. An authorized
+  The reader checks current visibility, including the Release B sentence view, when loading pages and the search index.
+  The same change signal clears both after writes in this process; the 60-second lifetime bounds changes elsewhere. An authorized
   reviewer can replace or explicitly clear one finding's tags independently of places and subsequent declarations;
   its separate P override is erased with the publication texts or card forget. An accepted finding's F override
   follows that exact canonical finding across publications and is erased when its last non-erased, non-forgotten
