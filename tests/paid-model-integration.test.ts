@@ -269,7 +269,7 @@ it("a listed light plan still supplies its lane when the final check's target is
 });
 
 it("definite HTTP errors release the real hold; connection loss and timeout retain the attempted share", async () => {
-  for (const status of [429, 529, 400, 401]) {
+  for (const status of [400, 401, 429, 499, 503, 529]) {
     const f = setup(plan);
     f.send.mockImplementation(async () => {
       expect(JSON.parse(f.files.get("/fixture/planner-state")!).spent_usd).toBeCloseTo(2.68);
@@ -282,6 +282,17 @@ it("definite HTTP errors release the real hold; connection loss and timeout reta
     g.openSend.mockImplementation(async () => new Response("", { status }));
     expect((await createResearchPlanner(g.deps).plan(source, "fixture-account")).costUsd).toBeCloseTo(0.016);
     expect(JSON.parse(g.files.get("/fixture/planner-state")!).spent_usd).toBeCloseTo(0.016);
+  }
+  for (const status of [500, 501, 502, 504, 520, 530, 599]) {
+    const f = setup(plan);
+    f.send.mockImplementation(async () => { throw new Anthropic.APIError(status, undefined, "fixture server error", undefined); });
+    expect((await createResearchPlanner(f.deps).plan(source, "fixture-account")).costUsd).toBeCloseTo(2);
+    expect(JSON.parse(f.files.get("/fixture/planner-state")!).spent_usd).toBeCloseTo(2);
+    expect(f.openSend).not.toHaveBeenCalled();
+    const g = setup(plan);
+    g.openSend.mockResolvedValue(new Response("", { status }));
+    expect((await createResearchPlanner(g.deps).plan(source, "fixture-account")).costUsd).toBeCloseTo(0.016 + 0.68);
+    expect(JSON.parse(g.files.get("/fixture/planner-state")!).spent_usd).toBeCloseTo(0.016 + 0.68);
   }
   for (const mode of ["connection", "timeout"] as const) {
     const f = setup(plan);

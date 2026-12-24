@@ -66,10 +66,12 @@ export function openAiBill(value: unknown, list: PaidModelList): number | undefi
     cost(modelPrice(list, reply?.model, "openai"), { input: input - cached, output, cacheWrite: 0, cacheRead: cached, searches });
 }
 
-/** An actual HTTP error response is definitive; network/timeout failures are not. */
+/** In list mode, a 4xx or overload/unavailable refusal is definitive; other 5xx may follow billed work. */
 export function transportFailure(signal: AbortSignal, error: unknown, httpStatus?: number): PaidReply {
   const status = httpStatus ?? (error instanceof Anthropic.APIError ? error.status : undefined);
-  if (typeof status === "number" && status >= 400 && status <= 599) return { status: "error", costUsd: 0 };
+  if (typeof status === "number" && ((status >= 400 && status < 500) || status === 503 || status === 529)) {
+    return { status: "error", costUsd: 0 };
+  }
   return { status: signal.aborted ? "timeout" : "error" };
 }
 
