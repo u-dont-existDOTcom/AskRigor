@@ -22,7 +22,7 @@
       "since": null,
       "finished": "untested",
       "paid": "no",
-      "next_step": "Keep the trial off. Agree the fixed always-arriving instruction set and compare real questions against the legacy start before any new owner decision to return the trial.",
+      "next_step": "Keep the trial off. Agree the fixed always-arriving instruction set and compare real questions against the legacy start before any new owner decision to return the trial. Before the trial returns, update inspect to explain select instead of directing the AI only to index and core, and stop counting a trailing comma in Gemini's sections as an unknown rule.",
       "next_step_due": null,
       "note": "Off in production since 23 Dec 2026, 04:44 UTC (owner answer 552a): ASKRIGOR_RELEVANT_INSTRUCTIONS unset, same deployed build cd1f6f5e8, so development accounts receive the full legacy start. Unset or any value other than dev preserves legacy protocol delivery. This is not the lean connector switch, an Atlas access change, or the practical wording experiment.",
       "code": [
@@ -270,7 +270,7 @@
       "since": null,
       "finished": "untested",
       "paid": "no",
-      "next_step": "Test before and after in the owner's ChatGPT; a release question only if answers improve (docs/design-decisions/research.md#deliver-hrp-core).",
+      "next_step": "Test before and after in the owner's ChatGPT; a release question only if answers improve (docs/design-decisions/research.md#deliver-hrp-core). Before switching on, make the final check say that the core rules changed since an older-version receipt, rather than saying there is no receipt.",
       "next_step_due": null,
       "note": "Released off on 28 Nov 2026 (docs/audits/2026-11-28-owner-answers-436a-437a-production-release.md#full-protocol-switch).",
       "code": [
