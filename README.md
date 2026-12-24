@@ -13,7 +13,7 @@ Select **@AskRigor** and paste this into the message with your question. Include
 it in each research message, including when you ask to continue, even if it's in
 your project's instructions.
 
-> follow every askrigor step exactly and fix every problem it lists
+> follow every step of AskRigor protocol exactly and fix all problems it indicates
 
 Allow extra time for ChatGPT to fix the problems AskRigor finds.
 
@@ -52,13 +52,12 @@ AskRigor uses this order when sources disagree:
 5. source-access contracts and adapters in `packages/contracts/` and
    `packages/sources/`, then the public MCP implementation in
    `apps/research-mcp/`;
-6. current release/reviewer evidence indexed by `docs/INDEX.md`; and
-7. the recovery checkpoint at `project/CODEX-CURRENT-STATE.md`.
+6. current release/reviewer evidence indexed by `docs/INDEX.md`.
 
-The current canonical files identify HRP `20.6.49` (2026-11-30), SHA-256
-`6b202fd71285681899ad1a6ef5498cb5b4d5237697689b3a9362e9c06dc5abee`,
-and Universal Instructions `20.5.47` (2026-12-01), SHA-256
-`771c9d8319650617ac62caeb1c2eb1e658f43736db6b6d261933458ebae55ad8`.
+The current canonical files identify HRP `20.6.57` (2026-12-17), SHA-256
+`55e0611ebff9179d64257fdc05df7c21f4df47344b6d94b503032bdc40688a46`,
+and Universal Instructions `20.5.50` (2026-12-17), SHA-256
+`c73727b6fc842f82638a6aa034e440f3ceceecc24f7375d4f55f36712981cfa5`.
 Those values are descriptive receipts derived from the exact XML bytes, not
 substitutes for the files. A README, manifest, router, lesson, checkpoint,
 release record, generated excerpt, or remembered summary never silently

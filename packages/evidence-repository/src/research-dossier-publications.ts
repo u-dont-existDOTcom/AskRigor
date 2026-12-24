@@ -153,6 +153,16 @@ export interface ResearchDossierTopicCopy {
 /** At most this many candidates a page; the server pages through all of them. */
 export const CONFLICT_CANDIDATES_PER_PAGE = 200;
 
+// Only the explicitly requested, hash-bound action can use this entry. Regular publication
+// through an accepted contributor notice never invokes it.
+export interface OwnerDossierPublisher {
+  inspectOwn(accountKey: string, number: string, version: number): Promise<{
+    versionId: string; payload: Record<string, unknown>; digest: string;
+  } | null>;
+  publishOwn(input: ResearchDossierPublishInput, digest: string): Promise<ResearchDossierPublishResult>;
+  conflictCandidates: ResearchDossierPublisher["conflictCandidates"];
+}
+
 /** The research-access role's side. */
 export interface ResearchDossierPublisher {
   publish(input: ResearchDossierPublishInput): Promise<ResearchDossierPublishResult>;
@@ -693,18 +703,40 @@ const iso = (value: Date | string) => value instanceof Date ? value.toISOString(
 // PostgreSQL ---------------------------------------------------------------------------------------------------------
 
 /** The research-access role's side, on the access store's pool (its dossierPublisher()). */
-export class PostgresResearchDossierPublisher implements ResearchDossierPublisher {
-  constructor(private readonly pool: Pool, private readonly schema: string) {}
+export class PostgresResearchDossierPublisher implements ResearchDossierPublisher, OwnerDossierPublisher {
+  constructor(private readonly pool: Pool, private readonly schema: string,
+    private readonly reads: Pool = pool) {}
+
+  async inspectOwn(accountKey: string, number: string, version: number) {
+    if (!HEX_64.test(accountKey) || !/^ARD-[0-9]{4,12}$/u.test(number) ||
+      !Number.isSafeInteger(version) || version < 1) return null;
+    const result = await this.reads.query<{ version_id: string; payload_json: Record<string, unknown>; payload_sha256: string }>(
+      `SELECT version_id, payload_json, payload_sha256
+       FROM ${this.schema}.inspect_own_research_dossier($1, $2, $3)`, [accountKey, number, version]);
+    const row = result.rows[0];
+    if (!row || sha256(stableJson(row.payload_json)) !== row.payload_sha256) return null;
+    return { versionId: row.version_id, payload: row.payload_json, digest: row.payload_sha256 };
+  }
+
+  async publishOwn(input: ResearchDossierPublishInput, digest: string): Promise<ResearchDossierPublishResult> {
+    if (typeof digest !== "string" || !HEX_64.test(digest)) throw new ResearchDossierPublicationError("INPUT_INVALID");
+    return this.submit(input, digest);
+  }
 
   async publish(input: ResearchDossierPublishInput): Promise<ResearchDossierPublishResult> {
+    return this.submit(input);
+  }
+
+  private async submit(input: ResearchDossierPublishInput, digest?: string): Promise<ResearchDossierPublishResult> {
     assertPublishInput(input);
+    const method = digest === undefined ? "publish_research_dossier_version" : "publish_own_research_dossier";
     const result = await this.pool.query<{ outcome: string; public_number: string | null; state: string | null;
       hold_reasons: string[] | null; conflicts_with: string[] | null }>(
       `SELECT outcome, public_number, state, hold_reasons, conflicts_with
-         FROM ${this.schema}.publish_research_dossier_version(
-         $1, $2::uuid, $3::jsonb, $4::text[], $5, $6::text[], $7::timestamptz)`,
+         FROM ${this.schema}.${method}(
+         $1, $2::uuid, $3::jsonb, $4::text[], $5, $6::text[], $7::timestamptz${digest === undefined ? "" : ", $8::text"})`,
       [input.accountKey, input.versionId, JSON.stringify(input.payload), [...input.compared], input.conflictCheck,
-        [...input.conflictFindings], input.at.toISOString()],
+        [...input.conflictFindings], input.at.toISOString(), ...(digest === undefined ? [] : [digest])],
     );
     const row = result.rows[0];
     if (row === undefined) throw new Error("RESEARCH_DOSSIER_PUBLISH_RESULT_MISSING");
@@ -729,7 +761,7 @@ export class PostgresResearchDossierPublisher implements ResearchDossierPublishe
       limit > CONFLICT_CANDIDATES_PER_PAGE || (after !== null && !PUBLIC_DOSSIER_NUMBER.test(after.publicNumber))) {
       throw new ResearchDossierPublicationError("INPUT_INVALID");
     }
-    const result = await this.pool.query<{ public_number: string; version_number: number; topic_key: string;
+    const result = await this.reads.query<{ public_number: string; version_number: number; topic_key: string;
       public_payload: Record<string, unknown> }>(
       `SELECT public_number, version_number, topic_key, public_payload
          FROM ${this.schema}.research_dossier_conflict_candidates($1, $2::uuid, $3, $4, $5)`,

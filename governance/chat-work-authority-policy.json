@@ -158,6 +158,55 @@
         "the API workspace ID"
       ],
       "codexOrWorkMayAuthorPaidProposal": false
+    },
+    {
+      "decisionId": "OWNER_ANSWER_497B",
+      "date": "2026-12-10",
+      "provider": "ANTHROPIC_CLAUDE_API",
+      "scopes": [
+        "RESEARCH_PLANNER_ADDITIONS_ON_OWNER_DEV_ACCOUNTS"
+      ],
+      "funding": "OWNER_MONTHLY_CLAUDE_API_CREDITS",
+      "ceiling": {
+        "basis": "OWNER_DAILY_CAP_OF_USD_3_SHARED_WITH_THE_MEANING_JUDGE",
+        "maximumModelApiSpendUsdPerMonth": 93,
+        "spendBeyondCreditsPermitted": false,
+        "note": "No cap is raised. The addition call is counted against the research planner's own daily cap and its calls per account (OWNER_ANSWER_298B), so the planner's plans and its additions together stay beneath the cap that decision names. The question put the whole comparison's extra cost at about USD 0.60 to 1.35."
+      },
+      "question": "497. Your AI plans first, then AskRigor's paid planner improves it: add that to the comparison? It also spends more of your Claude credit, which is yours to say yes to. In your AI's way, after your AI's plan is registered, AskRigor sends that plan with the same planning rules to the paid planner and asks only for what is missing or wrong. The additions are kept apart from your AI's plan, so it is clear what came from where. The cost per question should be like a plan's (4 to 9 cents in past runs), but that is not yet measured for this use. b: A full third way now: your AI plans, the paid planner adds to it, and the research runs on the improved plan, graded blind with the other two. Costs: 15 more research chats (45 in all); about USD 0.60 to 1.35 more of your Claude credit; the small build first; the whole run waits for it.",
+      "ownerWords": [
+        "497 497b"
+      ],
+      "notRecorded": [
+        "the key file's path",
+        "the API workspace ID"
+      ],
+      "codexOrWorkMayAuthorPaidProposal": false
+    },
+    {
+      "decisionId": "OWNER_ANSWER_563A",
+      "date": "2026-12-24",
+      "provider": "ANTHROPIC_CLAUDE_API",
+      "scopes": [
+        "RESEARCH_DOSSIER_PRIVACY_READING",
+        "PUBLIC_DOSSIER_CONFLICT_READING"
+      ],
+      "funding": "OWNER_MONTHLY_CLAUDE_API_CREDITS",
+      "ceiling": {
+        "basis": "OWNER_DAILY_CAP_OF_USD_3_SHARED_WITH_THE_MEANING_JUDGE",
+        "maximumModelApiSpendUsdPerMonth": 93,
+        "spendBeyondCreditsPermitted": false,
+        "note": "No cap is raised. Both readings are counted against the research planner's own daily cap (OWNER_ANSWER_298B), also while the planning call is off. The privacy reading runs for every contributor's dossier before it is stored, as the owner chose on 16 November 2026 (owner answer 334a); this decision keeps it on while the planner and the draft review are off."
+      },
+      "question": "563. The dossier's small paid privacy reading: should it run while the paid planner stays off? a: the small reading runs by itself; the paid planner and the paid draft review stay off. Costs: at most about 0.7 cents per reading, plus the same small model comparing a dossier with published findings when it goes public (2 cents set aside per comparison), from your monthly Claude API credits, under the daily cap that already exists.",
+      "ownerWords": [
+        "563 563a 564 564b"
+      ],
+      "notRecorded": [
+        "the key file's path",
+        "the API workspace ID"
+      ],
+      "codexOrWorkMayAuthorPaidProposal": false
     }
   ],
   "completion": {

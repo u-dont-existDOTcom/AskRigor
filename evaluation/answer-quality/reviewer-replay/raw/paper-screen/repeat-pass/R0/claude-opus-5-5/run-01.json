@@ -1,0 +1,30 @@
+{
+  "case": "paper-screen",
+  "pass": "repeat-pass",
+  "arm": "R0",
+  "model_requested": "claude-opus-5-5",
+  "prompt_sha256": "5249ea06d3a89f74c1484d838cd40060a2c48341bef0758631ed86a6ec11d9ad",
+  "system_prompt_sha256": "4a66aafc7e2939212222fb3f17aa37619440abbfd246e253f57038bd7aa8d9de",
+  "started_at": "2026-12-09T14:29:24.051Z",
+  "wall_ms": 13136,
+  "exit_code": 0,
+  "init": {
+    "apiKeySource": "none",
+    "model": "claude-opus-5-5",
+    "claude_code_version": "2.1.337",
+    "tools": [],
+    "mcp_servers": []
+  },
+  "result": {
+    "text": "**Yes, on average people understand somewhat more when they read on paper, but the advantage is small.** It is larger when reading is under time pressure, and it holds for informational texts but not for stories.\n\n**What the studies show.** [Delgado et al., Educational Research Review 2018](https://doi.org/10.1016/j.edurev.2018.09.003) (full text read, methods audited by AskRigor) pooled 54 studies published from 2000 to 2017, with 171,055 participants. Each study compared comparable texts read on paper and on digital devices. Overall, readers understood more on paper (Hedges' g = −0.21, a small effect).\n\n- **Time pressure:** the advantage was larger when reading was time-limited than when readers set their own pace.\n- **Type of text:** the advantage held for informational texts. It did not appear in studies that used only narrative texts.\n- **Over time:** the advantage grew over the years studied rather than shrinking as people got used to screens.\n\nI did not record who funded this study.\n\n**What this means in practice:**\n- For something you need to understand well, such as a textbook chapter, a report or a contract, paper is likely to help a little, especially if you're short on time.\n- For novels and other stories, the evidence shows no clear difference.\n\n**What each format is good for.**\n- **Paper:** a fixed page, a physical sense of where you are in the text, and no notifications or links pulling at your attention.\n- **Screens:** searchable text, adjustable text size and instant access. They suit scanning, looking things up and short texts.\n\nI did not search firsthand reports or community discussions for this answer: the question asks how well readers understand texts in each medium, which comprehension tests in controlled studies measure and readers' own impressions cannot.\n\nOne limit: the meta-analysis pooled comprehension tests from controlled studies, so it says little about long-term learning or about any one reader.\n\nAskRigor read 1 study in full and checked its methods.\n\nRun details: HRP 20.6.54, Universal 20.5.48. The server build was unavailable, and the interface did not provide a model or reasoning setting.\n\nChecked with AskRigor's final check, with the limits it found.",
+    "is_error": false,
+    "subtype": "success",
+    "duration_ms": 12126,
+    "num_turns": 1,
+    "models_used": [
+      "claude-opus-5-5"
+    ],
+    "notional_list_cost_usd": 0.1412854
+  },
+  "stderr_tail": ""
+}

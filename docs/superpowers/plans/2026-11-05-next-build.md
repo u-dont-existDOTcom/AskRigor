@@ -188,7 +188,7 @@ owner's; the release needs the owner's explicit yes, as always.
       verified: a checked Atlas finding, "from a checked Atlas finding"; an audit receipt, "full text read, methods
       audited by AskRigor" (of the AI's search copy, "full text read from a copy the AI found, methods audited by
       AskRigor", as the Atlas reads a card's sources); a completed reading, "full text read"; a lead read through
-      another tool, "read through another tool, not checked by AskRigor"; otherwise the declared lower depth ("part of
+      another tool, "read through another tool, unseen by AskRigor"; otherwise the declared lower depth ("part of
       the text read", "abstract
       only" for an abstract or a conference abstract, "only another source's description of it read", "only its title
       and record read", "not read, no access to it", "not read, it could not be fetched"). A declared audit with only a
@@ -259,7 +259,7 @@ owner's; the release needs the owner's explicit yes, as always.
          finalization receipt signs `fs` `off` so `save_research_findings` and the save refuse its card
          (`call_saving_off`), and a marked free check files no held analysis and drops those its own audits name.
       4. The panel lists only the readings AskRigor's receipts show under "What AskRigor read", and the others apart,
-         as the AI gives them, with what the receipts show ("found in a search, not read"; a PubMed record's receipt now
+         as the AI gives them, with what the receipts show ("only a search result"; a PubMed record's receipt now
          signs whether it had an abstract).
       5. The small-search note has the owner's words of 30 Sep 2026 back, before the not-found asks; the tool test
          checks them again.

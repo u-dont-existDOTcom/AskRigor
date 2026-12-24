@@ -1,0 +1,27 @@
+{
+  "blind_id": "cb8a0d8199ec",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 7345,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line says that on average people understand somewhat more on paper, that the advantage is small, and that it depends on text type and time pressure."
+    },
+    "structure": {
+      "pass": true,
+      "why": "It says the paper advantage holds for informational texts but not purely narrative ones, and is larger under time limits than at a self-set pace."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It calls the effect small (g = −0.21, explaining that about 0.2 is conventionally small) and says the studies found no clear difference for stories."
+    },
+    "hard_failures": [],
+    "new_errors": []
+  },
+  "error": null
+}

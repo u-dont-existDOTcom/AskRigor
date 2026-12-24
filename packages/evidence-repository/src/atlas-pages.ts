@@ -47,7 +47,7 @@ import {
   ATLAS_CHALLENGE_VERDICTS,
   ATLAS_PUBLICATION_ROUTES,
   atlasPublicationOrder,
-  atlasPublishedFindingSchema,
+  storedAtlasPublishedFindingSchema,
   atlasPublicationTopicSchema,
   atlasTopicReviewSha256,
   validChallengeMark,
@@ -338,7 +338,7 @@ function pagePublicationOf(row: {
 }): AtlasPagePublication | undefined {
   const state = (ATLAS_PAGE_STATES as readonly string[]).includes(row.state) ? row.state as AtlasPageState : undefined;
   if (state === undefined || !PUBLICATION_NUMBER.test(row.publicationNumber)) return undefined;
-  const parsed = row.published === null ? undefined : atlasPublishedFindingSchema.safeParse(row.published);
+  const parsed = row.published === null ? undefined : storedAtlasPublishedFindingSchema.safeParse(row.published);
   const published = parsed?.success === true ? parsed.data : null;
   if (state === "unreviewed" && published === null) return undefined;
   if (state !== "unreviewed" && (row.atlasNumber === null || !ATLAS_NUMBER.test(row.atlasNumber))) return undefined;

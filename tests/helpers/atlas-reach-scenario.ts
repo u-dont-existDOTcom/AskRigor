@@ -129,7 +129,9 @@ export async function atlasReachSnapshot(readerTree = false): Promise<AtlasReach
   }
 
   const source = new InMemoryAtlasPageSource({ publications });
-  const handler = createAtlasPagesHandler({ enabled: true, source, signal: new AtlasChangeSignal(), readerPages: readerTree });
+  // The map awards a point for publication in the previous 30 days. Use the scenario's clock for
+  // rendering as well as publication so the frozen November comparison cannot age out.
+  const handler = createAtlasPagesHandler({ enabled: true, source, signal: new AtlasChangeSignal(), now: () => clock, readerPages: readerTree });
   const server = createAskRigorHttpServer({ publicServerEnabled: false, atlasPagesHandler: handler });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;

@@ -30,7 +30,7 @@ import {
   findingsLibraryEnabledFromEnv,
   livingEvidenceReuseConfigFromEnv,
   ncbiConfigFromEnv,
-  publicDossiersEnabledFromEnv,
+  dossierPagesEnabledFromEnv,
   researchContributionReviewConfigFromEnv,
   SERVICE_VERSION,
 } from "../config.js";
@@ -124,8 +124,8 @@ function createFindingsServiceFromEnv(): FindingsSaveService {
     const { appId, installationId, privateKeyBase64 } = githubAppCredentialsFromEnv();
     const repository = findingsRepositoryFromEnv();
     const now = () => new Date();
-    // Decision 171, section 4B: a free contributor's card is published in the Atlas as soon as it is saved, while the
-    // owner's Atlas actions are open to moderate it.
+    // Decision 171, section 4B: an ordinary free contributor's card is published at save; a developer's card waits for
+    // the actual supervisor decision path, and the owner's Atlas actions remain open to moderate published findings.
     const publications = createAtlasPublicationStoreFromEnv();
     const tokenProvider = new GitHubInstallationTokenProvider({
       appId,
@@ -281,7 +281,7 @@ export function createAtlasReviewFromEnv(env: NodeJS.ProcessEnv = process.env): 
         ssl: review.ssl,
       }),
       // AskRigor#477 stage 2: the dossiers' public copies, through the same review role, while public dossiers are on.
-      ...(publicDossiersEnabledFromEnv(env.ASKRIGOR_PUBLIC_DOSSIERS) ? {
+      ...(dossierPagesEnabledFromEnv(env.ASKRIGOR_PUBLIC_DOSSIERS) ? {
         dossierPublications: announcingDossierReview(new PostgresResearchDossierPublicationReview({
           connectionString: review.connectionString,
           schema: review.schema,

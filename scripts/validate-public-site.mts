@@ -18,6 +18,7 @@ const pageRequirements = [
       "does not treat or prescribe",
       "not a substitute for professional advice",
       "provider data may be incomplete, delayed, or unavailable",
+      '<li><a href="/atlas">Atlas</a></li>',
       '<p><a href="/support">Support AskRigor</a></p>',
       // The public user count (user-counts.ts): the research server's image, and its text page in the footer.
       '<p class="user-count"><img src="/atlas/users.svg" alt="How many people use AskRigor',
@@ -153,6 +154,12 @@ const pageRequirements = [
     ]
   },
   {
+    path: "how-well-it-works/index.html",
+    title: "How well AskRigor catches errors | AskRigor",
+    canonical: "https://askrigor.com/how-well-it-works",
+    fragments: ["<h1>How well AskRigor catches errors</h1>", "<h2>What this means for you</h2>"]
+  },
+  {
     // The cautions the owner approved for the "How to research" page (owner answer 365 1a, Inbox 19 Nov 2026): the
     // draft's page text word for word, every number linked to its source.
     path: "how-to-research/index.html",
@@ -222,7 +229,8 @@ const commonFragments = [
   '<li><a href="/add">Add AskRigor</a></li>',
   '<li><a href="/roadmap">Roadmap</a></li>',
   // The menu item for the cautions page (owner answer 365 1a, 19 Nov 2026).
-  '<li><a href="/how-to-research">How to research</a></li>',
+  '<li><a href="/how-to-research">How to research</a></li>' +
+    '<li><a href="/how-well-it-works">How well it works</a></li>',
   'aria-label="Footer navigation"'
 ] as const;
 
@@ -288,6 +296,10 @@ function validateHtml(path: string, html: string, requirement: (typeof pageRequi
   const errors: string[] = [];
   const add = (message: string) => errors.push(pathError(path, message));
 
+  const closingHtml = /<\/html>/iu.exec(html);
+  if (closingHtml === null || html.slice(closingHtml.index + closingHtml[0].length).trim() !== "") {
+    add("must end with </html> followed only by whitespace");
+  }
   if (!/<html\s+lang="en">/i.test(html)) add('must set lang="en"');
   if (!html.includes('<meta name="viewport" content="width=device-width, initial-scale=1">')) add("must include viewport metadata");
   if (!/<meta name="description" content="[^"\n]+">/i.test(html)) add("must include a nonempty description");

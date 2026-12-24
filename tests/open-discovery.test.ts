@@ -505,7 +505,7 @@ describe("the open discovery search of people's reports (the owner's addition of
   it("takes a discovery mark on the searches of people's reports, as later inputs", () => {
     expect(laterInputNames("search_reddit_threads")).toEqual(["discovery"]);
     expect(laterInputNames("survey_youtube_community")).toEqual(["discovery"]);
-    expect(laterInputNames("search_youtube")).toEqual(["channel_id", "discovery"]);
+    expect(laterInputNames("search_youtube")).toEqual(["channel_id", "discovery", "candidate_list"]);
   });
 
   it("makes a missing discovery of people's reports a limit when the community was researched", () => {

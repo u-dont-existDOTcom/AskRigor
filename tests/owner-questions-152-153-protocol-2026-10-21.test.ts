@@ -5,7 +5,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { XMLParser, XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
 import {
-  coreSectionNames, getProtocolManifest, loadProtocolSectionSnapshot, PROTOCOL_PAGE_MAX_BYTES, protocolNamedElements,
+  coreSectionNames, loadProtocolSectionSnapshot, PROTOCOL_PAGE_MAX_BYTES, protocolNamedElements,
   protocolSections,
 } from "@askrigor/protocol";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
@@ -14,6 +14,7 @@ import {
   undoBookReviewsUniversal, undoOwnerQuestion125Hrp, undoOwnerQuestion149Hrp, undoOwnerQuestion153Universal,
   undoOwnerQuestions152And153Hrp, undoReadDepth,
 } from "./helpers/undo-read-depth.js";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 type Protocol = "hrp" | "universal";
 
@@ -90,11 +91,6 @@ const PINS = {
 const REVISION_DATE = "2026-10-21";
 // The current files: owner answer 149a (HRP 20.6.30, 2026-10-22) has since added a core rule to HRP, and owner answer
 // 161a (HRP 20.6.31, 2026-10-22) a rule outside the core; 193a (HRP 20.6.32, 2026-10-29) adds later wording.
-const CURRENT = {
-  hrp: { version: "20.6.49", revisionDate: "2026-11-30", sha256: "6b202fd71285681899ad1a6ef5498cb5b4d5237697689b3a9362e9c06dc5abee" },
-  universal: { version: "20.5.47", revisionDate: "2026-12-01", sha256: "771c9d8319650617ac62caeb1c2eb1e658f43736db6b6d261933458ebae55ad8" },
-} as const;
-const NAMES = { hrp: "HRP", universal: "AskRigor.com universal saved instructions" } as const;
 const FIXTURES = {
   hrp: ["2026-10-21-owner-questions-152-153-hrp.json", "2026-10-20-owner-question-125-hrp.json"],
   universal: ["2026-10-21-owner-question-153-universal.json", "2026-10-20-book-reviews-universal.json"],
@@ -228,11 +224,7 @@ describe('owner-approved questions 152 and 153: "152a" and "153a,b,c" (2026-10-2
     await expect(undoPrevious(protocol)).resolves.toBe(beforePrevious);
     const readDepth = JSON.parse(await readFile(new URL("tests/fixtures/protocol-edits/2026-10-11-read-depth.json", ROOT), "utf8"))[protocol] as Edits;
     expect(hash(await undoReadDepth(await loadCurrent(protocol), protocol))).toBe(readDepth.from.sha256);
-    await expect(getProtocolManifest(protocol)).resolves.toEqual({
-      name: NAMES[protocol], version: CURRENT[protocol].version, revisionDate: CURRENT[protocol].revisionDate,
-      sha256: CURRENT[protocol].sha256,
-    });
-    expect(hash(await loadCurrent(protocol))).toBe(CURRENT[protocol].sha256);
+    await expectCurrentProtocol(protocol, await loadCurrent(protocol));
   });
 
   it.each(HRP_SENTENCES)("ends %s, in %s, with the approved sentence word for word and nothing else", async (rule, home, sentence) => {
@@ -374,7 +366,7 @@ describe('owner-approved questions 152 and 153: "152a" and "153a,b,c" (2026-10-2
     for (const { pages } of core(now)) expect(pages).toBe(1);
   });
 
-  it.each(["hrp", "universal"] as const)("load_protocol serves each changed %s rule, case and section as exact canonical bytes, and the core as one page", async (protocol) => {
+  it.each(["hrp", "universal"] as const)("load_protocol serves each changed %s rule, case and section as exact canonical bytes, and the historical core by name as one page", async (protocol) => {
     // The server serves the current file.
     const bytes = await readFile(new URL(`protocols/${protocol === "hrp" ? "HRP_Full.xml" : "Universal_Instructions.xml"}`, ROOT));
     const { sections, text } = await loadProtocolSectionSnapshot(protocol);
@@ -399,7 +391,9 @@ describe('owner-approved questions 152 and 153: "152a" and "153a,b,c" (2026-10-2
       }
       const core = sections.filter(({ core }) => core)
         .map(({ byte_start, byte_end_exclusive }) => bytes.subarray(byte_start, byte_end_exclusive).toString("utf8")).join("\n\n");
-      const response = await client.callTool({ name: "load_protocol", arguments: { protocol, section: "core" } });
+      // Replay the historical publication group explicitly. Startup now sends the routing rules alone.
+      const replay = sections.filter((section) => section.core).map(({ name }) => name).join(",");
+      const response = await client.callTool({ name: "load_protocol", arguments: { protocol, section: replay } });
       expect(response.isError).not.toBe(true);
       expect(response.structuredContent).toMatchObject({ ok: true, complete: true, page_count: 1, text: core });
       if (protocol === "hrp") {

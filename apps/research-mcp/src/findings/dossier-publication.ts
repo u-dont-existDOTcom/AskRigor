@@ -4,9 +4,13 @@ import {
   conflictFindingId,
   publicDossierNoticeCovered,
   type ResearchDossierPublisher,
+  type OwnerDossierPublisher,
+  sha256,
+  stableJson,
 } from "@askrigor/evidence-repository";
 import { z } from "zod";
 
+import { atlasChanges } from "../atlas/change-signal.js";
 import { rowPassesPageGuard } from "../atlas/page-guard.js";
 import type { DossierConflictReader, DossierConflictReading, DossierConflictSide } from "./dossier-conflict-reading.js";
 
@@ -415,6 +419,58 @@ export async function publishResearchDossier(request: DossierPublicationRequest)
   if (!publicDossierNoticeCovered(request.noticeVersion, request.noticeCovering)) {
     return { status: "not_published", reason: "notice_not_covering" };
   }
+  return publishCheckedCopy(request);
+}
+
+export interface OwnerDossierSelection {
+  number: string;
+  version: number;
+  sha256?: string;
+  decision?: "publish_reviewed";
+}
+
+/**
+ * Owner saves use a separate PostgreSQL entry with no notice override. The caller supplies
+ * neither an account key nor the public content. Read again at publication. Only the checked
+ * public projection goes back to the owner. Never return the UUID or connector metadata.
+ */
+export async function ownerDossierAction(store: OwnerDossierPublisher, accountKey: string,
+  action: "inspect_own_dossier" | "publish_own_dossier", selection: OwnerDossierSelection,
+  conflictReader?: DossierConflictReader) {
+  const publish = action === "publish_own_dossier";
+  if (publish ? selection.decision !== "publish_reviewed" || !selection.sha256
+    : selection.decision !== undefined || selection.sha256 !== undefined) return undefined;
+  const own = await store.inspectOwn(accountKey, selection.number, selection.version);
+  if (!own || sha256(stableJson(own.payload)) !== own.digest || (publish && own.digest !== selection.sha256)) {
+    return undefined;
+  }
+  const preview = readPublicDossier(publicDossierOf(own.payload));
+  if (!preview || !rowPassesPageGuard(preview)) return undefined;
+  const problems = publicSizeProblems(preview);
+  const missing = [
+    ...(!preview.checked.privacy_reading ? ["privacy_reading_required"] : []),
+    ...(own.payload.names_living_people !== false ? ["living_person_check_required"] : []),
+    ...(!preview.value.confidence ? ["confidence_required"] : []),
+    ...problems.map(({ path, rule }) => path + " " + rule),
+  ];
+  if (missing.length > 0) return { status: "incomplete", missing };
+  if (!publish) return { status: "inspected", sha256: own.digest, preview };
+  try {
+    return await publishCheckedCopy({
+      publisher: {
+        publish: (input) => store.publishOwn(input, own.digest),
+        conflictCandidates: (key, id, after, limit) => store.conflictCandidates(key, id, after, limit),
+      },
+      accountKey, versionId: own.versionId, stored: own.payload, at: new Date(),
+      ...(conflictReader === undefined ? {} : { conflictReader }),
+    });
+  } finally {
+    atlasChanges.announce();
+  }
+}
+
+async function publishCheckedCopy(request: Omit<DossierPublicationRequest, "noticeVersion" | "noticeCovering" | "dossierNumber">):
+  Promise<DossierPublication> {
   let dossier: PublicDossier;
   try {
     dossier = publicDossierOf(request.stored);
@@ -560,6 +616,7 @@ export function dossierPublicationNote(publication: DossierPublication): string 
 
 /** The sentence the answer's dossier line ends with, for a publication that shows or waits. */
 export function dossierPublicationSentence(publication: DossierPublication | undefined): string | undefined {
+  if (publication?.status === "unconfirmed") return "Public visibility of this version was not confirmed.";
   if (publication?.status === "shown") {
     return `It is also shown on AskRigor's public Atlas as ${publication.public_id}, written without you and marked ` +
       "\"Not checked by supervisors yet\".";

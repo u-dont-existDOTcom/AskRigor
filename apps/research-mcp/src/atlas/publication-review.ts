@@ -195,6 +195,8 @@ const WITHDRAWN_WORDS: Record<typeof ATLAS_PUBLICATION_WITHDRAWN_REASONS[number]
 const PROBLEM_WORDS: Record<CardPublicationProblem, string> = {
   not_free_contributor: "it was saved in paid private mode, so its findings wait for your acceptance",
   notice_not_current: "its account had not accepted the current notice",
+  supervisor_review_required: "the developer's findings wait for a recorded supervisor acceptance or edit; " +
+    "use inspect_finding and the actual review decision, not publish_cards",
   set_aside: "it is set aside",
   not_public: "it does not declare its findings public",
 };
@@ -308,7 +310,7 @@ export class AtlasPublicationReview {
     return { ok: true, outcome: "publications_listed", publications, text: lines.join("\n") };
   }
 
-  /** Open cards whose marker says their account's card is published at its save, with no publication yet. */
+  /** Open cards missing a publication the save marker promised, even after a duplicate was adopted. */
   private async waitingToPublish(): Promise<string[] | null> {
     let open: Awaited<ReturnType<FindingsCardInbox["openCards"]>>;
     try {
@@ -316,16 +318,33 @@ export class AtlasPublicationReview {
     } catch {
       return null;
     }
-    const marked = open.filter((card) => card.marks?.atlasPublish === true && !isSetAside(card.labels))
-      .map(({ number }) => number);
-    if (marked.length === 0) return [];
-    const published = new Set<number>();
+    const marked = open.filter((card) => card.marks?.atlasPublish === true &&
+      !card.marks.paidPrivate && card.marks.supervisorReviewRequired !== true && !isSetAside(card.labels));
+    const waiting: number[] = [];
     for (let start = 0; start < marked.length; start += 100) {
-      const rows = await this.deps.publications.inspect({ cardNumbers: marked.slice(start, start + 100), limit: 500 });
-      for (const row of rows) published.add(row.cardNumber);
+      const batch = marked.slice(start, start + 100);
+      const digests = batch.flatMap(({ record }) => record === undefined ? [] : [record.card_sha256]);
+      const rows = await this.deps.publications.publishedPositions(digests);
+      const published = new Set(rows.map((row) => `${row.cardSha256}:${row.findingNumber}`));
+      // A malformed record has no trustworthy digest. Keep the original number lookup only for those cards.
+      const unreadable = batch.filter(({ record }) => record === undefined).map(({ number }) => number);
+      const known = unreadable.length === 0 ? [] :
+        await this.deps.publications.inspect({ cardNumbers: unreadable, limit: 500 });
+      for (const { number, record } of batch) {
+        if (record === undefined) {
+          if (!known.some((row) => row.cardNumber === number)) waiting.push(number);
+          continue;
+        }
+        // The save marker already established eligibility. Exclude positions the save deliberately left out.
+        const { drafts } = planCardPublication({
+          record, setAside: false, route: { route: "owner", paidPrivate: false },
+        });
+        if (drafts.some(({ findingNumber }) => !published.has(`${record.card_sha256}:${findingNumber}`))) {
+          waiting.push(number);
+        }
+      }
     }
-    return marked.filter((number) => !published.has(number)).sort((left, right) => left - right)
-      .map(publicFindingsCardId);
+    return waiting.sort((left, right) => left - right).map(publicFindingsCardId);
   }
 
   // unpublish_finding -------------------------------------------------------------------------------------------------
@@ -410,7 +429,8 @@ export class AtlasPublicationReview {
       const plan = planCardPublication({
         record: card.record,
         setAside: isSetAside(card.labels),
-        route: { route: "owner", paidPrivate: card.marks.paidPrivate },
+        route: { route: "owner", paidPrivate: card.marks.paidPrivate,
+          supervisorReviewRequired: card.marks.supervisorReviewRequired },
         decided,
         ...(ownerTopic === undefined ? {} : { ownerTopic }),
         sourceTitles: titles,

@@ -1,5 +1,7 @@
 # Public Discovery Atlas implementation plan
 
+> The [archived state](../../archive/README.md) cited here is historical. Leave it unchanged when following this plan.
+
 Date: 2026-08-30
 Branch: `codex/public-discovery-atlas`
 Status: design and implementation sequence proposed; this plan does not itself activate public publication, new provider spending, or user-health-data retention
@@ -16,7 +18,7 @@ The first implementation must reuse the existing living-evidence repository and 
 
 1. `AGENTS.md`
 2. `docs/INDEX.md`
-3. `project/CODEX-CURRENT-STATE.md`
+3. `docs/archive/CODEX-CURRENT-STATE.md`
 4. complete canonical Universal and HRP protocols when executing substantive health research
 5. `docs/audits/2026-08-29-cumulative-living-evidence-prior-work.md`
 6. `docs/superpowers/specs/2026-08-29-cumulative-living-evidence-repository-design.md`
@@ -512,4 +514,4 @@ No external provider, real patient data, broad real-evidence import, or public d
 
 ## Codex continuation handoff
 
-> After the owner selects the public-atlas milestone, continue AskRigor from GitHub canonical state on branch `codex/public-discovery-atlas`. Read `AGENTS.md`, `docs/INDEX.md`, `project/CODEX-CURRENT-STATE.md`, the cumulative living-evidence and research-frontier records, then `docs/audits/2026-08-30-public-discovery-atlas-prior-work.md`, `docs/superpowers/specs/2026-08-30-public-discovery-atlas-design.md`, and this plan. Begin Phase 0 only: contracts, rubric versions, synthetic hostile fixture corpus, and tests. Do not implement real health findings, IVMmeta ingestion, public deployment, provider spending, user-health-data retention, ordinary-run repository write-through, or autonomous publication. Save all work to a task branch/PR and report exact test receipts and unresolved design conflicts.
+> After the owner selects the public-atlas milestone, continue AskRigor from GitHub canonical state on branch `codex/public-discovery-atlas`. Read `AGENTS.md`, `docs/INDEX.md`, `docs/archive/CODEX-CURRENT-STATE.md`, the cumulative living-evidence and research-frontier records, then `docs/audits/2026-08-30-public-discovery-atlas-prior-work.md`, `docs/superpowers/specs/2026-08-30-public-discovery-atlas-design.md`, and this plan. Begin Phase 0 only: contracts, rubric versions, synthetic hostile fixture corpus, and tests. Do not implement real health findings, IVMmeta ingestion, public deployment, provider spending, user-health-data retention, ordinary-run repository write-through, or autonomous publication. Save all work to a task branch/PR and report exact test receipts and unresolved design conflicts.

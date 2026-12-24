@@ -56,7 +56,7 @@
   `2e231949`; the promotion timer enabled; 80 names in `runtime.env`, none of them the planner's or the judge's; no
   key folder; 63 GB free. The key file was copied to `/root` by `scp`, mode 0600, 107 bytes, its form checked on
   the owner's computer first and never printed.
-- **Stage B (14:57:19 to 14:58:00 UTC):** the two role scripts on the host equal reviewed versions, and the compose
+- <a id="planner-settings"></a>**Stage B (14:57:19 to 14:58:00 UTC):** the two role scripts on the host equal reviewed versions, and the compose
   overlay the one of #444; the merged service's mounts are the five it had and the new read-only one; the key file
   in `/root` has the expected form; the meaning judge is off; the image archive verified and loaded (the id
   above); the forum reader's self-test passed; the timer stopped; a dump of 17,971,510 bytes (SHA-256

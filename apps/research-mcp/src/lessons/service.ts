@@ -20,7 +20,9 @@ import {
 } from "./contracts.js";
 import { GitHubApiError, isRecord } from "./github-app.js";
 import {
+  approvedReportKey,
   publicCandidateId,
+  GitHubReportUnverifiedError,
   type GitHubLessonQueue,
   type GitHubLessonQueueResult,
   type LessonSource,
@@ -215,6 +217,16 @@ export class LessonSubmissionService {
       // Opaque incident provenance is server-owned linkage metadata, not content
       // for model generalization. Keep it out of the anonymizer and reattach the
       // exact validated tuple afterward so a model cannot drop or rewrite it.
+      const correctionRule = preventingRule === undefined ? undefined :
+        { name: preventingRule, ...(missingRule === undefined ? {} : { missing: missingRule }) };
+      const reportFields = {
+        ...(relatedIssue === undefined ? {} : { relatedIssue }),
+        ...(detailedReport === undefined ? {} : { detailedReport }),
+        ...(diagnostics === undefined ? {} : { diagnostics }),
+        ...(checkReport === undefined ? {} : { checkReport }),
+        ...(correctionRule === undefined ? {} : { correctionRule }),
+      };
+      const reportKey = approvedReportKey(preScreen.candidate, reportFields);
       const incidentProvenance = preScreen.candidate.incident_provenance;
       let candidateForAnonymizer: LessonCandidate = preScreen.candidate;
       if (incidentProvenance !== undefined) {
@@ -261,13 +273,13 @@ export class LessonSubmissionService {
           candidate: postScreen.candidate,
           fingerprint,
           source,
-          ...(relatedIssue === undefined ? {} : { relatedIssue }),
-          ...(detailedReport === undefined ? {} : { detailedReport }),
-          ...(diagnostics === undefined ? {} : { diagnostics }),
-          ...(checkReport === undefined ? {} : { checkReport }),
-          ...(preventingRule === undefined ? {} : { correctionRule: { name: preventingRule, ...(missingRule === undefined ? {} : { missing: missingRule }) } }),
+          ...reportFields,
+          ...(reportKey === undefined ? {} : { reportKey }),
         });
       } catch (error) {
+        if (error instanceof GitHubReportUnverifiedError) return {
+          status: "github_unavailable", retryable: error.retryable, reason_code: "report_readback_unverified",
+        };
         return githubUnavailable(error);
       }
 

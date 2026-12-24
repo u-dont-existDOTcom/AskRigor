@@ -1,0 +1,64 @@
+import * as parse5 from "parse5";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import * as readers from "../packages/sources/src/publisher-table-facts.js";
+import { htmlDocumentTree } from "../packages/sources/src/publisher-table-index.js";
+import * as statistics from "../packages/sources/src/publisher-table-statistics.js";
+import { TABLE_LIMITS, TABLE_WORK_STEPS, TableWork, TableWorkLimit } from "../packages/sources/src/publisher-table-work.js";
+import { readHtml } from "./helpers/table-facts-acquire.js";
+import { htmlPage, jatsArticle, SOURCE, tableWrap } from "./helpers/table-facts-fixtures.js";
+
+vi.mock("parse5", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("parse5")>();
+  return { ...actual, parse: vi.fn(actual.parse) };
+});
+
+afterEach(() => vi.restoreAllMocks());
+
+describe("the paper's table work allowance", () => {
+  it("accepts the last paper step and refuses the next one", () => {
+    expect(TABLE_WORK_STEPS).toBe(2_500_000);
+    const work = new TableWork();
+    work.step(TABLE_WORK_STEPS);
+    expect(() => work.step()).toThrow("document_work");
+  });
+
+  it("checks the HTML size and nesting boundaries before constructing the tree", () => {
+    const parse = vi.mocked(parse5.parse);
+    parse.mockClear();
+    expect(TABLE_LIMITS).toMatchObject({ htmlCharacters: 1_048_576, htmlDepth: 128 });
+    const doc = (layers: number) => "<html><head></head><body>" + "<section>".repeat(layers) +
+      '<p title="</section>">Quoted markup</p><!-- </section> -->' + "</section>".repeat(layers) + "</body></html>";
+    const atDepth = doc(125);
+    htmlDocumentTree(atDepth.padEnd(TABLE_LIMITS.htmlCharacters), new TableWork());
+    expect(parse).toHaveBeenCalledTimes(1);
+    expect(() => htmlDocumentTree(doc(126), new TableWork())).toThrow("html_depth");
+    expect(() => htmlDocumentTree(atDepth.padEnd(TABLE_LIMITS.htmlCharacters + 1), new TableWork())).toThrow("html_size");
+    expect(parse).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns the paper incomplete if HTML is too deeply nested for the table parser", async () => {
+    const nested = "<section>".repeat(129) + "Appendix" + "</section>".repeat(129);
+    const pages = await readHtml(htmlPage({ tables: [], after: nested }), true);
+    expect(pages[0]!.table_facts!.index_limit).toBe("The table index is incomplete.");
+    expect(pages.at(-1)!.coverage_receipt.exhausted).toBe(true);
+  });
+
+  it("returns the paper incomplete if HTML exceeds the table parser's size allowance", async () => {
+    const html = htmlPage({ tables: [], after: "<!--" + " ".repeat(1_048_576) + "-->" });
+    const pages = await readHtml(html, true);
+    expect(pages[0]!.table_facts!.index_limit).toBe("The table index is incomplete.");
+  });
+});
+
+describe("bounded work on the paper index", () => {
+  it("indexes a large ordinary table without running comparison statistics", () => {
+    const exact = vi.spyOn(statistics,"exactConditionalOddsRatioInterval");
+    const table = tableWrap({head:[["","A","B"]],bodies:[
+      Array.from({length:1999},(_,i)=>[String(i),"3/37","33/37"])]});
+    const doc = readers.buildJatsTableFacts(jatsArticle({tables:[table]}),SOURCE);
+    expect(doc.tables[0]!.cells).toHaveLength(6000);
+    expect(doc.facts_total).toBe(0);
+    expect(exact).not.toHaveBeenCalled();
+  });
+});

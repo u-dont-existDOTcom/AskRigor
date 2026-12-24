@@ -6,13 +6,14 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { XMLParser, XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
 import {
-  coreSectionNames, getProtocolManifest, loadProtocolSectionSnapshot, PROTOCOL_PAGE_MAX_BYTES, protocolNamedElements,
+  coreSectionNames, loadProtocolSectionSnapshot, PROTOCOL_PAGE_MAX_BYTES, protocolNamedElements,
   protocolSections,
 } from "@askrigor/protocol";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import {
   undoOwnerQuestion149Hrp, undoOwnerQuestion161Hrp, undoOwnerQuestions152And153Hrp, undoReadDepth,
 } from "./helpers/undo-read-depth.js";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 // Independent of the recorded edit fixture: the owner's approved rule of 2026-10-22, word for word (answer "149a", from
 // the 21 Oct regression case Responders, question 136), where it goes, and the revision note.
@@ -29,10 +30,6 @@ const PINS = {
   to: { version: "20.6.30", sha256: "b7c1df6eb235bcd1423e4d8fdb86245887e3cd0eac3f469f6cc91619a5c91ef8" },
 } as const;
 const REVISION_DATE = "2026-10-22";
-// The current file also includes owner answer 193a (HRP 20.6.32, 2026-10-29); the undo chain removes later layers.
-const CURRENT = {
-  version: "20.6.49", revisionDate: "2026-11-30", sha256: "6b202fd71285681899ad1a6ef5498cb5b4d5237697689b3a9362e9c06dc5abee",
-} as const;
 // Universal does not change.
 const UNIVERSAL = {
   name: "AskRigor.com universal saved instructions", version: "20.5.46", revisionDate: "2026-10-21",
@@ -144,10 +141,7 @@ describe('owner-approved question 149: "149a" (2026-10-22)', () => {
     const readDepth = JSON.parse(await readFile(new URL("tests/fixtures/protocol-edits/2026-10-11-read-depth.json", ROOT), "utf8")).hrp as Edits;
     expect(hash(await undoReadDepth(await loadCurrent(), "hrp"))).toBe(readDepth.from.sha256);
     expect(REVISION_DATE).toBe("2026-10-22");
-    await expect(getProtocolManifest("hrp")).resolves.toEqual({
-      name: "HRP", version: CURRENT.version, revisionDate: CURRENT.revisionDate, sha256: CURRENT.sha256,
-    });
-    expect(hash(await loadCurrent())).toBe(CURRENT.sha256);
+    await expectCurrentProtocol("hrp", await loadCurrent());
   });
 
   it("adds CountsNeedTheirGroupSizes as a Critical rule with the approved text word for word and nothing else", async () => {
@@ -181,7 +175,7 @@ describe('owner-approved question 149: "149a" (2026-10-22)', () => {
     expect(follows).toBe(ruleXml(RULE.follows, plain(element(text, "Rule", "name", RULE.follows))));
   });
 
-  it("is in the core, which every research answer loads, and load_protocol serves it in the core on one page", async () => {
+  it("is in the historical core, which load_protocol can still replay by name on one page", async () => {
     expect(coreSectionNames("hrp")).toContain(RULE.section);
     // The server serves the current file; question 161's rule left the core as this layer made it.
     const bytes = await readFile(new URL("protocols/HRP_Full.xml", ROOT));
@@ -202,7 +196,9 @@ describe('owner-approved question 149: "149a" (2026-10-22)', () => {
       expect(served.structuredContent).toMatchObject({ ok: true, complete: true, text: canonical });
       const core = sections.filter(({ core }) => core)
         .map(({ byte_start, byte_end_exclusive }) => bytes.subarray(byte_start, byte_end_exclusive).toString("utf8")).join("\n\n");
-      const response = await client.callTool({ name: "load_protocol", arguments: { protocol: "hrp", section: "core" } });
+      // Replay the historical publication group explicitly. Startup now sends the routing rules alone.
+      const replay = sections.filter((section) => section.core).map(({ name }) => name).join(",");
+      const response = await client.callTool({ name: "load_protocol", arguments: { protocol: "hrp", section: replay } });
       expect(response.isError).not.toBe(true);
       expect(response.structuredContent).toMatchObject({ ok: true, complete: true, page_count: 1, text: core });
       expect(core.split(RULE_XML)).toHaveLength(2);

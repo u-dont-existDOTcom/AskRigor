@@ -129,7 +129,7 @@ const cases: Case[] = [
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
 async function exercise(c: Case, call: (input: FinalizeResearchInput) => Promise<FinalizeResearchOutput>) {
-  const input = withSourceReading(c.input());
+  const input = withSourceReading(c.input(), { check: { secret: SECRET } });
   const first = assertNextStepsContract(await call(input));
   if (c.caveat) {
     expect(first.limits).toContain(c.caveat);
