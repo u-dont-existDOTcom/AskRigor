@@ -1,0 +1,79 @@
+# Research-record deletion speed — migration 0082 (plan only)
+
+Status: awaiting coordinator approval. Base `b3b91cade39b014fc84df1253ffa35458f2a1aba`. No migration, runtime code, release, setting or provider change has been made.
+
+## Reproduction (PostgreSQL 17.6, disposable local cluster)
+
+All migrations on main through 0078 were applied to an empty database. Only invented data: one target account, one other-account sentinel, 20,000 target steps and distinct result hashes (10,000 in one conversation group, 5,000 in another, 5,000 ungrouped). Test-table autovacuum disabled; ANALYZE on two rows (one per account), followed by bulk insertion; pg_class reported reltuples=2 and relpages=1 for both steps and results. Each deletion was in its own transaction rolled back afterward; statement_timeout=8s. These are local synthetic observations, not claims about production or final implementation.
+
+Actual main `delete_research_record` returned SQLSTATE 57014 (statement timeout) for all, group and ungrouped: 8,002 ms, 8,003 ms and 8,001 ms respectively.
+
+Actual EXPLAIN (COSTS ON) of main's final orphan cleanup, after all or partial steps erased (identical plan shape in both cases):
+
+```text
+Delete on research_record_results r  (cost=0.80..16.85 rows=0 width=0)
+  ->  Nested Loop Anti Join  (cost=0.80..16.85 rows=1 width=12)
+        Join Filter: (s.result_hash = r.result_hash)
+        ->  Index Scan using research_record_results_pkey on research_record_results r  (cost=0.40..8.42 rows=1 width=104)
+        ->  Index Scan using research_record_steps_result on research_record_steps s  (cost=0.40..8.42 rows=1 width=104)
+```
+
+Both index conditions restrict account_key only; each result still joins against the steps selected by account. The actual all-branch step DELETE alone took 173 ms.
+
+## Candidate and actual EXPLAIN
+
+For all, steps and failures are erased under the existing account lock, so erase results directly by account key (no step lookup). Keep the preference, both clock marks and return/confirmation behavior.
+
+```text
+Delete on research_record_results  (cost=0.40..8.42 rows=0 width=0)
+  ->  Index Scan using research_record_results_pkey on research_record_results  (cost=0.40..8.42 rows=1 width=6)
+```
+
+That cleanup alone deleted 20,000 results in 338 ms.
+
+For group/ungrouped keep the existing belonging logic and then subtract the set of result hashes used by remaining steps of this account from all result hashes of this account, once. Proposed predicate (prototype only):
+
+```sql
+DELETE FROM living_evidence.research_record_results r
+WHERE account_key = p_key::char(64)
+  AND result_hash = ANY(ARRAY(
+    SELECT result_hash FROM living_evidence.research_record_results
+      WHERE account_key = p_key::char(64)
+    EXCEPT
+    SELECT result_hash FROM living_evidence.research_record_steps
+      WHERE account_key = p_key::char(64)
+  ));
+```
+
+This slightly differs from using only deleted-step RETURNING hashes: the old function sweeps any pre-existing orphan result too, including a group deletion with zero exclusive steps. Set subtraction of the full account preserves that behavior while still retaining shared results and never reading or deleting another account's rows. The array explicitly makes the difference once; check the plan and scaling on the requested fixtures. Actual EXPLAIN, trimmed only to omit the synthetic account literal and repeated index conditions:
+
+```text
+Delete on research_record_results r  (cost=17.27..64.98 rows=0 width=0)
+  InitPlan 1
+    ->  HashSetOp Except  (cost=0.40..16.87 rows=1 width=36)
+          ->  Append  (cost=0.40..16.87 rows=2 width=36)
+                ->  Subquery Scan on "*SELECT* 1"  (cost=0.40..8.43 rows=1 width=37)
+                      ->  Index Only Scan using research_record_results_pkey on research_record_results  (cost=0.40..8.42 rows=1 width=33)
+                ->  Subquery Scan on "*SELECT* 2"  (cost=0.40..8.43 rows=1 width=37)
+                      ->  Index Only Scan using research_record_steps_result on research_record_steps  (cost=0.40..8.42 rows=1 width=33)
+  ->  Index Scan using research_record_results_pkey on research_record_results r  (cost=0.40..48.11 rows=1 width=6)
+```
+
+The last index condition includes account_key and result_hash = ANY ((InitPlan 1).col1). Partial cleanup after 10,000 synthetic group step deletions took 171 ms. Prototype transactions using the actual main account lock, all-branch marks, group membership/step DELETE and the two candidate result statements (not a replacement function or migration) measured:
+
+| Mode | Nearly-empty stats | Full stats | Steps/results remaining (target) |
+| --- | ---: | ---: | --- |
+| all | 629 ms | 536 ms | 0 / 0 |
+| group | 726 ms | 539 ms | 10,000 / 10,000 |
+| ungrouped | 440 ms | 364 ms | 15,000 / 15,000 |
+
+Other deletion-chain checks, provisional local synthetic measurements:
+- Group step deletion main EXPLAIN: `CTE belonging -> Function Scan on research_record_memberships`; `Hash Join (cost=35.93..39.20 rows=1 width=38)` with `HashAggregate` grouping step IDs and bool_and(group_id = target). Actual group/ungrouped step statements: 523/280 ms with nearly-empty statistics, 341/257 ms full statistics.
+- Membership function count of 20,000 steps: 300 ms with nearly-empty stats. The preliminary fixture has simple conversation membership and empty receipt arrays; before completion also test shared/verified receipts and measure full plans, including p_expected's list path.
+- `purge_research_record_on_change` confirmed non-developer revoke (20,000 steps): 468 ms; direct account-key deletes already avoid the offending anti-join. Measure again with all three stats states and diagnostic copies.
+- `expire_research_full_call_log` retention job (20,000 expired diagnostic rows and 20,000 expired markers): 20 ms. Both are time predicates, not result↔step joins. Measure both kept and expired rows with all three stats states. No durable record automatic expiry will be introduced.
+
+## Build only after explicit go
+1. Extend the existing real-PostgreSQL contributor-access acceptance, especially `scripts/research-record-large-deletion-acceptance.mts`. Use fresh disposable databases/tables and 20,000 invented steps; disable autovacuum on fixture tables only; exercise three distinct stats states (ANALYZE nearly empty then insert, ANALYZE full, no ANALYZE ever). Keep the existing role, application-route, concurrency, save-lock and retention coverage. Bound each delete with an 8s local statement_timeout, report milliseconds and aim under 5s. Prove the exact new regression fails against the unchanged 0055 function on main first; record failure and EXPLAIN. The preliminary scratch above is evidence, not that formal regression.
+2. Migration 0082 only (never edit installed migration hashes). CREATE OR REPLACE delete_research_record with the same signature, SECURITY DEFINER, search_path, grants, p_expected checks, account validation/lock, group membership and diagnostic erasure triggers, both clock updates and return values. Add it to PostgresEvidenceRepository.migrate in sequence. Do not alter planner flags or application/server settings. Assess whether other functions require repair based on measurement, not speculation; signal findings before scope expansion.
+3. Compare before/after on small identical fixtures by sorted remaining account/step/result hashes, including shared result hashes across retained and removed steps, cross-account same hash, existing orphans, multigroup steps, ungrouped, malformed/stale p_expected, no-op cases, diagnostic/log erasures, failure rows, preferences and both timestamps. Check confirmed revoke, membership and retention separately with timings; verify lock/concurrent append behavior and no other account affected. Verify new migration idempotence/ACL and exact hosted tests plus complete gates. Push each approved step and comment on the draft. No production, live provider, storage, setting, release or merge.
