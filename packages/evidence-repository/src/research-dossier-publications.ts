@@ -218,6 +218,8 @@ export interface ResearchDossierPublicationRow {
 }
 
 export interface ResearchDossierPublicationDetail extends ResearchDossierPublicationRow {
+  /** Internal routing only. Do not expose the writer's account or preference in review results. */
+  readerHold?: boolean;
   relatedTopicKeys: string[];
   payload: Record<string, unknown> | null;
   payloadSha256: string | null;
@@ -379,7 +381,6 @@ export type ResearchDossierImportanceRevisionResult =
 
 /** The review role's side: the owner's review, and AskRigor's check of held copies. */
 export interface ResearchDossierPublicationReviewStore {
-  readerHoldsCopy?(number: string): Promise<boolean>;
   list(state: ResearchDossierPublicState | undefined, limit: number): Promise<ResearchDossierPublicationRow[]>;
   inspect(publicNumber: string): Promise<ResearchDossierPublicationDetail[]>;
   decide(input: ResearchDossierDecisionInput): Promise<ResearchDossierDecisionResult>;
@@ -885,12 +886,6 @@ export class PostgresResearchDossierPublicationReview implements ResearchDossier
     this.pool = atlasPool(options);
   }
 
-  async readerHoldsCopy(number: string): Promise<boolean> {
-    const { rows } = await this.pool.query<{ held: boolean }>(
-      `SELECT ${this.schema}.reader_holds_copy($1) AS held`, [number]);
-    return rows[0]!.held;
-  }
-
   async list(state: ResearchDossierPublicState | undefined, limit: number): Promise<ResearchDossierPublicationRow[]> {
     if (!Number.isInteger(limit) || limit < 1 || limit > 200 ||
       (state !== undefined && !(RESEARCH_DOSSIER_PUBLIC_STATES as readonly string[]).includes(state))) {
@@ -903,11 +898,13 @@ export class PostgresResearchDossierPublicationReview implements ResearchDossier
 
   async inspect(publicNumber: string): Promise<ResearchDossierPublicationDetail[]> {
     if (!PUBLIC_DOSSIER_NUMBER.test(publicNumber)) throw new ResearchDossierPublicationError("INPUT_INVALID");
-    const result = await this.pool.query<ReviewRow & { related_topic_keys: string[];
+    const result = await this.pool.query<ReviewRow & { reader_hold: boolean; related_topic_keys: string[];
       public_payload: Record<string, unknown> | null; public_sha256: string | null }>(
-      `SELECT * FROM ${this.schema}.inspect_research_dossier_publication($1)`, [publicNumber]);
+      `SELECT copy.*, ${this.schema}.reader_holds_copy($1) AS reader_hold
+        FROM ${this.schema}.inspect_research_dossier_publication($1) copy`, [publicNumber]);
     return result.rows.map((row) => ({
       ...reviewRowOf({ ...row, question: typeof row.public_payload?.question === "string" ? row.public_payload.question : null }),
+      ...(row.reader_hold ? { readerHold: true } : {}),
       relatedTopicKeys: row.related_topic_keys,
       payload: row.public_payload,
       payloadSha256: row.public_sha256,

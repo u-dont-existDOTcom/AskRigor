@@ -449,6 +449,7 @@ describe("finalize_research with the reading on", () => {
 import { readerRequest, type ReaderCommand } from "../apps/research-mcp/src/server.js";
 import { READER_RUBRIC, dossierScreenTexts, researchDossierDigest } from "../apps/research-mcp/src/findings/dossier.js";
 import { ownerDossierAction } from "../apps/research-mcp/src/findings/dossier-publication.js";
+import { announcingDossierReview } from "../apps/research-mcp/src/atlas/change-signal.js";
 import { AtlasDossierReview, readPendingDossierPrivacy } from "../apps/research-mcp/src/atlas/dossier-review.js";
 
 describe("private dossiers with a named reader", () => {
@@ -533,10 +534,10 @@ describe("private dossiers with a named reader", () => {
     expect(await ownerDossierAction(owner, ACCOUNT, "publish_own_dossier",
       { number: "ARD-1001", version: 1, decision: "publish_reviewed", sha256 }, paid))
       .toMatchObject({ reason: "own_reader_private" });
-    const copy = { publicNumber: "D-1001", versionNumber: 1, privacyRead: false, laterPrivacyReading: null,
+    const copy = { publicNumber: "D-1001", versionNumber: 1, readerHold: true, privacyRead: false, laterPrivacyReading: null,
       state: "held", payload: {}, payloadSha256: sha256, namesLivingPerson: false, livingPersonDecision: null };
-    const store = { readerHoldsCopy: async () => true, inspect: async () => [copy],
-      privacyPending: async () => [copy], admissionPending: async () => [copy], showCandidates: paid } as any;
+    const store = announcingDossierReview({ inspect: async () => [copy],
+      privacyPending: async () => [copy], admissionPending: async () => [copy], showCandidates: paid, recordPrivacyReading: paid } as any);
     await readPendingDossierPrivacy(store, paid, { now: () => NOW, conflictReader: paid });
     const review = new AtlasDossierReview({ store, privacyReader: paid, conflictReader: paid, now: () => NOW } as any);
     expect((await review.run({ action: "read_dossier_privacy", dossier: copy.publicNumber } as any)).ok).toBe(false);

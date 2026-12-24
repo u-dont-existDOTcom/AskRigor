@@ -46,7 +46,7 @@ BEGIN
       THEN 'revoked' ELSE 'saving_off' END)) FROM dossier_reader_job
       WHERE account_key = NEW.account_key AND ended_at IS NULL;
     IF NEW.status <> 'ACTIVE' THEN
-      UPDATE dossier_reader_account SET reader_hash = NULL WHERE account_key = NEW.account_key;
+      UPDATE dossier_reader_account SET reader_hash = NULL, last_seen = NULL, paired_at = NULL WHERE account_key = NEW.account_key;
     END IF;
   END IF;
   RETURN NEW;
@@ -153,6 +153,8 @@ DECLARE
 BEGIN
   IF op = 'sweep' THEN
     DELETE FROM dossier_reader_pair WHERE expires_at <= t;
+    DELETE FROM dossier_reader_account a WHERE a.reader_hash IS NULL AND a.since_at <= t - interval '10 minutes'
+      AND NOT EXISTS (SELECT FROM dossier_reader_pair WHERE confirmed_by = a.account_key);
     DELETE FROM dossier_reader_job WHERE ended_at <= t - lifetime;
     PERFORM finish_dossier_reading(id, jsonb_build_object('status',
       CASE WHEN expires_at <= t THEN 'expired' ELSE 'switched_off' END))
@@ -207,7 +209,7 @@ BEGIN
   END IF;
   IF op = 'revoke' THEN
     DELETE FROM dossier_reader_pair WHERE confirmed_by = acct;
-    UPDATE dossier_reader_account SET reader_hash = NULL WHERE account_key = acct;
+    UPDATE dossier_reader_account SET reader_hash = NULL, last_seen = NULL, paired_at = NULL WHERE account_key = acct;
     PERFORM finish_dossier_reading(id,'{"status":"revoked"}') FROM dossier_reader_job
       WHERE account_key = acct AND ended_at IS NULL;
     RETURN '{"status":"revoked"}';
@@ -295,3 +297,50 @@ BEGIN
   RETURN reply;
 END $$;
 REVOKE ALL ON FUNCTION dossier_reader(text,jsonb) FROM PUBLIC;
+
+-- As in 0040, but exclude paired writers before LIMIT. A held copy must not starve other accounts.
+CREATE OR REPLACE FUNCTION list_research_dossier_privacy_pending(target_limit integer)
+RETURNS TABLE (public_number text, version_number integer, public_payload jsonb, public_sha256 text)
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = __SCHEMA__, pg_catalog, pg_temp
+AS $function$
+#variable_conflict use_column
+BEGIN
+  IF target_limit IS NULL OR target_limit < 1 OR target_limit > 50 THEN
+    RAISE EXCEPTION 'RESEARCH_DOSSIER_REVIEW_INPUT_INVALID';
+  END IF;
+  RETURN QUERY
+  SELECT copy.public_number, copy.version_number, copy.public_payload, copy.public_sha256::text
+    FROM research_dossier_public_versions copy
+   WHERE copy.state = 'held' AND copy.erased_at IS NULL AND NOT copy.privacy_read
+     AND copy.privacy_reading_outcome IS NULL AND copy.privacy_unavailable_reason IS DISTINCT FROM 'too_long'
+     AND NOT reader_holds_copy(copy.public_number)
+   ORDER BY copy.privacy_unavailable_at NULLS FIRST, copy.decided_at, copy.public_number, copy.version_number
+   LIMIT target_limit;
+END
+$function$;
+
+CREATE OR REPLACE FUNCTION list_research_dossier_admission_pending(target_limit integer)
+RETURNS TABLE (public_number text, version_number integer, public_payload jsonb, public_sha256 text)
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = __SCHEMA__, pg_catalog, pg_temp
+AS $function$
+#variable_conflict use_column
+BEGIN
+  IF target_limit IS NULL OR target_limit < 1 OR target_limit > 50 THEN
+    RAISE EXCEPTION 'RESEARCH_DOSSIER_REVIEW_INPUT_INVALID';
+  END IF;
+  RETURN QUERY
+  SELECT copy.public_number, copy.version_number, copy.public_payload, copy.public_sha256::text
+    FROM research_dossier_public_versions copy
+   WHERE copy.state = 'held' AND copy.hold_reasons = ARRAY['privacy_reading_pending']::text[]
+     AND copy.privacy_reading_outcome = 'passed' AND research_dossier_admissible(copy)
+     AND NOT reader_holds_copy(copy.public_number)
+   ORDER BY copy.privacy_reading_at, copy.public_number, copy.version_number
+   LIMIT target_limit;
+END
+$function$;
