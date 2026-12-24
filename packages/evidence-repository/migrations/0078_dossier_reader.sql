@@ -310,6 +310,9 @@ BEGIN
   IF a.reader_hash IS NULL THEN RETURN denied; END IF;
   IF op = 'queue' THEN
     c := q->'candidate';
+    -- Under the account lock, replace only a wait that ended without a verdict or replacement.
+    DELETE FROM dossier_reader_job WHERE account_key = acct AND request_key = c->>'requestKey'
+      AND ended_at IS NOT NULL AND result->>'status' IN ('revoked','switched_off','saving_off','expired');
     SELECT * INTO j FROM dossier_reader_job WHERE account_key = acct AND request_key = c->>'requestKey';
     IF FOUND THEN RETURN coalesce(j.result,jsonb_build_object('status','waiting','expires',j.expires_at)); END IF;
     SELECT version_id INTO newest FROM latest_research_dossier_version(acct,c->>'dossierKey');

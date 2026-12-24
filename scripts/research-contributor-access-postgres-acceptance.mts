@@ -1883,12 +1883,33 @@ async function verifyResearchDossiers(context: {
     assert(states.every(r => r.cleared) && ["expired","switched_off","superseded","stored","refused"].every(
       state => states.some(r => r.state === state)), "READER_RETENTION");
     assert((await cmd("policy",{account})).status === "reader_enrolled", "SWITCH_OFF_PAID_FALLBACK");
+    await cmd("queue", make("paused"));
+    const saving = (on: boolean) => admin.query(
+      `UPDATE ${SCHEMA}.research_use_accounts SET findings_save=$2, updated_at=clock_timestamp() WHERE account_key=$1`,
+      [account, on]);
+    await saving(false);
+    await saving(true);
     await cmd("queue", make("revoked"));
     await cmd("revoke",{account});
     assert((await cmd("peek",auth)).status === "unavailable", "REVOKED_READER");
     assert((await cmd("policy",{account,version:next.candidate.versionId})).status === "own_reader",
       "UNPAIR_LOST_PROVENANCE");
     checks.push("own_reader_pairing_claim_expiry_single_verdict_private_save_and_erasure");
+    await cmd("begin_pair", pair);
+    await cmd("confirm", { account, code: pair.code });
+    assert((await cmd("exchange", { proof: pair.proof, ...auth })).status === "paired", "PAIR_AGAIN");
+    for (const [label, status] of [["revoked", "revoked"], ["paused", "saving_off"],
+      ["latter", "expired"], ["slot0", "switched_off"]] as const) {
+      const again = make(label, label === "latter" ? "same" : label);
+      const previous = await admin.query(`SELECT result->>'status' AS status FROM ${SCHEMA}.dossier_reader_job
+        WHERE account_key=$1 AND request_key=$2`, [account, again.candidate.requestKey]);
+      assert(previous.rows[0]?.status === status, "MISSING_END_" + status);
+      await withoutFix("retry_" + status, "AND ended_at IS NOT NULL AND result->>'status' IN", "AND false AND result->>'status' IN",
+        "queue", again, answer => answer.status === "waiting");
+    }
+    assert((await cmd("queue", one)).status === "refused" && (await cmd("queue", next)).status === "stored" &&
+      (await cmd("queue", make("former", "same"))).status === "superseded", "FINAL_RESULTS_REOPENED");
+    await cmd("sweep", { enabled: false });
 
   }
   const history = { accountKey, threadKey: hex("refusal"), runKey: hex("run"), at, marks: [] };
