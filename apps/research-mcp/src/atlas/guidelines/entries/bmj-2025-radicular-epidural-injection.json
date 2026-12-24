@@ -606,6 +606,34 @@
       "depth": "extract",
       "access": "opened"
     },
+    "process-europe-pmc-search-databases": {
+      "url": "https://europepmc.org/article/MED/39971346",
+      "page": "Europe PMC PMID 39971346, abstract, Data sources",
+      "date": "2026-12-24",
+      "quote": "Medline, Embase, CINAHL, CENTRAL, and Web of Science from inception to 24 January 2023.",
+      "depth": "extract",
+      "access": "opened",
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079971"
+    },
+    "process-europe-pmc-search-eligibility": {
+      "url": "https://europepmc.org/article/MED/39971346",
+      "page": "Europe PMC PMID 39971346, abstract, Study selection",
+      "date": "2026-12-24",
+      "quote": "RCTs that enrolled patients with chronic non-cancer spine pain, randomised to receive a commonly used interventional procedure versus sham procedure, usual care, or another interventional procedure.",
+      "depth": "extract",
+      "access": "opened",
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079971"
+    },
+    "process-europe-pmc-search-selection": {
+      "url": "https://europepmc.org/article/MED/39971346",
+      "page": "Europe PMC PMID 39971346, abstract, Data extraction and synthesis",
+      "date": "2026-12-24",
+      "quote": "Pairs of reviewers independently identified eligible studies, extracted data, and assessed risk of bias.",
+      "depth": "extract",
+      "access": "opened",
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079971"
+    },
+
     "process-round24-last-review-publisher": {
       "url": "https://bmjgroup.com/back-pain-recommendations/",
       "page": "Notes for editors",
@@ -772,12 +800,13 @@
       ]
     },
     "search": {
-      "status": "Unclear",
-      "reason": "The guideline links the systematic review and an earlier extract dates its search to 24 January 2023. PubMed returned a verification page; AskRigor could not reread the databases and selection method.",
+      "status": "Documented",
+      "reason": "The systematic review searched Medline, Embase, CINAHL, CENTRAL and Web of Science from inception to 24 January 2023. It included randomised trials in people with chronic non-cancer spine pain comparing a commonly used interventional procedure with a sham procedure, usual care or another procedure. Pairs of reviewers independently selected eligible studies.",
       "refs": [
-        "review",
-        "process-comparison",
-        "process-round24-last-search-guideline"
+        "process-round24-last-search-guideline",
+        "process-europe-pmc-search-databases",
+        "process-europe-pmc-search-eligibility",
+        "process-europe-pmc-search-selection"
       ]
     },
     "outcomes": {
@@ -1832,19 +1861,6 @@
         "process-round24-last-declaration-3",
         "process-round24-last-funding-patients",
         "process-round24-last-funding-affiliation"
-      ]
-    },
-    {
-      "group": "askrigor",
-      "text": "search databases and selection methods not reopened",
-      "short": "search databases and selection methods",
-      "checks": [
-        "search"
-      ],
-      "refs": [
-        "review",
-        "process-comparison",
-        "process-round24-last-search-guideline"
       ]
     },
     {

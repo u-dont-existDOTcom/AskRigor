@@ -20,7 +20,7 @@
 
 ## The result
 
-<div class="guideline-results"><p><strong>What the records show:</strong> Step 3 of 5. A member with an indirect link could have taken part in discussion or decision, and no direct link sets a worse step.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in BMJ Rapid Recommendations’ published records and AskRigor’s checking.</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p><p>This could be step 1 (worse), because the funder&#39;s potential direct gain is not fully established.<details class="guideline-sources"><summary>Source references (25)</summary><ul>
+<div class="guideline-results"><p><strong>What the records show:</strong> Step 3 of 5. A member with an indirect link could have taken part in discussion or decision, and no direct link sets a worse step.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in BMJ Rapid Recommendations’ published records and AskRigor’s checking.</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p><p>This could be step 1 (worse), because the funder&#39;s potential direct gain is not fully established.<details class="guideline-sources"><summary>Source references (23)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
@@ -39,13 +39,11 @@
 <li><a href="#src-process-round24-last-declaration-3">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
 <li><a href="#src-process-round24-last-funding-patients">Article PDF p. 7, Patient and public involvement</a></li>
 <li><a href="#src-process-round24-last-funding-affiliation">Article PDF p. 7, author affiliations</a></li>
-<li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li>
-<li><a href="#src-process-comparison">BMJ article PDF p. 4</a></li>
-<li><a href="#src-process-round24-last-search-guideline">Article PDF p. 1, summary</a></li>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li>
 <li><a href="#src-process-patient-votes">BMJ article PDF p. 7</a></li>
+<li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li>
 <li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li>
-<li><a href="#src-process-round24-last-currency-method">Full guideline PDF p. 24, Methods</a></li></ul></details></p><p>This could be step 2 (worse), because members with unread declarations could have direct links and have taken part; a participating member has a possible direct link.<details class="guideline-sources"><summary>Source references (25)</summary><ul>
+<li><a href="#src-process-round24-last-currency-method">Full guideline PDF p. 24, Methods</a></li></ul></details></p><p>This could be step 2 (worse), because members with unread declarations could have direct links and have taken part; a participating member has a possible direct link.<details class="guideline-sources"><summary>Source references (23)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
@@ -64,11 +62,9 @@
 <li><a href="#src-process-round24-last-declaration-3">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
 <li><a href="#src-process-round24-last-funding-patients">Article PDF p. 7, Patient and public involvement</a></li>
 <li><a href="#src-process-round24-last-funding-affiliation">Article PDF p. 7, author affiliations</a></li>
-<li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li>
-<li><a href="#src-process-comparison">BMJ article PDF p. 4</a></li>
-<li><a href="#src-process-round24-last-search-guideline">Article PDF p. 1, summary</a></li>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li>
 <li><a href="#src-process-patient-votes">BMJ article PDF p. 7</a></li>
+<li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li>
 <li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li>
 <li><a href="#src-process-round24-last-currency-method">Full guideline PDF p. 24, Methods</a></li></ul></details></p><p>4 links are counted because the dates were not published. Without those links the result would be Link found, not placed.<details class="guideline-sources"><summary>Source references (11)</summary><ul>
 <li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li>
@@ -351,7 +347,7 @@
 <li><a href="#src-process-round24-last-declaration-18">Appendix 1, saved 12 December copy, PDF p. 3, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-19">Appendix 1, saved 12 December copy, PDF p. 5, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-20">Appendix 1, saved 12 December copy, PDF p. 7, member row</a></li>
-<li><a href="#src-process-round24-last-declaration-21">Appendix 1, saved 12 December copy, PDF p. 5, member row</a></li></ul></details></p><p>Documents read: 1 document in full, 9 documents in part, and 1 document as a study summary.<details class="guideline-sources"><summary>Source references (79)</summary><ul>
+<li><a href="#src-process-round24-last-declaration-21">Appendix 1, saved 12 December copy, PDF p. 5, member row</a></li></ul></details></p><p>Documents read: 1 document in full, 10 documents in part, and 1 document as a study summary.<details class="guideline-sources"><summary>Source references (82)</summary><ul>
 <li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li>
 <li><a href="#src-methods-chair">MAGIC v1.0, p. 26, guideline team</a></li>
 <li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li>
@@ -425,12 +421,15 @@
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-less-author">PubMed 24988555, author list</a></li>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li>
+<li><a href="#src-process-europe-pmc-search-databases">Europe PMC PMID 39971346, abstract, Data sources</a></li>
+<li><a href="#src-process-europe-pmc-search-eligibility">Europe PMC PMID 39971346, abstract, Study selection</a></li>
+<li><a href="#src-process-europe-pmc-search-selection">Europe PMC PMID 39971346, abstract, Data extraction and synthesis</a></li>
 <li><a href="#src-process-round24-last-values-study">Discussion</a></li>
 <li><a href="#src-process-round24-last-values-study-third">Results</a></li>
 <li><a href="#src-preferences">Europe PMC full text, Acknowledgments</a></li>
 <li><a href="#src-process-round24-last-review-publisher">Notes for editors</a></li>
 <li><a href="#src-reader-maker">BMJ Rapid Recommendations</a></li>
-<li><a href="#src-reader-strength">BMJ Best Practice, GRADE recommendations</a></li></ul></details></p><details><summary>Documents read and why (11)</summary><ul>
+<li><a href="#src-reader-strength">BMJ Best Practice, GRADE recommendations</a></li></ul></details></p><details><summary>Documents read and why (12)</summary><ul>
 <li>MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li>
 <li><a href="#src-methods-chair">MAGIC v1.0, p. 26, guideline team</a></li>
@@ -511,6 +510,10 @@
 <li><a href="#src-less-author">PubMed 24988555, author list</a></li></ul></details></li>
 <li>CMS Open Payments (US government register of payments from health companies) — read in part; to check outside links.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li></ul></details></li>
+<li>Europe PMC PMID 39971346, abstract, Data sources — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-europe-pmc-search-databases">Europe PMC PMID 39971346, abstract, Data sources</a></li>
+<li><a href="#src-process-europe-pmc-search-eligibility">Europe PMC PMID 39971346, abstract, Study selection</a></li>
+<li><a href="#src-process-europe-pmc-search-selection">Europe PMC PMID 39971346, abstract, Data extraction and synthesis</a></li></ul></details></li>
 <li>Discussion — read in part; to check process and funding.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-process-round24-last-values-study">Discussion</a></li>
 <li><a href="#src-process-round24-last-values-study-third">Results</a></li>
@@ -551,10 +554,6 @@
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li></ul></details></li>
-<li>search databases and selection methods<details class="guideline-sources"><summary>Source references (3)</summary><ul>
-<li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li>
-<li><a href="#src-process-comparison">BMJ article PDF p. 4</a></li>
-<li><a href="#src-process-round24-last-search-guideline">Article PDF p. 1, summary</a></li></ul></details></li>
 <li>the journal page, for a possible correction<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-responses">Publisher rapid responses; plain fetch refused</a></li></ul></details></li>
 <li>remaining decision eligibility and withdrawals<details class="guideline-sources"><summary>Source references (5)</summary><ul>
@@ -729,10 +728,11 @@
 <li><a href="#src-funder">p. 8, Funding</a></li></ul></details></p></details></li><li><strong>True</strong> — The guideline says who the advice is for and which choices the panel compared. <details><summary>Read the reason</summary><p>This entry covers local anaesthetic, steroid or combined epidural injections for adults with chronic radicular spine pain, compared with usual care or sham procedures.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li>
 <li><a href="#src-population">p. 3, scope and population</a></li>
-<li><a href="#src-process-comparison">BMJ article PDF p. 4</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It explains how and when the panel looked for studies. <details><summary>Read the reason</summary><p>The guideline links the systematic review and an earlier extract dates its search to 24 January 2023. PubMed returned a verification page; AskRigor could not reread the databases and selection method. The gap is in AskRigor’s checking.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
-<li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li>
-<li><a href="#src-process-comparison">BMJ article PDF p. 4</a></li>
-<li><a href="#src-process-round24-last-search-guideline">Article PDF p. 1, summary</a></li></ul></details></p></details></li><li><strong>True</strong> — It weighs benefits, harms and what the choices demand of patients. <details><summary>Read the reason</summary><p>The panel compares pain relief with possible complications and repeated travel, discomfort and out-of-pocket costs, judging the burdens and possible harms to outweigh the little or no benefit.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-comparison">BMJ article PDF p. 4</a></li></ul></details></p></details></li><li><strong>True</strong> — It explains how and when the panel looked for studies. <details><summary>Read the reason</summary><p>The systematic review searched Medline, Embase, CINAHL, CENTRAL and Web of Science from inception to 24 January 2023. It included randomised trials in people with chronic non-cancer spine pain comparing a commonly used interventional procedure with a sham procedure, usual care or another procedure. Pairs of reviewers independently selected eligible studies.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-process-round24-last-search-guideline">Article PDF p. 1, summary</a></li>
+<li><a href="#src-process-europe-pmc-search-databases">Europe PMC PMID 39971346, abstract, Data sources</a></li>
+<li><a href="#src-process-europe-pmc-search-eligibility">Europe PMC PMID 39971346, abstract, Study selection</a></li>
+<li><a href="#src-process-europe-pmc-search-selection">Europe PMC PMID 39971346, abstract, Data extraction and synthesis</a></li></ul></details></p></details></li><li><strong>True</strong> — It weighs benefits, harms and what the choices demand of patients. <details><summary>Read the reason</summary><p>The panel compares pain relief with possible complications and repeated travel, discomfort and out-of-pocket costs, judging the burdens and possible harms to outweigh the little or no benefit.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-balance">p. 6, Understanding the recommendations</a></li>
 <li><a href="#src-process-tradeoff">BMJ article PDF p. 6</a></li>
 <li><a href="#src-process-certainty">BMJ article PDF p. 6</a></li></ul></details></p></details></li><li><strong>True</strong> — It says how sure the panel is of the evidence and how strongly it advises. <details><summary>Read the reason</summary><p>The advice is strong against the injections; evidence of pain relief is low certainty for either drug alone and moderate certainty for the combination.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
@@ -839,10 +839,6 @@
 <li><a href="#src-process-round24-last-declaration-3">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
 <li><a href="#src-process-round24-last-funding-patients">Article PDF p. 7, Patient and public involvement</a></li>
 <li><a href="#src-process-round24-last-funding-affiliation">Article PDF p. 7, author affiliations</a></li></ul></details></li>
-<li>Not checked by AskRigor or could not be opened: search databases and selection methods not reopened<details class="guideline-sources"><summary>Source references (3)</summary><ul>
-<li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li>
-<li><a href="#src-process-comparison">BMJ article PDF p. 4</a></li>
-<li><a href="#src-process-round24-last-search-guideline">Article PDF p. 1, summary</a></li></ul></details></li>
 <li>Not checked by AskRigor or could not be opened: the journal page for a possible correction was not reached<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-responses">Publisher rapid responses; plain fetch refused</a></li></ul></details></li>
 <li>Not checked by AskRigor or could not be opened: who else could decide and who stepped aside remain unconfirmed<details class="guideline-sources"><summary>Source references (5)</summary><ul>
@@ -913,7 +909,7 @@
 <li><a href="#src-process-round24-last-declaration-12">Appendix 1, saved 12 December copy, PDF p. 3, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-14">Appendix 1, saved 12 December copy, PDF p. 6, member row</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
-<li><a href="#src-process-round24-last-declaration-17">Appendix 1, saved 12 December copy, PDF p. 5, member row</a></li></ul></details><p><strong>The gaps leave open worse steps 1, 2.</strong></p><details class="guideline-sources"><summary>Source references (25)</summary><ul>
+<li><a href="#src-process-round24-last-declaration-17">Appendix 1, saved 12 December copy, PDF p. 5, member row</a></li></ul></details><p><strong>The gaps leave open worse steps 1, 2.</strong></p><details class="guideline-sources"><summary>Source references (23)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
@@ -932,11 +928,9 @@
 <li><a href="#src-process-round24-last-declaration-3">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
 <li><a href="#src-process-round24-last-funding-patients">Article PDF p. 7, Patient and public involvement</a></li>
 <li><a href="#src-process-round24-last-funding-affiliation">Article PDF p. 7, author affiliations</a></li>
-<li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li>
-<li><a href="#src-process-comparison">BMJ article PDF p. 4</a></li>
-<li><a href="#src-process-round24-last-search-guideline">Article PDF p. 1, summary</a></li>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li>
 <li><a href="#src-process-patient-votes">BMJ article PDF p. 7</a></li>
+<li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li>
 <li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li>
 <li><a href="#src-process-round24-last-currency-method">Full guideline PDF p. 24, Methods</a></li></ul></details></section><section><h3>Whose links explain this step?</h3><p>4 panel members.</p><ul>
 <li><strong>Behnam Sadeghirad</strong> — Methodologist (research methods expert). The record lists a link to PIPRA AG and CADTH: The disclosure identifies institutional contract research and specifically describes PIPRA’s postoperative delirium model. The member declared this link. The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
@@ -954,7 +948,7 @@
 <li><strong>Hilde Verbeke</strong> — Panel member with experience treating patients. The record lists a link to Grünenthal: Conference travel, hotel costs and registration. The declaration reports sponsorship and describes the patch as unrelated to the article. The member declared this link. The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
-<li><a href="#src-process-round24-last-declaration-17">Appendix 1, saved 12 December copy, PDF p. 5, member row</a></li></ul></details></li></ul></details><p>A recorded link is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p></section><section><h3>12 checks on how the advice was made</h3><p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 5 are true and 1 is not true. For 6, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
+<li><a href="#src-process-round24-last-declaration-17">Appendix 1, saved 12 December copy, PDF p. 5, member row</a></li></ul></details></li></ul></details><p>A recorded link is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p></section><section><h3>12 checks on how the advice was made</h3><p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 6 are true and 1 is not true. For 5, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
 <li><strong>Not true</strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</em> The records identify a personal ownership interest in Heads Together Health. Its dates were not published; it is assumed to fall within the reporting years. The member declared it unrelated to this advice; this check counts any health company.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-process-round24-last-declaration-14">Appendix 1, saved 12 December copy, PDF p. 6, member row</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details><p><strong>Assumptions for the first check</strong></p><ul>
@@ -978,10 +972,11 @@
 <li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li>
 <li><a href="#src-population">p. 3, scope and population</a></li>
 <li><a href="#src-process-comparison">BMJ article PDF p. 4</a></li></ul></details></li>
-<li><strong>Can&#39;t tell from the records checked</strong> — <em>It explains how and when the panel looked for studies.</em> The guideline links the systematic review and an earlier extract dates its search to 24 January 2023. PubMed returned a verification page; AskRigor could not reread the databases and selection method. The gap is in AskRigor’s checking.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
-<li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li>
-<li><a href="#src-process-comparison">BMJ article PDF p. 4</a></li>
-<li><a href="#src-process-round24-last-search-guideline">Article PDF p. 1, summary</a></li></ul></details></li>
+<li><strong>True</strong> — <em>It explains how and when the panel looked for studies.</em> The systematic review searched Medline, Embase, CINAHL, CENTRAL and Web of Science from inception to 24 January 2023. It included randomised trials in people with chronic non-cancer spine pain comparing a commonly used interventional procedure with a sham procedure, usual care or another procedure. Pairs of reviewers independently selected eligible studies.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-process-round24-last-search-guideline">Article PDF p. 1, summary</a></li>
+<li><a href="#src-process-europe-pmc-search-databases">Europe PMC PMID 39971346, abstract, Data sources</a></li>
+<li><a href="#src-process-europe-pmc-search-eligibility">Europe PMC PMID 39971346, abstract, Study selection</a></li>
+<li><a href="#src-process-europe-pmc-search-selection">Europe PMC PMID 39971346, abstract, Data extraction and synthesis</a></li></ul></details></li>
 <li><strong>True</strong> — <em>It weighs benefits, harms and what the choices demand of patients.</em> The panel compares pain relief with possible complications and repeated travel, discomfort and out-of-pocket costs, judging the burdens and possible harms to outweigh the little or no benefit.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-balance">p. 6, Understanding the recommendations</a></li>
 <li><a href="#src-process-tradeoff">BMJ article PDF p. 6</a></li>
@@ -1505,6 +1500,9 @@
 <li id="src-process-round24-last-funding-patients"><a href="https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=7">Article PDF p. 7, Patient and public involvement</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>informed the discussion on values and preferences and voted on all recommendations</q></details></li>
 <li id="src-process-round24-last-funding-affiliation"><a href="https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=7">Article PDF p. 7, author affiliations</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>The Canadian Veterans Chronic Pain Centre of Excellence, Hamilton, ON, Canada</q></details></li>
 <li id="src-process-round24-last-search-guideline"><a href="https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=1">Article PDF p. 1, summary</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>informed by a linked systematic review and network meta-analysis of randomised trials</q></details></li>
+<li id="src-process-europe-pmc-search-databases"><a href="https://europepmc.org/article/MED/39971346">Europe PMC PMID 39971346, abstract, Data sources</a> · <a href="https://www.bmj.com/content/388/bmj-2024-079971">Publisher’s source</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>Medline, Embase, CINAHL, CENTRAL, and Web of Science from inception to 24 January 2023.</q></details></li>
+<li id="src-process-europe-pmc-search-eligibility"><a href="https://europepmc.org/article/MED/39971346">Europe PMC PMID 39971346, abstract, Study selection</a> · <a href="https://www.bmj.com/content/388/bmj-2024-079971">Publisher’s source</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>RCTs that enrolled patients with chronic non-cancer spine pain, randomised to receive a commonly used interventional procedure versus sham procedure, usual care, or another interventional procedure.</q></details></li>
+<li id="src-process-europe-pmc-search-selection"><a href="https://europepmc.org/article/MED/39971346">Europe PMC PMID 39971346, abstract, Data extraction and synthesis</a> · <a href="https://www.bmj.com/content/388/bmj-2024-079971">Publisher’s source</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>Pairs of reviewers independently identified eligible studies, extracted data, and assessed risk of bias.</q></details></li>
 <li id="src-process-round24-last-review-publisher"><a href="https://bmjgroup.com/back-pain-recommendations/">Notes for editors</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>Externally peer-reviewed? Yes (research, practice guideline)</q></details></li>
 <li id="src-process-round24-last-review-rule"><a href="https://s3.amazonaws.com/files.magicapp.org/guideline/eb7af789-0b9f-4bd2-89cc-d615b47d5d75/published_guideline_9722-1_0.pdf#page=24">Full guideline PDF p. 24, Methods</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>We required 80% consensus among panel members for strong recommendations and a majority consensus for conditional recommendations.</q></details></li>
 <li id="src-process-round24-last-interests-article"><a href="https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=8">Article PDF p. 8, Competing interests</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>The authors declare the following other interests: none.</q></details></li>
