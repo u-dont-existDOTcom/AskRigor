@@ -1,5 +1,6 @@
 import { advisoryNotes } from "./helpers/finalize-next-steps-contract.js";
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 import { InMemoryAtlasPageSource, InMemoryAtlasPublicationStore, type AtlasPageSource, type AtlasPageFinding, type ResearchErrorLogSource } from "@askrigor/evidence-repository";
 import { ATLAS_LOOKUP_MAX_BYTES, atlasLookupInputSchema, atlasLookupToolResult, lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { loadAtlasSearch } from "../apps/research-mcp/src/atlas/page-data.js";
@@ -65,6 +66,9 @@ describe("Atlas lookup through the existing public search tool", () => {
     expect(off.findings).toEqual([]);
     const on = await lookupAtlas({query:"ДИАРЕЯ"},{source:fixture,reader,now,readerPages:true});
     expect(on.findings).toEqual([expect.objectContaining({publication_number:"P-1001",also_called:["Диарея"]})]);
+    const operation=RESEARCH_OPERATIONS.find(op=>op.name==="search_research_frontiers")!;
+    expect(JSON.stringify(z.toJSONSchema(operation.outputSchema,{target:"draft-7"}))).not.toContain("also_called");
+    expect(JSON.stringify(z.toJSONSchema(operation.runtimeOutputSchema,{target:"draft-7"}))).toContain("also_called");
   });
   it("supports exact topic keys, empty matches, parts of words and one-character searches", async () => {
     expect((await lookup({ query: undefined, topic_key: "velmor-syndrome" })).findings).toHaveLength(3);

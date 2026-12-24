@@ -40,7 +40,6 @@ const findingSchema = z.object({
   sources: z.array(identifiers),
   links: z.array(z.object({ atlasNumber: z.string(), relation: z.enum(["same_as", "narrows", "contradicts", "replaces"]), direction: z.enum(["incoming", "outgoing"]) }).strict()),
   page_url: z.url(),
-  also_called: z.array(z.string()).optional(),
 }).strict();
 export const atlasLookupOutputSchema = z.object({
   record_type: z.literal("atlas_lookup"),
@@ -55,6 +54,10 @@ export const atlasLookupOutputSchema = z.object({
   }).strict()).max(20),
   trails_have_more: z.boolean(), limitations: z.array(z.string()), research_receipt: z.string().optional(),
 }).strict();
+/** Keep the published tool schema fixed (owner answer 189a); the alias reason is runtime-only. */
+export const atlasLookupRuntimeOutputSchema = atlasLookupOutputSchema.extend({
+  findings:z.array(findingSchema.extend({also_called:z.array(z.string()).optional()})).max(20),
+});
 export interface AtlasLookupDependencies {
   source?: AtlasPageSource;
   reader?: ResearchFrontierReader & ResearchFrontierCatalogReader;
@@ -92,12 +95,12 @@ function publicFinding(finding: ShownFinding, origin: string): z.output<typeof f
     sources: finding.sources.map(({ identifiers }) => identifiers), links: finding.links,
     page_url: atlasPageUrl(finding.publicationNumber, origin) };
 }
-export async function lookupAtlas(raw: unknown, dependencies: AtlasLookupDependencies = {}): Promise<z.output<typeof atlasLookupOutputSchema>> {
+export async function lookupAtlas(raw: unknown, dependencies: AtlasLookupDependencies = {}): Promise<z.output<typeof atlasLookupRuntimeOutputSchema>> {
   const input = atlasLookupInputSchema.parse(raw);
   const now = dependencies.now ?? (() => new Date());
   const origin = atlasOrigin(dependencies.origin ?? process.env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN);
   const query = input.query === undefined ? undefined : atlasSearchQuery(input.query).query!;
-  const output: z.output<typeof atlasLookupOutputSchema> = {
+  const output: z.output<typeof atlasLookupRuntimeOutputSchema> = {
     record_type: "atlas_lookup", retrieved_at: now().toISOString(), status: "complete", query_words: query?.words ?? [],
     topic_key: input.topic_key ?? null, findings: [], has_more: false, topic_leads: [], open_trails: [],
     trails_have_more: false, limitations: [
@@ -230,7 +233,7 @@ export async function lookupAtlas(raw: unknown, dependencies: AtlasLookupDepende
       output.open_trails.pop(); output.trails_have_more = true;
     } else if (!dropFinding()) break;
   }
-  return atlasLookupOutputSchema.parse(output);
+  return atlasLookupRuntimeOutputSchema.parse(output);
 }
 /**
  * The sites that already track the research on the lookup's topics (atlas/trackers.ts; the owner, 1 Dec 2026: "as a
