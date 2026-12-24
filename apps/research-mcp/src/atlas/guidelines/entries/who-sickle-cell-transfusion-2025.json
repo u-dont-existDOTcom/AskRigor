@@ -505,6 +505,51 @@
       "date": "2026-12-24",
       "access": "labelled copy",
       "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "process-round24-b-voting-consensus": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=28",
+      "page": "Methods §2.6, p. 10 (PDF p. 28)",
+      "quote": "Consensus was defined as the agreement by three quarters or more of the GDG",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "process-round24-b-voting-invited": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=22",
+      "page": "Methods §2.1.2, p. 4 (PDF p. 22)",
+      "quote": "15 external experts and relevant stakeholders were invited to participate as members of the GDG",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "process-round24-b-voting-gender": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=22",
+      "page": "Methods §2.1.2, p. 4 (PDF p. 22)",
+      "quote": "The GDG comprised 60% women and 40% men.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "process-round24-b-voting-list": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=23",
+      "page": "Methods §2.1.2, p. 5 (PDF p. 23); Annex 1, PDF pp. 59–60 (13 listed members)",
+      "quote": "The members of this group are listed in Annex 1.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "process-round24-b-voting-recused": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=67",
+      "page": "Annex 3, p. 49 (PDF p. 67), partial exclusion",
+      "quote": "The expert was recused from developing recommendations related to the intervention (transfusions).",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
     }
   },
   "checks": {
@@ -584,10 +629,13 @@
     },
     "voting": {
       "status": "Unclear",
-      "reason": "WHO names the member who was recused from developing advice on transfusions and describes consensus among the GDG; AskRigor could not establish the full group entitled to decide recommendation 1e.",
+      "reason": "The panel decided by at least three-quarters agreement and one member was recused from transfusion advice. Fifteen were invited but thirteen are listed; the stated 60/40 split fits fifteen exactly, not thirteen, leaving the decision group unclear.",
       "refs": [
-        "member-oteng-ntim",
-        "voting"
+        "process-round24-b-voting-consensus",
+        "process-round24-b-voting-invited",
+        "process-round24-b-voting-gender",
+        "process-round24-b-voting-list",
+        "process-round24-b-voting-recused"
       ]
     },
     "funding": {
@@ -1138,18 +1186,6 @@
     },
     {
       "group": "askrigor",
-      "text": "the full decision-eligible set for recommendation 1e remains unconfirmed",
-      "refs": [
-        "member-oteng-ntim",
-        "voting"
-      ],
-      "checks": [
-        "voting"
-      ],
-      "short": "the full decision-eligible set for recommendation 1e remains unconfirmed"
-    },
-    {
-      "group": "askrigor",
       "text": "how women’s priorities shaped the specific transfusion judgment remains unconfirmed",
       "refs": [
         "process-round24-values-synthesis",
@@ -1161,6 +1197,21 @@
         "values"
       ],
       "short": "how women’s priorities shaped the specific transfusion judgment remains unconfirmed"
+    },
+    {
+      "group": "maker",
+      "text": "the 15 invited and 13 listed members do not establish who could decide",
+      "refs": [
+        "process-round24-b-voting-consensus",
+        "process-round24-b-voting-invited",
+        "process-round24-b-voting-gender",
+        "process-round24-b-voting-list",
+        "process-round24-b-voting-recused"
+      ],
+      "checks": [
+        "voting"
+      ],
+      "short": "the 15 invited and 13 listed members do not establish who could decide"
     }
   ],
   "earlierChecks": {

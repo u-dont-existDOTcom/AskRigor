@@ -3292,6 +3292,30 @@
       "depth": "full text",
       "access": "opened",
       "date": "2026-12-23"
+    },
+    "process-round24-b-currency-revision": {
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=26",
+      "page": "Plans for updating the guideline, p. 1922 (PDF p. 26)",
+      "quote": "through surveillance for new evidence, ongoing review by experts, and regular revisions.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-b-currency-slides": {
+      "url": "https://edge.sitecorecloud.io/americansocea2e-hematology76c5-prod2c48-3de5/media/Project/ash/hematology/PDFs/AML-Teaching-Slides-FINAL.pdf#page=3",
+      "page": "ASH teaching slides, slide 3",
+      "quote": "ASH guidelines are reviewed routinely by expert work groups convened by ASH.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-b-currency-trigger": {
+      "url": "https://guidelines.ash.gradepro.org/profile/q_QfbXQWiNk",
+      "page": "Recommendation 6 framework, Research priorities",
+      "quote": "address this limitation and inform future updates to these recommendations.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
     }
   },
   "checks": {
@@ -3405,10 +3429,11 @@
     },
     "currency": {
       "status": "Unclear",
-      "reason": "ASH says it will maintain the guideline through surveillance, expert review and regular revisions; the passages read do not establish a review interval or the trigger for a revision.",
+      "reason": "ASH says expert working groups regularly review new evidence and identifies research that could inform future updates. The passages read do not specify a review interval or what would actually trigger a revision.",
       "refs": [
-        "process-update",
-        "process-maker"
+        "process-round24-b-currency-revision",
+        "process-round24-b-currency-slides",
+        "process-round24-b-currency-trigger"
       ]
     }
   },
@@ -14056,15 +14081,16 @@
     },
     {
       "group": "askrigor",
-      "text": "the review interval or revision trigger remains unconfirmed in the partially read records",
+      "text": "the interval for review or a condition that triggers revision remains unconfirmed",
       "refs": [
-        "process-update",
-        "process-maker"
+        "process-round24-b-currency-revision",
+        "process-round24-b-currency-slides",
+        "process-round24-b-currency-trigger"
       ],
       "checks": [
         "currency"
       ],
-      "short": "the review interval or revision trigger remains unconfirmed in the partially read records"
+      "short": "the interval for review or a condition that triggers revision remains unconfirmed"
     }
   ],
   "issuerEarlierDirection": "same",
@@ -14251,5 +14277,5 @@
   "readerNonCompanyPayers": [
     "Binaytara Foundation"
   ],
-  "processCheckDate": "2026-12-23"
+  "processCheckDate": "2026-12-24"
 }

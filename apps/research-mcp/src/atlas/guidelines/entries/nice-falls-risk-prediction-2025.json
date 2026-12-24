@@ -558,6 +558,62 @@
       "depth": "extract",
       "date": "2026-12-24",
       "access": "opened"
+    },
+    "process-round24-b-voting-rule": {
+      "url": "https://www.nice.org.uk/process/pmg20/resources/developing-nice-guidelines-the-manual-appendices-2549710189/chapter/appendix-d-guideline-committee-terms-of-reference-and-standing-orders",
+      "page": "Appendix D, paragraph 32",
+      "quote": "The decisions of the committee will normally be arrived at by a consensus of committee members present.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-b-voting-coopt": {
+      "url": "https://www.nice.org.uk/process/pmg20/resources/developing-nice-guidelines-the-manual-appendices-2549710189/chapter/appendix-d-guideline-committee-terms-of-reference-and-standing-orders",
+      "page": "Appendix D, paragraph 36",
+      "quote": "Co-opted members, expert witnesses, developer staff, NICE staff and observers will not be eligible to vote.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-b-voting-manual-link": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=1",
+      "page": "Committee member list p. 1",
+      "quote": "The terms of reference and standing orders for the Committee can be found in appendix D of Developing NICE guidelines: the manual.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-b-voting-minutes11": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/minutes-13#page=2",
+      "page": "Meeting 11, p. 2, item 2",
+      "quote": "interests noted on the register did not prevent attendees from fully participating in meeting discussions.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-b-voting-register": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=3",
+      "page": "Interests register pp. 3–4, co-opted member",
+      "quote": "withdraw for",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-b-voting-review": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/minutes-20#page=2",
+      "page": "Meeting 14, p. 2, item 5",
+      "quote": "The committee reviewed all recommendations for consultation.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-b-voting-attendance": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/minutes-20#page=1",
+      "page": "Meeting 14, p. 1, attendance of the co-opted member",
+      "quote": "Present for items 1 – 7",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
     }
   },
   "checks": {
@@ -651,10 +707,15 @@
     },
     "voting": {
       "status": "Unclear",
-      "reason": "The register names one member who withdrew from recommendation-making and the minutes list attendees, but AskRigor could not establish who was entitled to decide for this recommendation.",
+      "reason": "The committee’s standing orders give co-opted members no vote. The register says a co-opted study co-author must withdraw from recommendation-making, but minutes list that member at the review of all recommendations and state no interest prevented discussion; withdrawal from this advice is unclear.",
       "refs": [
-        "withdraw",
-        "minutes"
+        "process-round24-b-voting-rule",
+        "process-round24-b-voting-coopt",
+        "process-round24-b-voting-manual-link",
+        "process-round24-b-voting-minutes11",
+        "process-round24-b-voting-register",
+        "process-round24-b-voting-review",
+        "process-round24-b-voting-attendance"
       ]
     },
     "review": {
@@ -1087,18 +1148,6 @@
       "short": "how patient and carer input shaped this recommendation remains unconfirmed"
     },
     {
-      "group": "maker",
-      "text": "NICE required one member to withdraw from the decision. It does not say who else could vote or whether a vote took place.",
-      "refs": [
-        "withdraw",
-        "minutes"
-      ],
-      "checks": [
-        "voting"
-      ],
-      "short": "who else could vote or whether a vote took place"
-    },
-    {
       "group": "askrigor",
       "text": "NICE specifies an evidence-triggered review rather than a fixed next review date.",
       "refs": [
@@ -1108,16 +1157,21 @@
       "short": "a fixed next-review date (NICE uses an evidence trigger)"
     },
     {
-      "group": "askrigor",
-      "text": "the full decision eligibility record remains unconfirmed",
-      "short": "the full decision eligibility record remains unconfirmed",
+      "group": "maker",
+      "text": "the register’s withdrawal requirement and the minutes’ participation record do not establish withdrawal from this advice",
+      "refs": [
+        "process-round24-b-voting-rule",
+        "process-round24-b-voting-coopt",
+        "process-round24-b-voting-manual-link",
+        "process-round24-b-voting-minutes11",
+        "process-round24-b-voting-register",
+        "process-round24-b-voting-review",
+        "process-round24-b-voting-attendance"
+      ],
       "checks": [
         "voting"
       ],
-      "refs": [
-        "withdraw",
-        "minutes"
-      ]
+      "short": "the register’s withdrawal requirement and the minutes’ participation record do not establish withdrawal from this advice"
     }
   ],
   "issuerEarlierDirection": "same",

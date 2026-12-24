@@ -2362,6 +2362,78 @@
       "depth": "full text",
       "access": "opened",
       "date": "2026-12-23"
+    },
+    "process-round24-b-values-research": {
+      "url": "https://guidelines.ash.gradepro.org/profile/bIz3F6oWNWs",
+      "page": "Framework 1a, Values, research evidence",
+      "quote": "suggests that affected people place a moderate relative value on avoiding pulmonary embolism, DVT, major bleeding",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-b-values-panel": {
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/PMC8416320.2.pdf#page=2",
+      "page": "May 2021 update, values and preferences, p. 3952 (PDF p. 2)",
+      "quote": "placed a high value on avoiding these outcomes",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-b-values-threshold": {
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=6",
+      "page": "Final summary, decision thresholds p. 1252 (PDF p. 6)",
+      "quote": "Thresholds were calculated using the outcome-specific utility value and results from a decision threshold survey that included the members of the panel.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-b-values-variation": {
+      "url": "https://guidelines.ash.gradepro.org/profile/bIz3F6oWNWs",
+      "page": "Framework 1a, Values, additional considerations",
+      "quote": "possible uncertainty and variability in the relative value patients place on avoiding major bleeding events compared with reducing thrombotic events.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-b-voting-framework": {
+      "url": "https://guidelines.ash.gradepro.org/profile/bIz3F6oWNWs",
+      "page": "Framework 1a, Conflict of interests (21 names)",
+      "quote": "the following panel members were voting panel members (determining the direction and strength of the recommendation)",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-b-voting-recusal": {
+      "url": "https://guidelines.ash.gradepro.org/profile/bIz3F6oWNWs",
+      "page": "Framework 1a, Conflict of interests (two members)",
+      "quote": "were recused.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-b-voting-form": {
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=75",
+      "page": "Supplement 1, PDF p. 75, Recommendation 1A activity record",
+      "quote": "Review available evidence + form recommendation April 7, 2021 Recused",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-b-voting-authors": {
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=11",
+      "page": "Final article, authorship, PDF p. 11 (18 initials)",
+      "quote": "voted, and made judgments within the EtD framework",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-b-voting-patient-roles": {
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC8416320.2/PMC8416320.2.pdf#page=1",
+      "page": "May 2021 article, abstract, methods (PDF p. 1)",
+      "quote": "ASH formed a multidisciplinary guideline panel that included 3 patient representatives",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
     }
   },
   "checks": {
@@ -2400,13 +2472,12 @@
     },
     "values": {
       "status": "Unclear",
-      "reason": "Patient representatives were listed and the later summary describes a panel threshold survey; AskRigor could not establish which patient input informed this recommendation or how it shaped the trade-off.",
+      "reason": "The framework cites studies of patients’ priorities outside COVID-19; the panel placed high value on avoiding clots and bleeding and used utility scores and a panel survey in its thresholds. The record does not establish whether the panel’s trade-off came from those patients’ answers or its own judgments.",
       "refs": [
-        "may-roster-1",
-        "may-roster-18",
-        "may-roster-20",
-        "process-threshold",
-        "process-oldvalues"
+        "process-round24-b-values-research",
+        "process-round24-b-values-panel",
+        "process-round24-b-values-threshold",
+        "process-round24-b-values-variation"
       ]
     },
     "interests": {
@@ -2441,11 +2512,16 @@
     },
     "voting": {
       "status": "Unclear",
-      "reason": "The forms identify the April 2021 withdrawal and individual participation for some members, but AskRigor could not establish who was entitled to decide for every listed member or the exclusions at the later revision.",
+      "reason": "The framework lists 21 eligible members and two recusals, but the article lists 18 voters across recommendations, leaving out the patient partners and including one recused member. These records cannot establish exactly who decided this recommendation.",
       "refs": [
-        "form-21-79-6",
-        "form-16-75-7",
-        "form-16-38-7"
+        "process-round24-b-voting-framework",
+        "process-round24-b-voting-recusal",
+        "process-round24-b-voting-form",
+        "process-round24-b-voting-authors",
+        "process-round24-b-voting-patient-roles",
+        "may-roster-1",
+        "may-roster-18",
+        "may-roster-20"
       ]
     },
     "funding": {
@@ -8826,31 +8902,35 @@
     },
     {
       "group": "askrigor",
-      "text": "patient or carer input to the thresholds and its use in the decision remain unconfirmed",
+      "text": "whether the panel’s trade-off used patients’ priorities or its own judgment remains unclear",
       "refs": [
-        "may-roster-1",
-        "may-roster-18",
-        "may-roster-20",
-        "process-threshold",
-        "process-oldvalues"
+        "process-round24-b-values-research",
+        "process-round24-b-values-panel",
+        "process-round24-b-values-threshold",
+        "process-round24-b-values-variation"
       ],
       "checks": [
         "values"
       ],
-      "short": "patient or carer input to the thresholds and its use in the decision remain unconfirmed"
+      "short": "whether the panel’s trade-off used patients’ priorities or its own judgment remains unclear"
     },
     {
-      "group": "askrigor",
-      "text": "the complete decision-eligibility and exclusion record for recommendation 1a remains unconfirmed",
-      "short": "the complete decision-eligibility and exclusion record for recommendation 1a remains unconfirmed",
+      "group": "maker",
+      "text": "the 21-member eligibility and two recusals in the framework do not match the article’s 18 voting members across recommendations",
+      "refs": [
+        "process-round24-b-voting-framework",
+        "process-round24-b-voting-recusal",
+        "process-round24-b-voting-form",
+        "process-round24-b-voting-authors",
+        "process-round24-b-voting-patient-roles",
+        "may-roster-1",
+        "may-roster-18",
+        "may-roster-20"
+      ],
       "checks": [
         "voting"
       ],
-      "refs": [
-        "form-21-79-6",
-        "form-16-75-7",
-        "form-16-38-7"
-      ]
+      "short": "the 21-member eligibility and two recusals in the framework do not match the article’s 18 voting members across recommendations"
     }
   ],
   "earlierChecks": {
@@ -8952,5 +9032,5 @@
     "Society of Hospital Medicine",
     "ATHN"
   ],
-  "processCheckDate": "2026-12-23"
+  "processCheckDate": "2026-12-24"
 }

@@ -481,6 +481,54 @@
       "depth": "extract",
       "date": "2026-12-24",
       "access": "opened"
+    },
+    "process-round24-b-review-vote": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=6",
+      "page": "Voting results p. 6",
+      "quote": "Six panel members (31.6%) voted against recommending CADe for colonoscopy",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-b-review-minority": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=6",
+      "page": "Discussion p. 6",
+      "quote": "minority of panel members believed that the absolute net benefits",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-b-review-internal": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=4",
+      "page": "Recommendation p. 4",
+      "quote": "All ESGE panel members reviewed the evidence provided by the BMJ panel",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-b-review-policy": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2020_a_1067_4657.pdf#page=4",
+      "page": "Publications policy §3d, p. 126 (PDF p. 4)",
+      "quote": "External review/revision is required for most ESGE documents namely guidelines, quality improvement, and curricular publications.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-b-funding-grants": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=7",
+      "page": "Conflict of Interest p. 7, first byline member",
+      "quote": "has received European Union Grants no. 101057099 and 101156165.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-b-funding-recruitment": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=3",
+      "page": "Methods p. 3",
+      "quote": "the ESGE Executive Committee requested ESGE members to express interest in membership",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
     }
   },
   "checks": {
@@ -564,19 +612,20 @@
     },
     "funding": {
       "status": "Unclear",
-      "reason": "The paper names research collaborators and discloses individual grants, but AskRigor could not establish who funded the statement itself or what control that funder had.",
+      "reason": "The European Union grants are one panel member’s declared grants, not identified funding of the statement. ESGE recruited the panel; the passages read do not establish the statement’s funder or its role in the advice.",
       "refs": [
-        "search",
-        "process-grant",
-        "roster"
+        "process-round24-b-funding-grants",
+        "process-round24-b-funding-recruitment"
       ]
     },
     "review": {
       "status": "Unclear",
-      "reason": "The statement gives both sides of the vote and its result, but the documents read do not establish that outsiders reviewed the draft or how they did so.",
+      "reason": "The published vote was 13 for computer assistance and six against, with the minority’s reasons recorded. The statement describes internal evidence review, not outside review; the policy does not establish actual outside review and the journal page was not obtained.",
       "refs": [
-        "process-tally",
-        "vote"
+        "process-round24-b-review-vote",
+        "process-round24-b-review-minority",
+        "process-round24-b-review-internal",
+        "process-round24-b-review-policy"
       ]
     },
     "currency": {
@@ -1743,30 +1792,6 @@
     },
     {
       "group": "maker",
-      "text": "The statement says which research was shared and who asked for the panel. It does not say who paid for or controlled the ESGE statement itself.",
-      "refs": [
-        "search",
-        "roster"
-      ],
-      "checks": [
-        "funding"
-      ],
-      "short": "who paid for or controlled the statement"
-    },
-    {
-      "group": "maker",
-      "text": "The statement gives reasons from both sides of the vote. It does not say whether outsiders reviewed it or how the panel handled any objections from them.",
-      "refs": [
-        "vote",
-        "rec"
-      ],
-      "checks": [
-        "review"
-      ],
-      "short": "whether outsiders reviewed the statement or how objections were handled"
-    },
-    {
-      "group": "maker",
       "text": "This statement replaces the 2022 advice. It promises future advice for other uses. It gives neither a date for checking this screening advice again nor a clear reason that would prompt a check.",
       "refs": [
         "prior",
@@ -1792,31 +1817,6 @@
     },
     {
       "group": "askrigor",
-      "text": "the statement’s funder and any role shaping the advice remain unconfirmed",
-      "short": "the statement’s funder and any role shaping the advice remain unconfirmed",
-      "checks": [
-        "funding"
-      ],
-      "refs": [
-        "search",
-        "process-grant",
-        "roster"
-      ]
-    },
-    {
-      "group": "askrigor",
-      "text": "outside review of this draft remains unconfirmed",
-      "short": "outside review of this draft remains unconfirmed",
-      "checks": [
-        "review"
-      ],
-      "refs": [
-        "process-tally",
-        "vote"
-      ]
-    },
-    {
-      "group": "askrigor",
       "text": "the review interval or trigger for this particular recommendation remains unconfirmed",
       "short": "the review interval or trigger for this particular recommendation remains unconfirmed",
       "checks": [
@@ -1828,6 +1828,32 @@
         "prior",
         "process-maker"
       ]
+    },
+    {
+      "group": "askrigor",
+      "text": "outside review of this position statement remains unconfirmed; journal page not obtained",
+      "refs": [
+        "process-round24-b-review-vote",
+        "process-round24-b-review-minority",
+        "process-round24-b-review-internal",
+        "process-round24-b-review-policy"
+      ],
+      "checks": [
+        "review"
+      ],
+      "short": "outside review of this position statement remains unconfirmed; journal page not obtained"
+    },
+    {
+      "group": "askrigor",
+      "text": "funding of the statement and any funder role remain unconfirmed",
+      "refs": [
+        "process-round24-b-funding-grants",
+        "process-round24-b-funding-recruitment"
+      ],
+      "checks": [
+        "funding"
+      ],
+      "short": "funding of the statement and any funder role remain unconfirmed"
     }
   ],
   "votingCount": 19,
