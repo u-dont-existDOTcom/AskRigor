@@ -433,7 +433,7 @@ const readParameterTypes = {
   p_after:"timestamptz",p_after_id:"bigint",p_limit:"integer",p_offset:"integer",
   p_ids:"bigint[]",p_ids_only:"boolean",
 };
-async function explainRead(c: PoolClient,s: string,name: string,args: unknown[],analyze: boolean) {
+async function explainRead(c: PoolClient,s: string,name: string,args: unknown[],analyze: boolean,generic = false) {
   const {rows}=await c.query(`SELECT prosrc FROM pg_proc WHERE pronamespace=$1::regnamespace AND proname=$2`,[s,name]);
   assert.equal(rows.length,1);
   const types=name==="list_research_record" ? {p_key:"text"} : readParameterTypes;
@@ -445,9 +445,12 @@ async function explainRead(c: PoolClient,s: string,name: string,args: unknown[],
   });
   const plan=await inTransaction(c,async()=>{
     await c.query("SET LOCAL statement_timeout='5000ms'");
-    return (await c.query(`EXPLAIN (${analyze ? "ANALYZE, BUFFERS, " : ""}VERBOSE, FORMAT JSON) ${sql}`,args)).rows[0]["QUERY PLAN"][0].Plan;
+    return (await c.query(`EXPLAIN (${generic ? "GENERIC_PLAN TRUE, " : analyze ? "ANALYZE, BUFFERS, " : ""}VERBOSE, FORMAT JSON) ${sql}`,generic?[]:args)).rows[0]["QUERY PLAN"][0].Plan;
   });
-  const nodes=(node:any):any[]=>[node,...(node.Plans??[]).flatMap(nodes)];
+  const nodes=(node:any,guards:string[]=[]):any[]=>{
+    const active=[...guards,...(node["One-Time Filter"]?[node["One-Time Filter"]]:[])];
+    return [{...node,guards:active},...(node.Plans??[]).flatMap((child:any)=>nodes(child,active))];
+  };
   return nodes(plan);
 }
 
@@ -515,6 +518,11 @@ export async function verifyResearchRecordReads(adminUrl: string, checks: string
             const argsFetched=relations.filter(p=>p["Relation Name"]==="research_record_steps"&&(p.Output??[]).some((v:string)=>/\.arguments_text$/.test(v)))
               .reduce((sum,p)=>sum+(p["Actual Rows"]??0)*(p["Actual Loops"]??0),0);
             if(argsFetched!==selected)faults.push(label+" argument rows read "+argsFetched+" for "+selected+" chosen IDs");
+            if(spec.args[8]!==null){
+              const metadata=relations.filter(p=>p["Relation Name"]==="research_record_steps"&&p["Parent Relationship"]!=="SubPlan")
+                .reduce((sum,p)=>sum+(p["Actual Rows"]??0)*(p["Actual Loops"]??0),0);
+              if(metadata!==selected)faults.push(label+" metadata rows read "+metadata+" for "+selected+" explicit IDs");
+            }
           }
           if(spec.args[1]==="all" && relations.some(p=>p["Function Name"]==="research_record_memberships"&&(p["Actual Loops"]??1)>0))
             faults.push(label+" all/ID batch needlessly computes membership");
@@ -529,6 +537,23 @@ export async function verifyResearchRecordReads(adminUrl: string, checks: string
             }
           }
         }
+        // The store's repeated stepsById export batches must not rescan the
+        // account per batch in the generic plan. Inspect the two guarded
+        // candidate branches as well as the actual specialized plans above.
+        const generic=await explainRead(c,s,"read_research_record_steps",args("all",null,batch.map(r=>r.id)),false,true);
+        const gSteps=generic.filter(p=>p["Relation Name"]==="research_record_steps");
+        const gResults=generic.filter(p=>p["Relation Name"]==="research_record_results");
+        const gSummary=[...gSteps,...gResults].map(p=>({relation:p["Relation Name"],node:p["Node Type"],
+          parent:p["Parent Relationship"],index:p["Index Cond"]??null,filter:p.Filter??null,guards:p.guards}));
+        console.log(JSON.stringify({genericReadPlan:{state,n,access:gSummary}}));
+        const noIds=gSteps.filter(p=>p.guards.some((g:string)=>/\$9 IS NULL/.test(g)));
+        const ids=gSteps.filter(p=>p.guards.some((g:string)=>/\$9 IS NOT NULL/.test(g)));
+        const exactId=(p:any)=>/Index Scan|Index Only Scan/.test(p["Node Type"])&&/\bid\s*=\s*[^=]+\.id\b/.test(p["Index Cond"]??"");
+        if(noIds.length!==1||ids.length!==1||!exactId(ids[0])||
+          gSteps.some(p=>!noIds.includes(p)&&!ids.includes(p)&&!(p["Parent Relationship"]==="SubPlan"&&exactId(p))))
+          faults.push(state+"/"+n+" generic explicit-ID path is not isolated from the whole-account scan");
+        if(gResults.length!==1||!/\baccount_key\s*=/.test(gResults[0]["Index Cond"]??"")||
+          !/\bresult_hash\s*=/.test(gResults[0]["Index Cond"]??"")) faults.push(state+"/"+n+" generic result lookup is not exact");
         const report={state,n,measurements};
         reports.push(report);
         console.log(JSON.stringify({recordReads:report,liveReadLimitMs:1500}));

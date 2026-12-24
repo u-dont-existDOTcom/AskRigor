@@ -196,3 +196,24 @@ The final speed acceptance adds the ungrouped page's 51-ID text fetch alongside 
 | wholeRecordIds | 26 | 85 | 22 | 87 | 16 | 109 |
 
 Read growth 1.80–6.81× with fourfold record size; largest 20k read 470 ms. For text paths the actual plans retrieve exactly 50, 5 or 51 argument and result rows; ID-only paths read no result rows. No repeated non-keyed scan or membership evaluation. Local `--reads`, `--compare-reads`, and corrected `--compare` each exited zero; hosted exact-head checks remain the final gate.
+
+### Read round 4 — generic plan and fixed-size export batch selection
+
+A further direct `EXPLAIN (GENERIC_PLAN TRUE, VERBOSE, FORMAT JSON)` of the read body discovered that the previous candidate had exact argument/result lookups, but in all three statistics states used `($9 IS NULL OR s.id = ANY($9))` as a filter on an account-wide metadata scan. This matters for the store's five-ID export batch repeated across an entire record, not just a single query. Preserve the already-correct read semantics and split candidate selection: the account scan runs only when the ID array is NULL; a non-NULL array is deduplicated (like ANY) and each supplied ID is looked up by the globally unique primary key, with the exact account test still enforced before selecting it. The bpchar-to-text comparison is equivalent for the validated 64-hex account key. No planner settings, no new index, no change to deletion/trigger.
+
+The six generic plans at 5k/20k now show both one-time guards `$9 IS NULL` and `$9 IS NOT NULL`, the latter with `s.id = requested.id` primary-key probes. Both text subplans retain exact keys. The hosted acceptance asserts the mutually exclusive generic-plan guards, the actual explicit-ID metadata row count, selected argument/result rows, ID-only result non-access, and all prior scaling checks.
+
+All 48 read measurements and generic/actual plan checks passed locally; exact metadata counts from all twelve five-ID/51-ID actual plans were 5 and 51 respectively. The randomized 10,814-call/27,429-row comparison reran with no differences. Timings after the split (ms):
+
+| Read | Never 5k | Never 20k | Nearly-empty 5k | Nearly-empty 20k | Full 5k | Full 20k |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| list | 88 | 357 | 76 | 521 | 77 | 317 |
+| steps-first-50 | 73 | 301 | 85 | 526 | 71 | 303 |
+| exportIds | 75 | 323 | 76 | 542 | 68 | 318 |
+| ungroupedTimelineIds | 77 | 411 | 74 | 452 | 72 | 314 |
+| stepsById | 2 | 2 | 2 | 4 | 2 | 2 |
+| stepsById-page | 3 | 3 | 3 | 3 | 3 | 4 |
+| ungroupedTimelinePage | 76 | 388 | 71 | 506 | 63 | 303 |
+| wholeRecordIds | 16 | 84 | 19 | 107 | 19 | 168 |
+
+Every 20k read was below 542 ms or equal to it. Five-ID and 51-ID batches were 2–4 ms at 20k, essentially fixed with record size. Timings on the shared synthetic executor fluctuate: the largest grouped read ratios were about 7.13× (stale, 76→542 and 71→506 ms), and whole-record IDs 8.84× on a small 19→168 ms sample; both pass the documented 7× plus 150 ms scheduling allowance. These are measured times, not a production latency guarantee. Crucially the generic and actual plans avoid account-size work per explicit-ID batch, and never scan the results table on IDs-only paths.

@@ -118,13 +118,29 @@ CREATE OR REPLACE FUNCTION read_research_record_steps(p_key text,p_group text,p_
   p_ids bigint[] DEFAULT NULL,p_ids_only boolean DEFAULT false)
 RETURNS TABLE(id text,"receivedAt" text,route text,app text,tool text,outcome text,arguments_text text,result_text text,cut boolean,"registrationDivider" boolean,disconnected boolean)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO pg_catalog, pg_temp AS $body$
-  WITH candidates AS (
+  WITH candidate_rows AS (
     SELECT s.id,s.received_at,s.route,s.app,s.tool,s.outcome,s.cut,s.disconnected,s.result_hash,
       (s.run_start OR (s.registration IS NOT NULL AND s.registration = ANY(s.receipts))) AS divider
     FROM __SCHEMA__.research_record_steps s
-    WHERE p_key ~ '^[a-f0-9]{64}$' AND s.account_key = p_key::char(64)
-      AND (p_ids IS NULL OR s.id = ANY(p_ids))
-      AND (p_from IS NULL OR s.received_at >= p_from) AND (p_to IS NULL OR s.received_at < p_to)
+    WHERE p_ids IS NULL AND p_key ~ '^[a-f0-9]{64}$' AND s.account_key = p_key::char(64)
+    UNION ALL
+    -- The export re-reads five chosen IDs at a time. In a generic plan,
+    -- an OR with the nullable ID array can otherwise scan the entire account
+    -- for every batch. Deduplicate (as ANY does), then use the globally unique
+    -- step ID for each metadata lookup; the account test is still mandatory.
+    SELECT selected.*
+    FROM (SELECT DISTINCT requested.id FROM unnest(p_ids) requested(id)) ids
+    CROSS JOIN LATERAL (
+      SELECT s.id,s.received_at,s.route,s.app,s.tool,s.outcome,s.cut,s.disconnected,s.result_hash,
+        (s.run_start OR (s.registration IS NOT NULL AND s.registration = ANY(s.receipts))) AS divider
+      FROM __SCHEMA__.research_record_steps s
+      WHERE s.id = ids.id AND s.account_key::text = p_key
+      LIMIT 1
+    ) selected
+    WHERE p_ids IS NOT NULL AND p_key ~ '^[a-f0-9]{64}$'
+  ), candidates AS (
+    SELECT * FROM candidate_rows s
+    WHERE (p_from IS NULL OR s.received_at >= p_from) AND (p_to IS NULL OR s.received_at < p_to)
       AND (p_after IS NULL OR (s.received_at,s.id) > (p_after,p_after_id))
   ), selection_events AS (
     SELECT c.*, true AS step,
