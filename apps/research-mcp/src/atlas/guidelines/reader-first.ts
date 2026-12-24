@@ -1,7 +1,7 @@
 import type { GuidelineEntry, Member, Tie } from "./entry.js";
 import { derive, isEarlierStance, tieLevel, stepLinks, possibleLevels, unresolvedKindLevels, dateAssumptionApplies, effectivePeriod, countedByDate, countedByVagueness, money, decisionGroup, countedInDecision, participated, linkOutcome } from "./derive.js";
 import { guidelineView, votingRuleApplies, datesInWords, type Line } from "./view.js";
-import { SCALE, SCALE_INTRO, DIRECT_LINK_DEFINITION, INDIRECT_LINK_DEFINITION, LINK_NOTE, OUTCOME, timingRuleCopy, ownershipRuleCopy, REPORTING_YEARS, STATEMENTS, methodNote, gapOwner, checkGapOwnerSentence, checkGaps, firstCheckUnrelatedSentence } from "./reader-copy.js";
+import { SCALE, SCALE_INTRO, DIRECT_LINK_DEFINITION, INDIRECT_LINK_DEFINITION, LINK_NOTE, OUTCOME, timingRuleCopy, ownershipRuleCopy, REPORTING_YEARS, STATEMENTS, methodNote, issuerPossessive, gapOwner, checkGapOwnerSentence, checkGaps, firstCheckUnrelatedSentence } from "./reader-copy.js";
 
 // Reader-facing facts are assembled from entry fields; the long record remains available in full.
 const line = (text: string, refs: string[] = []): Line => ({ text, refs: [...new Set(refs)] });
@@ -178,8 +178,8 @@ export function readerRecommendation(e: GuidelineEntry, v: ReaderView): Line[] {
   return [
     line(e.issuer + (c ? " describes itself as " + sentence(c.maker.text) : "."), c?.maker.refs ?? e.recommendationRefs),
     line(v.advice, c?.advice.refs ?? e.recommendationRefs),
-    line(e.issuer+"’s recommendation strength: "+e.strength.replace(/[.]$/u,"")+(c? " — "+sentence(c.strengthMeaning.text):"."), c?.strengthMeaning.refs ?? e.recommendationRefs),
-    line(e.issuer+"’s certainty: "+sentence(e.certainty), e.recommendationRefs),
+    line(issuerPossessive(e)+" recommendation strength: "+e.strength.replace(/[.]$/u,"")+(c? " — "+sentence(c.strengthMeaning.text):"."), c?.strengthMeaning.refs ?? e.recommendationRefs),
+    line(issuerPossessive(e)+" certainty: "+sentence(e.certainty), e.recommendationRefs),
   ];
 }
 
@@ -191,7 +191,7 @@ export function readerReadGroups(e: GuidelineEntry): ReadGroup[] {
     { label: "The panel list and records of members’ reported interests", refs: [...e.coverage.roster.refs,...e.people.flatMap(p=>p.refs),...e.people.flatMap(p=>p.ties.filter(t=>t.provenance==="guideline declaration").flatMap(t=>t.refs))] },
     { label: "Payment records and other records about members", refs: [...e.coverage.money.refs,...e.people.flatMap(p=>p.ties.filter(t=>t.provenance!=="guideline declaration").flatMap(t=>t.refs))] },
     { label: "Statements about funding, voting and how the recommendation was made", refs: [...e.coverage.funders.refs,...Object.values(e.checks).flatMap(c=>c.refs)] },
-    { label: e.issuer+"’s identity and recommendation wording", refs: Object.values(e.readerContext ?? {}).flatMap(c=>c.refs) },
+    { label: issuerPossessive(e)+" identity and recommendation wording", refs: Object.values(e.readerContext ?? {}).flatMap(c=>c.refs) },
     { label: "Other cited material", refs: Object.keys(e.sources) },
   ];
   return groups.map(g=>({ ...g, refs: [...new Set(g.refs)].filter(id=>{
@@ -436,7 +436,7 @@ export function readerPanelFacts(e:GuidelineEntry,step:number):Line[] {
 
 type GapGroup = NonNullable<GuidelineEntry["recordGaps"]>[number]["group"];
 export const gapHeading = (e: GuidelineEntry, group: GapGroup) =>
-  group === "maker" ? "What " + e.issuer + "’s published records leave unresolved" :
+  group === "maker" ? "What " + issuerPossessive(e)+" published records leave unresolved" :
   group === "askrigor" ? "What AskRigor did not obtain or check" : "What the public payment register does not cover";
 export function readerGaps(e: GuidelineEntry) {
   return (["maker","askrigor","no public register"] as const).flatMap(group=>{
@@ -446,7 +446,7 @@ export function readerGaps(e: GuidelineEntry) {
 }
 
 export function readerShortGaps(e:GuidelineEntry) {
-  return readerGaps(e).map(g=>({...g,heading:g.group==="maker"?e.issuer+"’s published records do not say:":g.group==="askrigor"?"AskRigor did not obtain or check:":"The US payment register does not cover:",lines:(e.recordGaps??[]).filter(r=>r.group===g.group).map(r=>line(r.short??r.text,r.refs))}));
+  return readerGaps(e).map(g=>({...g,heading:g.group==="maker"?issuerPossessive(e)+" published records do not say:":g.group==="askrigor"?"AskRigor did not obtain or check:":"The US payment register does not cover:",lines:(e.recordGaps??[]).filter(r=>r.group===g.group).map(r=>line(r.short??r.text,r.refs))}));
 }
 // Use the actual scale classifier’s return type rather than declaring a second vocabulary.
 type FutureLevel = Exclude<ReturnType<typeof tieLevel>, "unknown">;

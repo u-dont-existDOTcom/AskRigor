@@ -5,8 +5,8 @@
 <p>BMJ (medical journal) Rapid Recommendations, 2025.</p><p>BMJ Rapid Recommendations advises against epidural injections [injections into the space around the spinal nerves] of a local anaesthetic [numbing medicine], a steroid [medicine that reduces inflammation], or both together.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li>
 <li><a href="#src-population">p. 3, scope and population</a></li>
-<li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li></ul></details></p><p>BMJ Rapid Recommendations’s recommendation strength: Strong against — The panel expects almost all informed patients to choose against these injections.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-reader-strength">BMJ Best Practice, GRADE recommendations</a></li></ul></details></p><p>BMJ Rapid Recommendations’s certainty: For pain relief compared with a simulated injection, the panel rated the evidence moderate for a local anaesthetic plus a steroid, and low for either one alone.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li></ul></details></p><p>BMJ Rapid Recommendations’ recommendation strength: Strong against — The panel expects almost all informed patients to choose against these injections.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-reader-strength">BMJ Best Practice, GRADE recommendations</a></li></ul></details></p><p>BMJ Rapid Recommendations’ certainty: For pain relief compared with a simulated injection, the panel rated the evidence moderate for a local anaesthetic plus a steroid, and low for either one alone.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li>
 <li><a href="#src-population">p. 3, scope and population</a></li>
 <li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li></ul></details></p><blockquote>We recommend against: […] epidural injection of local anaesthetic, steroids, or their combination.</blockquote><details class="guideline-sources"><summary>Source references (3)</summary><ul>
@@ -20,7 +20,7 @@
 
 ## The result
 
-<div class="guideline-results"><p><strong>What the records show:</strong> Step 3 of 5. A member with an indirect link could have taken part in discussion or decision, and no direct link sets a worse step.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in BMJ Rapid Recommendations’s published records and AskRigor’s checking.</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p><p>This could be step 1 (worse), because the funder&#39;s potential direct gain is not fully established.<details class="guideline-sources"><summary>Source references (25)</summary><ul>
+<div class="guideline-results"><p><strong>What the records show:</strong> Step 3 of 5. A member with an indirect link could have taken part in discussion or decision, and no direct link sets a worse step.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in BMJ Rapid Recommendations’ published records and AskRigor’s checking.</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p><p>This could be step 1 (worse), because the funder&#39;s potential direct gain is not fully established.<details class="guideline-sources"><summary>Source references (25)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
@@ -38,7 +38,7 @@
 <li><a href="#src-process-round24-last-declaration-2">Appendix 1, saved 12 December copy, PDF p. 7, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-3">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
 <li><a href="#src-process-round24-last-funding-patients">Article PDF p. 7, Patient and public involvement</a></li>
-<li><a href="#src-process-round24-last-funding-affiliation">Article PDF p. 8, author affiliations</a></li>
+<li><a href="#src-process-round24-last-funding-affiliation">Article PDF p. 7, author affiliations</a></li>
 <li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li>
 <li><a href="#src-process-comparison">BMJ article PDF p. 4</a></li>
 <li><a href="#src-process-round24-last-search-guideline">Article PDF p. 1, summary</a></li>
@@ -63,7 +63,7 @@
 <li><a href="#src-process-round24-last-declaration-2">Appendix 1, saved 12 December copy, PDF p. 7, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-3">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
 <li><a href="#src-process-round24-last-funding-patients">Article PDF p. 7, Patient and public involvement</a></li>
-<li><a href="#src-process-round24-last-funding-affiliation">Article PDF p. 8, author affiliations</a></li>
+<li><a href="#src-process-round24-last-funding-affiliation">Article PDF p. 7, author affiliations</a></li>
 <li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li>
 <li><a href="#src-process-comparison">BMJ article PDF p. 4</a></li>
 <li><a href="#src-process-round24-last-search-guideline">Article PDF p. 1, summary</a></li>
@@ -375,7 +375,7 @@
 <li><a href="#src-process-funding-name">BMJ article PDF p. 8</a></li>
 <li><a href="#src-process-funding-role">BMJ article PDF p. 8</a></li>
 <li><a href="#src-process-round24-last-funding-patients">Article PDF p. 7, Patient and public involvement</a></li>
-<li><a href="#src-process-round24-last-funding-affiliation">Article PDF p. 8, author affiliations</a></li>
+<li><a href="#src-process-round24-last-funding-affiliation">Article PDF p. 7, author affiliations</a></li>
 <li><a href="#src-expert">p. 4, How the recommendations were created</a></li>
 <li><a href="#src-pref-used">p. 5, Patient values and preferences, reference 47</a></li>
 <li><a href="#src-process-interests">BMJ article PDF p. 8</a></li>
@@ -456,7 +456,7 @@
 <li><a href="#src-process-funding-name">BMJ article PDF p. 8</a></li>
 <li><a href="#src-process-funding-role">BMJ article PDF p. 8</a></li>
 <li><a href="#src-process-round24-last-funding-patients">Article PDF p. 7, Patient and public involvement</a></li>
-<li><a href="#src-process-round24-last-funding-affiliation">Article PDF p. 8, author affiliations</a></li>
+<li><a href="#src-process-round24-last-funding-affiliation">Article PDF p. 7, author affiliations</a></li>
 <li><a href="#src-expert">p. 4, How the recommendations were created</a></li>
 <li><a href="#src-pref-used">p. 5, Patient values and preferences, reference 47</a></li>
 <li><a href="#src-process-interests">BMJ article PDF p. 8</a></li>
@@ -524,7 +524,7 @@
 
 ## What could not be checked
 
-<p><strong>BMJ Rapid Recommendations’s published records do not say:</strong></p><ul>
+<p><strong>BMJ Rapid Recommendations’ published records do not say:</strong></p><ul>
 <li>what one absent declaration contained, or some payment dates or reporting years<details class="guideline-sources"><summary>Source references (9)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
@@ -541,7 +541,7 @@
 <li><a href="#src-process-round24-last-declaration-2">Appendix 1, saved 12 December copy, PDF p. 7, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-3">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
 <li><a href="#src-process-round24-last-funding-patients">Article PDF p. 7, Patient and public involvement</a></li>
-<li><a href="#src-process-round24-last-funding-affiliation">Article PDF p. 8, author affiliations</a></li></ul></details></li></ul><p><strong>AskRigor did not obtain or check:</strong></p><ul>
+<li><a href="#src-process-round24-last-funding-affiliation">Article PDF p. 7, author affiliations</a></li></ul></details></li></ul><p><strong>AskRigor did not obtain or check:</strong></p><ul>
 <li>individual attendance records, exact form dates, all register records, study roles or funder benefit<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
@@ -766,7 +766,7 @@
 <li><a href="#src-process-round24-last-declaration-2">Appendix 1, saved 12 December copy, PDF p. 7, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-3">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
 <li><a href="#src-process-round24-last-funding-patients">Article PDF p. 7, Patient and public involvement</a></li>
-<li><a href="#src-process-round24-last-funding-affiliation">Article PDF p. 8, author affiliations</a></li></ul></details></p></details></li><li><strong>True</strong> — It shows how people outside the panel reviewed the advice and how disagreements were handled. <details><summary>Read the reason</summary><p>The BMJ publisher confirms external peer review; the guideline required 80% agreement for strong advice and a majority for conditional advice. No vote result or dissent was found in the records read.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-round24-last-funding-affiliation">Article PDF p. 7, author affiliations</a></li></ul></details></p></details></li><li><strong>True</strong> — It shows how people outside the panel reviewed the advice and how disagreements were handled. <details><summary>Read the reason</summary><p>The BMJ publisher confirms external peer review; the guideline required 80% agreement for strong advice and a majority for conditional advice. No vote result or dissent was found in the records read.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-process-round24-last-review-publisher">Notes for editors</a></li>
 <li><a href="#src-process-round24-last-review-rule">Full guideline PDF p. 24, Methods</a></li></ul></details></p></details></li><li><strong>Can&#39;t tell from the records checked</strong> — It gives a plan for keeping the advice up to date. <details><summary>Read the reason</summary><p>The guideline names the series’ methods, but AskRigor could not read the cited 2016 methods article or confirm this advice’s update interval or trigger. The gap is in AskRigor’s checking.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li>
@@ -774,7 +774,7 @@
 <li><a href="#src-process-round24-last-currency-method">Full guideline PDF p. 24, Methods</a></li></ul></details></p></details></li></ol>
 
 <details><summary>More detail</summary>
-<section><h3>What the guideline says</h3><p>BMJ Rapid Recommendations describes itself as a guideline collaboration between a medical journal and the nonprofit research programme MAGIC.</p><p>BMJ Rapid Recommendations advises against epidural injections [injections into the space around the spinal nerves] of a local anaesthetic [numbing medicine], a steroid [medicine that reduces inflammation], or both together.</p><p>BMJ Rapid Recommendations’s recommendation strength: Strong against — The panel expects almost all informed patients to choose against these injections.</p><blockquote>We recommend against: […] epidural injection of local anaesthetic, steroids, or their combination.</blockquote><details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<section><h3>What the guideline says</h3><p>BMJ Rapid Recommendations describes itself as a guideline collaboration between a medical journal and the nonprofit research programme MAGIC.</p><p>BMJ Rapid Recommendations advises against epidural injections [injections into the space around the spinal nerves] of a local anaesthetic [numbing medicine], a steroid [medicine that reduces inflammation], or both together.</p><p>BMJ Rapid Recommendations’ recommendation strength: Strong against — The panel expects almost all informed patients to choose against these injections.</p><blockquote>We recommend against: […] epidural injection of local anaesthetic, steroids, or their combination.</blockquote><details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li>
 <li><a href="#src-population">p. 3, scope and population</a></li>
 <li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li></ul></details>
@@ -812,7 +812,7 @@
 <li><a href="#src-process-round24-last-declaration-2">Appendix 1, saved 12 December copy, PDF p. 7, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-3">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
 <li><a href="#src-process-round24-last-funding-patients">Article PDF p. 7, Patient and public involvement</a></li>
-<li><a href="#src-process-round24-last-funding-affiliation">Article PDF p. 8, author affiliations</a></li></ul></details></li></ul><p>A recorded link is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p></section><section><h3>What could not be checked</h3><ul>
+<li><a href="#src-process-round24-last-funding-affiliation">Article PDF p. 7, author affiliations</a></li></ul></details></li></ul><p>A recorded link is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p></section><section><h3>What could not be checked</h3><ul>
 <li>Not published by the guideline maker: One member’s declaration is absent from the saved list; payment dates and reporting years are incomplete.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
@@ -838,7 +838,7 @@
 <li><a href="#src-process-round24-last-declaration-2">Appendix 1, saved 12 December copy, PDF p. 7, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-3">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
 <li><a href="#src-process-round24-last-funding-patients">Article PDF p. 7, Patient and public involvement</a></li>
-<li><a href="#src-process-round24-last-funding-affiliation">Article PDF p. 8, author affiliations</a></li></ul></details></li>
+<li><a href="#src-process-round24-last-funding-affiliation">Article PDF p. 7, author affiliations</a></li></ul></details></li>
 <li>Not checked by AskRigor or could not be opened: search databases and selection methods not reopened<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li>
 <li><a href="#src-process-comparison">BMJ article PDF p. 4</a></li>
@@ -860,7 +860,7 @@
 <li><a href="#src-process-round24-last-declaration-2">Appendix 1, saved 12 December copy, PDF p. 7, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-3">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
 <li><a href="#src-process-round24-last-funding-patients">Article PDF p. 7, Patient and public involvement</a></li>
-<li><a href="#src-process-round24-last-funding-affiliation">Article PDF p. 8, author affiliations</a></li></ul></details></li>
+<li><a href="#src-process-round24-last-funding-affiliation">Article PDF p. 7, author affiliations</a></li></ul></details></li>
 <li>The records list other reported links and personal payments for one panel member but do not establish whether they relate to this advice.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li>
@@ -931,7 +931,7 @@
 <li><a href="#src-process-round24-last-declaration-2">Appendix 1, saved 12 December copy, PDF p. 7, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-3">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
 <li><a href="#src-process-round24-last-funding-patients">Article PDF p. 7, Patient and public involvement</a></li>
-<li><a href="#src-process-round24-last-funding-affiliation">Article PDF p. 8, author affiliations</a></li>
+<li><a href="#src-process-round24-last-funding-affiliation">Article PDF p. 7, author affiliations</a></li>
 <li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li>
 <li><a href="#src-process-comparison">BMJ article PDF p. 4</a></li>
 <li><a href="#src-process-round24-last-search-guideline">Article PDF p. 1, summary</a></li>
@@ -1021,7 +1021,7 @@
 <li><a href="#src-process-round24-last-declaration-2">Appendix 1, saved 12 December copy, PDF p. 7, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-3">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
 <li><a href="#src-process-round24-last-funding-patients">Article PDF p. 7, Patient and public involvement</a></li>
-<li><a href="#src-process-round24-last-funding-affiliation">Article PDF p. 8, author affiliations</a></li></ul></details></li>
+<li><a href="#src-process-round24-last-funding-affiliation">Article PDF p. 7, author affiliations</a></li></ul></details></li>
 <li><strong>True</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> The BMJ publisher confirms external peer review; the guideline required 80% agreement for strong advice and a majority for conditional advice. No vote result or dissent was found in the records read.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-process-round24-last-review-publisher">Notes for editors</a></li>
 <li><a href="#src-process-round24-last-review-rule">Full guideline PDF p. 24, Methods</a></li></ul></details></li>
@@ -1395,7 +1395,7 @@
 <li><a href="#src-process-round24-last-declaration-2">Appendix 1, saved 12 December copy, PDF p. 7, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-3">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
 <li><a href="#src-process-round24-last-funding-patients">Article PDF p. 7, Patient and public involvement</a></li>
-<li><a href="#src-process-round24-last-funding-affiliation">Article PDF p. 8, author affiliations</a></li></ul></details></li></ul></section><section><h4>What AskRigor was able to check</h4><ul>
+<li><a href="#src-process-round24-last-funding-affiliation">Article PDF p. 7, author affiliations</a></li></ul></details></li></ul></section><section><h4>What AskRigor was able to check</h4><ul>
 <li>Who was on the panel — Named roster identified. The acknowledgements name the 22 panel members and their groups.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
 <li>Members’ roles in studies — Evidence incomplete. The saved declaration lists trial coauthorship; the study listing confirms it. AskRigor could not verify trial leadership or check every other study for panel links.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
@@ -1503,7 +1503,7 @@
 <li id="src-process-round24-last-declaration-20"><a href="https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=7">Appendix 1, saved 12 December copy, PDF p. 7, member row</a> · <a href="https://doi.org/10.1136/bmj-2024-079970">Publisher’s source</a> · AskRigor read a copy · Read the full text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>COI summary: None.</q></details></li>
 <li id="src-process-round24-last-declaration-21"><a href="https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=5">Appendix 1, saved 12 December copy, PDF p. 5, member row</a> · <a href="https://doi.org/10.1136/bmj-2024-079970">Publisher’s source</a> · AskRigor read a copy · Read the full text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>I work at the chronic pain clinic and prescribe medications in that context</q></details></li>
 <li id="src-process-round24-last-funding-patients"><a href="https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=7">Article PDF p. 7, Patient and public involvement</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>informed the discussion on values and preferences and voted on all recommendations</q></details></li>
-<li id="src-process-round24-last-funding-affiliation"><a href="https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=8">Article PDF p. 8, author affiliations</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>The Canadian Veterans Chronic Pain Centre of Excellence, Hamilton, ON, Canada</q></details></li>
+<li id="src-process-round24-last-funding-affiliation"><a href="https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=7">Article PDF p. 7, author affiliations</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>The Canadian Veterans Chronic Pain Centre of Excellence, Hamilton, ON, Canada</q></details></li>
 <li id="src-process-round24-last-search-guideline"><a href="https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=1">Article PDF p. 1, summary</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>informed by a linked systematic review and network meta-analysis of randomised trials</q></details></li>
 <li id="src-process-round24-last-review-publisher"><a href="https://bmjgroup.com/back-pain-recommendations/">Notes for editors</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>Externally peer-reviewed? Yes (research, practice guideline)</q></details></li>
 <li id="src-process-round24-last-review-rule"><a href="https://s3.amazonaws.com/files.magicapp.org/guideline/eb7af789-0b9f-4bd2-89cc-d615b47d5d75/published_guideline_9722-1_0.pdf#page=24">Full guideline PDF p. 24, Methods</a> · AskRigor opened the source · Read part of the text · checked 24 December 2026<details><summary>Read quotation</summary>The source says: <q>We required 80% consensus among panel members for strong recommendations and a majority consensus for conditional recommendations.</q></details></li>

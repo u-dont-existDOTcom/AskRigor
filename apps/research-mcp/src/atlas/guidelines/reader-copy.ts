@@ -160,7 +160,8 @@ export const formCoverage: Record<string, string> = {
 
 
 // One owner label and one reason for each recorded gap, on every result surface.
-export const gapOwner = (e: GuidelineEntry, group: NonNullable<GuidelineEntry["recordGaps"]>[number]["group"]) => group === "maker" ? e.issuer + "’s published records" : group === "askrigor" ? "AskRigor’s checking" : "public payment-register coverage";
+export const issuerPossessive = (e: GuidelineEntry) => e.issuer + (e.issuer === "BMJ Rapid Recommendations" ? "’" : "’s");
+export const gapOwner = (e: GuidelineEntry, group: NonNullable<GuidelineEntry["recordGaps"]>[number]["group"]) => group === "maker" ? issuerPossessive(e) + " published records" : group === "askrigor" ? "AskRigor’s checking" : "public payment-register coverage";
 export const gapText = (e: GuidelineEntry, g: NonNullable<GuidelineEntry["recordGaps"]>[number]) => gapOwner(e,g.group)+": "+g.text;
 export const checkGaps = (e: GuidelineEntry,key:string) => (e.recordGaps??[]).filter(g=>g.checks?.includes(key));
 

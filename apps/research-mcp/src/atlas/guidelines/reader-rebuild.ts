@@ -33,7 +33,7 @@ export function firstCompleteness(e:GuidelineEntry,v:ReaderView,short=false) {
     const owners=[...(gs.has("maker")?["the maker’s"]:[]),...(gs.has("askrigor")?["AskRigor’s"]:[])];
     return "Records incomplete"+(owners.length?" (gaps: "+readerList(owners)+")":"")+".";
   }
-  const owners=[...(gs.has("maker")?[e.issuer+"’s published records"]:[]),...(gs.has("askrigor")?["AskRigor’s checking"]:[])];
+  const owners=[...(gs.has("maker")?[issuerPossessive(e)+" published records"]:[]),...(gs.has("askrigor")?["AskRigor’s checking"]:[])];
   return "Records incomplete."+(owners.length?" Gaps in "+readerList(owners)+".":"")+
     (gs.has("no public register")?" The US payment register does not cover some of the members; see the separate register-coverage gap below.":"");
 }
@@ -80,7 +80,7 @@ export function firstCheckAssumptions(v:ReaderView):Line[] {
     " the first check would be "+(v.industry===v.withoutIndustry?"the same: ":"")+result+".",v.industryCounted.flatMap(t=>t.refs))];
 }
 
-import { SCALE, DIRECT_LINK_DEFINITION, INDIRECT_LINK_DEFINITION, ownershipRuleCopy, REPORTING_YEARS } from "./reader-copy.js";
+import { SCALE, DIRECT_LINK_DEFINITION, INDIRECT_LINK_DEFINITION, ownershipRuleCopy, REPORTING_YEARS, issuerPossessive } from "./reader-copy.js";
 export const FIRST_SCALE = [
   ...[
     "A leader has a direct link, a funder stands to gain directly, or a majority counted in the decision have direct links.",

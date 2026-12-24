@@ -789,3 +789,16 @@ it("correction gate 3: unrelated first-check examples explain its broader scope 
   expect(unrelated).toBeGreaterThan(1);
   expect(explicitlyDeclared).toBeGreaterThan(0);
 });
+
+it("correction gate 5: the BMJ series' possessive and affiliation locator render correctly", () => {
+  const entries = readGuidelines().filter(e => e.issuer === "BMJ Rapid Recommendations");
+  expect(entries).toHaveLength(2);
+  for (const e of entries) {
+    const page = renderMarkdown(e);
+    expect(page).not.toContain("BMJ Rapid Recommendations’s");
+    expect(page).toContain("BMJ Rapid Recommendations’ published records");
+  }
+  const ref = entries.find(e => e.slug.includes("epidural"))!.sources["process-round24-last-funding-affiliation"]!;
+  expect(ref.url).toMatch(/#page=7$/u);
+  expect(ref.page).toContain("PDF p. 7");
+});
