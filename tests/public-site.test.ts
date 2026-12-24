@@ -372,13 +372,13 @@ describe("AskRigor public site", () => {
     expect(privacy.split(named)).toHaveLength(2);
     expect(privacy).not.toContain("answer's research question");
     expect(privacy).not.toContain("owner's review");
-    expect(privacy).toContain("Effective December 18, 2026");
+    expect(privacy).toContain("Effective December 24, 2026");
     expect(privacy).toContain("public forum websites (the page’s link), Reddit (a thread’s link or deidentified search words");
   });
 
   // AskRigor#477 stage 1 (owner answer 329a, 16 Nov 2026): notice v6 covers a private research dossier; the page
   // describes it in wording only, adding nothing the shared path did not already include.
-  it("describes the private research dossier inside the free shared path, never shown and erased with its card", async () => {
+  it("explains private dossiers before pairing and limits public copies to the owner’s own approved version", async () => {
     const privacy = await pageHtml("site/privacy/index.html");
     const start = privacy.indexOf("<section><h2>Research access and shared learning</h2>");
     const section = privacy.slice(start, privacy.indexOf("</section>", start));
@@ -387,14 +387,17 @@ describe("AskRigor public site", () => {
       "each was read, their results with numbers, the conclusions and how certain they are, what was covered, what " +
       "communities reported as a findings card summarizes it, what is still open, and the AI’s own statement of the " +
       "work it saves.");
-    expect(section).toContain("A dossier holds nothing this paragraph excludes; only AskRigor’s owner can read it, it is " +
-      "never shown on a page, revoking access withdraws it while it waits for review, and deleting a findings card of " +
-      "the same research, or asking with the dossier’s ARD-#### id, erases it.");
+    expect(section).toContain("Only AskRigor’s owner can publish a copy, and only of their own dossier " +
+      "after a privacy check passes and they approve that exact version.");
+    expect(section).not.toContain("never shown on a page");
+    expect(section).toContain("Revoking access withdraws a private dossier while it waits for review. Deleting a " +
+      "findings card of the same research, or asking with the dossier’s ARD-#### id, erases it.");
+    expect(section.indexOf("Using your reader for a private dossier.")).toBeGreaterThan(section.indexOf("Paid private mode submits"));
     // Owner answer 334a (16 Nov 2026: the release turns the AI privacy reading on): the owner's sentence, word for word
     // in the page's typographic apostrophes, right after the dossier's, the effective date unchanged.
-    expect(section).toContain("erases it. Before a research dossier is stored, its text (never your chat or anything " +
-      "about you) is checked for personal details by an AI model from Anthropic, on AskRigor’s own account. Each " +
-      "submission first enters");
+    expect(section).toContain("If you have not paired a reader, AskRigor arranges the privacy check. " +
+      "Before a research dossier is stored, its text (never your chat or anything about you) is checked " +
+      "for personal details by an AI model from Anthropic, on AskRigor’s own account.");
     // Two AI readings by Anthropic, each disclosed once: this one, and Atlas Release B's reading for claims about named
     // people (design of 19 Nov 2026, section 6; Codex's red team: "Anthropic also receives that memory"); and, once,
     // the Claude session that reads disputes for the owner (Fable's recheck of B, change 5).
@@ -406,7 +409,7 @@ describe("AskRigor public site", () => {
     expect(privacy).toContain("To find claims about people, AskRigor sends each finding’s text, the sentences it quotes " +
       "from its sources and any taken-off claims about the names in it to an AI model from Anthropic, on AskRigor’s own " +
       "account.");
-    expect(privacy).toContain("Effective December 18, 2026");
+    expect(privacy).toContain("Effective December 24, 2026");
     // After the exclusions it relies on, and before the paid private sentence, which it does not change.
     expect(section.indexOf("private research dossier")).toBeGreaterThan(section.indexOf("It excludes raw chat"));
     expect(section.indexOf("private research dossier")).toBeLessThan(section.indexOf("Paid private mode submits"));
@@ -415,7 +418,7 @@ describe("AskRigor public site", () => {
   it("separates transient research from optional private lesson feedback", async () => {
     const html = await pageHtml("site/privacy/index.html");
     for (const fragment of [
-      "Effective December 18, 2026",
+      "Effective December 24, 2026",
       "AskRigor may also read a study from its operator's own study library: for the operator's own research, and for a free or paying account only while the same study is publicly available elsewhere. The library receives only the study's DOI, with no question, health detail, or account information.",
       "Optional lesson feedback",
       "separate consent",
@@ -577,14 +580,14 @@ describe("AskRigor public site", () => {
   it("says free cards publish on save, paid findings wait for acceptance, and how votes and comments work", async () => {
     const privacy = await pageHtml("site/privacy/index.html");
     for (const fragment of [
-      "<p>Findings cards saved by ordinary free-contributor accounts are published in AskRigor’s public Atlas as soon as they are saved, written without the person and marked “Not checked by supervisors yet” until AskRigor’s owner has reviewed them. Designated developer accounts are an exception: their findings cards stay in the private review queue and are published only after an actual supervisor acceptance or edit; developer enrollment itself is not a review. Findings from a paid private card are published only after AskRigor’s owner accepts them. An accepted finding stays while it is valid: it is corrected or taken down when someone shows it is wrong, and rewritten or removed if it could identify the person who asked. Findings may name other people, such as study authors, sellers and people who make public health claims; see “People named in the Atlas” below.</p></section>",
+      "<p>Findings cards saved by ordinary free-contributor accounts are published in AskRigor’s public Atlas as soon as they are saved, written without the person and marked “Not checked by supervisors yet” until AskRigor’s owner has reviewed them. Designated developer accounts are an exception: their findings cards stay in the private review queue and are published only after an actual supervisor acceptance or edit; developer enrollment itself is not a review. Findings from a paid private card are published only after AskRigor’s owner accepts them. An accepted finding stays while it is valid: it is corrected or taken down when someone shows it is wrong, and rewritten or removed if it could identify the person who asked. Findings may name other people, such as study authors, sellers and people who make public health claims; see “People named in the Atlas” below.</p>\n    <p><strong>Using your reader for a private dossier.</strong>",
       "Paid private mode sends no research contribution to that path. Findings cards saved by ordinary free-contributor accounts are published in AskRigor’s public Atlas as soon as they are saved, written without the person and marked “Not checked by supervisors yet” until AskRigor’s owner has reviewed them. Designated developer accounts are an exception: their findings cards stay in the private review queue and are published only after an actual supervisor acceptance or edit; developer enrollment itself is not a review. Findings from a paid private card are published only after AskRigor’s owner accepts them.",
       "<section><h2>Votes and comments in the Atlas</h2><p>To vote on a finding or comment on it, you sign in with an AskRigor account. AskRigor stores each vote and comment with a key derived from the account, never its email address. Votes are shown only as totals. A comment is public and is shown with the display name you choose, so don’t post contact details or anything that identifies you or someone else. AskRigor checks comments for contact details and links before showing them, and its owner may hide or remove any comment. You can delete your own votes and comments at any time.</p></section>",
       "To request deletion of a findings card, send its <code>ARF-####</code> id to the same address. No reason is " +
         "needed. Deletion removes the card and everything that ties it to you; findings from the card that " +
         "AskRigor’s owner has already accepted are written without you, so they stay while they are valid, as " +
         "described above.",
-      "Effective December 18, 2026",
+      "Effective December 24, 2026",
     ]) expect(privacy).toContain(fragment);
     const terms = await pageHtml("site/terms/index.html");
     for (const fragment of [

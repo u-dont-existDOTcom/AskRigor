@@ -38,6 +38,8 @@ import type { DossierConflictReader, DossierConflictReading, DossierConflictSide
  * dossiers disagree (dossierDisagreements) stays the exact one, by declared kinds and forms.
  */
 
+// Public attribution, shared by the server stamp, projection, parser and Atlas page.
+export const OWN_READER = "own_reader" as const;
 export const PUBLIC_DOSSIER_SCHEMA = "askrigor.public-dossier.v1" as const;
 
 export const dossierPagePath = (publicNumber: string) => `/atlas/dossiers/${publicNumber}`;
@@ -114,7 +116,7 @@ export interface PublicDossier {
   value: { quick_answer?: string; reason?: string; confidence?: "high" | "moderate" | "low"; judged_by: "researching_ai" };
   /** What was checked and how deeply, from the server's stamp. */
   checked: { on: string; askrigor_version: string; hrp?: string; receipts_checked: number; checks: string[];
-    not_checked: string[]; privacy_reading: boolean };
+    not_checked: string[]; privacy_reading: boolean; privacy_reader?: typeof OWN_READER };
 }
 
 type Stored = Record<string, any>;
@@ -168,6 +170,8 @@ export function publicDossierOf(stored: Stored): PublicDossier {
       checks: [...(stamp.checks ?? [])],
       not_checked: [...(stamp.not_checked ?? [])],
       privacy_reading: stamp.privacy_reading === "pass",
+      ...(stamp.privacy_reading === "pass" && stamp.privacy_reader === OWN_READER
+        ? { privacy_reader: OWN_READER } : {}),
     },
   };
 }
@@ -210,7 +214,7 @@ const publicDossierSchema = z.object({
   value: z.object({ quick_answer: str.optional(), reason: str.optional(),
     confidence: z.enum(["high", "moderate", "low"]).optional(), judged_by: z.literal("researching_ai") }),
   checked: z.object({ on: str, askrigor_version: str, hrp: str.optional(), receipts_checked: num,
-    checks: z.array(str), not_checked: z.array(str), privacy_reading: z.boolean() }),
+    checks: z.array(str), not_checked: z.array(str), privacy_reading: z.boolean(), privacy_reader: z.literal(OWN_READER).optional() }),
 });
 
 // Sizes ------------------------------------------------------------------------------------------------------------
@@ -444,8 +448,19 @@ export async function ownerDossierAction(store: OwnerDossierPublisher, accountKe
   if (!own || sha256(stableJson(own.payload)) !== own.digest || (publish && own.digest !== selection.sha256)) {
     return undefined;
   }
+  const blocked = await store.privateReadingReason?.(accountKey, own.versionId);
+  if (blocked === "reader_enrolled") return { status: "not_published", reason: blocked,
+    message: ((own.payload.stamp as Record<string, unknown> | undefined)?.privacy_reading === "pass"
+      ? "This version was checked by AskRigor. " : "This version has no privacy pass. ") +
+      "While paired, you can publish only a version passed by your own reader." };
+  if (blocked && blocked !== OWN_READER) return { status: "not_published", reason: blocked };
   const preview = readPublicDossier(publicDossierOf(own.payload));
   if (!preview || !rowPassesPageGuard(preview)) return undefined;
+  const ownReader = preview.checked.privacy_reader === OWN_READER;
+  if (blocked === OWN_READER && !ownReader) return { status: "incomplete", missing: ["privacy_reading_required"] };
+  if (ownReader && !(await import("./dossier.js")).passesOwnReaderScreen(preview, own.payload.stamp as Record<string, unknown>)) {
+    return { status: "not_published", reason: "privacy_screen" };
+  }
   const problems = publicSizeProblems(preview);
   const missing = [
     ...(!preview.checked.privacy_reading ? ["privacy_reading_required"] : []),
@@ -456,14 +471,17 @@ export async function ownerDossierAction(store: OwnerDossierPublisher, accountKe
   if (missing.length > 0) return { status: "incomplete", missing };
   if (!publish) return { status: "inspected", sha256: own.digest, preview };
   try {
-    return await publishCheckedCopy({
+    const result = await publishCheckedCopy({
       publisher: {
         publish: (input) => store.publishOwn(input, own.digest),
         conflictCandidates: (key, id, after, limit) => store.conflictCandidates(key, id, after, limit),
       },
       accountKey, versionId: own.versionId, stored: own.payload, at: new Date(),
-      ...(conflictReader === undefined ? {} : { conflictReader }),
+      ...(ownReader || conflictReader === undefined ? {} : { conflictReader }),
     });
+    return ownReader && result.status === "held" && result.hold_reasons?.includes("conflict_check_pending")
+      ? { ...result, message: "This version is not public. It is waiting for comparison with published dossiers." }
+      : result;
   } finally {
     atlasChanges.announce();
   }
@@ -503,6 +521,7 @@ async function publishCheckedCopy(request: Omit<DossierPublicationRequest, "noti
   const compare = async (candidates: Awaited<ReturnType<typeof candidatesOf>>): Promise<boolean> => {
     const fresh = candidates.filter((candidate) => !compared.has(conflictCandidateId(candidate)));
     if (fresh.length === 0) return true;
+    if (dossier.checked.privacy_reader === OWN_READER) return false;
     const reading = await compareWithShown(dossier, fresh, request.conflictReader);
     if (reading.status !== "read") return false;
     for (const [id, conflicts] of reading.conflicts) compared.set(id, conflicts);
