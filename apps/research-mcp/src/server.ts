@@ -89,6 +89,7 @@ import {
 } from "./lessons/action-route.js";
 import { createDefaultActionRoutes } from "./lessons/runtime.js";
 import {
+  addressLimitKey,
   createConcurrencyLimiter,
   createTokenBucketLimiter,
   resolveClientIp,
@@ -712,6 +713,7 @@ export function createAskRigorHttpServer(
     }
     return version;
   };
+  const readerLimits = createReaderLimits();
   const httpServer = createServer(async (request, response) => {
     const pathname = exactOriginFormPath(request.url);
     if (pathname === undefined) {
@@ -719,7 +721,8 @@ export function createAskRigorHttpServer(
       return;
     }
 
-    if (await dispatchReader(request, response, pathname, researchDossiers ? readerCommand : undefined)) return;
+    if (await dispatchReader(request, response, pathname, researchDossiers ? readerCommand : undefined,
+      readerLimits, trustedClientIpHeader)) return;
 
     const updateMcpHandshakeDiagnostic = mcpHandshakeDiagnosticsEnabled
       ? attachMcpHandshakeDiagnostic(
@@ -1070,11 +1073,7 @@ export function createAskRigorHttpServer(
   // One held for the reading alone that it passes shows by itself if it otherwise qualifies, after a fresh conflict
   // check on the planner's path (Codex's third review).
   if (readerCommand) {
-    const expire = () => void readerCommand("sweep", { enabled: readerEnabled() && !!researchDossiers })
-      .catch(() => console.warn("askrigor_reader_expiry_failed"));
-    expire();
-    const sweep = setInterval(expire, 60_000);
-    sweep.unref();
+    const sweep = startReaderSweep(readerCommand, !!researchDossiers);
     httpServer.once("close", () => clearInterval(sweep));
   }
   const dossierPrivacyReader = atlasReview === undefined || !publicDossiersEnabledFromEnv() ? undefined
@@ -1557,13 +1556,42 @@ export async function readerRequest(command: ReaderCommand, path: string, author
     ? { payload, savedAt, payloadSha256: sha256(stableJson(payload)) } : {}) });
 }
 
+export function startReaderSweep(command: ReaderCommand, available: boolean) {
+  let running = false;
+  const expire = async () => {
+    if (running) return;
+    running = true;
+    try { await command("sweep", { enabled: readerEnabled() && available }); }
+    catch { console.warn("askrigor_reader_expiry_failed"); }
+    finally { running = false; }
+  };
+  void expire();
+  return setInterval(expire, 60_000).unref();
+}
+
+// A single address cannot occupy all 100 pairing slots during their ten-minute lifetime.
+// Leave room for polling an issued code. Paired helpers have a separate budget.
+export function createReaderLimits() {
+  const bounded = { maxKeys: 10_000, idleTtlMs: 15 * 60_000 };
+  return {
+    pair: createTokenBucketLimiter({ ...bounded, capacity: 8, refillTokensPerMinute: 5 }),
+    check: createTokenBucketLimiter({ ...bounded, capacity: 12, refillTokensPerMinute: 12 }),
+  };
+}
+
 // These two routes bypass MCP and its optional call records. Never echo or log a body or exception.
 export async function dispatchReader(request: IncomingMessage, response: ServerResponse, path: string,
-  command?: ReaderCommand): Promise<boolean> {
+  command: ReaderCommand | undefined, limits: ReturnType<typeof createReaderLimits>,
+  trustedHeader?: TrustedClientIpHeader): Promise<boolean> {
   if (path !== pair && path !== check) return false;
   response.setHeader("cache-control", "no-store");
   if (!command || !readerEnabled()) { response.writeHead(404).end(); return true; }
-  if (request.method !== "POST" || request.url !== path || request.headers.origin ||
+  const limit = path === pair ? limits.pair : limits.check;
+  if (!limit.consume(addressLimitKey(resolveClientIp(request, trustedHeader)))) {
+    response.writeHead(429, { "retry-after": "60", connection: "close" }).end();
+    return true;
+  }
+  if (request.method !== "POST" || request.url !== path || request.headers.origin !== undefined ||
       request.headers["content-type"] !== "application/json") {
     response.writeHead(400).end();
     return true;

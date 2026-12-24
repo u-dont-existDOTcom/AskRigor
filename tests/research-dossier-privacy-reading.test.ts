@@ -446,7 +446,7 @@ describe("finalize_research with the reading on", () => {
   });
 });
 
-import { readerRequest, type ReaderCommand } from "../apps/research-mcp/src/server.js";
+import { readerRequest, createReaderLimits, dispatchReader, startReaderSweep, type ReaderCommand } from "../apps/research-mcp/src/server.js";
 import { READER_RUBRIC, researchDossierLine, dossierScreenTexts, researchDossierDigest } from "../apps/research-mcp/src/findings/dossier.js";
 import { renderDossierPage } from "../apps/research-mcp/src/atlas/dossier-pages.js";
 import { ownerDossierAction, publicDossierOf } from "../apps/research-mcp/src/findings/dossier-publication.js";
@@ -460,6 +460,49 @@ describe("private dossiers with a named reader", () => {
     vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", ACCOUNT);
   };
   const neverPaid = () => vi.fn(async (): Promise<never> => { throw new Error("paid client invoked"); });
+
+  const dispatch = async (path: string, limits: ReturnType<typeof createReaderLimits>, ip = "192.0.2.2",
+    header: Record<string, string> = {}, body = '{"action":"start"}') => {
+    let status = 0;
+    let read = false;
+    const cmd = vi.fn(async () => ({ status: "empty" }));
+    const req = { method: "POST", url: path, socket: { remoteAddress: "127.0.0.1" },
+      headers: { "content-type": "application/json", authorization: "Bearer " + "a".repeat(64),
+        "cf-connecting-ip": ip, ...header },
+      async *[Symbol.asyncIterator]() { read = true; yield Buffer.from(body); } };
+    const res = { setHeader() {}, writeHead(code: number) { status = code; return this; }, end() {} };
+    await dispatchReader(req as any, res as any, path, cmd, limits, "cf-connecting-ip");
+    return { status, read, calls: cmd.mock.calls.length };
+  };
+
+  it("limits both routes by trusted address before body or database access", async () => {
+    trial();
+    const limits = createReaderLimits();
+    for (const [route, capacity, body] of [["pair", 8, '{"action":"start"}'], ["check", 12, '{"action":"peek"}']] as const) {
+      const path = "/atlas/reader/" + route;
+      for (let n = 0; n < capacity; n++) {
+        expect((await dispatch(path, limits, "192.0.2.1", {}, body)).calls).toBe(1);
+      }
+      expect(await dispatch(path, limits, "192.0.2.1", {}, body)).toEqual({ status: 429, read: false, calls: 0 });
+      expect((await dispatch(path, limits, "192.0.2.2", {}, body)).calls).toBe(1);
+    }
+  });
+
+  it("never overlaps a slow sweep, including the first run", async () => {
+    trial();
+    vi.useFakeTimers();
+    const pending = Promise.withResolvers<Record<string, unknown>>();
+    const command = vi.fn(() => pending.promise);
+    try {
+      const timer = startReaderSweep(command, true);
+      await vi.advanceTimersByTimeAsync(180_000);
+      expect(command).toHaveBeenCalledTimes(1);
+      pending.resolve({ status: "ok" });
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(command).toHaveBeenCalledTimes(2);
+      clearInterval(timer);
+    } finally { vi.useRealTimers(); }
+  });
 
   it("queues the whole checked version, covers its text and never buys a fallback", async () => {
     trial();

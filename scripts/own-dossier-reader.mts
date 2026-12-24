@@ -82,7 +82,7 @@ async function pair(): Promise<State> {
   console.log("Enter " + code + " on https://askrigor.com/atlas/account under Readings within ten minutes.");
   const stop = Date.now() + 600_000;
   while (Date.now() < stop) {
-    await sleep(3_000);
+    await sleep(15_000); // Four polls per minute, inside the per-address pairing limit.
     const result = await post("pair", { action: READER_ACTION.exchange, proof });
     if (result.status === "pending") continue;
     if (result.status !== "paired") throw notPaired;
