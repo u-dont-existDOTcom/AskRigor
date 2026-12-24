@@ -1502,7 +1502,7 @@ const pairInput = z.union([z.object({ action: z.literal(READER_ACTION.start) }).
 const jobInput = z.discriminatedUnion("action", [
   z.object({ action: z.literal(READER_ACTION.peek), ticket: secret.optional() }).strict(),
   z.object({ action: z.literal(READER_ACTION.claim), rubric: secret }).strict(),
-  ticket.extend({ action: z.literal(READER_ACTION.verdict), digest: secret, verdict: z.object({
+  ticket.extend({ action: z.literal(READER_ACTION.verdict), rubric: secret.optional(), digest: secret, verdict: z.object({
     decision: z.enum(["pass", "refuse"]), reason: z.string().max(40), path: z.string().max(200),
   }).strict() }),
 ]);
@@ -1531,21 +1531,21 @@ export async function readerRequest(command: ReaderCommand, path: string, author
   const data = jobInput.parse(input);
   const reader = sha256(key);
   if (data.action === READER_ACTION.peek) return command("peek", { reader, dev, ticket: data.ticket && sha256(data.ticket) });
+  // Do not take a claim or even prepare the saved candidate for an out-of-date helper.
+  if (data.rubric !== READER_RUBRIC) return { status: "rubric_mismatch" };
   if (data.action === READER_ACTION.claim) {
-    if (data.rubric !== READER_RUBRIC) return unavailable;
     const claim = token();
     const result = await command("claim", { reader, dev, ticket: sha256(claim) });
     if (result.status !== "claimed") return result;
-    if (result.rubric !== READER_RUBRIC) return unavailable;
     return { status: "claimed", fields: result.fields, digest: result.digest, ticket: claim };
   }
 
   const binding = { reader, dev, ticket: sha256(data.ticket), digest: data.digest };
   const prepared = await command("prepare", binding);
   if (prepared.status !== "prepared") return prepared; // terminal receipt, including a response lost in transit
-  const candidate = prepared.candidate as { rubric: string; fields: DossierText[];
+  const candidate = prepared.candidate as { fields: DossierText[];
     payload: { stamp: Record<string, unknown> } };
-  if (candidate.rubric !== READER_RUBRIC || sha256(stableJson(candidate)) !== data.digest) return unavailable;
+  if (sha256(stableJson(candidate)) !== data.digest) return unavailable;
   const verdict = dossierPrivacyReadingOf(data.verdict, new Set(candidate.fields.map(field => field.path)));
   if (!verdict || (verdict.status === "pass" ? data.verdict.path !== "" :
     verdict.status !== "refuse" || !verdict.path)) return unavailable;

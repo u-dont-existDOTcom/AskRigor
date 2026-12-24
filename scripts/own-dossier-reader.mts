@@ -178,7 +178,7 @@ export async function checkOnce(state: State, send: (data: Reply) => Promise<Rep
   const verdict = await run(fields);
   // No text or verdict on disk. A lost response is recovered before the next claim.
   await remember({ key: state.key, ticket });
-  const message = summary(await send({ action: READER_ACTION.verdict, ticket, digest, verdict }));
+  const message = summary(await send({ action: READER_ACTION.verdict, rubric: READER_RUBRIC, ticket, digest, verdict }));
   await remember({ key: state.key });
   return message;
 }

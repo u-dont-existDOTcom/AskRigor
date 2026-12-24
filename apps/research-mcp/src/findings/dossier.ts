@@ -1348,7 +1348,7 @@ export async function saveResearchDossier(
     const fields = dossierReadingTexts(checked.input);
     if (!dossierPrivacyReadingRequest(fields)) return readerUnavailable("too_long");
     const candidate = {
-      accountKey, dossierKey, threadKey, runKey, inputSha256, fields, rubric: READER_RUBRIC, payload, identifiers,
+      accountKey, dossierKey, threadKey, runKey, inputSha256, fields, payload, identifiers,
       correctUntil: new Date(firstReceipt + RESEARCH_RECEIPT_MAX_AGE_MS).toISOString(),
       requestKey: researchDossierRequestKey(dossierKey, answer, inputSha256),
       cardNumber: cardNumber !== null && Number.isSafeInteger(cardNumber) ? cardNumber : null,

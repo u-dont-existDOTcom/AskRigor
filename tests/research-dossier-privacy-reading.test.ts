@@ -482,6 +482,7 @@ describe("private dossiers with a named reader", () => {
     expect(researchDossierDigest(JSON.parse(JSON.stringify(candidate)))).toBe(digest);
     expect(candidate.payload.stamp).toMatchObject({ written_at: NOW.toISOString(), privacy_reader: "own_reader" });
     expect(candidate.payload.stamp).not.toHaveProperty("saved_at");
+    expect(candidate).not.toHaveProperty("rubric");
     expect(candidate.fields).toEqual(dossierReadingTexts(researchDossierInputSchema.parse(value)));
     const paths = new Set([...candidate.fields.map((f: DossierText) => f.path),
       ...dossierScreenTexts(researchDossierInputSchema.parse(value)).map(([path]) => path)]);
@@ -504,6 +505,28 @@ describe("private dossiers with a named reader", () => {
     expect(paid).not.toHaveBeenCalled();
   });
 
+  it("checks the current rubric before a claim and again before accepting a verdict, including legacy waits", async () => {
+    trial();
+    const old = "4".repeat(64);
+    const ticket = "5".repeat(64);
+    const verdict = { decision: "pass", reason: "none", path: "" };
+    for (const legacy of [true, false]) {
+      const candidate = { ...(legacy ? { rubric: old } : {}), payload: { stamp: {} }, fields: [{ path: "question", text: "Study" }] };
+      const digest = researchDossierDigest(candidate);
+      const cmd = vi.fn<ReaderCommand>(async op => op === "claim"
+        ? { status: "claimed", digest, fields: candidate.fields, ...(legacy ? { rubric: old } : {}) }
+        : op === "prepare" ? { status: "prepared", at: NOW.toISOString(), candidate } : { status: "stored" });
+      const send = (data: unknown) => readerRequest(cmd, "/atlas/reader/check", "Bearer " + "a".repeat(64), data);
+      const submit = { action: "verdict", digest, ticket, verdict };
+      expect((await send({ action: "claim", rubric: old })).status).toBe("rubric_mismatch");
+      expect((await send({ ...submit, rubric: old })).status).toBe("rubric_mismatch");
+      expect((await send(submit)).status).toBe("rubric_mismatch");
+      expect(cmd).not.toHaveBeenCalled();
+      expect(await send({ action: "claim", rubric: READER_RUBRIC })).toMatchObject({ status: "claimed", digest });
+      expect(await send({ ...submit, rubric: READER_RUBRIC })).toEqual({ status: "stored" });
+    }
+  });
+
   it("keeps the account and internal operations out of both HTTP inputs, and checks the exact verdict", async () => {
     trial();
     const candidate = { rubric: READER_RUBRIC, payload: { question: "Invented", stamp: {} },
@@ -515,7 +538,7 @@ describe("private dossiers with a named reader", () => {
     await expect(send({ action: "peek", account: ACCOUNT })).rejects.toThrow();
     await expect(send({ action: "prepare" })).rejects.toThrow();
     const answer = (decision: string, reason: string, path: string) =>
-      send({ action: "verdict", digest, ticket: "b".repeat(64), verdict: { decision, reason, path } });
+      send({ action: "verdict", rubric: READER_RUBRIC, digest, ticket: "b".repeat(64), verdict: { decision, reason, path } });
     expect(await answer("pass", "none", "question")).toEqual({ status: "unavailable" });
     expect(await answer("refuse", "birth_date", "missing")).toEqual({ status: "unavailable" });
     candidate.payload.question = "Changed";
@@ -617,6 +640,7 @@ describe("the laptop helper, with a stub reader only", () => {
         expect(run).toHaveBeenCalledTimes(1);
         return { status: "claimed", ticket, digest: "2".repeat(64), fields };
       }
+      expect(data.rubric).toBe(READER_RUBRIC);
       expect(data.verdict).toEqual(verdict);
       throw Error("lost response");
     }, run, remember)).rejects.toThrow("lost response");

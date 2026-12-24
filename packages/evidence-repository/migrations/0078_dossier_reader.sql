@@ -344,7 +344,7 @@ BEGIN
     IF op = 'peek' THEN RETURN '{"status":"waiting"}'; END IF;
     UPDATE dossier_reader_job SET ticket_hash = q->>'ticket', claimed_at = t, claimed_until = least(expires_at,t + interval '5 minutes')
       WHERE id = j.id;
-    RETURN jsonb_build_object('status','claimed','fields',j.candidate->'fields','digest',j.digest,'rubric',j.candidate->'rubric');
+    RETURN jsonb_build_object('status','claimed','fields',j.candidate->'fields','digest',j.digest);
   END IF;
   IF op NOT IN ('prepare','settle') THEN RETURN denied; END IF;
   SELECT * INTO j FROM dossier_reader_job WHERE ticket_hash = q->>'ticket' AND account_key = acct FOR UPDATE;

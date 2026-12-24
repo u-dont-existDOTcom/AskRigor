@@ -1787,7 +1787,7 @@ async function verifyResearchDossiers(context: {
     const make = (label: string, group = label) => {
       const row = appendInput(label, hex(group), hex("thread" + group), null);
       const candidate = { ...row, accountKey: account, runKey: hex("run:" + label),
-        fields: [{ path: "question", text: row.payload.question }], rubric: "test",
+        fields: [{ path: "question", text: row.payload.question }],
         payload: { ...row.payload, stamp: { privacy_reading: "pass", privacy_reader: "own_reader",
           written_at: at.toISOString(), finalized_at: at.toISOString() } }, correctUntil: at.toISOString() };
       return { account, candidate, digest: digest(candidate) };
@@ -1814,10 +1814,18 @@ async function verifyResearchDossiers(context: {
       checks.push(label + "_failed_without_fix_and_passed_with_it");
     };
     const one = make("reader-v1");
+    // A job written by the prior release still contains its old rubric in the bound object.
+    Object.assign(one.candidate, { rubric: "old" });
+    one.digest = digest(one.candidate);
     assert((await cmd("queue", one)).status === "waiting", "READER_QUEUE");
     assert((await cmd("queue", one)).status === "waiting", "READER_QUEUE_DUPLICATE");
     assert((await cmd("peek", { reader: hex("wrong"), dev })).status === "unavailable", "WRONG_READER");
     assert((await cmd("peek", { reader, dev: [] })).status === "unavailable", "WRONG_TRIAL");
+    await withoutFix("claim_ignores_queued_rubric", "'digest',j.digest);",
+      "'digest',j.digest,'rubric',j.candidate->'rubric');", "claim", { ...auth, ticket: hex("legacy") },
+      answer => answer.digest === one.digest && !("rubric" in answer));
+    await admin.query(`UPDATE ${SCHEMA}.dossier_reader_job SET claimed_until = now() - interval '1 minute'
+      WHERE id = $1`, [one.candidate.versionId]);
     const tickets = [hex("first"), hex("other")];
     const claim = await Promise.all(tickets.map(ticket => cmd("claim", { ...auth, ticket })));
     assert(claim.filter(r => r.status === "claimed").length === 1, "DOUBLE_CLAIM");
