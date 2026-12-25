@@ -162,12 +162,11 @@ import { PLAN_ADDITIONS_CLAIMS_OUTPUT_SCHEMA, PLAN_ADDITIONS_INSTRUCTION, PLAN_A
  * ran no search, sends the same request once more with one system message after the bundle
  * (RESEARCH_PLANNER_SEARCH_RETRY), while the call's time and the day's cap have room for it. The plan that searched is
  * the one used; when the second reply searched nothing either, or failed, the first plan stands, as it did before: the
- * second call can only add a search, never take a plan away. Both calls count toward the day's spend; the account's
- * calls for the day count the registration once.
+ * second call can only add a search, never take a plan away. Both calls count toward the shared day's USD spend.
  *
- * It never blocks: off, over its budget, over the account's calls for the day, timed out, refused, failed or unreadable,
- * register_plain_answer gives the words it gives every account and the AI screens and plans as before, with one
- * sentence saying the call was not used.
+ * It never blocks: off, over the shared USD budget, timed out, refused, failed or unreadable, register_plain_answer
+ * gives the words it gives every account and the AI screens and plans as before, with one sentence saying the call was
+ * not used. Per-account daily call counters and ceilings have been retired.
  *
  * With ASKRIGOR_RESEARCH_PLANNER off and ASKRIGOR_DOSSIER_PRIVACY_READING=on, only a research dossier's two small
  * readings run, on the same key, day's cap and spending record: no plan, no additions and no lane. Until 23 December
@@ -175,11 +174,13 @@ import { PLAN_ADDITIONS_CLAIMS_OUTPUT_SCHEMA, PLAN_ADDITIONS_INSTRUCTION, PLAN_A
  *
  * The planning call is off unless ASKRIGOR_RESEARCH_PLANNER is `on`, with the key read from the file ASKRIGOR_RESEARCH_PLANNER_KEY_FILE
  * names (a read-only mounted secret, never the runtime environment). Paid from the owner's monthly Claude API credit
- * under governance/chat-work-authority-policy.json's OWNER_ANSWER_298B, beneath a daily cap in USD and a number of
- * calls per account and day. AskRigor stores nothing it sends or receives here: a plan lives for an hour in process
- * memory, for the same account's same words, and the day's spend and counts are numbers in process memory. With learn
- * mode (owner answer 303a) the call also reads the account's own earlier menu choices; the hour's plan stays the plan
- * for the same words whatever is chosen meanwhile, so a research under way keeps its menu.
+ * under governance/chat-work-authority-policy.json's OWNER_ANSWER_298B, beneath a daily cap in USD shared by every
+ * account; the per-account calls a day are retired (draft #650). ASKRIGOR_OWN_AI_PLANNER (config.ts) decides whether a
+ * dev account's own AI plans instead: in the trial's own_ai arm, or always with dev. AskRigor stores nothing it sends or
+ * receives here: a plan lives for an hour in process memory, for the same account's same words, and the day's spend is a
+ * number in process memory. With learn mode (owner answer 303a) the call also reads the account's own earlier menu
+ * choices; the hour's plan stays the plan for the same words whatever is chosen meanwhile, so a research under way keeps
+ * its menu.
  *
  * The first look (owner answer 457, 2 December 2026; first-look.ts). On an account ASKRIGOR_FIRST_LOOK holds for, the
  * rubric's step 4 gains a fourth lane, first_look, for a person who must be asked before research can help, and the reply
@@ -193,13 +194,10 @@ import { PLAN_ADDITIONS_CLAIMS_OUTPUT_SCHEMA, PLAN_ADDITIONS_INSTRUCTION, PLAN_A
  * answers is planned anew), and the reply's schema with it is the schema with first_look added; without it every text and
  * schema is as before.
  *
- * Those numbers survive a restart when ASKRIGOR_RESEARCH_PLANNER_STATE_FILE names a file. Without it every release or
- * restart set them back to zero, so the cap could be passed on such a day (the known limit in the release record of
- * 13 November 2026, 15:30 UTC: two releases that day each started them again). The file holds the UTC day, the day's
- * spend with what is held for running calls, and each account's count under the first 16 hex characters of the
- * SHA-256 of its account key: never the key itself, and nothing of a question, an answer or a plan. It is read once,
- * when the planner is made, and replaced whole after every change. A write that fails never reaches a registration:
- * the counts go on in memory. Without the setting nothing is read or written.
+ * ASKRIGOR_RESEARCH_PLANNER_STATE_FILE lets the planner keep the shared spend across restarts. The file contains
+ * the UTC day and the amount spent or reserved for calls in flight. A restart reads it once and ignores any account
+ * counters from older releases. Each change replaces the file. If a write fails, spending controls continue in
+ * memory. Without the setting the budget starts over on restart.
  */
 
 export const RESEARCH_PLANNER_RUBRIC_VERSION = "2026-11-27.3";
@@ -770,8 +768,6 @@ export interface ResearchPlanner {
   /** Current UTC day's in-memory spending and reservations; null if the initial count was unreadable.
    * Read-only: no call, state-file read/write, or day rollover. Present only while running. */
   spentTodayUsd?(): number | null;
-  /** How many new calls one account gets a day (ASKRIGOR_RESEARCH_PLANNER_ACCOUNT_DAILY_CALLS). */
-  readonly accountDailyCalls?: number;
   plan(source: ResearchPlannerSource, accountKey: string): Promise<ResearchPlannerCall>;
   /**
    * The lane of the plan the hour's cache holds for this account's same words (owner answer 302); or, when the words
@@ -813,7 +809,7 @@ export interface ResearchPlanner {
    * Owner answer 497b (10 December 2026; plan-additions.ts): one request that reads the person's own AI's accepted plan
    * with the same rubric and inputs the AI planned from (the bundle with the AI's plan added, and AskRigor's fixed
    * instruction after it) and names only what the plan is missing or gets wrong. On this planner's key, model, effort,
-   * day's cap and calls per account; a paused account gets none. The same account's same inputs and plan within the
+   * and shared daily budget. A paused account gets no call. The same account's same inputs and plan within the
    * hour get the additions they had, with no new call. Present only while the planner is on; it never throws.
    */
   addToPlan?(source: ResearchPlannerSource, plan: ResearchPlan, accountKey: string): Promise<PlanAdditionsCall>;
@@ -939,7 +935,6 @@ type Attempt = PlannedAttempt | { kind: "skipped"; reason: "timeout" | "error" |
 export const HOUR = 60 * 60 * 1_000;
 const DEFAULT_TIMEOUT_SECONDS = 45;
 const DEFAULT_DAILY_CAP_USD = 3;
-const DEFAULT_ACCOUNT_DAILY_CALLS = 10;
 // Eight times the longest reply measured (1,006 output tokens, thinking included): room to think, and a bound on
 // what one call can cost.
 const MAX_OUTPUT_TOKENS = 8_000;
@@ -1211,20 +1206,28 @@ function plannedLeftOut(value: unknown, tasks: readonly PlanTask[], count: numbe
 }
 
 /**
- * The day's counts as the state file holds them: the UTC day, the day's spend in USD with what is held for running
- * calls, and each account's new calls that day. An account is named by the first 16 hex characters of the SHA-256 of
- * its account key, never by the key.
+ * The shared day's spend as the state file holds it: the UTC day and the USD held for or charged to running calls.
+ * Legacy account_calls are discarded before validation, so old counters can neither refuse calls nor invalidate spend.
  */
-export const stateSchema = z.strictObject({
+export const stateSchema = z.preprocess((value) => {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return value;
+  const { account_calls: _retired, ...current } = value as Record<string, unknown>;
+  return current;
+}, z.strictObject({
   schema_version: z.literal(1),
   utc_day: z.string().regex(/^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/u),
   // A number is finite here: a figure too large to hold (1e999) parses to infinity, and is not one.
   spent_usd: z.number().nonnegative(),
-  account_calls: z.record(z.string().regex(/^[0-9a-f]{16}$/u), z.number().int().nonnegative()),
-});
+}));
 export type ResearchPlannerState = z.output<typeof stateSchema>;
+/** Keep the previous release's strict state shape readable on rollback for one
+ * release. The compatibility field is always empty; no per-account data is kept. */
+export function spendStateText(state: ResearchPlannerState): string {
+  return `${JSON.stringify({ ...state, account_calls: {} })}\n`;
+}
 
-/** The counts a state file's text holds, or undefined when it is not a file as the planner writes it. */
+
+/** The UTC day and shared spend read from a valid current or legacy state file. */
 export function plannerStateOf(text: string): ResearchPlannerState | undefined {
   let value: unknown;
   try { value = JSON.parse(text); } catch { return undefined; }
@@ -1232,7 +1235,7 @@ export function plannerStateOf(text: string): ResearchPlannerState | undefined {
   return parsed.success ? parsed.data : undefined;
 }
 
-/** An account as the day's counts name it, in memory and in the state file. */
+/** A digest used only for process-local account caches and pause records; never written to the spend state file. */
 export const accountDigest = (accountKey: string): string =>
   createHash("sha256").update(accountKey).digest("hex").slice(0, 16);
 
@@ -1305,11 +1308,9 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
   const model = env.ASKRIGOR_RESEARCH_PLANNER_MODEL?.trim() || "claude-opus-5-5";
   const workspace = env.ASKRIGOR_RESEARCH_PLANNER_WORKSPACE_ID?.trim() || undefined;
   const cap = Number(env.ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD ?? DEFAULT_DAILY_CAP_USD);
-  const accountCalls = Number(env.ASKRIGOR_RESEARCH_PLANNER_ACCOUNT_DAILY_CALLS ?? DEFAULT_ACCOUNT_DAILY_CALLS);
   const effort = env.ASKRIGOR_RESEARCH_PLANNER_EFFORT?.trim() || "low";
   const timeoutSeconds = Number(env.ASKRIGOR_RESEARCH_PLANNER_TIMEOUT_SECONDS ?? DEFAULT_TIMEOUT_SECONDS);
   if (PRICES[model] === undefined || !Number.isFinite(cap) || cap < 0 || !EFFORTS.has(effort) ||
-    !Number.isInteger(accountCalls) || accountCalls < 1 || accountCalls > 1_000 ||
     !Number.isFinite(timeoutSeconds) || timeoutSeconds <= 0 || timeoutSeconds > 120 ||
     (workspace !== undefined && !WORKSPACE_ID.test(workspace))) {
     log("settings_invalid");
@@ -1388,14 +1389,13 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
       .digest("hex");
   let day = "";
   let spent = 0;
+  // Per-account call counts were retired; only the shared daily spend is persisted.
   // An unreadable initial count cannot establish a total for this UTC day. This only affects the monitor.
   let unknownSpendDay: string | undefined;
-  // By each account's digest, as the state file names it, so a count is looked up the same way after a restart.
-  let calls = new Map<string, number>();
   const today = () => new Date(now()).toISOString().slice(0, 10);
   const stateFile = env.ASKRIGOR_RESEARCH_PLANNER_STATE_FILE?.trim() || undefined;
   const writeFile = dependencies.writeFile ?? replaceFile;
-  // The state file is read once, here. Today's counts are taken up. Another day's, and no file that can be read, leave
+  // The state file is read once, here. Today's shared spend is taken up. Another day's, and no file that can be read, leave
   // the day to start at zero. So does a file that is not as save() writes it or that names a day still to come, with
   // a line in the log, since the next change replaces it.
   if (stateFile !== undefined) {
@@ -1415,25 +1415,23 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
       } else if (kept.utc_day === today()) {
         day = kept.utc_day;
         spent = kept.spent_usd;
-        calls = new Map(Object.entries(kept.account_calls));
       }
     }
   }
-  // After every change to the day's counts. A write that fails is logged once for the process, as a class and never
-  // with the path or the error's words, and never reaches a registration: the counts are right in memory, and the
+  // After every change to the shared daily spend. A write that fails is logged once for the process, as a class and never
+  // with the path or the error's words, and never reaches a registration: the spend is right in memory, and the
   // next change tries the file again.
   let writeFailed = false;
   const save = () => {
     if (stateFile === undefined) return;
-    const state: ResearchPlannerState = { schema_version: 1, utc_day: day, spent_usd: spent,
-      account_calls: Object.fromEntries(calls) };
+    const state: ResearchPlannerState = { schema_version: 1, utc_day: day, spent_usd: spent };
     try {
-      writeFile(stateFile, `${JSON.stringify(state)}\n`);
+      writeFile(stateFile, spendStateText(state));
     } catch {
       if (!writeFailed) { writeFailed = true; log("state_write_failed"); }
     }
   };
-  const turnDay = () => { if (today() !== day) { day = today(); spent = 0; calls = new Map(); save(); } };
+  const turnDay = () => { if (today() !== day) { day = today(); spent = 0; save(); } };
 
   /**
    * One request for a plan, answered by the deadline (milliseconds since the epoch, the call's own): the rubric and the
@@ -1780,10 +1778,6 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
         return { ...(await kept.call), cached: true, costUsd: 0, milliseconds: 0 };
       }
       if (spent + RESERVED_USD > cap) return skippedAdditions("daily_budget");
-      const used = calls.get(account) ?? 0;
-      if (used >= accountCalls) return skippedAdditions("account_limit");
-      calls.set(account, used + 1);
-      save();
       if (additionsCache.size >= 200) forgetAdditions(additionsCache.keys().next().value!);
       const call = requestAdditions(source, plan);
       additionsCache.set(hash, { until: current + HOUR, call, account, seq, timer: expireAdditions(hash, seq) });
@@ -1804,7 +1798,6 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
     enabled: true,
     dailyCapUsd: cap,
     spentTodayUsd,
-    accountDailyCalls: accountCalls,
     readDossierPrivacy,
     addToPlan,
     pausedUntil,
@@ -1865,10 +1858,6 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
       // costs more than that.
       if (spent + RESERVED_USD > cap) return skipped("daily_budget");
       const account = accountDigest(accountKey);
-      const used = calls.get(account) ?? 0;
-      if (used >= accountCalls) return skipped("account_limit");
-      calls.set(account, used + 1);
-      save();
       if (cache.size >= 200) cache.delete(cache.keys().next().value!);
       const call = request(source);
       cache.set(hash, { until: current + HOUR, call, account, seq });

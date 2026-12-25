@@ -141,6 +141,17 @@ export const CALLER_READINGS_NOTE = "This call left the final check's AI reading
   "and figures only as far as the call declared them (ai_readings.declared counts what it gave). A findings card " +
   "from this call is saved as any call's is, and each of its findings' Atlas pages says that AskRigor's server " +
   "checked the sources and the app that ran the research made the AI readings.";
+// W13, ASKRIGOR_OWN_AI_PLANNER dev: the note on a dev account's call that did not mark it, whose readings the server's
+// setting leaves to the app all the same. No caller-reading declaration was made.
+export const CALLER_READINGS_DEV_NOTE = "On this dev account the server's setting leaves the final check's AI " +
+  "readings to the app that sent the call: the review of the draft, the second reading and the meaning judge. " +
+  "AskRigor's server made none of them, and its rule checks ran as always. For a light look-up, omit the draft review. " +
+  "If the applicable readings are still outstanding, " +
+  "make them before giving the answer with your own AI: an authenticated local Claude, Codex or Gemini CLI where " +
+  "you have one, otherwise this app's own; never a paid model API. If the readings change the checked claims or " +
+  "declarations, submit the revised draft and declarations for another final check before giving the answer. A pass " +
+  "tests the answer's safety statements, harms and figures only as far as the call declared them. A findings card " +
+  "from this call is saved as any call's is. This call did not declare that the app made the AI readings.";
 // Owner answer 205a (30 October 2026): beside the limits of a passing check, which the panel lists in full.
 export const PASSING_LIMITS_GUIDANCE = "The panel lists every limit below beneath the checked answer, so the answer " +
   "need not repeat them. The answer " +

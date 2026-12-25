@@ -1408,14 +1408,14 @@ logs `key_file_unreadable`; nothing else changes. The API workspace ID is a
 line of `runtime.env` (`ASKRIGOR_RESEARCH_PLANNER_WORKSPACE_ID`) and is
 recorded nowhere in this repository.
 
-The planning call's counts across a restart: the overlay also gives
+The planning call's shared spend across a restart: the overlay also gives
 `research-mcp` one folder it may write,
 `/opt/askrigor/state/research-planner:/run/askrigor-research-planner`, for the
-file that keeps the day's spend and each account's count of plans
+file that keeps the day's shared spend
 (`ASKRIGOR_RESEARCH_PLANNER_STATE_FILE=/run/askrigor-research-planner/state.json`;
 `../../docs/research-contributor-access.md`, "Across a restart").
-Without it both are numbers in process memory, so every release or restart
-starts them again and the day's cap can be passed on such a day. The release
+Without it the spend is a number in process memory, so every release or restart
+starts it again and the day's cap can be passed on such a day. The release
 that sets it, before the deploy: on the host, as root, create
 `/opt/askrigor/state/research-planner` owned by the service user (UID and GID
 1000), mode `0700`; if a deploy of this overlay came first, Docker has made
@@ -1424,13 +1424,14 @@ add the line above to `runtime.env` and recreate `research-mcp` with both
 Compose files. Install no file: the service writes `state.json` itself, mode
 `0600`, the first time a dev account registers a plain answer, and replaces it
 whole at every change. It is one line of JSON: the UTC day, the day's spend in
-USD and each account's count under the first 16 hex characters of the SHA-256
-of its account key, and no key, question or plan. Check after the first plan
+USD with reservations and, for one release, an empty `account_calls: {}` field
+for compatibility with rollback to the previous strict schema. No per-account
+counters, key, question or plan. Check after the first plan
 that the file is there, owned by UID 1000, mode `0600`, with today's UTC day,
 and that the folder holds nothing else (but the review's `reviewer-state.json`,
 below, once that is on). With the line absent the service
 reads and writes nothing there and counts in memory as before. With a folder
-it cannot write, the call still runs, the counts stay in memory and the log
+it cannot write, the call still runs, the shared spend stays in memory and the log
 says `state_write_failed` once. A file from a later day, or one that is not
 as the service writes it, is not used: the log says `state_file_malformed`,
 the day starts at zero and the next change replaces the file. To start a
@@ -1449,19 +1450,21 @@ workspace `ASKRIGOR_RESEARCH_REVIEWER_WORKSPACE_ID`, or the planning call's;
 optional `ASKRIGOR_RESEARCH_REVIEWER_MODEL` (`claude-opus-5-5`),
 `ASKRIGOR_RESEARCH_REVIEWER_EFFORT` (`medium`),
 `ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD` (3),
-`ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS` (10) and
 `ASKRIGOR_RESEARCH_REVIEWER_TIMEOUT_SECONDS` (60, at most 120). Its daily cap
 with the meaning judge's and the planning call's, each while it is on, may not
 pass the owner's USD 7 a day: set the three caps so they fit (for example 1.5,
 1.5 and 4), or the review stays off and logs `daily_caps_exceed_owner_ceiling`.
 The planning call's and the judge's caps keep their own USD 3 a day together.
-Its day's counts go in the planning call's writable folder, in a file of their
-own: `ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE=/run/askrigor-research-planner/reviewer-state.json`,
+Its day's shared spend goes in the planning call's writable folder, in its own file: `ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE=/run/askrigor-research-planner/reviewer-state.json`,
 written by the service, mode `0600`, in the planning call's form, with the
 same checks after the first review and the same rollback. Settings that are
 not valid are logged as a class (`settings_invalid`, `key_file_not_set`,
 `key_file_unreadable`) and leave it off; nothing else changes. Rollback: remove
 `ASKRIGOR_RESEARCH_REVIEWER=on` and recreate `research-mcp`.
+For the release of draft #760, inspect the running container's configuration first;
+if present, remove the retired `ASKRIGOR_RESEARCH_PLANNER_ACCOUNT_DAILY_CALLS` and
+`ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS` settings only in the separately
+authorized release. No claim is made here about their current production values.
 
 The owner's private page (the owner, 5 November 2026; built, not yet released;
 plan `../../docs/superpowers/plans/2026-11-05-atlas-owner-page.md`):
