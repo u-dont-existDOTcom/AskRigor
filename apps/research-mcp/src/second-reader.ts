@@ -40,6 +40,7 @@ export interface SecondReaderDeclarations {
 }
 export interface SecondReader {
   readonly enabled: boolean;
+  readonly dailyCapUsd?: number;
   readAnswer(draft: string, declarations: SecondReaderDeclarations): Promise<SecondReading>;
 }
 
@@ -141,6 +142,7 @@ export function createSecondReader(dependencies: {
   }
   return {
     enabled: true,
+    dailyCapUsd: cap,
     async readAnswer(draft, declarations) {
       const current = now();
       const currentDay = new Date(current).toISOString().slice(0, 10);
@@ -167,4 +169,5 @@ export function createSecondReader(dependencies: {
 
 const configuredReader = createSecondReader();
 export const secondReaderEnabled = configuredReader.enabled;
+export const secondReaderDailyCapUsd = configuredReader.dailyCapUsd;
 export const readAnswer: SecondReader["readAnswer"] = (draft, declarations) => configuredReader.readAnswer(draft, declarations);

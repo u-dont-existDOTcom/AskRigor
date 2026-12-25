@@ -91,6 +91,7 @@ import {
 import {
   loadAtlasChanges,
   loadAtlasFinding,
+  loadAtlasFindingPage,
   loadAtlasChallenges,
   loadAtlasFindings,
   loadAtlasMap,
@@ -144,6 +145,7 @@ import {
   renderAtlasHome,
   renderAtlasMessage,
   renderAtlasNotFound,
+  renderAtlasFindingUpdating,
   renderAtlasOwnComments,
   renderAtlasTooManyRequests,
   renderAtlasTopic,
@@ -473,7 +475,7 @@ export class AtlasSearchIndexCache {
 }
 
 export interface RenderedAtlasPage {
-  status: 200 | 403 | 404 | 422;
+  status: 200 | 403 | 404 | 422 | 503;
   html: string;
 }
 
@@ -676,6 +678,13 @@ function write(
 
 /** What a response for one reader carries: no cache, the browser's own or a shared one, keeps it. */
 const PRIVATE = "private, no-store";
+
+/** Only the direct pending-finding renderer returns 503; never cache that temporary response. */
+function writeRenderedPage(response: ServerResponse, page: RenderedAtlasPage, extra: Record<string, string> = {},
+  cookies: readonly string[] = []): void {
+  write(response, page.status, HTML, page.html, page.status === 503
+    ? { ...extra, "retry-after": "300", "cache-control": PRIVATE } : extra, cookies);
+}
 
 /** A redirect, never cached: 303 after a form or a sign-in, 302 to the tenant's sign-in. */
 function redirect(response: ServerResponse, status: 302 | 303, location: string, cookies: readonly string[] = []): void {
@@ -938,11 +947,12 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
   const findingPage = async (source: AtlasPageSource, publicationNumber: string, session: AtlasSession | undefined,
     now: Date, extras: { status?: 200 | 403 | 422; notice?: string | null; signedOut?: boolean; error?: string | null;
       draft?: { body: string; displayName: string } | null; before?: number } = {}): Promise<RenderedAtlasPage> => {
-    const model = await loadAtlasFinding(source, publicationNumber, {
-      now, includePlacement: options.readerPages === true, includeTags: options.readerPages === true,
+    const { model, pending } = await loadAtlasFindingPage(source, publicationNumber, {
+      now, includePlacement: options.readerPages === true, includeTags: options.readerPages === true, checkPending: extras.status === undefined,
       ...(participation === undefined ? {} : { participation: { participantKey: session?.participantKey ?? null,
         ...(extras.before === undefined ? {} : { before: extras.before }) } }),
     });
+    if (pending === true) return checked({ status: 503, html: renderAtlasFindingUpdating() });
     if (model === undefined) return checked({ status: 404, html: renderAtlasNotFound(participation === undefined ? undefined
       : await readerFor(participation, findingPath(publicationNumber), session)) });
     const view = participationView(model, session, now, extras);
@@ -1272,7 +1282,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       notice: noticeOf(query.get("done") ?? ""),
     }, reader);
     const page = checked({ status: 200, html });
-    write(response, page.status, HTML, page.html, { "cache-control": PRIVATE, vary: "Cookie" }, clear);
+    writeRenderedPage(response, page, { "cache-control": PRIVATE, vary: "Cookie" }, clear);
   };
 
   const accountRoute = async (request: IncomingMessage, response: ServerResponse, runtime: AtlasParticipationRuntime,
@@ -1647,7 +1657,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
           const draft = { body, displayName: named };
           const refuse = async (status: 403 | 422, error: string) => {
             const page = await findingPage(source, route.publicationNumber, session, now, { status, error, draft });
-            write(response, page.status, HTML, page.html, { "cache-control": PRIVATE, vary: "Cookie" });
+            writeRenderedPage(response, page, { "cache-control": PRIVATE, vary: "Cookie" });
           };
           const participant = await runtime.store.inspectParticipant(key);
           if (participant?.stopped === true) return await refuse(403, "Your account can't comment in the Atlas.");
@@ -1886,7 +1896,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
             {search:parsed.query,page:searchPage(query)});
           const page = checked({ status: 200, html: renderAtlasSearch(readerLayout({ ...parsed, results }),
             participation === undefined ? undefined : signedOutReader("/atlas/search")) });
-          write(response, page.status, HTML, page.html, { "cache-control": PRIVATE, "referrer-policy": "no-referrer" });
+          writeRenderedPage(response, page, { "cache-control": PRIVATE, "referrer-policy": "no-referrer" });
         } catch {
           plainFailure(response, 503, renderAtlasUnavailable(), { "cache-control": PRIVATE, "referrer-policy": "no-referrer" });
         }
@@ -1906,7 +1916,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         }
         const page = checked({ status: 200,
           html: renderUserCountsPage(view, participation === undefined ? undefined : signedOutReader(pathname)) });
-        write(response, page.status, HTML, page.html);
+        writeRenderedPage(response, page);
         return true;
       }
       if (participation !== undefined && route.kind === "private-pages") {
@@ -2041,15 +2051,15 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
               ...(before === undefined ? {} : { before }),
             }) : pageRoute.kind === "report" ? await reportPage(source, pageRoute.publicId, session, done)
               : await render(pageRoute, source, await readerFor(participation, pathname, session, done));
-            write(response, page.status, HTML, page.html, { "cache-control": PRIVATE, vary: "Cookie" }, stale);
+            writeRenderedPage(response, page, { "cache-control": PRIVATE, vary: "Cookie" }, stale);
             return true;
           }
           const page = await cachedPage(cacheKey, () => render(pageRoute, source, signedOutReader(pathname)));
-          write(response, page.status, HTML, page.html, { vary: "Cookie" }, stale);
+          writeRenderedPage(response, page, { vary: "Cookie" }, stale);
           return true;
         }
         const page = await cachedPage(cacheKey, () => render(pageRoute, source));
-        write(response, page.status, HTML, page.html);
+        writeRenderedPage(response, page);
       } catch {
         if (!response.headersSent) unavailable();
       }

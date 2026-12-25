@@ -3866,8 +3866,8 @@ describe("findings card at the final gate", () => {
       expect(result.notes).toContainEqual("This research read YouTube comments, and findings_card.findings[2] does not " +
         "say whether it draws on them, so AskRigor holds it privately for its owner's review and never publishes it. " +
         "Give each finding draws_on_youtube_comments: true when any part of it rests on what commenters wrote, false " +
-        "when none does. Send the whole card, with that field in each finding, in later_inputs.findings_card, and check " +
-        "the answer again.");
+        "when none does. Send the whole card, with that field in each finding, in later_inputs.findings_card. " +
+        "That is for a later answer.");
       // 13 Nov 2026 (Greptile's review of 12 Nov): after a pass that followed a pass in the same turn, the turn's last
       // check, the note asks for the card with a later answer, and for no further check.
       const again = finalizeResearch({ ...input, round_token: result.round_token }, options);
@@ -3897,6 +3897,22 @@ describe("findings card at the final gate", () => {
     const none = finalizeResearch({ ...noComments, findings_card: { ...card, findings: [card.findings[0], card.findings[2]] } }, options);
     expect(none.findings_card).toEqual({ status: "checked", problems: [], beyond_quick_answer: 2, public_value: "public" });
     expect(heldClaim(none.finalization_receipt)).toBeUndefined();
+    // W55: the save refusal changes no hold classification, including no comments and explicit false.
+    const blockedOptions = { ...options, undeclaredDevReadings: true as const };
+    for (const [input, expected] of [
+      [{ ...READY, findings_card: card }, ["2", "3"]],
+      [{ ...READY, findings_card: declared }, ["2"]],
+      [{ ...noComments, findings_card: card }, ["2"]],
+      [{ ...noComments, findings_card: { ...card, findings: [card.findings[0], card.findings[2]] } }, undefined],
+    ] as const) {
+      const before = finalizeResearch(input, options);
+      const blocked = finalizeResearch(input, blockedOptions);
+      expect(blocked.findings_card).toEqual(before.findings_card);
+      expect(blocked.status).toBe(before.status);
+      expect(heldClaim(blocked.finalization_receipt)).toEqual(expected);
+      expect(signedClaim("fs")(blocked.finalization_receipt)).toBe("off");
+      expect(signedClaim("ar")(blocked.finalization_receipt)).toBeUndefined();
+    }
     // A declaration must be a boolean: anything else drops the card, with a note, and holds nothing back.
     const wrong = finalizeResearch({ ...READY, findings_card: { ...card, findings: [{ ...card.findings[0], draws_on_youtube_comments: "yes" }] } }, options);
     expect(wrong.findings_card.status).toBe("rejected");
@@ -3949,7 +3965,7 @@ describe("findings card at the final gate", () => {
         "the panel still lists it.",
       "The meaning judge reads findings_card.findings[1] as not making sense on its own to a reader of the public Atlas " +
         "who never saw the question (It leans on this research). Rewrite its claim to say what was found, about what " +
-        "and in whom, and applies_to to say whom it holds for, then send the card and check the answer again.",
+        "and in whom, and applies_to to say whom it holds for, then send the card. That is for a later answer.",
     ]);
     expect(judged.meaning_judge).toEqual({ status: "ran", held: 1, notes: 3 });
     // A finding held already is not held again, and with no comments read its YouTube judgments count for nothing.
@@ -4113,7 +4129,10 @@ describe("findings card at the final gate", () => {
     // Owner answer 156a: the step asks for the declaration with the card.
     expect(advisoryNotes(missing)[0]).toBe("Give findings_card with answer_draft: this account's research is saved to " +
       "AskRigor's findings library for the owner's review. Put in the answer's best findings, none the user corrected, " +
-      "and no personal details, and say in public_value whether they would help anyone beyond this person. A public " +
+      "and no personal details, and say in public_value whether they would help anyone beyond this person. " +
+      "Within the five-finding limit, prioritize the answer's decision-changing findings, including its primary result " +
+      "and distinct secondary results, uncertain adverse or unintended effects included; preserve the actual comparator, " +
+      "certainty and reading depth. A public " +
       "card also gives its topic, and each finding its kind, subject, subject_type, direction, numbers (for an " +
       "effect, harm or overlooked_option) and searches (for nothing_found), as the findings description says. With no " +
       "finding that a plain web search of the problem wouldn't already give, send no card. " +

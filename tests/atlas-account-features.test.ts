@@ -15,6 +15,7 @@ import {
 } from "@askrigor/evidence-repository";
 
 import {
+  CALLER_READINGS_IN_APPS,
   atlasFeatureRows,
   atlasServerFeaturesFromEnv,
   devOnlyFeaturesFromRegistry,
@@ -72,7 +73,7 @@ const SERVER: AtlasServerFeatures = {
   gemini: true,
   aiBudgetLeftNanoUsd: 30_000_000_000,
   videoSecondsLeft: 20_000,
-  meaningJudge: { on: true, dailyCapUsd: 3 }, researchPlanner: { on: false, dailyCapUsd: null, accountDailyCalls: null },
+  meaningJudge: { on: true, dailyCapUsd: 3 }, callerOwnedAi: false, researchPlanner: { on: false, dailyCapUsd: null },
   ownerLibrary: true,
   sharedAnswers: true,
   findingsLibrary: true,
@@ -208,17 +209,17 @@ describe("Your AskRigor features on the account page", () => {
     const reviewerSpend = vi.spyOn(reviewer, "spentTodayUsd");
     const monitor = vi.spyOn(creditMonitor, "ownerCreditRowsFromEnv");
     try {
+      for (const [name, value] of Object.entries(env)) vi.stubEnv(name, value);
       // No replacement server features: the actual server construction executes in the route.
       const requests: boolean[] = [];
       const { f, service } = await atlas({ dev: [SUBJECT], creditRequests: requests,
-        serverRuntime: atlasServerFeaturesFromEnv(env) });
+        serverRuntime: atlasServerFeaturesFromEnv() });
       await service.acceptFreeContributor(SUBJECT, agreement());
       await service.acceptFreeContributor(OWNER, agreement());
       const signedOut = await f.get("/atlas/account");
       const ordinary = await f.get("/atlas/account", await f.signIn(SUBJECT));
       expect(requests).toEqual([false]);
       expect(monitor).not.toHaveBeenCalled();
-      expect(reviewerGetter).not.toHaveBeenCalled();
       expect(read).not.toHaveBeenCalled();
       expect(plannerSpend).not.toHaveBeenCalled();
       expect(reviewerSpend).not.toHaveBeenCalled();
@@ -229,7 +230,7 @@ describe("Your AskRigor features on the account page", () => {
       const ownerPage = await f.get("/atlas/account", await f.signIn(OWNER));
       expect(requests).toEqual([false, true]);
       expect(monitor).toHaveBeenCalledTimes(1);
-      expect(reviewerGetter).toHaveBeenCalledExactlyOnceWith(3);
+      expect(reviewerGetter).toHaveBeenCalledWith(3);
       expect(read).not.toHaveBeenCalled();
       expect(plannerSpend).toHaveBeenCalledTimes(1);
       expect(reviewerSpend).toHaveBeenCalledTimes(1);
@@ -253,9 +254,48 @@ describe("Your AskRigor features on the account page", () => {
       expect(read).not.toHaveBeenCalled();
 
     } finally {
+      vi.unstubAllEnvs();
       plannerSpend.mockRestore();
       reviewerSpend.mockRestore();
       monitor.mockRestore();
+      reviewerGetter.mockRestore();
+      plannerGetter.mockRestore();
+      judgeGetter.mockRestore();
+    }
+  });
+
+  it.each([false, true])("counts the dossier-only budget before admitting the reviewer and shows it on the dev account page (owner: %s)", async (owner) => {
+    const client = () => ({ beta: { messages: { create: () => { throw Error("unexpected model call"); } } } });
+    const planner = plannerRuntime.createResearchPlanner({
+      env: { ASKRIGOR_RESEARCH_PLANNER: "off", ASKRIGOR_DOSSIER_PRIVACY_READING: "on",
+        ASKRIGOR_RESEARCH_PLANNER_KEY_FILE: "fixture-key", ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD: "1.5" },
+      otherDailyCapUsd: 1.5, readFile: () => "synthetic-credential-for-atlas", client, log: () => {},
+    });
+    expect(planner.enabled).toBe(false);
+    expect(planner.dailyCapUsd).toBe(1.5);
+    const judgeGetter = vi.spyOn(judgeRuntime, "meaningJudgeFromEnv").mockReturnValue({
+      ...createMeaningJudge({ env: {} }), enabled: true, dailyCapUsd: 1.5,
+    });
+    const plannerGetter = vi.spyOn(plannerRuntime, "researchPlannerFromEnv").mockReturnValue(planner);
+    const reviewerGetter = vi.spyOn(reviewerRuntime, "researchReviewerFromEnv").mockImplementation(otherDailyCapUsd =>
+      reviewerRuntime.createResearchReviewer({
+        env: { ASKRIGOR_RESEARCH_REVIEWER: "on", ASKRIGOR_RESEARCH_REVIEWER_KEY_FILE: "fixture-key",
+          ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD: "4.5" },
+        otherDailyCapUsd, readFile: () => "synthetic-credential-for-atlas", client, log: () => {},
+      }));
+    const subject = owner ? OWNER : SUBJECT;
+    try {
+      vi.stubEnv("ASKRIGOR_OWN_AI_PLANNER", "dev");
+      const { f, service } = await atlas({ dev: [subject], serverRuntime: atlasServerFeaturesFromEnv() });
+      await service.acceptFreeContributor(subject, agreement());
+      const page = await f.get("/atlas/account", await f.signIn(subject));
+      expect(page.response.status).toBe(200);
+      const readings = featureOf(page.body, "meaning-judge");
+      const plan = featureOf(page.body, "research-planner");
+      expect.soft(readings.limit).toContain("draft reviewer is off");
+      expect.soft(plan.limit).toContain("Checks of saved research summaries use a shared $1.50 daily budget.");
+    } finally {
+      vi.unstubAllEnvs();
       reviewerGetter.mockRestore();
       plannerGetter.mockRestore();
       judgeGetter.mockRestore();
@@ -514,9 +554,49 @@ describe("the features' words", () => {
     expect(noticeWords("another-notice")).toBe("the current version");
   });
 
+  // ASKRIGOR_OWN_AI_PLANNER dev (the fix round of draft #650, point 5): the account page says plainly what caller-owned
+  // readings mean inside the apps.
+  it("shows caller costs and remaining shared server limits, with unchanged ordinary-account rows", () => {
+    const server = { callerOwnedAi: true, meaningJudge: { on: true, dailyCapUsd: 1.25 },
+      researchPlanner: { on: true, dailyCapUsd: 1.75 }, researchReviewer: { on: true, dailyCapUsd: 3 },
+      secondReader: { on: true, dailyCapUsd: 4 } };
+    const dev = rows({ devAccount: true }, server);
+    const readings = row(dev, "meaning-judge"), plan = row(dev, "research-planner");
+    expect(readings).toMatchObject({ on: true, name: "Your own AI double-checks the answer" });
+    expect(readings.forYou).toContain(CALLER_READINGS_IN_APPS);
+    expect(CALLER_READINGS_IN_APPS).toContain("In ChatGPT or Claude with the plugin, the AI that wrote your draft is asked to " +
+      "review it. AskRigor does not run its own AI readings on your account there.");
+    expect(CALLER_READINGS_IN_APPS).toContain("In Gemini, the read-only check uses rules and receipts, not AI readings.");
+    expect(readings.forYou).toContain("Gemini server readings");
+    expect(readings.forYou).toContain("if the full check is available");
+    expect(readings.forYou).not.toContain("published read-only check");
+    for (const amount of ["$1.25", "$3", "$4"]) expect(readings.limit).toContain(amount);
+    expect(readings.whoPays).toContain("your subscription");
+    expect(readings.whoPays).toContain("AskRigor's owner");
+    expect(readings.whoPays).toContain("Gemini’s read-only check, when available, has no model API cost");
+    expect(readings.whoPays).toContain("If Gemini’s full check runs server readings");
+    expect(plan).toMatchObject({ on: true, name: "Your own AI plans the research" });
+    expect(plan.whoPays).toContain("your subscription");
+    expect(plan.whoPays).not.toContain("caller readings");
+    expect(plan.limit).toContain("$1.75");
+    expect(plan.limit).toContain("saved research summaries");
+    expect(plan.limit).toContain("Your AI company's limits apply; AskRigor sets none for your account.");
+    expect(plan.forYou).toContain("An AI on your own computer if you have one signed in, otherwise your chat app");
+    for (const id of ["meaning-judge", "research-planner"]) {
+      expect(row(rows({ devAccount: false }, server), id))
+        .toEqual(row(rows({ devAccount: false }, { ...server, callerOwnedAi: false }), id));
+    }
+    const disabled = row(rows({ devAccount: true }, { ...server, meaningJudge: { on: false, dailyCapUsd: null },
+      researchReviewer: { on: false, dailyCapUsd: null }, secondReader: { on: false, dailyCapUsd: null } }), "meaning-judge");
+    expect(disabled.forYou).toContain("Gemini server readings");
+    expect(disabled.forYou).toContain("off");
+    expect(disabled.limit).not.toContain("$1.25");
+  });
+
   it("says when a server feature is not set up, closed, used up or unreadable", () => {
     const off = rows({}, { redditReader: false, youtube: false, gemini: false, aiBudgetLeftNanoUsd: null,
-      videoSecondsLeft: null, meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner: { on: false, dailyCapUsd: null, accountDailyCalls: null }, ownerLibrary: false, sharedAnswers: false,
+      videoSecondsLeft: null, meaningJudge: { on: false, dailyCapUsd: null }, callerOwnedAi: false,
+      researchPlanner: { on: false, dailyCapUsd: null }, ownerLibrary: false, sharedAnswers: false,
       findingsLibrary: false });
     expect(row(off, "forums")).toMatchObject({ on: true, forYou: "Your AI can read public forum pages. AskRigor's Reddit " +
       "reader isn't set up on this server, so Reddit stays with your AI's own search.", limit: "No limit of its own." });
@@ -683,8 +763,9 @@ describe("the features from the server's settings", () => {
         // No video ledger yet: the whole day is left.
         videoSecondsLeft: 28_800,
         // The process's own judge and shared answers, which these tests' environment leaves off.
-        meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner: { on: false, dailyCapUsd: null, accountDailyCalls: null }, ownerLibrary: true, sharedAnswers: false, findingsLibrary: true,
-        devOnlyFeatures: REGISTRY_DEV_ONLY,
+        callerOwnedAi: false, meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner: { on: false, dailyCapUsd: null },
+        researchReviewer: { on: false, dailyCapUsd: null }, secondReader: { on: false, dailyCapUsd: null },
+        ownerLibrary: true, sharedAnswers: false, findingsLibrary: true, devOnlyFeatures: REGISTRY_DEV_ONLY,
       });
       for (const value of Object.values(secrets)) expect(JSON.stringify(features)).not.toContain(value);
 
@@ -692,8 +773,36 @@ describe("the features from the server's settings", () => {
       expect(await atlasServerFeaturesFromEnv({ ...env, ASKRIGOR_GEMINI_BILLING: "paid" })()).toMatchObject({
         gemini: false, aiBudgetLeftNanoUsd: null, videoSecondsLeft: null });
       expect(await atlasServerFeaturesFromEnv({})()).toEqual({ redditReader: false, youtube: false, gemini: false,
-        aiBudgetLeftNanoUsd: null, videoSecondsLeft: null, meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner: { on: false, dailyCapUsd: null, accountDailyCalls: null },
-        ownerLibrary: false, sharedAnswers: false, findingsLibrary: false, devOnlyFeatures: REGISTRY_DEV_ONLY });
+        aiBudgetLeftNanoUsd: null, videoSecondsLeft: null, callerOwnedAi: false, meaningJudge: { on: false, dailyCapUsd: null },
+        researchPlanner: { on: false, dailyCapUsd: null }, researchReviewer: { on: false, dailyCapUsd: null },
+        secondReader: { on: false, dailyCapUsd: null }, ownerLibrary: false, sharedAnswers: false, findingsLibrary: false,
+        devOnlyFeatures: REGISTRY_DEV_ONLY });
+      // The dev switch changes who makes the plan/readings, not the real server configuration.
+      const keyFile = join(directory, "model-key");
+      await writeFile(keyFile, "synthetic-credential-for-atlas", { mode: 0o600 });
+      const paidSettings = {
+        ASKRIGOR_MEANING_JUDGE: "on", ASKRIGOR_MEANING_JUDGE_KEY_FILE: keyFile,
+        ASKRIGOR_MEANING_JUDGE_DAILY_CAP_USD: "1.25",
+        ASKRIGOR_RESEARCH_PLANNER: "on", ASKRIGOR_RESEARCH_PLANNER_KEY_FILE: keyFile,
+        ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD: "1.75",
+        ASKRIGOR_RESEARCH_REVIEWER: "on", ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD: "3",
+        ASKRIGOR_SECOND_READER: "on", ASKRIGOR_SECOND_READER_BASE_URL: "https://fixture.invalid",
+        ASKRIGOR_SECOND_READER_MODEL: "fixture", ASKRIGOR_SECOND_READER_KEY: "synthetic-credential-for-atlas",
+        ASKRIGOR_SECOND_READER_PRICE_IN: "1", ASKRIGOR_SECOND_READER_PRICE_OUT: "2",
+        ASKRIGOR_SECOND_READER_DAILY_CAP_USD: "4",
+      };
+      const actualSettings = {
+        meaningJudge: { on: true, dailyCapUsd: 1.25 }, researchPlanner: { on: true, dailyCapUsd: 1.75 },
+        researchReviewer: { on: true, dailyCapUsd: 3 }, secondReader: { on: true, dailyCapUsd: 4 },
+      };
+      for (const mode of ["dev", " dev ", "off", "trial", "on", ""]) {
+        expect(await atlasServerFeaturesFromEnv({ ...paidSettings, ASKRIGOR_OWN_AI_PLANNER: mode })()).toMatchObject({
+          callerOwnedAi: mode.trim() === "dev", ...actualSettings });
+      }
+      // Invalid combined server caps turn the planner off, even on the caller-owned path.
+      expect(await atlasServerFeaturesFromEnv({ ...paidSettings, ASKRIGOR_OWN_AI_PLANNER: "dev",
+        ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD: "100" })()).toMatchObject({
+        callerOwnedAi: true, researchPlanner: { on: false, dailyCapUsd: null } });
       // A valid unbilled key without the receipt secret does not imply a problem with the key.
       const missingReceipt = await atlasServerFeaturesFromEnv({ ...env, ASKRIGOR_FINALIZATION_SIGNING_SECRET: undefined })(true);
       expect(missingReceipt.gemini).toBe(false);

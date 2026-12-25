@@ -1,5 +1,31 @@
 ## Spending and models
 
+<a id="retired-planner-reviewer-account-counters"></a>
+
+**Remove daily call limits per account for the planner and reviewer.**
+The shared spending limits still apply, including the reservation for a request already in progress.
+The planner also reserves funds for plan additions. Both services read older state files and keep
+the day's spend, discarding account counters before validation. For one release, new writes retain
+an empty `account_calls: {}` field solely for rollback to the previous strict schema.
+Provider limits and subscription allowances remain in effect. The owner, 8 December 2026, 19:46 UTC:
+"sometimes my limit was used up which it should be fixed now with one of the prs that fixed that limit and moved the reviewer to local cli".
+Both paid calls serve only the owner's development accounts today; the per-account limit must be decided again
+before either serves any other account.
+
+<a id="own-ai-planner-dev"></a>
+
+**Keep the comparison and make the developer setting reversible.**
+The comparison approved on 10 December 2026 (owner answer 494a) still needs the paid planner.
+In `off` (the default, including unset, misspelt or unknown values), the configured paid planner, meaning judge,
+reviewer and second reader can run for development accounts where enabled. The fallback is not zero-spend.
+In `trial`, a development
+account can compare the paid plan and the caller's plan inside its own timed window. Optional
+paid additions stay confined to the authorized trial arm (497b). In `dev`, the caller makes
+the plan without a paid planning fallback. Expired or stale trial windows cannot enable additions.
+The caller conducts the three final AI readings on development accounts outside Gemini.
+The server's evidence checks and dossier privacy checks remain in place. Only the server's
+planner produces a first look. A development account in `dev` must continue from the caller's plan.
+
 <a id="own-ai-planner-trial"></a>
 
 **Compare the paid planner with the person's ChatGPT using AskRigor's planning rules.**\

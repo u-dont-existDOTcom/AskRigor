@@ -1781,15 +1781,26 @@ export function topicSectionOf(finding: ShownFinding): TopicSectionId {
  * A finding page; undefined when the publication does not show. With participation, its votes and comments are read in
  * the same snapshot, with the signed-in viewer's own when a participant key is given.
  */
+type AtlasFindingLoadOptions = { participation?: { participantKey: string | null; before?: number }; now?: Date; includePlacement?: boolean; includeTags?: boolean };
+
 export async function loadAtlasFinding(
   source: AtlasPageSource,
   publicationNumber: string,
-  options: { participation?: { participantKey: string | null; before?: number }; now?: Date; includePlacement?: boolean; includeTags?: boolean } = {},
+  options: AtlasFindingLoadOptions = {},
 ): Promise<AtlasFindingModel | undefined> {
+  return (await loadAtlasFindingPage(source, publicationNumber, options)).model;
+}
+
+/** Direct page reads may ask whether the missing first canonical version is actually waiting, in the same snapshot. */
+export async function loadAtlasFindingPage(
+  source: AtlasPageSource,
+  publicationNumber: string,
+  options: AtlasFindingLoadOptions & { checkPending?: boolean } = {},
+): Promise<{ model?: AtlasFindingModel; pending?: true }> {
   try { return await source.read(async (reads) => {
     // A finding kept for research keeps its own page (owner answers 229a and 231a).
     const [publication] = await reads.listPublications({ publicationNumbers: [publicationNumber], limit: 1, includeKept: true });
-    if (publication === undefined) return undefined;
+    if (publication === undefined) return {};
     const findings = publication.atlasNumber === null ? new Map<string, AtlasPageFinding>()
       : await readFindings(reads, [publication.atlasNumber]);
     const finding = publication.atlasNumber === null ? undefined : findings.get(publication.atlasNumber);
@@ -1797,12 +1808,15 @@ export async function loadAtlasFinding(
       : [...finding.contradicts.map(({ atlasNumber }) => atlasNumber), ...finding.replacedBy];
     const related = await relatedFindings(reads, partners);
     const unmarked = shownFindingOf(publication, findings, related);
-    if (unmarked === undefined) return undefined;
+    if (unmarked === undefined) {
+      return options.checkPending === true && finding === undefined && publication.state !== "unreviewed" &&
+        await reads.awaitingFirstAcceptance?.(publicationNumber) === true ? { pending: true } : {};
+    }
     const [shown] = await markedFindings(reads, [unmarked], {
       ...(options.now === undefined ? {} : { now: options.now }),
       ...displayTopicsOf([publication], findings),
     });
-    if (shown === undefined) return undefined;
+    if (shown === undefined) return {};
     const siblingNumbers = (await reads.listCardSiblings([publicationNumber])).map(({ siblingNumber }) => siblingNumber);
     const siblings = siblingNumbers.length === 0 ? []
       : (await shownFindings(reads, await reads.listPublications({ publicationNumbers: siblingNumbers,
@@ -1822,10 +1836,10 @@ export async function loadAtlasFinding(
           other.publicationNumber!==publicationNumber && sharesTag(tag,tags.get(other.publicationNumber) ?? []))).map(t=>t.name);
       }
     }
-    return { finding: shown, siblings, participation, ...(topicTagLinks?.length ? {topicTagLinks} : {}), ...(placement === undefined ? {} : { placement }) };
+    return { model: { finding: shown, siblings, participation, ...(topicTagLinks?.length ? {topicTagLinks} : {}), ...(placement === undefined ? {} : { placement }) } };
   }); } catch (error) {
     if (!options.includeTags) throw error;
-    return await loadAtlasFinding(source,publicationNumber,{...options,includeTags:false});
+    return await loadAtlasFindingPage(source,publicationNumber,{...options,includeTags:false});
   }
 }
 

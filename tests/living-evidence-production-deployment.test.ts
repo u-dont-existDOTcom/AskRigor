@@ -1230,7 +1230,8 @@ describe("production living-evidence deployment", () => {
     const runbook = (await read("infra/living-evidence-production/README.md")).replace(/\s+/gu, " ");
     const scheduler = (await read("docs/research-contribution-promotion-scheduler.md")).replace(/\s+/gu, " ");
 
-    expect(admin).toContain("new AtlasFindingPromotionRunner(new PostgresAtlasPromotionStore(config))");
+    expect(admin).toContain("new PostgresAtlasPromotionStore(config)");
+    expect(admin).toContain("new AtlasFindingPromotionRunner(store)");
     expect(admin).toContain("await promoteAtlasFindings(config);\n      if (contributionError !== undefined) throw contributionError;");
     expect(admin.indexOf("new PostgresResearchContributionPromotionRunner("))
       .toBeLessThan(admin.indexOf("await promoteAtlasFindings(config);"));
@@ -1255,7 +1256,7 @@ describe("production living-evidence deployment", () => {
     expect(scheduler).toContain("## Atlas findings queue");
     expect(scheduler).toContain("Strictly first in, first out");
     expect(scheduler).toContain("`FOR UPDATE NOWAIT`");
-    expect(scheduler).toContain("One Atlas intent per activation (choice 7)");
+    expect(scheduler).toContain("The Atlas queue drains in one activation, one transaction per intent");
     expect(scheduler).toContain("The systemd units are unchanged.");
   });
 

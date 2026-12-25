@@ -166,6 +166,8 @@ const LATER_INPUT_SHAPES = Object.freeze({
     exact_identifier_searches: exactIdentifierSearchesSchema.optional().describe(EXACT_IDENTIFIER_SEARCH_GUIDANCE),
   },
   finalize_research: {
+    // Advisory declaration: even malformed values must not affect input validity or finalization.
+    effect_review: z.unknown().optional().describe("Optional caller-declared effect magnitude review, as described in HRP loading guidance."),
     balance: balanceSchema.optional(),
     full_research_pending: z.array(fullResearchWorkSchema).max(8).optional(),
     community_reading: communityReadingSchema.optional(),
