@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { BARE_SOURCE_URL, trimSentenceEnd } from "./bare-source-url.js";
+import { BRACKET_FORM } from "./full-protocol.js";
 import { atlasOrigin } from "./atlas/lookup-tool.js";
 import { joinRules, rule, type CheckRule } from "./check-rules.js";
 import { untraceableCitationMarkers } from "./citation-markers.js";
@@ -93,21 +95,11 @@ export function askRigorAddress(link: string, atlasPublicOrigin?: string): boole
 
 // The marks a placeholder for a marked link takes while bare addresses are found around it (never in a shown line).
 const PLACE = "\u0005";
-// A bare address ends before the punctuation that ends its sentence, as the gate trims a link's end (trimLinkEnd).
-function trimSentenceEnd(link: string): string {
-  let end = link;
-  for (let previous = ""; previous !== end;) {
-    previous = end;
-    end = end.replace(/[.,;:!?"'*`\]]+$/u, "");
-    if (end.endsWith(")") && (end.match(/\)/gu) ?? []).length > (end.match(/\(/gu) ?? []).length) end = end.slice(0, -1);
-  }
-  return end;
-}
-
 /**
  * Every web address the draft's shown lines link, in order: a Markdown link's destination exactly as written (whatever
  * follows it, in any script), and a bare address up to whitespace or a prose delimiter. Full-width punctuation can
  * separate the address from the next clause without a space. Unicode letters in the address itself stay intact.
+ * Scanning resumes after a shorter exactly declared address.
  * A link's own text is not read for addresses, as the check reads links (linkTargets).
  */
 export function draftLinks(lines: readonly string[],
@@ -129,10 +121,17 @@ export function draftLinks(lines: readonly string[],
         at = end;
       } else if (character !== PLACE) parts.push(character);
     }
-    const pattern = new RegExp(`${PLACE}([0-9]+)${PLACE}|https?://[^\\s<>\\u0000\\p{Pi}\\p{Pf}،${PLACE}（）［］｛｝〈〉《》「」『』【】〔〕、。，．！？：；]+`, "giu");
-    for (const [found, index] of parts.join("").matchAll(pattern)) {
-      const link = index === undefined ? resolveBare(trimSentenceEnd(found)) : marked[Number(index)]!;
-      if (/^https?:\/\/[^\s]/iu.test(link)) links.push(link);
+    const pattern = new RegExp(`${PLACE}([0-9]+)${PLACE}|${BARE_SOURCE_URL}`, "giu");
+    const text = parts.join("");
+    for (let found; (found = pattern.exec(text)) !== null;) {
+      const index = found[1];
+      const candidate = found[0];
+      const link = index === undefined ? resolveBare(trimSentenceEnd(candidate)) : marked[Number(index)]!.trim();
+      if (/^https?:\/\/[^\s]/iu.test(link)) {
+        links.push(link);
+        // A settled shorter address leaves neighboring prose, which may include another address.
+        if (index === undefined && link.length < candidate.length) pattern.lastIndex = found.index + link.length;
+      }
     }
   }
   return links;
@@ -178,6 +177,7 @@ export function checkOwnAccountReadings(input: OwnAccountInput): OwnAccountCheck
   const notes: CheckRule[] = [];
   const readings: OwnReadingCheck[] = [];
   const missing: CheckRule[] = [];
+  let missingExact = 0;
   for (const { source, kind } of unrecorded) {
     const given = own.filter((entry) => entry.source.trim() === source);
     const shown = given.filter((entry) => input.shown(entry.quote)).sort((a, b) =>
@@ -192,6 +192,11 @@ export function checkOwnAccountReadings(input: OwnAccountInput): OwnAccountCheck
       missing.push(rule`bare address beginning ${ambiguous.get(source)}… (put the exact address in angle brackets to separate it from adjacent words)`);
       continue;
     }
+    missingExact++;
+    if (kind === "link" && source.length > SOURCE_READING_LIMITS.linkCharacters) {
+      missing.push(rule`${source.slice(0, 160)}… (address exceeds ${SOURCE_READING_LIMITS.linkCharacters} characters; use a shorter exact source link in answer_draft)`);
+      continue;
+    }
     missing.push(given.length === 0 ? rule`${source}` : rule`${source} (its entry's quote is not in the answer)`);
   }
   // An own-account entry for a source AskRigor has a record of, for a key source named by its id, or for one the draft
@@ -202,7 +207,9 @@ export function checkOwnAccountReadings(input: OwnAccountInput): OwnAccountCheck
   for (const entry of own) {
     const source = entry.source.trim();
     if (named.has(source)) continue;
-    notes.push(links.includes(source)
+    notes.push(askRigorAddress(source, input.atlasPublicOrigin)
+      ? rule`source_reading gives ${source} the declared reading ${entry.reading}, which is an AskRigor address and needs no entry: leave it out.`
+      : links.includes(source)
       ? joinRules(rule`source_reading gives ${source} the declared reading ${entry.reading}, but AskRigor has a record `,
         "of it: say beside it the reading AskRigor's result names, and leave the entry out.")
       : input.keySource?.(source) === true
@@ -220,10 +227,12 @@ export function checkOwnAccountReadings(input: OwnAccountInput): OwnAccountCheck
     missing.length > NAMED ? rule`, and ${missing.length - NAMED} more` : rule``,
     rule`. For each, say beside it how you read it, in the answer's language, and give later_inputs.source_reading `,
     rule`an entry {source, reading, quote}: source the link exactly as answer_draft has it; reading one of `,
-    rule`${OWN_READING_LIST}; and quote those words, copied from answer_draft. Add "unseen by AskRigor" to the note `,
-    "in the answer's language.",
+    rule`${OWN_READING_LIST}; and quote those words, copied from answer_draft.`,
+    missingExact === 0 ? "" : ambiguous.size === 0 ? ` Add "unseen by AskRigor" to the note in the answer's language.`
+      : ` For exact addresses still without a record, add "unseen by AskRigor" to the note in the answer's language.`,
     " If a link is another address of a source AskRigor read, use the address AskRigor's result gave.",
-    " If fetch_clinical_trial returned the trial and this step names it, say what you read in the returned record.",
+    " If the source is a trial registration, pass the research_receipt from fetch_clinical_trial when it returned that record.",
+    missingExact === 0 ? "" : " " + BRACKET_FORM,
     unrecorded.some(({ kind }) => kind === "marker")
       ? " Replace each ChatGPT source marker with its source's link and give the entry for that link." : "");
   const linked = links.length;

@@ -780,7 +780,7 @@ describe("the panel", () => {
     ["text_unavailable", "AskRigor has no text of this paper to look in."],
     ["text_expired", "AskRigor no longer holds this paper's text."],
     ["too_short", "the quotes are too short to mean much."],
-    ["not_a_key_source", "this isn't one of the answer's key sources."],
+    ["not_a_key_source", "this isn't one of the checked draft's key sources."],
   ])("says why nothing was looked up: %s", (reason, wording) => {
     const { text: _text, sentence_section: _first, conclusion_section: _second, ...bare } = labelled;
     expect(panel({ ...bare, sentence: "not_checked", conclusion: "not_checked", reason }))

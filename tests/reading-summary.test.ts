@@ -19,7 +19,7 @@ import {
 } from "../apps/research-mcp/src/research-receipts.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import {
-  ANSWER_READING_LABELS, BRACKET_FORM, LINKED_READING_LABELS, linkedReadingGuidance, OWN_READINGS, ownBracketWords,
+  ANSWER_READING_LABELS, BRACKET_FORM, LINKED_READING_LABELS, linkedReadingGuidance, ownBracketWords,
   STUDY_LINK_GUIDANCE, STUDY_READING_DISCLOSURE
 } from "../apps/research-mcp/src/source-reading.js";
 import { fullTextCandidateSchema } from "../packages/sources/src/full-text-admission.js";
@@ -315,7 +315,10 @@ describe("the studies an answer links that aren't key sources", () => {
       "beside each how it was read too, in the answer's language, with no source_reading entry: \"a cohort\" " +
       `(${COHORT_PMID}), "abstract only, not audited". AskRigor has no record of https://x.example.org/doi/10.2000/y: ` +
       "say beside it how you read it, marked \"unseen by AskRigor\", and give it a later_inputs.source_reading entry {source, " +
-      `reading, quote}, with source the link exactly as answer_draft has it and reading one of ${OWN_READINGS.join(", ")}. ` +
+      `reading, quote}, with source the link exactly as answer_draft has it and reading one of own_not_opened (not read for this answer), ` +
+      "own_search_result (only a search result), own_summary (only a summary of it), " +
+      "own_read_in_part (part of it, not audited), own_read_in_part_examined (part of it, examined, not audited), " +
+      "own_read_to_end (all of it, not audited), own_read_to_end_examined (all of it, examined, not audited). " +
       BRACKET_FORM);
     expect(linkedReadingGuidance(readings.slice(0, 1), false)).toBe("Say beside each study the answer links how it was " +
       "read, in the answer's language; studies that aren't key sources need no source_reading entry: \"a cohort\" " +
@@ -357,7 +360,7 @@ describe("the panel", () => {
     const sentence = "AskRigor read 1 study in full and checked its methods, and 1 more only as an abstract.";
     expect(passed.reading_summary?.sentence).toBe(sentence);
     expect(render(passed).children.slice(0, 2).map(({ tagName, textContent }) => [tagName, textContent]))
-      .toEqual([["p", expect.stringContaining("Checked by AskRigor's final check")], ["p", sentence]]);
+      .toEqual([["p", expect.stringContaining("AskRigor checked a draft of this answer")], ["p", sentence]]);
     const blocked = check({ receipts: [AUDIT, COHORT_RECORD], later_inputs: {} });
     expect(blocked.status).toBe("not_ready");
     expect(render(blocked).children[1]?.textContent).toBe(sentence);
@@ -396,12 +399,12 @@ describe("the panel", () => {
         { source: "https://doi.org/10.2000/unlooked", reading: "own_search_result", quote: own }] } });
     const checked = render(passed).children.find(({ tagName, children }) => tagName === "details" &&
       children[0]?.textContent.startsWith("What AskRigor checked"));
-    expect(checked?.children.map(({ textContent }) => textContent)).toContain("Other studies the answer links, as " +
-      `AskRigor's receipts show them: "A cohort" (${COHORT_PMID}), abstract only; "another" (10.2000/unlooked), not ` +
+    expect(checked?.children.map(({ textContent }) => textContent)).toContain("Other studies the checked draft links, as " +
+      `AskRigor's receipts show them: "A cohort" (${COHORT_PMID}), abstract only, not audited; "another" (10.2000/unlooked), not ` +
       "looked up by AskRigor.");
     // Only the panel's own words: an entry it does not know is left out.
     expect(render({ ...passed, linked_reading: [{ source: "x", name: "x", reading: "figures_read" }] }).textContent)
-      .not.toContain("Other studies the answer links");
+      .not.toContain("Other studies the checked draft links");
   });
 });
 

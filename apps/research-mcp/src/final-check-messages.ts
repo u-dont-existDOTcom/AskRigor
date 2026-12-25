@@ -4,9 +4,9 @@ export const COMPLETE_CHECKS_TIP = "To give AskRigor's checks more room to finis
 // Owner answer 217b (2 November 2026): the panel's folded lines under a passing check, what the check covers and what the
 // comparison with the quick answer is.
 export const FINAL_CHECK_PANEL_SCOPE = "AskRigor's final check confirms that the sources are real and the ones named, " +
-  "that each study is described the way it was read, that the figures shown match the counts declared from the " +
+  "that each study is described the way it was read, that the figures shown in the checked draft match the counts declared from the " +
   "studies, that safety statements rest on a search for named harms, that nothing taken back earlier comes back, and " +
-  "that a quick answer written down before the research is compared with this one. It does not judge the reasoning " +
+  "that a quick answer written down before the research is compared with the checked draft. It does not judge the reasoning " +
   "or whether the conclusions are right.";
 export const FINAL_CHECK_PANEL_DIFFERENCE_LEAD = "Before researching, the AI wrote down the quick answer it would have " +
   "given. What the research confirmed, corrected or qualified in it, and what backs each:";

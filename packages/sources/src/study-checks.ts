@@ -3,12 +3,17 @@ import { z } from "zod";
 import type { AuditableDocumentBlock, AuditableDocumentIndex } from "./auditable-document-index.js";
 import type { TableFactsTable } from "./publisher-table-facts.js";
 import { studyArithmetic, type StudyArithmeticResult } from "./study-check-math.js";
-import { studyLiteral } from "./study-check-literal.js";
+import { verifyStudyLiteral } from "./study-check-literal.js";
 
 // Runtime-only on a handle. Neither a copy of source text nor executable input
 // from a paper is accepted. The reader declares what each location means.
 const hash = z.string().regex(/^[a-f0-9]{64}$/u);
-const pointer = { printed: z.string().min(1).max(32), start: z.number().int().nonnegative().optional() };
+const pointer = {
+  printed: z.string().min(1).max(32),
+  start: z.number().int().nonnegative().optional(),
+  occurrence: z.number().int().positive().optional(),
+  sentence_stop_verified: z.enum(["before", "after"]).optional()
+};
 const reference = z.union([
   z.object({ block_id: z.string().min(1).max(64), ...pointer }).strict(),
   z.object({ table_id: z.string().min(1).max(64), cell: z.number().int().nonnegative(), ...pointer }).strict()
@@ -31,7 +36,8 @@ const comparison = z
     same_basis_verified: z.boolean(),
     method_verified: z.boolean(),
     partition_verified: z.boolean().optional(),
-    decimal_point_verified: z.boolean().optional()
+    decimal_point_verified: z.boolean().optional(),
+    decimal_comma_verified: z.boolean().optional()
   })
   .strict();
 
@@ -48,20 +54,22 @@ export const STUDY_CHECK_GUIDANCE =
   "set to {source_content_sha256,checks:[{kind," +
   "same_basis_verified:true,method_verified:true,refs}]}. Confirm roles, columns, units and notes first. " +
   "Use 1–4 checks with 2–12 refs each. Each ref needs printed (exact string without %), block_id or both table_id " +
-  "and cell, plus start (UTF-16 from 0 in the whole block or cell) " +
-  "if repeated. Kinds in input order include fraction_rate (n/d, percent), rate (count, percent, group size), " +
-  "pooled_rate (three rate triples, overall then two arms), partition_rate (count, percent, counts for all other " +
+  "and cell, plus occurrence (1-based exact substring, including overlaps) or start (UTF-16 from 0 in the whole block or cell) " +
+  "if repeated. Both must identify the same location if supplied. A dot and space between counts can be a split decimal; only after checking the actual sentence stop set that count ref's sentence_stop_verified to before or after. " +
+  "Kinds in input order include fraction_rate (n/d, percent), rate (count, percent, group size), " +
+  "pooled_rate (three count/percent/size triples or three complete fraction/percent pairs, overall then two arms), partition_rate (count, percent, counts for all other " +
   "categories), repeated_count or repeated_fraction (two values), " +
-  "interval (estimate, lower, upper), mean_difference (first, second, raw difference), coverage (total, parts). " +
+  "interval (estimate, lower, upper, including dashed limits), mean_difference (first, second, raw difference; select means, not ± spreads), coverage (total, parts). " +
   "Use only unweighted rates and customary two-sided intervals. Confirm disjoint, exhaustive groups with partition_verified:true for pooled_rate, partition_rate and coverage. " +
-  "Use decimal_point_verified:true only for a confirmed decimal point. Check any relevant Metascience Observatory lead " +
-  "separately against the original source. Explain consequential differences without inferring misconduct.";
+  "Confirm at most one decimal convention (decimal_point_verified or decimal_comma_verified:true, never both). Ambiguous comma-thousands forms (1,234), grouped spaces and numbers touching letters (45例) skip. Check any relevant Metascience Observatory lead " +
+  "separately against the original source. A within_one_last_digit note may indicate truncation but still needs review. Explain consequential differences without inferring misconduct.";
 
 const rate = z
   .object({
     calculated_percent: z.number(),
     at_total: z.enum(["fits", "tie", "mismatch"]),
-    possible_total: z.tuple([z.number(), z.number()]).nullable()
+    possible_total: z.tuple([z.number(), z.number()]).nullable(),
+    precision_note: z.literal("within_one_last_digit").optional()
   })
   .strict();
 const result = z
@@ -89,10 +97,27 @@ type Index = {
 };
 type Tables = { tables: Pick<TableFactsTable, "table_id" | "cells" | "decimal_mark" | "anchor_block_id">[] };
 
-function role(check: Check, i: number): Parameters<typeof studyLiteral>[3] {
+function sameLocation(first: Ref, second: Ref): boolean {
+  return "block_id" in first
+    ? "block_id" in second && first.block_id === second.block_id
+    : "cell" in second && first.table_id === second.table_id && first.cell === second.cell;
+}
+
+type Located = { ref: Ref; source: string; start: number };
+
+function exactPair(left: Located, right: Located, gap: RegExp): boolean {
+  const end = left.start + left.ref.printed.length;
+  return sameLocation(left.ref, right.ref) && left.start >= 0 && right.start >= end &&
+    left.source.startsWith(left.ref.printed, left.start) && right.source.startsWith(right.ref.printed, right.start) &&
+    gap.test(left.source.slice(end, right.start));
+}
+
+function role(check: Check, i: number): Parameters<typeof verifyStudyLiteral>[3] {
   switch (check.kind) {
-    case "rate":
     case "pooled_rate":
+      if (check.refs.length === 6) return i % 2 === 0 ? "fraction" : "percent";
+      // fall through: three separate count, percent, group-size triples
+    case "rate":
       return i % 3 === 1 ? "percent" : "count";
     case "fraction_rate":
       return i === 0 ? "fraction" : "percent";
@@ -157,8 +182,9 @@ export function requestStudyChecks(index: Index, tables: Tables | undefined, inp
     const candidates = tables?.tables.filter((t) => t.table_id === ref.table_id);
     if (candidates?.length !== 1) return undefined;
     const mark = candidates[0].decimal_mark;
-    if (ref.printed.includes(".") && (mark?.kind === "conflicting" || (mark?.kind === "decided" && mark.mark !== ".")))
-      return undefined;
+    const printedMark = ref.printed.includes(".") ? "." : ref.printed.includes(",") ? "," : undefined;
+    if (printedMark !== undefined && (mark?.kind === "conflicting" || (mark?.kind === "decided" && mark.mark !== printedMark)))
+      return { detail: "ambiguous_numeric_form" };
     const cell = candidates[0].cells[ref.cell];
     if (
       !cell ||
@@ -175,6 +201,7 @@ export function requestStudyChecks(index: Index, tables: Tables | undefined, inp
     const skip = (detail: string): Result => ({ kind: c.kind, outcome: "skip", detail });
     if (digest !== input.source_content_sha256) return skip("source_changed");
     if (!c.same_basis_verified || !c.method_verified) return skip("unconfirmed_basis_or_method");
+    if (c.decimal_point_verified && c.decimal_comma_verified) return skip("conflicting_decimal_conventions");
     if ((c.kind === "pooled_rate" || c.kind === "partition_rate" || c.kind === "coverage") && !c.partition_verified)
       return skip("partition_not_established");
     // The table index and its flattened text can represent the very same observation.
@@ -191,24 +218,59 @@ export function requestStudyChecks(index: Index, tables: Tables | undefined, inp
       return skip("overlapping_locations");
     const evidence: Ref[] = [];
     const values: string[] = [];
-    for (const [i, ref] of c.refs.entries()) {
+    const locations = c.refs.map((ref): Located | { detail: string } => {
       const source = material(ref);
-      if (source === undefined) return skip("missing_or_ambiguous_source");
+      if (source === undefined) return { detail: "missing_or_ambiguous_source" };
+      if (typeof source !== "string") return source;
+      if (ref.occurrence !== undefined) {
+        // Count every exact substring, not approximate matches or only the
+        // ones that look like whole numeric tokens. Verify the selected token
+        // and both boundaries afterward, as for a supplied offset.
+        let found = source.indexOf(ref.printed);
+        for (let n = 1; found >= 0 && n < ref.occurrence; n++)
+          found = source.indexOf(ref.printed, found + 1);
+        if (found < 0) return { detail: "literal_not_at_position" };
+        if (ref.start !== undefined && found !== ref.start) return { detail: "conflicting_numeric_location" };
+        return { ref, source, start: found };
+      }
       const start = ref.start ?? source.indexOf(ref.printed);
       if (ref.start === undefined && start >= 0 && source.indexOf(ref.printed, start + 1) !== -1)
-        return skip("supply_start_for_repeated_literal");
-      const value = studyLiteral(source, start, ref.printed, role(c, i), c.decimal_point_verified);
-      if (value === undefined) return skip("unverified_numeric_literal");
+        return { detail: "supply_start_or_occurrence_for_repeated_literal" };
+      return { ref, source, start };
+    });
+    // Only the two explicitly selected limits may share a dash. The estimate,
+    // both outer boundaries and all other comparisons still use the normal checks.
+    // A separated dash touching the following number can be its leading sign;
+    // do not consume it as the separator. A compact range, or a dash with
+    // whitespace after it, already has a separate delimiter.
+    const dashed = c.kind === "interval" && locations.length === 3 &&
+      !("detail" in locations[1]) && !("detail" in locations[2]) &&
+      exactPair(locations[1], locations[2], /^(?:[-–]\s*|\s+[-–]\s+)$/u);
+    // A declared coverage total followed by a colon, whitespace and its first
+    // selected part with following prose is a list introduction, not a generic ratio rule.
+    const colon = c.kind === "coverage" && locations.length >= 3 &&
+      !("detail" in locations[0]) && !("detail" in locations[1]) &&
+      exactPair(locations[0], locations[1], /^:\s+$/u) &&
+      /^\s+\p{L}/u.test(locations[1].source.slice(locations[1].start + locations[1].ref.printed.length));
+    for (const [i, location] of locations.entries()) {
+      if ("detail" in location) return skip(location.detail);
+      const { ref, source, start } = location;
+      const value = verifyStudyLiteral(source, start, ref.printed, role(c, i), c.decimal_point_verified,
+        { left: (dashed && i === 2) || (colon && i === 1), right: (dashed && i === 1) || (colon && i === 0), meanSpread: c.kind === "mean_difference" && i < 2,
+          decimalCommaVerified: c.decimal_comma_verified, sentenceStopVerified: ref.sentence_stop_verified });
+      if ("detail" in value) {
+        // Exact substring occurrence numbers include partial numeric tokens.
+        // Preserve the address and refuse its boundary; never silently advance
+        // to the next occurrence that would happen to parse.
+        return skip(ref.occurrence !== undefined && value.detail === "ambiguous_numeric_neighbour"
+          ? "ambiguous_numeric_occurrence_boundary" : value.detail);
+      }
       const overlaps = evidence.some((other) => {
-        const same =
-          "block_id" in ref
-            ? "block_id" in other && ref.block_id === other.block_id
-            : "cell" in other && ref.table_id === other.table_id && ref.cell === other.cell;
-        return same && start < other.start! + other.printed.length && other.start! < start + ref.printed.length;
+        return sameLocation(ref, other) && start < other.start! + other.printed.length && other.start! < start + ref.printed.length;
       });
       if (overlaps) return skip("overlapping_locations");
       evidence.push({ ...ref, start });
-      values.push(value);
+      values.push(value.value);
     }
     const checked = calculate(c, values);
     return checked.outcome === "skip" ? skip(checked.detail) : { kind: c.kind, ...checked, evidence };

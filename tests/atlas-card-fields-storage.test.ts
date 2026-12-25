@@ -252,6 +252,68 @@ describe("the in-memory writer with the card's fields", () => {
     }
   });
 
+  it.each([
+    { from: NOTHING_FOUND_FIELDS, to: EFFECT_FIELDS, sourceFree: true },
+    { from: NOTHING_FOUND_FIELDS, to: EFFECT_FIELDS, sourceFree: false },
+    { from: EFFECT_FIELDS, to: NOTHING_FOUND_FIELDS, sourceFree: false },
+    { from: EFFECT_FIELDS, to: EFFECT_FIELDS, sourceFree: false, dropSource: true },
+  ])("refuses a forged revision that changes the absence kind or loses its last source (%j)", async ({ from, to, sourceFree, dropSource }) => {
+    const canonical = store();
+    const bases = from.kind === "nothing_found" ? ["bounded_absence", "zero_record_search"] : ["full_text_audit"];
+    const original = accept(phase2Content("An invented result.", { ...from, numbers: [], verifiedBases: bases }));
+    if (sourceFree) original.sources = [];
+    await canonical.contributeAtlasFinding(stored(ids(1), "F-1001", original));
+    const before = canonical.snapshot();
+    const revise = {
+      schema: SCHEMA, kind: "revise", publicNumber: "F-1001", version: 1, changeKind: "edited", note: null,
+      content: phase2Content("An invented correction.", { ...to, numbers: [], verifiedBases: bases }),
+      sources: dropSource ? [] : original.sources, acceptedWordingKey: sha256("revised"),
+      researchCheckedOn: original.researchCheckedOn, madeWith: MADE_WITH,
+    };
+    await expect(canonical.contributeAtlasFinding(stored(ids(2), "F-1001", revise)))
+      .rejects.toMatchObject({ code: "CANONICAL_CHECK_VIOLATION" });
+    expect(canonical.snapshot()).toEqual(before);
+  });
+
+  it("keeps a legacy source-free absence editable and allows a first kind", async () => {
+    const canonical = store();
+    const legacy = { ...accept(phase2Content("Invented absence.", { ...NOTHING_FOUND_FIELDS, numbers: [],
+      verifiedBases: ["bounded_absence"] })), sources: [] };
+    await canonical.contributeAtlasFinding({ intentId: ids(1), publicNumber: "F-1001", intentKind: "accept",
+      payload: legacy as unknown as AtlasFindingIntent, payloadSha256: sha256(stableJson(legacy)),
+      createdAt: "2026-11-04T09:00:00.000Z" });
+    const older = accept(phase2Content("An untyped claim.", { numbers: [] }));
+    await canonical.contributeAtlasFinding(stored(ids(2), "F-1002", older));
+    for (const [n, original, fields] of [[1, legacy, NOTHING_FOUND_FIELDS], [2, older, EFFECT_FIELDS]] as const) {
+      const number = `F-100${n}`;
+      await canonical.contributeAtlasFinding(stored(ids(n + 2), number, {
+        schema: SCHEMA, kind: "revise", publicNumber: number, version: 1, changeKind: "edited", note: null,
+        content: { ...original.content, ...fields, wording: "Invented revised wording." },
+        sources: original.sources, acceptedWordingKey: sha256("revised"),
+        researchCheckedOn: original.researchCheckedOn, madeWith: MADE_WITH,
+      }));
+      expect((await canonical.readAtlasState({})).findings.find(f => f.publicNumber === number)?.versions.at(-1)?.content)
+        .toMatchObject(fields);
+    }
+  });
+
+  it("refuses a re-check without the stored zero proof and keeps the date, while equal proof is allowed", async () => {
+    const canonical = store();
+    const original = { ...accept(phase2Content("Invented absence.", { ...NOTHING_FOUND_FIELDS, numbers: [],
+      verifiedBases: ["bounded_absence", "zero_record_search"] })), sources: [] };
+    await canonical.contributeAtlasFinding(stored(ids(1), "F-1001", original));
+    const before = canonical.snapshot();
+    const recheck = { schema: SCHEMA, kind: "recheck", publicNumber: "F-1001",
+      cardWordingKey: original.wordingKeys.card, verifiedBases: ["bounded_absence"], sources: [],
+      researchCheckedOn: "2026-11-05", madeWith: MADE_WITH };
+    await expect(canonical.contributeAtlasFinding(stored(ids(2), "F-1001", recheck)))
+      .rejects.toMatchObject({ code: "CANONICAL_CHECK_VIOLATION" });
+    expect(canonical.snapshot()).toEqual(before);
+    await canonical.contributeAtlasFinding(stored(ids(3), "F-1001",
+      { ...recheck, verifiedBases: ["bounded_absence", "zero_record_search"] }));
+    expect(canonical.snapshot().changes.at(-1)).toMatchObject({ changeKind: "rechecked", researchCheckedOn: "2026-11-05" });
+  });
+
   it("requires the zero-record proof at the source-free accept intent itself", () => {
     const attempt = (verifiedBases: string[]) => prepareAtlasFindingIntent({
       ...accept(phase2Content("No trial in children was found.", { ...NOTHING_FOUND_FIELDS, numbers: [], verifiedBases })),

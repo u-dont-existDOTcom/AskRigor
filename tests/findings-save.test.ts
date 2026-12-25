@@ -817,7 +817,7 @@ describe("finalize_research, save_research_findings and the findings library", (
     const saved = "\nJust before the check line, end the answer with this line, as written (in the answer's language " +
       "when the answer is not in English): Saved to AskRigor's findings library as ARF-0042. The finding — visibility not confirmed, review status not confirmed.";
     const ending = "\nEnd the answer with this line, as written (in the answer's language when the answer is not in " +
-      "English): Checked with AskRigor's final check, with the limits it found.";
+      "English): AskRigor checked a draft of this answer, with the limits it found.";
     expect(text).toContain(saved);
     expect(text.indexOf(saved)).toBeLessThan(text.indexOf(ending));
     expect(findingsSavedLine("ARF-0042")).toBe("Saved to AskRigor's findings library as ARF-0042. The finding — visibility not confirmed, review status not confirmed.");
@@ -1983,9 +1983,11 @@ describe("finalize_research, save_research_findings and the findings library", (
     const text = resultText(result);
     expect(text).toContain("\nFindings card: rejected; not saved, and a private copy is kept for review: " +
       "findings_card.public_value is missing: ");
-    expect(text).toContain(unsavedCardNote("ARF-0077"));
+    expect(text).toContain(unsavedCardNote("ARF-0077", "refused", true));
     expect(text).toContain("The Atlas inspect_finding action cannot open it.");
-    expect(text).toContain("run finalize_research again");
+    expect(text).toContain("for a later answer");
+    expect(text).toContain("send no card again in this turn");
+    expect(text).not.toContain("run finalize_research again");
     expect(text).not.toContain("The findings-card receipt confirms the save.");
     expect(text).not.toContain("Saved to AskRigor's findings library as ARF-0077");
     expect(calls).toEqual([]);
@@ -2014,6 +2016,8 @@ describe("finalize_research, save_research_findings and the findings library", (
     });
     expect(kept).toHaveLength(1);
     expect(kept[0]).toMatchObject({ why: "malformed", card: tooLong });
+    expect(resultText(result)).toContain("for a later answer");
+    expect(resultText(result)).not.toContain("run finalize_research again");
   });
 
   // The third check of 5 Nov 2026: a corrected card sent in later_inputs that doesn't read gave way to the out-of-date
@@ -2037,6 +2041,28 @@ describe("finalize_research, save_research_findings and the findings library", (
     expect(kept[0]).toMatchObject({ why: "malformed", card: corrected });
   });
 
+  it("tells the AI to correct a kept refused or unreadable card only while the answer is not ready", async () => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const { public_value: _declared, ...undeclared } = CHECKED_CARD;
+    const malformed = { ...CHECKED_CARD, findings: [{ ...CHECKED_CARD.findings[0],
+      claim: "An invented claim. ".repeat(60) }] };
+    const finalize = connectorTool("finalize_research", {
+      researchContributorAccessService: await accessService(), findingsLibrary: true,
+      findingsSave: recorder().findingsSave, findingsKeep: keeper().findingsKeep,
+    });
+    for (const [why, card] of [["refused", undeclared], ["malformed", malformed]] as const) {
+      const { findings_card: _card, ...base } = request({ key_sources: [...request().key_sources,
+        { read_depth: "partial_text" as const, answer_marker: "Other", id: "PMC7654321", status: "validated" }] });
+      const result = await finalize({ ...base, later_inputs: { findings_card: card } }, "auth0|free");
+      expect(result.structuredContent).toMatchObject({ status: "not_ready",
+        findings_card: { saved: { reason: "kept_for_review" } } });
+      expect(resultText(result)).toContain(unsavedCardNote("ARF-0077", why, false));
+      expect(resultText(result)).toContain("Correct the card or renew the evidence");
+      expect(resultText(result)).toContain("run finalize_research again");
+      expect(resultText(result)).toContain("the copy closes by itself");
+    }
+  });
+
   it("keeps a checked card whose answer hasn't passed, with no line for an answer that isn't finished", async () => {
     process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
     const { calls, findingsSave } = recorder();
@@ -2055,7 +2081,10 @@ describe("finalize_research, save_research_findings and the findings library", (
     // The answer is never stored, and a step can quote it, so only the steps' kinds go with the copy.
     expect(kept[0]).toMatchObject({ why: "answer_not_ready", problems: [...new Set(output.next_step_kinds)] });
     expect(result.structuredContent).not.toHaveProperty("saved_line");
-    expect(resultText(result)).toContain(unsavedCardNote("ARF-0077"));
+    expect(resultText(result)).toContain(unsavedCardNote("ARF-0077", "answer_not_ready", false));
+    expect(resultText(result)).toContain("send the same card");
+    expect(resultText(result)).not.toContain("because its card was refused");
+    expect(resultText(result)).not.toContain("Correct the card");
   });
 
   it("keeps a card whose save failed, and nothing when the save worked or may have", async () => {
@@ -2072,6 +2101,9 @@ describe("finalize_research, save_research_findings and the findings library", (
       saved_line: "A private copy of this research's findings card was kept for review as ARF-0077.",
     });
     expect(resultText(failedResult)).not.toContain("The findings-card receipt confirms the save.");
+    expect(resultText(failedResult)).toContain("The card passed its checks and needs no change");
+    expect(resultText(failedResult)).not.toContain("because its card was refused");
+    expect(resultText(failedResult)).not.toContain("run finalize_research again");
     expect(failed.kept).toEqual([expect.objectContaining({ why: "save_failed", problems: ["github_service_unavailable"] })]);
 
     const worked = keeper();

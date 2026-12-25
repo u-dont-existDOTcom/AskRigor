@@ -403,7 +403,7 @@ describe('owner-approved question 125: "125a" (2026-10-20), with 126, 128, 130 a
       }
       const rule = await client.callTool({ name: "load_protocol", arguments: { protocol: "hrp", section: RULE } });
       expect(plain((rule.structuredContent as { text: string }).text.replace(/^<Rule[^>]*>|<\/Rule>$/gu, ""))).toContain(APPROVED);
-      // Replay the historical publication group explicitly. Startup now sends the routing rules alone.
+      // Read the live legacy core group explicitly.
       const replay = protocolSections("hrp", text).filter((section) => section.core).map(({ name }) => name).join(",");
       const response = await client.callTool({ name: "load_protocol", arguments: { protocol: "hrp", section: replay } });
       expect(response.isError).not.toBe(true);

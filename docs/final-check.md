@@ -91,7 +91,10 @@ line and folds the rest under closed lines that open on a click (owner answer 21
 folded, people can unfold if they want to see how the answer is different"): first the plain-answer note, how the
 answer differs from the quick answer written before the research and what backs each change; then what the check
 covers, with the counts of audited key studies, leads and communities searched, the figures of the checked answer,
-and every limit, even one the draft omitted. It no longer repeats the checked answer. AskRigor never sees the answer
+and every limit, even one the draft omitted. The checked answer is not repeated by default. The owner on 21 December
+2026 approved a closed “The draft AskRigor checked, word for word” section, displayed only when a passing result includes a nonempty
+checked draft. Expanding it shows the exact checked draft returned by the check as selectable plain text (not rendered Markdown or HTML),
+using the existing `checked_answer` in the result without another call or store. AskRigor never sees the answer
 the AI writes after the check, so the figures make a change visible (owner answer 220a, 2 November 2026): any other
 figure in the answer, apart from those the plain-answer note quotes, was added or changed after the check. A figure is
 a number in digits of any script, as written, with its decimal or group separators, a fraction's slash and a percent
@@ -122,8 +125,12 @@ repeats three or more verbatim
 (whitespace and straight/curly quotes normalized), and asks the AI to add any omitted limit that matters and check
 the draft again. Under a check that has not passed, the panel shows no limits, so each
 stays a `Limit to include in your own words` line and the answer states them all. Their absence, translation or
-rewording in the draft does not create a step either way. A passing check's line with limits reads "Checked with
-AskRigor's final check, with the limits it found.", since the answer may state only some of them.
+rewording in the draft does not create a step either way. After a pass with a draft the answer's closing line is
+"AskRigor checked a draft of this answer." or "AskRigor checked a draft of this answer, with the limits it found.".
+The panel's verdict is "✓ AskRigor checked a draft of this answer." or "✓ AskRigor checked a draft of this answer,
+with N limits below." In both cases the panel adds "The answer in the chat may be worded differently." Only a
+passing result with a draft gets that verdict and closing line; a result with no checked draft to display makes no
+claim about the chat answer. The caller-readings sentence still follows the closing line when applicable.
 
 Under every check status, `caveats` holds only sentences the answer shows as written: the mobile notice, the
 findings save offer, the correction-report question (owner question 78) and the community-skip sentence (owner
@@ -504,7 +511,7 @@ listing, nothing of it), and, for a full text, by whose copy, since a copy the A
 fetched. A reading claiming less than the check verifies is a note, saying the answer may say more. A reading claiming
 more that a `read_depth` declares with no receipt behind it (part of the text, an abstract, another source's
 description, a record: an abstract the AI read through its own search behind a paywall AskRigor met, say) is also offered
-that way in its step, so an honest answer isn't pushed to understate. "Read through another tool, unseen by AskRigor" is a declaration, which AskRigor can't verify, only for a source `key_sources` declares read so
+that way in its step, so an honest answer isn't pushed to understate. "Read through another tool, not audited, unseen by AskRigor" is a declaration, which AskRigor can't verify, only for a source `key_sources` declares read so
 (`other_route` `read`): there it never claims more, and the panel lists it apart from what AskRigor read; for any other
 source it claims more than the check verifies. An entry naming no key source is a note. The words in the quote remain the
 model's: whether they say the reading the entry gives is not checked, since no word list can judge that in every
@@ -516,7 +523,7 @@ finding the call uses, "from a checked Atlas finding"; an audit receipt, "full t
 as the Atlas reads a card's sources; a copy from the owner's library is one AskRigor fetched, so it reads as any full
 text); a completed reading, "full text read" ("full text read from a copy the AI found" when every full reading was of
 the AI's search copy, which a `full_text_read` receipt now signs as an audit's does); a lead read through another tool,
-"read through another tool, unseen by AskRigor" (since owner answer 493, with how much that tool read: below);
+"read through another tool, not audited, unseen by AskRigor" (since owner answer 493, with how much that tool read: below);
 otherwise the declared lower depth: "part of the text read",
 "abstract only", "conference abstract only", "only another source's description of it read", "only its title and
 record read", "not read, no access to it" or "not read, it could not be fetched". "Only a search result" is the
@@ -615,7 +622,8 @@ record of was asked nothing. Saved answers put the readings in one closing sente
   (`own-account-readings.ts`, called from one block in the gate) that names each such source and the three fields, so
   one round fixes it; that is what makes the answer not "checked". A link has a record when a key source's link leads
   to it, a link names a paper with receipts or a checked Atlas finding exactly, a forum thread was read or found here, a
-  receipt names a YouTube video, or a search listed a ClinicalTrials.gov trial. An entry for an unrecorded reading for a link that has
+  receipt names a YouTube video, or a search listed or AskRigor individually fetched a ClinicalTrials.gov trial.
+  An entry for an unrecorded reading for a link that has
   a record, for a key source's id (a key source takes the reading the result names for it), or for nothing in the
   draft, is a note; an entry left out for its shape (a field name the AI guessed) gets the three right fields in a note
   in the same result. Matching is exact, by form, in any language and field: a law text, a company filing or a shop
@@ -623,16 +631,22 @@ record of was asked nothing. Saved answers put the readings in one closing sente
   The first research plan gives the entry and its reading names. For repeated entries the check keeps the deepest
   reading whose quote is shown and adds a note. At the same reading depth, an examined entry takes precedence.
   Replace a ChatGPT marker with its source's link and declare that link. For another address of a recorded source use
-  the address AskRigor returned. If the step names a trial returned by `fetch_clinical_trial`, say what you read in that record. The fetch currently supplies no signed receipt.
+  the address AskRigor returned. If the step names a trial returned by `fetch_clinical_trial`, pass the signed
+  `research_receipt` from that fetch. Its guidance says “part of the trial record read, not its posted results, not audited”:
+  the result contains selected registration fields, not the description, eligibility criteria or posted results.
 - **Readings reported without a receipt.** Use `own_not_opened` for “not read for this answer”,
   `own_summary` for only a summary (say which) or `own_search_result` for only a search result, `own_read_in_part` for part of it (name the
   part), and `own_read_to_end` for all of it. The last two have an `_examined` form for an analysis reported without
   a validated audit. The note carries “unseen by AskRigor” in the answer's language. The panel lists these readings
   separately. A key source takes a key-source reading. The panel
-  also says "AskRigor read part or all of N of the M links in this answer", from the runtime `own_reading`. A linked paper
-  contributes to N when receipts show its abstract or deeper reading. A forum thread, a video (including a moment),
-  or comments returned for that video also count. A DOI lookup, a record without an abstract, a video's title and
-  description, or reuse of an Atlas finding alone contributes zero to N. The count is informational.
+  also says "AskRigor read part or all of the sources at N of the checked draft's M links", or "AskRigor has no record of
+  reading the sources at the checked draft's N links" when none were read (singular: "AskRigor read part or all of the
+  source at the checked draft's only link" or "AskRigor has no record of reading the source at the checked draft's only link"),
+  from the runtime `own_reading`. A linked paper contributes to N when receipts show its abstract or deeper reading.
+  A forum thread, a video (including a moment), comments returned for that video, and a fetched individual trial
+  registration also count. A checked Atlas finding counts: the reading happened in the earlier Atlas research, not
+  here. A DOI lookup, a record without an abstract, a video's title and description, or a trial search listing alone
+  contributes zero to N. The count is informational.
 - **2b, the rules.** HRP 20.6.57's `StudyReadDepthDisclosure` covers any source an answer uses as evidence, in any
   field, said beside the source where the answer first uses it as evidence; `CompletionDisclosure`, `LimitsNote`,
   `FS190` and the opening of `OutputFormatting`, and Universal 20.5.50's `output_style`, keep research-process status at the end except how each source was
@@ -642,9 +656,10 @@ record of was asked nothing. Saved answers put the readings in one closing sente
   Inline links, full (`[report][1]`), collapsed (`[report][]`) and shortcut (`[report]`) references, links in cited
   footnotes and block quotes, HTML anchor destinations and bare addresses all count. An image's address, an address
   inside code, an unused definition and an address without a scheme (such as `www.example.org/page`) are excluded.
-  Curly quotes and the Arabic comma delimit bare addresses. When adjacent letters could be part of an internationalized
-  address, use an explicit Markdown link or enclose the address in angle brackets. An entry for an unrecorded reading can supply
-  the exact boundary. An undelimited prefix alone never earns credit for an AskRigor reading.
+  When text follows a bare address with no space, AskRigor does not guess where the address ends.
+  It accepts an exactly declared address and otherwise asks for angle brackets.
+  Markdown emphasis delimiters are parsed as Markdown, but literal underscores, asterisks and tildes in addresses stay intact.
+  Markdown backslash escapes and entities in bare addresses are decoded as in rendered text.
 - **What it doesn't catch.** A source named without a link or marker can pass without a reading. The quoted words are
   the AI's declaration. The check verifies their presence in the answer.
   The check compares declarations and receipts. It does not search the draft for the English mark. Where the words sit is not checked: readings in one
@@ -706,7 +721,7 @@ identifiers and links are forms, not meanings.
   resolve_doi for a DOI) and pass its research_receipt. Only if you don't, say beside it that AskRigor did not look it
   up." (The review of #422, fourth round: a PubMed page of a study read by its DOI, with nothing tying the two, is "not
   looked up" only until its record is fetched.) Under a passing check the panel lists them apart from the key studies:
-  "Other studies the answer links, as AskRigor's receipts show them: "Tanzania cohort" (…), not looked up by AskRigor;
+  "Other studies the checked draft links, as AskRigor's receipts show them: "Tanzania cohort" (…), not looked up by AskRigor;
   …". A link that holds a DOI but names no paper exactly (a publisher's or a preprint server's address, where a
   version, a view or a longer DOI can follow the DOI, an unclear bare address, or a bare address whose DOI no receipt
   names) gets no reading, so never a wrong "not looked up": one note lists those links and says each holds a DOI
@@ -828,7 +843,7 @@ checking them (`apps/research-mcp/src/absence-searches.ts`):
   `ai_readings` (`by` `caller`, and `declared`, the count of what the call declared for the rule checks, since a pass
   tests the answer's safety statements, harms and figures only as far as they are declared; `declared` is left out
   when the call could not be read), `second_reading` `skipped` with reason
-  `left_to_caller` on a pass, one note, and a check line that ends "Its rule checks ran on AskRigor's server; the app
+  `left_to_caller` on a pass, one note, and a check line that ends "The rule checks ran on AskRigor's server; the app
   that ran this research made the check's AI readings." The finalization receipt signs the mark (`ar` `caller`). Its
   findings card is asked for, checked, saved, kept for review when it doesn't read, and offered to a paid account as
   any call's is (owner answer 311a, 15 November 2026). The save reads the receipt's signed `ar` into the saved card's

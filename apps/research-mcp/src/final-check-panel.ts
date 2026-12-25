@@ -6,7 +6,7 @@ import {
   FINAL_CHECK_PANEL_SOURCE_LINES_LEAD,
 } from "./final-check-messages.js";
 import {
-  ANSWER_READING_LABELS, LINKED_READING_LABELS, OTHER_TOOL_PANEL_WORDS, OWN_READINGS, ownBracketWords,
+  ANSWER_READINGS, bracketWords, LINKED_READING_LABELS, OTHER_TOOL_PANEL_WORDS, OWN_READINGS, ownBracketWords,
   SHOWN_READING_LABELS
 } from "./source-reading.js";
 import { EVIDENCE_AMBIGUOUS_PAGE, EVIDENCE_EXPLORER_BASIS, EVIDENCE_EXPLORER_EMPTY, EVIDENCE_EXPLORER_TITLE, EVIDENCE_FILTERS,
@@ -17,6 +17,8 @@ import { FINAL_CHECK_PANEL_FINDINGS_LEAD } from "./findings-ledger.js";
 import { SAFETY_LIMIT_PREFIXES } from "./safety-limits.js";
 
 // Each displayed declaration carries the same provenance mark as its source note.
+const PANEL_READING_WORDS = Object.fromEntries(ANSWER_READINGS.map((reading) => [reading, bracketWords(reading)]));
+const PANEL_LINKED_WORDS = { ...LINKED_READING_LABELS, ...PANEL_READING_WORDS };
 const OWN_READING_PANEL_WORDS: Readonly<Record<string, string>> = Object.freeze(Object.fromEntries(OWN_READINGS.map(
   (reading) => [reading, ownBracketWords(reading)])));
 
@@ -55,8 +57,10 @@ export function inlineFinalCheckAppBundle(bundle: string): string {
 // "i got this massive askrigor check panel").
 // Owner answer 217b (2 Nov: "keep it folded, people can unfold if they want to see how the answer is different (and it
 // should briefly explain why it's different), along with limits of checking"): under a passing check the panel no
-// longer repeats the checked answer. One closed line opens the note comparing the answer with the quick answer the AI
+// longer repeats the checked answer by default. One closed line opens the note comparing the answer with the quick answer the AI
 // wrote down before the research, and another what the check covers and the answer's limits.
+// The owner, 21 Dec 2026, approved an optional closed view of the exact checked draft from this result,
+// separate from the answer the AI writes in chat after the check. Keep the draft as selectable plain text.
 // Owner answer 220a (2 Nov): AskRigor never sees the answer the AI writes after the check, so what was checked also
 // lists the figures of the checked answer, and a figure in the answer that isn't on that list was written after the
 // check. A figure is a number in digits of any script, as written, with its decimal or group separators, a fraction's
@@ -90,9 +94,9 @@ const DIFFERENCE_LEAD = ${JSON.stringify(FINAL_CHECK_PANEL_DIFFERENCE_LEAD)};
 const SAFETY_LIMIT_PREFIXES = ${JSON.stringify(SAFETY_LIMIT_PREFIXES)};
 const NO_COMPARISON = ${JSON.stringify(FINAL_CHECK_PANEL_NO_COMPARISON)};
 const SOURCE_LINES_LEAD = ${JSON.stringify(FINAL_CHECK_PANEL_SOURCE_LINES_LEAD)};
-const ANSWER_READING_LABELS = ${JSON.stringify(ANSWER_READING_LABELS)};
+const ANSWER_READING_LABELS = ${JSON.stringify(PANEL_READING_WORDS)};
 const SHOWN_READING_LABELS = ${JSON.stringify(SHOWN_READING_LABELS)};
-const LINKED_READING_LABELS = ${JSON.stringify(LINKED_READING_LABELS)};
+const LINKED_READING_LABELS = ${JSON.stringify(PANEL_LINKED_WORDS)};
 const OWN_READING_WORDS = ${JSON.stringify(OWN_READING_PANEL_WORDS)};
 const OTHER_TOOL_WORDS = ${JSON.stringify(OTHER_TOOL_PANEL_WORDS)};
 const FINDINGS_LEAD = ${JSON.stringify(FINAL_CHECK_PANEL_FINDINGS_LEAD)};
@@ -112,7 +116,7 @@ function sourceLineOutcome(line) {
   if (line.sentence === "not_checked" && line.conclusion === "not_checked") {
     return line.reason === "text_expired" ? "not looked up: AskRigor no longer holds this paper's text."
       : line.reason === "too_short" ? "not looked up: the quotes are too short to mean much."
-      : line.reason === "not_a_key_source" ? "not looked up: this isn't one of the answer's key sources."
+      : line.reason === "not_a_key_source" ? "not looked up: this isn't one of the checked draft's key sources."
       : "not looked up: AskRigor has no text of this paper to look in.";
   }
   if (line.reason === "same_quote") {
@@ -179,9 +183,12 @@ function renderFinalCheck(doc, structuredContent) {
   root.replaceChildren();
   const limits = Array.isArray(result.limits) ? result.limits.length : 0;
   let line = "AskRigor's final check could not run here.";
-  if (result.status === "ready") line = "\u2713 Checked by AskRigor's final check.";
-  if (result.status === "ready_with_limits") {
-    line = "\u2713 Checked by AskRigor's final check, with " + limits + (limits === 1 ? " limit below." : " limits below.");
+  const hasCheckedDraft = typeof result.checked_answer === "string" && result.checked_answer.trim() !== "";
+  if (result.status === "ready" || result.status === "ready_with_limits") {
+    line = !hasCheckedDraft ? "AskRigor's final check result does not include a checked draft."
+      : "\u2713 AskRigor checked a draft of this answer" +
+        (result.status === "ready" ? "." : ", with " + limits + (limits === 1 ? " limit below." : " limits below.")) +
+        " The answer in the chat may be worded differently.";
   }
   if (result.status === "not_ready") line = "AskRigor's final check asked for more work on this draft.";
   if (result.status === "stopped") {
@@ -223,7 +230,7 @@ function renderFinalCheck(doc, structuredContent) {
   if (result.status === "ready" || result.status === "ready_with_limits") {
     const noted = typeof result.plain_answer_note === "string" && result.plain_answer_note.trim() !== "";
     if (noted) {
-      const difference = fold("How this answer differs from a quick answer");
+      const difference = fold("How the checked draft differs from a quick answer");
       appendText("p", DIFFERENCE_LEAD, difference);
       appendText("p", result.plain_answer_note, difference);
     } else {
@@ -238,8 +245,8 @@ function renderFinalCheck(doc, structuredContent) {
       const figures = answerFigures(result.checked_answer);
       const other = (noted ? ", apart from the quick-answer note's," : "") + " was added";
       return figures.length === 0
-        ? "The answer AskRigor checked gives no figures, so any figure in the answer" + other + " after the check."
-        : "Figures in the answer AskRigor checked: " + figures.join(" · ") + ". Any other figure in the answer" +
+        ? "The checked draft gives no figures, so any figure in the chat answer" + other + " after the check."
+        : "Figures in the checked draft: " + figures.join(" · ") + ". Any other figure in the chat answer" +
           other + " or changed after the check.";
     };
     if (countLine) {
@@ -248,7 +255,7 @@ function renderFinalCheck(doc, structuredContent) {
     }
     const folded = limits - (countLine ? 1 : 0);
     const checked = fold("What AskRigor checked" +
-      (folded > 0 ? ", and this answer's " + folded + (folded === 1 ? " limit" : " limits") : ""));
+      (folded > 0 ? ", and the checked draft's " + folded + (folded === 1 ? " limit" : " limits") : ""));
     appendText("p", CHECK_SCOPE, checked);
     if (healthScope && healthScope.touches_health_or_safety === true && healthScope.registered === false) {
       appendText("p", HEALTH_SCOPE.changedToHealth, checked);
@@ -261,20 +268,19 @@ function renderFinalCheck(doc, structuredContent) {
     const own = result.own_reading && typeof result.own_reading === "object" ? result.own_reading : undefined;
     if (own && Number.isInteger(own.linked) && Number.isInteger(own.read) && own.linked > 0) {
       const count = own.linked === 1
-        ? (own.read === 1 ? "AskRigor read part or all of the source at this answer's only link."
-          : "AskRigor has no record of reading the source at this answer's only link.")
-        : "AskRigor read part or all of " + own.read + " of the " + own.linked + " links in this answer.";
+        ? (own.read === 1 ? "AskRigor read part or all of the source at the checked draft's only link."
+          : "AskRigor has no record of reading the source at the checked draft's only link.")
+        : own.read === 0 ? "AskRigor has no record of reading the sources at the checked draft's " + own.linked + " links."
+        : "AskRigor read part or all of the sources at " + own.read + " of the checked draft's " + own.linked + " links.";
       appendText("p", count, checked);
     }
     const ownReadings = own && Array.isArray(own.readings) ? own.readings.filter((entry) => entry &&
       typeof entry.source === "string" && Object.hasOwn(OWN_READING_WORDS, entry.reading)) : [];
-    if (ownReadings.length > 0) {
-      appendText("p", "What the AI says it read: " +
-        ownReadings.map((entry) => entry.source + ", " + OWN_READING_WORDS[entry.reading]).join("; ") + ".", checked);
-    }
+    const ownAccounts = ownReadings.map((entry) => entry.source + ", " + OWN_READING_WORDS[entry.reading]);
     const explorerRows = result.evidence_explorer?.rows;
     const hasExplorer = Array.isArray(explorerRows);
     if (hasExplorer) {
+      if (ownAccounts.length > 0) appendText("p", "What the AI says it read: " + ownAccounts.join("; ") + ".", checked);
       renderEvidenceExplorer(doc, checked, explorerRows, appendText);
     } else {
       const readings = Array.isArray(result.source_reading) ? result.source_reading.filter((entry) => entry &&
@@ -285,19 +291,19 @@ function renderFinalCheck(doc, structuredContent) {
         appendText("p", "What AskRigor read: " + shownReadings.map((entry) => entry.name + ", " +
           ANSWER_READING_LABELS[entry.reading]).join("; ") + ".", checked);
       }
-      if (apart.length > 0) {
+      if (apart.length > 0 || ownAccounts.length > 0) {
         /* Owner answer 493 point 2: a reading through another tool says how much that tool read (tool_read). */
-        appendText("p", "What the AI says it read: " + apart.map((entry) =>
+        appendText("p", "What the AI says it read: " + [...ownAccounts, ...apart.map((entry) =>
           entry.name + ", " + (entry.reading === "other_tool" && Object.hasOwn(OTHER_TOOL_WORDS, entry.tool_read)
             ? OTHER_TOOL_WORDS[entry.tool_read] : ANSWER_READING_LABELS[entry.reading]) +
           (entry.reading === "other_tool" ? "" : ", unseen by AskRigor") +
           (entry.reading !== "other_tool" && Object.hasOwn(SHOWN_READING_LABELS, entry.receipts)
-            ? " (AskRigor's receipts show: " + SHOWN_READING_LABELS[entry.receipts] + ")" : "")).join("; ") + ".", checked);
+            ? " (AskRigor's receipts show: " + SHOWN_READING_LABELS[entry.receipts] + ")" : ""))].join("; ") + ".", checked);
       }
       const linked = Array.isArray(result.linked_reading) ? result.linked_reading.filter((entry) => entry &&
         typeof entry.name === "string" && Object.hasOwn(LINKED_READING_LABELS, entry.reading)) : [];
       if (linked.length > 0) {
-        appendText("p", "Other studies the answer links, as AskRigor's receipts show them: " + linked.map((entry) =>
+        appendText("p", "Other studies the checked draft links, as AskRigor's receipts show them: " + linked.map((entry) =>
           entry.name + ", " + LINKED_READING_LABELS[entry.reading]).join("; ") + ".", checked);
       }
     }
@@ -338,7 +344,7 @@ function renderFinalCheck(doc, structuredContent) {
       (entry.disposition === "open" || entry.disposition === "unresolved" || entry.disposition === "disputed"));
     const unchecked = listed.filter((entry) => entry.disposition === "not_rechecked").length;
     if (findings.length > 0) {
-      const open = fold("Problems AskRigor's check found that this answer leaves open (" + findings.length + ")");
+      const open = fold("Problems AskRigor's check found that the checked draft leaves open (" + findings.length + ")");
       appendText("p", FINDINGS_LEAD, open);
       const list = doc.createElement("ul");
       for (const entry of findings.slice(0, 20)) {
@@ -360,6 +366,11 @@ function renderFinalCheck(doc, structuredContent) {
     if (notRun.length > 0) {
       appendText("p", "Checks that did not run: " + (notRun.length === 1 ? notRun[0]
         : notRun.slice(0, -1).join(", ") + " and " + notRun[notRun.length - 1]) + ".");
+    }
+    if (hasCheckedDraft) {
+      const draft = fold("The draft AskRigor checked, word for word");
+      appendText("p", "This is the exact draft AskRigor checked. The answer in the chat may differ.", draft);
+      appendText("pre", result.checked_answer, draft);
     }
   }
   if (result.status === "stopped") {
@@ -419,6 +430,7 @@ main { max-width: 72ch; margin: auto; overflow-wrap: anywhere; }
 p { margin: 0; white-space: pre-wrap; }
 h2 { font-size: 1em; margin: 12px 0 4px; }
 summary { margin: 12px 0 4px; cursor: pointer; }
+details > pre { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; margin: 8px 0 12px; unicode-bidi: plaintext; }
 ul { margin: 0 0 12px; padding-left: 20px; white-space: pre-wrap; }
 .evidence-explorer { margin: 12px 0; }
 .evidence-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }

@@ -163,8 +163,8 @@ describe("a final check whose AI readings its caller makes (owner answer 310a)",
       "caveats", "must_report", "answer_checked", "sources", "community"]) {
       expect(caller[part], part).toEqual(plain[part]);
     }
-    expect(plain.check_line).toBe("Checked with AskRigor's final check, with the limits it found.");
-    expect(caller.check_line).toBe("Checked with AskRigor's final check, with the limits it found. Its rule checks " +
+    expect(plain.check_line).toBe("AskRigor checked a draft of this answer, with the limits it found.");
+    expect(caller.check_line).toBe("AskRigor checked a draft of this answer, with the limits it found. The rule checks " +
       "ran on AskRigor's server; the app that ran this research made the check's AI readings.");
     expect(caller.check_line).toBe(`${plain.check_line as string}${CALLER_READINGS_CHECK_LINE}`);
     // The receipt signs the mark, and no saving-off mark: such a check's card is saved (owner answer 311a).
@@ -258,6 +258,6 @@ describe("a final check whose AI readings its caller makes (owner answer 310a)",
     expect(top.structuredContent).toMatchObject({ status: "ready_with_limits", ai_readings: { by: "caller" } });
     expect(calls).toEqual({ review: 1, second: 1 });
     expect(notesOf(result).some((note) => note.startsWith("ai_readings: not read as caller."))).toBe(true);
-    expect(result.structuredContent!.check_line).toBe("Checked with AskRigor's final check, with the limits it found.");
+    expect(result.structuredContent!.check_line).toBe("AskRigor checked a draft of this answer, with the limits it found.");
   });
 });
