@@ -1,6 +1,6 @@
 import { createManageResearchAccessHandler, manageResearchAccessInputSchema, planBuildingLine, waitForPendingMenuChoices, withResearchMenuReading }
   from "../apps/research-mcp/src/research-contributor-access-tool.js";
-import { ASKED_REQUEST, MENU_PLACEHOLDERS, RESEARCH_MENU_SHAPE, STEER_PROGRESS, STEER_REPLAN, STEER_REGISTER, CHATGPT_PLAN_ENDING } from "../apps/research-mcp/src/research-steering.js";
+import { ASKED_REQUEST, MENU_PLACEHOLDERS, ORDINARY_STEERING_WORDING, RESEARCH_MENU_SHAPE, STEER_PROGRESS, STEER_REPLAN, STEER_REGISTER, CHATGPT_PLAN_ENDING } from "../apps/research-mcp/src/research-steering.js";
 import { withLaterInputs } from "../apps/research-mcp/src/later-inputs.js";
 import { clientResultBytes } from "../apps/research-mcp/src/tool-result.js";
 import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
@@ -751,12 +751,7 @@ describe("the first line and menu outline (22 Nov 2026)", () => {
     } } });
     const outline = result.structuredContent?.menu_outline as { researchMenu: Record<string, unknown> };
     if (mode === "ordinary") {
-      expect(outline.researchMenu.steering_could_help).toBe("<true when a choice the person could make, or " +
-        "something only they know, could materially change what the research checks (HRP " +
-        "StructuredUserSteeringAndApproval): such as their own situation or what they have tried, the form, dose or route " +
-        "they use, what to compare it with, which outcome matters most to them, people's reports or studies, or how deep; " +
-        "as it usually can, even when the question is clearly worded; false only when the question already fixes all of " +
-        "that, such as one result of one named study>");
+      expect(outline.researchMenu.steering_could_help).toBe(`<${ORDINARY_STEERING_WORDING}>`);
       const wording = String(outline.researchMenu.steering_could_help).slice(1, -1);
       expect(RESEARCH_MENU_SHAPE).toContain(`steering_could_help, ${wording}; and tasks,`);
       expect(outline.researchMenu).not.toHaveProperty("steering_choice");

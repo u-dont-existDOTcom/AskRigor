@@ -62,6 +62,7 @@ import {
   URGENT_FIRST,
   planTaskSchema,
   researchMenuSchema,
+  researchSteeringInputSchema,
   PLAN_TASK_MINUTES,
   WORDS_ARE_NOT_SIZES,
   WENT_ON_AS_ASKED,
@@ -655,8 +656,7 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
     const asked = planResearchText(result, new Set(), false, TARGET);
     const [goAhead, decision, ...rest] = asked.split("\n");
     expect(goAhead).toBe(GO_AHEAD_BEFORE_ASK);
-    expect(decision).toBe("This person's research style asks first when their choices could steer the research, as " +
-      "they usually can (steering_could_help was left out). Ask now, before any of these tasks: your whole reply from here on this " +
+    expect(decision).toBe("This person's research style asks first when the plan needs a choice. Ask now, before any of these tasks: your whole reply from here on this " +
       "turn is the " +
       "message below, in the person's language, after the urgent action if the question is urgent; then end your " +
       "turn. Make no research call and don't call finalize_research for this reply: it is a question, not an answer " +
@@ -851,15 +851,13 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
     expect(words(steerable)).toContain("This person's research style asks first when their choices could steer the " +
       `research, as they could here${ask}`);
     expect(words(steerable)).toContain(choices);
-    // Left out, it counts as true, and the result says so.
+    // The pure planner evaluates a missing judgment speculatively; the connector refuses it when decisive (W75 A).
     const unsaid = plan({ tasks: [TASKS[3]!] });
     expect(unsaid.next).toBe("ask");
     expect(unsaid).not.toHaveProperty("steering_could_help");
-    expect(words(unsaid)).toContain("This person's research style asks first when their choices could steer the " +
-      `research, as they usually can (steering_could_help was left out)${ask}`);
+    expect(words(unsaid)).toContain(`This person's research style asks first when the plan needs a choice${ask}`);
     expect(words(unsaid)).toContain(choices);
-    expect(words(plan({}))).toContain("This person's research style asks first when their choices could steer the " +
-      `research, as they usually can (steering_could_help was left out)${ask}`);
+    expect(words(plan({}))).toContain(`This person's research style asks first when the plan needs a choice${ask}`);
     // Guided always asks, autonomous never waits, and a person's allocation is followed, whatever the menu says.
     const guided = plan({ tasks: [TASKS[3]!], steering_could_help: false }, { ...DEFAULT_RESEARCH_STEERING,
       style: "guided" });
@@ -874,17 +872,12 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
       .toBe("go_on");
     // The field is a yes or no, named at the screen; the style's wording says when balanced asks.
     expect(researchMenuSchema.safeParse({ ...menu(), steering_could_help: "yes" }).success).toBe(false);
-    expect(RESEARCH_MENU_SHAPE).toContain("steering_could_help, true when a choice the person could make, or " +
-      "something only they know, could materially change what the research checks (HRP " +
-      "StructuredUserSteeringAndApproval)");
-    // 10 Nov: the model said false for all 14 timing questions, open ones included; false is now only for a question
-    // that already fixes what to check: a clearly worded question is not yet one whose scope is fixed.
-    expect(RESEARCH_MENU_SHAPE).toContain("even when the question is clearly worded; false only when the question " +
-      "already fixes all of that, such as one result of one named study");
-    expect(steeringSentence(DEFAULT_RESEARCH_STEERING)).toContain("shows the menu of next tasks when your choices could " +
-      "steer the research, as they usually can unless the question is precise, and asks again when the plan changes " +
-      "on the way or a later step could take more than about 10 minutes; otherwise the research goes on, saying " +
-      "first how it read the question and how long it may take");
+    expect(RESEARCH_MENU_SHAPE).toContain("steering_could_help, true only to ask one question in their language");
+    expect(RESEARCH_MENU_SHAPE).toContain("Otherwise false; say your reading in the answer");
+    expect(steeringSentence(DEFAULT_RESEARCH_STEERING)).toContain("shows the menu of next tasks and asks when a " +
+      "question needs your answer before research, and asks again when the plan changes on the way or a later " +
+      "step could take more than about 10 minutes; otherwise the research goes on, saying first how it read the " +
+      "question and how long it may take");
   });
 
   it("mentions only doubtful adjustments by default, and all of them when the person chose that", () => {
@@ -1712,14 +1705,8 @@ describe("a short menu on a dev account names the question it would ask, or none
     }
     // The test the refusal gives: name the question first; none only when the question fixes what to look up; and
     // tasks that are all needed are not by themselves a reason for none (the round-4 finding).
-    expect(STEERING_CHOICE).toBe("the one question you would ask this person before researching, because their " +
-      "answer could change what the research checks, such as which reading of the question they mean, what is to " +
-      "be compared with what, their own situation or what they have tried, the form, dose or route, or the outcome " +
-      "that matters most to them. Try to name that question first, as one sentence in their language: if you can " +
-      "name one, AskRigor asks the person first. Write none only when you can name no such question, because the " +
-      "question itself fixes exactly what to look up, as with one result of one named study. That every task on " +
-      "the menu is needed to answer is not by itself a reason for none: the person may mean a different reading or " +
-      "comparison than the one you picked (HRP StructuredUserSteeringAndApproval)");
+    // W75 C pins the whole new rule and the other live entry points below.
+    expect(STEERING_CHOICE).toContain("Otherwise write none");
   });
 
   async function session(subject: string, dev: boolean, surface: "/mcp" | "/mcp/claude" = "/mcp") {
@@ -1873,6 +1860,30 @@ describe("a short menu on a dev account names the question it would ask, or none
       `that question or with the word none: ${STEERING_CHOICE}.`);
     expect((refused.structuredContent as Refused).corrected_later_inputs.researchMenu).toMatchObject({
       steering_could_help: false, steering_choice: PLACEHOLDER });
+  });
+
+  it("W75 C: teaches the narrow question test at every live entry, without the old default", () => {
+    const expected = "one question in their language, only for a fact only they can give that a decision about one " +
+      "person or thing depends on, unless the safe answer is the same for every likely value; or when their words " +
+      "can mean different things (not sides, uses, forms, doses or routes of one thing), searches did not settle " +
+      "which, none is clearly likeliest, and one answer cannot serve them. Otherwise write none; say the reading " +
+      "taken in the answer and give any other reading or situation carrying a serious risk a task of its own that " +
+      "could change the conclusion. Tailoring, time or needing every task alone is not a reason to ask";
+    expect(STEERING_CHOICE).toBe(expected);
+    expect(Buffer.byteLength(STEERING_CHOICE, "utf8")).toBeLessThanOrEqual(790);
+    expect(Buffer.byteLength(researchMenuSchema.shape.steering_could_help.description!, "utf8")).toBeLessThanOrEqual(505);
+    const entries = [STEERING_CHOICE, RESEARCH_MENU_SHAPE,
+      researchMenuSchema.shape.steering_choice.description!, researchMenuSchema.shape.steering_could_help.description!];
+    for (const words of entries) {
+      expect(words).toContain("a fact only they can give");
+      expect(words).toContain("a task of its own that could change the conclusion");
+      expect(words.indexOf("searches did not settle which")).toBeLessThan(words.indexOf("none is clearly likeliest"));
+      expect(words).not.toContain("StructuredUserSteeringAndApproval");
+    }
+    for (const words of [...entries, researchSteeringInputSchema.shape.style.description!,
+      menuPreferenceLine("balanced"), planResearchText(planResearch(short(), DEFAULT_RESEARCH_STEERING), new Set())]) {
+      expect(words).not.toMatch(/as (?:they|it) usually can|Left out, it counts as true|Try to name that question first|fixes exactly what to look up/u);
+    }
   });
 
   it("W75 A: asks the AI, not the person, for a missing decisive judgment on every account", async () => {
@@ -2433,7 +2444,8 @@ describe("an allocation needs the person's answer declared, on every account (ro
       expect(long.structuredContent).toMatchObject({ ok: true, researchMenu: { next: "ask",
         allocation_not_used: true, recommended: [{ task: 1, minutes: 11 }] }, problems: [NOT_USED_PROBLEM] });
       expect(long.content[0]!.text.split("\n")[0]).toBe(STOP);
-      expect(text(long)).toContain("as they usually can (steering_could_help was left out)");
+      expect(text(long)).toContain("the recommended tasks could take more than about 10 minutes, as these could");
+      expect(text(long)).not.toContain("steering_could_help was left out");
     });
 
   it("gives a dev account and any other the same result for the same menu", async () => {
@@ -2648,8 +2660,7 @@ describe("a dev account's refused menu marks the question's place, and an answer
           .toBe(true);
       }
     }
-    expect(RESEARCH_MENU_SHAPE).toContain("in a few sentences; steering_could_help, true when a choice the person " +
-      "could make");
+    expect(RESEARCH_MENU_SHAPE).toContain("in a few sentences; steering_could_help, true only to ask one question");
     expect(RESEARCH_MENU_SHAPE).not.toContain("steering_choice");
   });
 
@@ -2657,7 +2668,7 @@ describe("a dev account's refused menu marks the question's place, and an answer
     // The shape including person_asked (21 Nov 2026) and discovery (AskRigor#527, 27 Nov 2026), by its SHA-256.
     const { createHash } = await import("node:crypto");
     expect(createHash("sha256").update(RESEARCH_MENU_SHAPE, "utf8").digest("hex"))
-      .toBe("fd74b3e534d04b86481bf2b92be18ec896f67e922498f871bf3b067e7b731053");
+      .toBe("f216309cf4d07ca2d594435ab77125f2536b881583cdfdf77b253fae39ef264c");
   });
 
   it("gives a dev account register_plain_answer's words as every account gets them, on both surfaces", async () => {
