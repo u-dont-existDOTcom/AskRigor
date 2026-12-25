@@ -1398,7 +1398,11 @@ function invalidFinalizeResearchInput(error: z.ZodError, options: FinalizeResear
     answer_draft: "answer_draft is the actual answer to check (nonblank text, up to 60,000 characters)",
     research_target: "research_target is the question the research answered (nonblank text, up to 5,000 characters)",
   };
-  const message = fields.length === 0
+  const message = options.legacyMalformedInput === true
+    ? fields.length === 0
+      ? "The final check needs a call object with answer_draft and research_target."
+      : `The final check needs usable ${fields.join(" and ")}: answer_draft is the answer to check; research_target is the question the research answered.`
+    : fields.length === 0
     ? "The final check needs a call object: answer_draft is the actual answer to check; research_target is the question the research answered. Send them in a finalize_research call object."
     : `The final check needs usable ${fields.join(" and ")}: ${fields.map((field) =>
       Object.hasOwn(explanations, field) ? explanations[field] : `${field} must follow its input declaration`).join("; ")}. Fix the named fields and call finalize_research again.`;
@@ -1989,6 +1993,8 @@ export type FinalizeResearchOutput = z.output<typeof finalizeResearchOutputSchem
 
 export interface FinalizeResearchOptions {
   secret: string | undefined;
+  /** The disabled Gemini final-check route is a byte-for-byte legacy rollback. */
+  legacyMalformedInput?: boolean;
   secondReading?: { status: "ran"; findings: SecondReaderFinding[] } | { status: "skipped"; reason: string };
   /**
    * Owner answer 310a (15 Nov 2026): the call's caller makes the check's AI readings (the review of the draft, the
