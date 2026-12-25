@@ -567,15 +567,15 @@ describe("the features' words", () => {
     expect(CALLER_READINGS_IN_APPS).toContain("In ChatGPT or Claude with the plugin, the server cannot reach a " +
       "command-line AI on the owner's laptop. There, \"caller-owned readings\" means the AI that wrote the draft also " +
       "reviews it, and AskRigor's own reviewer, second reading and meaning judge no longer run on developer accounts.");
-    expect(CALLER_READINGS_IN_APPS).toContain("In Gemini, AskRigor's own readings run as before.");
+    expect(CALLER_READINGS_IN_APPS).toContain("In Gemini, the read-only check uses rules and receipts, not AI readings.");
     expect(readings.forYou).toContain("Gemini server readings");
-    expect(readings.forYou).toContain("legacy full check only");
-    expect(readings.forYou).toContain("published read-only check does not run them");
+    expect(readings.forYou).toContain("if the full check is available");
+    expect(readings.forYou).not.toContain("published read-only check");
     for (const amount of ["$1.25", "$3", "$4"]) expect(readings.limit).toContain(amount);
     expect(readings.whoPays).toContain("caller readings");
     expect(readings.whoPays).toContain("AskRigor's owner");
-    expect(readings.whoPays).toContain("published read-only check runs rule and receipt checks, not model readings");
-    expect(readings.whoPays).toContain("hidden legacy full check");
+    expect(readings.whoPays).toContain("Gemini’s read-only check, when available, has no model API cost");
+    expect(readings.whoPays).toContain("If Gemini’s full check runs server readings");
     expect(plan).toMatchObject({ on: true, name: "Caller-owned research plan" });
     expect(plan.whoPays).toContain("your plan");
     expect(plan.whoPays).not.toContain("caller readings");

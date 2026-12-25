@@ -203,8 +203,8 @@ const NEEDS_ACCESS = "It needs research access, above.";
  */
 export const CALLER_READINGS_IN_APPS = "In ChatGPT or Claude with the plugin, the server cannot reach a command-line AI " +
   "on the owner's laptop. There, \"caller-owned readings\" means the AI that wrote the draft also reviews it, and " +
-  "AskRigor's own reviewer, second reading and meaning judge no longer run on developer accounts. In Gemini, AskRigor's " +
-  "own readings run as before.";
+  "AskRigor's own reviewer, second reading and meaning judge no longer run on developer accounts. In Gemini, the read-only " +
+  "check uses rules and receipts, not AI readings.";
 const NOT_SET_UP = "Not set up on this server.";
 const GEMINI_OFF = "Not set up on this server: AskRigor runs Gemini only on a key with no billing.";
 const GEMINI_PAYS = "No one: AskRigor runs Gemini only on a key with no billing.";
@@ -344,7 +344,7 @@ export function atlasFeatureRows(account: AtlasResearchAccount, server: AtlasSer
     ["draft reviewer", server.researchReviewer],
     ["second reading", server.secondReader],
   ] as const;
-  const readingSettings = "Gemini server readings (legacy full check only; the published read-only check does not run them): " +
+  const readingSettings = "Gemini server readings (if the full check is available): " +
     remainingReadings.map(([name, value]) => name + (value?.on ? " on" : " off")).join(", ") + ".";
   const readingLimits = remainingReadings.map(([name, value]) => name + (value?.on && value.dailyCapUsd !== null
     ? ` has a shared ${dollars(value.dailyCapUsd)} daily budget` : " is off")).join("; ") + ".";
@@ -482,8 +482,8 @@ export function atlasFeatureRows(account: AtlasResearchAccount, server: AtlasSer
       whoPays: callerOwned
         // switch: own-ai-planner
         ? "Your authenticated local CLI or app uses your subscription for caller readings. " +
-          "Gemini's published read-only check runs rule and receipt checks, not model readings, so it has no model API cost. " +
-          "For the hidden legacy full check's server readings, if enabled, AskRigor's owner pays the API costs."
+          "Gemini’s read-only check, when available, has no model API cost. " +
+          "If Gemini’s full check runs server readings, AskRigor's owner pays the API costs."
         : "AskRigor's owner, from their monthly Claude API credits.",
       limit: callerOwned
         // switch: own-ai-planner
