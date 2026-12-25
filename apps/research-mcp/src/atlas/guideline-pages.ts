@@ -353,6 +353,6 @@ export const GUIDELINE_CSS = `
 .guideline-source-record dd { margin: 0 0 .4rem; }
 .guideline-scale { list-style: none; padding-inline-start: 0; }
 .guideline-scale strong, .guideline-preview .step-0 { display: inline-block; padding: .05em .45em; color: #111; }
-.step-0 { background: #bbb; } .step-1 { background: #df706c; } .step-2 { background: #ffa650; }
-.step-3 { background: #edd765; } .step-4 { background: #b5d992; } .step-5 { background: #68ae85; }
+.step-0 { background: #bbb; } .step-1 { background: #df706c; color: #111; } .step-2 { background: #ffa650; color: #111; }
+.step-3 { background: #edd765; color: #111; } .step-4 { background: #b5d992; color: #111; } .step-5 { background: #68ae85; color: #111; }
 `;

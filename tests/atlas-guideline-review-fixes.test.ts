@@ -1,0 +1,17 @@
+import { expect, it } from "vitest";
+import { GUIDELINE_CSS } from "../apps/research-mcp/src/atlas/guideline-pages.js";
+
+const luminance = (hex: string) => {
+  const full = hex.length === 3 ? [...hex].map(c=>c+c).join("") : hex;
+  const channels = full.match(/../gu)!.map(c=>parseInt(c,16)/255).map(c=>c<=0.04045?c/12.92:((c+0.055)/1.055)**2.4);
+  return channels[0]!*0.2126+channels[1]!*0.7152+channels[2]!*0.0722;
+};
+it("each coloured step label is readable even against the dark theme", () => {
+  for(let n=1;n<=5;n++){
+    const rule=new RegExp("\\.step-"+n+"\\s*\\{([^}]+)\\}","u").exec(GUIDELINE_CSS)![1]!;
+    const background=/background:\s*#([0-9a-f]+)/u.exec(rule)![1]!;
+    const text=/(?:^|;)\s*color:\s*#([0-9a-f]+)/u.exec(rule)?.[1]??"eee";
+    const l=[luminance(background),luminance(text)].sort((a,b)=>b-a);
+    expect((l[0]!+0.05)/(l[1]!+0.05),"step "+n).toBeGreaterThanOrEqual(4.5);
+  }
+});
