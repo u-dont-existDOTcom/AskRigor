@@ -6119,6 +6119,31 @@ export async function verifyAtlasQueueFailures(context: { adminUrl: string; sche
         [broken.intentId, good.publicNumber]);
       await checkPermanent("number", broken, good);
     },
+    recheck_integrity: async () => {
+      const a = await makeFinding();
+      const state = await reader.readAtlasState({ publicNumbers: [a] });
+      const previous = state.findings[0]!.versions[0]!;
+      const revision = await revise(a, 1, "Invented newer wording about the trial.");
+      await assertPromoted(revision.intentId);
+      const { integrityAssessment } = await import("../tests/helpers/publication-integrity.js");
+      const source = atlasSource("10.0000/synthetic-retracted", tick());
+      source.check.retractionStatus = "retracted";
+      source.check.ownerConfirmed = true;
+      const prepared = prepareAtlasFindingIntent({
+        schema: "askrigor.atlas-finding-intent.v1", kind: "recheck", publicNumber: a,
+        cardWordingKey: previous.cardWordingKey, verifiedBases: ["full_text_audit"],
+        sources: [{ ...source, integrityAssessment: integrityAssessment({ assessed_claim: previous.content.wording }) }],
+        researchCheckedOn: "2026-10-21", madeWith: ATLAS_MADE_WITH,
+      });
+      const intentId = id(), card = 20_000 + sequence;
+      await review.decide({ reviewerRole: "primary", cardNumber: card, itemKind: "finding", itemNumber: 1,
+        decision: "rechecked", cardSha256: atlasCardSha256(card), ownerReason: null, decidedAt: tick(),
+        intent: { intentId, ...prepared }, recheckedPublicNumber: a });
+      const good = await accept();
+      await assertFailed(intentId, "CANONICAL_CHECK_VIOLATION");
+      await assertPromoted(good.intentId);
+      context.checks.push("atlas_queue_recheck_assessment_for_old_wording_fails_with_fixed_conflict");
+    },
     dependent: async () => {
       const a = await makeFinding(), b = await makeFinding(), c = await makeFinding();
       const broken = await revise(a, 99, "Invented stale change.");

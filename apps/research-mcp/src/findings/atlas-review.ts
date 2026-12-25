@@ -2083,7 +2083,9 @@ export class AtlasReview {
         "atlasNumber.");
     }
     const plan = sourceChecks === undefined ? emptySourcePlan() : planSources(sourceChecks, state, request.confirm === true);
-    applyIntegrityReviews(plan, request.integrityReviews, accepted.wording);
+    const recheckWording = recheckOf === undefined ? undefined :
+      state.findings.find(({ publicNumber }) => publicNumber === recheckOf)!.versions.at(-1)!.content.wording;
+    applyIntegrityReviews(plan, request.integrityReviews, recheckWording ?? accepted.wording, recheckOf);
     problems.push(...plan.problems);
     const madeWith = madeWithOf(item.record.stamp);
     if (madeWith.protocols.length === 0) problems.push(stampProblem());
@@ -4703,6 +4705,7 @@ function applyIntegrityReviews(
   plan: SourcePlan,
   reviews: readonly PublicationIntegrityAssessment[] | undefined,
   wording: string,
+  recheckOf?: string,
 ): void {
   for (const review of reviews ?? []) {
     const source = plan.sources.find(({ identifiers }) => identifiers.some(({ scheme, value }) =>
@@ -4710,7 +4713,9 @@ function applyIntegrityReviews(
     if (source === undefined || review.assessed_claim !== wording ||
         review.publication_status !== source.check.retractionStatus) {
       plan.problems.push({ code: "source_conflict",
-        message: "A publication-integrity review must name this finding's exact source, current checked status and final wording." });
+        message: recheckOf === undefined
+          ? "A publication-integrity review must name this finding's exact source, current checked status and final wording."
+          : `A publication-integrity review must name the exact source, current checked status and latest wording of ${recheckOf}, not the card's wording. Inspect the finding again.` });
       continue;
     }
     if (source.integrityAssessment !== undefined) {

@@ -1,7 +1,7 @@
 import type { Pool } from "pg";
 import { createRuntimePostgresPool, type AccountPostgresPoolOptions } from "./runtime-postgres-pool.js";
 import { z } from "zod";
-import { publicationIntegrityAssessmentSchema, integrityCapability, assertIntegrityAssessmentBinding, type PublicationIntegrityAssessment } from "@askrigor/contracts";
+import { publicationIntegrityAssessmentSchema, integrityCapability, type PublicationIntegrityAssessment } from "@askrigor/contracts";
 
 import { ATLAS_AI_READINGS_CALLER, ATLAS_PUBLISHED_BACKING_PER_FINDING, atlasNamedVideosSchema, atlasResearchSchemas } from "./atlas-research.js";
 import { withoutFormatCharacters } from "./atlas-shown-text.js";
@@ -1417,6 +1417,12 @@ export function planAtlasWrite(intent: PreparedAtlasStoredIntent, state: AtlasSt
     };
   });
 
+  const checkIntegrityBinding = (resolved: ResolvedSource, wording: string) => {
+    const review = resolved.integrityAssessment;
+    if (review !== undefined && (review.assessed_claim !== wording ||
+        review.publication_status !== resolved.retractionStatus)) throw new AtlasWriteConflict("CANONICAL_CHECK_VIOLATION");
+  };
+
   const bindResolved = (claimVersionId: string, resolved: ResolvedSource, hasBases: boolean, wording: string) => {
     if (resolved.createSourceVersion && !plan.sourceVersions.some(({ versionId: id }) => id === resolved.sourceVersionId)) {
       plan.sourceVersions.push({
@@ -1427,9 +1433,7 @@ export function planAtlasWrite(intent: PreparedAtlasStoredIntent, state: AtlasSt
     }
     // A publication label is not a validity verdict. Unassessed material concerns stay uncertain, not disproved.
     const review = resolved.integrityAssessment;
-    if (review !== undefined) assertIntegrityAssessmentBinding(review, {
-      claim: wording, publicationStatus: resolved.retractionStatus,
-    });
+    checkIntegrityBinding(resolved, wording);
     const capability = review === undefined
       ? (["retracted", "expression_of_concern", "unknown"].includes(resolved.retractionStatus) || !hasBases
         ? "uncertain" : "can_support")
@@ -1581,6 +1585,7 @@ export function planAtlasWrite(intent: PreparedAtlasStoredIntent, state: AtlasSt
         throw new AtlasWriteConflict("CANONICAL_CHECK_VIOLATION");
       }
       const resolved = resolveSources(payload.sources);
+      for (const source of resolved) checkIntegrityBinding(source, latest.content.wording);
       const bound = new Set(latest.bindings.map(({ familyId }) => familyId));
       const newBases = payload.verifiedBases.filter((basis) => !latest.content.verifiedBases.includes(basis));
       let version: AtlasPlannedFindingVersion | null = null;

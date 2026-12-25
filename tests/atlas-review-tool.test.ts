@@ -1678,6 +1678,35 @@ describe("claim-specific retraction use through Atlas review and promotion (ARL-
     }
     expect(await h.review.inspectIntents(null)).toEqual([]);
   });
+  it("binds a re-check integrity assessment to the latest stored wording, not the old card", async () => {
+    await stubProviders();
+    const h = harness();
+    const card = { ...DOI_CARD, findings: [{ ...DOI_CARD.findings[0]!, sources: ["10.0000/synthetic-retracted"] }] };
+    await h.save(card);
+    const cardSha256 = await inspected(h, "ARF-0042", 1);
+    expect((await h.call({ action: "accept_finding", card: "ARF-0042", finding: 1, cardSha256,
+      topicKey: "velmor-syndrome", topicLabel: "Velmor syndrome", numbers: [LOW_DOSE], confirm: true })).structured.outcome)
+      .toBe("finding_queued");
+    expect((await h.promote()).result.status).toBe("promoted");
+    const wording = card.findings[0]!.claim + " This is specific to the invented trial.";
+    const edit = await h.call({ action: "edit_finding", atlasNumber: "F-1001", version: 1,
+      wording, note: "Clarify the finding.", confirm: true });
+    expect(edit.structured.outcome, edit.text).toBe("finding_queued");
+    expect((await h.promote()).result.status).toBe("promoted");
+    await h.save(card, ["bounded_absence"]);
+    const nextSha = await inspected(h, "ARF-0043", 1);
+    const before = await h.review.inspectIntents(null);
+    const request = { action: "accept_finding", card: "ARF-0043", finding: 1, cardSha256: nextSha, confirm: true };
+    const refused = await h.call({ ...request,
+      integrityReviews: [integrityAssessment({ assessed_claim: card.findings[0]!.claim })] });
+    expect(refused.structured.outcome, refused.text).toBe("checks_not_passed");
+    expect(refused.structured.checks.problems).toContainEqual(expect.objectContaining({
+      code: "source_conflict", message: expect.stringContaining("latest wording of F-1001") }));
+    expect(await h.review.inspectIntents(null)).toEqual(before);
+    const correct = await h.call({ ...request, integrityReviews: [integrityAssessment({ assessed_claim: wording })] });
+    expect(correct.structured.outcome, correct.text).toBe("finding_queued");
+    expect((await h.promote()).result.status).toBe("promoted");
+  });
   it("accepts an integrity-only revision and erases its claim-bearing review with withdrawn wording", async () => {
     await stubProviders();
     const h = harness();
