@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { InMemoryResearchContributorAccessStore, ResearchContributorAccessService, RESEARCH_USE_NOTICE_VERSION,
   type ResearchErrorLogEntry, type ResearchFullCallLogEntry, type ResearchRecordEntry,
   type ResearchRecordStep } from "@askrigor/evidence-repository";
+import { fullCallLogPayload } from "../apps/research-mcp/src/research-full-call-log.js";
 import { ResearchRecordCapture, RESEARCH_RECORD_WRITE_WARNING, researchRecordGrouping } from
   "../apps/research-mcp/src/research-record-capture.js";
 import { RESEARCH_NOTE_GUIDANCE, researchRecordNote, withoutResearchRecordInputs } from
@@ -576,4 +577,26 @@ it.each(["/mcp", "/mcp/gemini"])("keeps the YouTube step and its research link b
   expect(row.result).toEqual({ omitted: "youtube_result", error_code: "synthetic_error" });
   expect(notice).toContain("YouTube");
   expect(notice).not.toContain("what it said");
+});
+
+it("omits both dossier declaration locations from the full call log and the research record", async () => {
+  const entries: ResearchRecordEntry[] = [];
+  const capture = new ResearchRecordCapture({ preference: async () => true,
+    append: async entry => { entries.push(entry); return true; }, noteFailure: vi.fn() }, { env: environment });
+  const research_dossier = { findings: [
+    { id: "first", youtube_use: ["details", "claim"] },
+    { id: "second", youtube_use: "none" },
+    { id: "third", youtube_use: { malformed: "fixture-private" } },
+  ] };
+  const args = { research_dossier, later_inputs: { research_dossier }, answer_draft: "An ordinary answer" };
+  const clean = { findings: [{ id: "first" }, { id: "second" }, { id: "third" }] };
+  const expected = { ...args, research_dossier: clean, later_inputs: { research_dossier: clean } };
+  const call = { ...base, tool: "finalize_research", arguments: args };
+  const log = fullCallLogPayload(args, call.result, [], call);
+  expect(JSON.parse(log).arguments).toEqual(expected);
+  await capture.finished(call, {}, []);
+  expect(entries).toHaveLength(1);
+  expect(entries[0]!.arguments).toEqual(expected);
+  expect(JSON.stringify(entries)).not.toContain("fixture-private");
+  expect(args.research_dossier.findings[0]!.youtube_use).toEqual(["details", "claim"]);
 });

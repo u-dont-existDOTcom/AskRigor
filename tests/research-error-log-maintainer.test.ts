@@ -176,6 +176,11 @@ it("delegates only the weekly report and validated date windows to the coordinat
       "--interactive=false", "-T", "research-error-log-maintainer", from, to,
     ]);
 
+    // A reviewed image selector may end at EOF rather than a newline.
+    writeFileSync(selector, `ASKRIGOR_RESEARCH_IMAGE=${image}`, { mode: 0o600 });
+    const withoutNewline = run(from, to);
+    expect([withoutNewline.status, withoutNewline.stderr, withoutNewline.stdout]).toEqual([0, "", diagnostic.stdout]);
+
     for (const [start, end] of [
       ["2000-02-29T23:59:59.999Z", "2000-03-01T00:00:00Z"],
       ["2024-02-29T08:09:00Z", "2024-02-29T08:09:00.001Z"],

@@ -26,9 +26,9 @@ const NON_RUNTIME_SECTIONS: Record<ProtocolName, ReadonlySet<string>> = {
 };
 
 /**
- * Publication groups used for source history and exact-byte replay.
- * Runtime delivery uses protocol-delivery.ts to select the initial sections
- * and the client chooses the remaining rules for the question at hand.
+ * Live core groups served by section "core" unless ASKRIGOR_RELEVANT_INSTRUCTIONS
+ * holds for the account. Only then does protocol-delivery.ts select a smaller
+ * initial set and let the client choose remaining rules for the question.
  */
 const CORE_SECTIONS: Record<ProtocolName, readonly string[]> = {
   hrp: [
@@ -220,7 +220,7 @@ function scanElements(text: string,
     });
 }
 
-/** Names in the published core group (for source audits). */
+/** Names in the live core group served unless ASKRIGOR_RELEVANT_INSTRUCTIONS holds for the account. */
 export function coreSectionNames(protocolName: ProtocolName): readonly string[] {
   return CORE_SECTIONS[protocolName];
 }

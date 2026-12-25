@@ -296,7 +296,7 @@ describe("production living-evidence deployment", () => {
     // 0037's dossier erasure (AskRigor#477 stage 1), 0040's eleven dossier publication functions (stage 2), 0041's
     // showing that records how, 0042's sixteen person-claim functions (Atlas Release B) and 0043's three news functions
     // (Atlas news, stage 1), plus 0060’s lookup by digest and position.
-    expect(provision.match(/GRANT EXECUTE ON FUNCTION/gu)).toHaveLength(71);
+    expect(provision.match(/GRANT EXECUTE ON FUNCTION/gu)).toHaveLength(73);
     expect(migration).toContain("ADD COLUMN IF NOT EXISTS failure_code text");
     expect(migration).toContain("ADD COLUMN IF NOT EXISTS failed_at timestamptz");
     expect(migration).toContain("(status = 'FAILED' AND completed_at IS NULL");
@@ -525,6 +525,29 @@ describe("production living-evidence deployment", () => {
     expect(await read("package.json")).toContain('"contributor-access:notice-v5-rollback-acceptance": "bash scripts/run-research-use-notice-v5-rollback-acceptance.sh"');
   });
 
+  it("locks and checks the same account for a private dossier and its refusal marks", async () => {
+    const sql = await read("packages/evidence-repository/migrations/0071_dossier_privacy_marks.sql");
+    expect(sql).toContain("REVOKE ALL ON FUNCTION dossier_save_allowed(text) FROM PUBLIC;");
+    expect(sql).toContain("IF NOT __SCHEMA__.dossier_save_allowed(target_account_key) THEN");
+    expect(sql).toContain("IF NOT __SCHEMA__.dossier_save_allowed(p_account) THEN");
+    expect(sql.match(/free-contributor-v6-2026-11-15/gu)).toHaveLength(1);
+    expect(sql).toContain("FOR NO KEY UPDATE");
+    expect(sql).toContain("RAISE EXCEPTION 'RESEARCH_DOSSIER_ACCOUNT_REFUSED'");
+  });
+
+  it("updates each earlier verified-bases constraint only while it lacks zero_record_search", async () => {
+    const migration = await read("packages/evidence-repository/migrations/0072_zero_record_search.sql");
+    for (const table of ["atlas_finding_versions", "held_youtube_findings"]) {
+      const name = table + "_verified_bases_check";
+      const block = migration.split("IF EXISTS (").find(part => part.includes("DROP CONSTRAINT " + name));
+      expect(block).toContain(`conrelid = '${table}'::regclass`);
+      expect(block).toContain(`conname = '${name}'`);
+      expect(block).toContain("position('zero_record_search' in pg_get_constraintdef(oid)) = 0");
+      expect(block).toContain("IF NOT EXISTS (");
+      expect(block).toContain("ADD CONSTRAINT " + name);
+    }
+  });
+
   // Owner answers 254a and 255a: forum reading is a verified basis, and an Atlas version keeps the research behind it,
   // which an erasure removes whole.
   it("ships migration 0029, the research behind each finding, with its erasure", async () => {
@@ -684,7 +707,7 @@ describe("production living-evidence deployment", () => {
     // With the three contribution functions, migration 0019's six (owner answer 173), 0037's dossier erasure, 0040's
     // eleven dossier publication functions (AskRigor#477 stage 2), 0041's showing, 0042's sixteen person-claim
     // functions (Atlas Release B) and 0043's three news functions.
-    expect(granted).toHaveLength(71);
+    expect(granted).toHaveLength(73);
     // Each grant names the function's exact signature, as the migration's REVOKE does.
     const signature = (text: string, prefix: string) => {
       const start = text.indexOf(prefix) + prefix.length;
@@ -978,12 +1001,32 @@ describe("production living-evidence deployment", () => {
       "list_research_record", "read_research_record_steps", "delete_research_record",
     ]);
     expect(access).toContain("GRANT EXECUTE ON FUNCTION living_evidence.append_research_full_call_log(text,boolean,timestamptz,integer,text,text,text,text,text,jsonb,text,integer,uuid)");
-    expect(granted(access)).toHaveLength(32);
+    expect(granted(access)).toHaveLength(36);
     expect(access).not.toContain("purge");
     // Owner answer 173: nothing purges the held YouTube findings. The one purge the review role holds is Release B's
     // deletion of dispute texts after 90 days, which the privacy notice promises (migration 0042); it touches no held row.
     expect(review.replaceAll("purge_atlas_person_disputes", "")).not.toContain("purge");
     expect(await read("packages/evidence-repository/migrations/0042_atlas_person_readings.sql")).not.toMatch(/held/iu);
+    const reader = await read("packages/evidence-repository/migrations/0078_dossier_reader.sql");
+    for (const [script, other, signature] of [
+      [access, review, "dossier_reader(text, jsonb)"],
+      [review, access, "reader_holds_copy(text)"],
+    ] as const) {
+      expect(script).toContain(`GRANT EXECUTE ON FUNCTION living_evidence.${signature}`);
+      expect(other).not.toContain(`living_evidence.${signature}`);
+      expect(reader).toContain(`REVOKE ALL ON FUNCTION ${signature.replace(", ", ",")} FROM PUBLIC;`);
+    }
+    // Migration 0071 grants one function per role and no table access.
+    const marks = await read("packages/evidence-repository/migrations/0071_dossier_privacy_marks.sql");
+    for (const [script, other, signature] of [
+      [access, review, "dossier_privacy_history(text, text, text, jsonb)"],
+      [review, access, "erase_dossier_privacy_history(text)"],
+    ] as const) {
+      expect(script).toContain(`GRANT EXECUTE ON FUNCTION living_evidence.${signature}`);
+      expect(other).not.toContain(`living_evidence.${signature}`);
+      expect(marks).toContain(`REVOKE ALL ON FUNCTION ${signature} FROM PUBLIC;`);
+      expect(script).not.toContain("TABLE living_evidence.dossier_privacy_marks");
+    }
     // The release: migrate first, then both provisioning scripts, before the image serves.
     expect(runbook).toContain("Migration `0019_held_youtube_findings` adds");
     expect(runbook).toContain("re-run `/usr/local/bin/provision-research-access-role` and " +
@@ -1109,8 +1152,8 @@ describe("production living-evidence deployment", () => {
     // With the pending-withdrawal function, migration 0019's hold of YouTube findings (owner answer 173), migration
     // 0037's three dossier functions (AskRigor#477 stage 1), 0040's two (stage 2) and migration 0043's news staging
     // (Atlas news, stage 1), plus the four diagnostic log grants and six private research record functions (0053–0055).
-    expect(access.match(/GRANT EXECUTE ON FUNCTION/gu)).toHaveLength(36);
-    expect(access.match(/GRANT EXECUTE ON FUNCTION[^;]+TO askrigor_research_access;/gu)).toHaveLength(32);
+    expect(access.match(/GRANT EXECUTE ON FUNCTION/gu)).toHaveLength(40);
+    expect(access.match(/GRANT EXECUTE ON FUNCTION[^;]+TO askrigor_research_access;/gu)).toHaveLength(36);
     expect(access.match(/GRANT EXECUTE ON FUNCTION[^;]+TO askrigor_error_log_reader;/gu)).toHaveLength(4);
     expect(access).not.toMatch(/GRANT[^;]*atlas_(?:participants|votes|comments|comment_reports|home_picks|session_ends)/u);
     // Writes happen only inside the functions; nothing outside them touches a table or grants a role.
@@ -1324,6 +1367,7 @@ describe("production living-evidence deployment", () => {
       "append_research_dossier_version(text, text, text, text, text, jsonb, text, integer, jsonb, uuid, uuid, timestamptz)",
       "latest_research_dossier_version(text, text)",
       "read_research_dossier_version(text, uuid)",
+      "inspect_own_research_dossier(text, text, integer)",
     ]);
     // Erasure by the forgotten research thread's key alone, never by a card number (Codex's review, 1).
     expect(signatures(review)).toEqual(["erase_research_dossiers(text, timestamptz)"]);
