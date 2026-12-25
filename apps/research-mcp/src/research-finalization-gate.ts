@@ -5547,9 +5547,9 @@ export function finalizeResearch(
       // Only an entry the note credits to its work was the judge's question.
       for (const { item, backed, why } of judgment.comparison) {
         if (backed || !creditedComparison.has(item - 1)) continue;
-        judgeNotes.push(inputNote(`The meaning judge doubts that plain_answer_comparison[${item - 1}] is backed by ` +
-          `what it names${because(why)}. Name in its sources what shows this change, give the sentence that states ` +
-          "what the research found, or give it as not_checked, and check the answer again."));
+        judgeNotes.push(`The meaning judge doubts that plain_answer_comparison[${item - 1}] is backed by ` +
+          `what it names${because(why)}. Take this credit out of the answer, or name in its sources what shows this change and ` +
+          "give the sentence that states what the research found, and check the answer again.");
       }
       for (const { limit, why } of judgment.limits) {
         const text = limits[limit - 1];

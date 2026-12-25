@@ -172,12 +172,12 @@ describe("finalize_research compares the answer with the plain answer registered
       meaning_judge: { status: "ran", held: 0, notes: 1 } });
     expect((judged.notes ?? []).filter((note) => note.startsWith("The meaning judge"))).toEqual([
       "The meaning judge doubts that plain_answer_comparison[0] is backed by what it names (The trial studied people " +
-        "with low levels only). Name in its sources what shows this change, give the sentence that states what the " +
-        "research found, or give it as not_checked. That is for a later answer."
+        "with low levels only). Take this credit out of the answer, or name in its sources what shows this change and " +
+        "give the sentence that states what the research found, and check the answer again."
     ]);
     // 13 Nov 2026 (Greptile's review of 12 Nov): a pass after a pass in the same turn is the turn's last check, and the
-    // judge can raise this doubt there for the first time. It asks for the comparison's declarations, an input, so it
-    // is for a later answer; it never asks for the check again.
+    // judge can raise this doubt there for the first time. It is about the answer's credit, so fix the answer
+    // in this turn without another check.
     const again = assertNextStepsContract(finalizeResearch({ ...base(), round_token: judged.round_token }, {
       secret: SECRET, plainAnswer: { note: true, account: ACCOUNT },
       meaningJudgment: { status: "ran", youtube: [], limits: [], standalone: [], sourceLines: [],
@@ -186,8 +186,8 @@ describe("finalize_research compares the answer with the plain answer registered
     expect(again).toMatchObject({ status: result.status, turn_already_passed: true, plain_answer_note: NOTE });
     expect((again.notes ?? []).filter((note) => note.startsWith("The meaning judge"))).toEqual([
       "The meaning judge doubts that plain_answer_comparison[0] is backed by what it names (The trial studied people " +
-        "with low levels only). Name in its sources what shows this change, give the sentence that states what the " +
-        "research found, or give it as not_checked, for a later answer, with no further check in this turn."
+        "with low levels only). Take this credit out of the answer, or name in its sources what shows this change and " +
+        "give the sentence that states what the research found, with no further check in this turn."
     ]);
   });
 
