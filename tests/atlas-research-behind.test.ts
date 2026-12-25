@@ -1573,7 +1573,7 @@ it("W72 displays a short attributed section with reports and animal evidence wit
   for(const word of ["Official warnings", "The AI that wrote this finding", "Exampleland", "Otherland", "Different route and group.", "no date printed", "français", "Reports; rate unknown.", "Not a human rate.", "Different form returned in 2020.", "The label lists more.", "AskRigor didn&#39;t check them.", "https://medicines.example/label-a"]) expect(page).toContain(word);
   expect(page.indexOf('id="official-warnings"')).toBeGreaterThan(page.indexOf('id="numbers"'));
   expect(page.indexOf('id="official-warnings"')).toBeLessThan(page.indexOf('id="research"'));
-  for (const [entry, expected] of [[{status:"not_looked_for"},"Not looked for"],[{status:"none_found",where:"Example office"},"none found"],[{status:"could_not_open",where:"Example office"},"could not be opened"]] as const) {
+  for (const [entry, expected] of [[{status:"not_looked_for"},"Not looked for"],[{status:"none_found",where:"Example office"},"found none"],[{status:"could_not_open",where:"Example office"},"could not open it"]] as const) {
     const p = await (await publishedPages([{...STORED_QUOTED, official_warnings:{entries:[entry]}} as never]))("P-1001");
     expect(p).toContain(expected);
     expect(p).not.toContain("The label lists more.");

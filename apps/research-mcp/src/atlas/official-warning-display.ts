@@ -18,14 +18,16 @@ export function shownOfficialWarnings(data: unknown): ShownOfficialWarningBlock[
   const d = parsed.data;
   const safe = (value: string) => passesPageGuard(value) && contactDetailKinds(value).length === 0 && !containsSecretLikeData(value);
   if (!officialWarningTexts(d).every(safe) || !officialWarningLinks(d).every(value => safe(value) && !opensYouTube(value))) return undefined;
+  const speaker = d.reviewer === undefined ? "The AI that wrote this finding says it"
+    : d.reviewer.read_by === "ai" ? "AskRigor's reviewer says an AI" : "AskRigor's reviewer says they";
   const blocks = d.entries.flatMap((e): ShownOfficialWarningBlock[] => {
     const block = (lines: string[], link: string | null = null, linkText = "Source", readLabel = false) =>
       [{ lines, link, linkText, readLabel }];
     switch (e.status) {
       case "not_applicable": return [];
       case "not_looked_for": return block(["Not looked for."]);
-      case "none_found": return block([`Looked for an official source in ${e.where}; none found.`]);
-      case "could_not_open": return block([`Found an official source at ${e.where}, but it could not be opened.`], e.url ?? null);
+      case "none_found": return block([`${speaker} looked for an official source in ${e.where} and found none.`]);
+      case "could_not_open": return block([`${speaker} found an official source at ${e.where} but could not open it.`], e.url ?? null);
     }
     const source = e.source_type === "label" ? "label" : "safety notice";
     const reader = d.reviewer === undefined ? `The AI that wrote this finding says it read the ${source}`
