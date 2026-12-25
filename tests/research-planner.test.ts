@@ -3044,6 +3044,35 @@ describe("the development trial for planning in the caller", () => {
       discovery_searches: [] },
   };
 
+  it("W62a review 1: accepts community work outside open discovery and names conflicting fields", async () => {
+    const { call } = await fixture("dev");
+    const first = await call(registration);
+    const receipt = from(first);
+    const plan = {
+      ...lookup,
+      requirements: { ...lookup.requirements, community_discovery: true },
+      reply: { ...lookup.reply, lane: "research", tasks: [
+        { ...submitted.reply.tasks[1]!, discovery: false, task: "Read people's reports about the named option." },
+        ...lookup.reply.tasks,
+      ] },
+    };
+    const accepted = await call(submit(receipt, plan));
+    expect(accepted.isError, words(accepted)).not.toBe(true);
+    expect(accepted.structuredContent).toMatchObject({ research_plan: { source: "caller" } });
+    expect(words(first)).toContain("marked discovery of people's reports");
+    expect(words(first)).toContain("read people's reports with community_discovery false");
+    for (const [broken, field] of [
+      [{ ...plan, reply: { ...plan.reply, tasks: [{ ...plan.reply.tasks[0]!, discovery: true }, ...plan.reply.tasks.slice(1)] } }, "tasks[0].discovery"],
+      [{ ...plan, reply: { ...plan.reply, discovery_searches: submitted.reply.discovery_searches } }, "discovery_searches"],
+      [{ ...plan, requirements: { ...plan.requirements, family_follow_up_task: 1 } }, "family_follow_up_task"],
+    ] as const) {
+      const refused = await call(submit(receipt, broken));
+      expect(refused.structuredContent, words(refused)).toMatchObject({ ok: false });
+      expect(words(refused)).toContain(field);
+      expect(words(refused)).toContain("open_discovery");
+    }
+  });
+
   it("W62a step 1: signs explicit attachments and preserves the mark on a revised registration", async () => {
     const { call } = await fixture("dev");
     const first = await call({ ...lookupRegistration, later_inputs: {

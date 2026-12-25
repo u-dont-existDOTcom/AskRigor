@@ -86,7 +86,7 @@ export function sourceOwnAiRegister(before: Prerequisite, dev: boolean): string 
 }
 
 const REQUIREMENTS_GUIDANCE = "Use the rubric to declare open_discovery true when it applies, and " +
-  "community_discovery true when it includes people's reports. Number tasks from 1. For an open request set family_follow_up_task to a later, unmarked " +
+  "community_discovery true only for an open request's marked discovery of people's reports. A plan can read people's reports with community_discovery false. Number tasks from 1. For an open request set family_follow_up_task to a later, unmarked " +
   "study_search or trial_registry task that follows up the families by name. Otherwise give null for that task and " +
   "say why open discovery does not apply in open_discovery_not_applicable_reason. Declare options_checklist as required " +
   "for open discovery and for treatment choices, alternatives, comparisons and first-pass study searches when its " +
@@ -238,9 +238,14 @@ export function checkedOwnAiPlan(
     problems.push("Say why open discovery does not apply in open_discovery_not_applicable_reason, or give null when it applies.");
   }
   if (!open_discovery) {
-    if (community_discovery || tasks.some((task) => task.discovery) || reply.discovery_searches.length > 0 ||
-      family_follow_up_task !== null) {
-      problems.push("Declare open discovery if the marked tasks and searches apply, or remove the open-discovery marks and follow-up reference.");
+    tasks.forEach((task, index) => {
+      if (task.discovery) problems.push(`open_discovery is false but reply.tasks[${index}].discovery is true. Declare open discovery if applicable, or clear this mark.`);
+    });
+    if (reply.discovery_searches.length > 0) {
+      problems.push("open_discovery is false but reply.discovery_searches is not empty. Declare open discovery if applicable, or give an empty list.");
+    }
+    if (family_follow_up_task !== null) {
+      problems.push("open_discovery is false but requirements.family_follow_up_task is not null. Declare open discovery if applicable, or give null.");
     }
   } else {
     const markedTasks = tasks.filter((task) => task.discovery);
