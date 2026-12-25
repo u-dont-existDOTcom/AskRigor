@@ -2241,6 +2241,72 @@ describe("an allocation needs the person's answer declared, on every account (ro
   // Greptile's review of this change (13 Nov 2026, P2): a reply that answers the named question and gives no
   // allocation ("the difference", to "do you mean either medicine or the difference?") had no way forward. The rule
   // forbids an allocation the person did not give, and the declaration alone is no answer to the menu.
+  it("W75 E: the server cannot tell that a personal dose question needed a clarification", async () => {
+    const { plan } = await session("auth0|person", false);
+    const result = await plan({ research_target: "Is my dose too high?", steering_choice: "none", tasks: [
+      { task: "Check the dose guidance and its safety limits", kind: "full_text", could_change: "conclusion" },
+    ] });
+    expect(result.isError).not.toBe(true);
+    expect(result.structuredContent).toMatchObject({ ok: true, researchMenu: { next: "go_on", say_reading_first: true } });
+    expect((result.structuredContent as Planned).next_step).toContain(READING_FIRST);
+    expect(text(result)).toContain(READING_FIRST);
+    expect(result.structuredContent).not.toHaveProperty("researchMenu.steering_choice");
+    expect(result.structuredContent).not.toHaveProperty("you_decide_later_inputs");
+  });
+
+  it.each([false, true])("W75 E: a declared named answer with no allocation returns to the AI, dev=%s", async (dev) => {
+    const { plan, receipt } = await session(dev ? "auth0|dev" : "auth0|person", dev);
+    const question = "Est-ce pour un mal de gorge actuel ou pour le prévenir ?";
+    const menu = { research_target: OPEN_TARGET, plain_answer_receipt: receipt, steering_choice: question,
+      tasks: OPEN_TASKS };
+    const first = await plan(menu);
+    const asked = first.structuredContent as Planned;
+    expect(asked.researchMenu).toMatchObject({ next: "ask", steering_choice: question });
+    // Same signed task menu and named question, but the AI declared the person's answer without supplying its allocation.
+    const replied = { ...menu, menu_digest: asked.researchMenu.menu_digest, person_answered: true,
+      person_reason: "Pour le mal de gorge que j'ai maintenant." };
+    const second = await plan(replied);
+    expect(second.isError).toBe(true);
+    const correction = second.structuredContent as Refused;
+    expect(correction).toMatchObject({ ok: false, error: { code: "invalid_request" } });
+    expect(correction).not.toHaveProperty("researchMenu");
+    expect(correction).not.toHaveProperty("next_step");
+    for (const words of [text(second), correction.error.message]) {
+      expect(words).toContain("Do not ask the named question again");
+      expect(words).toContain("later_inputs.researchMenu.allocation");
+    }
+    expect(correction.corrected_later_inputs.researchMenu).toMatchObject({ ...replied, allocation: OWN });
+    const third = await plan(correction.corrected_later_inputs.researchMenu);
+    expect(third.structuredContent).toMatchObject({ ok: true, researchMenu: { next: "go_on", recommended: OWN } });
+    expect(third.structuredContent).not.toHaveProperty("researchMenu.steering_choice");
+    expect(third.structuredContent).not.toHaveProperty("you_decide_later_inputs");
+    expect(text(third)).not.toContain(question);
+    // With no declaration of the person's answer, the server cannot know a reply exists.
+    const unanswered = await plan({ ...replied, person_answered: false });
+    expect(unanswered.structuredContent).toMatchObject({ ok: true, researchMenu: { next: "ask", steering_choice: question } });
+    const empty = await plan({ ...replied, allocation: [] });
+    expect(empty.isError).toBe(true);
+    const unverified = await plan({ ...replied, menu_digest: undefined });
+    expect(unverified.structuredContent).toMatchObject({ ok: true, researchMenu: { next: "ask" } });
+    const changed = await plan({ ...replied, tasks: [{ ...OPEN_TASKS[0]!, task: "Read a different trial in full", kind: "full_text" },
+      ...OPEN_TASKS.slice(1)] });
+    expect(changed.structuredContent).toMatchObject({ ok: true, researchMenu: { next: "ask", menu_changed: true } });
+  });
+
+  it("W75 E: an answered question with no recommended work is not asked again", async () => {
+    const { plan, receipt } = await session("auth0|person", false);
+    const menu = { research_target: OPEN_TARGET, plain_answer_receipt: receipt, steering_choice: QUESTION,
+      tasks: [{ ...OPEN_TASKS[2]!, minutes: [12, 12] }] };
+    const first = await plan(menu);
+    const asked = first.structuredContent as Planned;
+    expect(asked.researchMenu).toMatchObject({ next: "ask", recommended: [] });
+    const answered = await plan({ ...menu, person_answered: true, menu_digest: asked.researchMenu.menu_digest });
+    expect(answered.isError).toBe(true);
+    expect(answered.structuredContent).not.toHaveProperty("researchMenu");
+    expect(text(answered)).toContain("Do not ask the named question again");
+    expect(text(answered)).toContain("do no more research: check the answer with finalize_research");
+  });
+
   it("takes a reply that only answers the named question as leaving the allocation to the AI", async () => {
     const { plan, receipt } = await session("auth0|dev", true);
     const menu = { research_target: OPEN_TARGET, plain_answer_receipt: receipt, steering_choice: QUESTION,
@@ -2255,11 +2321,13 @@ describe("an allocation needs the person's answer declared, on every account (ro
     expect(asked.next_step).toContain(` ${NAMED_ANSWER_STEERS} ${STYLE_REPLY}`);
     expect(first.content[0]!.text.split("\n").at(-2)).toContain(`the call on the next line. ${NAMED_ANSWER_STEERS} ` +
       "If the reply asks about a different thing, ");
-    // Why they are needed: the declaration with no allocation is no answer to the menu, so the same menu asks
-    // again, with the same question.
-    const alone = (await plan({ ...menu, person_answered: true, menu_digest: asked.researchMenu.menu_digest }))
-      .structuredContent as Planned;
-    expect(alone).toMatchObject({ ok: true, researchMenu: { next: "ask", steering_choice: QUESTION } });
+    // A declaration without its allocation remains insufficient, but W75 sends a correction to the AI
+    // rather than asking the person the named question again.
+    const alone = await plan({ ...menu, person_answered: true, menu_digest: asked.researchMenu.menu_digest });
+    expect(alone.isError).toBe(true);
+    const refused = alone.structuredContent as Refused;
+    expect(refused.corrected_later_inputs.researchMenu).toMatchObject({ person_answered: true, allocation: OWN });
+    expect(refused).not.toHaveProperty("researchMenu");
     // The way forward they name: the handed-over call, declared the person's, goes on at the first call.
     const went = (await plan({ ...asked.you_decide_later_inputs!.researchMenu, person_answered: true }))
       .structuredContent as Planned;

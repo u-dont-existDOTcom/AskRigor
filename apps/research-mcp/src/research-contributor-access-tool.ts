@@ -3064,6 +3064,34 @@ function steeringChoiceUnclearRefusal(plan: ResearchMenuInput, source?: string):
   };
 }
 
+/** An AI declared that the person answered a named question on the same signed task menu, but omitted the
+ * allocation. Do not put the question back to the person, and do not treat the declaration alone as approval. */
+function namedAnswerAllocationRefusal(plan: ResearchMenuInput, recommended: Array<{ task: number; minutes: number }>,
+  source?: string): CallToolResult {
+  const example = correctedMenu({ ...plan, ...(recommended.length > 0 ? { allocation: recommended } : {}) });
+  if (source !== undefined) example.source_first = source;
+  const message = "plan_research planned nothing yet: you declared person_answered true for this named question, " +
+    "but later_inputs.researchMenu.allocation is missing. Do not ask the named question again if the person " +
+    "has answered it. Use their answer to decide what the research checks. If they gave an allocation, send " +
+    "that allocation with your declaration, not one of your own. " +
+    (recommended.length > 0
+      ? "If their answer left the allocation to you, use the recommendation in corrected_later_inputs and call " +
+        "plan_research again with person_answered true."
+      : "If their answer left the allocation to you, nothing more is recommended; do no more research: check " +
+        "the answer with finalize_research and give it. If they gave an allocation, put it in corrected_later_inputs.") +
+    " Only a reply the person really gave counts.";
+  return {
+    content: [{ type: "text", text: message + "\nCorrected later_inputs: " + JSON.stringify(example) }],
+    structuredContent: manageResearchAccessRuntimeOutputSchema.parse({
+      ok: false,
+      error: { code: "invalid_request", message },
+      problems: ["later_inputs.researchMenu.allocation: missing after the declared answer to the named question"],
+      corrected_later_inputs: example,
+    }),
+    isError: true,
+  };
+}
+
 function steeringChoiceRefusal(plan: ResearchMenuInput, source: string | undefined, requireNamedChoice: boolean): CallToolResult {
   const example = correctedMenu(plan, true);
   if (source !== undefined) example.source_first = source;
@@ -3219,6 +3247,16 @@ async function planResearchAction(
   // is handed back when the decision rests on it, for the exact word or the question.
   if (steeringChoiceUnclearDecides(plan, account.steering, menu, claims, additions)) {
     const refused = steeringChoiceUnclearRefusal(plan, outcome);
+    return result.person_steered_problem === undefined ? refused
+      : withMenuReadingSentence(refused, result.person_steered_problem);
+  }
+  // W75 E: a declared answer to a named question on the same signed task menu needs its allocation, not
+  // another ask. This is a correction, never authorization; a changed menu or unverified declaration still
+  // follows the ordinary rules (the existing digest binds kind, could_change, loop and marks, not the task wording or question).
+  if (result.next === "ask" && result.steering_choice !== undefined && plan.person_answered === true &&
+      digest !== undefined && plan.menu_digest === digest && (plan.allocation ?? []).length === 0 &&
+      result.target_matches_plain_answer !== false) {
+    const refused = namedAnswerAllocationRefusal(plan, result.recommended, outcome);
     return result.person_steered_problem === undefined ? refused
       : withMenuReadingSentence(refused, result.person_steered_problem);
   }

@@ -6,7 +6,7 @@ Draft #818, based on the accepted #813 head 588205b5850055bfd03238acc7736fb09412
 - B: Keep the whole first pass; take detail tasks in menu order only if their midpoint fits, with no overlong-detail exception. Marks and paid additions remain on top. The final recommendation determines time estimates. Pin the old overlong-details-only result, text and next step by their pre-change SHA-256.
 - C: Replace the old question test in the live refusal, ordinary outline, shape, runtime schema and related style wording. Search before judging which reading is likeliest; serious risk gets a task of its own that could change the conclusion. Keep the rule shorter, in the person's language. No protocol edits.
 - D: Record the old 10 November default and the 21 November decision in the decision log, as not released and needing the owner's yes.
-- E: Exercise the personal-dose none/reading-first path and the already-answered named question. The server cannot infer facts only the person knows; the AI must say its assumption and not repeat a question the person answered.
+- E: Exercise the personal-dose none/reading-first path and the already-answered named question. The server cannot infer facts only the person knows; the AI must say its assumption and not repeat a question the person answered. When the AI declares a named answer on the same signed task-menu digest but omits the allocation, return the correction to the AI, not another ask. The declaration alone still grants no research approval; a changed or unverified digest keeps the previous rules. The digest deliberately does not bind task wording, source count, minutes, the named question or the person’s words.
 
 ## Protocol tension for the owner's decision
 
