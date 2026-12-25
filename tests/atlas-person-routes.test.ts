@@ -617,4 +617,61 @@ describe("W57 ordinary readings of tag lists", () => {
     expect(sent).toEqual([true,false,false,false]);
     expect((await loadAtlasFinding(source,numbers.one!))?.finding.claim).toContain(TRIAL);
   });
+
+  it("W57 keeps ordinary work available when the combined reserve or optional tag query fails", async()=>{
+    const {publications,person,numbers,now}=await scenario([["budget",4601,TRIAL,null],["query",4602,TRIAL,null]]);
+    let fail=false;
+    const source=new InMemoryAtlasPageSource({publications,personClaims:{since:MARK_SINCE,store:person},
+      topicTags:()=>{if(fail)throw new Error("synthetic unavailable list query");return Object.values(numbers).map(itemNumber=>({
+        itemNumber,topicTags:[{name:"Budgettag",other_names:["Budgetalias"]}]}));}});
+    const base=ruleReader(()=>undefined);
+    const reserves:boolean[]=[];
+    const reader={...base,reserveUsd(bundle:Parameters<typeof base.reserveUsd>[0]){
+      reserves.push(bundle.topic_tags!==undefined);return bundle.topic_tags===undefined ? 0.05 : 2;
+    }};
+    const worker=new AtlasPersonReadingWorker({source,store:person,reader,readerPages:true,capUsd:1,now,perPass:1,log:()=>{}});
+    expect((await worker.pass()).read).toHaveLength(1);
+    expect(reserves).toEqual([true,false]);
+    fail=true;
+    expect((await worker.pass()).read).toHaveLength(1);
+    expect(reserves).toEqual([true,false,false]);
+    for(const number of Object.values(numbers)) {
+      expect((await loadAtlasFinding(source,number,{includeTags:true}))?.finding.claim).toContain(TRIAL);
+      expect((await loadAtlasFinding(source,number,{includeTags:true}))?.topicTagLinks).toBeUndefined();
+    }
+    const index=await loadAtlasSearchIndex(source,false,true);
+    expect(index.entries.every(entry=>entry.tagNames===undefined)).toBe(true);
+  });
+
+  it("W57 compares current taken-off names and reviewer dates, without a tag-only rereading",async()=>{
+    const {publications,person,numbers,now}=await scenario([["name",4601,PLANTED,null],["clear",4602,TRIAL,null]]);
+    const tags=[{name:"Invented Zentaro method",other_names:["Inventedalias"]}];
+    let correctedAt:string|null=null;
+    const source=new InMemoryAtlasPageSource({publications,personClaims:{since:MARK_SINCE,store:person},
+      topicTags:()=>[{itemNumber:numbers.clear!,topicTags:tags,correctedAt}]});
+    const base=ruleReader(rule);
+    const reader={...base,async read(finding:Parameters<typeof base.read>[0],bundle:Parameters<typeof base.read>[1]){
+      return {...await base.read(finding,bundle),tagReading:bundle.topic_tags ? {tags:bundle.topic_tags,label:"none" as const}:null};
+    }};
+    const worker=new AtlasPersonReadingWorker({source,store:person,reader,readerPages:true,now,capUsd:1,log:()=>{}});
+    expect((await worker.pass()).read).toHaveLength(2);
+    const search=async()=>searchAtlasIndex(await loadAtlasSearchIndex(source,false,true),{search:atlasSearchQuery("Inventedalias").query!}).total;
+    expect(await search()).toBe(1);
+    const original=(await loadAtlasFinding(source,numbers.name!))!.finding.personClaims!;
+    const at=now().toISOString();
+    expect((await person.submitDispute({idempotencyKey:"W57-removal-000001",publicationNumber:numbers.name!,
+      sentenceKey:personSentenceKey(PLANTED),kind:"wrong",wanted:"taken_off",legal:false,addressKey:"f".repeat(64),
+      foldedNames:["invented zentaro"],contextKeys:[],sentence:PLANTED,whatIsWrong:"Synthetic",sourceLink:null,email:null,at,
+      readingDigest:original.readingDigest,contentDigest:original.contentDigest})).outcome).toBe("taken_off");
+    expect(await search()).toBe(0);
+    correctedAt=at;
+    expect(await search()).toBe(0);
+    correctedAt=new Date(Date.parse(at)+1000).toISOString();
+    expect(await search()).toBe(1);
+    expect((await worker.pass()).read).toEqual([]);
+    expect(base.calls).toHaveLength(2);
+    const off=new InMemoryAtlasPageSource({publications,topicTags:()=>[{itemNumber:numbers.clear!,topicTags:tags,correctedAt}]});
+    expect(searchAtlasIndex(await loadAtlasSearchIndex(off,false,true),{search:atlasSearchQuery("Inventedalias").query!}).total).toBe(0);
+  });
+
 });

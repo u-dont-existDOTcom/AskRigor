@@ -137,4 +137,45 @@ describe.skipIf(URL === undefined)("migration 0042 on PostgreSQL", () => {
       await client.end();
     }
   });
+
+  it("W57 persists one combined claim across a crash, three ordinary attempts, and exact list replacement", async () => {
+    const client = new pg.Client({connectionString:URL});
+    await client.connect();
+    try {
+      await client.query("SET search_path TO living_evidence, pg_catalog");
+      const digest=key("W57 body"), cardDigest=key("W57 card"), item="P-9001";
+      await client.query(`INSERT INTO atlas_publications(publication_number,card_number,card_sha256,finding_number,
+        published_json,state,published_at,state_changed_at) VALUES($1,9001,$2,1,'{}','unreviewed',now(),now())`,[item,cardDigest]);
+      const tags=[{name:"Invented name",other_names:["Invented alias"]}];
+      await client.query(`INSERT INTO atlas_classifications(card_number,card_sha256,finding_number,topic_tags,problems,declared_at)
+        VALUES(9001,$1,1,$2,'[]',now())`,[cardDigest,JSON.stringify(tags)]);
+      const claim=async (combined:boolean,second:number)=>(await client.query(
+        "SELECT * FROM claim_atlas_person_reading_with_tags('publication',$1,$2,false,$3,3,60,$4)",
+        [item,digest,new Date(Date.UTC(2026,11,25,0,0,second)),combined])).rows[0];
+      expect(await claim(true,0)).toEqual({claimed:true,attempts:1,parked:false});
+      // Simulate a crash: no settlement/save/failure, next worker can only claim ordinary after the lease.
+      expect(await claim(true,61)).toEqual({claimed:false,attempts:1,parked:false});
+      expect(await claim(false,61)).toEqual({claimed:true,attempts:2,parked:false});
+      expect(await claim(false,122)).toEqual({claimed:true,attempts:3,parked:false});
+      expect(await claim(false,183)).toEqual({claimed:true,attempts:4,parked:true});
+      expect(await claim(false,244)).toEqual({claimed:false,attempts:4,parked:true});
+      await client.query("SELECT save_atlas_person_reading_with_tags('publication',$1,$2,'[]','fixture',now(),$3)",
+        [item,digest,JSON.stringify({tags,label:"person"})]);
+      const reads=postgresPersonClaimReads(client as unknown as pg.PoolClient,"2026-11-01T00:00:00Z");
+      expect((await reads.readReadings([item]))[0]).toMatchObject({digest,tagReading:{tags,label:"person"},attempts:0});
+      expect((await client.query("SELECT * FROM inspect_atlas_tag_readings(9001,$1,1,NULL)",[cardDigest])).rows[0])
+        .toMatchObject({publication_number:item,reading:{tags,label:"person"},declared:tags});
+      await client.query("SELECT save_atlas_person_reading_with_tags('publication',$1,$2,'[]','fixture',now(),NULL)",[item,digest]);
+      expect((await reads.readReadings([item]))[0]?.tagReading).toBeUndefined();
+      await client.query("SELECT save_atlas_person_reading_with_tags('publication',$1,$2,'[]','fixture',now(),$3)",
+        [item,digest,JSON.stringify({tags,label:"none"})]);
+      // Erasure removes both the list and any in-flight completion's ability to restore it.
+      await client.query("UPDATE atlas_publications SET published_json=NULL,texts_erased_at=now() WHERE publication_number=$1",[item]);
+      expect((await reads.readReadings([item]))[0]?.tagReading).toBeUndefined();
+      await client.query("SELECT save_atlas_person_reading_with_tags('publication',$1,$2,'[]','fixture',now(),$3)",
+        [item,digest,JSON.stringify({tags,label:"none"})]);
+      expect((await reads.readReadings([item]))[0]?.tagReading).toBeUndefined();
+    } finally { await client.end(); }
+  });
+
 });

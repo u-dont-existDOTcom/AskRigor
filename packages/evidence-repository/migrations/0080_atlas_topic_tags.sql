@@ -209,7 +209,8 @@ DO $$
 BEGIN
  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='askrigor_reader') THEN
    REVOKE ALL ON TABLE atlas_topic_tag_overrides FROM askrigor_reader;
-   GRANT SELECT ON atlas_topic_tags_visible,atlas_topic_tags_for_reading TO askrigor_reader;
+   GRANT SELECT ON atlas_topic_tags_visible TO askrigor_reader;
+   GRANT SELECT ON atlas_topic_tags_for_reading TO askrigor_reader;
  END IF;
  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='askrigor_research_review') THEN
    GRANT EXECUTE ON FUNCTION correct_atlas_topic_tags(text,jsonb,timestamptz),

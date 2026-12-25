@@ -176,3 +176,19 @@ Migration 0079 stores these declarations and the optional tag names and alternat
 **Shared topic tags help readers find findings by their other names; reports and rows at a glance can be placed in the new reader tree too.** Draft 2 (#792, migration 0080) shows shared topic tags from eligible visible findings. Search also matches their other names as whole words; findings found only by another name come last and show the name that matched. A reviewer's correction wins, and the same visibility changes invalidate the kept tag index. Draft 3 (#793, migration 0081) gives people's reports and curated rows their new reader places without changing their legacy keys. A report can appear at its home and a second place without being duplicated at its old home; a row uses its new problem when one is assigned, otherwise its old one. Existing legacy placements remain when the reader pages are off.
 
 These changes are built and tested in the stacked drafts, not a decision to publish tags. Public tag display and search await the owner's release question. No automatic reclassification of existing items or change to the live setting is authorized here.
+
+
+<a id="atlas-topic-tags-person-reading"></a>
+
+**Topic tags are read too (W57, draft only).** An ordinary reading with reader pages on may send the exact
+list of topic names and grouped other names to the same reader; its separate whole-list verdict is saved with
+the sentence labels and body digest in the existing reading row. Any person, organization accusation or uncertain
+list stays out; a malformed list verdict does not invalidate good sentence labels. One combined attempt, then
+three ordinary attempts after a failure or crash, use the existing claim, cap and lease. A later nonempty AI
+declaration leaves the previously cleared list visible until the body digest changes, a taken-off name matches,
+the newest declaration is explicitly empty, or a reviewer overrides it. Tag changes alone never cause readings.
+An eligible reviewed list needs no further model reading; a matching taken-off name is allowed only when its
+correction is newer than the removal. Mark off or held body means no public tags. One gate governs every tag
+origin, partner, filter, alias, search and lookup. A tag-read failure leaves ordinary work and pages available
+without tags; the existing cache can hold a previous snapshot for 60 seconds. The owner can inspect the held
+list and verdict privately. No setting change or release is authorized by this draft.

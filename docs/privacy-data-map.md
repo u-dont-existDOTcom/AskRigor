@@ -2485,6 +2485,22 @@ Off until `ASKRIGOR_ATLAS_PERSON_MARK` names the instant it was switched on (des
   its sources' titles, identifiers and check states, its kept backing quotes with their sections, whether forum threads
   or videos are named (never their content or posters), and the taken-off sentences whose folded names its text holds.
   The reply is labels only; the server writes every public word. No dispute, email address or reader data is sent.
+- **Topic tags (W57, migration 0080; draft, not released).** When the reader pages and the person mark are on,
+  an ordinary publication reading can include its exact normalized topic-tag names grouped with their other names.
+  A separate whole-list verdict (none, person, organization, unsure) is returned alongside the sentence labels.
+  The exact list and verdict are stored on the existing reading row with its digest and replaced with that reading;
+  a missing/malformed list verdict clears it without discarding valid sentence labels. One durable combined-attempt
+  digest is set in the ordinary claim transaction before the call; if that call fails or crashes, three ordinary
+  body-only attempts remain. The same spend reservation, hint limit and lease apply; a combined reservation refused
+  by the cap can fall back to the ordinary call. There is no tag-only reading, no extra queue, and no call on a tag
+  change. A separate read-only input projection supplies the worker, including kept findings; the owner-only
+  inspection function can return a held list and its verdict. Erasure clears the stored list and overrides.
+  The public runtime uses only a cleared exact list at the current body digest or an explicit reviewer correction,
+  on an otherwise eligible finding with the mark on. A later nonempty AI declaration does not replace it; an empty
+  declaration, a matching taken-off name, digest mismatch or reviewer override hides it. A reviewer correction may
+  restore a matching list only when later than the latest matching removal. The same gate is used for tag links,
+  partners, filters, other names, search and research lookup. Page and search caches can retain the last snapshot
+  for up to 60 seconds. Failed optional tag reads fall back to body-only work or pages without tags.
 - **Tables (migration 0042),** each row keyed by a general subject (`subject_kind`, `subject_id`): a publication now,
   a news item later with no table change (the Atlas news design v3, 3.8). `atlas_person_readings` (per publication: the digest read, a label per sentence with
   the names as written, folded), `atlas_person_removals` (per disputed sentence: its key, state, folded names, date):
