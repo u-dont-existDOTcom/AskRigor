@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { plainAnswerAccountBinding, receiptIssueOrder, researchTargetDigest, verifyResearchReceipt } from "./research-receipts.js";
 
 const sentences = new Intl.Segmenter(undefined, { granularity: "sentence" });
 
@@ -11,6 +12,30 @@ export function fullResearchAuthorized(asked: string | readonly string[] | undef
     if (segment.trim() === exactQuote) return true;
   }
   return false;
+}
+
+/** A save can have been requested in an earlier message in this conversation. This is routing, not consent to publish. */
+export function evidenceSaveRequested(asked: string | readonly string[] | undefined, quote: string | undefined): boolean {
+  return (typeof asked === "string" ? [asked] : asked ?? []).some((message) => fullResearchAuthorized(message, quote));
+}
+
+/** A signed lane requirement belongs to the latest registration for this exact account and target. */
+export function researchRequiredByRegistration(receipts: readonly string[], secret: string,
+  accountKey: string, researchTarget: string): boolean {
+  const account = plainAnswerAccountBinding(secret, accountKey);
+  const target = researchTargetDigest(researchTarget);
+  let latest = -Infinity;
+  let required = false;
+  for (const receipt of receipts) {
+    const verified = verifyResearchReceipt(receipt, { secret });
+    if (!verified.ok || verified.kind !== "plain_answer" || verified.claims.acct !== account ||
+        verified.claims.target !== target) continue;
+    const order = receiptIssueOrder(verified);
+    const next = verified.claims.fr === "1" || verified.claims.rr === "1";
+    if (order > latest) { latest = order; required = next; }
+    else if (order === latest) required ||= next;
+  }
+  return required;
 }
 
 export const FULL_RESEARCH_PENDING_REQUEST =
