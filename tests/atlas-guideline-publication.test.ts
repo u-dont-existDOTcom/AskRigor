@@ -15,9 +15,10 @@ import { day, fixture, guidelineRequest } from "./fixtures/atlas-guideline.js";
 const base = "/atlas/guidelines";
 const other = () => ({ ...fixture(), slug: "other-invented-panel", title: "Other invented advice", topic: "Other invented topic", issuer: "Other invented maker", country: "Elsewhere" });
 const records = (entries: ReturnType<typeof fixture>[]) => entries.map(entry => ({ entry, bytes: Buffer.from(JSON.stringify(entry)) }));
+const ownerYes = {approved:day,ownerSaid:"Invented public owner answer"};
 const approval = (entry: ReturnType<typeof fixture>) => {
   const hashes = catalog.guidelineFingerprints(records([entry])[0]!);
-  return { shared: hashes.shared, entries: { [entry.slug]: { entry: hashes.entry, page: hashes.page } } };
+  return { shared: {fingerprint:hashes.shared,...ownerYes}, entries: { [entry.slug]: { entry: hashes.entry, page: hashes.page,...ownerYes } } };
 };
 const request = (entries: ReturnType<typeof fixture>[], publication: ReturnType<typeof approval>) =>
   guidelineRequest(createAtlasPagesHandler({ enabled: true, guidelines: { entries, publication, store: new InMemoryAtlasPersonClaims() } }));
@@ -58,7 +59,7 @@ it("a shared wording change needs only the shared yes, while a page change needs
   const recs = records([fixture(),other()]);
   const first = catalog.guidelineFingerprints(recs[0]!);
   const second = catalog.guidelineFingerprints(recs[1]!);
-  const yes = { shared: first.shared, entries: Object.fromEntries(recs.map((r,i)=>[r.entry.slug,{entry:[first,second][i]!.entry,page:[first,second][i]!.page}])) };
+  const yes = { shared: {fingerprint:first.shared,...ownerYes}, entries: Object.fromEntries(recs.map((r,i)=>[r.entry.slug,{entry:[first,second][i]!.entry,page:[first,second][i]!.page,...ownerYes}])) };
   expect(catalog.publishedGuidelines(undefined,yes,recs)).toHaveLength(2);
   const wording = copy.aboutCopy();
   const changed = vi.spyOn(copy,"aboutCopy").mockReturnValue(wording+" Invented shared change.");
@@ -67,14 +68,14 @@ it("a shared wording change needs only the shared yes, while a page change needs
     expect(current.shared).not.toBe(first.shared);
     expect(current.page).toBe(first.page);
     expect(catalog.publishedGuidelines(undefined,yes,recs)).toHaveLength(0);
-    expect(catalog.publishedGuidelines(undefined,{...yes,shared:current.shared},recs)).toHaveLength(2);
+    expect(catalog.publishedGuidelines(undefined,{...yes,shared:{...yes.shared,fingerprint:current.shared}},recs)).toHaveLength(2);
     expect(pages.guidelineOwnerReviewText(recs[0]!.entry)).toContain("Invented shared change.");
   } finally { changed.mockRestore(); }
   const changedText = (e: ReturnType<typeof fixture>) => pages.guidelinePageFingerprintText(e) + (e.slug===recs[0]!.entry.slug ? "Invented result change" : "");
   expect(catalog.publishedGuidelines(changedText,yes,recs).map(e=>e.slug)).toEqual([recs[1]!.entry.slug]);
   const renewed = catalog.guidelineFingerprints(recs[0]!,undefined,changedText);
   expect(renewed.shared).toBe(first.shared);
-  expect(catalog.publishedGuidelines(changedText,{...yes,entries:{...yes.entries,[recs[0]!.entry.slug]:{entry:renewed.entry,page:renewed.page}}},recs)).toHaveLength(2);
+  expect(catalog.publishedGuidelines(changedText,{...yes,entries:{...yes.entries,[recs[0]!.entry.slug]:{entry:renewed.entry,page:renewed.page,...ownerYes}}},recs)).toHaveLength(2);
   const alteredBytes = [{...recs[0]!,bytes:Buffer.concat([recs[0]!.bytes,Buffer.from("\n")])},recs[1]!];
   expect(catalog.publishedGuidelines(undefined,yes,alteredBytes).map(e=>e.slug)).toEqual([recs[1]!.entry.slug]);
 });
@@ -135,5 +136,38 @@ it("public export removes formerly listed and removed entries, including from co
     expect(list).toContain("1 recommendation");
     expect(list).not.toContain(second.title);
     expect(list).not.toContain(second.slug);
+  } finally { rmSync(dir,{recursive:true,force:true}); }
+});
+
+it("refuses a legacy approval that records fingerprints but no owner's yes", () => {
+  const e=fixture(), hashes=catalog.guidelineFingerprints(records([e])[0]!);
+  const dir=mkdtempSync(join(tmpdir(),"guideline-owner-yes-"));
+  try {
+    const file=pathToFileURL(join(dir,"published.json"));
+    writeFileSync(file,JSON.stringify({shared:hashes.shared,entries:{[e.slug]:{entry:hashes.entry,page:hashes.page}}}));
+    expect(()=>catalog.readPublication(file)).toThrow();
+  } finally { rmSync(dir,{recursive:true,force:true}); }
+});
+it("requires a date and a nonblank public owner reference on shared and entry approvals", () => {
+  const e=fixture(), hashes=catalog.guidelineFingerprints(records([e])[0]!);
+  const evidence={approved:day,ownerSaid:"Invented public owner answer"};
+  const valid={shared:{fingerprint:hashes.shared,...evidence},entries:{[e.slug]:{entry:hashes.entry,page:hashes.page,...evidence}}};
+  const dir=mkdtempSync(join(tmpdir(),"guideline-owner-yes-"));
+  try {
+    const file=pathToFileURL(join(dir,"published.json"));
+    writeFileSync(file,JSON.stringify(valid));
+    expect(catalog.readPublication(file)).toEqual(valid);
+    for(const target of ["shared","entry"] as const) for(const field of ["approved","ownerSaid"] as const) {
+      const invalid=structuredClone(valid);
+      const object:Partial<typeof evidence>=target==="shared"?invalid.shared:invalid.entries[e.slug]!;
+      delete object[field];
+      writeFileSync(file,JSON.stringify(invalid));
+      expect(()=>catalog.readPublication(file),target+" without "+field).toThrow();
+      expect(()=>catalog.publishedGuidelines(undefined,invalid,records([e]))).toThrow();
+    }
+    for(const evidence of [{approved:"2026-02-30",ownerSaid:"Invented answer"},{approved:day,ownerSaid:"   "}]){
+      writeFileSync(file,JSON.stringify({...valid,shared:{...valid.shared,...evidence}}));
+      expect(()=>catalog.readPublication(file)).toThrow();
+    }
   } finally { rmSync(dir,{recursive:true,force:true}); }
 });
