@@ -26,7 +26,8 @@ export function shownOfficialWarnings(data: unknown): ShownOfficialWarningBlock[
       [{ lines, link, linkText, readLabel }];
     switch (e.status) {
       case "not_applicable": return [];
-      case "not_looked_for": return block(["Not looked for."]);
+      case "not_looked_for": return block([d.reviewer === undefined ? "The AI that wrote this finding didn't look for official warnings."
+        : `${speaker} didn't look for official warnings.`]);
       case "none_found": return block([`${speaker} looked for an official source in ${e.where} and found none.`]);
       case "could_not_open": return block([`${speaker} found an official source at ${e.where} but could not open it.`], e.url ?? null);
     }
@@ -48,7 +49,7 @@ export function shownOfficialWarnings(data: unknown): ShownOfficialWarningBlock[
       }),
       ...(e.withdrawal === undefined ? [] : [`The source describes a withdrawal in ${e.country} in ${e.withdrawal.year} of ${e.product}: ${e.withdrawal.reason} Afterwards: ${e.withdrawal.after}`]),
       ...(e.warnings.length === 0 && e.withdrawal === undefined ? ["No warning was selected for this finding."] : []),
-      `${reader} from ${e.agency} (${e.country}), for ${e.product}, ${e.form}, ${e.route}; ${e.use} (printed: ${e.printed_date}; opened: ${e.opened_on}${e.language === undefined ? "" : "; language: " + e.language}).`,
+      `${reader}. Source: ${e.agency} (${e.country}), for ${e.product}, ${e.form}, ${e.route}; ${e.use} (printed: ${e.printed_date}; opened: ${e.opened_on}${e.language === undefined ? "" : "; language: " + e.language}).`,
       `${e.source_type === "label" ? "The label lists more." : "The notice may say more."} ${choice}; AskRigor didn't check them.`,
     ];
     return block(lines, e.url, e.source_type === "label" ? "Read the label" : "Read the safety notice", e.source_type === "label");

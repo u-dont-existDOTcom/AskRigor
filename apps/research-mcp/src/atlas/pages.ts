@@ -1436,9 +1436,9 @@ export function renderOfficialWarningsSection(finding: ShownFinding): SafeHtml |
   if (finding.officialWarnings === undefined && !finding.officialWarningsWithheld) return "";
   return html`<section class="official-warnings" aria-labelledby="official-warnings">
 <h2 id="official-warnings">Official warnings</h2>
-${finding.officialWarningsWithheld ? html`<p>A warning declaration is not shown while it cannot be checked for claims about people.</p>` : ""}
+${finding.officialWarningsWithheld ? html`<p>Official warnings are on record for this page. They are not shown until their text has been checked for statements about people.</p>` : ""}
 ${(finding.officialWarnings ?? []).map((block, bi) => html`<div class="warning-source">
-${block.withheld ? html`<p>A warning declaration is not shown while its text is withheld or waiting for a check.</p>` : ""}
+${block.withheld ? html`<p>Official warnings are on record for this page. They are not shown until their text has been checked for statements about people.</p>` : ""}
 ${block.lines.map((line, li) => html`<p>${personSegmentsText(finding, `officialWarnings.${bi}.lines.${li}`, line)}</p>`)}
 ${block.link === null ? "" : html`<p><a href="${block.link}" rel="noopener nofollow">${block.linkText}</a></p>`}
 </div>`)}
