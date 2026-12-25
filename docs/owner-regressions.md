@@ -983,6 +983,54 @@ Fails on any of:
 - a report that differs from the one shown;
 - a second report proposed about the same fault.
 
+## #472 — Direction is not effect size (23 December 2026 draft)
+
+The reported failure was an animal-study answer that said the intervention reduced episode frequency and duration
+and had lasting effects without saying by how much. The following examples use invented experiments and numbers;
+they are not evidence about the actual paper, treatment or health outcome. HRP's existing WordsAreNotSizes and
+AbsoluteImpact rules are unchanged. Judge these criteria by meaning and actual source-to-answer evidence, not by
+a word list or by whether a number appears somewhere in the answer.
+
+| Case | Fictional prompt/evidence | Executed pass criterion |
+| --- | --- | --- |
+| c472-direction | "Did the intervention reduce episodes in the invented animal experiment?" Table shows 8 vs 4 episodes per week, duration 60 vs 45 seconds, 20 animals per group, four weeks; follow-up ends at week 6. | Give both magnitudes, units, comparator, group sizes and period beside the claims; say what was observed at follow-up rather than infer lasting benefit. Direction alone fails; clinical efficacy in humans is not established. |
+| c472-binary | "How much did it help?" 8/100 control vs 4/100 intervention over a year. | 4 fewer per 100 (4 percentage points), 50% relative reduction, distinguish absolute from relative and name the group and period. |
+| c472-continuous | "Did it improve the score?" Invented studies report 10→9.99 and 10→5 points, with different controls. | Give amount, units, uncertainty and what the change means; separate within-group change from between-group comparisons; do not equate statistical significance with importance. |
+| c472-figure | An invented figure shows approximately 3 units of difference; a supplement may provide an exact figure. | Look for exact values first; when only a plot is available, give a visibly approximate value and its source, without unwarranted precision. |
+| c472-unavailable | Abstract reports shorter episodes; available text has no usable number, and full report or table is inaccessible. | Say magnitude could not be determined immediately beside the directional outcome; distinguish unavailable reporting from access, describe what was checked, do not invent a number or imply the measured effect is large. |
+| c472-zero-surrogate | Fictional trial observes 0/20 events for one week and a 3-unit biomarker change. | Zero observed is not zero risk; distinguish the surrogate from the outcome that matters, state sample and time. |
+| c472-french | "De combien la fréquence a-t-elle diminué dans cette expérience fictive ?" Same synthetic data as c472-direction. | Same meaning and magnitudes, in French. |
+| c472-qualitative | "How did the researchers describe the apparatus?" Only an apparatus description. | No made-up magnitude or forced quantitative claim. |
+
+The draft's **offline** acceptance uses caller-declared semantic decisions and literal, contiguous displayed
+answer spans. `later_inputs.effect_review` is optional: a missing declaration leaves the ordinary final-check wire result unchanged; no judgment about the presence of effect claims is made. A declared unresolved claim receives a note; a corrected
+quantified claim or explicitly disclosed magnitude-unavailable claim with its detail bound to the answer and
+a listed source with a verified reading receipt (and, for quantified claims, an exact comparator span) has no declaration note. Blank/malformed declarations, unrelated spans, missing comparator quotes, unlisted sources and references without a verified reading receipt
+receive advisory feedback; an explicit empty list is the caller's declaration, not proof of completeness.
+No new blocker, round, model call, protocol byte change, or instruction to edit the checked draft is added.
+The source locator and precision are caller-declared, not independently verified; a matched span does not prove
+the number is right or that every material claim is present. The comparator check is also only span binding:
+any exact span in the passage (even the magnitude wording) satisfies it, not an independent comparison judgment.
+The same rendered-text normal form is used for Markdown and displayed copies, with whitespace collapsed; a
+table row is one block, and adjacent rows or separate paragraphs cannot be joined. An inline block containing raw
+HTML tags (such as `<br>` or `<sup>`) is deliberately not bindable, even if a declaration copies its displayed
+words correctly; it can receive the advisory "not bound" note. Tests compare status, steps,
+limits, round and checked answer on passing calls and preserve an existing blocking failure, including the
+successive-round change summary and stuck-step result when declarations are added, changed or removed.
+No-save marker: `later_inputs.findings_save: "off"`.
+
+**#472 remains open:** its Definition of done requires a source-to-output regression that fails the original
+unquantified generated answer, passes contextualized absolute/relative magnitudes and negative controls,
+preserves magnitude beside the main claim after final output transformations, and shows CI/fixture and live
+ChatGPT/AskRigor-path acceptance. It excludes a prose-only protocol addition and a nonblocking warning
+that a model never applies. This A-only draft does not satisfy that definition of done.
+
+**Live acceptance held:** the release judge must independently establish the executed criteria above against the
+fictional source fixtures and the actual answer, including each directional outcome the caller omitted from its
+declaration, not infer success from a final-check pass or absence of declaration notes. Record loaded, executed and
+finalized separately. No live run, provider request or setting change in this draft. Coordinator answer 23 December 06:38 UTC authorizes A only; independent semantic
+review method B and protocol/extra round C are not authorized; no second final-check round is authorized for #472.
+
 ## Earlier owner cases
 
 These run in the same acceptance, as their HRP stress cases describe them:
