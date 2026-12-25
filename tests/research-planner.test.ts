@@ -3157,6 +3157,27 @@ describe("the development trial for planning in the caller", () => {
     }
   });
 
+  it("W74 case 3: signs the exact supplied source identifier and carries it on repeat", async () => {
+    const { call } = await fixture("dev");
+    const source = "https://example.org/working-paper";
+    const id = createHash("sha256").update(source).digest("hex");
+    const first = await call({ ...lookupRegistration, later_inputs: {
+      source_first: "supplied", source_first_id: source,
+    } });
+    expect(verifyResearchReceipt(from(first), { secret: SECRET })).toMatchObject({
+      ok: true, claims: { source_before: "supplied", source_first_id: id },
+    });
+    expect(from(first)).not.toContain(source);
+    const repeat = await call({ ...lookupRegistration, later_inputs: { source_first_receipt: from(first) } });
+    expect(verifyResearchReceipt(from(repeat), { secret: SECRET })).toMatchObject({
+      ok: true, claims: { source_first_id: id },
+    });
+    const absent = await call({ ...lookupRegistration, later_inputs: { source_first: "supplied",
+      source_first_id: "<source identifier>" } });
+    const read = verifyResearchReceipt(from(absent), { secret: SECRET });
+    expect(read.ok && read.claims.source_first_id).toBeUndefined();
+  });
+
   it("W62a step 1: signs explicit attachments and preserves the mark on a revised registration", async () => {
     const { call } = await fixture("dev");
     const first = await call({ ...lookupRegistration, later_inputs: {

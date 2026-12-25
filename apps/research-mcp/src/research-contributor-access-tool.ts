@@ -1,4 +1,4 @@
-import { prerequisite, sourceReading, sourceOutcomes, SOURCE_FIRST_REGISTER, SOURCE_FIRST_START, SOURCE_FIRST_RESULT, SOURCE_FIRST_RETRY, sourceStepMissing, type SourceFirst, type Prerequisite, type SourceResult } from "./source-first.js";
+import { sourceFirstIdDigest, prerequisite, sourceReading, sourceOutcomes, SOURCE_FIRST_REGISTER, SOURCE_FIRST_START, SOURCE_FIRST_RESULT, SOURCE_FIRST_RETRY, sourceStepMissing, type SourceFirst, type Prerequisite, type SourceResult } from "./source-first.js";
 import { ownerDossierAction } from "./findings/dossier-publication.js";
 import type { DossierConflictReader } from "./findings/dossier-conflict-reading.js";
 import { noteToolSignInRefusal } from "./research-error-log-attempts.js";
@@ -891,7 +891,7 @@ export interface PlainAnswerOptions {
    * receipt of this account, or this server cannot verify receipts.
    */
   read?: (receipt: string, accountKey: string) => { target: string; issuedAt: string; claims?: readonly string[];
-    registeredClaims?: readonly string[]; ownAiDigest?: string; ownAiAdditions?: string; before?: Prerequisite; sourceResult?: SourceResult; issueOrder?: number; originalOrder?: number;
+    registeredClaims?: readonly string[]; ownAiDigest?: string; ownAiAdditions?: string; before?: Prerequisite; sourceFirstId?: string; sourceResult?: SourceResult; issueOrder?: number; originalOrder?: number;
     hrpCoreHash?: string;
     hrpCore?: "handed" | typeof HRP_CORE_COMES_WITH_PLAN | typeof HRP_CORE_HELD_ALREADY } | undefined;
 }
@@ -1713,7 +1713,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
           plainGuidance,
           (result, plain = plainGuidance) => withToolListNotice(result, input, options.toolListVersion, plain), sameDepth,
-          health, { declaration: parsed.source_first, receipt: parsed.source_first_receipt });
+          health, { declaration: parsed.source_first, receipt: parsed.source_first_receipt, id: parsed.source_first_id });
       }
       if (parsed.action === "set_research_steering") {
         // Owner answer 303a: learn mode only for a dev account, while AskRigor's own planning call is on, or while
@@ -2237,7 +2237,7 @@ async function registerPlainAnswer(
   // Owner answer 482c, on an account that has it: whether the research target touches health or safety, as the AI
   // declared it, or null for one that can't be used. The receipt signs its true or false (hq), never the reason.
   health?: HealthQuestion | null,
-  source?: { declaration?: SourceFirst | undefined; receipt?: string | undefined },
+  source?: { declaration?: SourceFirst | undefined; receipt?: string | undefined; id?: string | undefined },
 ): Promise<CallToolResult> {
   const account = await plainAnswerAccount(service, subject, plain);
   if (account === undefined) return accessError("plain_answer_not_requested", plain === undefined ? PLAIN_ANSWER_SURFACE_UNAVAILABLE : PLAIN_ANSWER_NOT_REQUESTED);
@@ -2338,6 +2338,8 @@ async function registerPlainAnswer(
   // Owner answer 412a: HRP's core, and whether the AI says this conversation holds it, before the receipts below.
   const core = hrp === undefined ? undefined : await Promise.resolve().then(hrp.read).catch(() => undefined);
   const coreHeld = core !== undefined && holdsHrpCore(hrp!.held, core);
+  const sourceFirstId = before !== "supplied" ? undefined : submission !== undefined ? prior?.sourceFirstId
+    : source?.declaration === "supplied" ? sourceFirstIdDigest(source.id) : previous?.sourceFirstId;
   const claimsSigned: ResearchReceiptClaims = {
     claims: plainAnswer.claims.map(plainAnswerClaimDigest),
     text: createHash("sha256").update(plainAnswer.text, "utf8").digest("hex"),
@@ -2347,6 +2349,7 @@ async function registerPlainAnswer(
     ...(namedVideos.length === 0 ? {} : { vids: namedVideos }),
     ...(accounting ? { first: "1" } : {}),
     ...(before === undefined ? {} : { source_before: before }),
+    ...(sourceFirstId === undefined ? {} : { source_first_id: sourceFirstId }),
     ...(sourceResult === undefined ? {} : { source_result: sourceResult }),
     ...(ownAiDigest === undefined ? {} : { own_plan: ownAiDigest }),
     ...(callerPlan === undefined ? {} : { own_lane: callerPlan.lane }),

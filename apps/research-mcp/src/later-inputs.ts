@@ -427,6 +427,7 @@ const LATER_INPUT_SHAPES = Object.freeze({
   },
   manage_research_access: {
     source_first: z.enum([...SOURCE_FIRST_START, ...SOURCE_FIRST_RESULT]).optional(),
+    source_first_id: z.string().trim().min(1).max(300).optional().describe("Exact identifier of the supplied source, as in key_sources."),
     source_first_receipt: z.string().trim().min(1).max(RESEARCH_RECEIPT_MAX_CHARACTERS).optional(),
     ownerDossier: z.object({
       number: z.string().regex(/^ARD-[0-9]{4,12}$/u),
