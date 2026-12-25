@@ -38,6 +38,8 @@ export interface AtlasReaderText {
   howMuch: string;
   /** Why the finding's grade (its certainty) is what it is, in a few words. */
   howSureWhy: string;
+  /** The proposition this certainty rating is about, after “How sure are we that”. */
+  sureOf?: string;
   /** Whom it applies to, in everyday words, and whom it wasn't tested in when that matters. */
   who: string;
   /** What was studied: the kind of study, how many people, who, where and when. */
@@ -111,6 +113,7 @@ export const ATLAS_READER_TEXT_LIMITS = {
   question: 160,
   howMuch: 420,
   howSureWhy: 200,
+  sureOf: 100,
   who: 200,
   studied: 260,
   means: 720,
@@ -249,6 +252,7 @@ export function readerTextProblems(text: AtlasReaderText): string[] {
     ["checkedBy", text.checkedBy, limits.checkedBy],
   ];
   for (const [field, value, limit] of texts) problems.push(...shownTextProblems(field, value, limit));
+  if (text.sureOf !== undefined) problems.push(...shownTextProblems("sureOf", text.sureOf, limits.sureOf));
   if (words(text.title) > limits.titleWords) problems.push(`title: more than ${limits.titleWords} words`);
   const howMuchNumbers = new Set(numbersIn(text.howMuch));
   for (const number of numbersIn(text.title)) {

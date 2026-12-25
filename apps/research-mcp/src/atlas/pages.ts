@@ -1677,19 +1677,25 @@ function peoplePicture(finding: ShownFinding): SafeHtml | "" {
  */
 function glanceSection(finding: ShownFinding): SafeHtml {
   const text = finding.reader;
+  // A grade with an explicit object is one rating of that proposition, not a second hedge on the big result.
+  const scopedRating = text?.sureOf !== undefined && finding.certainty !== null
+    ? html`<p class="certainty-scope">How sure are we that ${text.sureOf}? <strong>${CERTAINTY_WORDS[finding.certainty]}</strong> <span class="aside">AskRigor’s rating</span></p>
+` : "";
   let howMuch: SafeHtml;
   if (text?.howMuchLine !== undefined) {
-    howMuch = html`<p class="big-line">${certaintyCue(finding.certainty)}${text.howMuchLine}</p>
-<p>${text.howMuch}</p>`;
+    howMuch = html`<p class="big-line">${scopedRating === "" ? certaintyCue(finding.certainty) : ""}${text.howMuchLine}</p>
+${scopedRating}<p>${text.howMuch}</p>`;
   } else if (text !== undefined) {
-    howMuch = html`${text.howMuch}`;
+    howMuch = scopedRating === "" ? html`${text.howMuch}` : html`<p>${text.howMuch}</p>${scopedRating}`;
   } else if (finding.numbers.length > 0) {
     howMuch = html`<p class="big-line">${certaintyCue(finding.certainty)}${countsLine(finding)}</p>`;
   } else {
     howMuch = countsLine(finding);
   }
   const rows: SafeHtml[] = [html`<dt>How much</dt><dd>${howMuch}${peoplePicture(finding)}</dd>`];
-  if (finding.certainty !== null) {
+  if (scopedRating !== "") {
+    rows.push(html`<dt>Why this rating</dt><dd>${text?.howSureWhy ?? ""}</dd>`);
+  } else if (finding.certainty !== null) {
     rows.push(html`<dt>How sure</dt><dd>${sureSteps(finding.certainty)} <strong>${CERTAINTY_WORDS[finding.certainty]}</strong>${text === undefined ? ""
       : html`: ${text.howSureWhy}`} <span class="aside">(AskRigor’s rating)</span></dd>`);
   }
@@ -2827,6 +2833,7 @@ h1.takeaway { font-size: clamp(1.6rem, 5vw, 2.4rem); font-weight: 800; line-heig
 .research-day { margin: 0 0 0.6rem; font-size: 0.9rem; color: var(--muted); }
 .big-line { margin: 0 0 0.45rem; font-size: 1.3rem; font-weight: 800; line-height: 1.3; }
 .big-line + p { margin: 0; }
+.glance .certainty-scope { margin: 0 0 0.55rem; overflow-wrap: anywhere; }
 .cue {
   display: inline-block;
   margin-right: 0.35rem;
@@ -2895,8 +2902,8 @@ svg.people-grid { display: block; width: 7.5rem; height: 7.5rem; }
   /* Keep the existing type and full status; use the former whitespace to show the big line. */
   .reader-finding h1.takeaway { margin-bottom: 0.5rem; }
   .reader-finding .label-line { margin-bottom: 0.6rem; }
-  .reader-finding .status { padding: 0.45rem 0.65rem; margin: 0 0 0.65rem; }
-  .reader-finding .glance { margin: 0.65rem 0 1rem; padding: 0.65rem 0.75rem; }
+  .reader-finding .status { padding: 0.35rem 0.65rem; margin: 0 0 0.25rem; }
+  .reader-finding .glance { margin: 0.3rem 0 1rem; padding: 0.55rem 0.75rem; }
   .reader-finding .glance h2, .reader-finding .research-day { margin-bottom: 0.25rem; }
 }
 `;

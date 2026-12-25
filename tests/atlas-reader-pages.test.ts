@@ -788,3 +788,53 @@ it("W76 point 2: says whose rating it is without GRADE jargon in the reader glan
   expect(on).not.toContain("not formal GRADE");
   expect(off).toContain("not formal GRADE");
 });
+
+describe("W76 point 3: optional certainty object", () => {
+  const scope = "the trial cannot establish that zentarine prevents flares";
+  const scoped = { ...READER_WITH_STUDIES, sureOf: scope };
+  const page = (shown: ShownFinding) => renderAtlasFinding({ finding: shown, siblings: [], participation: null, readerLayout: true });
+  it.each(["high", "moderate", "low", "very_low"] as const)("renders the result before one scoped rating for %s", certainty => {
+    const grade = { high: "High", moderate: "Moderate", low: "Low", very_low: "Very low" }[certainty];
+    const html = page(finding({ certainty, reader: scoped }));
+    const question = `How sure are we that ${scope}? <strong>${grade}</strong>`;
+    expect(html).toContain(question);
+    expect(html.indexOf(question)).toBeGreaterThan(html.indexOf(READER_WITH_STUDIES.howMuchLine!));
+    expect(html).not.toMatch(/<span class="cue /u);
+    expect(html.match(new RegExp(`<strong>${grade}</strong>`, "gu"))).toHaveLength(1);
+    expect(html).toContain("Why this rating");
+    expect(html).toContain(READER.howSureWhy);
+  });
+  it("keeps the old cue when the object is absent and does not manufacture a rating", () => {
+    expect(page(finding({ reader: READER_WITH_STUDIES }))).toContain('cue-low">Possibly');
+    expect(page(finding({ certainty: null, reader: scoped }))).not.toContain("How sure are we that");
+    expect(renderAtlasFinding({ finding: finding({ reader: scoped }), siblings: [], participation: null })).not.toContain(scope);
+  });
+  it.each(["", " space", "x".repeat(101), "a\u202E b", "a\u200B b", "mail a@example.com", "ARF-0042", "youtube.com/watch?v=aaaaaaaaaaa", null, 123])(
+    "refuses an invalid optional value %j", sureOf => {
+      expect(readerTextProblems({ ...READER, sureOf } as AtlasReaderText)).not.toEqual([]);
+    });
+  it("accepts multilingual text and escapes markup; the field does not supply chart numbers", () => {
+    expect(readerTextProblems({ ...READER, sureOf: "மருந்து உதவுகிறதா என்பது தெளிவாகவில்லை" })).toEqual([]);
+    expect(readerTextProblems({ ...READER, sureOf: "字".repeat(100) })).toEqual([]);
+    expect(page(finding({ reader: { ...scoped, sureOf: "<é> & the finding" } }))).toContain("How sure are we that &lt;é&gt; &amp; the finding?");
+    const withNewNumber = { ...scoped, sureOf: "the effect in 999 people", studies: { ...STUDIES,
+      rows: [{ ...STUDIES.rows[0]!, people: 999 }] } };
+    expect(readerTextProblems(withNewNumber)).not.toEqual([]);
+  });
+  it("never exposes the object from a stale or marked personal reading, including a re-walk", () => {
+    const raw = finding({ publicationNumber: "P-971076", whyNotUsual: MARKED_SENTENCE });
+    const catalog = ATLAS_READER_TEXTS as Record<string, AtlasReaderText>;
+    const bound = { ...scoped, findingDigest: readerFindingDigest(raw) };
+    catalog[raw.publicationNumber] = bound;
+    try {
+      expect(readerPage(plainView(raw))).toContain(scope);
+      const marked = personView(raw, readingFor(raw, markedRule));
+      const unread = personView(raw, undefined);
+      const stale = personView({ ...raw, sources: raw.sources.map(s => ({ ...s, year: 2024 })) }, readingFor(raw));
+      for (const shown of [marked, unread, stale]) {
+        expect(withReaderTexts({ finding: { ...shown, reader: bound } }).finding.reader).toBeUndefined();
+        expect(readerPage(shown)).not.toContain(scope);
+      }
+    } finally { delete catalog[raw.publicationNumber]; }
+  });
+});

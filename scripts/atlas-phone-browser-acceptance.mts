@@ -86,6 +86,7 @@ try {
     return {width:document.documentElement.scrollWidth, viewport:innerWidth, header:rect(document.querySelector('header')),
       title:rect(document.querySelector('h1')), status:rect(document.querySelector('.label-line,.status')),
       big:rect(document.querySelector('.big-line')), cue:rect(document.querySelector('.big-line .cue')),
+      scope:rect(document.querySelector('.certainty-scope')), grade:rect(document.querySelector('.certainty-scope strong')),
       glance:rect(document.querySelector('.glance')), question:one('.question'), crumbs:one('.breadcrumbs'), jumps:one('.jump-links'),
       crisis:crisis.map(rect), menu:rect(menu?.querySelector('summary')), open:menu?.open ?? null,
       targetHeights:targets.map(e=>rect(e).height), hasScript:!!document.querySelector('script')};
@@ -105,14 +106,16 @@ try {
     ["lead", { kind: "lead", atlasNumber: "F-971002", checkedOn: "2026-12-24" }],
     ["unreviewed", { kind: "unreviewed" }],
   ] as const;
-  const rendered = cases.map(([name, status]) => ({ name, body: renderAtlasFinding({
-    finding: personFinding({ publicationNumber: "P-971001", status, reader: text, sources: [source],
-      topic: { key: "invented", label: "An invented long topic name for a narrow phone screen" } }),
-    siblings: [], participation: null, readerLayout: true,
-  }) }));
+  const scope = "the invented trial cannot establish that the treatment prevents flares";
+  const rendered = [false, true].flatMap(scoped => cases.map(([name, status]) => ({
+    name: scoped ? name + " with object" : name, scoped, body: renderAtlasFinding({
+      finding: personFinding({ publicationNumber: "P-971001", status, reader: scoped ? { ...text, sureOf: scope } : text, sources: [source],
+        topic: { key: "invented", label: "An invented long topic name for a narrow phone screen" } }),
+      siblings: [], participation: null, readerLayout: true,
+    }) })));
   for (const width of [375, 320]) {
     await size(width);
-    for (const {name, body} of rendered) {
+    for (const {name, body, scoped} of rendered) {
       await open(body);
       const m = await measure();
       const label = `${name} at ${width}`;
@@ -120,8 +123,18 @@ try {
       check(m.width <= width && m.viewport === width, `${label}: horizontal overflow`);
       check(m.header?.bottom <= 80 && m.menu && m.open === false, `${label}: compact closed menu`);
       check(m.crisis.length === 1 && m.crisis[0].bottom <= 667 && m.crisis[0].height >= 44, `${label}: crisis visible and tappable`);
-      if (!process.argv.includes("--header-only")) check(m.title && m.status && m.big && m.cue && m.title.bottom <= m.status.top && m.status.bottom <= m.big.top &&
-        m.big.bottom <= 667, `${label}: headline, full status and big line with certainty`);
+      if (!process.argv.includes("--header-only")) {
+        check(m.title && m.status && m.big && m.title.bottom <= m.status.top && m.status.bottom <= m.big.top &&
+          m.big.bottom <= 667 && (scoped ? m.scope && m.grade && m.grade.bottom <= 667 && !m.cue && m.scope.top >= m.big.bottom : m.cue),
+          `${label}: headline, full status and big line with scoped certainty after result or old cue`);
+        if (scoped) {
+          const ax = await call("Accessibility.getFullAXTree");
+          const names = ax.nodes.filter((n: any) => !n.ignored && n.role?.value === "StaticText").map((n: any) => n.name?.value ?? "");
+          const resultIndex = names.findIndex((name: string) => name.includes("60 in 100 on invented zentarine"));
+          const scopeIndex = names.findIndex((name: string) => name.includes("How sure are we that " + scope));
+          check(resultIndex !== -1 && scopeIndex > resultIndex, `${label}: accessibility tree reads result before named rating`);
+        }
+      }
       if (!process.argv.includes("--header-only")) check([m.question, m.crumbs, m.jumps].every(list => list.length === 1 && list[0].top >= m.glance.bottom),
         `${label}: exactly one visible question, breadcrumb and jump list after the glance`);
       check(!m.hasScript && m.targetHeights.every((height: number) => height >= 44), `${label}: controls >=44px; no scripts`);
@@ -188,7 +201,7 @@ try {
     wide.crumbs[0].bottom <= wide.title.top && wide.question[0].bottom <= wide.title.top && wide.jumps[0].bottom <= wide.glance.top,
     "desktop retains question, breadcrumb and jump-list order");
   if (failures.length) throw Error(failures.join("\n"));
-  console.log(`PASS: ${process.argv.includes("--header-only") ? "header only; " : ""}three invented findings at 375 and 320, keyboard and accessibility, ${familyCount} HTTP-rendered Atlas pages, desktop header`);
+  console.log(`PASS: ${process.argv.includes("--header-only") ? "header only; " : ""}six invented findings (with and without certainty object) at 375 and 320, keyboard and accessibility, ${familyCount} HTTP-rendered Atlas pages, desktop header`);
 } finally {
   socket?.close();
   chrome.kill();
