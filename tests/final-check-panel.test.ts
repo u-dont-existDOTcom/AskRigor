@@ -1261,6 +1261,27 @@ describe("evidence explorer switch and text fallback", () => {
     expect(ordinaryText).toContain("The surface reported model gpt-5, reasoning high and runner 1.2.3.");
   });
 
+  it("does not tell the model to speak on an ordinary first failed check while the trial is open", async () => {
+    const { finish, setPanelWindow } = await connector("/mcp", SECRET, registerTools,
+      { signIn: { state: "accepted" as const } });
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
+    expect((await setPanelWindow()).structuredContent?.ok).toBe(true);
+    const input = withSourceReading({ ...fixture(), answer_draft: "No source link.",
+      later_inputs: { ai_readings: "caller" } }, { check: { secret: SECRET } });
+    const result = await finish(input, "dev", true);
+    const conditional = "If you answer without a pass, say this: " + POSSIBLE_EARLIER_PANEL_WARNING;
+    expect(result.structuredContent).toMatchObject({ status: "not_ready", panel_answer: {
+      state: "unchecked", earlier_panel: false, guidance: expect.stringContaining(conditional),
+    } });
+    const summary = (result.content[0] as { text: string }).text;
+    expect(summary).toContain(conditional);
+    expect(summary).not.toContain("Say this in chat.");
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "off");
+    const ordinary = await finish(input, "dev", true);
+    expect(ordinary.structuredContent).not.toHaveProperty("panel_answer");
+    expect((ordinary.content[0] as { text: string }).text).not.toContain(conditional);
+  });
+
   it("retains the stopped check's short reason alongside the unchecked panel warning on the tool wire", async () => {
     const { finish, setPanelWindow } = await connector("/mcp", SECRET, registerTools,
       { signIn: { state: "accepted" as const } });
@@ -1527,7 +1548,7 @@ describe("evidence explorer switch and text fallback", () => {
     expect(failed.structuredContent).toMatchObject({ status: "not_ready", panel_answer: {
       state: "unchecked", earlier_panel: true, checked_at: new Date(NOW.getTime() + 60000).toISOString(),
     } });
-    expect((failed.content[0] as { text: string }).text).toContain(EARLIER_PANEL_WARNING);
+    expect((failed.content[0] as { text: string }).text).toContain(EARLIER_PANEL_WARNING + " Say this in chat.");
     const laterPanel = render(failed.structuredContent);
     expect(laterPanel.textContent).toContain(EARLIER_PANEL_WARNING);
     expect(laterPanel.textContent).toContain("Submitted draft fingerprint (not passed): " +
@@ -1551,7 +1572,9 @@ describe("evidence explorer switch and text fallback", () => {
     const unrelated = await finish({ ...changed, research_target: "another research",
       round_token: firstOutput.round_token, receipts: [firstOutput.finalization_receipt!] }, "dev", true);
     expect(unrelated.structuredContent).toMatchObject({ panel_answer: { state: "unchecked", earlier_panel: false } });
-    expect((unrelated.content[0] as { text: string }).text).toContain(POSSIBLE_EARLIER_PANEL_WARNING);
+    expect((unrelated.content[0] as { text: string }).text).toContain(
+      "If you answer without a pass, say this: " + POSSIBLE_EARLIER_PANEL_WARNING);
+    expect((unrelated.content[0] as { text: string }).text).not.toContain("Say this in chat.");
   });
 
   it.each(["expiry", "close", "restart"] as const)("uses ordinary chat and still invalidates earlier panels after %s", async (end) => {

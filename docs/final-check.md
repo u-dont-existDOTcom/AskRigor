@@ -150,7 +150,8 @@ with outer whitespace. Each result identifies its UTC check time and first 12 he
 A signed round token or a matching signed finalization receipt identifies an earlier C pass of the same research.
 When a later check fails or is unfinished, the panel and chat say the earlier panel no longer stands.
 Even after the window ends or the switch is set back to off, this same-research warning remains while its signed token or receipt is valid.
-Without evidence of an earlier panel, the warning is conditional. An earlier panel in the chat cannot be withdrawn
+Without evidence of an earlier panel, the chat instruction begins “If you answer without a pass, say this:” and the
+warning is conditional; an ordinary first failed check does not instruct the AI to speak before continuing. An earlier panel in the chat cannot be withdrawn
 or modified by this server. Never treat it as the current checked answer. Any change to answer text after any pass
 requires another check under the existing ten-round bound; otherwise present the honest unchecked/partial answer.
 The at-most-three chat sentences must always carry the checked conclusion and any urgent action, even when the panel
