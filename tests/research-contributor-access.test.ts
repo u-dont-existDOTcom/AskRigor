@@ -1,6 +1,6 @@
 import { createManageResearchAccessHandler, manageResearchAccessInputSchema, planBuildingLine, waitForPendingMenuChoices, withResearchMenuReading }
   from "../apps/research-mcp/src/research-contributor-access-tool.js";
-import { ASKED_REQUEST, MENU_PLACEHOLDERS, RESEARCH_MENU_SHAPE, STEER_PROGRESS, STEER_REPLAN, STEER_REGISTER, CHATGPT_PLAN_ENDING } from "../apps/research-mcp/src/research-steering.js";
+import { ASKED_REQUEST, MENU_PLACEHOLDERS, ORDINARY_STEERING_WORDING, RESEARCH_MENU_SHAPE, STEER_PROGRESS, STEER_REPLAN, STEER_REGISTER, CHATGPT_PLAN_ENDING } from "../apps/research-mcp/src/research-steering.js";
 import { withLaterInputs } from "../apps/research-mcp/src/later-inputs.js";
 import { clientResultBytes } from "../apps/research-mcp/src/tool-result.js";
 import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
@@ -751,16 +751,20 @@ describe("the first line and menu outline (22 Nov 2026)", () => {
     } } });
     const outline = result.structuredContent?.menu_outline as { researchMenu: Record<string, unknown> };
     if (mode === "ordinary") {
-      expect(outline.researchMenu.steering_could_help).toBe("<true when a choice the person could make, or " +
-        "something only they know, could materially change what the research checks (HRP " +
-        "StructuredUserSteeringAndApproval): such as their own situation or what they have tried, the form, dose or route " +
-        "they use, what to compare it with, which outcome matters most to them, people's reports or studies, or how deep; " +
-        "as it usually can, even when the question is clearly worded; false only when the question already fixes all of " +
-        "that, such as one result of one named study>");
       const wording = String(outline.researchMenu.steering_could_help).slice(1, -1);
-      expect(RESEARCH_MENU_SHAPE).toContain(`steering_could_help, ${wording}; and tasks,`);
+      expect(wording).toBe("true only for one question in their language in steering_choice: " +
+        "a fact only they can give, needed to decide on one person or thing " +
+        "(unless every likely value has the same safe answer), or different meanings of their words, not sides, " +
+        "uses, forms, doses or routes of one thing: searches did not settle which, none is clearly likeliest, " +
+        "one answer cannot serve them. Else false; say your reading in the answer; give each serious-risk " +
+        "reading or situation a task of its own that could change the conclusion");
+      expect(Buffer.byteLength(wording)).toBeLessThanOrEqual(505);
+      expect(RESEARCH_MENU_SHAPE).toContain(`steering_could_help, ${ORDINARY_STEERING_WORDING}; and tasks,`);
       expect(outline.researchMenu).not.toHaveProperty("steering_choice");
-    } else expect(outline.researchMenu).not.toHaveProperty("steering_choice");
+    } else {
+      expect(outline.researchMenu).not.toHaveProperty("steering_choice");
+      expect(JSON.stringify(outline)).not.toContain("steering_choice");
+    }
     expect(result.structuredContent?.next_step).toContain("Fill in menu_outline for your plan_research call.");
     expect(words(result)).toContain("Fill in menu_outline for your plan_research call.");
     expect(clientResultBytes(result)).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
@@ -844,7 +848,7 @@ describe("the first line and menu outline (22 Nov 2026)", () => {
   ])("keeps no-steer input %j silent through runtime parsing, re-plan=%j", async (person_steered, replanned) => {
     const { call } = await accessTool();
     const result = await call({ action: "plan_research", later_inputs: { researchMenu: {
-      research_target: plain.researchTarget, steering_could_help: true,
+      research_target: plain.researchTarget, steering_choice: "Which outcome matters most to you?",
       ...(replanned ? { done: [1] } : {}),
       ...(person_steered === undefined ? {} : { person_steered }),
       tasks: [{ task: "Find the study", kind: "study_search", could_change: "conclusion" },

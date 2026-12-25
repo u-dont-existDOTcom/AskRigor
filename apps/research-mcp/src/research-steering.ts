@@ -81,9 +81,8 @@ export type Framing = z.output<typeof framingSchema>;
 
 export const researchSteeringInputSchema = z.object({
   style: z.enum(RESEARCH_STYLES).optional()
-    .describe("guided: ask at the framing and before every long task; balanced (the default): ask questions that " +
-      "could redirect the research, show the menu of next tasks and wait when the person's choices could steer the " +
-      "research, as they usually can unless the question is precise, and when the plan changes on the way; a first " +
+    .describe("guided: ask at the framing and before every long task; balanced (the default): show the menu of next " +
+      "tasks and wait when a question needs the person's answer before research, and when the plan changes on the way; a first " +
       "menu does not wait for its length alone, a later one does past about 10 minutes; autonomous: go on through " +
       "the passes and check back after the time allowance."),
   checkBackMinutes: z.number().int().min(CHECK_BACK_MINUTES.min).max(CHECK_BACK_MINUTES.max).optional()
@@ -206,6 +205,31 @@ export const claimsPlanTaskSchema = planTaskSchema.extend({
 }).strict();
 export type PlanTask = z.output<typeof claimsPlanTaskSchema>;
 
+// W75, owner decision of 21 Nov: the AI judges whether only the person can resolve a consequential question.
+const STEERING_QUESTION_TEST = "a fact only they can give that a decision about one person or thing depends on, " +
+  "unless the safe answer is the same for every likely value; or when their words can mean different things " +
+  "(not sides, uses, forms, doses or routes of one thing), searches did not settle which, none is clearly " +
+  "likeliest, and one answer cannot serve them";
+const STEERING_WITHOUT_QUESTION = "say the reading taken in the answer and give any other reading or situation " +
+  "carrying a serious risk a task of its own that could change the conclusion";
+const STEERING_NOT_REASONS = "Tailoring, time or needing every task alone is not a reason to ask";
+export const STEERING_CHOICE = "one question in their language, only for " + STEERING_QUESTION_TEST +
+  ". Otherwise write none; " + STEERING_WITHOUT_QUESTION + ". " + STEERING_NOT_REASONS;
+const ORDINARY_STEERING_TEST_TAIL = "(unless every likely value has the same safe answer), or different meanings " +
+  "of their words, not sides, uses, forms, doses or routes of one thing: searches did not settle which, none is " +
+  "clearly likeliest, one answer cannot serve them. ";
+const ORDINARY_STEERING_ANSWER = "say your reading in the answer; give each serious-risk reading or situation " +
+  "a task of its own that could change the conclusion";
+/** The ordinary, boolean outline retains false as none outside the dev rule. True by itself may need correction. */
+export const ORDINARY_STEERING_WORDING = "true only to ask one question in their language for a fact only they can " +
+  "give that a decision about one person or thing needs " + ORDINARY_STEERING_TEST_TAIL +
+  "Otherwise false; " + ORDINARY_STEERING_ANSWER;
+// The ordinary registration outline also names the question's field, within the original result-size budget.
+export const ORDINARY_STEERING_OUTLINE_WORDING = "true only for one question in their language in steering_choice: " +
+  "a fact only they can give, needed to decide on one person or thing " + ORDINARY_STEERING_TEST_TAIL +
+  "Else false; " + ORDINARY_STEERING_ANSWER;
+
+
 export const researchMenuSchema = z.object({
   research_target: z.string().trim().min(1).max(5_000)
     .describe("The research target, word for word as registered with the plain answer."),
@@ -213,16 +237,9 @@ export const researchMenuSchema = z.object({
     .describe("The plain answer's research_receipt, so AskRigor can check the research target and the time since."),
   provisional_answer: z.string().trim().min(1).max(PLAN_LIMITS.provisional).optional()
     .describe("What the screen suggests so far, in a few sentences."),
-  steering_could_help: z.boolean().optional()
-    .describe("From the screen: true when the person's own choices, such as which tasks, how deep, or which reading " +
-      "or form they mean, could make the research more useful to them, as they usually can; false only when the " +
-      "question is precise enough that they could not. Left out, it counts as true."),
+  steering_could_help: z.boolean().optional().describe(ORDINARY_STEERING_WORDING),
   steering_choice: z.string().trim().min(1).max(PLAN_LIMITS.choice).optional()
-    .describe("The one question you would ask this person before researching, because their answer could change " +
-      "what the research checks (which reading of the question they mean, what is to be compared with what, their " +
-      "own situation or what they have tried, the form, dose or route, the outcome that matters most to them), as " +
-      "one sentence in their language; or the word none when you can name no such question because the question " +
-      "itself fixes exactly what to look up. Given, it decides in place of steering_could_help: a question counts " +
+    .describe(STEERING_CHOICE + ". Given, it decides in place of steering_could_help: a question counts " +
       "as true, the word none as false."),
   tasks: z.array(planTaskSchema).min(1).max(PLAN_LIMITS.tasks)
     .describe("The next tasks the screen found, in the order you would do them."),
@@ -681,6 +698,8 @@ export function choicePlaceholderWords(example: CorrectedMenu): string {
 }
 
 /**
+ * Historical rule, superseded by W75; retained here to explain the dev judgment and its regression tests.
+ *
  * Owner answer 294c (12 Nov 2026). The PITCH question, one figure from one named paper, got the menu instead of an
  * answer in both of the owner's ChatGPT runs, and the owner: "those choices should have not been given as choices
  * since they were required to answer the question". In all 10 runs of that day the AI left steering_could_help out,
@@ -713,21 +732,14 @@ export function choicePlaceholderWords(example: CorrectedMenu): string {
  * without a ceremonial pause). AskRigor checks only that one was given, and reads only whether the declared value is
  * exactly the word none (isNoChoice): it never reads whether a text is a question, so anything else asks.
  */
-export const STEERING_CHOICE = "the one question you would ask this person before researching, because their " +
-  "answer could change what the research checks, such as which reading of the question they mean, what is to be " +
-  "compared with what, their own situation or what they have tried, the form, dose or route, or the outcome that " +
-  "matters most to them. Try to name that question first, as one sentence in their language: if you can name one, " +
-  "AskRigor asks the person first. Write none only when you can name no such question, because the question itself " +
-  "fixes exactly what to look up, as with one result of one named study. That every task on the menu is needed to " +
-  "answer is not by itself a reason for none: the person may mean a different reading or comparison than the one " +
-  "you picked (HRP StructuredUserSteeringAndApproval)";
 
 /** The refusal's text for a short menu that names no question: what is asked, and the call to send. */
-export function steeringChoiceRefusalText(example: CorrectedMenu): string {
+export function steeringChoiceRefusalText(example: CorrectedMenu, requireNamedChoice = true): string {
   return [
     "AskRigor planned nothing yet. Whether this menu asks the person first rests on your steering judgment, " +
-      "later_inputs.researchMenu.steering_choice, which this call left out (steering_could_help alone, true or " +
-      `false, does not replace it): ${STEERING_CHOICE}.`,
+      "later_inputs.researchMenu.steering_choice, which this call left out" +
+      (requireNamedChoice ? " (steering_could_help alone, true or false, does not replace it)"
+        : " (give one question or the word none)") + `: ${STEERING_CHOICE}.`,
     "Call manage_research_access with action plan_research again with these later_inputs, which are yours, after " +
       `replacing ${MENU_PLACEHOLDERS.steering_choice} with that question or with the word none: ` +
       JSON.stringify(example),
@@ -748,8 +760,8 @@ export const READING_FIRST = "Say in one line, in the person's language, how you
 /** The style's wording, as the person would read it. */
 const STYLE_WORDS: Readonly<Record<ResearchStyle, string>> = Object.freeze({
   guided: "guided (asks you at the start and before every long task)",
-  balanced: "balanced (asks questions that could redirect the research, shows the menu of next tasks when your " +
-    "choices could steer the research, as they usually can unless the question is precise, and asks again when the " +
+  balanced: "balanced (shows the menu of next tasks and asks when a question needs your answer before research, " +
+    "and asks again when the " +
     "plan changes on the way or a later step could take more than about 10 minutes; otherwise the research goes on, " +
     "saying first how it read the question and how long it may take)",
   autonomous: "autonomous (goes on through the research and reports as it goes)",
@@ -1051,20 +1063,6 @@ export const GO_AHEAD_BEFORE_ASK_PLAIN = "If the person said to go ahead without
   "menu, its returned menu_digest, person_go_ahead all or recommended and their exact words as person_reason. " +
   "Only their own go-ahead counts. A reply to an earlier menu, the AI's words or a guess cannot stand in for it.";
 
-/**
- * The menu's exact shape, field by field. The timing runs of 9 Nov 2026 (Codex's AskRigor app on the live build): every
- * case's first plan_research call was refused, 12 of 22 in all, because the model guessed the fields (what_it_could_change,
- * label, a sentence as could_change, invented kinds, no research_target) and learned them from the refusal. The runs of
- * 10 Nov on the released 284 rule: every first call accepted, but steering_could_help false on all 14 questions, open
- * ones included (a person's own three symptoms, an oil whose form changes its strength), against the owner's "usually
- * can unless the prompt is quite precise"; so the field now carries HRP's own test for when approval is required.
- */
-export const ORDINARY_STEERING_WORDING = "true when a choice the " +
-  "person could make, or something only they know, could materially change what the research checks (HRP " +
-  "StructuredUserSteeringAndApproval): such as their own situation or what they have tried, the form, dose or route " +
-  "they use, what to compare it with, which outcome matters most to them, people's reports or studies, or how deep; " +
-  "as it usually can, even when the question is clearly worded; false only when the question already fixes all of " +
-  "that, such as one result of one named study";
 
 /** The shape, with the plain answer's claims accounted for (owner answer 413a) or without. */
 export const researchMenuShape = (accounting: boolean): string =>
@@ -1768,6 +1766,18 @@ export function planResearch(
       chosen.push({ task: task.n, minutes });
       total += minutes;
     }
+    // W75: only in the research's first menu, details can fill the time left by that unchanged pass, in menu
+    // order. Unlike the first pass, an overlong detail never gets an exception; paid additions and the person's
+    // marks still come on top below.
+    if (firstMenu && !asLight && goAhead !== "all") {
+      for (const task of open.filter((task) => !addition(task.n) && task.could_change === "detail")
+        .sort((left, right) => left.n - right.n)) {
+        const minutes = middle(task);
+        if (total + minutes > steering.checkBackMinutes) continue;
+        chosen.push({ task: task.n, minutes });
+        total += minutes;
+      }
+    }
     return chosen;
   };
   let recommended: { task: number; minutes: number }[];
@@ -1940,7 +1950,7 @@ const range = ([low, high]: [number, number]): string => low === high ? `about $
 /**
  * Why the menu waits for the person (owner answer 284), worded as the person's own setting: guided research; or, for
  * balanced, recommended tasks that could take more than about 10 minutes, the person's choices that could steer the
- * research (the menu's steering_could_help, true when left out), a plan changed once the research began (a menu with
+ * research (the menu's explicit steering judgment), a plan changed once the research began (a menu with
  * tasks done that asks, which only a re-plan does), or more than one of these. No final period: the ask follows.
  */
 function askReason(result: ResearchPlanResult, done: ReadonlySet<number>): string {
@@ -1971,13 +1981,12 @@ function askReasons(result: ResearchPlanResult, done: ReadonlySet<number>): stri
   const reasons = [
     ...(!firstMenu && result.recommended_minutes[1] > ASK_ABOVE_MINUTES
       ? [`the recommended tasks could take more than about ${ASK_ABOVE_MINUTES} minutes, as these could`] : []),
-    ...(result.steering_could_help === false ? [] : [result.steering_could_help === true
-      ? "their choices could steer the research, as they could here"
-      : "their choices could steer the research, as they usually can (steering_could_help was left out)"]),
+    ...(result.steering_could_help === true ? ["their choices could steer the research, as they could here"] : []),
     ...(result.tasks.some(({ n }) => done.has(n)) ? ["the plan changes once the research has begun, as it has here"] : []),
     ...(result.menu_changed === true ? ["the menu changes after they saw it, as it has here"] : []),
   ];
-  return reasons;
+  // Only a speculative planResearch result can reach this fallback because a missing decisive judgment is refused.
+  return reasons.length > 0 ? reasons : ["the plan needs a choice"];
 }
 
 /** The first line the person sees when the menu waits. */
