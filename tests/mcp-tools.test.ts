@@ -256,7 +256,7 @@ describe("AskRigor MCP tools", () => {
   it("prioritizes reciprocal access before the adaptive research workflow", () => {
     const criticalInstructions = SERVER_INSTRUCTIONS.slice(0, 512);
 
-    expect(criticalInstructions).toContain("manage_research_access");
+    expect(criticalInstructions.startsWith("Urgent action first. Before research, call manage_research_access action inspect")).toBe(true);
     // The owner's call record of 11 Nov 2026: ChatGPT inspected in 9 of 9 runs and registered the plain answer in 8, but
     // called plan_research in none, so the opening names the step.
     expect(criticalInstructions).toContain("register the plain answer, read the supplied source or clarify ambiguity if needed, then screen and call action plan_research; follow results.");
