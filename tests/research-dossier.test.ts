@@ -56,6 +56,7 @@ import {
   discoveryQueryDigest,
   issueResearchReceipt,
   researchTargetDigest,
+  verifyResearchReceipt,
 } from "../apps/research-mcp/src/research-receipts.js";
 import { VELMOR_CARD } from "./helpers/atlas-scenario.js";
 import { communitySkipCaveat } from "./helpers/community-skip.js";
@@ -843,6 +844,75 @@ describe("finalize_research saves the dossier of a free contributor's research",
     expect(read?.payload).not.toHaveProperty("card_number");
   });
 
+  it("does not save an unmarked dev dossier or change an earlier stored copy", async () => {
+    const access = await accessService();
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", access.accountKeyForSubject("auth0|free"));
+    vi.stubEnv("ASKRIGOR_OWN_AI_PLANNER", "dev");
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
+    const store = new InMemoryResearchDossierStore();
+    const findingsSave = vi.fn<NonNullable<RegisterToolsOptions["findingsSave"]>>(async () => ({
+      status: "saved", retryable: false, card_id: "ARF-0042", occurrence_count: 1,
+    }));
+    try {
+      const finalize = finalizeTool({ researchContributorAccessService: access, findingsLibrary: true,
+        researchDossiers: store, findingsSave });
+      const first = await finalize(call({ research_dossier: DOSSIER, ai_readings: "caller" }));
+      expect(first.structuredContent).toMatchObject({ status: "ready_with_limits", research_dossier: { status: "saved" } });
+      const before = structuredClone(store.snapshot());
+      expect(before).toHaveLength(1);
+      const changed = { ...DOSSIER, question: "How quickly does the body clear this drug in adults?" };
+      const unmarked = await finalize(call({ research_dossier: changed }));
+      expect(unmarked.structuredContent).toMatchObject({ status: "ready_with_limits", next_steps: [],
+        findings_card: { saved: { status: "not_saved", reason: "call_saving_off" } },
+        research_dossier: { status: "consent_blocked", reason: "call_saving_off" } });
+      expect(unmarked.structuredContent).not.toHaveProperty("saved_line");
+      expect(unmarked.structuredContent).not.toHaveProperty("ai_readings");
+      expect(findingsSave).toHaveBeenCalledOnce();
+      expect(store.snapshot()).toEqual(before);
+      const signed = verifyResearchReceipt(String(unmarked.structuredContent?.finalization_receipt), { secret: SECRET });
+      expect(signed.claims).toMatchObject({ fs: "off" });
+      expect(signed.claims).not.toHaveProperty("ar");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it.each([
+    ["ordinary account with dev", "dev", false],
+    ["dev account with off", "off", true],
+    ["dev account with unset", undefined, true],
+    ["dev account with misspelt switch", "DEV", true],
+  ] as const)("keeps card and dossier saving unchanged for %s", async (_label, mode, dev) => {
+    const access = await accessService();
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", dev ? access.accountKeyForSubject("auth0|free") : "");
+    vi.stubEnv("ASKRIGOR_OWN_AI_PLANNER", mode);
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
+    const store = new InMemoryResearchDossierStore();
+    const findingsSave = vi.fn<NonNullable<RegisterToolsOptions["findingsSave"]>>(async () => ({
+      status: "saved", retryable: false, card_id: "ARF-0042", occurrence_count: 1,
+    }));
+    try {
+      const finalize = finalizeTool({ researchContributorAccessService: access, findingsLibrary: true,
+        findingsSave, researchDossiers: store,
+        researchReviewer: { enabled: false, dailyCapUsd: 0, review: async () => { throw new Error("No external reviewer"); } },
+        secondReader: { enabled: false, readAnswer: async () => { throw new Error("No external reader"); } },
+        meaningJudge: { enabled: false, judge: async () => { throw new Error("No external judge"); } },
+      });
+      const result = await finalize(call({ research_dossier: DOSSIER }));
+      expect(result.structuredContent).toMatchObject({ status: "ready_with_limits", next_steps: [],
+        findings_card: { saved: { status: "saved" } }, research_dossier: { status: "saved" } });
+      expect(result.structuredContent).not.toHaveProperty("ai_readings");
+      expect(result.structuredContent?.check_line).toBe("Checked with AskRigor's final check, with the limits it found.");
+      const signed = verifyResearchReceipt(String(result.structuredContent?.finalization_receipt), { secret: SECRET });
+      expect(signed.claims).not.toHaveProperty("fs");
+      expect(signed.claims).not.toHaveProperty("ar");
+      expect(findingsSave).toHaveBeenCalledOnce();
+      expect(store.snapshot()).toHaveLength(1);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("suppresses owner guidance and copy preparation for a call marked saving off", async () => {
     const service = await accessService();
     const subject = "auth0|free";
@@ -1196,6 +1266,8 @@ describe("finalize_research saves the dossier of a free contributor's research",
       const directionOnly = "The fictional working paper also reports shorter journeys.";
       const answer = initial.answer_draft + "\n\n" + directionOnly;
       const result = await finalize({ ...initial, answer_draft: answer, findings_card: card, later_inputs: {
+        // W55: a dev check that saves must declare its app's readings; this fixture exercises the saving path.
+        ...(mode === "dev" ? { ai_readings: "caller" } : {}),
         research_dossier: omitted, effect_review: { claims: [{
           source: initial.key_sources[1]!.id, claim: "shorter journeys", passage: directionOnly, state: "unresolved",
         }] },

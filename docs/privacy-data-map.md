@@ -3194,7 +3194,9 @@ With `dev`, for development accounts only:
 - **Final AI readings:** a development account's final check leaves the review of the draft, the second reading and the
   meaning judge to the app that sends the call, as a call marked `later_inputs.ai_readings` `"caller"` does (owner
   answer 310a): AskRigor still receives the draft and the declarations for its rule checks and receipts, and sends the
-  draft to no model for these readings. On the Gemini route the hidden legacy full finalizer keeps the server-side
+  draft to no model for these readings. In this mode an unmarked check can still pass, but saves no new findings
+  card, private card copy or dossier; its receipt signs the existing save-refusal flag (`fs: off`), never a fabricated
+  caller declaration, and earlier stored records are unchanged. On the Gemini route the hidden legacy full finalizer keeps the server-side
   readings as configured. The published compact catalog has no plain-answer registration in either version: a
   direct or cached attempt is refused without a receipt or caller planning request. The read-only Gemini final
   check, when published, accepts its slim inputs and does not enter the full finalizer or its three AI readings.

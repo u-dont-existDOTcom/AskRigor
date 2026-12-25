@@ -276,7 +276,8 @@ describe("a dev account's final check with the switch ASKRIGOR_OWN_AI_PLANNER de
       expect(dev.structuredContent).toMatchObject({ status: "ready_with_limits",
         second_reading: { status: "skipped", reason: SECOND_READING_LEFT_TO_CALLER } });
       expect(dev.structuredContent).not.toHaveProperty("ai_readings");
-      expect(dev.structuredContent!.check_line).toBe("Checked with AskRigor's final check, with the limits it found.");
+      expect(dev.structuredContent!.check_line).toBe("Checked with AskRigor's final check, with the limits it found. " +
+        "Its rule checks ran on AskRigor's server; no AI readings were recorded for this check.");
       expect(verifyResearchReceipt(dev.structuredContent!.finalization_receipt as string, { secret: SECRET }).claims).not.toHaveProperty("ar");
       expect(notesOf(dev)).toContain(CALLER_READINGS_DEV_NOTE);
       // K27: the user-visible disclosure must remain true, independent of the production constant.
@@ -286,7 +287,11 @@ describe("a dev account's final check with the switch ASKRIGOR_OWN_AI_PLANNER de
         "statements, harms or figures, send the changed draft and declarations for one more final check before giving " +
         "the answer. A findings card, effect declaration or dossier alone needs no new check.");
       expect(disclosure).not.toContain("the app that ran the research made the AI readings");
-      expect(disclosure).toContain("This call did not declare that the app made the AI readings.");
+      expect(disclosure).toContain("No card or dossier was saved because nobody has said who made the AI readings; " +
+        'make them before your next final check and send later_inputs.ai_readings set to "caller".');
+      expect(disclosure).toContain("Before your first final check");
+      expect(disclosure).toContain("later_inputs.findings_card.findings[].draws_on_youtube_comments");
+      expect(verifyResearchReceipt(dev.structuredContent!.finalization_receipt as string, { secret: SECRET }).claims).toMatchObject({ fs: "off" });
       expect(disclosure).toContain("For a light look-up, omit the draft review.");
       expect(notesOf(dev)).not.toContain(CALLER_READINGS_NOTE);
       expect(calls).toEqual({ review: 0, second: 0 });
@@ -294,6 +299,7 @@ describe("a dev account's final check with the switch ASKRIGOR_OWN_AI_PLANNER de
       const server = await finalize(withLater(request(), { ai_readings: "server" }));
       expect(server.structuredContent).not.toHaveProperty("ai_readings");
       expect(verifyResearchReceipt(server.structuredContent!.finalization_receipt as string, { secret: SECRET }).claims).not.toHaveProperty("ar");
+      expect(verifyResearchReceipt(server.structuredContent!.finalization_receipt as string, { secret: SECRET }).claims).toMatchObject({ fs: "off" });
       expect(notesOf(server).some((note) => note.startsWith("ai_readings: not read as caller."))).toBe(false);
       expect(calls).toEqual({ review: 0, second: 0 });
       // A marked call keeps the note every account's marked call gets.

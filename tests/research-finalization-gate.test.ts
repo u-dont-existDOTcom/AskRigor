@@ -3897,6 +3897,22 @@ describe("findings card at the final gate", () => {
     const none = finalizeResearch({ ...noComments, findings_card: { ...card, findings: [card.findings[0], card.findings[2]] } }, options);
     expect(none.findings_card).toEqual({ status: "checked", problems: [], beyond_quick_answer: 2, public_value: "public" });
     expect(heldClaim(none.finalization_receipt)).toBeUndefined();
+    // W55: the save refusal changes no hold classification, including no comments and explicit false.
+    const blockedOptions = { ...options, undeclaredDevReadings: true as const };
+    for (const [input, expected] of [
+      [{ ...READY, findings_card: card }, ["2", "3"]],
+      [{ ...READY, findings_card: declared }, ["2"]],
+      [{ ...noComments, findings_card: card }, ["2"]],
+      [{ ...noComments, findings_card: { ...card, findings: [card.findings[0], card.findings[2]] } }, undefined],
+    ] as const) {
+      const before = finalizeResearch(input, options);
+      const blocked = finalizeResearch(input, blockedOptions);
+      expect(blocked.findings_card).toEqual(before.findings_card);
+      expect(blocked.status).toBe(before.status);
+      expect(heldClaim(blocked.finalization_receipt)).toEqual(expected);
+      expect(signedClaim("fs")(blocked.finalization_receipt)).toBe("off");
+      expect(signedClaim("ar")(blocked.finalization_receipt)).toBeUndefined();
+    }
     // A declaration must be a boolean: anything else drops the card, with a note, and holds nothing back.
     const wrong = finalizeResearch({ ...READY, findings_card: { ...card, findings: [{ ...card.findings[0], draws_on_youtube_comments: "yes" }] } }, options);
     expect(wrong.findings_card.status).toBe("rejected");

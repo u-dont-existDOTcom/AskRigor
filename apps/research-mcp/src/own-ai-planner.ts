@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 
 import { z } from "zod";
 
+import { DEV_AI_READINGS_FIRST_CHECK } from "./final-check-messages.js";
 import { CLAIM_ACCOUNTING_LIMITS } from "./claim-accounting.js";
 import { discoverySearchSchema, DISCOVERY_SEARCH_SOURCES } from "./open-discovery.js";
 import {
@@ -70,7 +71,7 @@ export const OWN_AI_REGISTER_DEV = URGENT_FIRST + " Use your authenticated local
   "available; otherwise use this caller's own subscription-backed AI and web tools. Do not invoke a paid model API or fall back to one. " +
   "Use own_ai_planner to make the plan. Then call manage_research_access with action register_plain_answer again, " +
   "keeping the original arguments and adding the requested later_inputs.own_ai_plan. Wait for the plan check before " +
-  "deep research.";
+  "deep research. " + DEV_AI_READINGS_FIRST_CHECK;
 
 const REQUIREMENTS_GUIDANCE = "Use the rubric to declare open_discovery true when it applies, and " +
   "community_discovery true when it includes people's reports. Number tasks from 1. For an open request set family_follow_up_task to a later, unmarked " +

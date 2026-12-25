@@ -163,6 +163,12 @@ export const CALLER_READINGS_NOTE = "This call left the final check's AI reading
   "and figures only as far as the call declared them (ai_readings.declared counts what it gave). A findings card " +
   "from this call is saved as any call's is, and each of its findings' Atlas pages says that AskRigor's server " +
   "checked the sources and the app that ran the research made the AI readings.";
+// W55: the dev planning instructions and the unmarked-call note ask for the same readings before the first check.
+export const DEV_AI_READINGS_FIRST_CHECK = "Before your first final check, make the applicable AI readings: review the " +
+  "draft (except a light look-up), read it a second time and judge whether the sources support the claims. Read each " +
+  "finding to decide whether any part of it rests on what YouTube commenters wrote; declare true if it does and false " +
+  "if none does in later_inputs.findings_card.findings[].draws_on_youtube_comments. After making the applicable readings, " +
+  'send the first final check with later_inputs.ai_readings set to "caller".';
 // W13, ASKRIGOR_OWN_AI_PLANNER dev: the note on a dev account's call that did not mark it, whose readings the server's
 // setting leaves to the app all the same. No caller-reading declaration was made.
 export function callerReadingsDevNote(repeatPass: boolean): string {
@@ -176,8 +182,9 @@ export function callerReadingsDevNote(repeatPass: boolean): string {
     (repeatPass ? "fix the answer with no further check in this turn. "
       : "send the changed draft and declarations for one more final check before giving the answer. ") +
     "A findings card, effect declaration or dossier alone needs no new check. A pass " +
-    "tests the answer's safety statements, harms and figures only as far as the call declared them. A findings card " +
-    "from this call is saved as any call's is. This call did not declare that the app made the AI readings.";
+    "tests the answer's safety statements, harms and figures only as far as the call declared them. " +
+    "No card or dossier was saved because nobody has said who made the AI readings; make them before your next final " +
+    'check and send later_inputs.ai_readings set to "caller". ' + DEV_AI_READINGS_FIRST_CHECK;
 }
 export const CALLER_READINGS_DEV_NOTE = callerReadingsDevNote(false);
 // Owner answer 205a (30 October 2026): beside the limits of a passing check, which the panel lists in full.

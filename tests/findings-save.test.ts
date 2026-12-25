@@ -1896,38 +1896,59 @@ describe("finalize_research, save_research_findings and the findings library", (
     expect(calls).toHaveLength(3);
   });
 
-  // ASKRIGOR_OWN_AI_PLANNER dev (the fix round of draft #650, point 5): a dev account's unmarked call leaves the readings to the app,
-  // but cannot sign a declaration the app never made; modes off and trial ask the judge.
-  it("asks no meaning judge for a dev account's unmarked call with the switch dev, and saves its card", async () => {
+  // W55: no reading declaration means no new card, including a later explicit save using the receipt.
+  it("passes the unmarked dev check, but saves no card or private copy and signs the existing save refusal", async () => {
     process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
     const service = await accessService();
-    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject("auth0|free"));
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject("auth0|free") + "," + service.accountKeyForSubject("auth0|paid"));
     vi.stubEnv("ASKRIGOR_OWN_AI_PLANNER", "dev");
-    const bundles: MeaningJudgeBundle[] = [];
-    const meaningJudge: MeaningJudge = { enabled: true, judge: async (bundle) => {
-      bundles.push(bundle);
-      return { cached: false, costUsd: 0.03, milliseconds: 5, judgment: { status: "ran", youtube: [], comparison: [],
-        sourceLines: [], limits: [], standalone: [] } };
-    } };
+    const judge = vi.fn<MeaningJudge["judge"]>().mockResolvedValue({
+      cached: false, costUsd: 0, milliseconds: 0, judgment: { status: "ran", youtube: [], comparison: [],
+        sourceLines: [], limits: [], standalone: [] },
+    });
     const { calls, findingsSave } = recorder();
-    const { findingsKeep } = keeper();
-    const finalize = connectorTool("finalize_research", { researchContributorAccessService: service,
-      findingsLibrary: true, findingsSave, findingsKeep, meaningJudge });
-    const result = await finalize(request(), "auth0|free");
-    const output = result.structuredContent as FinalizeResearchOutput;
-    expect(output).not.toHaveProperty("ai_readings");
-    expect(output).toMatchObject({ status: "ready_with_limits",
-      findings_card: { status: "checked", saved: { status: "saved", card_id: "ARF-0042" } } });
-    expect(output).not.toHaveProperty("meaning_judge");
-    expect(output.notes).toContain(CALLER_READINGS_DEV_NOTE);
-    expect(bundles).toEqual([]);
+    const { kept, findingsKeep } = keeper();
+    const opts = { researchContributorAccessService: service, findingsLibrary: true,
+      findingsSave, findingsKeep, meaningJudge: { enabled: true, judge } };
+    const finalize = connectorTool("finalize_research", opts);
+    const save = connectorTool("save_research_findings", opts);
+    for (const subject of ["auth0|free", "auth0|paid"]) {
+      const result = await finalize(request(), subject);
+      const output = result.structuredContent as FinalizeResearchOutput;
+      expect(output).toMatchObject({ status: "ready_with_limits", next_steps: [],
+        findings_card: { status: "checked", saved: { status: "not_saved", reason: "call_saving_off" } } });
+      expect(output).not.toHaveProperty("ai_readings");
+      expect(output).not.toHaveProperty("meaning_judge");
+      expect(output).not.toHaveProperty("saved_line");
+      expect(output.caveats.join(" ")).not.toContain("save its findings");
+      expect(output.notes).toContain(CALLER_READINGS_DEV_NOTE);
+      expect(resultText(result)).not.toContain("this call turned card saving off");
+      const signed = verifyResearchReceipt(output.finalization_receipt!, { secret: SECRET });
+      expect(signed.claims).toMatchObject({ fs: "off" });
+      expect(signed.claims).not.toHaveProperty("ar");
+      expect((await save({ findings_card: CHECKED_CARD, finalization_receipt: output.finalization_receipt,
+        user_consent: "yes_to_this_save" }, subject)).structuredContent).toEqual({ status: "call_saving_off", retryable: false });
+    }
+    // Invalid cards used to be kept as private copies; no additional card is kept on an unmarked dev call.
+    const malformed = { ...CHECKED_CARD, findings: [{}] };
+    const invalid = await finalize(request({ findings_card: malformed, later_inputs: {} }), "auth0|free");
+    expect(invalid.structuredContent).toMatchObject({ findings_card: { status: "rejected" } });
+    expect(invalid.structuredContent).not.toHaveProperty("saved_line");
+    expect(judge).not.toHaveBeenCalled();
+    expect(calls).toEqual([]);
+    expect(kept).toEqual([]);
+    // The declared caller can save normally, and the receipt signs only the caller's real declaration.
+    const marked = (await finalize(request({ later_inputs: { ai_readings: "caller" } }), "auth0|free")).structuredContent as FinalizeResearchOutput;
+    expect(marked.findings_card.saved).toMatchObject({ status: "saved" });
     expect(calls).toHaveLength(1);
-    expect(verifyResearchReceipt(output.finalization_receipt!, { secret: SECRET }).claims).not.toHaveProperty("ar");
-    expect(verifyResearchReceipt(calls[0]![0].finalization_receipt, { secret: SECRET }).claims).not.toHaveProperty("ar");
+    const signed = verifyResearchReceipt(marked.finalization_receipt!, { secret: SECRET });
+    expect(signed.claims).toMatchObject({ ar: "caller" });
+    expect(signed.claims).not.toHaveProperty("fs");
     vi.stubEnv("ASKRIGOR_OWN_AI_PLANNER", "trial");
     const trial = await finalize(request(), "auth0|free");
-    expect(trial.structuredContent).toMatchObject({ status: "ready_with_limits", meaning_judge: { status: "ran" } });
-    expect(bundles).toHaveLength(1);
+    expect(trial.structuredContent).toMatchObject({ status: "ready_with_limits", meaning_judge: { status: "ran" },
+      findings_card: { saved: { status: "saved" } } });
+    expect(judge).toHaveBeenCalledOnce();
   });
 
   // Owner answer 311a (15 Nov 2026): a call that leaves the AI readings to its caller is asked for its card, has a

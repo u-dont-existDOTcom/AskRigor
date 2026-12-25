@@ -3303,6 +3303,9 @@ describe("the development trial for planning in the caller", () => {
       expect(instruction).toContain(closing);
       expect(instruction.match(/authenticated local Claude\/Codex\/Gemini CLI/gu)).toHaveLength(1);
       expect(instruction).toContain("Do not invoke a paid model API or fall back to one.");
+      expect(instruction).toContain("Before your first final check");
+      expect(instruction).toContain('later_inputs.ai_readings set to "caller"');
+      expect(instruction).toContain("later_inputs.findings_card.findings[].draws_on_youtube_comments");
       expect(instruction).toContain("Keep the final check. A lookup can use the light lane for a named source. " +
         "If you cannot use your own web search or produce a checked plan, submit only status unavailable " +
         "and the same receipt in own_ai_plan.");

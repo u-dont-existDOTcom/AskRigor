@@ -3313,6 +3313,10 @@ function defineResearchOperations(
       const callerReadsByDefault = !aiReadings.caller && devResearcher && options.mcpSurface !== "/mcp/gemini" &&
         ownAiPlannerModeFromEnv() === "dev";
       const callerReads = aiReadings.caller || callerReadsByDefault;
+      // W55: the server skipped its readings but the app made no declaration. Do not invent caller or persist a new
+      // provenance value. Refuse only card/dossier saving (including private review copies and deferred saves).
+      const callSavingOff = findingsSaveOff(input);
+      const cardDossierSavingOff = callSavingOff || callerReadsByDefault;
       const reviewer = !callerReads && researcher !== undefined && checkedInput !== undefined && draft !== undefined &&
         // switch: research-reviewer
         draft.trim() !== "" && devResearcher
@@ -3368,6 +3372,7 @@ function defineResearchOperations(
           ? "closed" as const
           : account === undefined ? "private" as const : account.mode === "FREE_CONTRIBUTOR" ? "save" as const : "offer" as const,
         ...(aiReadings.caller ? { aiReadings: "caller" as const } : {}),
+        ...(callerReadsByDefault ? { undeclaredDevReadings: true as const } : {}),
         ...(readsOnMobile(extra._meta) ? { mobileClient: true } : {}),
         ...((options.safetyLimits ?? safetyLimitsFromEnv()) ? { safetyLimits: true } : {}),
         ...(options.toolListVersion === undefined ? {} : { toolListVersion: options.toolListVersion }),
@@ -3412,7 +3417,7 @@ function defineResearchOperations(
       let youtubeSources: ReadonlySet<YouTubeSource> = new Set();
       // AskRigor#477: the card guidance says the dossier's own value test only where one can be saved (Codex's red team
       // of the instruction proposal, item 3).
-      const dossierAsk = researchDossierAllowed(options.researchDossiers !== undefined, researcher, findingsSaveOff(input)) &&
+      const dossierAsk = researchDossierAllowed(options.researchDossiers !== undefined, researcher, cardDossierSavingOff) &&
         checkedInput !== undefined && !shortLookupDeclared(checkedInput);
       // Atlas news, stage 1: the news card, read from the raw call on its own while news isn't off. Its backing lines are
       // looked up with the findings card's, and its own claims signed into the receipt; it never changes the check.
@@ -3588,11 +3593,12 @@ function defineResearchOperations(
       // the receipt signs who made the readings, and the saved card's stamp and its findings' pages say so.
       const publication = savedFindingReport(options.atlasLookupSource ?? ATLAS_LOOKUP_SOURCE,
         atlasOrigin(process.env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN));
-      const callSavingOff = findingsSaveOff(input);
       // switch: developer-findings-review
       const ownerSave = atlasReviewAvailable && devResearcher && researcher?.mode === "FREE_CONTRIBUTOR" &&
-        researcher.findingsSave && !callSavingOff && !isActionCall(extra) && findingsReviewAccess(extra, options).authorized;
-      if (account?.mode === "FREE_CONTRIBUTOR" && callSavingOff && result.findings_card.status === "checked") {
+        researcher.findingsSave && !cardDossierSavingOff && !isActionCall(extra) && findingsReviewAccess(extra, options).authorized;
+      if (callerReadsByDefault && result.findings_card.status === "checked") {
+        result.findings_card.saved = { status: "not_saved", reason: "call_saving_off" };
+      } else if (account?.mode === "FREE_CONTRIBUTOR" && callSavingOff && result.findings_card.status === "checked") {
         result.findings_card.saved = { status: "not_saved", reason: "call_saving_off" };
       } else if (
         account?.mode === "FREE_CONTRIBUTOR" && !account.findingsSave && result.findings_card.status === "checked"
@@ -3631,7 +3637,7 @@ function defineResearchOperations(
       }
       // The owner, 4 Nov 2026: a card that didn't save is kept privately for a second look, so a finding isn't lost on
       // a technicality. Saving-off dev accounts keep nothing, as they save nothing, and it never changes the check.
-      const unsaved = !researchPending && account?.mode === "FREE_CONTRIBUTOR" && account.findingsSave && !callSavingOff &&
+      const unsaved = !researchPending && account?.mode === "FREE_CONTRIBUTOR" && account.findingsSave && !cardDossierSavingOff &&
         checkedInput !== undefined ? unsavedCardWhy(result.findings_card, parsed.droppedFindingsCard) : undefined;
       let keptCardId: string | undefined;
       if (unsaved !== undefined) {
@@ -3660,7 +3666,7 @@ function defineResearchOperations(
       // AskRigor#475: a free contributor's first pass with no card, though the check's note asked for one, says the card
       // belongs to this answer, harms and safety signals included (findings/card-reminder.ts).
       const cardReminder = researchPending ? undefined : findingsCardReminder({ findings: finalizeOptions.findings,
-        savingOn: account?.findingsSave === true && !callSavingOff, status: result.status,
+        savingOn: account?.findingsSave === true && !cardDossierSavingOff, status: result.status,
         cardStatus: result.findings_card.status, turnAlreadyPassed: result.turn_already_passed === true,
         cardRequested: findingsCardRequested(result) });
       if (cardReminder !== undefined) {
@@ -3725,7 +3731,7 @@ function defineResearchOperations(
           dossier: researchDossierFromCall(input),
           prepareOwnerCopy: ownerSave && options.ownerDossiers !== undefined,
           account: researcher,
-          callSavingOff,
+          callSavingOff: cardDossierSavingOff,
           finalizationReceipt: result.finalization_receipt,
           shortLookup: shortLookupDeclared(checkedInput),
           validatedSources: result.sources.validated.length,
@@ -3761,7 +3767,7 @@ function defineResearchOperations(
         if (outcome !== undefined) {
           if (outcome.disposition !== undefined) result.research_dossier = outcome.disposition;
           if (outcome.note !== undefined) addLateNote(outcome.note, { checker: "call", call: true });
-          const line = outcome.disposition === undefined ? undefined :
+          const line = outcome.disposition === undefined || callerReadsByDefault ? undefined :
             researchDossierLine(outcome.disposition, ownerSave ? "reviewer" : "contributor");
           if (line !== undefined && result.finalization_receipt !== undefined) {
             result.saved_line = result.saved_line === undefined ? line : `${result.saved_line} ${line}`;
@@ -4003,7 +4009,8 @@ function defineResearchOperations(
                         ? `not saved, and a private copy is kept for review${card.problems.length === 0 ? ""
                           : `: ${card.problems.join(" ")}`}`
                       : card.saved.reason === "dev_account_saving_off" ? "not saved: this dev account's card saving is off"
-                      : card.saved.reason === "call_saving_off" ? "not saved: this call turned card saving off"
+                      : card.saved.reason === "call_saving_off" ? callerReadsByDefault ? "not saved"
+                        : "not saved: this call turned card saving off"
                       : card.saved.reason === "youtube_findings_only" ? YOUTUBE_FINDINGS_NOT_SAVED : "not saved"
                     : card.saved.status === "unconfirmed"
                       ? "the save had not finished; it may still complete"
@@ -4155,8 +4162,8 @@ function registerFindingsSave(
       if (account === undefined) {
         return reply({ status: "queue_unavailable", retryable: false, reason_code: "research_account_required" });
       }
-      // A test run's check, marked findings_save "off", signs that in its receipt: its card is refused here, for every
-      // account, before any save is tried (the review of 5 Nov 2026). The save itself refuses it too.
+      // A receipt signing fs off (an explicit saving-off call, or W55's unmarked dev readings) cannot save a card.
+      // Refuse before any save for every account. The save itself and the previous build refuse it too.
       const secret = researchReceiptSecretFromEnv();
       const checked = secret === undefined ? undefined : verifyResearchReceipt(input.finalization_receipt, { secret });
       if (checked?.ok === true && checked.kind === "finalization" && checked.claims.fs === "off") {

@@ -1992,6 +1992,9 @@ export interface FinalizeResearchOptions {
    * each of its findings' Atlas pages says the app made the AI readings.
    */
   aiReadings?: "caller";
+  /** W55: server-derived, only when dev leaves readings to an app that did not declare caller.
+   * Do not store a new provenance value. Sign the existing save refusal, while checking the submitted card normally. */
+  undeclaredDevReadings?: true;
   /**
    * The meaning judge's reading of this check's earlier pass (owner answer 221, dev accounts only): notes for the AI,
    * and the findings it reads as resting on YouTube comments, which are held. It never blocks.
@@ -2160,6 +2163,7 @@ export function finalizeResearch(
   // Nov 2026). The card is still checked.
   const callerReads = options.aiReadings === "caller";
   const savingOff = findingsSaveOff(rawInput);
+  const cardSavingOff = savingOff || options.undeclaredDevReadings === true;
   if (options.secret === undefined) {
     const nextSteps: RuleInput[] = [];
     const secondReading = checkSecondReading(input, options.secondReading, nextSteps);
@@ -4831,7 +4835,8 @@ export function finalizeResearch(
     const citable = validatedIds.size > 0 || leadSources.length > 0 || auditedAtAll.size > 0 ||
       materialVideos.length > 0 || (communityThreads.size > 0 && literatureQueries.size > 0) ||
       (notLocated && verified.some(uncontradictedZeroSearch));
-    if (!fullResearchPending && findingsOpen(options) && input.findings_card === undefined && !parsed.droppedFindingsCard && citable) {
+    if (!fullResearchPending && findingsOpen(options) && options.undeclaredDevReadings !== true &&
+        input.findings_card === undefined && !parsed.droppedFindingsCard && citable) {
       cardRequested = true;
       requireDeclaration(
         joinRules(joinRules(joinRules(joinRules(joinRules((options.findings === "save" ? joinRules("Give findings_card with answer_draft: this account's research is saved to AskRigor's findings library for ", "the owner's review.") : joinRules("Give findings_card with answer_draft: the answer offers to save its findings to AskRigor's findings ", "library, and they are saved only if the user says yes.")), " Put in the answer's best findings, none the user corrected, and no personal details, and say in "), "public_value whether they would help anyone beyond this person. Within the five-finding limit, prioritize the answer's decision-changing findings, including its primary result and distinct secondary results, uncertain adverse or unintended effects included; preserve the actual comparator, certainty and reading depth."), " A public card also gives its topic, and each finding its kind, subject, subject_type, direction, numbers "), "(for an effect, harm or overlooked_option) and searches (for nothing_found), as the findings description "), "says. With no finding that a plain web search of the problem wouldn't already give, send no card.",
@@ -4995,7 +5000,7 @@ export function finalizeResearch(
         // can still ask for the save. Owner answer 156a (2026-10-22): findings declared personal only are never
         // offered, and so neither is this research's map, which is offered only in the same sentence as the card
         // (143a). The receipt still signs the card, so save_research_findings refuses it by its signed declaration.
-        if (options.findings === "offer" && beyond > 0 && scope === "public" && !savingOff) {
+        if (options.findings === "offer" && beyond > 0 && scope === "public" && !cardSavingOff) {
           // Owner answer 143a: on the connector the offer's one sentence also asks to file this research's map, unless
           // one was filed already, so one yes saves the card and files the map.
           mapOffered = options.researchMap?.mode === "offer" && !mapFiled;
@@ -5726,9 +5731,11 @@ export function finalizeResearch(
     } })
   };
   output.round = { number: checkRound.round, limit: CHECK_ROUND_LIMIT };
-  if (status === "ready") output.check_line = CHECK_LINE + (callerReads ? CALLER_READINGS_CHECK_LINE : "");
+  const readingsLine = callerReads ? CALLER_READINGS_CHECK_LINE : options.undeclaredDevReadings === true
+    ? " Its rule checks ran on AskRigor's server; no AI readings were recorded for this check." : "";
+  if (status === "ready") output.check_line = CHECK_LINE + readingsLine;
   else if (status === "ready_with_limits") {
-    output.check_line = LIMITED_CHECK_LINE + (callerReads ? CALLER_READINGS_CHECK_LINE : "");
+    output.check_line = LIMITED_CHECK_LINE + readingsLine;
   } else if (checkRound === undefined) output.unchecked_line = uncheckedLine(stepKinds);
   else {
     // A stopped check's research the next turn can do is unfinished; the research it could not do kept failing.
@@ -5909,8 +5916,9 @@ export function finalizeResearch(
       ...(newsClaims === undefined ? {} : { news: newsClaims.news, nl: newsClaims.nl, ns: newsClaims.ns, nr: newsClaims.nr,
         // The PubMed record AskRigor read itself for the card's DOI, when the full-text tool admitted no copy.
         ...(newsClaims.np === undefined ? {} : { np: newsClaims.np }) }),
-      // A call marked findings_save "off": save_research_findings refuses this receipt's card.
-      ...(savingOff ? { fs: "off" } : {}),
+      // Both an explicitly saving-off call and an unmarked dev reading sign the existing save refusal. An older build
+      // refuses these receipts too; there is no new stored provenance or false ar declaration.
+      ...(cardSavingOff ? { fs: "off" } : {}),
       // Owner answer 310a: the check's AI readings were made by the call's caller, not by the server.
       ...(callerReads ? { ar: "caller" } : {})
     }, {
