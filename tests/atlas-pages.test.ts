@@ -664,7 +664,7 @@ describe("the finding pages", () => {
     }
   });
 
-  it("answers 503 only for a live first acceptance waiting for its canonical write", async () => {
+  it.each([false, true])("answers 503 only for a live first acceptance waiting for its canonical write (readerPages=%s)", async readerPages => {
     const store = atlas();
     const make = async (card: number, state: "accepted" | "edited" = "accepted") => {
       const record = recordOf(oneFindingCard(`WAITINGWORDS ${card} zentarine claim.`));
@@ -702,7 +702,7 @@ describe("the finding pages", () => {
     const source = new InMemoryAtlasPageSource({
       publications: store.publications, canonical: store.canonical, review: store.review,
     });
-    const base = await serve(pages(source));
+    const base = await serve(pages(source, { readerPages }));
     const sentence = "This finding isn&#39;t up yet. Please check back in a few minutes.";
     for (const item of [pending, edited]) {
       const path = `/atlas/findings/${item.number}`;

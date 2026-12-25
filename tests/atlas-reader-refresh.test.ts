@@ -25,3 +25,27 @@ it("retains the separate reader stylesheet without changing the existing stylesh
   expect(off["public /atlas/atlas.css"]?.body).not.toContain("h1.takeaway");
   expect(on["public /atlas/findings/P-1001"]?.body).toContain("class=\"label-line\"");
 });
+
+it.each([false, true])("keeps the approved crisis help on every HTML page (readerPages=%s)", async readerPages => {
+  const pages = await atlasReaderRefreshScenario(readerPages, readerPages);
+  const help = '<aside id="help" class="shell" tabindex="-1" aria-label="Crisis help">' +
+    '<p class="notice">If you are thinking about suicide or hurting yourself, you don’t have to face it alone: ' +
+    '<a href="https://www.iasp.info/crisis-centres-helplines/" rel="noreferrer">find a free helpline where you live</a>. ' +
+    'If you are in immediate danger, call your local emergency number or go to the nearest hospital.</p></aside>';
+  const assetsOrDownloads = /(?:\/atlas\/atlas\.css|\/atlas\/sitemap\.xml|\/atlas\/users\.svg|\/download)$/u;
+  let htmlPages = 0;
+  for (const [path, { body }] of Object.entries(pages)) {
+    if (assetsOrDownloads.test(path)) {
+      expect(body, path).not.toContain('<aside id="help"');
+      continue;
+    }
+    htmlPages++;
+    expect(body, path).toMatch(/^<!doctype html>/u);
+    expect(body.match(/<a href="#help">Crisis help<\/a>/gu), path).toHaveLength(1);
+    expect(body.match(/id="help"/gu), path).toHaveLength(1);
+    expect(body, path).toContain(help);
+    expect(body.indexOf(help), path).toBeGreaterThan(body.indexOf("</main>"));
+    expect(body.indexOf(help) + help.length, path).toBeLessThan(body.indexOf("<footer"));
+  }
+  expect(htmlPages).toBe(readerPages ? 77 : 68);
+});
