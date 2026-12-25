@@ -37,6 +37,7 @@ import type { ResearchLane } from "./research-steering.js";
 import { FULL_PROTOCOL_GEMINI } from "./full-protocol.js";
 import { OTHER_PROVIDERS_RULE, protocolNextPageSentence, protocolPageSentence, UNIVERSAL_VOICE }
   from "./plain-guidance.js";
+import { apifySourceFitEnabledFor, sourceFitAdvisorySchema, withApifySourceFitShadow, withoutOversizeApifySourceFitShadow } from "./apify-source-fit-shadow.js";
 import { asksServerReading, checkSense, NO_SERVER_READER, senseCheckHoldsFor, senseCheckText,
   senseCheckUnavailable, splitSenseCheck } from "./sense-check.js";
 import { GEMINI_FINAL_CHECK_TOOL, finalizeGeminiResearch, geminiCheckUnavailable }
@@ -368,6 +369,7 @@ import {
   createOpenFullTextActionRoutes,
   createOpenFullTextExecutor,
   StudyCheckSizeError,
+  StudyChecksUnavailableForHandleError,
   openFullTextMcpOutputSchema,
   openFullTextActionErrorSchema,
   reviewMethodAuditPublishedActionInputSchema,
@@ -1925,10 +1927,15 @@ function defineResearchOperations(
         // Owner answer 249a, runtime only (owner answer 189a): what the record registered, beside the published data.
         const { registration, ...trial } = result.data;
         const content = { ...result, data: trial, ...(registration === undefined ? {} : { registration }) };
-        return clinicalTrialsToolResult(
-          `ClinicalTrials.gov study ${nct_id} retrieval finished with access status ${result.access_status}.`,
+        // A returned registration is a record read here, not a paper or an audited trial.
+        const receipt = result.access_status === "api_visible_complete" && result.error === undefined &&
+          result.pagination.returned === 1 && result.primary_identifier === nct_id
+          ? researchReceipt("clinical_trial_record", { nct: nct_id }) : undefined;
+        return withResearchReceipt(clinicalTrialsToolResult(
+          `ClinicalTrials.gov study ${nct_id} retrieval finished with access status ${result.access_status}.` +
+            (receipt === undefined ? "" : ` ${sourceResultNote(SOURCE_RESULT_WHEN.trialRecord, "part of the trial record read, not its posted results, not audited")}`),
           content
-        );
+        ), receipt);
       } catch (error) {
         return clinicalTrialsToolResult(
           `ClinicalTrials.gov study ${nct_id} retrieval failed; access status error.`,
@@ -3644,7 +3651,7 @@ function defineResearchOperations(
         if (kept?.status === "kept") {
           keptCardId = kept.card_id;
           result.findings_card.saved = { status: "not_saved", reason: KEPT_FOR_REVIEW, card_id: kept.card_id };
-          addLateNote(unsavedCardNote(kept.card_id), { checker: "call", call: true });
+          addLateNote(unsavedCardNote(kept.card_id, unsaved, result.status === "ready" || result.status === "ready_with_limits"), { checker: "call", call: true });
         }
       }
       // A private review copy has an ID too, but is not a saved card and must never be linked to a dossier or
@@ -4073,6 +4080,30 @@ function defineResearchOperations(
         ...(plainGuidance ? { other_providers: OTHER_PROVIDERS_RULE } : {}),
         ...(saveGuidance === undefined ? {} : { owner_atlas_save: saveGuidance }),
         ...(panelState === undefined ? {} : { panel_answer: panelState }) };
+      // The trial is retrospective: only a completed, passing ordinary check on the intended owner's Claude route.
+      // No new planning/read call, receipt, or change to the checked answer. In particular, a passing check with
+      // full research outstanding is not the end of the research. This gate uses the handler's
+      // own pending-work state before any optional lane lookup; the advisory helper independently
+      // checks the shaped result so a future caller cannot attach it to an unfinished check.
+      let sourceFit = false;
+      try {
+        // switch: apify-source-fit-shadow
+        if (devResearcher && options.mcpSurface === "/mcp/claude" &&
+            (extra as ResearchOperationExtra | undefined)?.surface !== "action" &&
+            (result.status === "ready" || result.status === "ready_with_limits") &&
+            !researchPending && !fullResearchPendingOf(result) && result.full_research_next === undefined &&
+            checkedInput !== undefined && !shortLookupDeclared(checkedInput)) {
+          const auth = authorizedSubject(extra, undefined);
+          if (!("error" in auth) && apifySourceFitEnabledFor(auth.subject)) {
+            const found = await lane?.catch(() => undefined);
+            sourceFit = found !== "light" && found !== "aside";
+          }
+        }
+      } catch { /* The optional trial cannot fail an ordinary check. */ }
+      // First size guard: do not attach to an already-full ordinary result (including an evidence panel).
+      // The outer registration wrapper rechecks deliberately, after any diagnostics/reminders it adds.
+      const withSourceFit = (ordinary: CallToolResult) => withApifySourceFitShadow(ordinary, sourceFit,
+        (candidate) => clientResultBytes(candidate) <= MCP_RESULT_MAX_BYTES, plainGuidance);
       if (explorerEnabled) {
         const evidence = resolvedEvidenceOf(result);
         if (evidence !== undefined) {
@@ -4080,11 +4111,11 @@ function defineResearchOperations(
           // The Claude text fallback also carries the structured result. Keep it inline when the panel would tip it over.
           if (options.mcpSurface !== "/mcp/claude" ||
               summary.length + JSON.stringify(withPanel).length <= CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS) {
-            return successfulToolResult(summary, withPanel);
+            return withSourceFit(successfulToolResult(summary, withPanel));
           }
         }
       }
-      return successfulToolResult(summary, structured);
+      return withSourceFit(successfulToolResult(summary, structured));
     }
   );
 
@@ -5655,7 +5686,7 @@ async function invokeOpenFullTextMcp(
       body
     });
   } catch (error) {
-    if (error instanceof StudyCheckSizeError) {
+    if (error instanceof StudyCheckSizeError || error instanceof StudyChecksUnavailableForHandleError) {
       return { content: [{ type: "text", text: error.message }], isError: true };
     }
     const documentHandle = (body as { document_handle?: unknown } | null | undefined)?.document_handle;
@@ -6163,7 +6194,7 @@ function collectResearchOperations(
           panel_answer: panelAnswerRuntimeSchema.optional(),
           // W45 (plain-guidance.ts): runtime only, where ASKRIGOR_PLAIN_GUIDANCE holds.
           other_providers: z.string().optional(),
-          owner_atlas_save: z.string().optional() })
+          owner_atlas_save: z.string().optional(), source_fit_advisory: sourceFitAdvisorySchema.optional() })
         : name === "load_protocol" ? publishedOutputSchema.extend({
           loads: z.array(z.object({ protocol: protocolSchema, section: z.string() })).optional(),
           selection_guide: z.string().optional(),
@@ -6178,7 +6209,8 @@ function collectResearchOperations(
           candidate_list: callerListOutputSchema.optional(),
           candidate_list_issues: z.array(z.object({ path: z.string(), message: z.string() }).strict()).optional()
         })
-        : name === "fetch_clinical_trial" ? publishedOutputSchema.extend(CLINICAL_TRIAL_REGISTRATION_OUTPUT_SHAPE)
+        : name === "fetch_clinical_trial" ? publishedOutputSchema.extend({
+            ...CLINICAL_TRIAL_REGISTRATION_OUTPUT_SHAPE, ...RESEARCH_RECEIPT_OUTPUT_SHAPE })
         : name === "search_europe_pmc"
           ? publishedOutputSchema.extend({ ...ALL_JOURNALS_OUTPUT_SHAPE, ...PUBMED_INSTEAD_OUTPUT_SHAPE })
           : name === "validate_review_method_audit" ? reviewMethodAuditActionOutputSchema.extend({
@@ -6248,6 +6280,13 @@ function collectResearchOperations(
             INSPECT_REMINDER_WAIT_MS, undefined);
           return account === undefined ? result : remind(result, account.accountKey);
         };
+      const ordinaryExecute = withPlainFinalizeReminder(guardedExecute, options);
+      // Second size guard, intentionally redundant if no wrapper expands the result: the inner
+      // finalizer cannot see the later additions. Drop only the optional advisory, not ordinary output.
+      const finalExecute: ResearchOperationHandler = name === "finalize_research"
+        ? async (input, extra) => withoutOversizeApifySourceFitShadow(await ordinaryExecute(input, extra),
+          (candidate) => clientResultBytes(candidate) <= MCP_RESULT_MAX_BYTES)
+        : ordinaryExecute;
       const mcpConfig = Object.freeze({
         ...config,
         inputSchema: evolving.inputSchema,
@@ -6273,7 +6312,7 @@ function collectResearchOperations(
           !PRIVATE_MCP_OPERATION_NAMES.has(name) &&
           !RESEARCH_ACCESS_CONTROL_OPERATION_NAMES.has(name) &&
           !CONNECTOR_ONLY_OPERATION_NAMES.has(name),
-        execute: withPlainFinalizeReminder(guardedExecute, options),
+        execute: finalExecute,
         mcpConfig
       }));
       return undefined;
