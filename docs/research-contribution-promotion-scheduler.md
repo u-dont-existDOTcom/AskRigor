@@ -59,8 +59,17 @@ The systemd units are unchanged.
 - **Failures.** A deterministic conflict ends the intent `FAILED` with one fixed
   code from a closed list (for example `ATLAS_VERSION_STALE`,
   `ATLAS_FINDING_MISSING` or `SOURCE_IDENTIFIER_CONFLICT`), and the activation
-  tries the next intent. A transient or unexpected error leaves the intent
-  `PENDING`. The owner retries a failed decision under the same finding number.
+  tries the next intent. The failure and its dependency marks commit together:
+  later, already queued changes touching that finding (including the other end
+  of a link) are refused as stale. A failed erasure holds nothing back; valid
+  independent withdrawals and erasures still apply, but the erasure paired with
+  a failed edit or withdrawal is refused. A transient or unexpected error
+  (including PostgreSQL not-null error 23502) leaves the intent `PENDING`. If
+  an unfamiliar payload still matches its stored hash, kind and number, the
+  writer stops with `intent_payload_not_applied` and leaves it `PENDING` for
+  a compatible reader. A broken hash or inconsistent kind or number is a
+  permanent refusal, not a reason to stop the queue. The owner retries a
+  failed decision under the same finding number.
 - **Erasures.** An erasure intent (decision 7) is applied like any other: in
   the same pass, the runner writes a redaction row for each version erased,
   calls `erase_atlas_wording()`, which sets the wording that row covers to the
@@ -78,8 +87,14 @@ The systemd units are unchanged.
   the reason the drain stopped (pending is null only if the count itself failed).
   No wording, card, account or chat is ever logged.
 
-An earlier image has no Atlas runner, so it never selects an Atlas intent: they
-stay `PENDING` and are neither lost nor failed.
+An earlier image without an Atlas runner never selects an Atlas intent: they
+stay `PENDING` and are neither lost nor failed. An earlier Atlas writer may
+not understand a new kind or an intact unfamiliar payload and must leave it
+pending; a writer predating the new failure rules may instead stop or refuse it,
+and ignores the dependency marks. Stop new Atlas decisions and drain the queue
+with the current writer before rolling back to such an image. Do not undo
+migration 0086 or delete its marks or any intent. If an intact item cannot be
+read, use a compatible writer to drain it before going back.
 
 ## Installed files
 

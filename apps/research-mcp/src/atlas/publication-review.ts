@@ -402,8 +402,8 @@ export class AtlasPublicationReview {
       const state = await this.deps.reader.readAtlasState({ topicKeys: [request.topicKey] });
       const stored = state.topics.find(({ canonicalKey }) => canonicalKey === request.topicKey);
       const queued = (await this.deps.store.inspectIntents(null)).find((intent) => intent.status === "PENDING" &&
-        intent.payload.kind === "accept" && intent.payload.topic.key === request.topicKey && intent.payload.topic.label !== null);
-      const label = stored?.label ?? (queued?.payload.kind === "accept" ? queued.payload.topic.label : null) ?? request.topicLabel;
+        intent.payload?.kind === "accept" && intent.payload.topic.key === request.topicKey && intent.payload.topic.label !== null);
+      const label = stored?.label ?? (queued?.payload?.kind === "accept" ? queued.payload.topic.label : null) ?? request.topicLabel;
       if (label === undefined) return invalid(`${request.topicKey} is not an Atlas topic or a stored research frontier's ` +
         "topic yet: give topicLabel with topicKey.");
       ownerTopic = { key: request.topicKey, label };

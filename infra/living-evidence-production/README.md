@@ -960,9 +960,16 @@ in this order:
 
 1. Stop and disable `askrigor-research-promotion.timer`.
 2. Run `askrigor-research-promotion.service` once by hand with the phase 3
-   image, and expect `no_pending_promotion` for the Atlas queue. The earlier
-   image cannot parse an intent with the new fields: it leaves it `PENDING`,
-   and every later Atlas intent waits behind it until phase 3 serves again.
+   image, and expect `no_pending_promotion` for the Atlas queue. A current
+   writer that cannot parse an intact intent (its stored hash, kind and number
+   match) leaves it `PENDING` with `intent_payload_not_applied`, and every
+   later Atlas intent waits behind it until a compatible writer serves again.
+   An earlier writer predating the new failure rules may instead stop or
+   refuse it, and ignores the dependency marks added by migration 0086.
+   Close the owner's Atlas actions before draining with the current writer;
+   do not roll back while the queue is nonempty. If an intact item is unfamiliar,
+   use a compatible writer to drain it first. Leave migration 0086 and its
+   marks in place.
 3. Keep the owner's Atlas actions closed while the earlier image serves:
    `ASKRIGOR_ATLAS_REVIEW` is not `enabled` in the `runtime.env` it gets. A
    decision it recorded on a finding accepted with phase 3 would write a

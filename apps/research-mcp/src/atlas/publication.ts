@@ -511,7 +511,7 @@ export function decidedPublicationState(
   if (decision.decision === "rejected" || decision.publicNumber === null) return { state: "rejected", atlasNumber: null };
   const number = decision.publicNumber;
   const edited = intents.some((intent) => intent.publicNumber === number && intent.status !== "FAILED" &&
-    ((intent.payload.kind === "accept" && intent.payload.editedAtAcceptance) || intent.intentKind === "revise"));
+    ((intent.payload?.kind === "accept" && intent.payload.editedAtAcceptance) || intent.intentKind === "revise"));
   return { state: edited ? "edited" : "accepted", atlasNumber: number };
 }
 

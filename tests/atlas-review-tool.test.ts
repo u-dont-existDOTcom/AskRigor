@@ -1591,15 +1591,38 @@ describe("list_findings", () => {
     expect(refused.failed.map(({ failureCode }) => failureCode)).toEqual(["ATLAS_VERSION_STALE"]);
     const listed = await h.call({ action: "list_findings" });
     expect(listed.structured.findings.refused).toEqual([expect.objectContaining({ atlasNumber: "F-1001",
-      kind: "withdraw", failureCode: "ATLAS_VERSION_STALE", explanation: ATLAS_FAILURE_EXPLANATIONS.ATLAS_VERSION_STALE })]);
+      kind: "withdraw", failureCode: "ATLAS_VERSION_STALE", explanation: ATLAS_FAILURE_EXPLANATIONS.ATLAS_VERSION_STALE + "; this withdrawal did not take the finding down; ask for the withdrawal again" })]);
     expect(listed.text.split("\n")[0]).toBe("The Atlas writer refused F-1001's withdraw with ATLAS_VERSION_STALE: the " +
-      "version sent was not the finding's latest; inspect it again and send its latest version.");
+      "version sent was not the finding's latest, or an earlier queued change it depended on failed; inspect the finding again; this withdrawal did not take the finding down; ask for the withdrawal again.");
     const inspect = await h.call({ action: "inspect_finding", atlasNumber: "F-1001" });
     expect(inspect.text).toContain("Refused by the writer: withdraw (ATLAS_VERSION_STALE:");
     // The owner sends the withdrawal again with the latest version: it is the refused one's retry, and leaves the list.
     const retry = await h.call({ action: "withdraw_finding", atlasNumber: "F-1001", version: 2, note: "Withdrawn." });
     expect(retry.structured.outcome).toBe("finding_queued");
     expect((await h.call({ action: "list_findings" })).structured.findings.refused).toEqual([]);
+    expect((await h.promote()).result.status).toBe("promoted");
+    const repaired = await h.call({ action: "inspect_finding", atlasNumber: "F-1001" });
+    expect(repaired.text).not.toContain("Refused by the writer");
+    expect(repaired.structured.atlas.intents).not.toContainEqual(expect.objectContaining({ status: "FAILED" }));
+  });
+
+  it("names an unreadable refused accept on both card inspections", async () => {
+    await stubProviders();
+    const h = harness();
+    await h.save(DOI_CARD);
+    const cardSha256 = await inspected(h, "ARF-0042", 1);
+    await h.call({ action: "accept_finding", card: "ARF-0042", finding: 1, cardSha256,
+      topicKey: "velmor-syndrome", topicLabel: "Velmor syndrome", numbers: [LOW_DOSE] });
+    const [intent] = await h.review.inspectIntents(["F-1001"]);
+    h.review.failIntent(intent!.intentId, "CANONICAL_VALUE_INVALID", "2026-11-04T10:00:00.000Z");
+    const inspectIntents = h.review.inspectIntents.bind(h.review);
+    vi.spyOn(h.review, "inspectIntents").mockImplementation(async (numbers) =>
+      (await inspectIntents(numbers)).map((row) => row.intentId === intent!.intentId ? { ...row, payload: null } : row));
+    for (const focus of [{}, { finding: 1 }]) {
+      const reply = await h.call({ action: "inspect_finding", card: "ARF-0042", ...focus });
+      expect(reply.text).toContain("CANONICAL_VALUE_INVALID");
+      expect(reply.text).toContain("Accept its card item again");
+    }
   });
 
   it("posts a decision GitHub missed on the next inspect", async () => {
@@ -1677,6 +1700,35 @@ describe("claim-specific retraction use through Atlas review and promotion (ARL-
       expect(reply.structured.checks.problems).toContainEqual(expect.objectContaining({ code: "source_conflict" }));
     }
     expect(await h.review.inspectIntents(null)).toEqual([]);
+  });
+  it("binds a re-check integrity assessment to the latest stored wording, not the old card", async () => {
+    await stubProviders();
+    const h = harness();
+    const card = { ...DOI_CARD, findings: [{ ...DOI_CARD.findings[0]!, sources: ["10.0000/synthetic-retracted"] }] };
+    await h.save(card);
+    const cardSha256 = await inspected(h, "ARF-0042", 1);
+    expect((await h.call({ action: "accept_finding", card: "ARF-0042", finding: 1, cardSha256,
+      topicKey: "velmor-syndrome", topicLabel: "Velmor syndrome", numbers: [LOW_DOSE], confirm: true })).structured.outcome)
+      .toBe("finding_queued");
+    expect((await h.promote()).result.status).toBe("promoted");
+    const wording = card.findings[0]!.claim + " This is specific to the invented trial.";
+    const edit = await h.call({ action: "edit_finding", atlasNumber: "F-1001", version: 1,
+      wording, note: "Clarify the finding.", confirm: true });
+    expect(edit.structured.outcome, edit.text).toBe("finding_queued");
+    expect((await h.promote()).result.status).toBe("promoted");
+    await h.save(card, ["bounded_absence"]);
+    const nextSha = await inspected(h, "ARF-0043", 1);
+    const before = await h.review.inspectIntents(null);
+    const request = { action: "accept_finding", card: "ARF-0043", finding: 1, cardSha256: nextSha, confirm: true };
+    const refused = await h.call({ ...request,
+      integrityReviews: [integrityAssessment({ assessed_claim: card.findings[0]!.claim })] });
+    expect(refused.structured.outcome, refused.text).toBe("checks_not_passed");
+    expect(refused.structured.checks.problems).toContainEqual(expect.objectContaining({
+      code: "source_conflict", message: expect.stringContaining("latest wording of F-1001") }));
+    expect(await h.review.inspectIntents(null)).toEqual(before);
+    const correct = await h.call({ ...request, integrityReviews: [integrityAssessment({ assessed_claim: wording })] });
+    expect(correct.structured.outcome, correct.text).toBe("finding_queued");
+    expect((await h.promote()).result.status).toBe("promoted");
   });
   it("accepts an integrity-only revision and erases its claim-bearing review with withdrawn wording", async () => {
     await stubProviders();
