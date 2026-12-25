@@ -1027,6 +1027,112 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
     expect(text(spent)).toContain("1. Read the 2018 cohort's full text: could change the conclusion; about 1 to 3 min (done).");
   });
 
+  it.each(["/mcp", "/mcp/claude"] as const)("limits benchmark instructions to declared comparisons going ahead on %s", async (surface) => {
+    const { service, connect } = await start();
+    await service.acceptFreeContributor("auth0|person", agreement);
+    const manage = await connect(surface, "auth0|person");
+    const inspect = await manage({ action: "inspect" });
+    for (const words of [text(inspect), String(inspect.structuredContent?.plain_answer_request)]) {
+      expect(words).toContain("market and language");
+      expect(words).toContain("company ratings separate as service evidence");
+      expect(words).toContain("on each plan_research call");
+      expect(words).not.toContain("Trustpilot");
+      expect(words).toContain("later_inputs.commercial_benchmark");
+    }
+    const plan = async (flag: boolean | undefined, changes: Partial<ResearchMenuInput> = {}, camel = false) => {
+      const result = await manage({ action: "plan_research", later_inputs: {
+        ...(flag === undefined ? {} : { [camel ? "commercialBenchmark" : "commercial_benchmark"]: flag }),
+        researchMenu: menu({ research_target: "How reliable are two commercial spam filters?",
+          tasks: [{ task: "Compare both published test results", kind: "full_text", could_change: "conclusion" }],
+          steering_could_help: false, ...changes }),
+      } });
+      expect(result.structuredContent).toMatchObject({ ok: true });
+      return [text(result), String(result.structuredContent?.next_step)];
+    };
+    for (const words of [...await plan(true), ...await plan(true, {}, true)]) {
+      for (const part of ["later_inputs.benchmark_comparison", "same inputs", "tested?", "false positives under each rule",
+        "paired uncertainty", "every rule tried", "regardless of who benefits", "calibration", "unresolved"]) {
+        expect(words).toContain(part);
+      }
+    }
+    for (const words of [...await plan(undefined), ...await plan(false), ...await plan(true, { lane: "light" }),
+      ...await plan(true, { steering_could_help: true })]) {
+      expect(words).not.toContain("later_inputs.benchmark_comparison");
+    }
+    const ask = await manage({ action: "plan_research", later_inputs: {
+      commercialBenchmark: true, researchMenu: menu({ steering_could_help: true }),
+    } });
+    const copy = youDecideLaterInputsSchema.parse(ask.structuredContent?.you_decide_later_inputs);
+    expect(copy.commercial_benchmark).toBe(true);
+    expect(copy.researchMenu).not.toHaveProperty("commercial_benchmark");
+    const proceed = await manage({ action: "plan_research", later_inputs: {
+      ...copy, researchMenu: { ...copy.researchMenu, person_answered: true },
+    } });
+    expect(proceed.structuredContent?.next_step).toContain("later_inputs.benchmark_comparison");
+    for (const [action, key] of [["inspect", "commercial_benchmark"], ["register_plain_answer", "commercial_benchmark"],
+      ["register_plain_answer", "commercialBenchmark"]]) {
+      const early = await manage({ action, ...(action === "inspect" ? {} : { plainAnswer: PLAIN }),
+        later_inputs: { [key]: true } });
+      expect(early.isError).not.toBe(true);
+      expect(early.structuredContent).toMatchObject({ ok: true });
+      expect(text(early)).toContain("commercial_benchmark has no effect here");
+      if (action === "register_plain_answer") {
+        expect(early.structuredContent?.research_receipt).toEqual(expect.any(String));
+      }
+    }
+  });
+
+  it.each(["off", "on"] as const)("preserves full benchmark-plan wording in every research style with plain guidance %s", async (plain) => {
+    vi.stubEnv("ASKRIGOR_PLAIN_GUIDANCE", plain);
+    const { service, connect } = await start();
+    await service.acceptFreeContributor("auth0|person", agreement);
+    const manage = await connect("/mcp", "auth0|person");
+    const sources = [
+      ["none", "How reliable are two commercial spam filters?", "Compare the two published test results"],
+      ["supplied", "How reliable are two spam filters in https://example.com/report?", "Read the supplied report and compare both filters"],
+      ["ambiguous-term", "Which spam filter catches 'soft flags' under the test?", "Read the reported definitions of soft flags, then compare both filters"],
+    ] as const;
+    for (const style of ["guided", "balanced", "autonomous"] as const) {
+      await service.setResearchSteering("auth0|person", { style });
+      for (const [source, target, task] of sources) {
+        const outputs = [];
+        for (const flag of [false, true]) {
+          let value = await manage({ action: "plan_research", later_inputs: { commercial_benchmark: flag,
+            researchMenu: menu({ research_target: target, tasks: [{ task, kind: "full_text", could_change: "conclusion" }],
+              steering_could_help: false }),
+          } });
+          const nextAction = (value.structuredContent?.researchMenu as { next?: string } | undefined)?.next;
+          if (style === "guided") expect(nextAction).toBe("ask");
+          if (nextAction === "ask") {
+            const text = value.content[0]!.text;
+            const next = String(value.structuredContent?.next_step);
+            expect(text).not.toContain("later_inputs.benchmark_comparison");
+            expect(next).not.toContain("later_inputs.benchmark_comparison");
+            if (process.env.ASKRIGOR_PRINT_BENCHMARK_GUIDANCE === "1") console.log("BENCHMARK_PRINT " + JSON.stringify({ plain, style, source, flag, stage: "ask", text, next }));
+            const copy = youDecideLaterInputsSchema.parse(value.structuredContent?.you_decide_later_inputs);
+            expect(copy.commercial_benchmark === true).toBe(flag);
+            value = await manage({ action: "plan_research", later_inputs: {
+              ...copy, researchMenu: { ...copy.researchMenu, person_answered: true },
+            } });
+          }
+          expect(value.structuredContent).toMatchObject({ ok: true, researchMenu: { next: "go_on" } });
+          const text = value.content[0]!.text;
+          const next = String(value.structuredContent?.next_step);
+          expect(text.includes("later_inputs.benchmark_comparison")).toBe(flag);
+          expect(next.includes("later_inputs.benchmark_comparison")).toBe(flag);
+          if (flag) {
+            expect(text).toContain("maximum possible disagreements");
+            expect(next).toContain("maximum possible disagreements");
+          }
+          outputs.push({ text, next });
+          if (process.env.ASKRIGOR_PRINT_BENCHMARK_GUIDANCE === "1") console.log("BENCHMARK_PRINT " + JSON.stringify({ plain, style, source, flag, stage: "go_on", text, next }));
+        }
+        // Only the appended comparison advice changes: the non-benchmark plan and its next step must be retained.
+        expect(outputs[1]!.text.startsWith(outputs[0]!.text + " ")).toBe(true);
+        expect(outputs[1]!.next.startsWith(outputs[0]!.next + " ")).toBe(true);
+      }
+    }
+  });
   it.each(["/mcp", "/mcp/claude"] as const)("teaches the outside-health video input before the first planned reading on %s", async (surface) => {
     const { service, connect } = await start();
     await service.acceptFreeContributor("auth0|person", agreement);
@@ -2957,11 +3063,15 @@ describe("the light lane and the step aside of AskRigor's own plan (owner answer
         const planned = { about, searches: 1, asked, lane: "light" as const, later_inputs };
         const usual = { ...planned, lane: "research" as const };
         const kept = "(the plan is kept).";
+        const fullPlanOnly = "For surprising classifier comparisons add commercial_benchmark: true beside researchMenu. ";
+        for (const words of [plannedGuidance(framing, planned), plannedNextStep(framing, planned)]) {
+          expect(words).not.toContain("commercial_benchmark");
+        }
         expect(plannedGuidance(framing, planned)).toBe(plannedGuidance(framing, usual)
-          .replace(`${kept} `, `${kept} ${LIGHT_LANE_PLANNED} `));
+          .replace(fullPlanOnly, "").replace(`${kept} `, `${kept} ${LIGHT_LANE_PLANNED} `));
         const step = "with the same later_inputs.asked.";
         expect(plannedNextStep(framing, planned)).toBe(plannedNextStep(framing, usual)
-          .replace(step, `${step} ${LIGHT_LANE_PLANNED}`));
+          .replace(fullPlanOnly, "").replace(step, `${step} ${LIGHT_LANE_PLANNED}`));
         expect(plannedGuidance(framing, usual)).not.toContain(LIGHT_LANE_PLANNED);
         expect(plannedNextStep(framing, usual)).not.toContain(LIGHT_LANE_PLANNED);
       }

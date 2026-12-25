@@ -1146,7 +1146,39 @@ export const CALL_RECORD_SENTENCE = "When the person asks whether AskRigor recei
 const FRAMING_REQUEST = "With it, give later_inputs.framing: likely_question, the question the person most likely " +
   "means; premise_doubts, anything in it that looks inverted, unclear or possibly false; and redirecting_questions, " +
   "up to three questions whose answers could change what to research (none when it is clear). The result says " +
-  "whether to ask the person before researching. " + FORM_PEOPLE_USE;
+  "whether to ask the person before researching. " +
+  "For commercial benchmarks that could change a practical decision, check early where buyers in the person's " +
+  "market and language review each exact product and version (app stores, software sites or retailers). " +
+  "Keep company ratings separate as service evidence. Reviews show experiences, never their frequency or accuracy. " +
+  "For surprising classifier comparisons within scope, on each plan_research call set " +
+  "later_inputs.commercial_benchmark true alongside researchMenu. " + FORM_PEOPLE_USE;
+
+// The model determines relevance. The final check compares only the declared figures.
+const BENCHMARK_SHAPE = "finalize_research later_inputs.benchmark_comparison takes one set per endpoint on the " +
+  "same inputs (one period and common denominator per set when ranking products), as [{total (positives), " +
+  "negative_controls (boolean), periods_matched (boolean or null for one period), " +
+  "negatives?, rows: [{product, tested? (version, settings or period), hits, percent? (printed digits as text, with a point for decimals), " +
+  "recount, rescored, false_positives?, rescored_false_positives?}]}]. Unavailable recounts and rescored counts are null. ";
+const BENCHMARK_CHECK = BENCHMARK_SHAPE +
+  "Give paired uncertainty for each difference. Without item-level results, bound paired sampling uncertainty by the " +
+  "maximum possible disagreements the counts allow; shared-source dependence may widen it. " +
+  "The maximum is the smaller of the sum of both catch counts and the sum of both miss counts on the same items. " +
+  "A lead that clears a tie at the bound stands against paired sampling uncertainty; failure at the bound alone does not make it unresolved, so judge and state how plausible that much disagreement is." +
+  " Unreported uncertainty " +
+  "is a limit to state, not by itself a reason to withhold a lead. Leave the order unresolved if uncertainty spans a tie, " +
+  "or, when missing, a plausible error could close the gap. Report every rule tried. Justify the alternative regardless of who " +
+  "benefits. Equal cutoffs can differ in calibration. Give false positives under each rule when negatives were " +
+  "tested and weigh error costs. Catch rate alone cannot establish accuracy.";
+const BENCHMARK_CHECK_PLAIN = BENCHMARK_SHAPE +
+  "Each difference needs paired uncertainty. Without item-level results, bound paired sampling uncertainty by the " +
+  "maximum possible disagreements the counts allow; shared-source dependence may widen it. " +
+  "The maximum is the smaller of the sum of both catch counts and the sum of both miss counts on the same items. " +
+  "A lead that clears a tie at the bound stands against paired sampling uncertainty; failure at the bound alone does not make it unresolved, so judge and state how plausible that much disagreement is." +
+  " Unreported uncertainty " +
+  "is a limit to state, not by itself a reason to withhold a lead. The order is unresolved if uncertainty spans a tie, " +
+  "or, when missing, a plausible error could close the gap. The comparison covers every rule tried and why the alternative is " +
+  "defensible regardless of who benefits. Equal cutoffs can differ in calibration. Tested negatives call for false " +
+  "positives under each rule and the costs of errors. Catch rate alone cannot establish accuracy.";
 
 /**
  * Whether this connection's research calls will be accepted, and if not, why
@@ -1267,6 +1299,12 @@ export function createManageResearchAccessHandler(
  */
 function withToolListNotice(result: CallToolResult, input: Record<string, unknown>,
   toolListVersion: string | undefined, plain = false): CallToolResult {
+  // The flag often arrives with registration. Include this note in the same
+  // result used to budget core delivery, without refusing or changing the action.
+  if (input.action !== "plan_research" && input.commercial_benchmark !== undefined) {
+    result = withMenuReadingSentence(result,
+      "later_inputs.commercial_benchmark has no effect here. It applies on each plan_research call beside researchMenu.");
+  }
   const notice = toolListNotice(
     typeof input.tool_list_version === "string" ? input.tool_list_version : undefined,
     toolListVersion,
@@ -1307,6 +1345,15 @@ export function withResearchMenuReading(execute: ResearchOperationHandler, optio
 }): ResearchOperationHandler {
   return async (input, extra) => {
     const later = input.later_inputs;
+    // The menu reader handles aliases on plans. Normalize the same misplaced
+    // flag before validation on other actions so it cannot reject registration.
+    if (input.action !== "plan_research" && later && typeof later === "object" &&
+        !Array.isArray(later) && Object.hasOwn(later, "commercialBenchmark")) {
+      const { commercialBenchmark, ...rest } = later as Record<string, unknown>;
+      if (typeof commercialBenchmark === "boolean") {
+        return execute({ ...input, later_inputs: { commercial_benchmark: commercialBenchmark, ...rest } }, extra);
+      }
+    }
     if (input.action !== "plan_research" || later === null || typeof later !== "object" || Array.isArray(later) ||
         (later as Record<string, unknown>).health_question !== undefined) {
       return await execute(input, extra);
@@ -1733,7 +1780,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           },
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
           plainGuidance,
-          () => additionsWindowOpen(options, accountKey, devAccount));
+          () => additionsWindowOpen(options, accountKey, devAccount), parsed.commercial_benchmark);
       }
       if (parsed.action === "set_plain_answer_note") {
         return await setPlainAnswerNote(options.service, auth.subject, parsed.plainAnswerNote!, options.plainAnswer);
@@ -3002,6 +3049,7 @@ async function planResearchAction(
   // W45 (plain-guidance.ts): where ASKRIGOR_PLAIN_GUIDANCE holds, the ask and HRP's core read as reference.
   plainGuidance = false,
   additionsActive?: () => boolean,
+  commercialBenchmark = false,
 ): Promise<CallToolResult> {
   const account = await service.activeAccount(subject);
   // Owner answer 395b: a pause begun while the account was read counts, as when the call is off.
@@ -3087,7 +3135,7 @@ async function planResearchAction(
   const numbered = (plan.allocation ?? []).length > 0 || (plan.done ?? []).length > 0;
   // 12 Nov 2026: an ask hands over the "you decide" call ready to copy, in its text and as a runtime field, with
   // person_answered's placeholder in it, so the call copied as it is asks again.
-  const youDecide = youDecideLaterInputs(plan, result);
+  const youDecide = youDecideLaterInputs(plan, result, commercialBenchmark);
   // Owner answer 303a: the ask names learn mode on a dev account while the planning call is on, and a call that carries
   // the person's answer is kept while learn mode is on (menuChoiceOf decides whether it does), after the result.
   const learnMode = learningNow === undefined ? undefined : account.steering.learnMenuChoices;
@@ -3107,6 +3155,8 @@ async function planResearchAction(
     ? [`later_inputs.researchMenu.allocation: not used; ${PERSON_ANSWER_DECLARED}, which the call did not give`,
       ...reportedProblems]
     : reportedProblems;
+  const showBenchmark = commercialBenchmark && result.next === "go_on" && result.lane !== "light" &&
+    result.target_matches_plain_answer !== false;
   // AskRigor#477 stage 1 (Codex's red team of the instruction proposal, items 1 and 3): a research plan that goes on,
   // not a light look-up's, for an account a dossier can be saved for, asks for the dossier before the first final check,
   // after everything else the result says and never in next_step, which an ask of the person's keeps.
@@ -3115,8 +3165,9 @@ async function planResearchAction(
   // The result as it is, or with what becomes of HRP's core (owner answer 412a): the core itself with its receipt, or the
   // sentence to load it.
   const resultWith = (status?: HrpCoreStatus, core?: HrpCore, slip?: string, plain = plainGuidance): CallToolResult => {
+    const benchmark = showBenchmark ? " " + (plain ? BENCHMARK_CHECK_PLAIN : BENCHMARK_CHECK) : "";
     const text = planResearchText(result, new Set(plan.done ?? []), numbered, plan.research_target, youDecide,
-      problems, learnMode, chatGpt, plain);
+      problems, learnMode, chatGpt, plain) + benchmark;
     const said = status === "load_it" ? hrpCoreElsewhere(status, plain, hrp?.relevantInstructions) : undefined;
     const step = core !== undefined ? `${hrpCoreStep(plain, core)}${slip === undefined ? "" : ` ${HRP_CORE_RECEIPT_NEXT_STEP}`}` : said;
     return {
@@ -3139,7 +3190,7 @@ async function planResearchAction(
         ok: true,
         researchMenu: result,
         ...(structuredProblems.length === 0 ? {} : { problems: structuredProblems }),
-        next_step: `${planNextStep(result, learnMode, chatGpt, plain)}${step === undefined ? "" : ` ${step}`}`,
+        next_step: `${planNextStep(result, learnMode, chatGpt, plain)}${benchmark}${step === undefined ? "" : ` ${step}`}`,
         ...(youDecide === undefined ? {} : { you_decide_later_inputs: youDecide }),
         ...(recognised === undefined ? {} : { additions_recognised: recognised }),
         ...(dossierRequest ? { research_dossier_request: { instruction: RESEARCH_DOSSIER_REQUEST,

@@ -94,8 +94,12 @@ async function server(mode: string, options: Partial<RegisterToolsOptions> = {})
     handlers.set(name, execute);
   } } as unknown as McpServer, { relevantInstructions: true, researchAccessRequired: true, mcpSurface: "/mcp", researchContributorAccessService: access,
     ...options });
-  const call = async (tool: string, input: Record<string, unknown>, who: { subject?: string; chatGpt?: boolean } = {}): Promise<Result> =>
-    await handlers.get(tool)!(input, extraOf(who.subject ?? "auth0|person", who.chatGpt === true)) as Result;
+  const call = async (tool: string, input: Record<string, unknown>,
+    who: { subject?: string; chatGpt?: boolean | "header" } = {}): Promise<Result> => {
+    const extra = extraOf(who.subject ?? "auth0|person", who.chatGpt === true);
+    return await handlers.get(tool)!(input, who.chatGpt === "header"
+      ? { ...extra, requestInfo: { headers: { "user-agent": "openai-mcp/1.0.0" } } } : extra) as Result;
+  };
   const register = (who: { subject?: string; chatGpt?: boolean } = {}, later?: Record<string, unknown>,
     plainAnswer: Record<string, unknown> = PLAIN) => call("manage_research_access", { action: "register_plain_answer", plainAnswer,
     ...(later === undefined ? {} : { later_inputs: later }) }, who);
@@ -269,11 +273,11 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
 });
 
 describe("the registration that hands it over (owner answer 412a)", () => {
-  it("keeps the trial rule intact beside the real core in both client formats, and only on development accounts", async () => {
+  it.each([false, true])("keeps the trial rule intact beside the real core in both client formats, and only on development accounts (relevant instructions %s)", async (relevantInstructions) => {
     const instruction = "With finalize_research, declare later_inputs.balance.";
     const researchPlanner = planner({ lane: "research" });
     const plan = vi.spyOn(researchPlanner, "plan");
-    const { register } = await server("on", { researchPlanner });
+    const { register } = await server("on", { researchPlanner, relevantInstructions });
     for (const chatGpt of [true, false]) {
       const dev = { subject: "auth0|dev", chatGpt };
       vi.stubEnv("ASKRIGOR_SAME_DEPTH", "off");
@@ -288,7 +292,7 @@ describe("the registration that hands it over (owner answer 412a)", () => {
       expect(data(result).hrp_core_status).toBe("here");
       expect(data(result).hrp_core).toBeDefined();
       const bytes = Buffer.byteLength(JSON.stringify({ content: result.content, structuredContent: result.structuredContent }));
-      console.log("registration with same-depth", { chatGpt, bytes, structured: JSON.stringify(result.structuredContent).length });
+      console.log("registration with same-depth", { relevantInstructions, chatGpt, bytes, structured: JSON.stringify(result.structuredContent).length });
       expect(bytes).toBeLessThanOrEqual(chatGpt ? HRP_CORE_RESULT_LIMITS.chatGptBytes : HRP_CORE_RESULT_LIMITS.wholeBytes);
       if (!chatGpt) expect(sizeOf(result, false)).toBeLessThanOrEqual(HRP_CORE_RESULT_LIMITS.structuredCharacters);
     }
@@ -553,6 +557,10 @@ describe("the size of the result that carries it (owner answer 412a)", () => {
         expect(data(result).hrp_core).toBeDefined();
         expect(data(result).hrp_core_status).toBe("here");
         expect((result.structuredContent as { askrigor_holds?: unknown }).askrigor_holds).toBeDefined();
+        const registrationChars = JSON.stringify(result.structuredContent).length;
+        console.log("planned registration budget", { planned: researchPlanner !== undefined, chatGpt, registrationChars,
+          remaining: HRP_CORE_RESULT_LIMITS.structuredCharacters - registrationChars });
+        if (!chatGpt) expect(registrationChars).toBeLessThanOrEqual(HRP_CORE_RESULT_LIMITS.structuredCharacters);
       }
     }
   });
@@ -569,7 +577,7 @@ describe("the core with plan_research, when the registration has no room for it"
   const planData = (result: Result) => result.structuredContent as unknown as Plan;
   const plannedBy = async (mode: string, reply: Record<string, unknown> = { lane: "research" }, options: Partial<RegisterToolsOptions> = {}) => {
     const made = await server(mode, { researchPlanner: planner(reply, true), ...options });
-    const planned = (later: unknown, chatGpt = false) => made.call("manage_research_access", { action: "plan_research",
+    const planned = (later: unknown, chatGpt: boolean | "header" = false) => made.call("manage_research_access", { action: "plan_research",
       later_inputs: later as Record<string, unknown> }, { subject: "auth0|dev", chatGpt });
     const menu = async (chatGpt: boolean, later: Record<string, unknown> = {}, plainAnswer: Record<string, unknown> = LONG) => {
       const send = () => made.register({ subject: "auth0|dev", chatGpt }, { ...asked, ...later }, plainAnswer);
@@ -626,17 +634,52 @@ describe("the core with plan_research, when the registration has no room for it"
     expect(texts(await planned(later)).join(" ")).toContain("Placement is writing guidance. The final check verifies that the quoted words appear in the answer.");
   });
 
-  it.each(["off", "on"])("hands the first menu the exact core and its receipt with plain guidance %s", async (mode) => {
+  it("keeps registration and the signed handoff intact if the benchmark flag arrives one call early", async () => {
+    const { menu } = await plannedBy("on");
+    for (const chatGpt of [true, false]) {
+      const { registered, later } = await menu(chatGpt, { commercial_benchmark: true });
+      expect(texts(registered).join(" ")).toContain("commercial_benchmark");
+      expect(data(registered).hrp_core_status).toBe("with_plan_research");
+      expect(claimsOf(later.researchMenu.plain_answer_receipt)).toMatchObject({ kind: "plain_answer", core: "plan" });
+      expect(JSON.stringify(registered)).not.toContain("later_inputs.benchmark_comparison");
+    }
+  });
+
+  it.each([["off", false, false], ["on", false, false], ["off", true, false], ["on", true, false],
+    ["off", false, true], ["on", false, true], ["off", true, true], ["on", true, true]] as const)(
+    "hands the first menu the exact core and its receipt with plain guidance %s, benchmark %s, relevant instructions %s", async (mode, benchmark, relevantInstructions) => {
     vi.stubEnv("ASKRIGOR_PLAIN_GUIDANCE", mode);
     const plain = mode === "on";
-    const core = (await currentHrpCore(true))!;
+    const core = (await currentHrpCore(relevantInstructions))!;
     const guidance = hrpCoreStep(plain, core);
     for (const chatGpt of [true, false]) {
-      const { menu, planned } = await plannedBy("on");
+      const { menu, planned } = await plannedBy("on", { lane: "research" }, { relevantInstructions });
       const { later } = await menu(chatGpt);
-      const result = await planned(later, chatGpt);
+      const input = benchmark ? { ...later, commercial_benchmark: true } : later;
+      // Exercise ChatGPT's HTTP signal alone for the flagged call. The other cases cover _meta and text-only clients.
+      const client = benchmark && chatGpt ? "header" : chatGpt;
+      const result = await planned(input, client);
       expect(result.isError, texts(result)[0]).not.toBe(true);
       const { hrp_core, hrp_core_status, research_receipt: slip, next_step } = planData(result);
+      expect(planData(result).researchMenu.next).toBe("go_on");
+      for (const message of [texts(result)[0]!, next_step]) {
+        expect(message.includes("later_inputs.benchmark_comparison")).toBe(benchmark);
+        if (benchmark) {
+          expect(message).toContain("paired uncertainty");
+          expect(message).toContain("not by itself a reason to withhold a lead");
+          expect(message).toContain("Without item-level results, bound paired sampling uncertainty by the maximum possible disagreements the counts allow; shared-source dependence may widen it.");
+          expect(message).toContain("A lead that clears a tie at the bound stands against paired sampling uncertainty; failure at the bound alone does not make it unresolved, so judge and state how plausible that much disagreement is.");
+          expect(message).toContain("The maximum is the smaller of the sum of both catch counts and the sum of both miss counts on the same items.");
+          expect(message).not.toContain("missing uncertainty");
+          expect(message).toContain("if uncertainty spans a tie, or, when missing, a plausible error could close the gap");
+          expect(message).not.toContain("or is unknown");
+          expect(message).toContain("one period and common denominator per set when ranking products");
+          expect(message).toContain("percent? (printed digits as text, with a point for decimals)");
+          expect(message).toContain(plain ? "The comparison covers every rule tried" : "Report every rule tried");
+          if (plain) expect(message).not.toContain("Give paired uncertainty for each difference.");
+          else expect(message).toContain("Give paired uncertainty for each difference.");
+        }
+      }
       expect(hrp_core_status).toBe("here");
       expect(hrp_core).toEqual(hrpCoreStructured(core));
       expect(sha256(hrp_core!.text)).toBe(core.sha256);
@@ -648,11 +691,13 @@ describe("the core with plan_research, when the registration has no room for it"
       // ChatGPT reads it in the structured content; every other app's text ends with its exact bytes.
       expect(texts(result).at(-1) === core.text).toBe(!chatGpt);
       expect(JSON.stringify(result.structuredContent).split(JSON.stringify(core.text).slice(1, 300))).toHaveLength(2);
+      console.log("flagged menu budget", { plain, benchmark, chatGpt, relevantInstructions, bytes: sizeOf(result, true), chars: sizeOf(result, false) });
       expect(sizeOf(result, chatGpt)).toBeLessThanOrEqual(chatGpt ? HRP_CORE_RESULT_LIMITS.chatGptBytes
         : HRP_CORE_RESULT_LIMITS.structuredCharacters);
+      if (!chatGpt) expect(sizeOf(result, true)).toBeLessThanOrEqual(HRP_CORE_RESULT_LIMITS.wholeBytes);
       // Everything else is as without it: the menu, its texts and its fields.
       vi.stubEnv("ASKRIGOR_HRP_CORE", "off");
-      const off = await planned(later, chatGpt);
+      const off = await planned(input, client);
       const { hrp_core: _core, hrp_core_status: _status, research_receipt: _slip, ...rest } = planData(result);
       expect({ ...rest, next_step: next_step.slice(0, -guidance.length - HRP_CORE_RECEIPT_NEXT_STEP.length - 2) })
         .toEqual(planData(off));

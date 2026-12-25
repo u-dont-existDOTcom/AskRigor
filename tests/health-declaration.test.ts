@@ -237,7 +237,7 @@ describe("the later input", () => {
 describe("the server planner opening", () => {
   const { from, to } = health.ANY_FIELD_RUBRIC_CHANGES[0]!;
   it("preserves the base rubric and version", () => {
-    expect(RESEARCH_PLANNER_RUBRIC_VERSION).toBe("2026-11-27.3");
+    expect(RESEARCH_PLANNER_RUBRIC_VERSION).toBe("2026-12-23.1");
     expect(RESEARCH_PLANNER_RUBRIC.split(from)).toHaveLength(2);
     expect(RESEARCH_PLANNER_RUBRIC).not.toContain(to);
   });

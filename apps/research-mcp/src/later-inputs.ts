@@ -21,6 +21,7 @@ import { sourceReadingInputSchema, sourceReadingQuoteSchema } from "./source-rea
 import { AUDIT_LIMITS_GUIDANCE, AUDIT_LIMITS_LIMITS, auditLimitsInputSchema } from "./audit-limits.js";
 import { reportedExecutionSchema } from "./version.js";
 import { textualAbsencesSchema } from "./textual-absence.js";
+import { benchmarkComparisonSchema } from "./benchmark-comparison.js";
 import { materialIdentitySchema } from "./material-identities.js";
 import { EXACT_IDENTIFIER_SEARCH_GUIDANCE, exactIdentifierSearchesSchema } from "./exact-identifier-search.js";
 import { keyNameSchema, nameFormsSchema, searchCoverageSchema } from "./absence-searches.js";
@@ -168,6 +169,11 @@ const LATER_INPUT_SHAPES = Object.freeze({
     balance: balanceSchema.optional(),
     full_research_pending: z.array(fullResearchWorkSchema).max(8).optional(),
     community_reading: communityReadingSchema.optional(),
+    benchmark_comparison: benchmarkComparisonSchema.optional().describe(
+      "Advisory classifier test sets. Each has a common positive total, negative_controls, periods_matched " +
+      "(null for one period), optional negatives and rows with product, optional tested identity, hits, " +
+      "optional printed percent as decimal text, recount and rescored hits on identical inputs. Optional " +
+      "false_positives and rescored_false_positives refer to the shared negatives. Null for unavailable counts."),
     material_identity: materialIdentitySchema.optional().describe(
       "For results where exact material identity could change the comparison, declare the links from species or product " +
       "through variety or isolate, batch, sample and assay. Use null for an inapplicable variety or isolate. Copy the " +
@@ -401,6 +407,8 @@ const LATER_INPUT_SHAPES = Object.freeze({
     researchMenu: claimsResearchMenuSchema.optional()
       .describe("With plan_research, after a quick screen: the research target, the next tasks with their kind and " +
         "what each could change, and the person's allocation once given."),
+    commercial_benchmark: z.boolean().optional()
+      .describe("With plan_research, true for guidance on surprising commercial classifier comparisons."),
     // Owner answer 298b (13 Nov 2026): the person's own words, for AskRigor's own planning call on a dev account. Read
     // in memory for that call only; never signed, stored or logged.
     // Round 7 (13 Nov 2026): four of the five chats first sent them as a list, one message each, and were refused
