@@ -674,4 +674,74 @@ describe("W57 ordinary readings of tag lists", () => {
     expect(searchAtlasIndex(await loadAtlasSearchIndex(off,false,true),{search:atlasSearchQuery("Inventedalias").query!}).total).toBe(0);
   });
 
+
+  it("W58 preserves a cleared list across a failed report rereading and its ordinary retry", async()=>{
+    const {publications,person,numbers,now}=await scenario([["one",4601,TRIAL,null]]);
+    const item=numbers.one!;
+    const tags=[{name:"Invented cleared tag",other_names:["Clearedalias"]}];
+    const source=new InMemoryAtlasPageSource({publications,personClaims:{since:MARK_SINCE,store:person},
+      topicTags:()=>[{itemNumber:item,topicTags:tags}]});
+    const base=ruleReader(()=>undefined);
+    const sent:unknown[]=[];
+    let offset=0;
+    const clock=()=>new Date(now().getTime()+offset);
+    const reader={...base,async read(finding:Parameters<typeof base.read>[0],bundle:Parameters<typeof base.read>[1]){
+      sent.push(bundle.topic_tags);
+      const call=await base.read(finding,bundle);
+      if(sent.length===2) return {...call,sentences:null,failure:"error" as const};
+      return {...call,tagReading:bundle.topic_tags ? {tags:bundle.topic_tags,label:"none" as const}:null};
+    }};
+    const worker=()=>new AtlasPersonReadingWorker({source,store:person,reader,readerPages:true,capUsd:1,now:clock,log:()=>{}});
+    const search=async()=>searchAtlasIndex(await loadAtlasSearchIndex(source,false,true),{search:atlasSearchQuery("Clearedalias").query!}).total;
+    expect((await worker().pass()).read).toEqual([item]);
+    expect(await search()).toBe(1);
+    await person.submitDispute({idempotencyKey:"W58-cleared-report-0001",publicationNumber:item,
+      sentenceKey:personSentenceKey(TRIAL),kind:"missed",wanted:"queued",legal:false,addressKey:"a".repeat(64),
+      foldedNames:[],sentence:TRIAL,whatIsWrong:"Synthetic missed claim",sourceLink:null,email:null,
+      at:clock().toISOString(),readingDigest:null});
+    expect((await worker().pass()).failed).toHaveLength(1);
+    offset=16*60_000;
+    expect((await worker().pass()).read).toEqual([item]);
+    expect(await search()).toBe(1);
+    expect(sent).toEqual([tags,undefined,undefined]);
+  });
+
+  it("W58 does not rejudge the same held list on a report, but a different declaration can accompany one",async()=>{
+    const {publications,person,numbers,now}=await scenario([["one",4601,TRIAL,null]]);
+    const item=numbers.one!;
+    const held=[{name:"Invented held tag",other_names:["Heldalias"]}];
+    const changed=[{name:"Invented new tag",other_names:["Newalias"]}];
+    let current=held;
+    const source=new InMemoryAtlasPageSource({publications,personClaims:{since:MARK_SINCE,store:person},
+      topicTags:()=>[{itemNumber:item,topicTags:current}]});
+    const base=ruleReader(()=>undefined);
+    const sent:unknown[]=[];
+    const reader={...base,async read(finding:Parameters<typeof base.read>[0],bundle:Parameters<typeof base.read>[1]){
+      sent.push(bundle.topic_tags);
+      const call=await base.read(finding,bundle);
+      return {...call,tagReading:bundle.topic_tags ? {tags:bundle.topic_tags,label:sent.length===1 ? "person" as const:"none" as const}:null};
+    }};
+    const worker=()=>new AtlasPersonReadingWorker({source,store:person,reader,readerPages:true,capUsd:1,now,log:()=>{}});
+    const search=async(name:string)=>searchAtlasIndex(await loadAtlasSearchIndex(source,false,true),{search:atlasSearchQuery(name).query!}).total;
+    const report=async(i:number)=>person.submitDispute({idempotencyKey:`W58-held-report-000${i}`,publicationNumber:item,
+      sentenceKey:personSentenceKey(TRIAL),kind:"missed",wanted:"queued",legal:false,addressKey:String(i).repeat(64),
+      foldedNames:[],sentence:TRIAL,whatIsWrong:"Synthetic missed claim",sourceLink:null,email:null,
+      at:now().toISOString(),readingDigest:null});
+    expect((await worker().pass()).read).toEqual([item]);
+    expect(await search("Heldalias")).toBe(0);
+    // PostgreSQL jsonb can reorder object keys; compare the normalized list's values, not JSON serialization.
+    const prior=(await source.read(reads=>reads.personClaims!.readReadings([item])))[0]!;
+    await person.saveReading({publicationNumber:item,digest:prior.digest!,sentences:prior.sentences,model:"fixture",at:now().toISOString(),
+      tagReading:{tags:[{other_names:["Heldalias"],name:"Invented held tag"}],label:"person"}});
+    await report(1);
+    expect((await worker().pass()).read).toEqual([item]);
+    expect(await search("Heldalias")).toBe(0);
+    expect(sent).toEqual([held,undefined]);
+    current=changed;
+    await report(2);
+    expect((await worker().pass()).read).toEqual([item]);
+    expect(sent).toEqual([held,undefined,changed]);
+    expect(await search("Newalias")).toBe(1);
+  });
+
 });

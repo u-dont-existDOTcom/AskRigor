@@ -9,6 +9,7 @@
  * - Nothing here decides what a page says: atlas/person-claims.ts does, from a reading bound to the digest of what
  *   the routes show.
  */
+import { isDeepStrictEqual } from "node:util";
 import type { Pool, PoolClient } from "pg";
 
 import { assertSafeAtlasSchema, atlasPool, type PostgresAtlasStoreOptions } from "./atlas-findings.js";
@@ -568,9 +569,12 @@ export class InMemoryAtlasPersonClaims implements AtlasPersonClaimStore {
     const prior = this.readings.get(input.publicationNumber);
     // Another digest's running claim stays whole: its owner, attempts and parking (Codex's fifth review of B).
     const running = prior !== undefined && prior.attemptDigest !== input.digest && (prior.claimedUntil ?? "") > input.at;
+    const priorTags = prior?.digest === input.digest ? prior.tagReading : undefined;
+    const tagReading = input.tagReading == null || priorTags?.label === "none" ||
+      isDeepStrictEqual(priorTags?.tags, input.tagReading.tags) ? priorTags : input.tagReading;
     this.readings.set(input.publicationNumber, { publicationNumber: input.publicationNumber, digest: input.digest,
       sentences: structuredClone(input.sentences), readAt: input.at, model: input.model,
-      ...(input.tagReading == null ? {} : { tagReading: structuredClone(input.tagReading) }),
+      ...(tagReading == null ? {} : { tagReading: structuredClone(tagReading) }),
       ...(running && prior.combinedAttemptDigest !== undefined ? {combinedAttemptDigest:prior.combinedAttemptDigest} : {}),
       attemptDigest: running ? prior.attemptDigest : null, attempts: running ? prior.attempts : 0,
       parked: running ? prior.parked : false, claimedUntil: running ? prior.claimedUntil : null });

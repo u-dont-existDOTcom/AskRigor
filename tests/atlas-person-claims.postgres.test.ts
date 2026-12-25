@@ -166,6 +166,15 @@ describe.skipIf(URL === undefined)("migration 0042 on PostgreSQL", () => {
       expect((await client.query("SELECT * FROM inspect_atlas_tag_readings(9001,$1,1,NULL)",[cardDigest])).rows[0])
         .toMatchObject({publication_number:item,reading:{tags,label:"person"},declared:tags});
       await client.query("SELECT save_atlas_person_reading_with_tags('publication',$1,$2,'[]','fixture',now(),NULL)",[item,digest]);
+      expect((await reads.readReadings([item]))[0]?.tagReading).toEqual({tags,label:"person"});
+      await client.query("SELECT save_atlas_person_reading('publication',$1,$2,'[]','fixture',now())",[item,digest]);
+      expect((await reads.readReadings([item]))[0]?.tagReading).toEqual({tags,label:"person"});
+      const changedDigest=key("W58 changed body");
+      await client.query("SELECT save_atlas_person_reading('publication',$1,$2,'[]','fixture',now())",[item,changedDigest]);
+      expect((await reads.readReadings([item]))[0]?.tagReading).toBeUndefined();
+      await client.query("SELECT save_atlas_person_reading_with_tags('publication',$1,$2,'[]','fixture',now(),$3)",
+        [item,changedDigest,JSON.stringify({tags,label:"none"})]);
+      await client.query("SELECT save_atlas_person_reading_with_tags('publication',$1,$2,'[]','fixture',now(),NULL)",[item,digest]);
       expect((await reads.readReadings([item]))[0]?.tagReading).toBeUndefined();
       await client.query("SELECT save_atlas_person_reading_with_tags('publication',$1,$2,'[]','fixture',now(),$3)",
         [item,digest,JSON.stringify({tags,label:"none"})]);

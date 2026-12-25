@@ -29,7 +29,8 @@ BEGIN
     attempt_digest, attempts, parked, updated_at)
   VALUES (p_subject_kind, p_subject_id, p_digest, p_sentences, p_at, p_model, NULL, 0, false, p_at)
   ON CONFLICT (subject_kind, subject_id) DO UPDATE SET digest = EXCLUDED.digest, sentences = EXCLUDED.sentences,
-    read_at = EXCLUDED.read_at, model = EXCLUDED.model, topic_tag_reading = NULL,
+    read_at = EXCLUDED.read_at, model = EXCLUDED.model,
+    topic_tag_reading = CASE WHEN stored.digest = EXCLUDED.digest THEN stored.topic_tag_reading END,
     combined_attempt_digest = CASE WHEN stored.attempt_digest IS DISTINCT FROM EXCLUDED.digest
       AND stored.claimed_until > EXCLUDED.updated_at THEN stored.combined_attempt_digest END,
     -- A save leaves another digest's running claim whole, its owner, attempts and parking too (Codex's fourth and fifth
@@ -59,7 +60,13 @@ BEGIN
     IF NOT FOUND THEN p_tags := NULL; END IF;
   END IF;
   PERFORM save_atlas_person_reading(p_kind,p_id,p_digest,p_sentences,p_model,p_at);
-  UPDATE atlas_person_readings SET topic_tag_reading=p_tags WHERE subject_kind=p_kind AND subject_id=p_id;
+  -- No list is not a new verdict. A stale candidate may not overwrite a finished verdict for the same
+  -- list or replace a cleared list at this digest. JSONB compares the grouped values, not object key order.
+  IF p_tags IS NOT NULL THEN
+    UPDATE atlas_person_readings SET topic_tag_reading=p_tags WHERE subject_kind=p_kind AND subject_id=p_id
+      AND (topic_tag_reading IS NULL OR (topic_tag_reading->>'label' <> 'none'
+        AND topic_tag_reading->'tags' IS DISTINCT FROM p_tags->'tags'));
+  END IF;
 END
 $$;
 REVOKE ALL ON FUNCTION save_atlas_person_reading_with_tags(text,text,text,jsonb,text,timestamptz,jsonb) FROM PUBLIC;

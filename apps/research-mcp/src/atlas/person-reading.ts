@@ -15,6 +15,7 @@
  * - A refusal is logged with its category, never the text: the owner asked to hear of every guardrail block (19 Nov).
  */
 import { readFileSync } from "node:fs";
+import { isDeepStrictEqual } from "node:util";
 
 import Anthropic from "@anthropic-ai/sdk";
 import {
@@ -329,8 +330,13 @@ export class AtlasPersonReadingWorker {
         // The taken-off sentences its names or its context make relevant (Codex's second review of B), by number.
         const removed = candidate.relevant.length === 0 ? [] : await this.options.store.removedTexts(candidate.relevant);
         const firstAttempt = candidate.reading?.attemptDigest !== digest || candidate.reading.attempts === 0;
-        let bundle = personBundleOf(finding, removed, candidate.hintKey,
-          firstAttempt ? tagInputs.get(finding.publicationNumber) : undefined);
+        const declaredTags = tagInputs.get(finding.publicationNumber);
+        const priorTags = candidate.reading?.digest === digest ? candidate.reading.tagReading : undefined;
+        // A report may revisit sentences, not a finished verdict for the same list at this digest.
+        // A cleared list stays authoritative even when the AI declares a different nonempty list.
+        const sendTags = firstAttempt && priorTags?.label !== "none" &&
+          !isDeepStrictEqual(priorTags?.tags, declaredTags) ? declaredTags : undefined;
+        let bundle = personBundleOf(finding, removed, candidate.hintKey, sendTags);
         let reserved = this.options.reader.reserveUsd(bundle);
         let allowed = await this.options.store.reserveSpend({ day, amountUsd: reserved, capUsd,
           hint: candidate.hintKey !== null, hintCap: ATLAS_PERSON_HINTS_PER_DAY });
