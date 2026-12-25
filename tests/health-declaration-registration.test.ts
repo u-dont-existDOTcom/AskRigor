@@ -113,7 +113,6 @@ describe("inspect and registration", () => {
     expect(said(r).split(outsideHealthRegistered(reason))).toHaveLength(2);
     expect(signed(r).hq).toBe("0");
     for (const word of ["classical", "quantum", "mechanics"]) {
-      expect(receiptOf(r)).not.toContain(word);
       expect(JSON.stringify(signed(r))).not.toContain(word);
     }
     const yes = await register(dev, { health_question: { touches_health_or_safety: true } });

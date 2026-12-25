@@ -755,7 +755,7 @@ describe("manage_research_access and finalize_research through the connector (ow
     expect(CLAIMS.map(plainAnswerClaimDigest).every((digest) => /^[a-f0-9]{16}$/u.test(digest))).toBe(true);
     // Neither the receipt nor the account row holds the plain answer, or the account key.
     for (const word of ["Vitamin", "colds", "1,000", service.accountKeyForSubject("auth0|paid")]) {
-      expect(decodeURIComponent(receipt)).not.toContain(word);
+      expect(JSON.stringify(verified)).not.toContain(word);
     }
     expect(JSON.stringify(store.allAccounts())).not.toContain("Vitamin");
     expect(text(registered)).toContain(`research_receipt: ${receipt}`);
