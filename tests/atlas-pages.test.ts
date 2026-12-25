@@ -707,6 +707,13 @@ describe("the finding pages", () => {
       expect.soft(response.status).toBe(503);
       expect.soft(response.headers.get("retry-after")).toBe("300");
       expect.soft(body).toContain(sentence);
+      expect(body).toContain('<li><a href="#help">Crisis help</a></li>');
+      expect(body.match(/id="help"/gu)).toHaveLength(1);
+      const help = /<aside id="help" class="shell" tabindex="-1" aria-label="Crisis help">([\s\S]*?)<\/aside>/u.exec(body);
+      expect(help?.[0]).toBe('<aside id="help" class="shell" tabindex="-1" aria-label="Crisis help">' +
+        '<p class="notice">If you are thinking about suicide or hurting yourself, you don’t have to face it alone: ' +
+        '<a href="https://www.iasp.info/crisis-centres-helplines/" rel="noreferrer">find a free helpline where you live</a>. ' +
+        'If you are in immediate danger, call your local emergency number or go to the nearest hospital.</p></aside>');
       for (const forbidden of ["WAITINGWORDS", "WAITINGCANONICAL", "zentarine", "Velmor",
         "An invented trial", "10.0000/", item.atlas, AI_LABEL, NEEDS_CHECKING_LABEL]) {
         expect(body).not.toContain(forbidden);
