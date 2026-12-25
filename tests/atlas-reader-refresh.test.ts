@@ -11,7 +11,7 @@ vi.mock("../apps/research-mcp/src/atlas/person-dispute-pages.js", async importOr
 
 it("keeps exact pinned release-build bytes for all Atlas page families with reader pages off", async () => {
   const reference = JSON.parse(await readFile(new URL("./fixtures/atlas-reader-refresh-main.json", import.meta.url), "utf8"));
-  expect(reference.made.commit).toBe("50e4230d4f93721979b0b749773daebf4d399aae");
+  expect(reference.made.commit).toBe("4f76a6b2614a3f4b7324487332fb97cb5ecf0a10");
   const off = await atlasReaderRefreshScenario();
   expect(Object.keys(off)).toHaveLength(74);
   expect(off["person mark /atlas/findings/P-1001/person"]?.status).toBe(200);
