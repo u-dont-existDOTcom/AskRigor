@@ -102,6 +102,30 @@ const NOT_CHECKED_NOTE = "Without AskRigor, a quick answer would have said: “A
 const UNTIL_CHECKED = " Until then, the note says the research claims to have checked this claim but did not show what backs it.";
 
 describe("finalize_research compares the answer with the plain answer registered before research (owner answer 140b)", () => {
+  it("W62a named video: only the four signed reading kinds for a named video may precede registration", () => {
+    const named = "fixture-vid";
+    const registered = (vids?: string[]) => issueResearchReceipt("plain_answer", {
+      claims: CLAIMS.map(plainAnswerClaimDigest), text: sha256(PLAIN_TEXT), target: researchTargetDigest(TARGET),
+      acct: ACCOUNT, t: 1000, ...(vids === undefined ? {} : { vids }), fr: "1",
+    }, { secret: SECRET });
+    for (const kind of ["youtube_video_metadata", "youtube_video_claims", "youtube_video_pending", "youtube_video_unread"] as const) {
+      const reading = (video: string, t = 500) => issueResearchReceipt(kind, { video, t }, { secret: SECRET });
+      const result = check({ receipts: [reading(named), registered([named]), audit()] });
+      expect(result.plain_answer).toMatchObject({ status: "registered" });
+      expect(result.plain_answer_note).toContain("After opening the video you named, before the rest of the research, the quick answer said:");
+      expect(result.plain_answer_note).not.toContain("Without AskRigor");
+      expect(check({ receipts: [reading("other-video"), registered([named]), audit()] }).plain_answer)
+        .toMatchObject({ status: "after_research" });
+      expect(check({ receipts: [reading(named), registered(), audit()] }).plain_answer)
+        .toMatchObject({ status: "after_research" });
+      expect(check({ receipts: [reading(named, 1500), registered([named]), audit()] }).plain_answer_note).toBe(NOTE);
+      expect(check({ receipts: [reading(named), audit(700), registered([named]), audit()] }).plain_answer)
+        .toMatchObject({ status: "after_research" });
+    }
+    const comments = issueResearchReceipt("youtube_comments_read", { video: named, t: 500 }, { secret: SECRET });
+    expect(check({ receipts: [comments, registered([named]), audit()] }).plain_answer).toMatchObject({ status: "after_research" });
+  });
+
   it("writes the note from the comparison, quoting the registered claims exactly and naming what backs a change", () => {
     const result = check();
     expect(result).toMatchObject({
