@@ -149,6 +149,11 @@ describe.skipIf(URL === undefined)("migration 0042 on PostgreSQL", () => {
       const tags=[{name:"Invented name",other_names:["Invented alias"]}];
       await client.query(`INSERT INTO atlas_classifications(card_number,card_sha256,finding_number,topic_tags,problems,declared_at)
         VALUES(9001,$1,1,$2,'[]',now())`,[cardDigest,JSON.stringify(tags)]);
+      await client.query("SET ROLE askrigor_reader");
+      try {
+        expect((await client.query("SELECT item_number,topic_tags,corrected_at FROM atlas_topic_tags_for_reading WHERE item_number=$1",[item])).rows)
+          .toEqual([{item_number:item,topic_tags:tags,corrected_at:null}]);
+      } finally { await client.query("RESET ROLE"); }
       const claim=async (combined:boolean,second:number)=>(await client.query(
         "SELECT * FROM claim_atlas_person_reading_with_tags('publication',$1,$2,false,$3,3,60,$4)",
         [item,digest,new Date(Date.UTC(2026,11,25,0,0,second)),combined])).rows[0];
@@ -159,6 +164,15 @@ describe.skipIf(URL === undefined)("migration 0042 on PostgreSQL", () => {
       expect(await claim(false,122)).toEqual({claimed:true,attempts:3,parked:false});
       expect(await claim(false,183)).toEqual({claimed:true,attempts:4,parked:true});
       expect(await claim(false,244)).toEqual({claimed:false,attempts:4,parked:true});
+      // A real failure ends each lease. The failure function must independently honor the extra attempt.
+      const failureDigest=key("W58 failing combined attempt");
+      for (let attempt=1; attempt<=4; attempt++) {
+        const at=new Date(Date.UTC(2026,11,25,1,attempt,0));
+        expect((await client.query("SELECT * FROM claim_atlas_person_reading_with_tags('publication',$1,$2,false,$3,3,60,$4)",
+          [item,failureDigest,at,attempt===1])).rows[0]).toEqual({claimed:true,attempts:attempt,parked:attempt===4});
+        expect((await client.query("SELECT * FROM fail_atlas_person_reading_with_tags('publication',$1,$2,'timeout',$3,3)",
+          [item,failureDigest,at])).rows[0]).toEqual({attempts:attempt,parked:attempt===4});
+      }
       await client.query("SELECT save_atlas_person_reading_with_tags('publication',$1,$2,'[]','fixture',now(),$3)",
         [item,digest,JSON.stringify({tags,label:"person"})]);
       const reads=postgresPersonClaimReads(client as unknown as pg.PoolClient,"2026-11-01T00:00:00Z");
