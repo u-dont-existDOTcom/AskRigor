@@ -41,7 +41,8 @@ const ATLAS_NEWS_REVIEW_FUNCTIONS = ["commit_atlas_news_day", "withdraw_atlas_ne
 const ATLAS_SHOW_FUNCTIONS = ["show_atlas_publications"];
 // Atlas Release B (migration 0042): the person-claim readings, disputes, decisions, spend and the 90-day purge of
 // dispute texts that the privacy notice promises.
-const ATLAS_PERSON_FUNCTIONS = ["save_atlas_person_reading", "fail_atlas_person_reading", "reserve_atlas_person_spend",
+const ATLAS_PERSON_FUNCTIONS = ["record_atlas_claim_source", "remove_atlas_claim_source", "list_atlas_claim_sources",
+  "save_atlas_person_reading", "fail_atlas_person_reading", "reserve_atlas_person_spend",
   "settle_atlas_person_spend", "claim_atlas_person_reading", "submit_atlas_person_dispute", "decide_atlas_person_claim",
   "list_atlas_person_queue", "take_atlas_person_hints", "ack_atlas_person_hint", "atlas_person_removed_texts_for",
   "take_atlas_person_notices", "record_atlas_person_notice", "list_atlas_person_notices",
