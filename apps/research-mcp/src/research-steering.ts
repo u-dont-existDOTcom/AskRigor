@@ -215,13 +215,19 @@ const STEERING_WITHOUT_QUESTION = "say the reading taken in the answer and give 
 const STEERING_NOT_REASONS = "Tailoring, time or needing every task alone is not a reason to ask";
 export const STEERING_CHOICE = "one question in their language, only for " + STEERING_QUESTION_TEST +
   ". Otherwise write none; " + STEERING_WITHOUT_QUESTION + ". " + STEERING_NOT_REASONS;
+const ORDINARY_STEERING_TEST_TAIL = "(unless every likely value has the same safe answer), or different meanings " +
+  "of their words, not sides, uses, forms, doses or routes of one thing: searches did not settle which, none is " +
+  "clearly likeliest, one answer cannot serve them. ";
+const ORDINARY_STEERING_ANSWER = "say your reading in the answer; give each serious-risk reading or situation " +
+  "a task of its own that could change the conclusion";
 /** The ordinary, boolean outline retains false as none outside the dev rule. True by itself may need correction. */
-// Keep the outline within the original result-size budget; it cannot carry the longer string-valued refusal.
 export const ORDINARY_STEERING_WORDING = "true only to ask one question in their language for a fact only they can " +
-  "give that a decision about one person or thing needs (unless every likely value has the same safe answer), or " +
-  "different meanings of their words, not sides, uses, forms, doses or routes of one thing: searches did not settle " +
-  "which, none is clearly likeliest, one answer cannot serve them. Otherwise false; say your reading in the " +
-  "answer; give each serious-risk reading or situation a task of its own that could change the conclusion";
+  "give that a decision about one person or thing needs " + ORDINARY_STEERING_TEST_TAIL +
+  "Otherwise false; " + ORDINARY_STEERING_ANSWER;
+// The ordinary registration outline also names the question's field, within the original result-size budget.
+export const ORDINARY_STEERING_OUTLINE_WORDING = "true only for one question in their language in steering_choice: " +
+  "a fact only they can give, needed to decide on one person or thing " + ORDINARY_STEERING_TEST_TAIL +
+  "Else false; " + ORDINARY_STEERING_ANSWER;
 
 
 export const researchMenuSchema = z.object({

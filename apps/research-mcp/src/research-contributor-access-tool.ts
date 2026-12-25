@@ -114,7 +114,7 @@ import {
   STEERING_CHOICE,
   asideGuidance,
   asideNextStep,
-  ORDINARY_STEERING_WORDING,
+  ORDINARY_STEERING_OUTLINE_WORDING,
   correctedMenu,
   correctedMenuSchema,
   framingGuidance, screenFirst, URGENT_FIRST, URGENT_FIRST_PLAIN,
@@ -1004,8 +1004,8 @@ function registrationMenuOutline(target: string, receipt: string, devAccount: bo
     plain_answer_receipt: receipt });
   // switch: named-question
   if (!devAccount) {
-    // Reuse the ordinary menu's exact instruction, not a new steering rule or a default judgment.
-    outline.researchMenu.steering_could_help = `<${ORDINARY_STEERING_WORDING}>`;
+    // Reuse the ordinary menu's instruction and name the question's field, without a default judgment.
+    outline.researchMenu.steering_could_help = `<${ORDINARY_STEERING_OUTLINE_WORDING}>`;
   }
   // Owner answer 413a: where the menu accounts for the claims. Sent back as they are, these read as not given.
   if (accounting) {

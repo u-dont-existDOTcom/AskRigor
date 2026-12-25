@@ -751,11 +751,20 @@ describe("the first line and menu outline (22 Nov 2026)", () => {
     } } });
     const outline = result.structuredContent?.menu_outline as { researchMenu: Record<string, unknown> };
     if (mode === "ordinary") {
-      expect(outline.researchMenu.steering_could_help).toBe(`<${ORDINARY_STEERING_WORDING}>`);
       const wording = String(outline.researchMenu.steering_could_help).slice(1, -1);
-      expect(RESEARCH_MENU_SHAPE).toContain(`steering_could_help, ${wording}; and tasks,`);
+      expect(wording).toBe("true only for one question in their language in steering_choice: " +
+        "a fact only they can give, needed to decide on one person or thing " +
+        "(unless every likely value has the same safe answer), or different meanings of their words, not sides, " +
+        "uses, forms, doses or routes of one thing: searches did not settle which, none is clearly likeliest, " +
+        "one answer cannot serve them. Else false; say your reading in the answer; give each serious-risk " +
+        "reading or situation a task of its own that could change the conclusion");
+      expect(Buffer.byteLength(wording)).toBeLessThanOrEqual(505);
+      expect(RESEARCH_MENU_SHAPE).toContain(`steering_could_help, ${ORDINARY_STEERING_WORDING}; and tasks,`);
       expect(outline.researchMenu).not.toHaveProperty("steering_choice");
-    } else expect(outline.researchMenu).not.toHaveProperty("steering_choice");
+    } else {
+      expect(outline.researchMenu).not.toHaveProperty("steering_choice");
+      expect(JSON.stringify(outline)).not.toContain("steering_choice");
+    }
     expect(result.structuredContent?.next_step).toContain("Fill in menu_outline for your plan_research call.");
     expect(words(result)).toContain("Fill in menu_outline for your plan_research call.");
     expect(clientResultBytes(result)).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);

@@ -2755,7 +2755,7 @@ describe("a dev account's refused menu marks the question's place, and an answer
       .toBe("f216309cf4d07ca2d594435ab77125f2536b881583cdfdf77b253fae39ef264c");
   });
 
-  it("gives a dev account register_plain_answer's words as every account gets them, on both surfaces", async () => {
+  it("gives both account kinds the same first-menu guidance except the ordinary outline's question field, on both surfaces", async () => {
     for (const [subject, dev, surface] of [["auth0|person", false, "/mcp"], ["auth0|dev", true, "/mcp"],
       ["auth0|dev-claude", true, "/mcp/claude"], ["auth0|person-claude", false, "/mcp/claude"]] as const) {
       const { manage } = await session(subject, dev, surface);
@@ -2767,10 +2767,11 @@ describe("a dev account's refused menu marks the question's place, and an answer
           .toBe(true);
         expect(registered.structuredContent, subject).toMatchObject({
           next_step: `${framingNextStep(DEFAULT_RESEARCH_STEERING, framing)} Fill in menu_outline for your plan_research call.` });
-        // No account is asked for the question before its first menu (owner answer 298b).
-        expect(text(registered), subject).not.toContain("steering_choice");
+        // Owner answer 298b still holds for dev accounts. W75 review: the ordinary outline alone names the
+        // question's field if the AI judges true, without asking for a question before the menu itself.
+        expect(text(registered).match(/steering_choice/gu) ?? [], subject).toHaveLength(dev ? 0 : 1);
         expect(text(registered), subject).not.toContain(STEERING_CHOICE);
-        expect(JSON.stringify(registered.structuredContent), subject).not.toContain("steering_choice");
+        expect(JSON.stringify(registered.structuredContent).match(/steering_choice/gu) ?? [], subject).toHaveLength(dev ? 0 : 1);
         expect(text(registered).includes("steering_could_help"), subject).toBe(true);
       }
     }
