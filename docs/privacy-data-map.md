@@ -3260,3 +3260,7 @@ The planner and reviewer retain the UTC day and shared amount spent or reserved.
 They discard legacy daily counters by account when loading state. For one release the next write contains an
 empty `account_calls: {}` field for rollback compatibility, not account counters. This also applies to the planner's optional additions. Per-account
 authentication, consent, time-limited plan caching and provider quotas are unchanged.
+
+
+### W72 — Official warnings declaration
+An optional declaration on a new signed findings card (or a reviewer add, replace or remove in the accepted finding's normal version path) records public regulator/product scope, source link, dates, selected paraphrases and the reader/chooser attribution. The existing card digest, GitHub card, Atlas publication and version JSON carry it, not a new table; older records are not rewritten. Only the declaration is shown, never as verified research, and existing removal/erasure and page guards apply. Unreviewed pages cannot be corrected this way: review the finding first, then add the warnings. No warning lookup, additional collection, or provider request is triggered by the declaration.

@@ -1,3 +1,4 @@
+import { containsSecretLikeData } from "../lessons/privacy-screen.js";
 import {
   ATLAS_AI_READINGS_CALLER,
   ATLAS_NAMED_VIDEO_LINK,
@@ -297,7 +298,7 @@ export function safeOfficialWarnings(value: unknown): OfficialWarnings | undefin
   const parsed = storedOfficialWarningsSchema.safeParse(value);
   if (!parsed.success) return undefined;
   return officialWarningTexts(parsed.data).every(t => screenFindingsText(t) === undefined && textHoldReasons(t).length === 0) &&
-    officialWarningLinks(parsed.data).every(t => textHoldReasons(t).length === 0)
+    officialWarningLinks(parsed.data).every(t => textHoldReasons(t).length === 0 && !containsSecretLikeData(t))
     ? parsed.data : undefined;
 }
 
