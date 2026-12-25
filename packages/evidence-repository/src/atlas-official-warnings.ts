@@ -4,8 +4,8 @@ import { z } from "zod";
 const safeText = (max: number) => z.string().trim().min(1).max(max).refine((s) =>
   !/[\p{Cc}\p{Cf}<>]/u.test(s) && !/(?:ARF-\d{4,}|youtube(?:-nocookie)?\.com|youtu\.be)/iu.test(s),
   "no control characters, markup, private card references or YouTube links");
-const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/u).refine((s) =>
-  !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s, "calendar date");
+const date = z.string().refine((s) =>
+  /^\d{4}-\d{2}-\d{2}$/u.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s, "calendar date");
 const printedDate = z.string().refine((s) =>
   s === "no date printed" || (/^\d{4}$/u.test(s) && date.safeParse(s + "-01-01").success) ||
   (/^\d{4}-\d{2}$/u.test(s) && date.safeParse(s + "-01").success) || date.safeParse(s).success,

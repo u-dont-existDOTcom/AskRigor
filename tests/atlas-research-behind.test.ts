@@ -1,3 +1,6 @@
+import { VELMOR_CARD } from "./helpers/atlas-scenario.js";
+import { recordOf, FREE } from "./helpers/atlas-participation-fixture.js";
+import { writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -19,7 +22,7 @@ import {
 
 import { loadAtlasFinding, loadAtlasSearch } from "../apps/research-mcp/src/atlas/page-data.js";
 import { atlasSearchQuery } from "../apps/research-mcp/src/atlas/search.js";
-import { atlasPageProblems, escapeHtml, renderAtlasFinding } from "../apps/research-mcp/src/atlas/pages.js";
+import { ATLAS_CSS, atlasPageProblems, escapeHtml, renderAtlasFinding } from "../apps/research-mcp/src/atlas/pages.js";
 
 import {
   callerMadeAiReadings,
@@ -1553,6 +1556,19 @@ it("W72 displays a short attributed section and every evidence basis without cha
   const plain = await (await publishedPages([STORED_QUOTED]))("P-1001");
   expect(await (await publishedPages([{...STORED_QUOTED, official_warnings:{entries:[{status:"not_applicable",reason:"Wastewater, not medicinal use."}]}}]))("P-1001")).toBe(plain);
   const page = await (await publishedPages([{...STORED_QUOTED, official_warnings:{entries:[read,{...read,status:"read_other",country:"Otherland",route:"injection",mismatch:"Different route and group.",source_type:"notice", warnings:[{warning:"An animal signal was described.",basis:"animals",evidence:"Not a human rate."}],withdrawal:{year:2019,reason:"Invented reason.",after:"Different form returned in 2020."}}]}}]))("P-1001");
+  if (process.env.W72_PREVIEW_HTML) {
+    const previewStore = new InMemoryAtlasPublicationStore();
+    const previewRecord = recordOf(VELMOR_CARD);
+    const previewDraft = planCardPublication({record:previewRecord,setAside:false,route:{route:"save",account:FREE}}).drafts[0]!;
+    await previewStore.publish({cardNumber:4242,cardSha256:previewRecord.card_sha256,findings:[{...previewDraft,
+      published:{...previewDraft.published,official_warnings:{entries:[{...read,product:"Zentarine 20 mg"},
+        {...read,status:"read_other",product:"Zentarine 20 mg",country:"Otherland",route:"injection",mismatch:"Different route and group.",
+          source_type:"notice", warnings:[{warning:"An animal signal was described.",basis:"animals",evidence:"Not a human rate."}],
+          withdrawal:{year:2019,reason:"Invented reason.",after:"Different form returned in 2020."}}]}}}],
+      publishedAt:"2026-11-05T12:00:00.000Z",revive:false});
+    const preview=renderAtlasFinding((await loadAtlasFinding(new InMemoryAtlasPageSource({publications:previewStore}),"P-1001"))!);
+    writeFileSync(process.env.W72_PREVIEW_HTML, preview.replace('<link rel="stylesheet" href="/atlas/atlas.css">', "<style>"+ATLAS_CSS+"</style>"));
+  }
   expect(atlasPageProblems(page)).toEqual([]);
   for(const word of ["Official warnings", "The AI that wrote this finding", "Exampleland", "Otherland", "Different route and group.", "no date printed", "français", "Reports; rate unknown.", "Not a human rate.", "Different form returned in 2020.", "The label lists more.", "AskRigor didn&#39;t check them.", "https://medicines.example/label-a"]) expect(page).toContain(word);
   expect(page.indexOf('id="official-warnings"')).toBeGreaterThan(page.indexOf('id="numbers"'));
