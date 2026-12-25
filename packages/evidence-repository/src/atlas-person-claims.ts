@@ -63,6 +63,12 @@ export interface AtlasPersonSentenceReading {
   foldedNames: string[];
 }
 
+/** The exact normalized grouped list read with the finding, never model-written strings. */
+export interface AtlasPersonTagReading {
+  tags: Array<{ name: string; other_names: string[] }>;
+  label: AtlasPersonLabel;
+}
+
 export interface AtlasPersonReading {
   publicationNumber: string;
   /** The digest the stored sentences were read for; null when never read. */

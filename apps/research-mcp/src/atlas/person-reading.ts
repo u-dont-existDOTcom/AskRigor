@@ -25,6 +25,7 @@ import {
   type AtlasPersonNotice,
   type AtlasPersonReading,
   type AtlasPersonSentenceReading,
+  type AtlasPersonTagReading,
 } from "@askrigor/evidence-repository";
 
 import { researchContributionReviewConfigFromEnv } from "../config.js";
@@ -35,6 +36,8 @@ import {
   PERSON_MAX_SENTENCES,
   PERSON_READING_OUTPUT_SCHEMA,
   PERSON_READING_RUBRIC,
+  PERSON_TAG_RUBRIC,
+  PERSON_TAG_READING_OUTPUT_SCHEMA,
   parsePersonReply,
   personBundleOf,
   personDigestOf,
@@ -54,6 +57,7 @@ export interface PersonReadingUsage { input: number; output: number; cacheWrite:
 /** One call: what it found, or why not; what it cost and took. Never the reply's text. */
 export interface PersonReadingCall {
   sentences: AtlasPersonSentenceReading[] | null;
+  tagReading?: AtlasPersonTagReading | null;
   failure: PersonReaderFailure | null;
   refusalCategory: string | null;
   costUsd: number;
@@ -145,7 +149,8 @@ export function createPersonReader(dependencies: PersonReaderDependencies = {}):
     effort,
     reserveUsd(bundle) {
       // An upper bound: no token is shorter than a byte, all of it written to the cache, plus every output token.
-      const input = Buffer.byteLength(PERSON_READING_RUBRIC, "utf8") + Buffer.byteLength(JSON.stringify(bundle), "utf8");
+      const input = Buffer.byteLength(PERSON_READING_RUBRIC, "utf8") + Buffer.byteLength(JSON.stringify(bundle), "utf8") +
+        (bundle.topic_tags === undefined ? 0 : Buffer.byteLength(PERSON_TAG_RUBRIC, "utf8"));
       return (input * prices.cacheWrite + personMaxTokens(bundle) * prices.output) / 1e6;
     },
     async read(finding, bundle) {
@@ -170,9 +175,11 @@ export function createPersonReader(dependencies: PersonReaderDependencies = {}):
           // Thinking is always on for this model; effort is its only control.
           output_config: {
             effort: effort as "low" | "medium" | "high",
-            format: { type: "json_schema", schema: PERSON_READING_OUTPUT_SCHEMA as unknown as Record<string, unknown> },
+            format: { type: "json_schema", schema: (bundle.topic_tags === undefined ? PERSON_READING_OUTPUT_SCHEMA
+              : PERSON_TAG_READING_OUTPUT_SCHEMA) as unknown as Record<string, unknown> },
           },
-          system: [{ type: "text", text: PERSON_READING_RUBRIC, cache_control: { type: "ephemeral" } }],
+          system: [{ type: "text", text: PERSON_READING_RUBRIC, cache_control: { type: "ephemeral" } },
+            ...(bundle.topic_tags === undefined ? [] : [{ type: "text" as const, text: PERSON_TAG_RUBRIC }])],
           messages: [{ role: "user", content: JSON.stringify(bundle) }],
         }, { signal: controller.signal, timeout: timeoutMs, maxRetries: 0 })), timedOut]);
         const count = (value: number | null | undefined) =>
@@ -196,7 +203,7 @@ export function createPersonReader(dependencies: PersonReaderDependencies = {}):
         try { reply = JSON.parse(text); } catch { return failed("unparsable", usage, stopReason); }
         const parsed = parsePersonReply(reply, finding, bundle);
         if (!parsed.ok) return failed(parsed.problem, usage, stopReason);
-        return { sentences: parsed.sentences, failure: null, refusalCategory: null, costUsd: costOf(usage),
+        return { sentences: parsed.sentences, ...(parsed.tagReading === undefined ? {} : { tagReading: parsed.tagReading }), failure: null, refusalCategory: null, costUsd: costOf(usage),
           milliseconds: now() - started, usage, stopReason };
       } catch {
         return failed(controller.signal.aborted ? "timeout" : "error");
