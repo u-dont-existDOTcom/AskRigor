@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS atlas_claim_sources (
   recorded_at timestamptz NOT NULL,
   ended_at timestamptz,
   end_reason text CHECK (end_reason IN ('replaced','removed','disputed','removal')),
-  CHECK (label = 'organization' OR cardinality(folded_names) > 0),
+  CHECK (ended_at IS NOT NULL OR label = 'organization' OR cardinality(folded_names) > 0),
   CHECK ((ended_at IS NULL) = (end_reason IS NULL))
 );
 CREATE UNIQUE INDEX IF NOT EXISTS atlas_claim_sources_active
@@ -197,6 +197,8 @@ BEGIN
      AND (cardinality(removal.folded_names) > 0 OR cardinality(removal.context_keys) > 0);
   DELETE FROM atlas_claim_source_details d USING atlas_claim_sources r
     WHERE d.record_number=r.record_number AND r.ended_at < p_before;
+  UPDATE atlas_claim_sources SET folded_names = '{}'
+    WHERE ended_at < p_before AND cardinality(folded_names) > 0;
   RETURN purged;
 END
 $function$;

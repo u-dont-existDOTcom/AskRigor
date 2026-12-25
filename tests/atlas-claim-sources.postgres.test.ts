@@ -231,6 +231,40 @@ describe.skipIf(URL === undefined)("W60 claim sources, PostgreSQL", () => {
         expect(restored.claim).not.toContain("Checked against");
 
       } finally {await rawPages.close();await pages.close();await reviewer.close();}
+
+      // Retention is measured from the end date, not the record date. Include all three labels,
+      // either side of the cutoff, exactly at it, and an active record of each.
+      const cutoff = "2026-12-28T12:00:00Z";
+      const retentionNumbers: string[] = [];
+      for (const [i,label] of ["person","unsure","organization"].entries()) {
+        for (const [j,end] of ["2026-12-27T12:00:00Z",cutoff,"2026-12-29T12:00:00Z",null].entries()) {
+          const n=974100+i*4+j, key=k(n);
+          await pub(n,`F-${n}`); await read(n,key,label);
+          expect(await record(n,key,digest,day,label)).toBe("recorded");
+          if (end!==null) await db.query("SELECT remove_atlas_claim_source($1,$2,$3)",[`P-${n}`,key,end]);
+          retentionNumbers.push(`P-${n}`);
+        }
+      }
+      const retentionRows=async()=> (await records()).filter(r=>retentionNumbers.includes(r.publication_number))
+        .sort((a,b)=>a.publication_number.localeCompare(b.publication_number));
+      const beforeRetention=await retentionRows();
+      expect(beforeRetention).toHaveLength(12);
+      expect(beforeRetention.every(r=>r.details!==null && r.folded_names.length===1)).toBe(true);
+      const due=(await db.query("SELECT count(*)::int AS n FROM atlas_person_disputes WHERE received_at < $1 AND text_deleted_at IS NULL",[cutoff])).rows[0].n;
+      const purge=async()=> (await db.query("SELECT purge_atlas_person_disputes($1) AS purged",[cutoff])).rows[0].purged;
+      expect(await purge()).toBe(due);
+      const afterRetention=await retentionRows();
+      expect(afterRetention).toEqual(beforeRetention.map((row,index)=> index%4===0
+        ? {...row,folded_names:[],details:null} : row));
+      for (const label of ["person","unsure"]) {
+        await expect(db.query("UPDATE atlas_claim_sources SET folded_names='{}' WHERE publication_number=ANY($1) AND label=$2 AND ended_at IS NULL",
+          [retentionNumbers,label])).rejects.toMatchObject({code:"23514"});
+      }
+      const replayRepo=new PostgresEvidenceRepository({connectionString:URL!,schema:"living_evidence"});
+      try { await replayRepo.migrate(); }
+      finally { await (replayRepo as unknown as { pool: pg.Pool }).pool.end(); }
+      expect(await purge()).toBe(0);
+      expect(await retentionRows()).toEqual(afterRetention);
     } finally { await db.end(); }
   });
 });

@@ -2469,8 +2469,9 @@ Off until `ASKRIGOR_ATLAS_PERSON_MARK` names the instant it was switched on (des
   linked by record number; the public reader cannot SELECT it. Only the main reviewer uses the three review functions;
   no provider or model call. Replacement/removal retains history, identical input keeps the first date.
   A removal anywhere or a stored dispute of a person's sentence ends the record in the same transaction. An erased
-  publication deletes both tables' rows, even ended records, and cannot get another record. Ended private details
-  are deleted by the dispute retention job after 90 days. A claim about a person stays unverified, out of search
+  publication deletes both tables' rows, even ended records, and cannot get another record. The dispute retention job
+  deletes the private confirming details and empties the folded names 90 days after a record ends, leaving its other
+  history and all active records untouched. A claim about a person stays unverified, out of search
   engines and out of lookup even if a page names the source; the source note is only for eligible main text fields.
 - **The owner's notices.** Each notice (a legal letter or data request, a refusal, a parked finding, a claim taken off
   or disputed on a finding the owner checked) stays in `atlas_person_owner_notices` until the owner acknowledges it.
