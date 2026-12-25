@@ -7238,13 +7238,13 @@ function registeredPlainAnswer(
   // even for a later question, could draw on that research. HRP's core is loaded, as inspect asks, before it.
   const began = Math.min(...verified.filter(({ kind }) => kind !== "plain_answer" && kind !== "finalization" &&
     kind !== "protocol_core").map(receiptOrder));
-  const latest = forTarget.filter((receipt) => receiptOrder(receipt) < began)
+  const latest = forTarget.filter((receipt) => registrationOrder(receipt) < began)
     .sort((left, right) => receiptOrder(left) - receiptOrder(right) || left.index - right.index)
     .at(-1);
   return latest === undefined ? { status: "after_research" } : { status: "registered",
     claims: list(latest.claims.claims), first: text(latest.claims.first) === "1" ? 1 : 0,
     ...(latest.claims.plan === undefined ? {} : { plan: list(latest.claims.plan) }),
-    ...(latest.claims.fr !== "1" ? {} : { fullResearchOrder: receiptOrder(latest) }),
+    ...(latest.claims.fr !== "1" ? {} : { fullResearchOrder: registrationOrder(latest) }),
     ...(latest.claims.hq === "1" ? { health: true } : latest.claims.hq === "0" ? { health: false } : {}) };
 }
 
@@ -9065,6 +9065,14 @@ interface VerifiedReceipt {
   claims: Record<string, string | string[]>;
   issuedAt: string;
   index: number;
+}
+
+// An accepted own-AI plan signs the order of the unchanged registration it answers.
+// Its own issue order still selects the latest receipt and the own-AI lane.
+function registrationOrder(receipt: VerifiedReceipt): number {
+  const original = text(receipt.claims.original_order);
+  const order = receiptOrder(receipt);
+  return /^\d{1,16}$/u.test(original) && Number(original) <= order ? Number(original) : order;
 }
 
 function receiptOrder(receipt: VerifiedReceipt): number {

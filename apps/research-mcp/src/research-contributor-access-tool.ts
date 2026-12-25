@@ -889,7 +889,7 @@ export interface PlainAnswerOptions {
    * receipt of this account, or this server cannot verify receipts.
    */
   read?: (receipt: string, accountKey: string) => { target: string; issuedAt: string; claims?: readonly string[];
-    ownAiDigest?: string; ownAiAdditions?: string; before?: Prerequisite;
+    ownAiDigest?: string; ownAiAdditions?: string; before?: Prerequisite; issueOrder?: number; originalOrder?: number;
     hrpCoreHash?: string;
     hrpCore?: "handed" | typeof HRP_CORE_COMES_WITH_PLAN | typeof HRP_CORE_HELD_ALREADY } | undefined;
 }
@@ -2275,6 +2275,7 @@ async function registerPlainAnswer(
     [plainAnswer, personWords, trial.latest, framing, ...(ownAiAlways ? [historyBinding] : [])]) : undefined;
   let callerPlan: ResearchPlan | undefined;
   let callerFallback = false;
+  let originalOrder: number | undefined;
   if (ownAi && trial.submission !== undefined) {
     const submitted = ownAiPlanSubmission.safeParse(trial.submission);
     if (!submitted.success) return ownAiRepair(ownAiShapeProblems(submitted.error.issues, "own_ai_plan"));
@@ -2290,6 +2291,7 @@ async function registerPlainAnswer(
       const checked = checkedOwnAiPlan(submitted.data, personWords !== undefined, accounting ? plainAnswer.claims : undefined);
       if ("problems" in checked) return ownAiRepair(checked.problems);
       callerPlan = checked.plan;
+      originalOrder = prior.originalOrder ?? prior.issueOrder;
     }
   }
   const namedVideos = personWords === undefined ? [] : namedVideoIdsIn(personWords).slice(0, NAMED_VIDEOS_SIGNED);
@@ -2307,6 +2309,7 @@ async function registerPlainAnswer(
     ...(before === undefined ? {} : { source_before: before }),
     ...(ownAiDigest === undefined ? {} : { own_plan: ownAiDigest }),
     ...(callerPlan === undefined ? {} : { own_lane: callerPlan.lane }),
+    ...(originalOrder === undefined ? {} : { original_order: originalOrder }),
     ...(coreHeld ? { core: HRP_CORE_HELD_ALREADY, held_hrp: hrpCoreDigest(core) } : {}),
     ...(health ? { hq: health.touches_health_or_safety ? "1" : "0" } : {}),
   };

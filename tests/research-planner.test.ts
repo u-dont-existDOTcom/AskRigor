@@ -3108,6 +3108,41 @@ describe("the development trial for planning in the caller", () => {
     }
   });
 
+  it("W62a step 5: a search between own-AI calls does not lose the comparison or full-research permission", async () => {
+    const { call, finalize } = await fixture("dev", ["auth0|dev"], { findingsLibrary: false });
+    const grant = "Please perform the complete research.";
+    const original = { ...registration, later_inputs: { asked: ["What is known about this symptom?", grant],
+      full_research_authorization: grant } };
+    const first = from(await call(original));
+    const initial = verifyResearchReceipt(first, { secret: SECRET });
+    if (!initial.ok) throw new Error("First registration must verify.");
+    const order = Number(initial.claims.t);
+    const search = issueResearchReceipt("pubmed_record", { doi: "10.1000/source-order", read: "abstract", t: order + 1 }, { secret: SECRET });
+    const accepted = await call(submit(first, submitted, original));
+    expect(accepted.structuredContent).toMatchObject({ research_plan: { source: "caller" } });
+    const receipt = from(accepted);
+    const checked = await finalize({
+      research_target: original.plainAnswer.researchTarget, receipts: [receipt, search],
+      research_depth: "deep", safety_question: false, treatment_choice: "not_compared",
+      community_evidence: "not_relevant", not_relevant_basis: "no_real_world_outcome", question_about: "other",
+      not_relevant_reason: "Synthetic fixture for registration chronology.",
+      answer_draft: "[Study](https://doi.org/10.1000/source-order) (abstract only, not audited) was found.",
+      key_sources: [{ id: "10.1000/source-order", status: "lead_only", read_depth: "abstract_only", answer_marker: "Study" }],
+      absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [],
+      safety_claims: [], key_terms: [], mechanism_claims: [], recommendations: [],
+      plain_answer_comparison: original.plainAnswer.claims.map(claim => ({ claim, outcome: "not_checked" })),
+      later_inputs: { full_research_pending: [{ kind: "key_study", index: 0 }],
+        source_reading: [{ source: "10.1000/source-order", reading: "abstract_only", quote: "(abstract only, not audited)" }], ai_readings: "caller" },
+    });
+    expect(checked.structuredContent, words(checked)).toMatchObject({
+      plain_answer: { status: "registered" },
+      full_research_next: { work: [{ kind: "key_study", index: 0 }] },
+    });
+    const signed = verifyResearchReceipt(receipt, { secret: SECRET });
+    expect(signed).toMatchObject({ ok: true, claims: { original_order: String(order) } });
+    expect(signed.ok && Number(signed.claims.t)).toBeGreaterThan(order);
+  });
+
   // Owner answer 494a (10 Dec 2026): AskRigor's paid planner stays, and so does the switch, while the blind comparison runs.
   it.each([undefined, "off", "on", "true", "DEV", "Trial"])("leaves the paid/dev behavior alone with the switch %s", async (mode) => {
     const { call, seen } = await fixture(mode);
