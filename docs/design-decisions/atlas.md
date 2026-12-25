@@ -155,3 +155,10 @@ Not done: keeping a page's text; looking any other line up in a page (source lin
 **Cards that fail on a technicality are kept privately for review, never published; rescuing one means rereading the paper and sending a corrected card through the final check.**\
 Why: the owner, 4 Nov: "so we don't lose findings on technicalities".\
 Decided: 4 Nov 2026 (owner answer 242a).
+
+
+<a id="reviewer-checked-claim-source"></a>
+
+**A reviewer may name sources that confirm an exact sentence that the Atlas's reading still marks unverified.**\
+Why: the reading only sees the evidence kept with the finding; a declaration or a register may confirm a sentence without being in that evidence. Only the main reviewer records one to four sources, confirming every claim in the sentence and never an accusation of wrongdoing. The records do not change the verdict, reading, digest, removal, noindex, hidden topic or exclusion of a person's sentence from lookup. The note is limited to the seven main text fields; a repeat outside them voids it.\
+Not done: auto-checking the source, new verdict kind, or treating a source recorded by reviewers as the same as a source supported by the stored reading. A removal anywhere or a stored dispute about a person ends the record; erasure deletes both tables' rows and prevents new ones. · Decided: 25 Dec 2026 (owner 578b and W60 GO).

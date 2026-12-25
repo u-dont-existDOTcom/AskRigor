@@ -2462,6 +2462,16 @@ Off until `ASKRIGOR_ATLAS_PERSON_MARK` names the instant it was switched on (des
   `atlas_person_changes` (the public history: subject, state, date; no words, no names) is the reader's, for the changes
   page. `atlas_person_owner_notices` (kind, subject, dispute number, a class such as `refusal:cyber`, delivery and
   acknowledgement times) is refused to the reader.
+- **Reviewer-checked claim sources (migration 0083, owner 578b).** `atlas_claim_sources` holds a P-number,
+  sentence key (not its exact words), reading label/kind/folded names, evidence key, fixed source names and HTTPS links,
+  server date and any end date/reason. The pages' reader can read these; the note does not change the verdict.
+  `atlas_claim_source_details` holds the reviewer's exact confirming words, their place and exact part of the sentence,
+  linked by record number; the public reader cannot SELECT it. Only the main reviewer uses the three review functions;
+  no provider or model call. Replacement/removal retains history, identical input keeps the first date.
+  A removal anywhere or a stored dispute of a person's sentence ends the record in the same transaction. An erased
+  publication deletes both tables' rows, even ended records, and cannot get another record. Ended private details
+  are deleted by the dispute retention job after 90 days. A claim about a person stays unverified, out of search
+  engines and out of lookup even if a page names the source; the source note is only for eligible main text fields.
 - **The owner's notices.** Each notice (a legal letter or data request, a refusal, a parked finding, a claim taken off
   or disputed on a finding the owner checked) stays in `atlas_person_owner_notices` until the owner acknowledges it.
   Nothing is sent anywhere: the review tool's `list_person_notices` (under the owner's login) lists the open ones for
