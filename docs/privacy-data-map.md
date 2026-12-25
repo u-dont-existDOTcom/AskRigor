@@ -2545,8 +2545,9 @@ out of the panel field. The preview adds no requests to outside providers and st
   signed-in account's requests under its OAuth subject (600 a minute), and
   requests without an accepted sign-in under the address they come from (60 a
   minute). Each count is a number and a time, for at most 10,000 accounts and
-  10,000 addresses, dropped after five minutes without a request (at the next
-  request from anyone) or at a restart. Neither is stored, logged or sent.
+  10,000 addresses. Each later request drops the oldest count once it has been
+  idle for five minutes, and a restart drops all. Neither is stored, logged or
+  sent.
 - The MCP `audit_youtube_video_community` tool returns its analysis sample as
   compact records: comment id, parent id for a reply, a per-video pseudonymous
   author key (the first 8 hex characters of a SHA-256 over a fixed label, the
