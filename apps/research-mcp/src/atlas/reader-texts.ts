@@ -1273,7 +1273,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     findingDigest: "d2a373d6adc1ae02af4265db33de1ee9b7517a0a62b6f5aafcf97e0afa626dc0",
     title: "Maker's trials report asafoetida capsules ease indigestion; cooking spice untested",
     question: "Does asafoetida (hing) ease long-lasting indigestion?",
-    howMuch: "2018: the average indigestion score (15 no trouble, 105 worst) went from about 44 to 19 in 30 days on Asafin, the maker's capsules, against 45 to 39 on dummies. That gap of about 20 points is unusually large for an herb, and some of the paper's own figures don't fit each other. The paper says 66 in 100 on the capsules ended free of symptoms; its main text gives no such figure for the dummy group.",
+    howMuch: "2018: the average indigestion score (15 no trouble, 105 worst) went from about 44 to 19 in 30 days on Asafin, the maker's capsules, against 45 to 39 on dummies. That gap of about 20 points is unusually large for an herb, and doubtful: some of the paper's own figures don't fit each other. Its main text doesn't say how many on dummies felt clearly better, so the groups can't be compared on that.",
     sureOf: "the maker's asafoetida capsules ease lasting indigestion",
     howSureWhy: "Both small trials were paid for and co-written by the maker. The 2018 plan was registered after the trial; 2025 differs from its registered plan. A 2023 review rated 2018's symptom evidence low.",
     who: "Adults in India with lasting indigestion of no known cause (functional dyspepsia), judged in 2018 from symptoms alone. Not people with ulcers or other major gut disease, or pregnant women.",
