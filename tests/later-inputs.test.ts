@@ -335,8 +335,8 @@ describe("later_inputs (owner answer 189a)", () => {
                 "dossierOverrideConflicts",
                 // Codex's fourth review of 17 Nov 2026: who shows a finding, which show_on_pages needs.
                 "shown_by",
-                // Atlas Release B: the owner's notice to acknowledge.
-                "personNotice"] : [];
+                // W60: reviewer records for a checked source, then Atlas Release B's notice to acknowledge.
+                "claimSource", "personNotice"] : [];
       expect(laterInputNames(operation.name)).toEqual(expected);
       // An MCP call always carries its request context; an empty one stands in for it here.
       const result = await operation.execute({ later_inputs: { synthetic_future_input: 1 } }, {} as never);
