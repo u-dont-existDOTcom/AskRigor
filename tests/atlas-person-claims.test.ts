@@ -17,8 +17,11 @@ import {
   personDigestOf,
   personDisputeWanted,
   personSentenceKey,
+  personReadingState,
   personSentencesOf,
+  relevantRemovalNumbers,
 } from "../apps/research-mcp/src/atlas/person-claims.js";
+import { atlasSearchFold } from "../apps/research-mcp/src/atlas/search.js";
 import { personDisputeOf } from "../apps/research-mcp/src/atlas/person-dispute-pages.js";
 import type { ShownFinding } from "../apps/research-mcp/src/atlas/page-data.js";
 import {
@@ -51,6 +54,71 @@ const view = (finding: ShownFinding, reading: AtlasPersonReading | undefined,
     now: NOW });
 
 const zentaro: PersonRule = (text) => text.includes("Zentaro") ? "person|coi|-|-|-|n|n|n|-|Dr Invented Zentaro" : undefined;
+
+// Synthetic text/name pairs exercise both consumers of the folded-name matching rule.
+const shortNameCases = [
+  { name: "Li", text: "Lithium is a mineral.", match: false },
+  { name: "Li", text: "Li's report is available.", match: true },
+  { name: "Li", text: "Li, the author, wrote a report.", match: true },
+  { name: "Li", text: "Dr. Li wrote a report.", match: true },
+  { name: "Li", text: "The reports of Qali and Veli differ.", match: false },
+  { name: "Qe\u0301z", text: "QÉZ wrote a report.", match: true },
+  { name: "Qe\u0301z", text: "Qezaro wrote a report.", match: false },
+  { name: "朦桔", text: "由朦桔撰写报告。", match: true },
+  { name: "ヌポ", text: "ヌポさんの報告。", match: true },
+  { name: "ぬぽ", text: "ぬぽさんの報告。", match: true },
+  { name: "눌봄", text: "눌봄의 보고서입니다.", match: true },
+  { name: "นูป", text: "รายงานของนูปวันนี้", match: true },
+  { name: "ດູປ", text: "ລາຍງານຂອງດູປມື້ນີ້", match: true },
+  { name: "នូប", text: "របាយការណ៍របស់នូបនេះ", match: true },
+  { name: "နူပ", text: "နူပ၏အစီရင်ခံစာ", match: true },
+  { name: "ནུཔ", text: "ནུཔགྱི་སྙན་ཞུ།", match: true },
+  // Two graphemes in a space-delimited script, despite FOUR UTF-16 code units.
+  { name: "किरा", text: "किरा ने रिपोर्ट लिखी।", match: true },
+  { name: "किरा", text: "किराला ने रिपोर्ट लिखी।", match: false },
+  { name: "ઝુ", text: "ઝુએ અહેવાલ લખ્યો.", match: false },
+  { name: "قف", text: "قف كتب التقرير.", match: true },
+  { name: "قف", text: "قفر كتب التقرير.", match: false },
+  { name: "X", text: "Dr. X wrote a report.", match: false },
+  { name: "𠮷", text: "𠮷の報告。", match: false },
+  { name: "क्षि", text: "क्षि ने रिपोर्ट लिखी।", match: false },
+  // Preserve the old long-name substring semantics even without a word boundary.
+  { name: "Zentaro", text: "Zentaroline was reported.", match: true },
+  { name: "Zentaro", text: "Zentara was reported.", match: false },
+];
+
+describe("W68 folded short names", () => {
+  it("keeps two- and three-grapheme names from ordinary readings, never a single grapheme", () => {
+    const claim = "Synthetic report.";
+    const finding = personFinding({ claim });
+    const names = "Li;Qe\u0301z;Qéz;朦桔;ヌポ;ぬぽ;눌봄;นูป;किरा;क्षि;𠮷;X;Dr Invented Zentaro";
+    const reading = readingFor(finding, text => text === claim ? "person|other|-|-|-|n|n|n|-|" + names : undefined);
+    expect(reading.sentences.find(({ key }) => key === personSentenceKey(claim))?.foldedNames).toEqual(
+      ["Li", "Qéz", "朦桔", "ヌポ", "ぬぽ", "눌봄", "นูป", "किरा", "Dr Invented Zentaro"].map(atlasSearchFold));
+  });
+
+  it("selects a removal by its short name alone (not its topic or sources)", () => {
+    for (const { name, text, match } of shortNameCases) {
+      const finding = personFinding({ claim: text, topic: { key: "unrelated-topic", label: "Unrelated topic" } });
+      const memory = [{ removalNumber: 97, foldedNames: [atlasSearchFold(name)], contextKeys: ["topic:other-topic"] }];
+      const relevant = relevantRemovalNumbers(finding, memory);
+      expect.soft(relevant, JSON.stringify({ name, text })).toEqual(match ? [97] : []);
+      expect.soft(personReadingState(finding, readingFor(finding, () => undefined), relevant),
+        JSON.stringify({ name, text })).toBe(match ? "stale" : "read");
+    }
+  });
+
+  it("holds only matching sentences of an unread old finding, never takes one off from the name alone", () => {
+    for (const { name, text, match } of shortNameCases) {
+      const finding = personFinding({ claim: text, publishedAt: "2026-11-01T09:00:00.000Z" });
+      const shown = view(finding, undefined, { removedNames: [atlasSearchFold(name)] })!;
+      // Existing sentence splitting treats "Dr." as a separate sentence, which must still show.
+      const held = (text.startsWith("Dr. ") ? "Dr. " : "") + "[" + PERSON_WAITING + "]";
+      expect.soft(shown.claim, JSON.stringify({ name, text })).toBe(
+        `[${PERSON_UNREAD_BANNER}] ${match ? held : text}`);
+    }
+  });
+});
 
 describe("the sentences a reading labels, and the digest it is bound to", () => {
   it("numbers every text a route shows, source titles included, each sentence once", () => {

@@ -272,6 +272,34 @@ describe("Atlas display topics with person-claim screening", () => {
     expect((await loadAtlasFinding(source, number))?.finding).toEqual(before);
   });
 
+  it("W68 holds a caller topic with a remembered short name, not a longer word containing it", async () => {
+    const original = { key: "original-editorial-topic", label: "Original editorial topic" };
+    const { person, source, publications, number } = await published(SINCE, original);
+    const worker = new AtlasPersonReadingWorker({ source, store: person, reader: ruleReader(() => undefined), capUsd: 1,
+      now: () => NOW, signal: new AtlasChangeSignal(), log: () => undefined });
+    expect((await worker.pass()).read).toEqual([number]);
+    const before = (await loadAtlasFinding(source, number))!.finding;
+
+    const removed = "Li wrote the synthetic report.";
+    const elsewhere = personFinding({ publicationNumber: "P-9999", claim: removed });
+    const reading = readingFor(elsewhere, text => text === removed ? "person|other|-|-|-|n|n|n|-|Li" : undefined);
+    await person.saveReading({ publicationNumber: elsewhere.publicationNumber, digest: reading.digest!,
+      sentences: reading.sentences, at: NOW.toISOString(), model: "synthetic" });
+    expect((await person.submitDispute({ idempotencyKey: "short-name-topic-removal-01",
+      publicationNumber: elsewhere.publicationNumber, sentenceKey: personSentenceKey(removed), kind: "wrong",
+      wanted: "taken_off", legal: false, addressKey: "a".repeat(64), foldedNames: ["li"], contextKeys: [],
+      sentence: removed, whatIsWrong: "Synthetic removal", sourceLink: null, email: null,
+      at: NOW.toISOString(), readingDigest: reading.digest, contentDigest: reading.digest })).outcome).toBe("taken_off");
+
+    const safe = { key: "synthetic-lithium-topic", label: "Lithium report" };
+    expect(await publications.setCallerReviewedTopic(number, { ...safe, sha256: atlasTopicReviewSha256(number, safe) })).toBe(true);
+    expect((await loadAtlasFinding(source, number))?.finding.topic).toEqual(safe);
+    const unsafe = { key: "synthetic-short-name-topic", label: "Report by Dr. Li" };
+    expect(await publications.setCallerReviewedTopic(number, { ...unsafe, sha256: atlasTopicReviewSha256(number, unsafe) })).toBe(true);
+    expect((await loadAtlasFinding(source, number))?.finding).toEqual(before);
+    expect(await loadAtlasTopic(source, unsafe.key)).toBeUndefined();
+  });
+
   it("keeps a caller topic off when the finding's privacy reading already restricts the same text", async () => {
     const original = { key: "original-editorial-topic", label: "Original editorial topic" };
     const unsafe = { key: "unsafe-topic", label: PLANTS.why };

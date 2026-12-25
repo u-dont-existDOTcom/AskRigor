@@ -2459,6 +2459,11 @@ Off until `ASKRIGOR_ATLAS_PERSON_MARK` names the instant it was switched on (des
   never the address) and `atlas_person_reading_spend`: refused to the reader; the review role reaches them only through
   the migration's SECURITY DEFINER functions. A removal also keeps its finding's context (the topic key and its
   sources' identifiers, no personal data), so findings sharing it are read again with the removed words.
+  Names are counted in grapheme clusters after folding: four or more match anywhere as before; two or three match
+  anywhere in unspaced scripts (or Korean), otherwise only as a whole word; a single grapheme is not kept.
+  A name match requests another reading, not a removal by itself. Older readings lack the short names discarded by the old filter;
+  they gain them only at their next ordinary reading. Previously stored removal memory is not backfilled.
+  This repair does not start a bulk rereading.
   `atlas_person_changes` (the public history: subject, state, date; no words, no names) is the reader's, for the changes
   page. `atlas_person_owner_notices` (kind, subject, dispute number, a class such as `refusal:cyber`, delivery and
   acknowledgement times) is refused to the reader.
