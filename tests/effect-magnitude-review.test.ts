@@ -61,6 +61,8 @@ describe("owner bug #472: caller-declared effect magnitude (not a meaning judge)
     const loaded = await handlers.get("load_protocol")!({ protocol: "hrp", section: "index" });
     expect(JSON.stringify(loaded.content)).toContain("WordsAreNotSizes");
     expect(JSON.stringify(loaded.content)).toContain("later_inputs.effect_review");
+    expect(JSON.stringify(loaded.content)).toContain("comparator, group/denominator and follow-up as applicable, uncertainty");
+    expect(JSON.stringify(loaded.content)).toContain("never invent it");
     const manifest = await getProtocolManifest("hrp");
     expect(loaded.structuredContent?.manifest).toMatchObject({ sha256: manifest.sha256 });
     const core = await handlers.get("load_protocol")!({ protocol: "hrp", section: "core" });
@@ -100,6 +102,8 @@ describe("owner bug #472: caller-declared effect magnitude (not a meaning judge)
     expect(before.status).toBe("ready");
     expect(unchanged(after)).toEqual(unchanged(before));
     expect(after.checked_answer).toBe(before.checked_answer);
+    expect(before.notes!.length).toBeGreaterThan(0);
+    expect(after.notes).toEqual(expect.arrayContaining(before.notes!));
     expect(notes(after)).toHaveLength(3);
     expect(notes(after).filter(note => note.includes("Declaration feedback only, for later answers;"))).toHaveLength(1);
     expect(notes(after).at(-1)).toContain("no change to this checked draft or additional check");
@@ -181,6 +185,35 @@ describe("owner bug #472: caller-declared effect magnitude (not a meaning judge)
     }
   });
 
+  const read = [{ source: doi, name: "Study", reading: "full_text_read" as const, shown: true }];
+
+  it("does not bind a claim that is not inside its declared passage", () => {
+    const elsewhere = "The intervention prevented every episode";
+    expect(effectMagnitudeNotes({ claims: [{ ...declaration.claims[0], claim: elsewhere }] },
+      `${elsewhere}.\n\n${passage}`, [{ id: doi }], read)).toEqual([expect.stringContaining("not bound")]);
+  });
+
+  it("checks that declared missing-magnitude wording is in the displayed passage", () => {
+    expect(effectMagnitudeNotes({ claims: [{ source: doi, claim, passage: missing, state: "magnitude_unavailable",
+      detail: unavailable, locator: "Fictional abstract" }] }, missing, [{ id: doi }], read))
+      .toEqual([expect.stringContaining("not in the displayed passage")]);
+  });
+
+  it("never echoes the caller's source or words in its notes", () => {
+    const marker = "PRIVATEMARKER";
+    const words = { source: doi, claim: `${marker} claim`, passage: `${marker} claim passage` };
+    const quantified = { ...words, state: "quantified", detail: `${marker} detail`, comparator: `${marker} comparator`,
+      locator: `${marker} locator`, precision: "exact" };
+    const result = effectMagnitudeNotes({ claims: [
+      { ...quantified, source: `10.1000/${marker}` },
+      { ...quantified, passage: `${marker} claim in another passage` },
+      quantified,
+      { ...words, state: "unresolved" },
+    ] }, `${marker} claim passage`, [{ id: doi }], []);
+    expect(result).toHaveLength(4);
+    expect(JSON.stringify(result)).not.toContain(marker);
+  });
+
   it("does not confuse a verified metadata receipt with reading the source", async () => {
     const handler = tools().get("finalize_research")!;
     const base = call(passage, declaration);
@@ -194,6 +227,15 @@ describe("owner bug #472: caller-declared effect magnitude (not a meaning judge)
       effect_review: undefined } }));
     expect(["ready", "ready_with_limits"]).toContain(before.status);
     expect(unchanged(after)).toEqual(unchanged(before));
+  });
+
+  it("does not accept a declared reading that no receipt shows", async () => {
+    const handler = tools().get("finalize_research")!;
+    const base = call(passage, declaration);
+    const result = output(await handler({ ...base, receipts: [issueResearchReceipt("doi_resolution", { doi }, { secret: SECRET })],
+      key_sources: [{ ...base.key_sources[0], status: "lead_only", read_depth: "abstract_only" }],
+      later_inputs: { ...base.later_inputs, source_reading: [{ source: doi, reading: "abstract_only", quote: "study" }] } }));
+    expect(notes(result)).toEqual([expect.stringContaining("does not resolve to a verified reading receipt")]);
   });
 
   it("leaves an existing blocking failure and its next steps unchanged", async () => {
