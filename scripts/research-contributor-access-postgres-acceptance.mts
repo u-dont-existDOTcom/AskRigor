@@ -6068,6 +6068,40 @@ export async function verifyAtlasQueueFailures(context: { adminUrl: string; sche
         WHERE intent_id = $1`, [broken.intentId]);
       await checkPermanent("shape", broken, good);
     },
+    future_field: async () => {
+      const waiting = await accept(), good = await accept();
+      const [row] = (await admin.query<{ payload_json: Record<string, unknown> }>(
+        `SELECT payload_json FROM ${schema}.atlas_finding_intents WHERE intent_id = $1`, [waiting.intentId])).rows;
+      const future = { ...row!.payload_json, futureOptionalField: "invented future field" };
+      const digest = createHash("sha256").update(stableJson(future)).digest("hex");
+      await admin.query(`UPDATE ${schema}.atlas_finding_intents SET payload_json = $2, payload_sha256 = $3
+        WHERE intent_id = $1`, [waiting.intentId, JSON.stringify(future), digest]);
+      const pass = await runner.promoteAccepted();
+      assert(pass.result.status === "intent_payload_not_applied" && pass.result.intentId === waiting.intentId &&
+        pass.failed.length === 0 && (await stateOf(waiting.intentId)).status === "PENDING" &&
+        (await stateOf(good.intentId)).status === "PENDING" && !(await canonical(waiting.intentId)),
+        "ATLAS_QUEUE_FUTURE_PAYLOAD_NOT_LEFT_PENDING");
+      // Emulate the succeeding image: it knows and validates this one new optional field,
+      // then writes the original hash-bound payload with the real canonical writer.
+      const unit = await promotions.begin();
+      assert(unit !== "none" && unit !== "busy" && unit.intent.intentId === waiting.intentId, "ATLAS_QUEUE_FUTURE_HEAD");
+      try {
+        const { futureOptionalField, ...oldShape } = unit.intent.payload as typeof future;
+        assert(futureOptionalField === "invented future field" &&
+          createHash("sha256").update(stableJson(unit.intent.payload)).digest("hex") === unit.intent.payloadSha256,
+          "ATLAS_QUEUE_FUTURE_READER_BINDING");
+        const known = prepareAtlasFindingIntent(oldShape);
+        const writerReceipt = await unit.apply({ ...unit.intent, payload: { ...known.payload, futureOptionalField } as AtlasFindingIntent }, tick());
+        const receipt = { receiptSchema: "askrigor.atlas-finding-promotion.v1" as const, intentId: unit.intent.intentId,
+          intentKind: unit.intent.intentKind, publicNumber: unit.intent.publicNumber, payloadSha256: unit.intent.payloadSha256,
+          writerReceipt, promotedAt: tick() };
+        await unit.complete(receipt, createHash("sha256").update(stableJson(receipt)).digest("hex"), receipt.promotedAt);
+      } finally { await unit.abandon(); }
+      assert((await stateOf(waiting.intentId)).status === "COMPLETED" && await canonical(waiting.intentId),
+        "ATLAS_QUEUE_FUTURE_READER_DID_NOT_APPLY");
+      await assertPromoted(good.intentId);
+      context.checks.push("atlas_queue_intact_future_payload_waits_and_applies_with_compatible_reader");
+    },
     hash: async () => {
       const broken = await accept(), good = await accept();
       await admin.query(`UPDATE ${schema}.atlas_finding_intents SET payload_sha256 = $2 WHERE intent_id = $1`,

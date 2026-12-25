@@ -984,6 +984,17 @@ export interface PreparedAtlasStoredIntent extends AtlasStoredIntent {
   payload: AtlasFindingIntent;
 }
 
+/** An intact stored JSON payload can be unreadable to an older or more restrictive writer. */
+function intactStoredAtlasIntent(intent: AtlasStoredIntent): boolean {
+  const payload = intent.payload;
+  if (typeof payload !== "object" || payload === null || Array.isArray(payload) ||
+      !PUBLIC_NUMBER.test(intent.publicNumber)) return false;
+  const fields = payload as Record<string, unknown>;
+  return fields.kind === intent.intentKind &&
+    (intent.intentKind === "accept" || fields.publicNumber === intent.publicNumber) &&
+    sha256(stableJson(payload)) === intent.payloadSha256;
+}
+
 /** Re-validates a stored intent: its payload parses, and its kind, number and hash are the row's. */
 export function prepareStoredAtlasIntent(intent: AtlasStoredIntent): PreparedAtlasStoredIntent {
   const prepared = readStoredIntent(intent.payload, {
@@ -2977,6 +2988,8 @@ export type AtlasFindingPromotionResult =
   | { status: "atlas_queue_busy" }
   /** The oldest pending intent is of a kind this build does not apply yet; it stays pending, and so does the queue. */
   | { status: "intent_kind_not_applied"; intentId: string; intentKind: AtlasIntentKind }
+  /** An intact payload this writer cannot interpret; a compatible writer can retry the same row. */
+  | { status: "intent_payload_not_applied"; intentId: string; intentKind: AtlasIntentKind }
   | AtlasFindingPromotionFailure;
 
 /** One activation: at most one promotion, after any intents that ended FAILED on the way to it. */
@@ -3061,7 +3074,13 @@ export class AtlasFindingPromotionRunner {
         intent = prepareStoredAtlasIntent(stored);
       } catch (error) {
         if (!invalidStoredIntent(error)) throw error;
-        // The row can never be applied unchanged. Persist only its fixed failure code, never the validation error.
+        // Check the original JSON, not the output of this writer's schema. A matching digest and row identity
+        // mean an earlier/newer writer may understand it; do not permanently refuse it or mark dependents.
+        if (intactStoredAtlasIntent(stored) &&
+            !(error instanceof AtlasIntentMismatchError && error.code !== "ATLAS_INTENT_PAYLOAD_SHA256_MISMATCH")) {
+          await unit.abandon();
+          return { status: "intent_payload_not_applied", intentId: stored.intentId, intentKind: stored.intentKind };
+        }
         return await fail("CANONICAL_VALUE_INVALID");
       }
       let writerReceipt: AtlasWriterReceipt;
