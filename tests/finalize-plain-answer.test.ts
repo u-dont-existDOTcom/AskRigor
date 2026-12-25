@@ -1306,5 +1306,6 @@ it("W74 case 3: keep source provenance and distinguish only the exact registered
     [signed(), plainReceipt(1500), audit()], [signed("https://example.org/unrelated"), audit()],
   ]) expect(refusal(receipts)).toEqual(before);
   expect(refusal([signed(), audit()])).toHaveLength(2);
-  expect(check({ key_sources: [], receipts: [signed(), audit()] }).next_step_kinds).not.toContain("source_provenance");
+  const corrected = check({ key_sources: [], receipts: [signed(), audit()] });
+  expect(corrected.next_steps.some(step => step.includes("has no receipt"))).toBe(false);
 });

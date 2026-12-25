@@ -230,6 +230,14 @@ describe("findings library save", () => {
       await expect(save.save(saveInput(overrides), CONTEXT)).resolves.toEqual({
         status: "card_not_checked", retryable: false, reason_code: reason,
       });
+      const retryQueue = new FakeGitHub();
+      const sameCaller = service(retryQueue);
+      const refused = await sameCaller.save(saveInput(overrides), CONTEXT);
+      expect(refused).toMatchObject({ status: "card_not_checked", reason_code: reason });
+      expect(retryQueue.writes).toEqual([]);
+      const corrected = await sameCaller.save(saveInput(), CONTEXT);
+      expect(corrected.status).toBe("saved");
+      expect(corrected.reason_code).toBeUndefined();
     }
     await expect(service(github, { secret: undefined }).save(saveInput(), CONTEXT)).resolves.toMatchObject({
       status: "card_not_checked", reason_code: "receipts_unavailable",
@@ -356,6 +364,32 @@ describe("findings library save", () => {
       status: "rate_limited", retryable: true, retry_after_seconds: 120, reason_code: "daily_limit",
     });
     expect(github.writes).toEqual([]);
+  });
+
+  it("W74 retries the same checked card only once a temporary rate or queue boundary clears", async () => {
+    for (const reason of ["hourly_limit", "daily_limit"] as const) {
+      const queue = new FakeGitHub();
+      let allowed = false;
+      const limited: LessonAttemptLimiter = {
+        consume: () => allowed ? { allowed: true } : { allowed: false, retryAfterSeconds: 120 },
+        lastBlockingReason: () => reason,
+      };
+      const sameCaller = service(queue, { limiter: limited });
+      const input = saveInput();
+      expect(await sameCaller.save(input, CONTEXT)).toMatchObject({ status: "rate_limited", reason_code: reason });
+      expect(queue.writes).toEqual([]);
+      allowed = true;
+      expect(await sameCaller.save(input, CONTEXT)).toMatchObject({ status: "saved" });
+    }
+    const queue = new FakeGitHub();
+    queue.failWith = 503;
+    const sameCaller = service(queue);
+    const input = saveInput();
+    expect(await sameCaller.save(input, CONTEXT)).toMatchObject({
+      status: "queue_unavailable", retryable: true, reason_code: "queue_service_unavailable",
+    });
+    queue.failWith = undefined;
+    expect(await sameCaller.save(input, CONTEXT)).toMatchObject({ status: "saved" });
   });
 
   it("files a stamped card for review and returns only its public id", async () => {

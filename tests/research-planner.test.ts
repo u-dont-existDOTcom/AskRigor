@@ -3286,6 +3286,9 @@ describe("the development trial for planning in the caller", () => {
         const refused = await call({ action: "plan_research", later_inputs: { ...later, source_first } }, "auth0|person");
         expect(refused.isError, words(refused)).toBe(true);
         expect(refused.structuredContent).toMatchObject({ corrected_later_inputs: { source_first: expect.stringContaining(right) } });
+        const copied = await call({ action: "plan_research", later_inputs: refused.structuredContent!.corrected_later_inputs },
+          "auth0|person");
+        expect(copied.isError, words(copied)).toBe(true);
       }
       const accepted = await call({ action: "plan_research", later_inputs: { ...later, source_first: right } }, "auth0|person");
       expect(accepted.isError, words(accepted)).not.toBe(true);
