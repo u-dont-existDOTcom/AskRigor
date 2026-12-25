@@ -51,8 +51,11 @@ The systemd units are unchanged.
   transaction, and the intent's `COMPLETED` receipt or `FAILED` code commits
   with them. An intent the writer already applied (an `atlas_intent_applications`
   row for it) is completed through the writer's idempotent replay.
-- **Throughput.** One Atlas intent per activation (choice 7), after at most 20
-  that end `FAILED` on the way to it, like the contribution queue.
+- **Throughput.** The Atlas queue drains in one activation, one transaction per
+  intent, until empty, busy, unsupported, interrupted, or no progress. No new
+  intent starts after three minutes of the admin process's monotonic clock
+  (including the contribution queue); the five-minute service limit leaves
+  time for the current transaction, remaining count and cleanup.
 - **Failures.** A deterministic conflict ends the intent `FAILED` with one fixed
   code from a closed list (for example `ATLAS_VERSION_STALE`,
   `ATLAS_FINDING_MISSING` or `SOURCE_IDENTIFIER_CONFLICT`), and the activation
@@ -63,15 +66,17 @@ The systemd units are unchanged.
   calls `erase_atlas_wording()`, which sets the wording that row covers to the
   fixed marker, and sets the same texts to the marker in the finished intents
   that name the finding. A revision or withdrawal recorded with its erasure is
-  applied first, in its own activation, and the erasure in the next. An erasure
+  applied first, in its own transaction, and the erasure in the next. An erasure
   of every version of a finding that is not withdrawn ends `FAILED` with
   `ATLAS_ERASE_NOT_WITHDRAWN`, and the activation tries the next intent. Only an
   image that does not apply erasures stops at one, answering
   `intent_kind_not_applied`, with the queue waiting behind it.
 - **Receipts and logs.** Each line carries `"queue":"atlas_findings"`; a
   receipt holds only ids, hashes, the intent kind and its public `F-` number,
-  and a failure line names the intent, its kind, its number and its code. No
-  wording, card, account or chat is ever logged.
+  and a failure line names the intent, its kind, its number and its code. The
+  final line counts promoted, failed and remaining pending intents and names
+  the reason the drain stopped (pending is null only if the count itself failed).
+  No wording, card, account or chat is ever logged.
 
 An earlier image has no Atlas runner, so it never selects an Atlas intent: they
 stay `PENDING` and are neither lost nor failed.
@@ -137,7 +142,8 @@ without depending on or warning about root's Docker client configuration.
    timer. With no accepted intent, it must exit successfully with the bounded
    `no_pending_promotion` result, for both queues (the contribution line and the
    `"queue":"atlas_findings"` line). If an already owner-accepted intent exists,
-   one exact promotion and receipt per queue is the expected bounded mutation.
+   one exact contribution promotion and receipt plus a bounded Atlas drain
+   are the expected mutations; check each Atlas intent receipt and final count.
 2. Inspect `systemctl status askrigor-research-promotion.service` and the bounded
    `journalctl -u askrigor-research-promotion.service` output. Logs may contain
    operation state, proposal UUID/hash, canonical identifiers, receipt hash (a
@@ -156,10 +162,10 @@ without depending on or warning about root's Docker client configuration.
 
 The timer is persistent and runs every five minutes with at most fifteen seconds
 of jitter. systemd serializes the oneshot service, so an overlapping trigger
-does not create a second concurrent activation. At current volume the bounded
-throughput is intentionally one accepted intent per activation. A maintainer can
-start the same service repeatedly for an immediate backlog drain; do not add a
-shell loop or unbounded batch mode.
+does not create a second concurrent activation. The contribution queue is
+bounded to one success per activation; the Atlas queue drains until it is empty
+or the stop conditions above apply. A maintainer can start the same service
+again for a remaining backlog; do not add a shell loop or unbounded batch mode.
 
 ## Failure and recovery
 

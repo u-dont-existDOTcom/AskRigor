@@ -903,6 +903,16 @@ export class PostgresAtlasPromotionStore implements AtlasPromotionStore {
     });
   }
 
+  /** A count at the end of the activation, including any intents queued during it. */
+  async countPending(): Promise<number> {
+    const result = await this.pool.query<{ pending: string }>(
+      `SELECT count(*)::text AS pending FROM ${this.schema}.atlas_finding_intents WHERE status = 'PENDING'`,
+    );
+    const pending = Number(result.rows[0]?.pending);
+    if (!Number.isSafeInteger(pending) || pending < 0) throw new Error("ATLAS_PROMOTION_PENDING_COUNT_INVALID");
+    return pending;
+  }
+
   async close(): Promise<void> {
     await this.pool.end();
   }
