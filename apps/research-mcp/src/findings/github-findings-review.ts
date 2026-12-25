@@ -31,6 +31,7 @@ import {
   PUBLIC_VALUE_SCOPES,
   VERIFIED_BASES,
   canonicalJson,
+  officialWarningsCardSchema,
   findingSearchSchema,
   findingsCardDigest,
   findingsCardFingerprint,
@@ -125,6 +126,7 @@ const storedFindingSchema = z.object({
   named_videos: z.array(z.string().regex(NAMED_VIDEO_LINK)).min(1).max(NAMED_VIDEOS_PER_FINDING).optional(),
   // A card a save stored with its findings' declarations (the review of #417, finding 6): read as it is.
   draws_on_youtube_comments: z.boolean().optional(),
+  official_warnings: officialWarningsCardSchema.optional(),
 }).strict();
 const storedRecordSchema = z.object({
   schema: z.literal("askrigor.findings-card.v1"),

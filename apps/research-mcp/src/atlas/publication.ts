@@ -13,6 +13,7 @@ import {
   ATLAS_VERIFIED_BASES,
   atlasPublishedFindingSchema,
   atlasResearchSchema,
+  storedOfficialWarningsSchema, officialWarningTexts, officialWarningLinks, type OfficialWarnings,
   researchUseNoticeCovered,
   withoutFormatCharacters,
   type AtlasDecisionView,
@@ -27,7 +28,7 @@ import {
 } from "@askrigor/evidence-repository";
 
 import { containsCardReference } from "../findings/acceptance-checks.js";
-import { isYouTubeVideoId, topicKeyText, type StoredFinding, type SavedNonpublicationReason } from "../findings/card.js";
+import { isYouTubeVideoId, topicKeyText, screenFindingsText, type StoredFinding, type SavedNonpublicationReason } from "../findings/card.js";
 import { sourceIdKey } from "../findings/research-behind.js";
 import type {
   FindingsCardPublisher,
@@ -162,6 +163,7 @@ function publishedFieldsOf(record: FindingsRecord, findingNumber: number,
   const topic = record.card.topic ?? ownerTopic;
   const plain = withoutDirectionControls;
   const named = namedVideosOf(finding);
+  const officialWarnings = safeOfficialWarnings(finding.official_warnings);
   return {
     schema: ATLAS_PUBLICATION_SCHEMA,
     topic: topic === undefined ? null : { key: topic.key, label: plain(topic.label) },
@@ -200,6 +202,7 @@ function publishedFieldsOf(record: FindingsRecord, findingNumber: number,
     // Owner answer 307b: the videos the person named, as the save stored their watch pages.
     ...(named.length === 0 ? {} : { named_videos: named }),
     ...(callerMadeAiReadings(record) ? { ai_readings: ATLAS_AI_READINGS_CALLER } : {}),
+    ...(officialWarnings === undefined ? {} : { official_warnings: officialWarnings }),
   };
 }
 
@@ -239,6 +242,7 @@ export function publishedTexts(published: AtlasPublishedFinding): Array<[string,
     ...(published.searches ?? []).map((search, at): [string, string] => [`searches[${at}].query`, search.query]),
     ["why_not_usual", published.why_not_usual],
     ["what_would_change_it", published.what_would_change_it],
+    ...(published.official_warnings === undefined ? [] : officialWarningTexts(published.official_warnings).map((value, index): [string, string] => [`official_warnings.${index}`, value])),
     ...(published.question === undefined ? [] : [["question", published.question] as [string, string]]),
     ...(published.usual_answer === undefined ? [] : [["usual_answer", published.usual_answer] as [string, string]]),
     ...(published.source_details ?? []).map(({ title }, at): [string, string] => [`source_details[${at}].title`, title]),
@@ -286,6 +290,15 @@ export function textHoldReasons(text: string): AtlasPublicationHoldReason[] {
     ...(containsCardReference(shown) ? ["card_reference" as const] : []),
     ...(YOUTUBE_REFERENCE.test(shown) ? ["youtube_link" as const] : []),
   ];
+}
+
+/** A malformed/unsafe declaration is not allowed to hold or hide an otherwise publishable finding. */
+export function safeOfficialWarnings(value: unknown): OfficialWarnings | undefined {
+  const parsed = storedOfficialWarningsSchema.safeParse(value);
+  if (!parsed.success) return undefined;
+  return officialWarningTexts(parsed.data).every(t => screenFindingsText(t) === undefined && textHoldReasons(t).length === 0) &&
+    officialWarningLinks(parsed.data).every(t => textHoldReasons(t).length === 0)
+    ? parsed.data : undefined;
 }
 
 /**
@@ -363,6 +376,7 @@ export function canonicalResearchOf(finding: StoredFinding, numbers: readonly At
       ? null : sources.find((named) => sourceIdKey(named) === sourceIdKey(source)) ?? null)
     : [];
   const readings = callerRead ? { ai_readings: ATLAS_AI_READINGS_CALLER } as const : undefined;
+  const officialWarnings = safeOfficialWarnings(finding.official_warnings);
   const parsed = atlasResearchSchema.safeParse({
     ...(research?.backing === undefined ? {} : { backing: research.backing }),
     ...(research?.source_reading === undefined ? {} : { source_reading: research.source_reading }),
@@ -371,6 +385,7 @@ export function canonicalResearchOf(finding: StoredFinding, numbers: readonly At
     // Owner answer 307b: the videos the person named, as the save stored their watch pages.
     ...(named.length === 0 ? {} : { named_videos: named }),
     ...readings,
+    ...(officialWarnings === undefined ? {} : { official_warnings: officialWarnings }),
   });
   return parsed.success ? parsed.data : readings;
 }
@@ -392,6 +407,7 @@ export function researchKeeping(research: AtlasResearch, keeps: (source: string)
     // Owner answer 307b: a named video is no source, so no dropped source takes it with it.
     ...(research.named_videos === undefined ? {} : { named_videos: research.named_videos }),
     ...(research.ai_readings === undefined ? {} : { ai_readings: research.ai_readings }),
+    ...(research.official_warnings === undefined ? {} : { official_warnings: research.official_warnings }),
   };
   return Object.keys(kept).length === 0 ? undefined : kept;
 }

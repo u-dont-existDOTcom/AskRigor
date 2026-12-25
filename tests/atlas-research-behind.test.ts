@@ -1522,3 +1522,25 @@ describe("who made the final check's AI readings (owner answer 311a)", () => {
     expect(await pageOf(accepted(published([STORED_QUOTED], false)[0]!), canonical({}))).not.toContain("Who checked it");
   });
 });
+
+it("W72 carries a warning from the signed card through its saved record and public/canonical JSON without claiming checked evidence", async () => {
+  const official_warnings = { entries: [{ status: "read" as const, agency: "Example Medicines Office", country: "Exampleland",
+    product: "Example A", form: "tablet", route: "oral", use: "Adults", source_type: "label" as const,
+    printed_date: "2024-03", opened_on: "2026-11-04", url: "https://medicines.example/label-a",
+    warnings: [{ warning: "The label describes a possible interaction.", basis: "reports_unknown_rate" as const, evidence: "Rate unknown." }] }] };
+  const { backing: _b, forum_signal: _s, ...plain } = card().findings[0]!;
+  const given = { ...card(), findings: [{ ...plain, official_warnings }] };
+  const h = saveHarness();
+  await expect(h.save(given, { bases: ["full_text_audit"] })).resolves.toMatchObject({ status: "saved" });
+  const body = h.github.issue(42).body;
+  const parsed = parseFindingsRecordBody(body, "card");
+  expect(parsed).toMatchObject({record:{card:{findings:[{official_warnings}]}}});
+  expect(parseFindingsRecordBody(body.replaceAll("possible interaction", "invented other interaction"), "card")).toBe("tampered");
+  const saved = (storedRecordOf(body) as FindingsRecord).card.findings[0]!;
+  const published = publishedFindingOf(record([saved]), 1)!;
+  expect(published.official_warnings).toEqual(official_warnings);
+  const canonical = canonicalResearchOf(saved, [])!;
+  expect(canonical.official_warnings).toEqual(official_warnings);
+  expect(researchKeeping(canonical, () => false)?.official_warnings).toEqual(official_warnings);
+  expect(published.verified_bases).toEqual(["full_text_audit"]);
+});
