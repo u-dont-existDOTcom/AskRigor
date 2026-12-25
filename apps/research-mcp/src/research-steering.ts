@@ -2024,7 +2024,7 @@ export const CHATGPT_PLAN_ENDING = "What I did: [each task done, one line]. Not 
   "with their minutes]. To change direction, tell me which, and I'll go on from here without redoing the rest.";
 
 /** One presentation instruction shared by text and structured content. */
-export function planPresentation(result: ResearchPlanResult, chatGpt = false): string {
+export function planPresentation(result: ResearchPlanResult, chatGpt = false, namedSource = false): string {
   const assumed = result.assumed_answer_to === undefined ? undefined
     : `${ASSUMED_ANSWER_FIRST} The question: ${JSON.stringify(result.assumed_answer_to)}`;
   const all = result.went_ahead === "all" ? `${WENT_AHEAD_ALL} ` : "";
@@ -2051,7 +2051,7 @@ export function planPresentation(result: ResearchPlanResult, chatGpt = false): s
     : `I didn't wait for your answer before starting. ${change}`;
   const total: [number, number] = [roundEstimate(result.recommended_minutes[0] + ANSWER_MINUTES[0]),
     roundEstimate(result.recommended_minutes[1] + ANSWER_MINUTES[1])];
-  return "Before your first research call, show the person in their language, in this order: " +
+  return `Before your ${namedSource ? "next" : "first"} research call, show the person in their language, in this order: ` +
     `${READING_FIRST} Then the plan: the recommended tasks, numbered, each with its rough minutes and whether it ` +
     `means a quick look, reading in full or a method audit; then the total with the check and the answer: ${range(total)}. ` +
     `Then the steer line: ${steer} ` + (result.went_ahead === "all" ? `${WENT_AHEAD_ALL} ` : "") +
@@ -2378,7 +2378,7 @@ export const NAMED_ANSWER_STEERS = "What they answer to the question you named d
  */
 export function planResearchText(result: ResearchPlanResult, done: ReadonlySet<number>, numbered = false,
   researchTarget?: string, youDecide?: YouDecideLaterInputs, problems: readonly string[] = [],
-  learnMode?: boolean, chatGpt = false, plain = false, ownAi = false): string {
+  learnMode?: boolean, chatGpt = false, plain = false, ownAi = false, namedSource = false): string {
   const stop = allocationNotUsedStop(result);
   const first = [...(stop === undefined ? [] : [stop]),
     ...(result.person_steered_problem === undefined ? [] : [result.person_steered_problem]),
@@ -2498,7 +2498,7 @@ export function planResearchText(result: ResearchPlanResult, done: ReadonlySet<n
           "Go on now: do these tasks in this order, each within its minutes, showing the menu as what you are " +
           "doing; then check the answer with ") + "finalize_research and give it in this turn.",
       ...(videoClaims === undefined ? [] : [videoClaims]),
-      planPresentation(result, chatGpt),
+      planPresentation(result, chatGpt, namedSource),
       ...(chatGpt ? [CHATGPT_TASK_TIME_LIMIT, ...(result.style === "autonomous" ? [] : [NEW_FORK])]
         : [TASK_PROGRESS + TASK_TIME_LIMIT, ...(result.style === "autonomous" ? [] : [NEW_FORK])]),
       ...(result.claims === undefined ? [] : [CLAIMS_ON_A_LATER_CALL]),
@@ -2525,7 +2525,7 @@ export function planResearchText(result: ResearchPlanResult, done: ReadonlySet<n
  * which a menu that would go on gets in place of its go-ahead. learnMode, as for planResearchText: a dev account's ask
  * also ends with learnModeLine and gets LEARN_MODE_REPLY beside STYLE_REPLY (owner answer 303a).
  */
-export function planNextStep(result: ResearchPlanResult, learnMode?: boolean, chatGpt = false, plain = false, ownAi = false): string {
+export function planNextStep(result: ResearchPlanResult, learnMode?: boolean, chatGpt = false, plain = false, ownAi = false, namedSource = false): string {
   const stop = allocationNotUsedStop(result);
   const notRegistered = result.target_matches_plain_answer === false;
   const first = (stop === undefined ? "" : `${stop} `) +
@@ -2588,7 +2588,7 @@ export function planNextStep(result: ResearchPlanResult, learnMode?: boolean, ch
         ", ending it with the open tasks as a numbered menu and the question whether to spend more time on them.")
     : "Do the recommended tasks now, in order, each within its minutes; then check the answer with finalize_research " +
       "and give it in this turn.") + videoGuidance +
-    ` ${planPresentation(result, chatGpt)} ${chatGpt ? CHATGPT_TASK_TIME_LIMIT : TASK_PROGRESS + TASK_TIME_LIMIT}` +
+    ` ${planPresentation(result, chatGpt, namedSource)} ${chatGpt ? CHATGPT_TASK_TIME_LIMIT : TASK_PROGRESS + TASK_TIME_LIMIT}` +
     // AskRigor#527: a recommended open discovery task, with the plan's own searches.
     (discovery === undefined ? "" : ` ${discovery}`) +
     notOnPlan + (result.claims === undefined ? "" : ` ${CLAIMS_ON_A_LATER_CALL}`);

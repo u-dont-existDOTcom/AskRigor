@@ -3205,6 +3205,37 @@ describe("the development trial for planning in the caller", () => {
     }
   });
 
+  it.each([
+    { mark: "supplied", outcome: "inspected", when: "next" },
+    { mark: "ambiguous_term", outcome: "clarified", when: "first" },
+    { mark: undefined, outcome: undefined, when: "first" },
+  ] as const)("W66 menu timing after registration ($mark)", async ({ mark, outcome, when }) => {
+    const { call } = await fixture("off");
+    const first = await call({ ...lookupRegistration, later_inputs: {
+      asked: [mark === "supplied" ? "What does XYZ mean in https://example.org/video?" : "What does XYZ mean?"],
+      ...(mark === undefined ? {} : { source_first: mark }),
+    } }, "auth0|person");
+    expect(first.isError, words(first)).not.toBe(true);
+    if (mark === "supplied") expect(first.structuredContent?.next_step).toContain("inspect the supplied source");
+    const researchMenu = {
+      research_target: lookupRegistration.plainAnswer.researchTarget, plain_answer_receipt: from(first),
+      provisional_answer: "XYZ means xylophone tuning.", steering_choice: "none",
+      tasks: [{ task: "Check xylophone tuning", kind: "study_search", could_change: "conclusion", sources: 1 }],
+    };
+    if (mark === "supplied") {
+      const refused = await call({ action: "plan_research", later_inputs: { researchMenu } }, "auth0|person");
+      expect(refused.isError).toBe(true);
+    }
+    const menu = await call({ action: "plan_research", later_inputs: {
+      researchMenu, ...(outcome === undefined ? {} : { source_first: outcome }),
+    } }, "auth0|person");
+    expect(menu.isError, words(menu)).not.toBe(true);
+    for (const text of [(menu.content[0] as { text: string }).text, String(menu.structuredContent?.next_step)]) {
+      expect(text).toContain(`Before your ${when} research call, show the person`);
+      expect(text).not.toContain(`Before your ${when === "next" ? "first" : "next"} research call`);
+    }
+  });
+
   it("W62a step 3: refuses absent or wrong outcomes, with a corrected call for each mark", async () => {
     const { call } = await fixture("off");
     for (const [declared, wrong, right] of [
