@@ -129,7 +129,7 @@ import {
   OWN_COMMENTS_PATH,
   PRIVATE_PAGES_PATH,
   atlasPageProblems,
-  atlasResearchRequests,
+  atlasReaderLayout, atlasResearchRequests,
   findingPath,
   renderAtlasAccount,
   readerSection,
@@ -2076,7 +2076,8 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
   return Object.freeze({
     refuseTarget: handler.refuseTarget,
     dispatch: (request: IncomingMessage, response: ServerResponse, dispatchOptions: AtlasPagesDispatchOptions) =>
-      atlasResearchRequests.run(researchRequests, handler.dispatch, request, response, dispatchOptions),
+      atlasReaderLayout.run(options.readerPages === true, () =>
+        atlasResearchRequests.run(researchRequests, handler.dispatch, request, response, dispatchOptions)),
   });
 }
 

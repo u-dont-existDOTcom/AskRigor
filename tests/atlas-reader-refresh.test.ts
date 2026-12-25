@@ -43,6 +43,9 @@ it.each([false, true])("keeps the approved crisis help on every HTML page (reade
     expect(body, path).toMatch(/^<!doctype html>/u);
     expect(body.match(/<a href="#help">Crisis help<\/a>/gu), path).toHaveLength(1);
     expect(body.match(/id="help"/gu), path).toHaveLength(1);
+    expect(body.match(/<details class="phone-menu">/gu) ?? [], path).toHaveLength(readerPages ? 1 : 0);
+    expect(body.match(/<a class="crisis" href="#help">Crisis help<\/a>/gu) ?? [], path).toHaveLength(readerPages ? 1 : 0);
+    expect(body.match(/id="atlas-phone-query"/gu) ?? [], path).toHaveLength(readerPages ? 1 : 0);
     expect(body, path).toContain(help);
     expect(body.indexOf(help), path).toBeGreaterThan(body.indexOf("</main>"));
     expect(body.indexOf(help) + help.length, path).toBeLessThan(body.indexOf("<footer"));

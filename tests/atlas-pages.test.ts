@@ -2087,8 +2087,11 @@ describe("full-text search", () => {
       expect(reader.body).not.toContain(oldEnding);
       expect(reader.body).toContain(extraLine);
     }
-    // The empty search differs only by the two requested wording changes, down to whitespace.
-    expect(readerPages[0]!.body.replace(newEnding, oldEnding).replace("\n" + extraLine, "")).toBe(legacyPages[0]!.body);
+    // Apart from the reader-only W71 phone header, the empty search differs only by the two requested wording changes.
+    const withoutPhoneHeader = readerPages[0]!.body
+      .replace('class="site-header reader-header"', 'class="site-header"')
+      .replace(/<div class="shell phone-header">[\s\S]*?<\/details><\/div>(?=<\/header>)/u, "");
+    expect(withoutPhoneHeader.replace(newEnding, oldEnding).replace("\n" + extraLine, "")).toBe(legacyPages[0]!.body);
     expect(legacyPages[2]!.body).toContain("No findings match these words.");
     expect(readerPages[2]!.body).toContain("also called: Readeraliasfixture");
     expect(ids(readerPages[2]!.body)).toContain(f.shown.effect);

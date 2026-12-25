@@ -298,6 +298,8 @@ export const RESEARCH_REQUESTS_PATH = "/atlas/research-requests";
 // Each HTTP handler supplies its own setting to the shared layout, including error
 // pages and pages rendered after an asynchronous read. Direct renders default to off.
 export const atlasResearchRequests = new AsyncLocalStorage<boolean>();
+// Shared by every HTML response, including errors, private pages and person disputes.
+export const atlasReaderLayout = new AsyncLocalStorage<boolean>();
 /** The owner's private page (owner-pages.ts): only the signed-in owner can open it, and only the owner is shown a link. */
 export const PRIVATE_PAGES_PATH = "/atlas/account/private";
 
@@ -324,6 +326,7 @@ export interface PageFrame {
   description: string;
   current?: "home" | "changes" | "account" | "private" | "findings" | "health" | "topics" | "map" | "search" | "research-requests";
   reader?: AtlasPageReader;
+  readerLayout?: boolean;
   noReferrer?: boolean;
   body: SafeHtml;
 }
@@ -331,6 +334,23 @@ export interface PageFrame {
 export function page(frame: PageFrame): string {
   const current = (name: PageFrame["current"]) => frame.current === name ? html` aria-current="page"` : "";
   const reader = frame.reader;
+  const readerHeader = frame.readerLayout === true || atlasReaderLayout.getStore() === true;
+  const navigation = (includeHelp: boolean) => html`<nav aria-label="Atlas navigation"><ul class="nav-list">
+<li><a href="/atlas"${current("home")}>Atlas home</a></li>
+<li><a href="/atlas/findings"${current("findings")}>All findings</a></li>
+<li><a href="/atlas/health"${current("health")}>Health</a></li>
+<li><a href="/atlas/topics"${current("topics")}>Topics</a></li>
+<li><a href="${MAP_PATH}"${current("map")}>Findings map</a></li>
+<li><a href="/atlas/changes"${current("changes")}>What changed</a></li>
+${atlasResearchRequests.getStore() ? html`<li><a href="${RESEARCH_REQUESTS_PATH}"${current("research-requests")}>Research requests</a></li>
+` : ""}${reader === undefined ? "" : reader.viewer === null
+    ? html`<li><a href="${reader.signInHref}">Sign in</a></li>
+` : html`<li><a href="${ACCOUNT_PATH}"${current("account")}>Your account${reader.viewer.displayName
+      ? html` (<bdi>${reader.viewer.displayName}</bdi>)` : ""}</a></li>
+${reader.viewer.owner === true ? html`<li><a href="${PRIVATE_PAGES_PATH}"${current("private")}>Your private pages</a></li>
+` : ""}`}<li><a href="${CANONICAL_ORIGIN}/">AskRigor</a></li>
+${includeHelp ? html`<li><a href="#help">Crisis help</a></li>
+` : ""}</ul></nav>`;
   return html`<!doctype html>
 <html lang="en">
 <head>
@@ -345,26 +365,17 @@ ${frame.path === null ? "" : html`<link rel="canonical" href="${CANONICAL_ORIGIN
 </head>
 <body>
 <a class="skip-link" href="#content">Skip to content</a>
-<header class="site-header"><div class="shell masthead">
+<header class="site-header${readerHeader ? " reader-header" : ""}"><div class="shell masthead">
 <a class="brand" href="/atlas">AskRigor Atlas</a>
-<nav aria-label="Atlas navigation"><ul class="nav-list">
-<li><a href="/atlas"${current("home")}>Atlas home</a></li>
-<li><a href="/atlas/findings"${current("findings")}>All findings</a></li>
-<li><a href="/atlas/health"${current("health")}>Health</a></li>
-<li><a href="/atlas/topics"${current("topics")}>Topics</a></li>
-<li><a href="${MAP_PATH}"${current("map")}>Findings map</a></li>
-<li><a href="/atlas/changes"${current("changes")}>What changed</a></li>
-${atlasResearchRequests.getStore() ? html`<li><a href="${RESEARCH_REQUESTS_PATH}"${current("research-requests")}>Research requests</a></li>
-` : ""}${reader === undefined ? "" : reader.viewer === null
-    ? html`<li><a href="${reader.signInHref}">Sign in</a></li>
-` : html`<li><a href="${ACCOUNT_PATH}"${current("account")}>Your account${reader.viewer.displayName
-      ? html` (<bdi>${reader.viewer.displayName}</bdi>)` : ""}</a></li>
-${reader.viewer.owner === true ? html`<li><a href="${PRIVATE_PAGES_PATH}"${current("private")}>Your private pages</a></li>
-` : ""}`}<li><a href="${CANONICAL_ORIGIN}/">AskRigor</a></li>
-<li><a href="#help">Crisis help</a></li>
-</ul></nav>
+${navigation(true)}
 ${searchForm("atlas-header-query")}
-</div></header>
+</div>${readerHeader ? html`<div class="shell phone-header">
+<a class="brand" href="/atlas">AskRigor Atlas</a>
+<a class="crisis" href="#help">Crisis help</a>
+<details class="phone-menu"><summary>Menu</summary>
+${navigation(false)}
+${searchForm("atlas-phone-query")}
+</details></div>` : ""}</header>
 <main id="content" class="shell">
 ${reader?.notice ? html`<p class="notice-line" role="status">${reader.notice}</p>
 ` : ""}${reader?.tenantSignOutHref ? tenantSignOutLine(reader.tenantSignOutHref) : ""}
@@ -2048,6 +2059,7 @@ ${text === undefined ? "" : html`<p>The plain-words summary at the top was writt
   const title = text?.title ?? finding.personClaims?.neutralTitle ?? shortened(finding.claim, 70);
   return page({
     path: findingPath(finding.publicationNumber),
+    readerLayout: true,
     noindex: finding.status.kind === "unreviewed" || finding.kept || finding.personClaims?.noindex === true ||
       model.siblings.some(({ personClaims }) => personClaims?.noindex === true),
     reader,
@@ -2739,6 +2751,23 @@ const ATLAS_PERSON_CSS = `.person-mark { display: inline; border-left: 3px solid
 .person-dispute { margin-top: 1.5em; font-size: 0.95em; }
 `;
 const ATLAS_READER_LAYOUT_CSS = `/* The reader layout (ASKRIGOR_ATLAS_READER_PAGES): the takeaway, who checked it, and the finding at a glance. */
+/* W71: the same navigation and search, in a native disclosure only on phones. The help link never folds. */
+.phone-header { display: none; }
+@media (max-width: 40rem) {
+  .reader-header > .masthead { display: none; }
+  .phone-header { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0 0.5rem; padding: 0.2rem 0; }
+  .phone-header a, .phone-menu summary { min-height: 44px; display: flex; align-items: center; }
+  .phone-header .brand { font-size: 1rem; }
+  .phone-header .crisis { font-size: 0.95rem; font-weight: 700; }
+  .phone-menu summary { cursor: pointer; display: list-item; line-height: 44px; white-space: nowrap; font-weight: 700; }
+  .phone-menu[open] { grid-column: 1 / -1; }
+  .phone-menu[open] summary { width: fit-content; margin-left: auto; }
+  .phone-menu .nav-list { display: grid; gap: 0; }
+  .phone-menu .atlas-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; padding-bottom: 0.5rem; }
+  .phone-menu .atlas-search label { grid-column: 1 / -1; }
+  .phone-menu .atlas-search input { min-width: 0; max-width: none; width: 100%; min-height: 44px; }
+  .phone-menu button { min-height: 44px; }
+}
 h1.takeaway { font-size: clamp(1.6rem, 5vw, 2.4rem); font-weight: 800; line-height: 1.2; margin: 0 0 0.6rem; }
 .label-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; margin: 0 0 1.25rem; }
 .label-line .badge { font-size: 0.85rem; }
