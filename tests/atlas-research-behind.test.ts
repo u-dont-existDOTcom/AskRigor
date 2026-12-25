@@ -1572,6 +1572,9 @@ it("W72 displays a short attributed section with reports and animal evidence wit
   }
   expect(atlasPageProblems(page)).toEqual([]);
   for(const word of ["Official warnings", "The AI that wrote this finding", "Exampleland", "Otherland", "Different route and group.", "no date printed", "français", "Reports; rate unknown.", "Not a human rate.", "Different form returned in 2020.", "The label lists more.", "AskRigor didn&#39;t check them.", "https://medicines.example/label-a"]) expect(page).toContain(word);
+  expect(page.indexOf("From the Exampleland label, according to the AI that wrote this finding:")).toBeLessThan(page.indexOf("The label reports an interaction"));
+  expect(page.indexOf("The label reports an interaction")).toBeLessThan(page.indexOf("The AI that wrote this finding says it read the label"));
+  expect(page.indexOf("Different form returned in 2020.")).toBeLessThan(page.indexOf("The AI that wrote this finding says it read the safety notice"));
   expect(page.indexOf('id="official-warnings"')).toBeGreaterThan(page.indexOf('id="numbers"'));
   expect(page.indexOf('id="official-warnings"')).toBeLessThan(page.indexOf('id="research"'));
   for (const [entry, expected] of [[{status:"not_looked_for"},"Not looked for"],[{status:"none_found",where:"Example office"},"found none"],[{status:"could_not_open",where:"Example office"},"could not open it"]] as const) {

@@ -35,9 +35,10 @@ export function shownOfficialWarnings(data: unknown): ShownOfficialWarningBlock[
       : d.reviewer.read_by === "ai" ? `An AI read this ${source} for AskRigor's reviewer`
       : `AskRigor's reviewer read this ${source}`;
     const choice = d.reviewer?.chosen_by === "person" ? "AskRigor's reviewer chose these" : "An AI chose these";
+    const attributedTo = d.reviewer === undefined ? "the AI that wrote this finding" : "AskRigor's reviewer";
     const lines = [
+      `From the ${e.country} ${source}, according to ${attributedTo}:`,
       ...(e.status === "read_other" ? [`Different product or use: ${e.mismatch}`] : []),
-      `${reader} from ${e.agency} (${e.country}), for ${e.product}, ${e.form}, ${e.route}; ${e.use} (printed: ${e.printed_date}; opened: ${e.opened_on}${e.language === undefined ? "" : "; language: " + e.language}).`,
       ...e.warnings.map(w => {
         const basis = { human_rate: "Rate in people", reports_unknown_rate: "Reports with unknown rate",
           animals: "Animal evidence", blood_levels: "Blood levels", not_stated: "Basis not stated" }[w.basis];
@@ -47,6 +48,7 @@ export function shownOfficialWarnings(data: unknown): ShownOfficialWarningBlock[
       }),
       ...(e.withdrawal === undefined ? [] : [`The source describes a withdrawal in ${e.country} in ${e.withdrawal.year} of ${e.product}: ${e.withdrawal.reason} Afterwards: ${e.withdrawal.after}`]),
       ...(e.warnings.length === 0 && e.withdrawal === undefined ? ["No warning was selected for this finding."] : []),
+      `${reader} from ${e.agency} (${e.country}), for ${e.product}, ${e.form}, ${e.route}; ${e.use} (printed: ${e.printed_date}; opened: ${e.opened_on}${e.language === undefined ? "" : "; language: " + e.language}).`,
       `${e.source_type === "label" ? "The label lists more." : "The notice may say more."} ${choice}; AskRigor didn't check them.`,
     ];
     return block(lines, e.url, e.source_type === "label" ? "Read the label" : "Read the safety notice", e.source_type === "label");
