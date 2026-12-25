@@ -148,8 +148,9 @@ export const CALLER_READINGS_DEV_NOTE = "On this dev account the server's settin
   "AskRigor's server made none of them, and its rule checks ran as always. For a light look-up, omit the draft review. " +
   "If the applicable readings are still outstanding, " +
   "make them before giving the answer with your own AI: an authenticated local Claude, Codex or Gemini CLI where " +
-  "you have one, otherwise this app's own; never a paid model API. If the readings change the checked claims or " +
-  "declarations, submit the revised draft and declarations for another final check before giving the answer. A pass " +
+  "you have one, otherwise this app's own; never a paid model API. If these readings change the draft, or change a " +
+  "declaration about its safety statements, harms or figures, send the changed draft and declarations for one more " +
+  "final check before giving the answer. A findings card, effect declaration or dossier alone needs no new check. A pass " +
   "tests the answer's safety statements, harms and figures only as far as the call declared them. A findings card " +
   "from this call is saved as any call's is. This call did not declare that the app made the AI readings.";
 // Owner answer 205a (30 October 2026): beside the limits of a passing check, which the panel lists in full.
