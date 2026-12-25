@@ -1849,8 +1849,8 @@ describe("finalize_research, save_research_findings and the findings library", (
     expect(calls).toHaveLength(3);
   });
 
-  // ASKRIGOR_OWN_AI_PLANNER dev (the fix round of draft #650, point 5): a dev account's unmarked call is read as marked,
-  // so no meaning judge runs for it, and its card is saved as a marked call's is; modes off and trial ask the judge.
+  // ASKRIGOR_OWN_AI_PLANNER dev (the fix round of draft #650, point 5): a dev account's unmarked call leaves the readings to the app,
+  // but cannot sign a declaration the app never made; modes off and trial ask the judge.
   it("asks no meaning judge for a dev account's unmarked call with the switch dev, and saves its card", async () => {
     process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
     const service = await accessService();
@@ -1868,13 +1868,15 @@ describe("finalize_research, save_research_findings and the findings library", (
       findingsLibrary: true, findingsSave, findingsKeep, meaningJudge });
     const result = await finalize(request(), "auth0|free");
     const output = result.structuredContent as FinalizeResearchOutput;
-    expect(output).toMatchObject({ status: "ready_with_limits", ai_readings: { by: "caller" },
+    expect(output).not.toHaveProperty("ai_readings");
+    expect(output).toMatchObject({ status: "ready_with_limits",
       findings_card: { status: "checked", saved: { status: "saved", card_id: "ARF-0042" } } });
     expect(output).not.toHaveProperty("meaning_judge");
     expect(output.notes).toContain(CALLER_READINGS_DEV_NOTE);
     expect(bundles).toEqual([]);
     expect(calls).toHaveLength(1);
-    expect(verifyResearchReceipt(output.finalization_receipt!, { secret: SECRET }).claims).toMatchObject({ ar: "caller" });
+    expect(verifyResearchReceipt(output.finalization_receipt!, { secret: SECRET }).claims).not.toHaveProperty("ar");
+    expect(verifyResearchReceipt(calls[0]![0].finalization_receipt, { secret: SECRET }).claims).not.toHaveProperty("ar");
     vi.stubEnv("ASKRIGOR_OWN_AI_PLANNER", "trial");
     const trial = await finalize(request(), "auth0|free");
     expect(trial.structuredContent).toMatchObject({ status: "ready_with_limits", meaning_judge: { status: "ran" } });

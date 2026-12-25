@@ -274,23 +274,31 @@ describe("a dev account's final check with the switch ASKRIGOR_OWN_AI_PLANNER de
       const finalize = finalizeTool({ researchContributorAccessService: service, researchReviewer, secondReader });
       const dev = await finalize(request());
       expect(dev.structuredContent).toMatchObject({ status: "ready_with_limits",
-        second_reading: { status: "skipped", reason: SECOND_READING_LEFT_TO_CALLER }, ai_readings: { by: "caller" } });
+        second_reading: { status: "skipped", reason: SECOND_READING_LEFT_TO_CALLER } });
+      expect(dev.structuredContent).not.toHaveProperty("ai_readings");
+      expect(dev.structuredContent!.check_line).toBe("Checked with AskRigor's final check, with the limits it found.");
+      expect(verifyResearchReceipt(dev.structuredContent!.finalization_receipt as string, { secret: SECRET }).claims).not.toHaveProperty("ar");
       expect(notesOf(dev)).toContain(CALLER_READINGS_DEV_NOTE);
       // K27: the user-visible disclosure must remain true, independent of the production constant.
       const disclosure = notesOf(dev).find((note) => note.startsWith("On this dev account the server's setting"))!;
       expect(disclosure).toContain("AskRigor's server made none of them, and its rule checks ran as always.");
       expect(disclosure).toContain("If the readings change the checked claims or declarations, submit the revised draft");
-      expect(disclosure).toContain("its findings' Atlas pages says that AskRigor's server checked the sources and " +
-        "the app that ran the research made the AI readings.");
+      expect(disclosure).not.toContain("the app that ran the research made the AI readings");
+      expect(disclosure).toContain("This call did not declare that the app made the AI readings.");
       expect(notesOf(dev)).not.toContain(CALLER_READINGS_NOTE);
       expect(calls).toEqual({ review: 0, second: 0 });
       // Another value than "caller" does not bring AskRigor's own readings back, and no note says it would.
       const server = await finalize(withLater(request(), { ai_readings: "server" }));
-      expect(server.structuredContent).toMatchObject({ ai_readings: { by: "caller" } });
+      expect(server.structuredContent).not.toHaveProperty("ai_readings");
+      expect(verifyResearchReceipt(server.structuredContent!.finalization_receipt as string, { secret: SECRET }).claims).not.toHaveProperty("ar");
       expect(notesOf(server).some((note) => note.startsWith("ai_readings: not read as caller."))).toBe(false);
       expect(calls).toEqual({ review: 0, second: 0 });
       // A marked call keeps the note every account's marked call gets.
-      expect(notesOf(await finalize(marked()))).toContain(CALLER_READINGS_NOTE);
+      const declared = await finalize(marked());
+      expect(notesOf(declared)).toContain(CALLER_READINGS_NOTE);
+      expect(declared.structuredContent).toMatchObject({ ai_readings: { by: "caller" } });
+      expect(declared.structuredContent!.check_line).toContain(CALLER_READINGS_CHECK_LINE);
+      expect(verifyResearchReceipt(declared.structuredContent!.finalization_receipt as string, { secret: SECRET }).claims).toMatchObject({ ar: "caller" });
       // Any other account: as before.
       const ordinary = await finalize(request(), "auth0|person");
       expect(ordinary.structuredContent?.second_reading).toMatchObject({ status: "ran" });

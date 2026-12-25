@@ -3303,7 +3303,7 @@ function defineResearchOperations(
       // switch: research-reviewer, own-ai-planner, evidence-explorer, hrp-core, closing-comparison, same-depth, health-declaration
       const devResearcher = researcher !== undefined && isDevAccount(researcher.accountKey, devAccountKeysFromEnv());
       // W13, ASKRIGOR_OWN_AI_PLANNER dev only: a dev account's final check leaves the three AI readings to the app that
-      // sends the call, as if it were marked, so AskRigor's own review, second reading and meaning judge do not run for
+      // sends the call, so AskRigor's own review, second reading and meaning judge do not run for
       // it. Not on the Gemini route, which has no later inputs to declare readings with: there the check is as before.
       // Modes off and trial leave the readings as the server is set, so the comparison's two arms differ only in who
       // plans.
@@ -3365,7 +3365,7 @@ function defineResearchOperations(
         findings: !library
           ? "closed" as const
           : account === undefined ? "private" as const : account.mode === "FREE_CONTRIBUTOR" ? "save" as const : "offer" as const,
-        ...(callerReads ? { aiReadings: "caller" as const } : {}),
+        ...(aiReadings.caller ? { aiReadings: "caller" as const } : {}),
         ...(readsOnMobile(extra._meta) ? { mobileClient: true } : {}),
         ...((options.safetyLimits ?? safetyLimitsFromEnv()) ? { safetyLimits: true } : {}),
         ...(options.toolListVersion === undefined ? {} : { toolListVersion: options.toolListVersion }),
