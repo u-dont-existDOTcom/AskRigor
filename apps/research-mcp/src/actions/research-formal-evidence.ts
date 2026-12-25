@@ -1959,7 +1959,8 @@ function recordFormalProviderPage(
     ? "BLOCKED_TERMINAL" as const
     : error !== undefined
       ? error.retryable ? "BLOCKED_RETRYABLE" as const : "BLOCKED_TERMINAL" as const
-      : envelope.access_status === "partial" && envelope.pagination.exhausted
+      // A failed final page may not prove exhaustion but still has no continuation.
+      : envelope.access_status === "partial" && (envelope.pagination.exhausted || nextCursor === undefined)
         ? "BLOCKED_TERMINAL" as const
         : envelope.pagination.exhausted
           ? "COMPLETE" as const
