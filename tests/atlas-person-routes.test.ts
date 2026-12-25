@@ -7,6 +7,8 @@ import {
   InMemoryAtlasPageSource,
   InMemoryAtlasPersonClaims,
   type AtlasPageSource,
+  type AtlasPageReads,
+  type AtlasClaimSourceRecord,
   InMemoryAtlasPublicationStore,
   RESEARCH_USE_NOTICE_VERSION,
 } from "@askrigor/evidence-repository";
@@ -232,6 +234,58 @@ describe("what a signed-out reader and the lookup tool see while the mark is on"
       expect(foreign.status).toBe(403);
     });
     expect(log).toEqual([]);
+  });
+
+  it.each(["queued", "over_ceiling"] as const)("clears a cached checked note for a newly stored %s dispute, not a duplicate", async (outcome) => {
+    const { person, source, numbers, now } = await scenario([["person", 4602, PLANTED, null]]);
+    const worker = new AtlasPersonReadingWorker({ source, store: person, reader: ruleReader(rule), capUsd: 1, now,
+      signal: new AtlasChangeSignal() });
+    expect((await worker.pass()).read).toEqual([numbers.person]);
+    const reading = person.allReadings()[0]!;
+    const sentence = reading.sentences.find(s => s.key === personSentenceKey(PLANTED))!;
+    const record: AtlasClaimSourceRecord = { recordNumber: 1, publicationNumber: numbers.person!, sentenceKey: sentence.key,
+      label: sentence.label, claimKind: sentence.kind!, foldedNames: sentence.foldedNames, evidenceKey: sentence.evidence,
+      sources: [{ name: "the paper", link: "https://example.test/declaration" }], recordedAt: now().toISOString(),
+      endedAt: null, endReason: null };
+    let stored = false;
+    let reads = 0;
+    // Model the committed DB transaction: a newly stored person dispute ends its source record, even if queued.
+    // The PostgreSQL claim-source test separately verifies that transaction for both outcomes.
+    person.submitDispute = async input => {
+      expect(input.sentenceKey).toBe(record.sentenceKey);
+      const duplicate = stored;
+      stored = true;
+      return { outcome, disputeNumber: 1, duplicate };
+    };
+    const pages: AtlasPageSource = {
+      async read<T>(work: (reads: AtlasPageReads) => Promise<T>): Promise<T> {
+        reads++;
+        return source.read(snapshot => work({ ...snapshot, personClaims: { ...snapshot.personClaims!,
+          readClaimSources: async ids => !stored && ids.includes(record.publicationNumber) ? [record] : [],
+        } }));
+      }
+    };
+    await serve({ enabled: true, source: pages, signal: new AtlasChangeSignal(), personClaims: { store: person },
+      now: () => now().getTime() }, async base => {
+      const url = base + "/atlas/findings/" + numbers.person;
+      const get = async (path: string) => (await fetch(path)).text();
+      expect(await get(url)).toContain("Checked against");
+      expect(await get(base + "/atlas/findings")).toContain("Checked against");
+      const form = await get(url + "/person");
+      const token = /name="token" value="([A-Za-z0-9_-]+)"/u.exec(form)![1]!;
+      const post = () => fetch(url + "/person", { method: "POST",
+        headers: { "content-type": "application/x-www-form-urlencoded", origin: "https://askrigor.com" },
+        body: new URLSearchParams({ token, sentence: record.sentenceKey, what: "Invented dispute." }).toString() });
+      expect((await post()).status).toBe(200);
+      expect(stored).toBe(true);
+      expect(await get(url)).not.toContain("Checked against");
+      expect(await get(base + "/atlas/findings")).not.toContain("Checked against");
+      expect(await (await post()).text()).toContain("AskRigor already has this report");
+      const before = reads;
+      expect(await get(url)).not.toContain("Checked against");
+      expect(await get(base + "/atlas/findings")).not.toContain("Checked against");
+      expect(reads).toBe(before);
+    });
   });
 
   it("changes nothing while the setting is off: the same finding shows as Release A shows it", async () => {

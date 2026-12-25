@@ -3453,7 +3453,8 @@ const ATLAS_CHALLENGE_FUNCTIONS = ["inspect_atlas_challenges", "mark_atlas_chall
 // Codex's third review of 17 Nov 2026, finding 2 (migration 0041): show_on_pages records how it shows a finding.
 const ATLAS_SHOW_FUNCTIONS = ["show_atlas_publications"] as const;
 // Atlas Release B (migration 0042): the person-claim readings, claims, disputes, decisions, notices and spend.
-const ATLAS_PERSON_FUNCTIONS = ["ack_atlas_person_hint", "atlas_person_removed_texts_for", "claim_atlas_person_reading",
+const ATLAS_PERSON_FUNCTIONS = ["record_atlas_claim_source", "remove_atlas_claim_source", "list_atlas_claim_sources",
+  "ack_atlas_person_hint", "atlas_person_removed_texts_for", "claim_atlas_person_reading",
   "decide_atlas_person_claim", "fail_atlas_person_reading", "list_atlas_person_notices", "list_atlas_person_queue",
   "list_atlas_person_unchecked_removals",
   "purge_atlas_person_disputes", "record_atlas_person_notice", "reserve_atlas_person_spend", "save_atlas_person_reading",
@@ -6450,6 +6451,15 @@ export async function verifyAtlasQueueFailures(context: { adminUrl: string; sche
     } };
     return { atlasReview, providers };
   };
+  const questionOf = async (number: string) => (await admin.query<{
+    question_id: string; topic_id: string; normalized_question: string; finding_id: string; claim_id: string;
+  }>(`SELECT question.question_id, question.topic_id, question.normalized_question, finding.finding_id, claim.claim_id
+        FROM ${schema}.atlas_findings finding JOIN ${schema}.claims claim ON claim.claim_id = finding.claim_id
+        JOIN ${schema}.questions question ON question.question_id = claim.question_id
+        WHERE finding.public_number = $1`, [number])).rows[0]!;
+  const questionRows = async (question: string) => (await admin.query<{ question_id: string }>(
+    `SELECT question_id FROM ${schema}.questions WHERE normalized_question = $1 ORDER BY question_id`, [question],
+  )).rows.map(({ question_id }) => question_id);
   const cases: Record<string, () => Promise<void>> = {
     shape: async () => {
       const broken = await accept(), good = await accept();
@@ -6898,6 +6908,113 @@ export async function verifyAtlasQueueFailures(context: { adminUrl: string; sche
           (r.result as { receipt: { intentId: string } }).receipt.intentId), [transient.intentId, good.intentId]) &&
         receipts.at(-1)?.status === "complete" && receipts.at(-1)?.pending === 0, "ATLAS_QUEUE_TRANSIENT_NOT_RETRIED");
       context.checks.push("atlas_queue_admin_failure_receipt_survives_transient_stop_then_retries_exact_head");
+    },
+    question_refiled: async () => {
+      const question = "Does zentarine change the invented early sleep measure?";
+      const first = await accept(question);
+      await assertPromoted(first.intentId);
+      const before = await questionOf(first.publicNumber);
+      const down = await withdraw(first.publicNumber, 1);
+      const erased = await erase(first.publicNumber, 2, "all_versions");
+      await assertPromoted(down.intentId);
+      await assertPromoted(erased.intentId);
+      const marker = await questionOf(first.publicNumber);
+      assert(marker.question_id === before.question_id && marker.normalized_question === ATLAS_ERASED &&
+        (await questionRows(question)).length === 0, "ATLAS_QUESTION_NOT_ERASED");
+      const second = await accept(question);
+      // Old writer fails here with CANONICAL_UNIQUE_CONFLICT on the still-present erased question UUID.
+      await assertPromoted(second.intentId);
+      const fresh = await questionOf(second.publicNumber);
+      const stillErased = await questionOf(first.publicNumber);
+      assert(fresh.question_id !== before.question_id && fresh.topic_id === before.topic_id &&
+        fresh.normalized_question === question && isDeepStrictEqual(stillErased, marker) &&
+        isDeepStrictEqual(await questionRows(question), [fresh.question_id]),
+        "ATLAS_REFILED_QUESTION_NOT_SEPARATE");
+      const links = await admin.query(`SELECT 1 FROM ${schema}.atlas_finding_links
+        WHERE from_finding_id = ANY($1::uuid[]) AND to_finding_id = ANY($1::uuid[])`,
+        [[before.finding_id, fresh.finding_id]]);
+      const edges = await admin.query(`SELECT 1 FROM ${schema}.claim_edges edge
+        JOIN ${schema}.claim_versions origin ON origin.version_id = edge.from_claim_version_id
+        JOIN ${schema}.claim_versions target ON target.version_id = edge.to_claim_version_id
+        WHERE origin.claim_id = ANY($1::uuid[]) AND target.claim_id = ANY($1::uuid[])`,
+        [[before.claim_id, fresh.claim_id]]);
+      assert(links.rowCount === 0 && edges.rowCount === 0, "ATLAS_REFILED_QUESTION_LINKED_TO_ERASURE");
+      assert(before.question_id === deterministicUuid(`askrigor:atlas-question:${first.publicNumber}`) &&
+        fresh.question_id === deterministicUuid(`askrigor:atlas-question:${second.publicNumber}`) &&
+        fresh.question_id !== deterministicUuid(`askrigor:atlas-question:${fresh.topic_id}:${question}`),
+        "ATLAS_QUESTION_ID_STILL_FINGERPRINTS_TEXT");
+      context.checks.push("atlas_after_all_versions_erased_same_question_is_stored_separately_without_text_derived_id");
+    },
+    question_shared: async () => {
+      const question = "Does zentarine change the invented shared balance measure?";
+      const a = await accept(question), b = await accept(question);
+      assert((await stateOf(a.intentId)).status === "PENDING" && (await stateOf(b.intentId)).status === "PENDING" &&
+        (await questionRows(question)).length === 0, "ATLAS_QUESTION_SHARED_NOT_BOTH_PENDING");
+      // Both wait in a single real admin activation, which drains the queue.
+      const { promoteAtlasFindings } = await import("../apps/research-mcp/src/living-evidence-admin.js");
+      const config = { ...options, ssl: false as const, connectionTimeoutMillis: 5000,
+        queryTimeoutMillis: 30_000, statementTimeoutMillis: 30_000 };
+      await promoteAtlasFindings(config, {
+        queue: { runner: { promoteNext: () => runner.promoteNext(), close: async () => undefined },
+          countPending: () => promotions.countPending() },
+        receipt: () => undefined,
+      });
+      const aRow = await questionOf(a.publicNumber), bRow = await questionOf(b.publicNumber);
+      assert((await stateOf(a.intentId)).status === "COMPLETED" && (await stateOf(b.intentId)).status === "COMPLETED" &&
+        aRow.question_id === bRow.question_id && isDeepStrictEqual(await questionRows(question), [aRow.question_id]),
+        "ATLAS_QUESTION_NOT_SHARED_IN_ONE_RUN");
+      const c = await accept(question);
+      await assertPromoted(c.intentId);
+      assert((await questionOf(c.publicNumber)).question_id === aRow.question_id &&
+        isDeepStrictEqual(await questionRows(question), [aRow.question_id]), "ATLAS_QUESTION_NOT_SHARED_LATER");
+      const down = await withdraw(a.publicNumber, 1);
+      const erased = await erase(a.publicNumber, 2, "all_versions");
+      await assertPromoted(down.intentId);
+      await assertPromoted(erased.intentId);
+      assert(isDeepStrictEqual(await questionOf(a.publicNumber), aRow) &&
+        isDeepStrictEqual(await questionOf(b.publicNumber), bRow) &&
+        (await questionOf(c.publicNumber)).question_id === aRow.question_id &&
+        isDeepStrictEqual(await questionRows(question), [aRow.question_id]),
+        "ATLAS_SHARED_QUESTION_ERASED");
+      const state = await reader.readAtlasState({ publicNumbers: [a.publicNumber] });
+      assert(state.findings.find(({ publicNumber }) => publicNumber === a.publicNumber)!.versions.every(({ erased }) => erased),
+        "ATLAS_SHARED_FINDING_NOT_ERASED");
+      context.checks.push("atlas_same_question_shared_in_one_run_and_later_and_kept_when_one_finding_erased");
+    },
+    question_retry: async () => {
+      const question = "Does zentarine change the invented retry measure?";
+      const next = await accept(question);
+      // The question and claim are inserted before this finding insert. Record the actual proposed question UUID in
+      // a synthetic SQLSTATE detail, then abort the transaction and confirm the same UUID after retry.
+      await admin.query(`CREATE FUNCTION ${schema}.w61_question_retry() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN IF NEW.public_number = '${next.publicNumber}' THEN
+          RAISE EXCEPTION USING ERRCODE = '40001', MESSAGE = 'synthetic retry',
+            DETAIL = (SELECT question_id::text FROM ${schema}.claims WHERE claim_id = NEW.claim_id);
+          END IF; RETURN NEW; END; $$;
+        CREATE TRIGGER w61_question_retry BEFORE INSERT ON ${schema}.atlas_findings
+          FOR EACH ROW EXECUTE FUNCTION ${schema}.w61_question_retry()`);
+      let attempted: string | undefined;
+      try {
+        try { await runner.promoteNext(); }
+        catch (error) {
+          if (!isPgCode(error, "40001") || typeof error !== "object" || error === null ||
+              !("detail" in error) || typeof error.detail !== "string") throw error;
+          attempted = error.detail;
+        }
+        assert(attempted !== undefined && (await stateOf(next.intentId)).status === "PENDING" &&
+          !(await canonical(next.intentId)) && (await questionRows(question)).length === 0 &&
+          (await admin.query(`SELECT 1 FROM ${schema}.claims WHERE claim_id = $1`,
+            [deterministicUuid(`askrigor:atlas-claim:${next.publicNumber}`)])).rowCount === 0,
+          "ATLAS_QUESTION_RETRY_NOT_ROLLED_BACK");
+      } finally {
+        await admin.query(`DROP TRIGGER w61_question_retry ON ${schema}.atlas_findings;
+          DROP FUNCTION ${schema}.w61_question_retry()`);
+      }
+      await assertPromoted(next.intentId);
+      const actual = await questionOf(next.publicNumber);
+      assert(actual.question_id === attempted && isDeepStrictEqual(await questionRows(question), [attempted]),
+        "ATLAS_QUESTION_RETRY_CHANGED_ID");
+      context.checks.push("atlas_question_id_survives_retry_of_a_partially_written_transaction");
     },
     not_null: async () => {
       const broken = await accept(), good = await accept();

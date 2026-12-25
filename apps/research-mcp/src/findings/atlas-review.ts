@@ -76,6 +76,8 @@ import {
   type PreparedAtlasFindingIntent,
   withoutFormatCharacters,
 } from "@askrigor/evidence-repository";
+import { ATLAS_CLAIM_SOURCE_ACTIONS, reviewClaimSource, type ClaimSourceInput, type ClaimSourceHistory,
+  type ClaimSourceReviewDependencies } from "../atlas/claim-source-review.js";
 import type { CrossrefConfig, PubmedConfig } from "@askrigor/sources";
 import { z } from "zod";
 import { publicationIntegrityAssessmentSchema, type PublicationIntegrityAssessment } from "@askrigor/contracts";
@@ -257,6 +259,7 @@ export const ATLAS_REVIEW_ACTIONS = [
   ...ATLAS_DOSSIER_ACTIONS,
   // Atlas Release B (Fable's recheck): the owner's notices on claims about named people.
   ...ATLAS_PERSON_NOTICE_ACTIONS,
+  ...ATLAS_CLAIM_SOURCE_ACTIONS,
 ] as const;
 export type AtlasReviewAction = typeof ATLAS_REVIEW_ACTIONS[number];
 
@@ -525,6 +528,7 @@ export interface AtlasReviewRequest {
   dossierOverrideConflicts?: string[];
   /** Atlas Release B: the owner's notice to acknowledge, from later_inputs.personNotice. */
   personNotice?: number;
+  claimSource?: ClaimSourceInput;
   /** mark_challenge (the owner, 6 Nov 2026): the usual view, its source and the quick-answer verdict, from later_inputs. */
   usual_view?: AtlasChallengeRequest["usual_view"];
   usual_view_source_url?: AtlasChallengeRequest["usual_view_source_url"];
@@ -624,6 +628,9 @@ const FIELDS_BY_ACTION: Record<AtlasReviewAction | "edit_after", readonly AtlasF
   // Atlas Release B: the notice to acknowledge comes in later_inputs.personNotice.
   list_person_notices: [],
   ack_person_notice: [],
+  record_claim_source: [],
+  remove_claim_source: [],
+  list_claim_sources: [],
 };
 
 /**
@@ -1120,6 +1127,7 @@ export interface AtlasReviewResult {
   dossiers?: AtlasDossiers;
   /** Atlas Release B: the owner's open notices on claims about named people, or the one acknowledged. */
   personNotices?: AtlasPersonNotices;
+  claimSources?: ClaimSourceHistory;
 }
 
 // Dependencies ----------------------------------------------------------------------------------------------------------
@@ -1175,6 +1183,7 @@ export interface AtlasReviewDependencies {
   glance?: AtlasGlanceStore;
   /** Atlas Release B: the owner's notices on claims about named people, through the review role's notice functions. */
   personNotices?: AtlasPersonNoticeStore;
+  claimSources?: ClaimSourceReviewDependencies;
   /**
    * The titles and years publish_cards publishes with a card's sources (plan
    * docs/superpowers/plans/2026-11-02-atlas-finding-pages-in-context.md), with the call's provider settings: production
@@ -1350,6 +1359,12 @@ export class AtlasReview {
         case "state_dossier_living_person":
         case "read_dossier_privacy":
           return await this.dossierAction(request.action, request);
+        case "record_claim_source":
+        case "remove_claim_source":
+        case "list_claim_sources":
+          if (request.reviewerRole !== "primary") return errorOf("invalid_request","The main reviewer login is required.");
+          if (this.deps.claimSources === undefined) return errorOf("review_service_unavailable","Claim source review is not configured.");
+          return await reviewClaimSource(this.deps.claimSources,request.action,request.claimSource,this.now());
         case "list_person_notices":
         case "ack_person_notice":
           return await this.personNoticeAction(request.action, request);

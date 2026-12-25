@@ -1,7 +1,7 @@
 import { request as httpRequest } from "node:http";
 import type { AddressInfo } from "node:net";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   AtlasFindingPromotionRunner,
@@ -18,6 +18,7 @@ import {
   deterministicUuid,
   prepareAtlasFindingIntent,
   sha256,
+  type AtlasClaimSourceStore,
   type AtlasPageSource,
   type AtlasPublicationRoute,
   type AtlasPublicationStore,
@@ -26,6 +27,7 @@ import {
 
 import {
   AtlasChangeSignal,
+  announcingClaimSourceStore,
   announcingPublicationStore,
   announcingReviewStore,
 } from "../apps/research-mcp/src/atlas/change-signal.js";
@@ -415,7 +417,7 @@ it.each([
   const box = /<aside id="help" class="shell" tabindex="-1" aria-label="Crisis help">([\s\S]*?)<\/aside>/u.exec(body);
   expect(box?.[0]).toBe('<aside id="help" class="shell" tabindex="-1" aria-label="Crisis help">' +
     '<p class="notice">If you are thinking about suicide or hurting yourself, you don’t have to face it alone: ' +
-    '<a href="https://www.iasp.info/crisis-centres-helplines/" rel="noreferrer">find a free helpline where you live</a>. ' +
+    '<a href="https://www.iasp.info/crisis-centres-helplines/" rel="noreferrer">look for a helpline in your country</a>. ' +
     'If you are in immediate danger, call your local emergency number or go to the nearest hospital.</p></aside>');
   expect(box?.[1]).not.toMatch(/\d/u);
   expect(box!.index).toBeGreaterThan(body.indexOf("</main>"));
@@ -715,7 +717,7 @@ describe("the finding pages", () => {
       const help = /<aside id="help" class="shell" tabindex="-1" aria-label="Crisis help">([\s\S]*?)<\/aside>/u.exec(body);
       expect(help?.[0]).toBe('<aside id="help" class="shell" tabindex="-1" aria-label="Crisis help">' +
         '<p class="notice">If you are thinking about suicide or hurting yourself, you don’t have to face it alone: ' +
-        '<a href="https://www.iasp.info/crisis-centres-helplines/" rel="noreferrer">find a free helpline where you live</a>. ' +
+        '<a href="https://www.iasp.info/crisis-centres-helplines/" rel="noreferrer">look for a helpline in your country</a>. ' +
         'If you are in immediate danger, call your local emergency number or go to the nearest hospital.</p></aside>');
       for (const forbidden of ["WAITINGWORDS", "WAITINGCANONICAL", "zentarine", "Velmor",
         "An invented trial", "10.0000/", item.atlas, AI_LABEL, NEEDS_CHECKING_LABEL]) {
@@ -1219,6 +1221,46 @@ describe("the page cache", () => {
     await review.forgetCards([4600], store.tick());
     await text(base, "/atlas");
     expect(counter.reads).toBe(6);
+  });
+
+  it("drops every cached page after a claim source record or removal, but not a listing", async () => {
+    const { source, shown } = await fixture();
+    const { counter, wrapped } = counted(source);
+    const signal = new AtlasChangeSignal();
+    const base = await serve(pages(wrapped, { signal, now: () => 1_000_000 }));
+    const readPages = async () => {
+      expect((await text(base, `/atlas/findings/${shown.effect}`)).response.status).toBe(200);
+      expect((await text(base, "/atlas")).response.status).toBe(200);
+    };
+    const inner = {
+      recordClaimSource: vi.fn<AtlasClaimSourceStore["recordClaimSource"]>().mockResolvedValue("recorded"),
+      removeClaimSource: vi.fn<AtlasClaimSourceStore["removeClaimSource"]>().mockResolvedValue(true),
+      listClaimSources: vi.fn<AtlasClaimSourceStore["listClaimSources"]>().mockResolvedValue([]),
+    };
+    const store = announcingClaimSourceStore(inner, signal);
+    const input: Parameters<AtlasClaimSourceStore["recordClaimSource"]>[0] = {
+      publicationNumber: shown.effect, sentenceKey: "a".repeat(64), readingDigest: "b".repeat(64),
+      label: "organization", claimKind: "other", foldedNames: ["invented company"], evidenceKey: "c".repeat(64),
+      sources: [{ name: "the paper", link: "https://example.test/paper" }],
+      recordedAt: SAVED_AT, details: [{ place: "Declaration", words: "Invented words.", part: "Invented words." }],
+    };
+    await readPages();
+    expect(counter.reads).toBe(2);
+    expect(await store.listClaimSources()).toEqual([]);
+    await readPages();
+    expect(counter.reads).toBe(2);
+    expect(await store.recordClaimSource(input)).toBe("recorded");
+    expect(inner.recordClaimSource).toHaveBeenCalledWith(input);
+    await readPages();
+    expect.soft(counter.reads, "record clears both pages").toBe(4);
+    expect(await store.removeClaimSource(input.publicationNumber, input.sentenceKey, SAVED_AT)).toBe(true);
+    expect(inner.removeClaimSource).toHaveBeenCalledWith(input.publicationNumber, input.sentenceKey, SAVED_AT);
+    await readPages();
+    expect.soft(counter.reads, "removal clears both pages").toBe(6);
+    inner.removeClaimSource.mockRejectedValueOnce(new Error("synthetic failure"));
+    await expect(store.removeClaimSource(input.publicationNumber, input.sentenceKey, SAVED_AT)).rejects.toThrow("synthetic failure");
+    await readPages();
+    expect.soft(counter.reads, "failed write clears both pages").toBe(8);
   });
 
   it("is bounded in pages and bytes, renders a path once at a time, and keeps no render begun before a change", async () => {
